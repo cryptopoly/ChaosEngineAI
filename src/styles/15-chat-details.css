@@ -1,0 +1,1184 @@
+/* ---------------------------------------------------------------- *
+ * InfoTooltip — ℹ︎ icon + hover/focus bubble. Used next to form    *
+ * field labels to explain settings without inflating the label.    *
+ * ---------------------------------------------------------------- */
+.info-tooltip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  cursor: help;
+  outline: none;
+}
+.info-tooltip-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  font-size: 11px;
+  line-height: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  color: var(--slate-1);
+  background: rgba(148, 163, 184, 0.08);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.info-tooltip:hover .info-tooltip-icon,
+.info-tooltip:focus-visible .info-tooltip-icon {
+  border-color: rgba(96, 165, 250, 0.8);
+  color: var(--blue-6);
+}
+.info-tooltip-body {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgb(15, 23, 42);
+  color: rgb(226, 232, 240);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  width: max-content;
+  max-width: 280px;
+  white-space: normal;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+  border: 1px solid rgba(96, 165, 250, 0.25);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, calc(0.45 * var(--shadow-k)));
+  pointer-events: none;
+  z-index: 1000;
+  transition: visibility 0.1s linear 0s, opacity 0.12s ease-out;
+}
+.info-tooltip-body--portal {
+  visibility: visible;
+  opacity: 1;
+  position: fixed;
+  transform: none;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 24px));
+  z-index: 10000;
+}
+.info-tooltip:hover .info-tooltip-body,
+.info-tooltip:focus-visible .info-tooltip-body,
+.info-tooltip:focus-within .info-tooltip-body {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+/* Label text wrapper so the ℹ︎ tooltip sits beside the label without
+ * breaking the flexbox that surrounds it. Falls back to inheriting
+ * all label styling — it's only here to group the text + icon. */
+.inline-label-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* ---------------------------------------------------------------- *
+ * Preset pill rows — quality + aspect ratio quick-select buttons.  *
+ * ---------------------------------------------------------------- */
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 2px;
+}
+.preset-row-label {
+  flex-basis: 100%;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+}
+.preset-pill {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(var(--tint-rgb), 0.12);
+  background: rgba(var(--tint-rgb), 0.03);
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.preset-pill:hover {
+  border-color: rgba(96, 165, 250, 0.45);
+  background: rgba(96, 165, 250, 0.08);
+}
+.preset-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.preset-pill:disabled:hover {
+  border-color: rgba(var(--tint-rgb), 0.12);
+  background: rgba(var(--tint-rgb), 0.03);
+}
+.preset-pill.active {
+  border-color: rgba(96, 165, 250, 0.75);
+  background: rgba(59, 130, 246, 0.18);
+  color: var(--blue-4);
+}
+.preset-pill-label {
+  font-weight: 600;
+}
+.preset-pill-sub {
+  font-size: 10px;
+  color: var(--muted);
+}
+.preset-pill.active .preset-pill-sub {
+  color: var(--blue-5);
+}
+
+/* ---------------------------------------------------------------- *
+ * Slider + number input pair. Used for Steps and Guidance where    *
+ * the number gives exact precision but the slider makes the min/   *
+ * max range visible at a glance.                                   *
+ * ---------------------------------------------------------------- */
+.slider-number-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.slider-number-row input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: rgb(96, 165, 250);
+}
+.slider-number-row input[type="number"] {
+  width: 64px;
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------------- *
+ * Progress bar — reused by the model-move job panel. Kept generic  *
+ * so future long-running progress UIs can drop it in too.          *
+ * ---------------------------------------------------------------- */
+.progress-bar {
+  height: 6px;
+  background: rgba(var(--tint-rgb), 0.06);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, rgb(59, 130, 246), rgb(96, 165, 250));
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+/* --- Fenced code blocks (CodeBlock component) --- */
+
+.code-block {
+  margin: 8px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--well-1);
+}
+
+.code-block__toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 10px;
+  background: rgba(var(--tint-rgb), 0.03);
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  user-select: none;
+}
+
+.code-block__lang {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-family: "SF Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+}
+
+.code-block__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  font-family: inherit;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.code-block__copy:hover {
+  color: var(--text);
+  border-color: var(--border);
+  background: rgba(var(--tint-rgb), 0.04);
+}
+
+.code-block__copy:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Reset markdown-content code styling inside CodeBlock so Prism highlighting shows through */
+.markdown-content .code-block code,
+.markdown-content .code-block pre,
+.markdown-content .code-block div,
+.markdown-content .code-block span {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.markdown-content .code-block code {
+  font-size: 0.82rem;
+}
+
+/* KaTeX math: keep block math centered + scrollable on small widths */
+.markdown-content .katex-display {
+  margin: 8px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Prompt phase indicator (Phase 2.0) */
+.prompt-phase-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  margin: 4px 0;
+  background: rgba(var(--tint-rgb), 0.04);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--muted-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.prompt-phase-indicator--generating {
+  background: rgba(59, 130, 246, 0.08);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: var(--accent-strong);
+}
+
+.prompt-phase-indicator__spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: prompt-phase-spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+.prompt-phase-indicator__label {
+  font-weight: 500;
+}
+
+.prompt-phase-indicator__elapsed {
+  color: var(--muted);
+  font-size: 11px;
+  margin-left: auto;
+}
+
+@keyframes prompt-phase-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Panic banner (Phase 2.0.5-G) + thermal-warning variant (Phase 2.0.5-I) */
+.panic-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  margin: 6px 0;
+  background: rgba(248, 113, 113, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  border-radius: 8px;
+  color: var(--red-2);
+}
+
+.panic-banner__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.panic-banner__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--red-2);
+}
+
+.panic-banner__message {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.panic-banner__metrics {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.panic-banner__cancel {
+  align-self: flex-start;
+  background: rgba(127, 29, 29, 0.4);
+  border-color: #dc2626;
+  color: var(--red-2);
+  font-size: 11px;
+  padding: 4px 10px;
+}
+
+.panic-banner__cancel:hover {
+  background: rgba(127, 29, 29, 0.6);
+}
+
+/* Thermal variant uses amber to distinguish from red memory panic */
+.panic-banner--thermal {
+  background: rgba(251, 146, 60, 0.08);
+  border-color: rgba(251, 146, 60, 0.4);
+  color: var(--orange-1);
+}
+
+.panic-banner--thermal .panic-banner__title {
+  color: var(--orange-1);
+}
+
+/* Sampler panel (Phase 2.2) */
+.sampler-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sampler-row__label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* CHAT-14: the plain name first, the backend's parameter name small beside it. */
+.sampler-row__label strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sampler-row__param {
+  margin-left: 4px;
+  font-family: "SF Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.sampler-panel__more {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.sampler-panel__more > summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--muted-strong);
+}
+
+.sampler-panel__more[open] > summary {
+  margin-bottom: 8px;
+}
+
+.sampler-panel__more > .sampler-row + .sampler-row {
+  margin-top: 8px;
+}
+
+.sampler-row__label small {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.sampler-row__input {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.sampler-row__number,
+.sampler-row__select {
+  flex: 1;
+  font-size: 12px;
+  padding: 4px 6px;
+}
+
+.sampler-row__reset {
+  background: transparent;
+  border: 1px solid var(--border-control);
+  color: var(--muted);
+  font-size: 10px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.sampler-row__reset:hover {
+  color: var(--text);
+  border-color: var(--accent-strong);
+}
+
+.sampler-panel__hint {
+  margin: 4px 0 0;
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.sampler-row--schema {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.sampler-row__schema {
+  width: 100%;
+  font-family: "Menlo", "Monaco", monospace;
+  font-size: 11px;
+  padding: 6px 8px;
+  resize: vertical;
+}
+
+.sampler-row__error {
+  color: var(--red-2);
+  font-size: 10px;
+}
+
+.sampler-row__ok {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* Memory fit badges (Phase 2.14) */
+.memory-fit-badge {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 8px;
+  vertical-align: middle;
+}
+
+.memory-fit-badge--comfortable {
+  background: rgba(74, 222, 128, 0.16);
+  color: var(--green-1);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+}
+
+.memory-fit-badge--tight {
+  background: rgba(251, 191, 36, 0.16);
+  color: var(--amber-3);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+}
+
+.memory-fit-badge--over {
+  background: rgba(239, 68, 68, 0.16);
+  color: var(--red-2);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+/* Wrapper that joins SubstrateRoutingBadge + ChatPerfStrip into a single
+   wrap-row so engine/cache/runtime-note chips flow inline with the perf
+   chips instead of breaking onto their own line (FU-035). The two child
+   strips use ``display: contents`` below so their inner chips become
+   direct flex children of this wrapper. */
+.message-runtime-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 2px;
+}
+
+.message-runtime-strip > .substrate-routing,
+.message-runtime-strip > .chat-perf-strip {
+  display: contents;
+}
+
+/* Substrate routing inspector badge (Phase 3.4) */
+.substrate-routing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 2px;
+}
+
+.substrate-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--border);
+  background: rgba(var(--tint-rgb), 0.04);
+  color: var(--muted-strong);
+  white-space: nowrap;
+}
+
+.substrate-chip--accent {
+  background: rgba(92, 200, 255, 0.12);
+  color: var(--blue-2);
+  border-color: rgba(92, 200, 255, 0.32);
+}
+
+.substrate-chip--warn {
+  background: rgba(251, 191, 36, 0.12);
+  color: var(--amber-3);
+  border-color: rgba(251, 191, 36, 0.32);
+}
+
+/* Cross-platform perf strip (Phase 3.5) */
+.chat-perf-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 2px;
+}
+
+.perf-chip {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--border);
+  background: rgba(var(--tint-rgb), 0.025);
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.perf-chip--warn {
+  background: rgba(251, 191, 36, 0.10);
+  color: var(--amber-3);
+  border-color: rgba(251, 191, 36, 0.28);
+}
+
+.perf-chip--alert {
+  background: rgba(239, 68, 68, 0.10);
+  color: var(--red-2);
+  border-color: rgba(239, 68, 68, 0.32);
+}
+
+/* Logprob summary (Phase 3.3) */
+.logprob-summary {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgba(var(--tint-rgb), 0.02);
+}
+
+.logprob-summary__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--muted-strong);
+  list-style: none;
+}
+
+.logprob-summary__head::-webkit-details-marker {
+  display: none;
+}
+
+.logprob-summary__head small {
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.logprob-summary__empty {
+  margin: 6px 0 0;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.logprob-summary__hint {
+  margin: 6px 0;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.logprob-summary__list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.logprob-summary__list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(251, 191, 36, 0.10);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  cursor: help;
+}
+
+.logprob-summary__list code {
+  font-family: "Menlo", monospace;
+  font-size: 10px;
+  color: var(--amber-3);
+}
+
+.logprob-summary__metric {
+  font-size: 9px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* DDTree accepted-token overlay (Phase 3.1) */
+.accepted-overlay {
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgba(74, 222, 128, 0.04);
+}
+
+.accepted-overlay__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--muted-strong);
+  list-style: none;
+}
+
+.accepted-overlay__head::-webkit-details-marker {
+  display: none;
+}
+
+.accepted-overlay__head small {
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.accepted-overlay__hint {
+  margin: 8px 0;
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.accepted-overlay__text {
+  margin: 0;
+  padding: 8px 10px;
+  font-family: "Menlo", "Monaco", monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: rgba(var(--shade-rgb), 0.2);
+  border-radius: 4px;
+  color: rgba(var(--tint-rgb), 0.7);
+}
+
+.accepted-overlay__span {
+  /* Default = verifier-decoded; no tint */
+}
+
+.accepted-overlay__span--accepted {
+  background: rgba(74, 222, 128, 0.20);
+  color: var(--green-6);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+/* KV strategy chip (Phase 3.2) */
+.kv-chip__heading {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 8px 6px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+.kv-chip__heading strong {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.kv-chip__heading small {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.kv-chip__strategy {
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+
+.kv-chip__strategy--active {
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.kv-chip__strategy-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+
+.kv-chip__strategy-name {
+  font-size: 12px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.kv-chip__strategy-role {
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--blue-1);
+}
+
+.kv-chip__strategy-flag {
+  margin-left: 6px;
+  font-size: 9px;
+  color: var(--red-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kv-chip__strategy-bits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.kv-chip__bits-button {
+  background: transparent;
+  border: 1px solid var(--border-control);
+  color: var(--muted-strong);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.kv-chip__bits-button:hover:not(:disabled) {
+  border-color: var(--accent-strong);
+  color: var(--text);
+}
+
+.kv-chip__bits-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.kv-chip__bits-button--active {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: var(--accent-strong);
+  color: var(--accent-strong);
+}
+
+/* Capability badges (Phase 2.11) */
+.capability-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-items: center;
+}
+
+.capability-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  padding: 2px 6px;
+  border-radius: 10px;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  color: var(--accent-strong);
+  font-weight: 500;
+  user-select: none;
+}
+
+/* Structured tool output (Phase 2.8) */
+.tool-output-table {
+  font-size: 12px;
+  background: var(--app-bg);
+  border-radius: 6px;
+  padding: 8px;
+  overflow-x: auto;
+}
+
+.tool-output-table__title {
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.tool-output-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.tool-output-table th,
+.tool-output-table td {
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.tool-output-table th {
+  background: rgba(var(--tint-rgb), 0.04);
+  color: var(--muted-strong);
+  font-weight: 600;
+}
+
+.tool-output-table td a {
+  color: var(--accent-strong);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.tool-output-table td a:hover {
+  text-decoration: underline;
+}
+
+.tool-output-markdown {
+  background: var(--app-bg);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.tool-output-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+/* Fork badge in sidebar (Phase 2.4) */
+.session-fork-badge {
+  background: rgba(168, 85, 247, 0.12);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  color: var(--purple-2);
+  font-size: 9px;
+  padding: 1px 5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Mid-thread model swap menu (Phase 2.12) */
+.swap-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.swap-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  padding: 4px 8px;
+}
+
+.swap-menu__trigger--active {
+  color: var(--accent-strong);
+  border-color: var(--accent-strong);
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.swap-menu__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(var(--tint-rgb), 0.08);
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: 2px;
+  cursor: pointer;
+}
+
+.swap-menu__clear:hover {
+  background: rgba(248, 113, 113, 0.2);
+  color: var(--red-2);
+}
+
+.swap-menu__popover {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 25;
+  min-width: 240px;
+  max-width: 320px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, calc(0.45 * var(--shadow-k)));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.swap-menu__heading {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 8px 6px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+.swap-menu__heading strong {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.swap-menu__heading small {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.swap-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.swap-menu__item:hover {
+  background: rgba(var(--tint-rgb), 0.06);
+}
+
+.swap-menu__item--active {
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--accent-strong);
+}
+
+.swap-menu__item-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.swap-menu__item-engine {
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: 8px;
+}
+
+.swap-menu__reset {
+  background: transparent;
+  border: 1px solid var(--border-control);
+  color: var(--muted);
+  font-size: 11px;
+  padding: 4px 8px;
+  margin-top: 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.swap-menu__reset:hover {
+  color: var(--text);
+}
+
+/* In-thread compare variants (Phase 2.5) */
+.variant-picker {
+  position: relative;
+  display: inline-block;
+}
+
+.variant-picker__popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 25;
+  min-width: 240px;
+  max-width: 320px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, calc(0.45 * var(--shadow-k)));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.variant-picker__heading {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 8px 6px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+.variant-picker__heading strong {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.variant-picker__heading small {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.variant-picker__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.variant-picker__item:hover {
+  background: rgba(var(--tint-rgb), 0.06);
+}
+
+.variant-picker__item-main {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.variant-picker__item-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.variant-picker__item-engine {
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: 8px;
+}
+
+.variant-picker__item-hints {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 8px;
+  flex-wrap: wrap;
+}
+
+.variant-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.variant-stack__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.variant-stack__heading strong {
+  font-size: 12px;
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+
+.variant-stack__heading small {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.variant-card {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: rgba(var(--tint-rgb), 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.variant-card__header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.variant-card__model {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.variant-card__metric {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

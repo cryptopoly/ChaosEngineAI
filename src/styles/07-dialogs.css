@@ -1,0 +1,416 @@
+/* Launch modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-content {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  width: min(520px, 90vw);
+  max-height: 80vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.terms-overlay {
+  z-index: 1000;
+}
+
+/* appConfirm: above every other dialog (a load is confirmed over the launch dialog), below the terms screen. */
+.app-confirm-overlay {
+  z-index: 900;
+}
+
+.app-confirm {
+  width: min(560px, 92vw);
+}
+
+.app-confirm__message {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.5;
+}
+
+.app-confirm .modal-footer {
+  justify-content: flex-end;
+}
+
+.terms-dialog {
+  width: min(560px, 92vw);
+}
+
+.terms-points {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.terms-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.conversion-result-modal .modal-content {
+  width: min(640px, 92vw);
+}
+
+.benchmark-result-modal .modal-content {
+  width: min(720px, 92vw);
+}
+
+.image-result-modal .modal-content {
+  width: min(900px, 94vw);
+}
+
+/* The same run on the page while its dialog is hidden (M9): the bar and the step it is on, without the moving pattern,
+   the preview and the other phases. The place is empty while no run is hidden. */
+.hidden-run {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hidden-run .callout {
+  margin: 0;
+}
+.hidden-run :is(.live-progress__mosaic, .live-progress__thumbnail, .live-progress__phase:not(.live-progress__phase--active)) {
+  display: none;
+}
+.studio-result__status:empty {
+  display: none;
+}
+
+.modal-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.modal-header h3 {
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.modal-header p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.discover-summary {
+  margin: 0;
+}
+
+.broken-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.library-download-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.broken-reason {
+  color: var(--warning);
+  font-size: 0.72rem;
+  font-style: italic;
+}
+.library-download-reason {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-style: italic;
+}
+.library-download-reason.error {
+  color: var(--error, #e26d6d);
+  font-style: normal;
+}
+
+/* Detail modal (C3) */
+.detail-modal .modal-body {
+  gap: 16px;
+}
+.detail-header-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.detail-header-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.detail-variants {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.detail-variant {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.detail-variant.downloaded {
+  border-color: rgba(var(--success-rgb), 0.35);
+}
+.detail-variant-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.detail-variant-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.detail-variant-note {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin: 0;
+}
+.detail-variant-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.detail-readme {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.discover-summary {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.discover-readme {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.discover-readme p {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0 0 4px;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0 !important;
+  flex-shrink: 0;
+}
+
+.icon-button svg {
+  display: block;
+}
+
+.action-icon-button {
+  border-radius: 8px;
+}
+
+.action-icon-button.action-chat,
+.action-icon-button.action-server,
+.action-icon-button.action-convert {
+  color: var(--on-accent);
+}
+
+.shared-repo-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(251, 191, 36, 0.12);
+  color: var(--amber-1);
+  font-size: 0.72em;
+  font-weight: 500;
+  vertical-align: middle;
+  cursor: help;
+}
+
+.storage-top-table {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.storage-top-head,
+.storage-top-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 90px 140px minmax(0, 3fr) 76px;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+}
+
+.storage-top-head {
+  background: rgba(var(--tint-rgb), 0.04);
+  font-weight: 600;
+  font-size: 0.85em;
+  color: var(--muted-strong);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.storage-top-row {
+  border-top: 1px solid rgba(var(--tint-rgb), 0.04);
+  font-size: 0.9em;
+}
+
+.storage-top-row:hover {
+  background: rgba(var(--tint-rgb), 0.02);
+}
+
+.storage-top-toggle {
+  display: inline-block;
+  width: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.storage-top-delete {
+  padding: 2px 8px;
+  font-size: 0.85em;
+}
+
+.storage-top-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.85em;
+}
+
+.status-icon-pill {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  color: var(--muted-strong);
+  background: rgba(var(--tint-rgb), 0.03);
+}
+
+.status-icon-pill svg {
+  display: block;
+  flex: none;
+}
+
+/* The Models pages' status column: the word beside the icon (B0476). */
+.status-icon-pill--labelled {
+  width: auto;
+  max-width: 100%;
+  gap: 6px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.status-icon-pill__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-icon-pill--installed,
+.status-icon-pill--downloaded {
+  color: var(--success);
+  border-color: rgba(var(--success-rgb), 0.38);
+  background: rgba(var(--success-rgb), 0.1);
+}
+
+.status-icon-pill--loaded {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.42);
+  background: rgba(var(--accent-rgb), 0.1);
+}
+
+.status-icon-pill--downloading {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.42);
+  background: rgba(var(--accent-rgb), 0.1);
+}
+
+.status-icon-pill--paused,
+.status-icon-pill--incomplete {
+  color: var(--warning);
+  border-color: rgba(var(--warning-rgb), 0.42);
+  background: rgba(var(--warning-rgb), 0.1);
+}
+
+.status-icon-pill--failed {
+  color: var(--danger);
+  border-color: rgba(var(--danger-rgb), 0.42);
+  background: rgba(var(--danger-rgb), 0.1);
+}
+
+/* Sort headers */
+.sort-header {
+  background: none;
+  border: none;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sort-header:hover {
+  color: var(--accent-strong);
+}

@@ -1,11 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { stylesText } from "../../__tests__/stylesText";
 import { StrategyInstallTerminal, formatElapsed } from "../StrategyInstallTerminal";
 import type { StrategyInstallLog } from "../../types";
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-declare function require(id: string): any;
-const { readFileSync } = require("node:fs") as { readFileSync: (p: URL, enc: string) => string };
 
 function log(step: StrategyInstallLog["steps"][number]): StrategyInstallLog {
   return { strategyId: "turboquant", label: "TurboQuant", status: "running", startedAt: "now", steps: [step] };
@@ -49,7 +46,7 @@ describe("StrategyInstallTerminal", () => {
   it("keeps long output lines inside the terminal instead of widening the strategy cards", () => {
     // white-space: pre lines set the min-content width; without containment a running build pushed the cache
     // strategy column past the form, which then scrolled sideways and clipped the card text.
-    const css = readFileSync(new URL("../../styles.css", import.meta.url), "utf8");
+    const css = stylesText();
     const rule = /\.strategy-install-terminal \{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(rule).toMatch(/min-width:\s*0/);
     expect(rule).toMatch(/contain:\s*inline-size/);

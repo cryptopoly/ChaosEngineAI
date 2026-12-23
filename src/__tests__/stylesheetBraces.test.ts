@@ -4,9 +4,10 @@
  * card) silently lose their layout.
  */
 import { describe, expect, it } from "vitest";
+import { sheetText } from "./stylesText";
 
-/** Every stylesheet under src, as text, keyed by its path. */
-const sheets = import.meta.glob("../**/*.css", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+/** The path of every stylesheet under src. */
+const files = Object.keys(import.meta.glob("../**/*.css"));
 
 /** The first line where a top-level rule starts while another rule is still open, or null. */
 function firstUnclosed(source: string): number | null {
@@ -26,11 +27,17 @@ function firstUnclosed(source: string): number | null {
 }
 
 describe("stylesheets", () => {
-  const files = Object.keys(sheets);
   it("finds the stylesheets", () => {
     expect(files.some((f) => f.endsWith("styles.css"))).toBe(true);
   });
+  it("finds a rule left open", () => {
+    expect(firstUnclosed(".a {\n  color: red;\n\n.b {\n  color: blue;\n}\n")).toBe(4);
+  });
+  it("styles.css brings in every piece of src/styles once, in the order of its number", () => {
+    const named = [...sheetText("../styles.css").matchAll(/^@import "\.\/(styles\/.+)";$/gm)].map((line) => `../${line[1]}`);
+    expect(named).toEqual(files.filter((f) => f.startsWith("../styles/")).sort());
+  });
   it.each(files)("%s closes every rule before the next top-level rule", (file) => {
-    expect(firstUnclosed(sheets[file])).toBeNull();
+    expect(firstUnclosed(sheetText(file))).toBeNull();
   });
 });

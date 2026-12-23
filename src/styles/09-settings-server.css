@@ -1,0 +1,907 @@
+/* Pin icon */
+.session-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.session-title-row strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.session-button small {
+  text-align: left;
+}
+
+.session-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+
+.session-warm-badge {
+  font-size: 0.62rem;
+  padding: 1px 6px;
+  margin-left: auto;
+}
+
+.pin-icon {
+  background: none;
+  border: none;
+  font-size: 0.72rem;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  line-height: 1;
+  flex-shrink: 0;
+  opacity: 0.2;
+  filter: grayscale(1);
+  transition: opacity 0.15s, filter 0.15s;
+}
+
+.pin-icon:hover {
+  opacity: 0.7;
+  filter: grayscale(0);
+}
+
+.pin-icon.pinned {
+  opacity: 1;
+  filter: grayscale(0);
+}
+
+.session-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.session-delete-icon {
+  background: none;
+  border: none;
+  font-size: 0.7rem;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  line-height: 1;
+  flex-shrink: 0;
+  opacity: 0;
+  color: var(--muted);
+  transition: opacity 0.15s, color 0.15s;
+}
+.session-button:hover .session-delete-icon {
+  opacity: 0.5;
+}
+.session-delete-icon:hover {
+  opacity: 1 !important;
+  color: var(--red-4);
+}
+
+/* UX review 2026-12-21 (CHAT-2, CHAT-5): Pin and Delete are real buttons beside the thread's select button, laid over
+   the card's top right; Delete sits clear of Pin and shows on hover, keyboard focus and touch screens. */
+.session-row {
+  position: relative;
+}
+.session-row .session-button {
+  padding-right: 72px;
+}
+.session-row .session-actions {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  gap: 12px;
+}
+.session-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  color: var(--muted);
+}
+.session-icon-btn:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.session-row:hover .session-delete-icon,
+.session-row:focus-within .session-delete-icon {
+  opacity: 0.6;
+}
+.session-row:hover .pin-icon,
+.session-row:focus-within .pin-icon {
+  opacity: 0.7;
+}
+@media (pointer: coarse) {
+  .session-row .session-delete-icon,
+  .session-row .pin-icon {
+    opacity: 0.6;
+  }
+}
+.session-list__empty {
+  margin: 0;
+  padding: 8px 4px;
+  font-size: 0.85rem;
+}
+
+/* CHAT-12: the thread's name is the header (click to rename), beside Export, Call and Voice. */
+.thread-toolbar {
+  align-items: center;
+}
+.thread-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.thread-title-row .sidebar-expand-toggle {
+  margin-bottom: 0;
+  align-self: center;
+}
+.thread-title {
+  display: flex;
+  margin: 0;
+  min-width: 0;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+.thread-title__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 6px;
+  margin-left: -6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: text;
+}
+.thread-title__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.thread-title__pencil {
+  flex-shrink: 0;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.thread-title__button:hover {
+  border-color: var(--border);
+}
+.thread-title__button:hover .thread-title__pencil,
+.thread-title__button:focus-visible .thread-title__pencil {
+  opacity: 1;
+}
+.thread-title__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .thread-toolbar > .thread-title-row {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+}
+
+/* CHAT-13: with no model the empty thread is one centred card with one button, not a box at the top of a void. */
+.empty-state.chat-thread-empty {
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+}
+
+/* CHAT-1: under 1180 px the thread list is a drawer from the left. */
+.drawer.drawer--wide.chat-threads-drawer {
+  left: 0;
+  right: auto;
+  width: min(380px, 100vw);
+  border-left: none;
+  border-right: 1px solid var(--border);
+}
+.chat-threads-drawer .thread-list-panel {
+  overflow: visible;
+}
+.chat-threads-drawer__new {
+  align-self: flex-start;
+}
+
+/* CHAT-2: the Undo bar after a thread is deleted. */
+.chat-undo-toast {
+  position: absolute;
+  left: 50%;
+  top: 64px;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 32px);
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, calc(0.35 * var(--shadow-k, 1)));
+  font-size: 0.88rem;
+}
+.chat-undo-toast span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.remote-provider-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-integrations-panel > .control-stack {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* Settings page split into sections, navigated via the same horizontal
+   ``.subtab-bar`` that the top-level tabs mode uses, so the look is
+   consistent. Only one section's panels render at a time; each section
+   brings its own grid wrapper inside ``.settings-content`` so that
+   Storage can use a custom 2-col shape while Providers, Integrations,
+   and General stay on the default ``.content-grid``. */
+.settings-layout {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--app-gap);
+  min-height: 0;
+}
+
+.settings-content {
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-content > * {
+  flex: 1;
+  min-height: 0;
+}
+
+.settings-layout .settings-section-grid {
+  min-height: 0;
+}
+
+/* The Dashboard and the Settings sections are grids locked to the window height and .panel clips what
+   does not fit, so at the smallest window (1100 x 760) the lower controls of a panel (language, UI scale,
+   the storage folders, half the live stats) could not be reached at all. A row is now never shorter than
+   its content and the grid scrolls when the rows do not fit; when they fit, nothing changes. */
+.content-grid.dashboard-page,
+.settings-layout .settings-section-grid {
+  grid-auto-rows: minmax(min-content, 1fr);
+  overflow-y: auto;
+}
+
+/* The activity feed keeps scrolling inside its panel: it takes the row's height, it does not set it. */
+.content-grid.dashboard-page > .dashboard-feed {
+  height: 0;
+  min-height: 100%;
+}
+
+/* First run (D-105): "Start here" on the Dashboard spans the grid. */
+.content-grid.dashboard-page > .start-here-card {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+  /* One column: the feed has a row to itself, so it sizes to its list, capped. */
+  .content-grid.dashboard-page > .dashboard-feed {
+    height: auto;
+    min-height: 0;
+  }
+
+  .content-grid.dashboard-page > .dashboard-feed .scrollable-list {
+    max-height: 22rem;
+  }
+
+  .directory-add-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.settings-disk-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-gap);
+  overflow-y: auto;
+}
+
+.settings-disk-stack > .panel {
+  flex: 0 0 auto;
+}
+
+.settings-subtab-bar {
+  align-self: start;
+}
+
+
+.settings-storage-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-gap);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Pair a field label with an inline status badge (e.g. "default") on the
+   same baseline. The badge stays optional — when absent the label
+   renders on its own, unchanged. */
+.field-label-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.integration-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.integration-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.integration-snippet {
+  background: var(--well-1);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-family: "SF Mono", "SFMono-Regular", ui-monospace, Menlo, monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  margin: 0;
+  color: var(--text);
+  white-space: pre;
+}
+
+.thread-runtime-summary {
+  padding: 2px 0 4px;
+  color: var(--text-secondary, #999);
+}
+
+.thread-runtime-summary small {
+  font-size: 0.8em;
+  letter-spacing: 0.02em;
+}
+
+.session-documents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 0;
+}
+
+.session-document-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font-size: 0.78rem;
+  color: var(--text);
+  background: rgba(var(--accent-rgb), 0.10);
+  border: 1px solid rgba(var(--accent-rgb), 0.30);
+  border-radius: 999px;
+}
+
+.session-document-remove {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0;
+}
+
+.rag-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rag-enable-button {
+  padding: 2px 8px;
+  font-size: 0.74rem;
+}
+
+.import-models-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--well-3);
+}
+
+.import-models-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.import-models-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.import-models-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--well-2);
+}
+
+.import-models-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.import-models-msg {
+  margin: 0;
+}
+
+.session-document-remove:hover {
+  color: var(--red-1);
+}
+
+.composer-image-previews {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 0;
+}
+
+/* The loaded GGUF has a projector but was loaded with Vision off: the attached image waits for a reload. */
+.composer-vision-off {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  border: 1px solid var(--warning, #d9a441);
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.composer-vision-off > span {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+/* FU-056 Phase 5: inline DFlash install nudge above the prompt
+   textarea. Same visual vocabulary as ``.torch-upgrade-pill`` so the
+   nudge reads as "optional acceleration available" rather than
+   alarming the user. */
+.composer-dflash-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  background: rgba(80, 140, 220, 0.10);
+  border: 1px solid rgba(80, 140, 220, 0.32);
+  border-radius: 8px;
+  font-size: 0.82rem;
+  color: var(--muted-strong);
+}
+.composer-dflash-hint-icon {
+  font-size: 0.95rem;
+}
+.composer-dflash-hint-text {
+  flex: 1;
+  min-width: 0;
+}
+.composer-dflash-hint-button {
+  appearance: none;
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
+  background: rgba(80, 140, 220, 0.20);
+  color: var(--accent-strong);
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease;
+}
+.composer-dflash-hint-button:hover:not(:disabled) {
+  background: rgba(80, 140, 220, 0.32);
+}
+.composer-dflash-hint-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.composer-image-thumb {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.composer-image-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.composer-image-remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  border: none;
+  font-size: 0.7rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.composer-attach-btn {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  font-size: 1.1rem;
+}
+
+.composer-attach-btn {
+  position: relative;
+}
+
+.composer-attach-btn:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 820px) {
+  .composer-button-row {
+    align-items: stretch;
+  }
+
+  .composer-button-group--right {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+}
+
+.message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.message-actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.message-bubble:hover .message-actions {
+  opacity: 1;
+}
+/* CHAT-4: keyboard focus inside a message shows its actions; a touch screen has no hover, so they always show. */
+.message-bubble:focus-within .message-actions {
+  opacity: 1;
+}
+@media (hover: none), (pointer: coarse) {
+  .message-actions {
+    opacity: 1;
+  }
+}
+
+.message-action-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  line-height: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.message-action-btn svg {
+  display: block;
+}
+
+.message-action-btn:hover {
+  background: rgba(var(--tint-rgb), 0.06);
+  color: var(--text);
+}
+
+.message-action-delete:hover {
+  color: var(--red-1);
+}
+
+.message-action-btn:disabled {
+  background: none;
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.4;
+}
+
+.message-list.drag-over {
+  outline: 2px dashed var(--accent);
+  outline-offset: -4px;
+  background: rgba(var(--accent-rgb), 0.04);
+}
+
+.chat-loading-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+}
+
+.streaming-cursor::after {
+  content: "\25AE";
+  animation: blink-cursor 0.8s step-end infinite;
+  color: var(--accent);
+  margin-left: 2px;
+}
+
+@keyframes blink-cursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.model-loading-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.model-loading-chat .loading-progress-bar {
+  max-width: 240px;
+}
+
+/* Server layout */
+.server-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  height: 100%;
+}
+
+.server-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  flex: 1;
+}
+
+.server-settings-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.server-settings-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted-strong);
+  font-size: 0.92rem;
+}
+
+.server-settings-row .text-input {
+  width: 100px;
+}
+
+.server-command-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.server-command-header .secondary-button {
+  padding: 3px 8px;
+  font-size: 0.78rem;
+}
+
+/* Server streaming log */
+
+.server-log-scroll {
+  flex: 1;
+  min-height: 120px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--well-1);
+  padding: 8px 10px;
+  font-family: "SF Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.server-log-line {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.server-log-ts {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.server-log-placeholder {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Markdown content in chat */
+.markdown-content {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text);
+  /* A long unbroken word (a URL, a path, a hash) wraps instead of running out of the bubble. */
+  overflow-wrap: anywhere;
+}
+
+.markdown-content p {
+  margin: 0 0 8px;
+  color: var(--text);
+}
+
+.markdown-content p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3 {
+  margin: 12px 0 6px;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+
+.markdown-content h1 { font-size: 1.1rem; }
+.markdown-content h2 { font-size: 1.05rem; }
+
+.markdown-content ul,
+.markdown-content ol {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+}
+
+.markdown-content li {
+  margin: 2px 0;
+}
+
+.markdown-content code {
+  font-family: "SF Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85em;
+  background: rgba(var(--tint-rgb), 0.06);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.markdown-content pre {
+  margin: 8px 0;
+  padding: 10px 12px;
+  background: var(--well-1);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.markdown-content pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.markdown-content blockquote {
+  margin: 8px 0;
+  padding: 6px 12px;
+  border-left: 3px solid var(--accent);
+  color: var(--muted-strong);
+}
+
+.markdown-content a {
+  color: var(--accent-strong);
+}
+
+.markdown-content hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 10px 0;
+}
+
+.markdown-content table {
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 0.85rem;
+}
+
+.markdown-content th,
+.markdown-content td {
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  text-align: left;
+}
+
+.markdown-content th {
+  background: var(--panel-alt);
+  color: var(--muted-strong);
+}

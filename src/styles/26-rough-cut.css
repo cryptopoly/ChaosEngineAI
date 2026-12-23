@@ -1,0 +1,820 @@
+/* Rough-cut player (S9): the film played from its takes, in a dialog. */
+.rough-cut-button svg {
+  vertical-align: -2px;
+}
+.rough-cut-overlay {
+  z-index: 120;
+  padding: 12px;
+}
+.modal-content.rough-cut {
+  width: min(1100px, 96vw);
+  max-height: 94vh;
+  padding: 16px;
+  gap: 12px;
+  outline: none;
+}
+.rough-cut__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rough-cut__head p {
+  margin: 2px 0 0;
+}
+.rough-cut__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+.rough-cut__stage {
+  position: relative;
+  width: min(100%, calc(60vh * var(--cut-w) / var(--cut-h)));
+  aspect-ratio: var(--cut-w) / var(--cut-h);
+  margin: 0 auto;
+  background: #000;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  container-type: size;
+}
+.rough-cut__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  visibility: hidden;
+}
+.rough-cut__layer--still img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.rough-cut__layer--card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px;
+  text-align: center;
+  color: var(--muted-strong);
+  background: repeating-linear-gradient(135deg, var(--panel) 0 14px, var(--panel-alt) 14px 28px);
+}
+.rough-cut__layer--card strong {
+  color: var(--text);
+  font-size: 1.05rem;
+}
+.rough-cut__badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100% - 20px);
+  pointer-events: none;
+}
+.rough-cut__chip,
+.rough-cut__hold {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #f4f6f8;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rough-cut__chip--draft {
+  background: var(--warning);
+  color: var(--on-warning);
+  font-weight: 600;
+}
+.rough-cut__hold {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  max-width: 55%;
+  border: 1px solid color-mix(in srgb, var(--warning) 70%, transparent);
+  color: var(--warning);
+}
+/* Drawn like the export's default burn-in: bold white with a dark outline, low and centred. */
+.rough-cut__caption {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 7.6cqh;
+  margin: 0;
+  text-align: center;
+  white-space: pre-line;
+  color: #fff;
+  font-family: "Helvetica Neue", var(--font-latin);
+  font-weight: 700;
+  font-size: 5.4cqmin; /* measured against the burnt-in text: the same line width at the same frame size */
+  line-height: 1.25;
+  text-shadow: 0 0 2px #000, 0 0 2px #000, 1px 1px 2px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+.rough-cut__loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--muted-strong);
+  background: rgba(0, 0, 0, 0.55);
+  font-size: 0.9rem;
+}
+.rough-cut__loading-bar {
+  width: min(240px, 60%);
+  height: 4px;
+  border-radius: 999px;
+  background: var(--panel-alt);
+  overflow: hidden;
+}
+.rough-cut__loading-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rough-cut__loading-bar span {
+    transition: none;
+  }
+}
+.rough-cut__transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.rough-cut__play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 999px;
+}
+.rough-cut__time {
+  min-width: 112px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-strong);
+  font-size: 0.85rem;
+}
+.rough-cut__scrubber {
+  position: relative;
+  flex: 1 1 260px;
+  min-width: 0;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  touch-action: none;
+  overflow: hidden;
+}
+.rough-cut__scrubber:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.rough-cut__scrubber[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.6;
+}
+.rough-cut__marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-shadow: inset -1px 0 0 var(--panel);
+  overflow: hidden;
+}
+.rough-cut__marker--clip {
+  background: color-mix(in srgb, var(--accent) 30%, var(--panel));
+}
+.rough-cut__marker--draft {
+  background: color-mix(in srgb, var(--warning) 38%, var(--panel));
+}
+.rough-cut__marker--still {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--warning) 22%, var(--panel)) 0 4px, var(--panel-alt) 4px 8px);
+}
+.rough-cut__marker--none {
+  background: repeating-linear-gradient(135deg, var(--panel) 0 4px, var(--surface) 4px 8px);
+  outline: 1px dashed var(--border-control);
+  outline-offset: -1px;
+}
+.rough-cut__marker.is-current {
+  box-shadow: inset 0 -3px 0 var(--accent-strong), inset -1px 0 0 var(--panel);
+}
+.rough-cut__marker-n {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-size: 0.68rem;
+  color: var(--muted-strong);
+  font-variant-numeric: tabular-nums;
+}
+.rough-cut__played {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  pointer-events: none;
+}
+.rough-cut__head-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent-strong);
+  pointer-events: none;
+}
+.rough-cut__cc {
+  min-width: 44px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.rough-cut__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.rough-cut__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--muted-strong);
+}
+.rough-cut__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.rough-cut__swatch {
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+}
+.rough-cut__keys,
+.rough-cut__note {
+  margin: 0;
+  font-size: 0.78rem;
+}
+@media (max-width: 560px) {
+  .rough-cut-overlay {
+    padding: 6px;
+  }
+  .modal-content.rough-cut {
+    padding: 12px;
+    width: 100%;
+  }
+  .rough-cut__stage {
+    width: 100%;
+  }
+  .rough-cut__scrubber {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .rough-cut__keys {
+    display: none;
+  }
+}
+/* S10 take compare and S11 redo one half (package S-F). */
+.modal-content.take-compare {
+  width: min(1120px, 96vw);
+  max-height: 92vh;
+}
+.take-compare__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.take-compare__views {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.take-compare__view {
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.take-compare__view.active {
+  background: var(--panel-alt);
+  color: var(--text);
+}
+.take-compare__view:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.take-compare__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.take-compare__pane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.take-compare__pane--active {
+  border-color: var(--accent);
+}
+.take-compare__pane-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.take-compare__select {
+  flex: 1 1 160px;
+  min-width: 0;
+  width: auto;
+}
+.take-compare__frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: #000;
+}
+.take-compare__media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.take-compare__none {
+  padding: 12px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+.take-compare__note {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--app-bg) 78%, transparent);
+  color: var(--muted-strong);
+  font-size: 0.75rem;
+}
+.take-compare__use {
+  align-self: flex-start;
+}
+.take-compare__transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.take-compare__scrub {
+  flex: 1 1 200px;
+  min-width: 120px;
+  accent-color: var(--accent);
+}
+.take-compare__time {
+  min-width: 7.5em;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.take-compare__sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.take-compare__sound .text-input {
+  width: auto;
+}
+.take-compare__facts {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.take-compare__facts th,
+.take-compare__facts td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.take-compare__facts thead th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.take-compare__facts tbody th {
+  width: 26%;
+  color: var(--muted-strong);
+  font-weight: 500;
+}
+.take-compare__differs td {
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.take-compare__differs th::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+.shot-editor__redo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+@media (max-width: 820px) {
+  .take-compare__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .modal-content.take-compare {
+    width: 100%;
+    max-height: 92vh;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  /* The panes stack: keep Play both in reach while scrolling between them. */
+  .take-compare__transport {
+    position: sticky;
+    bottom: -20px;
+    z-index: 1;
+    margin: 0 -20px;
+    padding: 10px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--panel);
+  }
+}
+/* S12: the sample film card on an empty Projects list. */
+.sample-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  margin-top: 14px;
+  padding: var(--panel-padding);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel-alt);
+}
+.sample-card__poster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--muted);
+}
+.sample-card__poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sample-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.sample-card__body h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+}
+.sample-card__body p {
+  margin: 0;
+}
+.sample-card__meta {
+  color: var(--muted-strong);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.sample-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.sample-card .callout {
+  width: 100%;
+}
+@media (max-width: 820px) {
+  .sample-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* S-L: Settings > Disk > Clean up */
+.cleanup-group {
+  margin: 0;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--border-control, var(--border));
+  border-radius: 8px;
+}
+
+.cleanup-group legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+
+.cleanup-list {
+  max-height: 260px;
+  overflow-y: auto;
+  margin-top: 6px;
+}
+
+.cleanup-row {
+  align-items: flex-start;
+  padding: 4px 0;
+}
+
+.cleanup-row__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cleanup-row__size {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.cleanup-result p {
+  margin: 0 0 6px;
+}
+
+/* S-N: the panel sits in a .control-stack, whose "label { flex-direction: column }" stacked each checkbox above its
+   text and centred Select all. Rows are checkbox, text, size on one line. */
+.cleanup-group label.check-row {
+  flex-direction: row;
+  align-items: center;
+  color: inherit;
+}
+
+.cleanup-group label.cleanup-row {
+  align-items: flex-start;
+}
+
+.cleanup-group .cleanup-row input[type="checkbox"] {
+  margin-top: 3px;
+}
+
+/* Touch screens (S-P): in a project the buttons, tabs, chips and menus were 25 to 34 px tall, under the 44 px a finger
+   needs (an iPad measured every tab). A coarse pointer gets 44 px targets on screen (the UI scale zooms CSS
+   pixels, hence the division); a mouse keeps the compact sizes. */
+@media (pointer: coarse) {
+  .project-shell :is(.primary-button, .secondary-button, .icon-button, .project-shell__back,
+      .plan-chip, .preset-pill),
+  .project-shell select {
+    min-height: calc(44px / var(--ui-scale, 1));
+  }
+
+  .project-shell :is(.secondary-button, .primary-button, .icon-button) {
+    min-width: calc(44px / var(--ui-scale, 1));
+  }
+
+  /* iOS Safari zooms the whole page into any field under 16 px when it takes focus (the app's 13 to 14 px fields did;
+     S-P). Important: the fields' own sizes are set by more specific rules all over the app. */
+  input,
+  textarea,
+  select {
+    font-size: max(calc(16px / var(--ui-scale, 1)), 1em) !important;
+  }
+}
+.music-weight-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.music-weight-copy__ways {
+  margin: 0;
+  padding-left: 20px;
+}
+.music-weight-copy__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Memory bar in the launch dialog: in use now, model weights, cache, and a tick at the ceiling. */
+
+.memory-bar {
+  display: grid;
+  gap: 6px;
+}
+
+.memory-bar__track {
+  position: relative;
+  display: flex;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--track);
+  border: 1px solid var(--border);
+  overflow: visible;
+}
+
+.memory-bar__seg {
+  display: block;
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+.memory-bar__seg:first-child { border-radius: 999px 0 0 999px; }
+
+.memory-bar__seg--used { background: var(--memory-used); }
+.memory-bar__seg--weights { background: var(--accent); }
+.memory-bar__seg--cache { background: color-mix(in srgb, var(--accent) 45%, #ffffff); }
+
+.memory-bar__limit {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--warning, #e4be75);
+  border-radius: 1px;
+}
+
+.memory-bar__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.memory-bar__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  vertical-align: baseline;
+}
+
+.memory-bar__summary {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+/* Upscale tab (FU-617) */
+.video-upscale .callout {
+  margin-bottom: 16px;
+}
+
+.video-upscale-install__progress,
+.video-upscale-job__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.video-upscale-install__progress progress,
+.video-upscale-job__progress progress {
+  width: 100%;
+}
+
+.video-upscale-job__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.video-upscale-job__notes {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+
+.video-upscale-path-row {
+  display: flex;
+  gap: 8px;
+}
+
+.video-upscale-path-row .text-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.video-upscale .pill-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.video-upscale-preview {
+  max-width: 480px;
+  width: 100%;
+  border-radius: 10px;
+}
+
+.video-upscale-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 8px 0;
+}
+
+.video-upscale-compare figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.video-upscale-compare video,
+.video-upscale-compare img,
+.video-upscale-compare__empty {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  background: rgba(var(--tint-rgb), 0.03);
+}
+
+.video-upscale-compare img {
+  object-fit: contain;
+}
+
+.video-upscale-compare__empty {
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  text-align: center;
+  border: 1px dashed rgba(var(--tint-rgb), 0.12);
+}
+
+/* B0177: the TensorFold binary's family list on its launch card. */
+.tensorfold-families {
+  margin-top: 6px;
+  font-size: 0.85rem;
+}
+.tensorfold-families summary {
+  cursor: pointer;
+  color: var(--muted-strong);
+}
+.tensorfold-families__list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+.tensorfold-families__note {
+  display: block;
+  color: var(--muted);
+}

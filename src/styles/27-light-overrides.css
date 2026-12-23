@@ -1,0 +1,72 @@
+/* ── Light theme: the few rules a variable cannot carry (D0269) ───────────────────────── */
+
+/* Text and controls drawn over a picture, a clip or a black stage keep the dark theme's colours. */
+:root[data-theme="light"] :is(
+  .rough-cut__loading,
+  .editor-strip__thumb,
+  .editor-strip__length,
+  .flow-tile__label,
+  .gallery-card__play
+) {
+  --text: #f4f6f8;
+  --muted: #9ea8b4;
+  --muted-strong: #ccd4dd;
+  color: var(--text);
+}
+
+/* Menus and wells that were a dark slate. */
+:root[data-theme="light"] .primary-button:disabled {
+  /* White on pale blue read at about 1.6:1; a neutral fill with muted text keeps a disabled action legible. */
+  opacity: 1;
+  background: var(--track);
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+:root[data-theme="light"] .html-challenge-history-menu {
+  background: var(--panel);
+}
+:root[data-theme="light"] :is(.html-challenge-layout-toggle, .video-gallery-autoplay-toggle) {
+  background: rgba(var(--tint-rgb), 0.04);
+}
+:root[data-theme="light"] :is(.html-challenge-empty-result, .html-challenge-stream) {
+  background: var(--well);
+}
+:root[data-theme="light"] .html-challenge-deleted {
+  background: rgba(var(--danger-rgb), 0.06);
+}
+:root[data-theme="light"] .locale-banner {
+  background: var(--panel-alt);
+  border-bottom-color: var(--border);
+  color: var(--text);
+}
+:root[data-theme="light"] .panic-banner__cancel {
+  background: rgba(var(--danger-rgb), 0.12);
+}
+:root[data-theme="light"] .panic-banner__cancel:hover {
+  background: rgba(var(--danger-rgb), 0.2);
+}
+
+/* Faint text that was white at a low alpha. */
+:root[data-theme="light"] .reasoning-panel__preview {
+  color: var(--muted);
+}
+
+/* Per-kind progress accents and series colours given as dark-theme literals. */
+:root[data-theme="light"] :is(.live-progress--image, .live-progress--benchmark, .live-progress--convert) {
+  --accent: #2460c8;
+}
+:root[data-theme="light"] .capability-icon {
+  color: color-mix(in srgb, var(--cap-color, currentColor) 48%, #10151c) !important;
+}
+:root[data-theme="light"] .models-chip.is-active {
+  color: color-mix(in srgb, var(--chip-color, var(--accent-strong)) 48%, #10151c);
+}
+
+/* Gallery cards titled by the prompt (MEDIA-23): two lines at most, the whole prompt in the tooltip. */
+.gallery-card__prompt-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

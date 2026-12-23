@@ -1,0 +1,73 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--app-bg);
+  overflow: hidden;
+}
+
+body {
+  min-width: 320px;
+}
+
+/* iOS Safari inflates text in narrow scrolling boxes (the sidebar's caption and status grew to 2-3 times their
+   size on an iPhone and pushed rows past the right edge; S-P). Keep the sizes the CSS sets. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+/* The focus ring in the app's accent, in place of the platform's (WebKitGTK draws it in the desktop theme's
+   colour, an orange ring on Ubuntu). :where keeps it at one pseudo-class, so a component's own rule wins. */
+:where(input, textarea, select, button, a, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* Buttons, links and tabs draw the ring outside the control, with a gap, so a focused control never looks like
+   the selected one (whose accent border sits on the edge). Text fields keep the inset ring above. */
+:where(button, a, summary, [tabindex]:not(input, textarea, select)):focus-visible {
+  outline-offset: 2px;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent-strong);
+  text-decoration: none;
+}
+
+p,
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+h3 {
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+
+small {
+  font-size: 0.82rem;
+}
+
+strong {
+  font-weight: 600;
+}

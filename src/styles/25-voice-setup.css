@@ -1,0 +1,392 @@
+/* ===== Voice makeover (D-73): runtime, dictation, speech table, voice row, drawer, main voices, Chat popover ===== */
+.voice-runtime__memory {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.voice-runtime__unload {
+  margin-left: 6px;
+}
+.voice-runtime__idle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted-strong);
+  font-size: 0.9rem;
+}
+.voice-runtime__idle .text-input {
+  width: 72px;
+}
+.voice-runtime__addons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.voice-runtime__addons legend {
+  float: left;
+  margin-right: 8px;
+  padding: 0;
+  color: var(--muted-strong);
+  font-weight: 600;
+}
+.voice-runtime__addons .muted-text {
+  flex-basis: 100%;
+}
+/* Voice setup card (Voice Studio and Voice > Models): task table, presets, Choose parts. */
+.voice-setup {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.voice-setup__tasks {
+  width: 100%;
+  border-collapse: collapse;
+}
+.voice-setup__tasks th,
+.voice-setup__tasks td {
+  padding: 6px 12px 6px 0;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.voice-setup__tasks th {
+  width: 13rem;
+  font-weight: 600;
+}
+.voice-setup__tasks td:last-child {
+  width: 1%;
+  padding-right: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+.voice-setup__presets {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.voice-setup__presets legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--muted-strong);
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .voice-setup__tasks tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border-bottom: 1px solid var(--border);
+    padding: 6px 0;
+  }
+  .voice-setup__tasks th,
+  .voice-setup__tasks td {
+    width: auto;
+    border-bottom: 0;
+    padding: 2px 0;
+  }
+  .voice-setup__tasks th {
+    grid-column: 1 / -1;
+  }
+  .voice-setup__tasks td:last-child {
+    text-align: right;
+  }
+}
+.danger-text {
+  color: var(--danger);
+}
+.voice-models__speech {
+  min-width: 0;
+}
+.voice-models__family {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 9px 14px;
+  background: var(--panel-alt);
+  border-bottom: 1px solid var(--border);
+}
+/* On a PC: the Mac-only speech models behind one closed line (D-102 A). */
+.voice-models__mac-only {
+  margin-top: 10px;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 12px);
+  background: var(--panel-alt);
+}
+.voice-models__mac-only > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.voice-models__mac-only p {
+  margin: 6px 0;
+  font-size: 0.82rem;
+}
+.voice-models__mac-only-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.82rem;
+}
+/* Dictation cards: what the model is for, and the download bar (D-102 D, P2). */
+.voice-model-card__guide {
+  font-size: 0.82rem;
+  margin: 4px 0 0;
+}
+.voice-model-card__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 160px;
+  min-width: 140px;
+}
+.voice-model-card__progress .progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+
+/* Speak: the voice in use, with Change voice (the picker is a drawer). */
+.voice-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md, 12px);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.voice-row__play {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-control);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.voice-row__who {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.voice-row__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.voice-row__name strong {
+  font-size: 1rem;
+}
+.voice-row__about {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.voice-row .voice-card__cost {
+  margin-top: 0;
+}
+.drawer-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+}
+.drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 18, 21, 0.72);
+}
+.drawer.drawer--wide {
+  width: min(760px, 100vw);
+}
+@media (max-width: 760px) {
+  .drawer.drawer--wide {
+    left: 0;
+    width: auto;
+  }
+}
+.drawer__subtitle {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+}
+
+/* Voices: the grouped list. */
+.voice-voices__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.voice-voices__language {
+  margin: 4px 0;
+  color: var(--muted-strong);
+  font-size: 0.85rem;
+}
+.voice-list__about {
+  font-size: 0.85rem;
+}
+.voice-voices .voice-list__name {
+  flex: 1 1 220px;
+}
+.voice-voices__filters > select.text-input {
+  width: auto;
+  flex: 0 1 240px;
+}
+.voice-dictation .panel-header {
+  flex-wrap: wrap;
+}
+.voice-dictation .panel-actions {
+  min-width: 0;
+  max-width: 100%;
+}
+.voice-dictation .panel-actions .text-input {
+  min-width: 0;
+  width: auto;
+  max-width: 220px;
+}
+
+/* Chat: the Voice button and its popover. */
+.voice-popover {
+  position: relative;
+  display: inline-flex;
+}
+.voice-popover__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.voice-popover__panel {
+  /* Fixed, placed under the button by the component with a height the window leaves room for: the chat panel clips
+     (overflow) an absolute child, which cut the popover to its first 190 px at 900x800. The values here are the
+     first-frame fallback. */
+  position: fixed;
+  top: 72px;
+  right: 16px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(360px, calc(100vw - 32px));
+  max-height: calc(100vh - 84px);
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 12px);
+  background: var(--panel);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, calc(0.5 * var(--shadow-k)));
+  text-align: left;
+}
+.voice-popover__head,
+.voice-popover__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.voice-popover__head {
+  justify-content: space-between;
+}
+.voice-popover__panel .link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.voice-popover__line .link-button {
+  margin-left: auto;
+}
+.voice-popover__what {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.voice-popover__who {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.voice-popover__fallback {
+  margin: 0;
+  font-size: 0.8rem;
+}
+.voice-popover__needs ul {
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+@media (max-width: 760px) {
+  .voice-popover__panel {
+    position: fixed;
+    top: 72px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+  }
+}
+.speech-bar__voice {
+  color: var(--muted-strong);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.voice-models__sizes {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  text-decoration: underline;
+}
+
+.running-elsewhere {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--accent-storyboard);
+  border-radius: var(--radius-sm);
+  background: var(--panel-alt);
+}
+.running-elsewhere progress {
+  flex: 1 1 100%;
+  height: 6px;
+  accent-color: var(--accent-storyboard);
+}
+.running-elsewhere__hint {
+  flex: 1 1 100%;
+  color: var(--muted);
+  font-size: 0.85rem;
+}

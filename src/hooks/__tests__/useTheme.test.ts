@@ -13,6 +13,7 @@ import {
   resetThemeForTests,
   resolveTheme,
 } from "../useTheme";
+import { stylesText } from "../../__tests__/stylesText";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 declare function require(id: string): any;
@@ -125,7 +126,7 @@ describe("choosing a theme", () => {
 
 describe("the theme before the first paint and in the style sheet", () => {
   const html = readFileSync(new URL("../../../index.html", import.meta.url), "utf8");
-  const css = readFileSync(new URL("../../styles.css", import.meta.url), "utf8");
+  const css = stylesText();
   const block = (start: string) => {
     const from = css.indexOf(start);
     return css.slice(from, css.indexOf("\n}\n", from));

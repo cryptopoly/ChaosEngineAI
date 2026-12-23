@@ -2,14 +2,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { updateSettings } = vi.hoisted(() => ({ updateSettings: vi.fn(async (_p: unknown) => ({})) }));
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-declare function require(id: string): any;
-const { readFileSync } = require("node:fs") as { readFileSync: (p: URL, enc: string) => string };
 vi.mock("../../api", () => ({ updateSettings }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? _k }),
 }));
 
+import { stylesText } from "../../__tests__/stylesText";
 import { StrongBordersRow, saveStrongBorders } from "./AccessibilityPanel";
 
 describe("StrongBordersRow", () => {
@@ -31,7 +29,7 @@ describe("StrongBordersRow", () => {
 });
 
 describe("--border-control token", () => {
-  const css = readFileSync(new URL("../../styles.css", import.meta.url), "utf8");
+  const css = stylesText();
   const root = css.slice(0, css.indexOf("\n}\n", css.indexOf("--app-bg")));
   const token = (name: string) => new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`).exec(root)?.[1] as string;
   const lum = (hex: string) => {

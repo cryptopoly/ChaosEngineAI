@@ -1,0 +1,317 @@
+/* FU-056 follow-up: Chat empty-state welcome banner. Sits inside the
+   ``.empty-state`` dashed container; gives users on a fresh install
+   a clear CTA to Discover instead of the silent "send a message and
+   the largest MLX model auto-downloads" failure mode. */
+.chat-empty-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 4px;
+  max-width: 520px;
+  margin: 0 auto;
+  text-align: center;
+}
+.chat-empty-banner-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.chat-empty-banner-body {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted-strong);
+  line-height: 1.5;
+}
+.chat-empty-banner-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.loading-state-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.loading-state-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 48px 24px;
+  border-color: rgba(var(--danger-rgb), 0.45);
+  color: var(--danger);
+}
+
+.loading-state-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.loading-state-detail {
+  max-width: 520px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.loading-state-elapsed {
+  font-size: 12px;
+  color: var(--muted);
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Backend log tail / failure text: several lines, keep the line breaks. */
+.loading-state-log {
+  max-width: 640px;
+  max-height: 220px;
+  overflow: auto;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.loading-state-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  border-top-color: var(--text);
+  animation: loading-state-spin 0.9s linear infinite;
+}
+
+@keyframes loading-state-spin {
+  to { transform: rotate(360deg); }
+}
+
+.notice-banner {
+  border-radius: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+}
+
+/* FU-037: per-tab ErrorBoundary fallback. Shown when a React render
+   error tears down a tab's tree; the wrapper keeps the rest of the
+   workspace usable while exposing the error inline with a copy /
+   reset surface. */
+.error-boundary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(var(--danger-rgb), 0.45);
+  background: rgba(var(--danger-rgb), 0.06);
+  color: var(--text);
+  max-width: 920px;
+  margin: 32px auto;
+}
+
+.error-boundary__head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.error-boundary__head strong {
+  color: var(--danger);
+  font-size: 1.05rem;
+}
+
+.error-boundary__sub {
+  color: var(--muted-strong);
+  font-family: monospace;
+  font-size: 0.78rem;
+  word-break: break-word;
+}
+
+.error-boundary__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.error-boundary__details {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(var(--shade-rgb), 0.2);
+  padding: 8px 10px;
+}
+
+.error-boundary__details > summary {
+  cursor: pointer;
+  color: var(--muted-strong);
+  font-size: 0.82rem;
+}
+
+.error-boundary__stack {
+  margin: 8px 0 0;
+  padding: 8px;
+  border-radius: 6px;
+  background: rgba(var(--shade-rgb), 0.35);
+  color: var(--muted-strong);
+  font-family: monospace;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.error-boundary__hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.error-boundary__hint code {
+  font-family: monospace;
+  font-size: 0.78rem;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(var(--tint-rgb), 0.06);
+}
+
+.error-banner {
+  background: rgba(var(--danger-rgb), 0.08);
+  border-color: rgba(var(--danger-rgb), 0.45);
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.error-banner > span {
+  flex: 1;
+  min-width: 0;
+}
+.warn-banner {
+  background: rgba(230, 184, 110, 0.08);
+  border-color: rgba(230, 184, 110, 0.45);
+  color: var(--amber-5);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.warn-banner > span {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The backend-offline notice: title and sentence read as one line of text, not pushed to the two edges. */
+.backend-offline-banner {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.backend-offline-restart {
+  margin-left: auto;
+}
+.backend-offline-reason {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+}
+.backend-offline-reason pre {
+  margin: 0;
+  max-height: 120px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.75rem;
+}
+.rebuild-output {
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 0.75rem;
+  margin: 0 0 8px 0;
+}
+
+.small-empty {
+  padding: 12px;
+}
+
+/* Tick boxes drawn by the app. The native box in WebKitGTK (Linux) is a white square when empty and a pale blue one
+   with a faint tick when ticked, so on the dark theme "Speculative decoding" on and off looked alike. An empty box is an
+   outline; a ticked one is filled with the accent and carries a dark tick. */
+input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1.5px solid var(--border-control);
+  border-radius: 4px;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+input[type="checkbox"]:checked {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.4l2.6 2.6 5-5.6' fill='none' stroke='%230b0f14' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+input[type="checkbox"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.check-row,
+.checkbox-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.check-row input[type="checkbox"],
+.checkbox-row input[type="checkbox"] {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* ".control-stack label" and ".field-grid label" stack a label over its field and are more specific than
+   .check-row, so a tick box inside them sat centred above its own text (Settings > General, Integrations, and
+   Image Studio's Expert group). */
+.control-stack label.check-row,
+.field-grid label.check-row,
+.server-settings-row label.check-row,
+.control-stack label.checkbox-row,
+.field-grid label.checkbox-row {
+  flex-direction: row;
+  align-items: center;
+}
+
+.toggle-column {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

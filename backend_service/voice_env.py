@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.pack_install_job import PackInstallJob
+from backend_service.helpers.stop_on_cancel import KILL_AFTER_S, children_of, stop_process
 
 # CHAOSENGINE_VOICE_VENV relocates it (tests, and trying the portable lane on a Mac).
 VOICE_VENV_DIR = Path(os.environ.get("CHAOSENGINE_VOICE_VENV") or Path.home() / ".chaosengine" / "voice-venv")
@@ -501,12 +502,7 @@ def _watermark_command(arguments: list[str], cancel: Any) -> None:
             break
         except subprocess.TimeoutExpired:
             if cancel is not None and cancel.is_set():
-                process.terminate()
-                try:
-                    process.communicate(timeout=5)
-                except subprocess.TimeoutExpired:
-                    process.kill()
-                    process.communicate()
+                stop_process(process, wait_s=KILL_AFTER_S, children=children_of(process))
                 raise InterruptedError("cancelled") from None
     if process.returncode != 0:
         raise RuntimeError(f"Installing the watermark component failed: {(output or '')[-800:]}")

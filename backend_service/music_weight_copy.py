@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from backend_service import music_env
+from backend_service.helpers.atomic_file import when_free
 
 CHUNK_BYTES = 8 * 1024 * 1024
 _MIN_MARGIN_BYTES = 1024 ** 3
@@ -94,7 +95,7 @@ def _copy_file(real: Path, target: Path, on_bytes: Callable[[int], None]) -> Non
                 on_bytes(len(chunk))
         if partial.stat().st_size != size:
             raise WeightCopyError(f"{real.name} was not copied completely ({partial.stat().st_size} of {size} bytes).")
-        os.replace(partial, target)
+        when_free(lambda: os.replace(partial, target))
     except BaseException:
         partial.unlink(missing_ok=True)
         raise

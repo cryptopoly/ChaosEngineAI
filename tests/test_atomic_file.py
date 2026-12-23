@@ -1,6 +1,7 @@
 """Every small file the app saves (SB-08): two saves at once, a file another program holds, a save that fails."""
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import json
 import os
@@ -15,10 +16,13 @@ from collections.abc import Callable
 from pathlib import Path
 from unittest import mock
 
-from backend_service import licence_gate, lipsync_score_addon, music_library, sdcpp_release, voice_library
+from backend_service import (
+    licence_gate, lipsync_score_addon, music_library, music_weight_copy, sdcpp_release, voice_kokoro_onnx, voice_library,
+)
 from backend_service.ffmpeg_fetch import install as ffmpeg_install
 from backend_service.helpers import (
-    atomic_file, audio_metadata, gguf_header, hf_stats, hub_selection, output_metadata, persistence, secret_store,
+    atomic_file, audio_metadata, gguf_header, hf_stats, hub_selection, model_import, output_metadata, persistence, secret_store,
+    settings,
 )
 from backend_service.helpers.settings import DataLocation
 from backend_service.inference import _tensorfold_native
@@ -208,6 +212,26 @@ class DownloadedFileTests(unittest.TestCase):
             lipsync_score_addon.download_face_model(target, self._opener(b"data"))
         self.assertEqual([p.name for p in self.root.iterdir()], ["face.task"])
 
+    def test_kokoro_voice(self) -> None:
+        with mock.patch.object(voice_kokoro_onnx, "kokoro_dir", lambda: self.root), \
+                mock.patch.object(voice_kokoro_onnx, "_FILES", (("voices.bin", "https://example.invalid/voices.bin"),)), \
+                mock.patch.dict(voice_kokoro_onnx._status), \
+                mock.patch.object(voice_kokoro_onnx.urllib.request, "urlopen", self._opener(b"data")):
+            voice_kokoro_onnx._download_worker()
+            self.assertEqual(voice_kokoro_onnx.download_status()["state"], "completed")
+        self.assertEqual({p.name: p.read_bytes() for p in self.root.iterdir()}, {"voices.bin": b"data"})
+
+    def test_copied_weights(self) -> None:
+        (self.root / "real").write_bytes(b"data")
+        copied: list[int] = []
+        music_weight_copy._copy_file(self.root / "real", self.root / "music", copied.append)
+        self.assertEqual(copied, [4])
+        with mock.patch("os.symlink", side_effect=OSError(1314, "no rights")), mock.patch("os.link", side_effect=OSError(17, "another drive")), \
+                mock.patch("os.replace", side_effect=[PermissionError(13, "in use"), None]) as replace:
+            model_import._link_or_copy(self.root / "real", self.root / "model")
+        self.assertEqual(replace.call_count, 2)
+        self.assertEqual((self.root / "music").read_bytes(), b"data")
+
     def test_clip_tags(self) -> None:
         clip = self.root / "clip.mp4"
         clip.write_bytes(b"plain")
@@ -279,9 +303,28 @@ class AtomicFileTests(unittest.TestCase):
     def test_what_a_killed_save_left_goes_after_a_day(self) -> None:
         old = [self._killed_save(self.root / name) for name in (
             "chat-sessions.json", ".location.json", "html-challenges/one/manifest.json", "voice/library/1.json")]
-        young = self._killed_save(self.root / "chat-sessions.json", days=0.9)
-        atomic_file.remove_leftovers([self.root, self.root / "never made"])
-        self.assertEqual([path.exists() for path in (*old, young)], [False] * 4 + [True])
+        kept = [self._killed_save(self.root / name, days) for name, days in (
+            ("chat-sessions.json", 0.9), ("html-challenges/manifest.json", 2), ("html-challenges/one/more/a.json", 2), ("models/a.json", 2))]
+        with self.assertLogs(atomic_file.logger) as logged:
+            count = atomic_file.remove_leftovers({
+                self.root: [".", "html-challenges/*", "voice/library", "voice/never made"], self.root / "never made": [".", "*"]})
+        self.assertEqual([path.exists() for path in (*old, *kept)], [False] * 4 + [True] * 4)
+        self.assertEqual((count, [line.rpartition(" ")[2] for line in logged.output]), (4, ["4"]))
+
+    def test_a_file_that_cannot_be_deleted_stays_and_the_others_go(self) -> None:
+        left = {self._killed_save(self.root / name) for name in ("a.json", "b.json", "c.json")}
+        held, unlink = min(left), os.unlink
+
+        def refuse(path, **options):
+            if Path(path) == held:
+                raise PermissionError(13, "in use")
+            unlink(path, **options)
+
+        with mock.patch("os.unlink", refuse):
+            self.assertEqual(atomic_file.remove_leftovers({self.root: ["."]}), 2)
+        with mock.patch("os.listdir", side_effect=PermissionError(1, "not allowed")):
+            self.assertEqual(atomic_file.remove_leftovers({self.root: [".", "*"]}), 0)
+        self.assertEqual({path for path in left if path.exists()}, {held})
 
     def test_only_a_file_of_a_save_is_taken_for_one(self) -> None:
         name = self._killed_save(self.root / "chat-sessions.json").name
@@ -295,7 +338,7 @@ class AtomicFileTests(unittest.TestCase):
             path.write_text("mine", encoding="utf-8")
         for path in (*kept, folder):
             os.utime(path, (0, 0))
-        atomic_file.remove_leftovers([self.root])
+        self.assertEqual(atomic_file.remove_leftovers({self.root: ["."]}), 1)
         self.assertFalse((self.root / name).exists())
         self.assertEqual([path.name for path in (*kept, folder) if not path.exists()], [])
 
@@ -307,7 +350,7 @@ class AtomicFileTests(unittest.TestCase):
         (data / "folder").symlink_to(elsewhere.parent)
         (data / elsewhere.name).symlink_to(elsewhere)
         os.utime(data / elsewhere.name, (0, 0), follow_symlinks=False)
-        atomic_file.remove_leftovers([data])
+        self.assertEqual(atomic_file.remove_leftovers({data: [".", "*", "folder"]}), 0)
         self.assertTrue(elsewhere.exists())
         self.assertTrue((data / elsewhere.name).is_symlink())
 
@@ -322,6 +365,17 @@ class AtomicFileTests(unittest.TestCase):
             if thread.name == "save-leftovers":
                 thread.join(60)
         self.assertEqual([path.exists() for path in left], [False, False])
+
+    def test_a_start_looks_in_every_folder_the_app_saves_in_and_in_no_model_folder(self) -> None:
+        home = {"HOME": str(self.root), "USERPROFILE": str(self.root)}
+        env = {key: value for key, value in os.environ.items() if not key.startswith(("CHAOSENGINE_", "HF_", "HUGGINGFACE_", "PYTEST_", "XDG_"))}
+        ran = subprocess.run([sys.executable, "-m", "tests.fixtures.killed_saves"], env={**env, **home}, capture_output=True,
+                             text=True, cwd=Path(__file__).resolve().parents[1])
+        self.assertEqual(ran.returncode, 0, ran.stderr)
+        left, stayed = json.loads(ran.stdout.splitlines()[-1])
+        self.assertEqual(stayed, [".cache/huggingface/hub/models--a--b", ".chaosengine/models/a", "Models/a"])
+        named = [Path(".chaosengine", name).as_posix() for name in (*settings._SAVED_IN_DATA, *settings._SAVED_IN_PROFILE)]
+        self.assertEqual([name for name in named if not fnmatch.filter(left, name)], [], "nothing is saved there")
 
     def test_sha256_of_a_file_longer_than_one_block(self) -> None:
         data = os.urandom((1 << 20) + 7)

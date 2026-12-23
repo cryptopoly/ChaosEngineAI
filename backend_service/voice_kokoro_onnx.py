@@ -15,6 +15,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.atomic_file import when_free
+
 _RELEASE_BASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
 _FILES: tuple[tuple[str, str], ...] = (
     ("kokoro-v1.0.onnx", f"{_RELEASE_BASE}/kokoro-v1.0.onnx"),
@@ -74,7 +76,7 @@ def _download_worker() -> None:
                             _status["progress"] = min(
                                 0.99, downloaded / _TOTAL_BYTES_ESTIMATE
                             )
-                partial.replace(target)
+                when_free(lambda: partial.replace(target))
             except BaseException:
                 # Don't strand a multi-hundred-MB partial next to the
                 # real files — every retry would leak another one.

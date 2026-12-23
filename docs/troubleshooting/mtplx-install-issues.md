@@ -1,114 +1,70 @@
 # MTPLX install issues
 
-The MTPLX installer (`scripts/install-mtplx.sh`, also reachable via
-Setup → Install MTPLX or `./scripts/chaosengine-cli mtplx-install`)
-emits structured `PHASE:` / `OK` / `FAIL:` markers for each step so
-the install log panel can render a clean phase timeline. Here are the
-phases and what each one can fail on.
-
-## Phase 1 — preflight
-
-Checks for native arm64 Python 3.10+. The installer fails with:
-
-- `MTPLX requires native arm64 Python (got: x86_64). Make sure you are
-  not running under Rosetta.`
-
-The mtplx package ships a forked `mlx` that's Apple Silicon only.
-Running under Rosetta won't work even if the Python binary thinks
-it's native. Fix:
+[MTPLX](../features/mtplx.md) runs on Macs with Apple silicon only. **Install MTPLX** is in the launch settings of a
+model that can use it. The same install from a terminal:
 
 ```bash
-# Confirm arm64
-file $(which python3)
-# Should report: Mach-O 64-bit executable arm64
-
-# If you're getting x86_64, your shell is in Rosetta. Open a new
-# Terminal *without* "Open using Rosetta" checked.
-arch -arm64 ./scripts/install-mtplx.sh
+./scripts/chaosengine-cli mtplx-install --wait
 ```
 
-You may also need a fresh Python:
+It goes through the steps below and says which one failed.
+
+## 1. Check (`preflight`)
+
+Needs a native Apple silicon Python, 3.11 or newer. Two messages are possible:
+
+- `MTPLX requires native arm64 Python (got: x86_64)`: the terminal runs under Rosetta. In Finder, open **Get Info** on
+  your terminal program, untick **Open using Rosetta** and open it again.
+- `MTPLX requires Python 3.11+`: install a newer Python and name it:
 
 ```bash
-brew install python@3.12  # native arm64
+brew install python@3.12
 PYTHON=/opt/homebrew/bin/python3.12 ./scripts/install-mtplx.sh
 ```
 
-## Phase 2 — creating-venv
+## 2. Create its folder (`creating-venv`)
 
-Creates `~/.chaosengine/mtplx-venv/`. If a previous venv exists, it's
-wiped first.
+MTPLX goes into `~/.chaosengine/mtplx-venv/`, apart from the rest of the app. An older copy there is replaced. If this
+step fails, check that you can write to `~/.chaosengine/` and that the disk has space.
 
-Failure modes are rare here — usually permission errors on
-`~/.chaosengine/`. Make sure the directory is writable.
+## 3. Download (`installing`)
 
-## Phase 3 — installing
+Installs `mtplx` 3.1.0 or newer, below 4. Most failures are network errors: start the install again.
 
-Runs `pip install --upgrade mtplx` inside the isolated venv. This is
-where most failures happen because pip pulls the forked `mlx` as a
-transitive dep and builds Metal kernels.
+## 4. Test (`verifying`)
 
-Typical failures:
-
-- **Network errors** — flaky PyPI / Hugging Face. Re-run.
-- **Build errors on the forked mlx** — usually a missing Xcode
-  command-line tool. `xcode-select --install` then re-run.
-- **`metal-cpp not found`** — older macOS. The mtplx fork needs
-  macOS 13+; older versions can't compile the Metal kernels.
-
-The full pip log goes to stderr; the install log panel surfaces the
-last 200 lines on failure.
-
-## Phase 4 — verify
-
-Imports `mtplx` from the isolated venv and writes the version marker
-to `~/.chaosengine/bin/mtplx.version`. If verify fails after a clean
-install, the package is broken somehow — try:
+Starts the new copy once and writes its version to `~/.chaosengine/bin/mtplx.version`. If this fails, remove the folder
+and install again:
 
 ```bash
 rm -rf ~/.chaosengine/mtplx-venv
 ./scripts/install-mtplx.sh
 ```
 
-## Refreshing the capability probe
+## Installed, but the app does not see it
 
-The backend caches the `mtplxAvailable` flag at startup. After
-installing MTPLX:
+The app looks for engines at its start and after its own installs. After an install from a terminal:
 
 ```bash
 ./scripts/chaosengine-cli setup-refresh
+./scripts/chaosengine-cli mtplx-status | jq '.installed, .version'
 ```
 
-This re-runs the probe. The diagnostics snapshot should then show:
+## Installed, but replies still come from MLX
 
-```json
-{
-  "capabilities": {
-    "mtplxAvailable": true,
-    "mtplxPythonPath": "/Users/<you>/.chaosengine/mtplx-venv/bin/python"
-  }
-}
+Look at **Model details** under a reply: **Note** says why MTPLX was not used. The usual reasons:
+
+- speculative decoding is off in the launch settings;
+- the model has no MTP heads. See the list in [MTPLX](../features/mtplx.md#supported-model-registry);
+- TensorFold serves the same model and comes first.
+
+To try it from a terminal:
+
+```bash
+./scripts/chaosengine-cli load <repo> --spec
 ```
 
-## "MTPLX is installed but `runtimeNote` still says only `mlx`"
-
-If you've installed MTPLX, refreshed capabilities, and verified the
-model is in `MTP_MODEL_MAP`, but the engine still doesn't route
-through MTPLX:
-
-1. Inspect the load result's full `runtimeNote`. It usually carries
-   the actual fallback reason ("mtplx fallback: port already bound",
-   "mtplx fallback: subprocess crashed during load").
-2. Check the diagnostics snapshot's `recentErrors` block.
-3. From the CLI, try a manual MTPLX-only load:
-   ```bash
-   ./scripts/chaosengine-cli load <repo> --backend mlx --spec
-   ```
-   The `--backend mlx --spec` combination forces the routing decision
-   that `_select_engine` would make. If this fails, you'll see the
-   exact engine startup error in the response.
-
-## Uninstalling MTPLX
+## Remove MTPLX
 
 ```bash
 rm -rf ~/.chaosengine/mtplx-venv
@@ -116,11 +72,7 @@ rm -f  ~/.chaosengine/bin/mtplx.version
 ./scripts/chaosengine-cli setup-refresh
 ```
 
-The backend will report `mtplxAvailable: false` and the launch modal
-will hide the MTPLX-only branch.
-
 ## See also
 
-- [MTPLX deep dive](../features/mtplx.md)
+- [MTPLX](../features/mtplx.md)
 - [Engine routing](../architecture/routing.md)
-- [Adding checks](../testing/adding-checks.md) — assert MTPLX behaviour in E2E

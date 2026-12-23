@@ -7,7 +7,8 @@ prefer them (a pack that does not run on this computer is skipped). ``reason`` i
 on the maker's own figures or on an older release of the same model, with no independent comparison.
 
 A model that is not listed has no rank: it is never called worse, and it is recommended only when no ranked
-model runs on the computer but it can do the job (``unranked`` is the line a person then reads, marked thin).
+model runs on the computer but it can do the job: the newest such model (``UNRANKED`` and the lines beside it are what
+a person then reads, marked thin).
 ``fallback`` names another job whose ranks order those stand-ins first, with its own line: music without vocals
 falls back to the song models, which make it when the lyrics are left out. A job with no ranks has no evidence
 good enough to rank on. ``helpers.model_advice`` turns the ranks into the pick for one
@@ -36,8 +37,11 @@ _CLONE_SOURCE = ("EchoBench (five cloning models), a cross-language cloning stud
                  "Analysis same-voice arena")
 _CLONE_CHECKED = "2026-12-20"
 _NO_STT_RANK = "the app's own default order; no speech to text board was read"
-# Said of a model picked only because nothing ranked runs on the computer.
+# Said of a model picked only because nothing ranked runs on the computer: the only model that can do the job there, the
+# newest of several (or as new as another), or one of several (it is installed already, and a newer one is not).
 UNRANKED = "No ranking found for this model. It is the one that can do this on this computer."
+UNRANKED_NEWEST = "No ranking found for this model. No newer one can do this on this computer."
+UNRANKED_ABLE = "No ranking found for this model. It can do this on this computer."
 
 _QWEN_IMAGE_2_1 = ["Qwen/Qwen-Image-2.1-mflux-q8", "Qwen/Qwen-Image-2.1-mflux", "leejet/Qwen-Image-2.1-GGUF-q4k"]
 _FLUX_3_KLEIN = [

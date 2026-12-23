@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from backend_service import sdcpp_release
+from backend_service.catalog.advice import ADVICE_JOBS
 from backend_service.catalog.image_models import IMAGE_MODEL_FAMILIES
 from backend_service.catalog.video_models import VIDEO_MODEL_FAMILIES
 from backend_service.helpers import engine_presence, model_advice
@@ -203,12 +204,13 @@ class AdviceTests(unittest.TestCase):
             with cannot_install("sdcpp"):
                 best = picks_on(card, missing={"sdcpp"})["pictures"]["best"]
             self.assertEqual(best and best["id"], model, f"NVIDIA {gb} GB")
-        sdxl, klein, ltx, wan = ("stabilityai/stable-diffusion-xl-base-1.0", "black-forest-labs/flux-3-image-klein",
-                                 "Lightricks/LTX-Video", "Wan-AI/Wan2.2-TI2V-5B-Diffusers")
+        sdxl, klein = "stabilityai/stable-diffusion-xl-base-1.0", "black-forest-labs/flux-3-image-klein"
+        wan_q8, wan, kandinsky = ("samuelchristlie/Wan2.1-T2V-1.3B-GGUF-q8", "Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
+                                  "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers")
         for gb, picture, clip, from_picture in (
             (16, None, None, None), (24, None, None, None), (32, (sdxl, "slow"), None, None),
-            (48, (klein, "slow"), (ltx, "slow"), None), (64, (klein, ""), (ltx, "slow"), None),
-            (96, (klein, ""), (ltx, ""), (wan, "slow")), (128, (klein, ""), (ltx, ""), (wan, "")),
+            (48, (klein, "slow"), (wan_q8, "slow"), None), (64, (klein, ""), (wan, "slow"), None),
+            (96, (klein, ""), (kandinsky, "slow"), (kandinsky, "slow")), (128, (klein, ""), (kandinsky, "slow"), (kandinsky, "slow")),
         ):
             pc = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": gb})
             with cannot_install("sdcpp"):
@@ -217,6 +219,45 @@ class AdviceTests(unittest.TestCase):
                 best = picks[job]["best"]
                 self.assertEqual(best and (best["id"], "slow" if best["slow"] else ""), expected, f"PC {gb} GB, {job}")
                 self.assertEqual(bool(best and best["slow"]), bool(best and best["tight"]))
+
+    def test_more_memory_never_gives_a_worse_pick(self):
+        """Every kind of computer in the sizes that are sold, with and without stable-diffusion.cpp: a computer with at least
+        as much of everything gets a model ranked at least as high, or as new where nothing ranked runs. Where nothing ranked
+        makes clips, words and a picture go to one model (the box beside them says "to use your pictures, choose ...")."""
+        def released(row):
+            return min(other["releaseDate"] for other in ROWS.values() if other["repo"] == row["repo"])
+
+        def place(job, pick):  # a higher rank first, then a newer model, then nothing at all
+            if pick is None:
+                return (2, 0)
+            ranks = [index for index, rank in enumerate(ADVICE_JOBS[job]["ranks"]) if pick["id"] in rank["models"]]
+            if ranks:
+                return (0, ranks[0])
+            return (1, -int(released(ROWS[pick["id"]]).replace("-", "")) if pick["id"] in ROWS else 0)
+
+        def mac(gb):
+            return {"platform": "darwin", "arch": "arm64", "totalMemoryGb": gb}
+
+        def pc(gb, **card):
+            return {"platform": "win32", "arch": "amd64", "totalMemoryGb": gb, **card}
+
+        kinds = {
+            "Mac": {(gb, 0): mac(gb) for gb in (8, *MACS)},
+            "NVIDIA": {(ram, gb): pc(ram, gpuVramTotalGb=gb) for ram in (16, 32, 64) for gb in (6, *CARDS, 80, 96)},
+            "AMD or Intel": {(gb, 0): pc(gb, vulkanGraphics=True) for gb in (8, 16, 24, 32, 48, 64, 96, 128)},
+            "no card": {(gb, 0): pc(gb) for gb in (8, 16, 24, 32, 48, 64, 96, 128)},
+        }
+        for missing in ((), ("sdcpp",)):
+            for kind, computers in kinds.items():
+                with cannot_install("sdcpp"), mock.patch("backend_service.helpers.hardware_class._is_this_machine", return_value=False):
+                    picks = {size: picks_on(hardware_class(facts), missing=missing) for size, facts in computers.items()}
+                for size, jobs in picks.items():
+                    for job, pick in ((job, both["best"]) for job, both in jobs.items()):
+                        for other, less in ((o, p[job]["best"]) for o, p in picks.items() if o != size and all(a <= b for a, b in zip(o, size))):
+                            self.assertLessEqual(place(job, pick), place(job, less), (kind, missing, job, other, less, size, pick))
+                    words, picture = jobs["clip-from-words"]["best"], jobs["clip-from-picture"]["best"]
+                    if picture and place("clip-from-picture", picture)[0] == 1:
+                        self.assertEqual(words["id"], picture["id"], (kind, missing, size))
 
     def test_a_model_whose_engine_the_app_installs_stays_the_pick_and_says_so(self):
         """The 18 computers get the picks they would get with every engine there, stable-diffusion.cpp's included."""

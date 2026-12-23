@@ -8,7 +8,7 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from backend_service.catalog.advice import ADVICE_JOBS, ranked_ids
+from backend_service.catalog.advice import ADVICE_JOBS, UNRANKED, UNRANKED_ABLE, UNRANKED_NEWEST, ranked_ids
 from backend_service.catalog.image_models import IMAGE_MODEL_FAMILIES
 from backend_service.catalog.image_upscale_models import UPSCALE_MODEL_ID
 from backend_service.catalog.music_models import MUSIC_MODEL_FAMILIES
@@ -127,12 +127,10 @@ class RecommendTests(unittest.TestCase):
                          {"best": None, "faster": None})
 
     def test_with_no_ranked_model_that_runs_one_that_can_do_the_job_stands_in(self):
-        from backend_service.catalog.advice import UNRANKED
-
         rows = [row(QWEN, "wont-fit"), row(IRIS, "tight"), row("org/other"), row("org/installed", installed=True),
                 row("org/limited", installed=True, territoryGate={"key": "x"})]
         best = self.pick(rows)["best"]
-        self.assertEqual((best["id"], best["thin"], best["reason"]), ("org/installed", True, UNRANKED))
+        self.assertEqual((best["id"], best["thin"], best["reason"]), ("org/installed", True, UNRANKED_ABLE))
         self.assertIsNone(self.pick(rows)["faster"])
         self.assertEqual(self.pick([row(IRIS, "tight"), row("org/other")])["best"]["id"], "org/other")  # comfortable first
         # A ranked model that runs always comes before a stand-in.
@@ -143,6 +141,52 @@ class RecommendTests(unittest.TestCase):
         self.assertIsNone(model_advice.recommend("clip-from-picture", [row("org/words", **takes_none)])["best"])
         look = model_advice.recommend("pictures-look", [row(IRIS, **takes_none), row("org/look", pictureInput={"use": "look", "count": 4})])
         self.assertEqual(look["best"]["id"], "org/look")
+
+    def test_the_stand_in_is_the_newest_model_that_runs_and_the_line_says_what_is_true(self):
+        def made(model_id, status, released, **extra):
+            return row(model_id, status, releaseDate=released, **extra)
+
+        old, new = made("org/old", "fits", "2024-11"), made("org/new", "tight", "2025-07")
+        for rows in ([old, new], [new, old]):  # never the order of the catalogue
+            best = self.pick(rows)["best"]
+            self.assertEqual((best["id"], best["tight"], best["reason"]), ("org/new", True, UNRANKED_NEWEST))
+        # "The one that can do this" only where it is the only one: not beside a row that is left out for another reason.
+        self.assertEqual(self.pick([old, made("org/new", "wont-fit", "2025-07")])["best"]["reason"], UNRANKED)
+        for mine, others in ((made("org/old", "fits", "2024-11", installed=True), [new]),
+                             (made("org/new", "tight", "2025-07", installed=True), [old])):
+            expected = UNRANKED_ABLE if mine["id"] == "org/old" else UNRANKED_NEWEST
+            for only in (False, True):  # a film's Automatic looks at what is on disk, and says no more than is true
+                best = self.pick([mine, *others], installed_only=only)["best"]
+                self.assertEqual((best["id"], best["reason"]), (mine["id"], expected))
+
+    def test_a_later_build_does_not_make_a_stand_in_newer(self):
+        def build(model_id, status, released, size, repo="org/model"):
+            return row(model_id, status, releaseDate=released, repo=repo, sizeGb=size)
+
+        first, four, eight = (build("org/model", "tight", "2024-11", 9.0), build("org/model-q4", "tight", "2025-03", 2.0),
+                              build("org/model-q8", "tight", "2025-03", 4.0))
+        other = build("org/other", "tight", "2025-01", 1.0, repo="org/other")
+        self.assertEqual(self.pick([first, four, eight, other])["best"]["id"], "org/other")
+        # Of one model's builds: a comfortable one, then the one its makers released, then the larger file.
+        self.assertEqual(self.pick([eight, four, first])["best"]["id"], "org/model")
+        best = self.pick([four, eight])["best"]
+        self.assertEqual((best["id"], best["reason"]), ("org/model-q8", UNRANKED))  # two builds, one model
+        self.assertEqual(self.pick([first, {**four, "fit": {"status": "fits"}}, eight])["best"]["id"], "org/model-q4")
+
+    def test_a_rank_without_votes_never_replaces_a_better_ranked_model_that_just_fits(self):
+        self.assertTrue(next(rank for rank in ADVICE_JOBS["pictures"]["ranks"] if IDEOGRAM in rank["models"])["thin"])
+        for only in (False, True):
+            picks = self.pick([row(KLEIN_GGUF, "tight", installed=True), row(IDEOGRAM, installed=True)], installed_only=only)
+            self.assertEqual((picks["best"]["id"], picks["best"]["tight"]), (KLEIN_GGUF, True))
+            self.assertNotIn("better", picks["best"])
+        # The best of those that just fit, and nothing changes where votes say how large the step is or it does not run.
+        self.assertEqual(self.pick([row(QWEN, "tight"), row(KLEIN, "tight"), row(IDEOGRAM)])["best"]["id"], QWEN)
+        self.assertEqual(self.pick([row(QWEN, "tight"), row(KLEIN), row(IDEOGRAM)])["best"]["id"], KLEIN)
+        self.assertEqual(self.pick([row(KLEIN_GGUF, "wont-fit"), row(IDEOGRAM)])["best"]["id"], IDEOGRAM)
+        # Songs and music without vocals from a song model are the same choice.
+        ace, step, both = "ACE-Music/ACE-Music-V1-Flash", "ACE-Step/Ace-Step1.5", ["songs", "instrumental"]
+        rows = [row(step, makes=both), row(ace, "tight", makes=both)]
+        self.assertEqual([model_advice.recommend(job, rows)["best"]["id"] for job in ("song", "instrumental")], [ace, ace])
 
     def test_music_without_vocals_falls_back_to_a_song_model_that_makes_it(self):
         ace, step = "ACE-Music/ACE-Music-V1-Flash", "ACE-Step/Ace-Step1.5"

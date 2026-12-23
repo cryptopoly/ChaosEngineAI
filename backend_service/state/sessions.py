@@ -45,14 +45,13 @@ from fastapi import HTTPException
 from backend_service.helpers.persistence import _default_chat_variant
 from backend_service.models import UpdateSessionRequest
 from backend_service.state._helpers import (
-    _build_history_with_reasoning,
     _compose_chat_system_prompt,
     _legacy_title_from_prompt,
     _title_from_prompt,
     _title_variant_pattern,
 )
 from backend_service.state.documents import copy_session_documents, session_docs_dir
-from backend_service.state.replies import ReplyCount, reply_failure, with_unanswered_joined
+from backend_service.state.replies import ReplyCount, SentThread, reply_failure
 from backend_service.state.turns import delete_message, give_message_ids, named_place, restore_message
 
 
@@ -356,14 +355,15 @@ def _write_variant(
     what: str,
     model_ref: str,
     model_name: str,
+    sent: SentThread,
     more_metrics: dict[str, Any] | None = None,
     **ask: Any,
 ) -> dict[str, Any]:
-    """Have the loaded model answer ``ask`` and keep the answer as a variant of ``target``. The state lock is taken only
+    """Have the loaded model answer ``sent`` and keep the answer as a variant of ``target``. The state lock is taken only
     for the second part (BC-07), so the chat may have changed by then. Returns a copy of the chat."""
     started_at = time.perf_counter()
     try:
-        result = state.runtime.generate(**ask)
+        result = sent.asking(state.runtime.generate)(prompt=sent.prompt, history=sent.history, **ask)
     except Exception as exc:  # not only RuntimeError: an engine can also lose its connection or answer nonsense
         failure = reply_failure(state, exc)
         state.add_log("chat", "error", f"{what} generation failed: {failure.text}")
@@ -442,9 +442,6 @@ def add_message_variant(
                 raise ValueError(
                     f"Variant prompt must come from the user message before it, got role {user_msg.get('role')}"
                 )
-            thread, prompt = with_unanswered_joined(earlier, str(user_msg.get("text") or ""))
-            history = _build_history_with_reasoning(thread, preserve_reasoning=False)
-
             loaded = state.runtime.loaded_model
             if loaded is None:
                 raise ValueError("Load the override model before requesting a variant")
@@ -456,6 +453,9 @@ def add_message_variant(
                     f"Loaded runtime is {loaded.ref}, but variant requested {model_ref}. "
                     "Load the desired model first via My Models, then retry."
                 )
+            system_prompt = _compose_chat_system_prompt(None)
+            sent = SentThread(earlier, str(user_msg.get("text") or ""), context_tokens=loaded.contextTokens,
+                              max_tokens=max_tokens, system_prompt=system_prompt)
             counted.begin()  # for no chat: a Retry in this one need not wait for it, and nobody can stop it
 
         return _write_variant(
@@ -464,9 +464,8 @@ def add_message_variant(
             model_ref=model_ref,
             model_name=model_name,
             more_metrics={"canonicalRepo": canonical_repo, "modelSource": source, "modelPath": path, "backend": backend},
-            prompt=prompt,
-            history=history,
-            system_prompt=_compose_chat_system_prompt(None),
+            sent=sent,
+            system_prompt=system_prompt,
             max_tokens=max_tokens,
             temperature=temperature,
         )
@@ -513,12 +512,12 @@ def delve_message(
             loaded = state.runtime.loaded_model
             if loaded is None:
                 raise ValueError("Load a model before requesting a Delve pass")
-            thread, user_prompt = with_unanswered_joined(earlier, str(user_msg.get("text") or ""))
-            history = _build_history_with_reasoning(thread, preserve_reasoning=False)
-            # Append the user prompt + original answer as context, then
+            # The user prompt + original answer are the context, then
             # ask the model to delve into it.
-            history.append({"role": "user", "text": user_prompt})
-            history.append({"role": "assistant", "text": str(target.get("text") or "")})
+            sent = SentThread(
+                [*earlier, user_msg, {"role": "assistant", "text": target.get("text")}],
+                "Apply the Critique / Revised answer treatment to the assistant's previous response.",
+                context_tokens=loaded.contextTokens, max_tokens=max_tokens, system_prompt=critique_system)
             counted.begin()  # for no chat: a Retry in this one need not wait for it, and nobody can stop it
 
         return _write_variant(
@@ -526,11 +525,7 @@ def delve_message(
             what="Delve",
             model_ref=loaded.ref,
             model_name="Delve critique",
-            prompt=(
-                "Apply the Critique / Revised answer treatment to the assistant's "
-                "previous response."
-            ),
-            history=history,
+            sent=sent,
             system_prompt=critique_system,
             max_tokens=max_tokens,
             temperature=temperature,

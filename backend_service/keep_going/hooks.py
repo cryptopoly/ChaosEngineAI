@@ -76,7 +76,8 @@ class AppHooks:
             session = self._session(run.session_id)
             messages = list(session["messages"]) if session else []
             loaded = self.state.runtime.loaded_model
-            context = (run.template.get("contextTokens") or getattr(loaded, "contextTokens", None)
+            asked, has = run.template.get("contextTokens"), getattr(loaded, "contextTokens", None)
+            context = (min(asked, has) if asked and has else asked or has  # as the turn itself does
                        or self.state._launch_preferences().get("contextTokens") or 32768)
         budget = _history_token_budget(
             context_tokens=int(context), max_tokens=int(run.template.get("maxTokens") or 4096),

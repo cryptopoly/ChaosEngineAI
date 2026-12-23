@@ -26,7 +26,7 @@ from typing import Any
 
 from backend_service.catalog.capabilities import trusts_remote_code
 from backend_service import vllm_venv
-from backend_service.helpers.request_guards import RequestNotUsable
+from backend_service.helpers.request_guards import ContextFull, RequestNotUsable
 from backend_service.inference._constants import MLX_LOAD_TIMEOUT_SECONDS, non_stream_timeout_seconds
 from backend_service.inference._utils import _find_open_port, _now_label, _read_text_tail
 from backend_service.inference._vllm_server import (
@@ -73,7 +73,7 @@ def request_error(exc: urllib.error.HTTPError, context_tokens: int) -> RuntimeEr
     if exc.code != 400:
         return RuntimeError(message)
     if param == "input_tokens":
-        message = (
+        return ContextFull(
             f"The conversation is longer than the loaded context ({context_tokens:,} tokens). "
             "Load the model with a larger context, or start a new chat."
         )

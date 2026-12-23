@@ -12,9 +12,11 @@ from typing import Any
 
 from starlette.responses import StreamingResponse
 
+from backend_service.helpers.request_guards import ContextFull
 from backend_service.inference._ended_engine import EngineLost, forget_ended_engine
 from backend_service.inference._reply_stop import stoppable
 from backend_service.inference._server_reply import CONNECTION_ERRORS
+from backend_service.state._helpers import _build_history_with_reasoning, _estimate_tokens, _history_token_budget
 
 
 class ReplyCount:
@@ -220,3 +222,99 @@ def with_unanswered_joined(messages: list[dict[str, Any]], prompt: str) -> tuple
         elif before.get("text") != message.get("text"):
             joined[-1] = {**message, "text": f"{before.get('text') or ''}\n\n{message.get('text') or ''}"}
     return joined[:-1], str(joined[-1]["text"])
+
+
+class SentThread:
+    """What the model gets of a thread with a new message: as many of the newest ``messages`` as fit the context beside
+    the prompts, the tools and the reply (``history``), and the message, with those before it that got no answer and fit
+    (``prompt``). The new message is never cut, and what is left out stays in the thread on screen."""
+
+    def __init__(self, messages: list[dict[str, Any]], prompt: str, *, context_tokens: int, max_tokens: int,
+                 system_prompt: str | None, tool_tokens: int = 0) -> None:
+        self._messages, self._new = messages, prompt
+        self._max_tokens, self._system_prompt, self._tool_tokens = max_tokens, system_prompt, tool_tokens
+        self._context_tokens = context_tokens
+        self._fit(context_tokens)
+
+    def _fit(self, context_tokens: int, added: int = 0) -> None:
+        def room(prompt: str, reply_tokens: int) -> int:
+            return _history_token_budget(
+                context_tokens=context_tokens, max_tokens=reply_tokens, system_prompt=self._system_prompt,
+                prompt=prompt, tool_tokens=self._tool_tokens + added)
+
+        # The user sees the messages just before this one as sent: they go with it when they fit, whatever that leaves
+        # for the reply.
+        earlier, waiting, prompt = list(self._messages), [], self._new
+        while earlier and earlier[-1].get("role") == "user":
+            more = [earlier.pop(), *waiting]
+            joined = with_unanswered_joined(more, self._new)[1]
+            if room(joined, 0) > 1:
+                waiting, prompt = more, joined
+        left = room(prompt, self._max_tokens)
+        window = _build_history_with_reasoning(
+            earlier, token_budget=left, reply_tokens=room(prompt, 0) - left,
+            # Don't replay prior <think> reasoning: upstream chat templates (Qwen3 / DeepSeek-R1) strip it, and
+            # re-feeding it bloats the prompt every turn.
+            preserve_reasoning=False)
+        self.history, self.prompt = with_unanswered_joined(window, prompt)
+
+    def cut(self, excess: int | None, since: list[dict[str, Any]] | None = None) -> bool:
+        """Leave out more, for an engine that counted ``excess`` tokens more than its context holds: the estimate was
+        too low for this text. ``since``: what a reply with tools has added to the thread. False when nothing is left
+        to leave out.
+
+        What stays may be just the part that holds more than estimated (the newest messages are in another script), and
+        what goes the part that holds less (tables padded with spaces). So three times the excess goes, but never more
+        than leaves a third of the context, which fits whatever the text is: a token is at least one byte, and an
+        estimated token at most three (nearly four in Syriac, Thaana and N'Ko, which the room kept for the reply makes
+        up for)."""
+        if not self.history and self.prompt == self._new:
+            return False
+        added = sum(_estimate_tokens(f"{m.get('text')}{m.get('tool_calls') or ''}") for m in since or ())
+        texts = [self._system_prompt or "", self.prompt, *(m["text"] for m in self.history)]
+        third = self._context_tokens // 3
+        sent = sum(map(_estimate_tokens, texts)) + self._tool_tokens + added
+        self._fit(third if excess is None else max(third, sent - 3 * excess), added)
+        return True
+
+    def asking(self, generate: Callable[..., Any]) -> Callable[..., Any]:
+        """``generate``, asked once more with less of the thread when the engine refuses the first request as longer
+        than its context. Also for the agent loop, which goes on from ``history`` and ``prompt`` as they were."""
+        had = len(self.history) + 1
+
+        def ask(*, prompt: str, history: list[dict[str, Any]], **rest: Any) -> Any:
+            since = history[had:] if len(history) >= had else None
+
+            def send() -> Any:
+                if since is None:
+                    return generate(prompt=self.prompt, history=self.history, **rest)
+                asked = {"role": "user", "text": self.prompt}
+                return generate(prompt=prompt, history=[*self.history, asked, *since], **rest)
+
+            try:
+                return send()
+            except ContextFull as exc:
+                if not self.cut(exc.excess, since):
+                    raise
+                return send()
+
+        return ask
+
+    def asking_streamed(self, generate: Callable[..., Iterator[Any]]) -> Callable[..., Iterator[Any]]:
+        """The same for a streamed reply without tools."""
+        def ask(*, prompt: str, history: list[dict[str, Any]], **rest: Any) -> Iterator[Any]:
+            chunks = generate(prompt=self.prompt, history=self.history, **rest)
+            first = []
+            try:
+                for chunk in chunks:
+                    first.append(chunk)
+                    if chunk.text or chunk.reasoning:  # a refusal comes before the first word
+                        break
+            except ContextFull as exc:
+                if not self.cut(exc.excess):
+                    raise
+                first, chunks = [], generate(prompt=self.prompt, history=self.history, **rest)
+            yield from first
+            yield from chunks
+
+        return ask

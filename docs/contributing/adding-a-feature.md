@@ -1,8 +1,8 @@
 # Adding a feature
 
 The discoverability invariant: **every feature ships with at least one
-E2E check**. The pre-build gate enforces this — phase 9 runs the E2E
-smoke suite, and a feature without a check is invisible to that smoke.
+E2E check**. The pre-build gate runs the E2E
+smoke suite, and a feature without a check is invisible to it.
 
 This page is the checklist to follow when landing a feature, big or
 small.
@@ -99,17 +99,8 @@ Then build the docs locally:
 ./scripts/pre-build-check.sh
 ```
 
-This runs:
-
-1. Python tests
-2. TypeScript tests
-3. TypeScript type-check
-4. Licence notices
-5. Cache strategy validation
-6. Upstream dependency check
-7. Binary availability
-8. i18n locale validation
-9. E2E smoke
+[Pre-build check](../testing/pre-build-check.md) lists what it runs, from the
+Python and TypeScript tests to the E2E smoke.
 
 Everything must be green before merging.
 

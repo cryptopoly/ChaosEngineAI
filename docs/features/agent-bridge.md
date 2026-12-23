@@ -21,7 +21,7 @@ at once.
 4. Ask the agent for something: "make a poster of a lighthouse at dusk, then a 3 second clip of waves
    and a one-line voiceover".
 
-The agent guide ([`AGENTS.md`](../../AGENTS.md) at the repo root, shipped inside the app) tells an agent everything
+The agent guide ([`AGENTS.md`](https://github.com/cryptopoly/ChaosEngineAI/blob/staging/AGENTS.md) at the repo root, shipped inside the app) tells an agent everything
 below in one read; see [Agent guide](#agent-guide).
 
 Optional: copy [`SKILL.md`](agent-bridge/SKILL.md) into `~/.claude/skills/chaosengine/` so Claude knows

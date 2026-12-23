@@ -7,14 +7,13 @@ ChaosEngineAI distinguishes between two model registries:
 - **Library** — actual model weights on disk. Discovered by scanning
   configured model directories.
 
-The launch modal pulls candidates from both: a model in your library
-plus matching catalog metadata gives you a one-click launch with
-pre-populated defaults; a model in the catalog you haven't downloaded
-yet shows up with a Download button.
+**Chat > Models** shows both: a downloaded model with matching catalog
+metadata loads with good settings already filled in; a catalog model you
+have not downloaded has a Download button.
 
 ## Catalog
 
-Three submodules:
+The main modules:
 
 | File | Purpose |
 |---|---|
@@ -25,19 +24,19 @@ Three submodules:
 Each entry is a typed dict carrying:
 
 - **`repo`** — canonical Hugging Face repo id.
-- **`family`** — group key for the launch modal (`qwen3-coder-next`,
-  `flux`, `wan-2-1`, etc.).
-- **`name`**, **`description`**, **`tags`**.
-- **`params`** — parameter count (`"14B"`, `"35B-A3B"`).
-- **`format`** — `"safetensors"`, `"gguf"`, `"mlx"`.
-- **`capabilities`** — typed flags (`chat`, `code`, `vision`,
-  `reasoning`, `tools`, `multilingual`, `thinking`).
+- **`id`**, **`name`**, **`note`**, **`licence`**.
+- **`paramsB`**, **`sizeGb`** — parameters in billions, download size.
+- **`format`**, **`quantization`** — for example `"GGUF"`, `"Q4_0"`.
+- **`capabilities`** — for example `vision`, `reasoning`, `coding`.
+- **`backend`**, **`launchMode`** — the engine, and whether the weights have
+  to be converted first.
 - **`defaultSteps`** + **`cfgOverride`** for diffusion models.
 - **`ggufRepo` / `ggufFile`** for GGUF variants pinned to a specific
   quant.
 - **`distillRepo` / `distillTransformer*`** for distill LoRA / fp8
   transformer combos.
-- **`runtime`** — `"mlx-video"`, `"sdcpp"`, `"diffusers"`.
+- **`runtime`** for diffusion models — a label such as
+  `"diffusers WanPipeline"`.
 
 The catalog is **append-only** for stable model refs; once a row ships
 in a release, removing it would break existing user sessions that
@@ -49,9 +48,8 @@ The library is whatever's on disk under the configured model
 directories. Settings → Storage exposes the directory list; the
 defaults are:
 
-- `~/AI_Models/` — the app's primary model root.
-- Hugging Face cache (`~/.cache/huggingface/hub/`) — symlinked /
-  resolved through `huggingface_hub`.
+- Hugging Face cache (`~/.cache/huggingface/hub/`): where downloads go.
+- `~/.cache/mlx/` and `~/Models/`.
 - Any custom directories you add (shared model folders, network shares).
 
 The library scanner walks each directory, identifies safetensors / GGUF
@@ -71,11 +69,7 @@ for community quants whose paths don't carry the canonical org prefix.
 
 **Watch-out:** when no exact catalog match exists for a community
 quant, the matcher picks the closest variant by family + format +
-bits, which can silently mis-assign a model to the wrong catalog row.
-The FU-041 fix added an explicit
-`lmstudio-community/Qwen3-Coder-Next-MLX-4bit` catalog variant for
-exactly this reason (it was being mis-canonicalised as the unrelated
-dense Qwen3.6-27B).
+bits, which can silently assign a model to the wrong catalog row.
 
 When you add a new community quant entry, add an explicit catalog row
 rather than relying on fuzzy matching. The DFlash / MTPLX registries
@@ -99,8 +93,7 @@ This layered resolution means a user can load
 `mlx-community/Qwen3.6-27B-4bit` and the backend correctly:
 
 - Probes for MTP heads via `Qwen/Qwen3.6-27B` (the canonical).
-- Probes for a DFlash drafter via `Qwen/Qwen3.6-35B-A3B` if applicable
-  (depends on the alias map).
+- Probes for a DFlash drafter under the same canonical name.
 - Loads the actual MLX 4-bit weights from disk.
 
 ## Adding a model

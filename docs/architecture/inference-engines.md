@@ -18,10 +18,8 @@ Why subprocess: a stuck `mlx.generate()` would hang the FastAPI thread
 otherwise. Memory hogs stay isolated; killing the worker reclaims the
 GPU memory.
 
-The worker is itself sliced into 11 sibling modules
-(`mlx_worker_{request,prompt,io,diagnostics,multimodal,cache,eval,loader,
-lifecycle,speculative,generate}.py`) — each one owns a coherent slice of
-worker responsibilities so the main `mlx_worker.py` stays at ~318 LOC.
+The worker is split into sibling modules (`mlx_worker_*.py`), each with one
+job, such as loading, prompts, cache or speculative decoding.
 
 Supports: most `mlx-lm`-compatible models, vision (`mlx-vlm`), DFlash +
 DDTree speculative decoding, TurboQuant MLX cache, multimodal inputs.
@@ -36,10 +34,11 @@ The engine picks which binary to use via
 `required_llama_binary()` returns `"standard"` or `"turbo"`, and the
 binary path is resolved against:
 
-1. `CHAOSENGINE_LLAMA_SERVER` / `CHAOSENGINE_LLAMA_SERVER_TURBO` env vars.
-2. `~/.chaosengine/bin/` (managed by `scripts/build-llama-turbo.sh`).
-3. The bundled runtime under the workspace.
-4. `PATH` (Homebrew on macOS, system installs on Linux).
+1. For `llama-server`: a CUDA build installed from Settings > Accelerators,
+   when it finds a CUDA device.
+2. `CHAOSENGINE_LLAMA_SERVER` / `CHAOSENGINE_LLAMA_SERVER_TURBO`. The packaged
+   app sets these to the programs it carries.
+3. `PATH`, then `~/.chaosengine/bin/` and the usual install folders.
 
 Cache types are pre-validated against the binary's `--help` output to
 catch mismatched flags before the server boots. The full
@@ -48,7 +47,7 @@ standard binary only accepts `f32, f16, bf16, q8_0, q4_0, q4_1, iq4_nl,
 q5_0, q5_1`.
 
 Supports: every GGUF model in the curated catalog, vision (mmproj),
-DFlash via the upstream `--draft-model` flag.
+speculative decoding with MTP heads or a draft file beside the model.
 
 ### MTPLX — `MtplxEngine`
 
@@ -69,16 +68,16 @@ See [MTPLX deep dive](../features/mtplx.md).
 
 ### TensorFold — `TensorFoldEngine`
 
-Apple Silicon only, gated on `tensorfoldAvailable`. Spawns
-`tensorfold serve <model dir>` from the isolated venv at
-`~/.chaosengine/tensorfold-venv/` and proxies `/v1/chat/completions` through
-it, the same shape as `MtplxEngine`. Every speculative draft is verified
+TensorFold 1.x is one native program (`TensorFoldNativeEngine`), on Apple
+Silicon and on NVIDIA cards, in `~/.chaosengine/tensorfold-native/`. The older
+Python version (`TensorFoldEngine`, `~/.chaosengine/tensorfold-venv/`) still
+serves models that need it. Both proxy `/v1/chat/completions`, the same shape
+as `MtplxEngine`. Every speculative draft is verified
 against the target model, so replies are identical to serial decoding.
 
 It does two jobs: an accelerator for checkpoints stock MLX also loads (chosen
 when speculative decoding is requested), and the only runtime for families
-`mlx-lm` has no architecture for (always chosen). The venv exists because
-TensorFold pins `mlx` / `mlx-lm` ranges of its own, and the child runs with a
+`mlx-lm` has no architecture for (always chosen). The child runs with a
 scrubbed environment so the packaged app's `PYTHONHOME` / `DYLD_*` don't leak
 in.
 
@@ -87,6 +86,12 @@ stock MLX can also load; for TensorFold-only families the error reaches the
 user.
 
 See [TensorFold deep dive](../features/tensorfold.md).
+
+### Splash — `SplashEngine`
+
+Macs with an M3 or newer and macOS 26.4 or newer. Runs a few GGUF models with a
+DFlash 2 draft when speculative decoding is on, from `~/.chaosengine/splash/`. A
+startup failure falls back to `llama.cpp`.
 
 ### vLLM
 
@@ -114,9 +119,7 @@ backend whose own Python holds both.
 ### Remote OpenAI — `RemoteOpenAIEngine`
 
 Forwards every chat / completion request to a configured remote
-OpenAI-compatible provider. Configured per-model from the Settings
-tab → Remote providers. Used as a fallback when local inference isn't
-desired or the model isn't available locally.
+OpenAI-compatible provider, set up in Settings > Providers.
 
 ### Mock — `MockInferenceEngine`
 
@@ -140,28 +143,18 @@ Generation results carry:
 - `metrics` — tok/s, TTFT, eval-token count.
 - `runtimeNote` — engine + binary + cache strategy + speculative decoding
   state. Critical for routing diagnostics — the UI surfaces this verbatim
-  on the per-turn host strip.
+  in **Model details** under a reply.
 
 ## Subprocess lifecycle
 
-The `RuntimeController` tracks every subprocess it spawns. On a clean
-load → unload → load cycle, the previous worker is shut down before the
-new one starts (this is the FU-008 / v0.8.0 memory-leak fix — without
-the `JsonRpcProcess.close()` ceiling, force-killing a worker holding
-~47 GB of MLX weights could timeout, the exception got swallowed by the
-route layer's broad `except`, and the next load spawned a second worker
-alongside the dying one).
+The `RuntimeController` tracks every subprocess it spawns. On a load → unload →
+load cycle, the previous worker is shut down before the new one starts.
 
-If a subprocess dies unexpectedly (OOM, segfault), the parent surfaces
-the death cleanly:
-
-- `runtimeNote` records the failure.
-- The runtime state flips to `idle` or `error`.
-- The diagnostics snapshot's `recentOrphanedWorkers` is populated.
-- The user can retry from a clean state.
-
-The E2E suite's Phase 7 asserts `recentOrphanedWorkers == []` after the
-full sweep — see [E2E testing](../testing/e2e-testing.md).
+If a subprocess dies unexpectedly (out of memory, a crash), the parent reports
+it, the runtime state goes back to `idle` or `error`, and the user can load
+again. A server that is still running but no longer belongs to a loaded model is
+ended and listed in `recentOrphanedWorkers` (`GET /api/runtime`) — see
+[Orphan workers](../troubleshooting/orphan-workers.md).
 
 ## See also
 

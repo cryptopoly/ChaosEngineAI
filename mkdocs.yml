@@ -93,6 +93,7 @@ nav:
       - features/mtplx.md
       - features/tensorfold.md
       - features/agent-bridge.md
+      - features/skills.md
       - features/music.md
       - features/storyboard.md
       - features/dflash.md

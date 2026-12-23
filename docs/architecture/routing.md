@@ -28,13 +28,19 @@ The function follows this order:
 1. **Explicit remote / cloud.** If `backend in {"remote", "openai",
    "cloud"}` → `RemoteOpenAIEngine`.
 
-2. **TensorFold.** `_select_tensorfold` runs before the MLX / GGUF
-   branches: an explicit `backend == "tensorfold"`, a model from a
-   TensorFold-only family, or a tested checkpoint with speculative decoding on
-   and TensorFold installed → `TensorFoldEngine`. See
+2. **MTPLX-only packs.** A model packed for MTPLX 3 → `MtplxEngine`, or an
+   error that names MTPLX when it is not installed. No other engine reads it.
+
+3. **TensorFold.** `_select_tensorfold`: an explicit
+   `backend == "tensorfold"`, a model from a TensorFold-only family, or a
+   tested checkpoint with speculative decoding on and TensorFold installed →
+   the native TensorFold engine, or the older Python one. See
    [TensorFold](../features/tensorfold.md) for the registry and the rules.
 
-3. **Explicit MLX.** If `backend == "mlx"`:
+4. **Splash.** `_select_splash`: a GGUF model from its registry, with
+   speculative decoding on and Splash installed → `SplashEngine`.
+
+5. **Explicit MLX.** If `backend == "mlx"`:
    - If `speculative_decoding` and MTPLX is available and the model
      has MTP heads (`has_mtp_heads(canonical_repo or model_ref)`) →
      `MtplxEngine`.
@@ -42,16 +48,16 @@ The function follows this order:
    - If MLX isn't usable on this machine → raise with a clear error
      telling the user to fall back to GGUF.
 
-4. **Explicit GGUF.** If `backend in {"gguf", "llama.cpp",
+6. **Explicit GGUF.** If `backend in {"gguf", "llama.cpp",
    "llama-cpp"}` and GGUF is available → `LlamaCppEngine`.
 
-5. **Explicit vLLM.** If `backend == "vllm"`:
+7. **Explicit vLLM.** If `backend == "vllm"`:
+   - vLLM is installed in WSL2 (Windows) → `VllmWslEngine`.
    - vLLM's own environment is installed (Linux) → `VllmVenvEngine`, unless
      TriAttention is chosen and the backend's own Python can run it.
    - Else vLLM is importable in the backend's own Python → `VLLMEngine`.
-   - Else vLLM is installed in WSL2 (Windows) → `VllmWslEngine`.
 
-6. **Auto-detect.** If the target looks like a GGUF path
+8. **Auto-detect.** If the target looks like a GGUF path
    (`_looks_like_gguf(target)`) and GGUF is available →
    `LlamaCppEngine`. Otherwise:
    - If MLX is usable → `MLXWorkerEngine`.
@@ -60,7 +66,7 @@ The function follows this order:
 
 ## Speculative-decoding routing
 
-TensorFold outranks both (step 2 above). The MLX branch then handles the
+TensorFold outranks both (step 3 above). The MLX branch then handles the
 MTPLX vs DFlash priority:
 
 | `speculativeDecoding` | MTPLX available | Has MTP heads | DFlash available | Engine | Speculative mode |
@@ -76,8 +82,8 @@ DFlash isn't a separate engine — it runs inside the MLX worker
 (`mlx_worker_speculative.py`) when `dflashAvailable` + the target
 resolves to a draft via `model_resolution.resolve_dflash_target_ref`.
 
-The vLLM engine has its own DFlash branch via the upstream `dflash`
-package. MTPLX has no vLLM equivalent today.
+The vLLM engines use the DFlash support built into vLLM 0.28 and newer. MTPLX
+has no vLLM equivalent today.
 
 ## Fallback ladder
 
@@ -97,31 +103,27 @@ MTPLX → MLX is the documented contract: `MtplxEngine.load_model` raises
 catches that and immediately tries `MLXWorkerEngine`. The same model
 ref loads with one ladder rung difference. TensorFold follows the same
 contract, except for families only TensorFold can load, where there is no
-rung below it and the error is shown.
+rung below it and the error is shown. Splash falls back to `LlamaCppEngine`.
 
-For the llama.cpp engine, the cache-strategy fallback is **two-level**
-after FU-030 (was three): requested strategy → native (the deprecated
-`chaosengine` / `rotorquant` slots were removed). If the requested
+For the llama.cpp engine, the cache falls back from the requested strategy to
+native. If the requested
 strategy needs the turbo binary and that binary isn't installed, the
 engine falls back to native and logs a runtimeNote explaining why.
 
 ## Why runtimeNote matters
 
 Every routing decision the controller makes ends up in `runtimeNote`.
-The frontend renders this on every chat / compare turn so the user can
-see what actually happened, not what they asked for. Common notes you'll
-see:
+The app shows it as **Note** in **Model details** under a reply, so the user can
+see what actually happened, not what they asked for. Examples:
 
-- `"mlx + dflash"` — DFlash fired.
-- `"mtplx"` — MTPLX engine.
-- `"TensorFold startup failed (...); using standard MLX."` — TensorFold was
+- `Using python3 with MLX ... DFLASH speculative decoding active (draft: ...).`
+- `DFLASH unavailable for '...': no compatible draft model is registered.`
+- `MTPLX: ... Powered by MTPLX`: the MTPLX engine.
+- `TensorFold startup failed (...); using standard MLX.`: TensorFold was
   chosen but its server would not start; the model loaded on stock MLX.
-- `"mlx (mtplx fallback: venv missing)"` — MTPLX requested but venv not
-  installed.
-- `"llama-server-turbo + turboquant3"` — GGUF turbo path active.
-- `"llama-server (cache fallback: turbo not installed)"` — turbo
-  binary missing, fell back to native.
-- `"remote openai-compatible"` — request hit a remote provider.
+- `TurboQuant requires llama-server-turbo (the TurboQuant fork) which is not
+  installed. Using native f16 cache instead.`
+- `Remote API at ...`: the request went to a remote provider.
 
 The E2E suite's Phase 1 asserts on `runtimeNote` to prove routing
 correctness — see [E2E testing](../testing/e2e-testing.md).

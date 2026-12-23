@@ -1,8 +1,7 @@
 # Development setup
 
-ChaosEngineAI is a polyglot project — Rust (Tauri shell), TypeScript (React),
-and Python (FastAPI backend). The dev loop optimises for fast iteration on
-all three at once.
+ChaosEngineAI is written in Rust (Tauri shell), TypeScript (React) and Python
+(FastAPI backend).
 
 ## One-time bootstrap
 
@@ -90,7 +89,7 @@ See [Testing overview](../testing/overview.md) for the full taxonomy.
 
 ```bash
 # Live diagnostics tail in another shell
-watch -n2 './scripts/chaosengine-cli diagnostics-snapshot | jq ".runtime, .capabilities"'
+watch -n2 './scripts/chaosengine-cli diagnostics-snapshot | jq ".runtime"'
 
 # List recent log entries
 ./scripts/chaosengine-cli diagnostics-log-tail --lines 200
@@ -110,8 +109,8 @@ watch -n1 './scripts/chaosengine-cli metrics-gpu | jq "."'
 # Python — ruff
 .venv/bin/ruff check backend_service/ tests/ scripts/
 
-# TypeScript — eslint
-npm run lint
+# TypeScript
+npx tsc --noEmit
 ```
 
 Pre-commit hooks (`.pre-commit-config.yaml`) run a subset of these

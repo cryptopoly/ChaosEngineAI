@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./ChaosEngineAI_AppIcon.svg" alt="ChaosEngineAI" width="200" />
+  <img src="./ChaosEngineAI_AppIcon_1024.png" alt="ChaosEngineAI" width="200" />
 </p>
 
 <h1 align="center">ChaosEngineAI</h1>
@@ -494,7 +494,7 @@ ChaosEngineAI/
 ├── tests/                Backend integration tests
 ├── Screenshots/          UI screenshots used by this README
 ├── docs/                 Tour GIF + supporting docs
-└── ChaosEngineAI_AppIcon.svg
+└── ChaosEngineAI_AppIcon_1024.png
 ```
 
 ---

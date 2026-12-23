@@ -19,7 +19,7 @@ description: House style for storyboard shots - shot list format, camera words, 
 ---
 ```
 
-Two samples live in [docs/examples/skills](../examples/skills/): `plain-summaries` (general) and
+Two samples live in [docs/examples/skills](https://github.com/cryptopoly/ChaosEngineAI/tree/staging/docs/examples/skills): `plain-summaries` (general) and
 `storyboard-house-style` (with an extra file).
 
 ## Import

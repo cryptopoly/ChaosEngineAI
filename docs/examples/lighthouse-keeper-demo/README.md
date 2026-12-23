@@ -1,6 +1,6 @@
 # Lighthouse keeper: a 32 second, eight-shot film through the agent bridge
 
-Made 2026-11-06 on an M-series Mac with 64 GB, using only the `/mcp` tools (no paid tokens, no chat model).
+Made with only the `/mcp` tools (no paid tokens, no chat model).
 `make_demo.py` is the whole recipe.
 
 | Step | Tool | Model |
@@ -13,7 +13,7 @@ Made 2026-11-06 on an M-series Mac with 64 GB, using only the `/mcp` tools (no p
 
 Eight shots: establishing, morning with a mug, painting in the sun, weeding in rain, storm shutters, polishing the lamp, sweeping snow at night, dawn on the rocks.
 
-Result: 768x448, 24 fps, 32.4 s, with sound. About 25 minutes end to end (stills about 85 s each, clips about 125 s each).
+Result: 768x448, 24 fps, 32.4 s, with sound.
 The video is not in the repo (about 9 MB); run the script to remake it:
 
 ```bash

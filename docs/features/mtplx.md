@@ -112,16 +112,16 @@ app waits up to 30 minutes while the log shows it being fetched.
 
 ## Routing diagnostics
 
-Every chat / compare turn that runs through MTPLX includes:
+When MTPLX writes a reply:
 
-- `runtimeNote` containing the literal token `"mtplx"`.
+- **Model details** under it names the engine, and its **Note** starts with
+  `MTPLX:`.
 - `engine: "mtplx"` in the `/api/runtime` snapshot.
 - The MTPLX subprocess PID is tracked by the runaway-guard so it's killed
   cleanly on backend shutdown.
 
-If you toggled speculative decoding on but `runtimeNote` shows only
-`"mlx"` and the model is in the registry, check that the MTPLX venv
-exists and `mtplx-status` reports `installed: true`.
+If speculative decoding is on, the model is in the registry and the note still
+names only MLX, check that `mtplx-status` reports `installed: true`.
 
 ## Known limits
 

@@ -1,127 +1,75 @@
 # Runtime paths
 
-Where ChaosEngineAI keeps its state on disk. Most paths are configurable
-from Settings → Storage; the defaults are listed here.
+Where ChaosEngineAI keeps its files. **Settings > Storage** moves the data
+folder and the models; the defaults are listed here.
 
-## App data root — `~/.chaosengine/`
+## The data folder: `~/.chaosengine/`
 
-The app's managed root. Lives under your home directory on every
-platform.
+The same on macOS, Windows and Linux.
 
 ```
 ~/.chaosengine/
-├── bin/                          Managed binaries
-│   ├── llama-server-turbo        TurboQuant fork (built by scripts/build-llama-turbo.sh)
-│   ├── llama-cli-turbo           CLI companion (same fork)
-│   ├── sd                        stable-diffusion.cpp (built by scripts/build-sdcpp.sh)
-│   ├── mtplx.version             Version marker written by the MTPLX installer
-│   └── tensorfold.version        Version marker written by the TensorFold installer
-├── mtplx-venv/                   Isolated venv for MTPLX (Apple Silicon)
-│   └── bin/                      mtplx executable + forked mlx
-├── tensorfold-venv/              Isolated venv for TensorFold (Apple Silicon)
-│   └── bin/                      tensorfold executable + its pinned mlx / mlx-lm
-├── mlx-video-wan/                Converted Wan 2.1 / 2.2 checkpoints
-│   ├── wan-2-1-t2v-1-3b/         (one subdir per converted Wan repo)
-│   └── wan-2-2-ti2v-5b/
+├── settings.json                 Your settings
+├── secrets.json                  Hugging Face token and provider keys (plain text)
+├── agent_access.json             Token and permissions for outside agents
+├── chat-sessions.json            Chats
+├── workspaces.json, documents/   Workspaces and the documents of chats
+├── benchmark-history.json        Benchmark results
+├── images/outputs/               Images you made
+├── videos/outputs/               Clips you made
+├── storyboards/                  Studio Projects
+├── music/, voice/                The Music and Voice Libraries
+├── html-challenges/, skills/     HTML challenges and imported skills
+├── logs/                         Model events
+├── bin/                          Programs you built, such as llama-server-turbo, and FFmpeg
+├── sdcpp-installed-by-app/       stable-diffusion.cpp from the app
+├── tensorfold-native/, splash/   Engines that are one program
+├── mtplx-venv/, mflux-venv/, ltx2-venv/, vllm-venv/
+├── voice-venv/, music-venv/, sound-venv/
+│                                 Engines with a Python environment of their own
 └── test-results/                 E2E suite reports
-    ├── e2e-YYYYMMDD-HHMMSS.json  Machine-readable
-    └── e2e-YYYYMMDD-HHMMSS.md    Human-readable summary
 ```
 
-Override the `mlx-video-wan/` location with `CHAOSENGINE_MLX_VIDEO_WAN_DIR`.
+When you move the data folder, your settings, chats and projects move with it.
+The keys, the Music and Voice Libraries and the engines stay here. Images and
+clips you already made stay in the old folder.
 
-## Model directory — `~/AI_Models/`
+**Settings > Disk usage** shows what takes space and cleans up.
 
-The default location for downloaded model weights. Configurable from
-**Settings → Storage**; the data-directory migration helper copies
-existing models to the new location before switching over.
+## Models
 
-```
-~/AI_Models/
-├── Qwen/
-│   ├── Qwen3-4B/                 Safetensors checkpoints
-│   └── Qwen3.5-14B/
-├── mlx-community/
-│   └── Qwen3.6-27B-4bit/         MLX quantised checkpoints
-├── lmstudio-community/
-│   └── Qwen3-Coder-Next-MLX-4bit/
-├── black-forest-labs/
-│   └── FLUX.1-schnell/
-└── Wan-AI/
-    └── Wan2.1-T2V-1.3B/          Raw video diffusion checkpoints
-```
+Downloaded models go to the Hugging Face cache, `~/.cache/huggingface/hub/`
+(or where `HF_HOME` points). The app also looks in `~/.cache/mlx/` and
+`~/Models/`. In **Settings > Storage** you can move the models to another
+drive and add more folders to look in.
 
-The scanner also picks up Hugging Face's standard cache at
-`~/.cache/huggingface/hub/` so downloads triggered by the `transformers`
-or `huggingface_hub` libraries surface in the library view too.
+## Keys
 
-## Settings — platform-specific
+`secrets.json` is plain text, readable by your user account. To keep a token
+out of it, set `HF_TOKEN` before you start the app.
 
-Settings persist alongside the OS-conventional config dir:
+## The packaged runtime
 
-| Platform | Path |
-|---|---|
-| macOS | `~/Library/Application Support/com.chaosengineai.desktop/settings.json` |
-| Linux | `~/.config/com.chaosengineai.desktop/settings.json` |
-| Windows | `%APPDATA%\com.chaosengineai.desktop\settings.json` |
+The installed app carries its own Python and `llama-server`. At the first start it unpacks them to a folder of its own; **Settings > Diagnostics >
+Re-extract runtime** does that again. `scripts/stage-runtime.mjs` puts them
+together for a build, in `src-tauri/resources/embedded/`.
 
-Settings include: default cache strategy, default context length,
-default fused-attention state, the storage directory list, Hugging
-Face tokens (for gated models), remote provider configs, UI scale,
-integrations metadata.
-
-Hugging Face tokens are written to the file in plaintext — there's no
-keyring integration yet. If multi-user / shared-disk security matters
-for your setup, keep tokens out of the persisted settings and inject
-them via `HF_TOKEN` at backend launch time.
-
-## Runtime staging — `src-tauri/resources/embedded/`
-
-In release builds, Tauri bundles a Python runtime + `llama-server` +
-optional `llama-server-turbo` + optional `sd` (stable-diffusion.cpp).
-`scripts/stage-runtime.mjs` populates this directory before the build.
-At first launch, the Tauri shell extracts the staged runtime to a
-workspace directory.
-
-Dev builds (`npm run tauri:dev`) skip the bundled runtime and use the
-editable `.venv` at the repo root instead.
-
-## Environment variable overrides
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `CHAOSENGINE_HOST` | `127.0.0.1` | Backend bind host. |
-| `CHAOSENGINE_PORT` | `8876` | Backend port. |
-| `CHAOSENGINE_LLAMA_SERVER` | auto | Override standard `llama-server` path. |
-| `CHAOSENGINE_LLAMA_SERVER_TURBO` | `~/.chaosengine/bin/llama-server-turbo` | Override turbo binary path. |
-| `CHAOSENGINE_LLAMA_CLI` | auto | Override `llama-cli` path. |
-| `CHAOSENGINE_MLX_PYTHON` | `.venv/bin/python` | Python interpreter for MLX. |
-| `CHAOSENGINE_LLAMA_BIN_DIR` | `../llama.cpp/build/bin/` | Build directory for staging script. |
-| `CHAOSENGINE_VENDOR_PATH` | (removed in FU-030) | Was for ChaosEngine vendor; no longer used. |
-| `CHAOSENGINE_MLX_VIDEO_WAN_DIR` | `~/.chaosengine/mlx-video-wan/` | Wan conversion output root. |
-
-These take precedence over the binary-resolution chain (PATH, Homebrew,
-bundled, `~/.chaosengine/bin/`).
+Development runs (`npm run tauri:dev`) use the `.venv` of the source folder.
 
 ## Logs
 
-The backend log buffer is in-memory (capped) and exposed via the
-`/api/diagnostics/log-tail` endpoint. Persistent logs are not written
-to disk by default — if you need them on disk, redirect the backend's
-stdout / stderr:
+- The backend log of the app is a file in the system's temporary folder,
+  `chaosengine-backend-<port>.log`. `diagnostics-log-tail` and **Copy
+  diagnostics** read it.
+- Model events (loads, first tokens, unloads) are in
+  `logs/model-events.jsonl` in the data folder.
+- A backend you start yourself writes to the terminal:
 
 ```bash
-./scripts/chaosengine-cli serve > /var/log/chaosengine.log 2>&1
+./scripts/chaosengine-cli serve > chaosengine.log 2>&1
 ```
-
-The macOS spam suppression in
-[`backend_service/routes/diagnostics.py`](https://github.com/cryptopoly/ChaosEngineAI/blob/staging/backend_service/routes/diagnostics.py)
-strips `MallocStackLogging` / `MallocScribble` noise from the log tail
-+ snapshot so the diagnostics surface stays clean even on hardened-
-runtime builds.
 
 ## See also
 
-- [System requirements](../getting-started/system-requirements.md) — disk
-  sizing.
-- [Environment variables](../reference/env-vars.md) — full reference.
+- [System requirements](../getting-started/system-requirements.md): disk sizes.
+- [Environment variables](../reference/env-vars.md): paths you can set.

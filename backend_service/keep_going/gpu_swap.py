@@ -5,7 +5,8 @@ How it works: in a run's turn, an approved render call (image, video, music, sou
 render or captions) is not started when the swap rule says so. It is kept for after the turn, and the model is
 told to end its turn. When the turn has ended the controller unloads the chat model, starts the kept renders,
 waits for their jobs, loads the same model again with the same launch settings, then sends the next nudge with
-the results. A model that will not load again stops the run with a reason; nothing is retried in a loop.
+the results. A model that will not load again stops the run with a reason; nothing is retried in a loop. The renders
+the app starts itself ("Do the rest") go by the same rule (``swap_run.make_way``).
 
 The rule (``swap_decision``): Never, Always, or Auto. Auto swaps only when the render's estimated peak does not fit
 the memory free now but would fit with the chat model's share freed. Free memory is the GPU's on a CUDA card and
@@ -19,9 +20,10 @@ when they load.
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 MODES = ("auto", "always", "never")
 HEADROOM_GB = 1.5
@@ -148,6 +150,16 @@ class AppSwap:
 
     def __init__(self, state: Any) -> None:
         self.state = state
+        self._empty_gb: float | None = None  # free on the card right after the chat model left it
+
+    def loaded(self) -> bool:
+        return self.state.runtime.loaded_model is not None
+
+    def busy(self) -> bool:
+        """Something heavy runs or waits, anybody's: the chat model does not come back beside it."""
+        from backend_service.helpers.chat_room import for_state
+
+        return for_state(self.state)._busy()  # noqa: SLF001
 
     def free_gb(self) -> float | None:
         from backend_service.helpers.memory_gate import cuda_free_vram_gb
@@ -235,26 +247,58 @@ class AppSwap:
             return float(peak)
         return DEFAULT_JOB_PEAK_GB.get(_KIND_FOR_TOOL.get(name, ""), 8.0)
 
-    def unload(self) -> dict[str, Any] | None:
-        from backend_service.helpers.chat_room import for_state, settle
+    def _free_now(self) -> float:
+        return self.free_gb() or 0.0
 
-        fields = launch_fields(self.state.runtime.loaded_model)
-        if fields is not None:
-            before, share = self.free_gb(), for_state(self.state).held_gb()
-            self.state.unload_model(reason="render")
-            if before is not None:  # the memory is not back the instant the engine is told to stop (B1462)
-                settle(before, share, lambda: self.free_gb() or 0.0)
-        return fields
+    def unload(self, stopped: Callable[[], bool] = lambda: False) -> dict[str, Any] | None:
+        """Unload the chat model once it answers nobody, as a render's memory gate does; its load request, or None when
+        nothing was unloaded (no model, or a reply that went on for half an hour)."""
+        from backend_service.helpers.chat_room import for_state
+
+        room = for_state(self.state)
+        while launch_fields(self.state.runtime.loaded_model) and room._wait_for_replies(stopped):  # noqa: SLF001
+            with room._gate:  # noqa: SLF001
+                if room._unload(room.held_gb(), self._free_now):  # noqa: SLF001 - False: a reply began meanwhile
+                    self._empty_gb = self.free_gb()
+                    return room.fields
+        return None
 
     def reload(self, fields: dict[str, Any]) -> None:
-        """Load the same model again; raises with a readable reason when it does not come back."""
+        """Load the same model again, unless a model is loaded already (somebody's own choice, or this one); raises with
+        a readable reason when it does not come back. Only the card's free memory is looked at, never the system's: the
+        load itself says when there is too little."""
+        from backend_service.helpers.chat_room import for_state
         from backend_service.models import LoadModelRequest
 
-        if same_model(self.state.runtime.loaded_model, fields):
-            return  # the user (or a turn) loaded it again meanwhile
-        self.state.load_model(LoadModelRequest(**fields))
-        if not same_model(self.state.runtime.loaded_model, fields):
-            raise RuntimeError(f"{fields.get('modelName') or fields.get('modelRef')} did not load again")
+        room, name = for_state(self.state), fields.get("modelName") or fields.get("modelRef")
+        deadline = time.monotonic() + room.idle_wait_seconds
+        while getattr(self.state, "_loading_state", None) is not None and time.monotonic() < deadline:
+            time.sleep(room.poll_seconds)  # a second load would end the one somebody asked for
+        with room._gate:  # noqa: SLF001
+            try:
+                if self.loaded():
+                    return
+                room.phase = "reloading"
+                self._clear_card(room, name)
+                self.state.load_model(LoadModelRequest(**fields))
+                if not same_model(self.state.runtime.loaded_model, fields):
+                    raise RuntimeError(f"{name} did not load again")
+            except Exception as exc:
+                self.state.add_activity("Model not loaded again", f"{name}: {exc}")
+                raise
+            finally:
+                room.fields = room.phase = None
+
+    def _clear_card(self, room: Any, name: Any) -> None:
+        """The render models leave the card first, then the idle voice model if that is not enough."""
+        from backend_service.helpers.chat_room import settle
+        from backend_service.voice_client import release_gpu_for_media
+
+        room._free_idle_media(name)  # noqa: SLF001
+        free = self._free_now()
+        if (self._empty_gb or 0.0) - free > HEADROOM_GB:
+            release_gpu_for_media()
+            settle(free, (self._empty_gb or 0.0) - free, self._free_now)
 
     def start_render(self, app_request: Any, name: str, args: dict[str, Any],
                      project_id: str | None = None, thread: str | None = None) -> tuple[str | None, str | None]:

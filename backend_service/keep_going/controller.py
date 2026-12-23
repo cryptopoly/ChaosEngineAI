@@ -103,6 +103,8 @@ class KeepGoing:
         self.poll_seconds = poll_seconds
         self._lock = threading.RLock()
         self._runs: dict[str, Run] = {}
+        self.aside: dict[str, Any] | None = None  # the chat model that is out for the app's own renders (``swap_run``)
+        self.saved_aside: dict[str, Any] | None = None  # the same, from before the app was closed
         self.wait_marks: dict[str, tuple[str, float]] = {}  # waiting runs: (jobs signature, when it changed)
         self._load()
 
@@ -116,6 +118,9 @@ class KeepGoing:
         except (OSError, ValueError):
             return
         runs = data.get("runs") if isinstance(data, dict) else None
+        aside = data.get("aside") if isinstance(data, dict) else None
+        if isinstance(aside, dict) and isinstance(aside.get("fields"), dict):
+            self.saved_aside = {"session": str(aside.get("session")), "fields": aside["fields"]}
         changed = False
         for sid, record in (runs or {}).items() if isinstance(runs, dict) else ():
             try:
@@ -140,6 +145,9 @@ class KeepGoing:
         from backend_service.storyboard.store import atomic_write
 
         payload = {"version": FILE_VERSION, "runs": {sid: run.record() for sid, run in self._runs.items()}}
+        aside = self.aside or self.saved_aside
+        if aside is not None:
+            payload["aside"] = {"session": aside["session"], "fields": aside["fields"]}
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             atomic_write(self.path, json.dumps(payload, indent=1, default=str).encode("utf-8"))
@@ -164,6 +172,15 @@ class KeepGoing:
         with self._lock:
             return next((sid for sid, run in self._runs.items()
                          if run.state in ("running", "waiting") and is_lead(sid)), None)
+
+    def _claim_aside(self, session_id: str) -> None:
+        """The app was closed while the chat model was out for a run's renders: it comes back when that run carries on.
+        Another run starts with the model that is loaded."""
+        aside, self.saved_aside = self.saved_aside, None
+        if aside is not None and aside["session"] == session_id and self.swap is not None:
+            from backend_service.keep_going.swap_run import keep_aside
+
+            keep_aside(self, aside)
 
     # -- user actions ------------------------------------------------------
 
@@ -201,6 +218,7 @@ class KeepGoing:
                 run.turn_pending = True
             self._runs[session_id] = run
             self._save()
+        self._claim_aside(session_id)
         self.hooks.log("info", f"Keep going on for chat {session_id} ({run.id}, cap {run.cap}, "
                                f"renders {'auto-approved' if run.grant and run.grant.mode == 'auto' else 'manual'}).")
         if bound:
@@ -286,6 +304,7 @@ class KeepGoing:
             run.last_error = None  # from before the pause: the project's state below says what is missing now
             run.snapshot = None
             self._save()
+        self._claim_aside(session_id)
         self.hooks.log("info", f"Keep going resumed for chat {session_id} ({run.id}).")
         self._schedule(session_id)
         return run
@@ -562,16 +581,20 @@ class KeepGoing:
             return "turn"
         if self.hooks.pending_plans(session_id):
             return "plan"
-        if any(getattr(j, "state", "") in ("queued", "running") for j in self.hooks.chat_jobs()):
-            return "job"
         run = self.get(session_id)
-        busy = getattr(self.adapters(run.adapter), "busy", None) if run is not None else None
-        if busy is not None and busy(run.project_id):
+        if self.making(run):
             return "job"
-        away = getattr(self.hooks, "chat_away", None)
-        if away is not None and away() and not self._renders_next(run) and not self._nothing_left(run):
+        away = getattr(self.hooks, "chat_away", lambda: False)
+        if (self.aside is not None or away()) and not self._renders_next(run) and not self._nothing_left(run):
             return "job"  # B1462: the chat model is out for a render; it is back in a moment
         return None
+
+    def making(self, run: Run | None) -> bool:
+        """A chat job, or the app's own work of the run's adapter, is in progress."""
+        if any(getattr(j, "state", "") in ("queued", "running") for j in self.hooks.chat_jobs()):
+            return True
+        busy = getattr(self.adapters(run.adapter), "busy", None) if run is not None else None
+        return bool(busy is not None and busy(run.project_id))  # type: ignore[union-attr]
 
     def _nothing_left(self, run: Run | None) -> bool:
         """The adapter's plan has nothing left (its ``finished``): the run stops at once with its finished message
@@ -586,8 +609,9 @@ class KeepGoing:
         """The run's next move is a render the app makes itself, with no writing first (the adapter's
         ``renders_next``): it goes on while the chat model is still out for the last render."""
         check = getattr(self.adapters(run.adapter), "renders_next", None) if run is not None else None
+        picks = (True,) if self.aside is not None else ()
         try:
-            return bool(check is not None and check(run.project_id))  # type: ignore[union-attr]
+            return bool(check is not None and check(run.project_id, *picks))  # type: ignore[union-attr]
         except Exception:  # noqa: BLE001 - when in doubt, wait for the chat model as before
             return False
 
@@ -635,10 +659,17 @@ class KeepGoing:
     def _app_step(self, session_id: str, run: Run, view: View) -> None:
         """Instead of a nudge: stop where the adapter says, or do the app's own step (``view.act``) and wait, as for a
         job, before the next read. Called with ``run.dispatching`` set."""
+        from backend_service.keep_going.swap_run import _active, make_way
+
         error = None
         if view.before_nudge is None and view.act is not None:
+            render = view.extra.get("render")
+            if render is None and view.renders:  # the lead's run makes a clip again after the picture check
+                render = ("storyboard_generate", {"project_id": run.project_id, "what": "redo-clip"})
             try:
-                view.act(run.app_request)
+                make_way(self, run, render)
+                if _active(self, run):
+                    view.act(run.app_request)
             except Exception as exc:  # noqa: BLE001 - a step that cannot be done stops the run and says why
                 error = str(getattr(exc, "detail", None) or exc) or type(exc).__name__
         with self._lock:
@@ -680,8 +711,6 @@ class KeepGoing:
     def defer_render(self, session_id: str, name: str, args: dict[str, Any]) -> bool:
         """Called in a run's turn for an approved render: True keeps it for after the turn, when the chat model is
         unloaded (the GPU swap rule says it does not fit beside it, or the run's mode is Always)."""
-        from backend_service.keep_going.gpu_swap import swap_decision
-
         with self._lock:
             run = self._runs.get(session_id)
             if self.swap is None or run is None or run.state != "running" or not run.turn_pending:
@@ -691,17 +720,8 @@ class KeepGoing:
             # One route per render (B1462): on a host without a card of its own the memory gate unloads the chat
             # model for a render that needs its memory (``helpers.chat_room``), on the gate's own figures.
             return False
-        if already:  # one swap for the whole reply: the rest of its renders wait with the first
-            keep, why = True, "with the first"
-        else:
-            ram = getattr(self.swap, "free_ram_gb", None)  # B1303: a CUDA host's system memory too
-            choice = swap_decision(mode, job_gb=self.swap.job_gb(name, args), free_gb=self.swap.free_gb(),
-                                   chat_gb=self.swap.chat_gb(), free_ram_gb=ram() if ram else None,
-                                   chat_ram_gb=self.swap.chat_ram_gb() if ram else None)
-            keep, why = choice.swap, choice.why
-        self.hooks.log("info", f"Keep going GPU swap for {name} in chat {session_id}: "
-                               f"{'unload the chat model' if keep else 'no swap'} ({mode}, {why}).")
-        if not keep:
+        # One swap for the whole reply: the rest of its renders wait with the first.
+        if not already and not self.swap_choice(run, name, args):
             return False
         with self._lock:
             if run.state != "running":
@@ -709,8 +729,23 @@ class KeepGoing:
             run.deferred.append((name, dict(args)))
         return True
 
+    def swap_choice(self, run: Run, name: str, args: dict[str, Any]) -> bool:
+        """The swap rule for one render, the lead's or the app's own: True unloads the chat model for it."""
+        from backend_service.keep_going.gpu_swap import swap_decision
+
+        ram = getattr(self.swap, "free_ram_gb", None)  # B1303: a CUDA host's system memory too
+        choice = swap_decision(run.gpu_mode, job_gb=self.swap.job_gb(name, args), free_gb=self.swap.free_gb(),
+                               chat_gb=self.swap.chat_gb(), free_ram_gb=ram() if ram else None,
+                               chat_ram_gb=self.swap.chat_ram_gb() if ram else None)
+        self.hooks.log("info", f"Keep going GPU swap for {name} in chat {run.session_id}: "
+                               f"{'unload the chat model' if choice.swap else 'no swap'} ({run.gpu_mode}, {choice.why}).")
+        return choice.swap
+
     def poll_waiting(self) -> None:
         """One pass over waiting runs (the watcher thread's body; tests call it directly)."""
+        from backend_service.keep_going.swap_run import bring_back
+
+        bring_back(self)
         with self._lock:
             waiting = [sid for sid, r in self._runs.items() if r.state == "waiting"]
         for sid in waiting:

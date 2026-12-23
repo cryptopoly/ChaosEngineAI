@@ -1,6 +1,8 @@
 """Keep going phase 2 (FU-191): free GPU memory while rendering. The swap rule and the unload, render, reload
 sequence with fakes; the real CUDA path is not exercised here."""
 
+import threading
+import time
 import unittest
 from types import SimpleNamespace
 from unittest import mock
@@ -90,6 +92,8 @@ class FakeSwap:
         self.calls = []
         self.reload_error = None
         self.on_render = None
+        self.model = "qwen"  # what is loaded
+        self.others = False  # something heavy of somebody else runs or waits
 
     def free_gb(self):
         return self.free
@@ -100,14 +104,24 @@ class FakeSwap:
     def job_gb(self, name, args):
         return self.peak
 
-    def unload(self):
+    def loaded(self):
+        return self.model is not None
+
+    def busy(self):
+        return self.others
+
+    def unload(self, stopped=lambda: False):
         self.calls.append("unload")
-        return {"modelRef": "qwen", "modelName": "Qwen3.8-27B", "cacheBits": 4}
+        ref, self.model = self.model, None
+        return {"modelRef": ref, "modelName": "Qwen3.8-27B", "cacheBits": 4}
 
     def reload(self, fields):
+        if self.model is not None:
+            return  # somebody loaded one meanwhile
         self.calls.append(("reload", fields["modelRef"], fields["cacheBits"]))
         if self.reload_error:
             raise RuntimeError(self.reload_error)
+        self.model = fields["modelRef"]
 
     def start_render(self, app_request, name, args, project_id=None, thread=None):
         self.calls.append(("render", name, args.get("what")))
@@ -200,7 +214,7 @@ class SwapSequenceTests(Base):
         # The run was left "running" with no turn, no kept render and nothing scheduled: only Stop got it out.
         self.begin_swap()
 
-        def unload():
+        def unload(stopped):
             raise RuntimeError("the engine did not stop")
 
         self.swap.unload = unload
@@ -246,6 +260,397 @@ class SwapSequenceTests(Base):
         self.state().swap_phase = "rendering"
         self.assertEqual(self.ctrl.status(SID)["phase"], "gpu_swap")
         self.assertEqual(self.ctrl.status(SID)["swapPhase"], "rendering")
+
+
+class Film:
+    """An adapter whose run is a list of steps: a render of the app's own (its tool), "write" for the writer, or
+    "tick" for a step of the app's that renders nothing."""
+
+    def __init__(self, calls, *steps):
+        self.calls, self.steps, self.making = calls, list(steps), False
+        self.act_error = None
+
+    def renders_next(self, _project_id, picks=False):
+        return bool(self.steps) and self.steps[0] not in ("write", "tick")
+
+    def finished(self, _project_id):
+        return not self.steps
+
+    def busy(self, _project_id):
+        return self.making
+
+    def read(self, **_kwargs):
+        from backend_service.keep_going.adapters import View
+
+        if not self.steps:
+            return View(project_id="p1", complete="complete_rest", before_nudge=("complete_rest", None))
+        step = self.steps[0]
+        if step == "write":
+            return View(project_id="p1", next_step="Write the shots.")
+        return View(project_id="p1", act=self.act, extra={"render": None if step == "tick" else (step, {"project_id": "p1"})})
+
+    def act(self, _app_request):
+        if self.act_error:
+            raise RuntimeError(self.act_error)
+        self.calls.append(self.steps.pop(0))
+        self.making = self.calls[-1] != "tick"
+
+
+PICTURES, CLIPS, MUSIC = "storyboard_generate", "generate_video", "make_music"
+RELOAD = ("reload", "qwen", 4)
+
+
+class AppRunCase(Base):
+    threaded = False
+
+    def make(self, *steps):
+        from backend_service.keep_going.controller import KeepGoing
+
+        self.swap = FakeSwap(self.hooks)
+        self.film = Film(self.swap.calls, *steps)
+        return KeepGoing(self.path, self.hooks, clock=self.clock, threaded=self.threaded, poll_seconds=0.01,
+                         adapters=lambda name: self.film, swap=self.swap)
+
+    def run_with(self, *steps, mode="auto", swap=None):
+        self.ctrl = self.make(*steps)
+        for name, value in (swap or {}).items():
+            setattr(self.swap, name, value)
+        self.ctrl.start(SID, app_request=object(), project_id="p1", goal="The film.", adapter="rest", gpu_mode=mode)
+
+    def made(self):
+        """The render that is being made is ready: the run looks again."""
+        self.film.making = False
+        self.ctrl.poll_waiting()
+
+
+class AppRendersTests(AppRunCase):
+    """The renders the app starts itself in "Do the rest" on a computer with a graphics card of its own: the writer
+    leaves the card once, stays out from one render to the next, and comes back once."""
+
+    def test_one_unload_pictures_clips_music_and_one_reload_before_the_writer_is_needed(self):
+        self.run_with(PICTURES, CLIPS, MUSIC, "write")
+        self.assertEqual(self.swap.calls, ["unload", PICTURES])
+        self.ctrl.poll_waiting()  # the pictures are still being made
+        self.made()
+        self.made()
+        self.assertEqual(self.swap.calls, ["unload", PICTURES, CLIPS, MUSIC])
+        self.film.making = False
+        self.ctrl._dispatch(SID)  # noqa: SLF001 - the run's own look comes before the writer's
+        self.assertEqual((self.hooks.turns, self.state().state), ([], "waiting"))  # nothing is asked of a writer that is out
+        self.made()
+        self.assertEqual(self.swap.calls, ["unload", PICTURES, CLIPS, MUSIC, RELOAD])
+        self.assertEqual((len(self.hooks.turns), self.state().state, self.ctrl.aside), (1, "running", None))
+
+    def test_the_run_ends_at_once_and_the_writer_comes_back_after_it(self):
+        self.run_with(CLIPS)
+        self.film.making = False
+        self.ctrl._next(SID)  # noqa: SLF001 - the run's own look comes before the writer's
+        self.assertEqual((self.state().stop_code, self.swap.calls), ("complete_rest", ["unload", CLIPS]))
+        self.ctrl.poll_waiting()
+        self.ctrl.poll_waiting()
+        self.assertEqual(self.swap.calls, ["unload", CLIPS, RELOAD])
+
+    def test_after_stop_the_writer_comes_back_once_the_clip_being_made_is_done(self):
+        self.run_with(PICTURES, CLIPS)
+        self.ctrl.stop(SID)
+        self.ctrl.poll_waiting()
+        self.assertEqual(self.swap.calls, ["unload", PICTURES])  # the last picture is still being made
+        self.film.making, self.swap.others = False, True
+        self.ctrl.poll_waiting()
+        self.assertEqual(self.swap.calls, ["unload", PICTURES])  # and a render of somebody else runs
+        self.swap.others = False
+        self.ctrl.poll_waiting()
+        self.ctrl.poll_waiting()
+        self.assertEqual(self.swap.calls, ["unload", PICTURES, RELOAD])
+        self.assertEqual((self.state().stop_code, self.hooks.turns), ("user_stopped", []))
+
+    def test_carry_on_before_the_writer_is_back_goes_on_without_it(self):
+        self.run_with(PICTURES, CLIPS, "write")
+        self.ctrl.stop(SID)
+        self.film.making = False
+        self.ctrl.resume(SID, app_request=object())
+        self.assertEqual(self.swap.calls, ["unload", PICTURES, CLIPS])
+        self.made()
+        self.assertEqual(self.swap.calls, ["unload", PICTURES, CLIPS, RELOAD])
+
+    def test_a_stop_while_the_card_is_cleared_starts_no_render(self):
+        self.ctrl = self.make(PICTURES)
+        unload = self.swap.unload
+
+        def stopped_meanwhile(stopped):
+            fields = unload()
+            self.ctrl.stop(SID)
+            self.assertTrue(stopped())
+            return fields
+
+        self.swap.unload = stopped_meanwhile
+        self.ctrl.start(SID, app_request=object(), project_id="p1", goal="The film.", adapter="rest")
+        self.ctrl.poll_waiting()
+        self.assertEqual(self.swap.calls, ["unload", RELOAD])
+
+    def test_a_render_that_fails_stops_the_run_and_the_writer_comes_back(self):
+        self.ctrl = self.make(CLIPS)
+        self.film.act_error = "No video model is installed."
+        self.ctrl.start(SID, app_request=object(), project_id="p1", goal="The film.", adapter="rest")
+        self.assertEqual((self.state().stop_code, self.state().stop_detail), ("step_failed", "No video model is installed."))
+        self.ctrl.poll_waiting()
+        self.assertEqual(self.swap.calls, ["unload", RELOAD])
+
+    def test_a_writer_that_does_not_come_back_stops_the_run_with_the_reason(self):
+        self.run_with(PICTURES, "write", swap={"reload_error": "not enough memory on the card"})
+        self.made()
+        self.ctrl.poll_waiting()
+        run = self.state()
+        self.assertEqual((run.state, run.stop_code), ("stopped", "gpu_reload_failed"))
+        self.assertIn("Qwen3.8-27B: not enough memory on the card", run.stop_reason)
+        self.assertEqual((self.swap.calls, self.hooks.turns, self.ctrl.aside), (["unload", PICTURES, RELOAD], [], None))
+
+    def test_the_swap_modes_and_what_fits(self):
+        for mode, swap, unloads in (("never", {}, 0), ("always", {"peak": 1.0}, 1), ("auto", {"peak": 2.0}, 0),
+                                    ("auto", {"peak": 40.0}, 0), ("auto", {}, 1)):
+            with self.subTest(mode=mode, swap=swap):
+                self.run_with(PICTURES, CLIPS, mode=mode, swap=swap)
+                self.made()
+                self.assertEqual(self.swap.calls, ["unload"] * unloads + [PICTURES, CLIPS])
+                self.made()
+                self.ctrl.poll_waiting()
+                self.assertEqual(self.swap.calls, ["unload"] * unloads + [PICTURES, CLIPS] + [RELOAD] * unloads)
+                self.ctrl.forget(SID)
+
+    def test_pictures_fit_beside_the_writer_and_the_clips_do_not(self):
+        self.run_with(PICTURES, CLIPS, swap={"job_gb": lambda name, args: 2.0 if name == PICTURES else 18.0})
+        self.made()
+        self.assertEqual(self.swap.calls, [PICTURES, "unload", CLIPS])
+
+    def test_nothing_changes_where_the_render_makes_room_itself_or_with_no_writer(self):
+        for swap in ({"gate_makes_room": lambda: True}, {"model": None}):
+            for mode in ("auto", "always"):
+                with self.subTest(swap=list(swap), mode=mode):
+                    self.run_with(PICTURES, CLIPS, mode=mode, swap=swap)
+                    self.made()
+                    self.made()
+                    self.ctrl.poll_waiting()
+                    self.assertEqual(self.swap.calls, [PICTURES, CLIPS])
+                    self.ctrl.forget(SID)
+
+    def test_a_step_that_renders_nothing_leaves_the_writer(self):
+        self.run_with("tick", "tick", PICTURES)
+        self.assertEqual(self.swap.calls, ["tick", "tick", "unload", PICTURES])
+
+    def test_the_writer_does_not_come_back_in_the_middle_of_a_step(self):
+        from backend_service.keep_going.swap_run import bring_back
+
+        self.run_with(PICTURES, "tick", "write")
+        act = self.film.act
+        self.film.act = lambda request: (act(request), bring_back(self.ctrl))
+        self.film.renders_next = lambda *_: self.film.steps[0] == "tick"  # the app's own move between two renders
+        self.made()
+        self.assertEqual(self.swap.calls, ["unload", PICTURES, "tick"])
+        self.ctrl.poll_waiting()
+        self.assertEqual(self.swap.calls, ["unload", PICTURES, "tick", RELOAD])
+
+    def test_a_model_loaded_meanwhile_stays_and_the_next_render_asks_the_rule_anew(self):
+        self.run_with(PICTURES, CLIPS, "write")
+        self.swap.model = "gemma"  # somebody loaded another model while the pictures are made
+        self.ctrl.poll_waiting()
+        self.assertIsNone(self.ctrl.aside)
+        self.made()
+        self.assertEqual(self.swap.calls, ["unload", PICTURES, "unload", CLIPS])
+        self.made()
+        self.assertEqual(self.swap.calls[-1], ("reload", "gemma", 4))  # theirs is the one that comes back
+        self.assertEqual((self.swap.calls.count(RELOAD), len(self.hooks.turns)), (0, 1))
+
+    def test_the_same_model_loaded_meanwhile_is_not_loaded_twice(self):
+        self.run_with(PICTURES, "write")
+        self.swap.model = "qwen"
+        self.made()
+        self.assertEqual(self.swap.calls, ["unload", PICTURES])
+        self.assertEqual((len(self.hooks.turns), self.ctrl.aside), (1, None))
+
+    def closed_and_opened(self, *steps):
+        self.ctrl = self.make(*steps)
+        self.swap.model = None  # no chat model is loaded when the app opens
+        self.assertEqual((self.state().stop_code, self.ctrl.aside), ("app_restart", None))
+
+    def test_the_app_closed_while_the_writer_was_out(self):
+        self.run_with(PICTURES, CLIPS, "write")
+        self.closed_and_opened(CLIPS, "write")
+        self.ctrl.poll_waiting()
+        self.assertEqual(self.swap.calls, [])  # nothing is loaded before Carry on
+        self.closed_and_opened(CLIPS, "write")  # closed and opened once more: it is not forgotten
+        self.ctrl.resume(SID, app_request=object())
+        self.assertEqual(self.swap.calls, [CLIPS])
+        self.made()
+        self.assertEqual((self.swap.calls, len(self.hooks.turns)), ([CLIPS, RELOAD], 1))
+        self.closed_and_opened("write")
+        self.assertIsNone(self.ctrl.saved_aside)  # it was back: the next Carry on loads nothing
+
+    def test_after_a_restart_another_film_starts_with_the_model_that_is_loaded(self):
+        self.run_with(PICTURES, "write")
+        self.closed_and_opened("write")
+        self.swap.model = "gemma"
+        self.ctrl.start("lead-p2", app_request=object(), project_id="p2", goal="Another.", adapter="rest")
+        self.assertEqual((self.ctrl.aside, len(self.hooks.turns)), (None, 1))
+        self.ctrl.poll_waiting()
+        self.assertEqual((self.swap.calls, self.swap.model, self.ctrl.saved_aside), ([], "gemma", None))
+
+    def test_a_lead_that_remakes_a_flagged_clip_goes_by_the_same_rule(self):
+        from backend_service.keep_going.adapters import View
+
+        self.ctrl = self.make("remake")
+        read = self.film.read
+        self.film.renders_next = lambda *_: False  # the lead's adapter has none
+        self.film.read = lambda **kw: View(project_id="p1", act=self.film.act, renders=True) if self.film.steps else read(**kw)
+        self.ctrl.start(SID, app_request=object(), project_id="p1", goal="The film.")
+        self.assertEqual(self.swap.calls, ["unload", "remake"])
+        self.made()
+        self.assertEqual(self.swap.calls, ["unload", "remake", RELOAD])
+
+
+class AppRendersByThemselvesTests(AppRunCase):
+    """The same in the app's own threads, with nobody asking: the run looks by itself, and so does the way back."""
+
+    threaded = True
+
+    def setUp(self):
+        self.others = set(threading.enumerate())
+        super().setUp()
+
+    def tearDown(self):
+        self.ctrl.stop(SID)
+        for thread in set(threading.enumerate()) - self.others:  # each may be saving the runs still
+            thread.join(60)
+        super().tearDown()
+
+    def until(self, check, what):
+        deadline = time.monotonic() + 60
+        while not check():
+            self.assertLess(time.monotonic(), deadline, f"never: {what} {self.swap.calls} {self.state().state}")
+            time.sleep(0.005)
+
+    def test_by_itself(self):
+        self.run_with(PICTURES, CLIPS, "write")
+        for step in (PICTURES, CLIPS):
+            self.until(lambda step=step: step in self.swap.calls and self.film.making, step)
+            self.film.making = False
+        self.until(lambda: self.hooks.turns and not self.state().dispatching, "the writer's turn")
+        self.assertEqual(self.swap.calls, ["unload", PICTURES, CLIPS, RELOAD])
+
+    def test_by_itself_after_stop(self):
+        self.run_with(PICTURES, CLIPS)
+        self.until(lambda: self.film.making and self.state().state == "waiting", "the pictures")
+        self.ctrl.stop(SID)
+        self.film.making = False
+        self.until(lambda: self.ctrl.aside is None, "the writer is back")
+        self.assertEqual(self.swap.calls, ["unload", PICTURES, RELOAD])
+
+
+class CardTests(unittest.TestCase):
+    """The unload and the way back of the app itself, on a stand-in for a card with 24 GB and a PC with 8 GB of system
+    memory left, less than the writer's size."""
+
+    def setUp(self):
+        from backend_service.helpers import chat_room
+        from backend_service.keep_going.gpu_swap import AppSwap
+        from tests.test_chat_room import FakeState
+
+        self.state = FakeState(held_gb=16.0)
+        self.card = 6.0  # free on the card, with the writer on it
+        for target, value in (("backend_service.helpers.memory_gate.cuda_free_vram_gb", lambda **_: self.card),
+                              ("backend_service.helpers.chat_room.free_gb", lambda: 8.0),
+                              ("backend_service.helpers.chat_room.settle", lambda before, expect, read, **_: read()),
+                              ("backend_service.mcp_bridge.jobs.STORE.list", lambda *_: []),
+                              ("backend_service.voice_client.release_gpu_for_media", self.release_voice),
+                              ("backend_service.storyboard.store.LIVE_BATCHES", {})):
+            patcher = mock.patch(target, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        unload = self.state.unload_model
+        self.state.unload_model = lambda reason: (unload(reason), setattr(self, "card", 22.0))
+        self.voice_released = 0
+        self.room = chat_room.for_state(self.state)
+        self.addCleanup(chat_room.ROOMS.remove, self.room)
+        self.room.poll_seconds = 0.01
+        self.phases = []
+        load = self.state.load_model
+        self.state.load_model = lambda request: (self.phases.append(self.room.phase), load(request))
+        self.swap = AppSwap(self.state)
+
+    def release_voice(self):
+        self.voice_released += 1
+        self.card = 22.0
+        return ["voice"]
+
+    def test_the_writer_comes_back_by_the_card_not_by_the_system_memory(self):
+        from backend_service.helpers import chat_room
+
+        fields = self.swap.unload()
+        self.assertEqual((self.state.unloads, self.state.unload_reason, self.swap.loaded()), (1, "render", False))
+        self.assertTrue(chat_room.away(self.state))  # messages, the clip checks and the project's page read this
+        self.assertFalse(self.room._watching)  # noqa: SLF001 - one way back: the run's
+        self.swap.reload(fields)
+        self.assertEqual(([r.modelRef for r in self.state.loads], self.phases), (["qwen"], ["reloading"]))
+        self.assertEqual((self.room.phase, self.room.fields, self.voice_released), (None, None, 0))
+
+    def test_the_memory_gate_leaves_the_writer_to_the_run(self):
+        from backend_service.helpers.job_queue import HEAVY_JOBS
+
+        with HEAVY_JOBS.slot("video", "storyboard", "clips"):
+            self.assertFalse(self.room.make(lambda credit=0.0: None if credit > 0 else {"code": "x"}))
+            self.swap.unload()
+            self.assertTrue(self.swap.busy())
+            self.assertFalse(self.room.make(lambda credit=0.0: {"code": "x"}))
+        self.assertEqual((self.state.unloads, self.state.loads), (1, []))
+        self.assertFalse(self.swap.busy())
+
+    def test_a_voice_model_still_on_the_card_goes_before_the_writer_loads(self):
+        fields = self.swap.unload()
+        self.card = 17.0  # a speech model took its share while the lines were spoken
+        self.swap.reload(fields)
+        self.assertEqual((self.voice_released, len(self.state.loads)), (1, 1))
+
+    def test_a_reply_elsewhere_ends_before_the_writer_leaves(self):
+        self.state.active_requests = 1
+        asked = []
+
+        def stopped():
+            asked.append(self.state.unloads)
+            if len(asked) == 3:
+                self.state.active_requests = 0
+            return False
+
+        self.assertIsNotNone(self.swap.unload(stopped))
+        self.assertEqual((asked, self.state.unloads), ([0, 0, 0], 1))
+
+    def test_stop_ends_the_wait_and_a_reply_without_end_leaves_the_writer(self):
+        from backend_service.progress import GenerationCancelled
+
+        self.state.active_requests = 1
+        with self.assertRaises(GenerationCancelled):
+            self.swap.unload(lambda: True)
+        self.room.idle_wait_seconds = 0.0
+        self.assertIsNone(self.swap.unload())
+        self.assertEqual((self.state.unloads, self.room.phase), (0, None))
+
+    def test_a_model_somebody_loads_meanwhile_is_waited_for_and_kept(self):
+        fields = self.swap.unload()
+        self.state._loading_state = {"modelName": "Other"}  # noqa: SLF001
+
+        def loaded(_seconds):
+            self.state._loading_state = None  # noqa: SLF001
+            self.state.runtime.loaded_model = SimpleNamespace(ref="other", path=None)
+
+        with mock.patch("backend_service.keep_going.gpu_swap.time.sleep", loaded):
+            self.swap.reload(fields)
+        self.assertEqual((self.state.loads, self.state.runtime.loaded_model.ref, self.room.phase), ([], "other", None))
+
+    def test_a_load_that_fails_says_so_and_lets_messages_through_again(self):
+        fields = self.swap.unload()
+        self.state.load_errors = [RuntimeError("the card is full")]
+        with self.assertRaisesRegex(RuntimeError, "the card is full"):
+            self.swap.reload(fields)
+        self.assertEqual(self.state.activity, [("Model not loaded again", "Qwen4: the card is full")])
+        self.assertEqual((self.room.phase, len(self.state.loads)), (None, 1))
 
 
 class KeptRenderRuleTests(unittest.TestCase):

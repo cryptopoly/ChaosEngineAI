@@ -252,7 +252,7 @@ Head to the [Releases](https://github.com/cryptopoly/ChaosEngineAI/releases/late
 
 The app checks GitHub Releases for updates on launch. Updates are cryptographically signed.
 
-Then open **Dashboard** and press the button under **Start here** to get a chat model that suits your computer. See [First launch](docs/getting-started/first-launch.md).
+Then open **Dashboard** and press the button under **Start here** to get a chat model that suits your computer. See [First run](docs/getting-started/first-run.md).
 
 ---
 

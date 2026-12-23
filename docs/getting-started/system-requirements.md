@@ -6,44 +6,48 @@ and exposes a different speculative-decoding path.
 
 ## Apple Silicon (recommended)
 
-The reference platform — every feature ships and is exercised here first.
-
-- **Hardware:** M1 / M2 / M3 / M4 / M5 Mac with at least 16 GB unified memory.
-  32 GB unlocks 14B-class models at f16; 64 GB+ comfortably runs 27B / 35B-A3B
-  MLX quants and Wan 2.1 / 2.2 video diffusion.
-- **OS:** macOS 13 Ventura or newer. Notarized builds run on macOS 14+. The
+- **Hardware:** M1 or newer with at least 16 GB unified memory. With 16 GB:
+  chat models up to about 8B in 4-bit, pictures with FLUX 3 Image Klein in
+  4-bit, voice and dictation. 32 GB runs 14B-class models; 64 GB and more
+  runs 27B / 35B-A3B models and LTX video comfortably.
+- **OS:** macOS 14 or newer; stable-diffusion.cpp from the app needs
+  macOS 26. The
   MLX library inside the app is the build for macOS 26: MLX features (chat,
   image, video, music and voice models that run on MLX) were not checked on
   older versions and may not start there. GGUF chat models run on
   `llama.cpp`, which does not use MLX.
-- **Engines:** MLX (default), `llama.cpp` GGUF (via Homebrew or bundled binary).
-- **Cache strategies:** Native f16, TurboQuant (MLX + llama.cpp fork),
-  TriAttention (CPU fallback — slow), FBCache, TeaCache, TaylorSeer, MagCache,
-  PAB, FasterCache for diffusion.
-- **Speculative decoding:** DFlash (via `dflash-mlx`), DDTree (built on
-  DFlash), MTPLX (native Multi-Token Prediction, isolated venv).
-- **Image / video:** Diffusers on MPS, mlx-video subprocess engine for LTX-2
-  and Wan, optional stable-diffusion.cpp via Metal.
+- **Engines:** MLX, `llama.cpp` GGUF (bundled), and optional MTPLX,
+  TensorFold and Splash.
+- **Cache strategies:** Native f16, TurboQuant (MLX, or the llama.cpp fork).
+- **Speculative decoding:** DFlash, DDTree, MTPLX, TensorFold, and Splash on
+  an M3 or newer with macOS 26.4 or newer.
+- **Image / video:** mflux, ltx-2-mlx for LTX-2.3 and LTX-2.5, mlx-video for
+  other LTX rows and Wan, Diffusers on Metal, stable-diffusion.cpp.
+- **Voice and music:** everything except Stable Audio 3.
 
 ## Linux + CUDA
 
 The performance platform for large dense models.
 
-- **Hardware:** NVIDIA GPU with SM 8.0+ (Ampere or newer). FP8 layerwise
-  casting requires SM 8.9+ (Ada / Hopper). At least 24 GB VRAM for 14B-class
-  models at fp16.
+- **Hardware:** NVIDIA card. TensorFold needs Ampere (RTX 30 series) or newer
+  with driver 580 or newer; FP8 layerwise casting needs RTX 40 series or newer.
+  Video with LTX is made for 24 GB; pictures, voice and ACE Music work from
+  8 GB. The app says for each model whether it fits.
 - **OS:** Ubuntu 22.04 LTS / Debian 12 / any recent x86_64 Linux with a
-  matching NVIDIA driver.
-- **Engines:** `llama.cpp` GGUF with CUDA backend, vLLM (Settings >
-  Accelerators, in its own environment), Diffusers on CUDA.
+  matching NVIDIA driver. stable-diffusion.cpp from the app needs a newer one
+  (Ubuntu 24.04, Debian 13, Fedora 40). ARM64 packages are experimental.
+- **Engines:** `llama.cpp` GGUF (the CUDA build installs from Settings >
+  Accelerators), vLLM (same tab, in its own environment), TensorFold,
+  Diffusers on CUDA.
 - **Cache strategies:** Native f16, TurboQuant (via the `llama-server-turbo`
   fork), all diffusion caches. TriAttention needs a separate environment with
   vLLM 0.18 or older.
-- **Speculative decoding:** DFlash (via `dflash`), DDTree.
+- **Speculative decoding:** DFlash (through vLLM, or `llama.cpp` with a GGUF
+  drafter), TensorFold.
 - **Image / video:** Diffusers + CUDA, optional SageAttention
   (`pip install sageattention`), Nunchaku SVDQuant transformers, FP8 layerwise
-  casting for Wan / HunyuanVideo / FLUX, optional stable-diffusion.cpp via
-  cuBLAS.
+  casting for Wan / HunyuanVideo / FLUX, stable-diffusion.cpp (Vulkan
+  from the app, CUDA when you build it).
 
 MTPLX is **not** supported on Linux — its forked `mlx` is Metal-only. Use
 DFlash for speculative decoding on CUDA.
@@ -53,11 +57,13 @@ DFlash for speculative decoding on CUDA.
 - **Hardware:** Same NVIDIA GPU requirements as Linux for accelerated paths.
   CPU-only is supported but slow.
 - **OS:** Windows 11. Windows 10 may work but isn't routinely tested.
-- **Engines:** `llama.cpp` GGUF (CPU / CUDA), Diffusers (CPU / CUDA).
-  vLLM is not packaged for Windows by upstream.
+- **Engines:** `llama.cpp` GGUF (Vulkan, CPU or CUDA), Diffusers (CPU / CUDA),
+  stable-diffusion.cpp. vLLM runs inside WSL2: **Install vLLM in WSL** in
+  Settings > Accelerators.
 - **Cache strategies:** Native f16, TurboQuant (CUDA llama.cpp fork), all
   diffusion caches.
-- **Speculative decoding:** DFlash on CUDA. No MTPLX.
+- **Speculative decoding:** DFlash through vLLM in WSL2, or `llama.cpp` with a
+  GGUF drafter. No MTPLX.
 
 ## CPU-only
 
@@ -69,7 +75,7 @@ not a daily driver.
 
 | Workload | Working size |
 |---|---|
-| App install | ~250 MB |
+| App download | 95 – 175 MB |
 | One small LLM (4-8B 4-bit GGUF) | 2 – 6 GB |
 | One medium LLM (14-27B 4-bit) | 8 – 20 GB |
 | Mid-quality SDXL pipeline | ~7 GB |
@@ -78,16 +84,17 @@ not a daily driver.
 | LTX-2.3 distilled q4 (ltx-2-mlx, with its text encoder) | ~28.5 GB |
 
 Plan for at least 100 GB free if you're going to seriously explore image and
-video diffusion models. Models live under `~/AI_Models/` by default; the
-location is configurable from **Settings → Storage**.
+video models. Downloads go to the Hugging Face cache
+(`~/.cache/huggingface/hub`); **Settings > Storage > Model storage** puts them
+on another drive.
 
 ## Network
 
-- Hugging Face access (login token recommended for gated models — set it in
-  Settings).
+- Hugging Face access (gated models need your token: Settings > Providers).
 - Optional outbound HTTPS to a remote OpenAI-compatible provider, if you
   configure one in Settings.
 
 The backend itself binds to `127.0.0.1` by default and never reaches out on
-its own. Set `CHAOSENGINE_HOST=0.0.0.0` if you want LAN exposure of the
-OpenAI-compatible API.
+its own, except to look for updates. To reach the API from other devices, turn on
+**LAN access** on the Server page (or set `CHAOSENGINE_HOST=0.0.0.0` for a
+headless backend).

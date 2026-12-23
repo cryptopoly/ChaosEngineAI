@@ -13,12 +13,13 @@ The fastest path is the release page:
 | Platform | File | Notes |
 |---|---|---|
 | **macOS** (Apple Silicon) | `ChaosEngineAI_*_aarch64.dmg` | Signed + notarized |
-| **Linux** (portable) | `ChaosEngineAI_*_amd64.AppImage` | In-app updates supported |
-| **Linux** (Debian / Ubuntu) | `ChaosEngineAI_*_amd64.deb` | Install via `dpkg`, update via apt |
+| **Linux** x86_64 (portable) | `ChaosEngineAI_*_amd64.AppImage` | In-app updates supported |
+| **Linux** x86_64 (Debian / Ubuntu) | `ChaosEngineAI_*_amd64.deb` | Install with `dpkg`; download the next version from the release page |
+| **Linux** ARM64 | `ChaosEngineAI_*_aarch64.AppImage`, `ChaosEngineAI_*_arm64.deb` | Experimental |
 | **Windows** | `ChaosEngineAI_*_x64-setup.exe` | Unsigned for now — SmartScreen will warn on first run |
 
-From v0.4.21 onward every install auto-updates from GitHub Releases on launch.
-Updates are cryptographically signed.
+The app checks GitHub Releases for updates on launch. Updates are
+cryptographically signed.
 
 ## Option 2 — Build from source
 
@@ -55,32 +56,55 @@ npm run tauri:dev
 ```
 
 The Python backend is spawned by the Tauri shell, the React UI hot-reloads,
-and the dashboard tab should turn green within a few seconds.
+and the Dashboard fills in within a few seconds.
 
 ### Optional extras
 
-| Capability | Install command | Notes |
+In the app you rarely need this table: an engine that a model needs has an
+Install button in **Settings > Accelerators**, on the Models page, in the Studio
+or in the launch settings.
+
+| Capability | How to install | Notes |
 |---|---|---|
 | MLX inference on Apple Silicon | Already included via `pip install -e .` | Bundled by default; nothing extra to do. |
 | TurboQuant MLX cache | `.venv/bin/pip install turboquant-mlx-full` | Apple Silicon only. |
 | TurboQuant llama.cpp cache | `scripts/build-llama-turbo.sh` | Builds the `llama-server-turbo` fork into `~/.chaosengine/bin/`. |
-| vLLM | Settings > Accelerators → **Install vLLM** | Linux with an NVIDIA GPU. Its own environment at `~/.chaosengine/vllm-venv/`; never `pip install vllm` into the app's environment, where it replaces the GPU runtime's PyTorch. On Windows the same tab installs it in WSL. |
-| TriAttention | `pip install -e '.[desktop,triattention]'` in a separate environment | Linux + CUDA only. Needs vLLM 0.18 or older in the backend's own Python, so it does not run with the vLLM that Setup installs. |
-| MTPLX speculative decoding | Setup tab → **Install MTPLX**, or `scripts/install-mtplx.sh` | Apple Silicon only, isolated venv at `~/.chaosengine/mtplx-venv/`. |
-| DFlash speculative decoding | `.venv/bin/pip install dflash-mlx` (Apple Silicon), or install vLLM (CUDA) | A draft checkpoint is auto-resolved per target model. |
-| stable-diffusion.cpp image / video | `scripts/build-sdcpp.sh` | Builds `sd` into `~/.chaosengine/bin/`. |
+| vLLM | Settings > Accelerators → **Install vLLM** | Linux with an NVIDIA card. Its own environment at `~/.chaosengine/vllm-venv/`; never `pip install vllm` into the app's environment, where it replaces the GPU runtime's PyTorch. On Windows the same tab installs it in WSL. |
+| TriAttention | `pip install -e '.[desktop,triattention]'` in a separate environment | Linux + CUDA only. Needs vLLM 0.18 or older in the backend's own Python, so it does not run with the vLLM the app installs. |
+| MTPLX, TensorFold, Splash | The launch settings of a model that can use them: **Install MTPLX**, **Install TensorFold**, **Install Splash** | MTPLX and Splash are for Apple Silicon; TensorFold also runs on Linux with an NVIDIA card. |
+| DFlash speculative decoding | Settings > Accelerators → **DFlash**: on Apple Silicon its own package, on an NVIDIA card vLLM | A draft model is found by name for each chat model. |
+| stable-diffusion.cpp for images and video | Settings > Accelerators → **Install**, or build it with `scripts/build-sdcpp.sh` (`scripts/build-sdcpp.ps1` on Windows) | See below. |
+| LTX video and MLX image engines | **Install LTX-2.3 engine** in Video Studio, **Install mflux engine** in Image Studio | Apple Silicon. |
+| GPU runtime for images and video | **Install GPU runtime** in the Studios | Windows and Linux with an NVIDIA card. |
+| Voice runtime | Voice > Models → **Voice setup** | All platforms. |
+| Music pack | Music and Audio > Models → **Install the music pack** | Apple Silicon, and Windows or Linux with an NVIDIA card. |
 
-After installing an extra, restart the backend (or the whole Tauri app) so
-the capabilities probe picks up the new feature.
+After an install from the app nothing needs a restart unless the app says so. After
+a command-line install, restart the backend.
+
+### stable-diffusion.cpp
+
+The app installs the project's own published build for your computer:
+
+| Computer | Build | Download | Needs |
+|---|---|---|---|
+| Mac | Metal | 49 MB | Apple Silicon, macOS 26 or newer |
+| Windows with an NVIDIA card | CUDA | about 1 GB | GeForce GTX 10 series or newer, driver 528.33 or newer |
+| Windows with another card | Vulkan | 33 MB | |
+| Linux x86_64 | Vulkan | 49 MB | Ubuntu 24.04, Debian 13, Fedora 40 or newer, and the Vulkan loader (`libvulkan1`) |
+
+Intel Macs, Windows on ARM and Linux on ARM have no published build: build it
+yourself with the script. A build of your own in `~/.chaosengine/bin/` is never
+touched.
 
 ## Verify
 
 Once the app is open:
 
-1. The **Dashboard** should report a green backend status, a detected
-   Python runtime path, and the platform / arch.
-2. **Settings → Diagnostics** should list every installed extra under
-   "Capabilities".
+1. The **Dashboard** should show live figures and **Backend readiness: chat
+   engines ready** in the activity feed.
+2. **Settings > Diagnostics** should say that all checks are fine, or list what
+   to look at.
 3. From a terminal, `./scripts/chaosengine-cli health` should print
    `{"status": "ok", ...}`.
 

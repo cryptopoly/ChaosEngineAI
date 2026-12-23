@@ -42,8 +42,19 @@ Override host or port via environment variables or flags:
 ```bash
 CHAOSENGINE_HOST=0.0.0.0 CHAOSENGINE_PORT=9000 ./scripts/chaosengine-cli serve
 
-# or per-command
-./scripts/chaosengine-cli --host 0.0.0.0 --port 9000 health
+# the other commands then need the same port
+./scripts/chaosengine-cli --port 9000 health
+```
+
+## The API key
+
+Every call except the health check needs the API key. On the same computer the CLI
+gets it by itself. For `curl`, other programs and other computers, set your own
+before you start the backend; without it a new one is made at every start:
+
+```bash
+export CHAOSENGINE_API_TOKEN=choose-a-long-random-value
+./scripts/chaosengine-cli serve
 ```
 
 ## Smoke test
@@ -54,7 +65,7 @@ CHAOSENGINE_HOST=0.0.0.0 CHAOSENGINE_PORT=9000 ./scripts/chaosengine-cli serve
 ./scripts/chaosengine-cli status | jq '.runtime.state'
 ```
 
-A healthy install reports `"ok"`, `125` routes (as of v0.8.0), and a runtime
+A healthy install reports `"ok"`, several hundred routes, and a runtime
 state of `"idle"`.
 
 ## Add a model
@@ -78,20 +89,21 @@ Once a model is loaded, the same backend exposes
 
 ```bash
 curl http://127.0.0.1:8876/v1/chat/completions \
+  -H "Authorization: Bearer $CHAOSENGINE_API_TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{
-    "model": "loaded",
+    "model": "current-model",
     "messages": [{"role": "user", "content": "hi"}]
   }'
 ```
 
-Point any OpenAI client at `http://127.0.0.1:8876/v1` to use it.
+Point any OpenAI client at `http://127.0.0.1:8876/v1` and give it the same key.
 
 ## What you give up
 
 A headless install skips:
 
-- The Tauri shell (no system tray, no in-app updater, no signed bundle).
+- The desktop window (no in-app updater, no signed bundle).
 - The React UI (Image Studio, Video Studio, the Dashboard, etc. all live
   there — the headless backend still exposes the underlying HTTP endpoints).
 - The cross-platform signed installer pipeline.

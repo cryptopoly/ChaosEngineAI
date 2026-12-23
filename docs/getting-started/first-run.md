@@ -6,63 +6,70 @@ updater. Here's what happens, in order, so you know what to expect.
 
 ## What the app does
 
-1. **Extract runtime.** On macOS / Windows / Linux signed builds, the Tauri
-   shell stages a bundled Python runtime + `llama-server` + (when available)
-   `llama-server-turbo` + `sd` (stable-diffusion.cpp) under a workspace
-   directory. Dev builds (`npm run tauri:dev`) use the editable `.venv` at
-   the repo root instead.
+1. **Extract runtime.** The desktop app unpacks its bundled Python runtime and
+   `llama-server` into its own folder. Dev builds (`npm run tauri:dev`) use
+   the editable `.venv` at the repo root instead.
 2. **Spawn the FastAPI backend.** The Tauri Rust shell starts the Python
    backend on `127.0.0.1:8876` and waits for `/api/health` to return 200.
 3. **Probe capabilities.** The backend introspects which engines are usable
-   on this machine — `mlx`, `mlx_lm`, `gguf` (Homebrew or bundled
-   llama-server), `llama-server-turbo`, `mtplx`, `vllm` — and caches the
-   result for the lifetime of the process.
-4. **Read settings.** Settings live in
-   `~/Library/Application Support/com.chaosengineai.desktop/settings.json`
-   on macOS (analogous paths on Linux / Windows). On a fresh install the
-   defaults are written here.
-5. **Open the Dashboard tab.** This is the launchpad. Big colored badges
-   tell you backend state, the engine selected for the next load, hardware
-   summary, and warm-pool stats.
+   on this machine: MLX, `llama.cpp`, and the optional engines you
+   installed. It checks again after an install.
+4. **Read settings.** Settings live in `~/.chaosengine/settings.json` on every
+   platform (in the moved data folder if you moved it).
+5. **Open the Dashboard.** **Start here** names the best chat model for this
+   computer. Below it are live figures for memory, disk and the running
+   models.
 
 ## Where things land on disk
 
 | Path | Purpose |
 |---|---|
-| `~/.chaosengine/bin/` | Local binaries — `llama-server-turbo`, `sd` (stable-diffusion.cpp), MTPLX runner. |
-| `~/.chaosengine/mtplx-venv/` | Isolated MTPLX virtualenv (ships its own forked `mlx`). |
+| `~/.chaosengine/` | The data folder: settings, chats, projects, galleries and libraries. |
+| `~/.chaosengine/bin/` | Programs you built yourself, such as `llama-server-turbo` or `sd`. |
+| `~/.chaosengine/sdcpp-installed-by-app/` | stable-diffusion.cpp, when you installed it from the app. |
+| `~/.chaosengine/mtplx-venv/`, `ltx2-venv/`, `vllm-venv/` | Engines with an environment of their own. |
 | `~/.chaosengine/mlx-video-wan/<slug>/` | Converted Wan 2.1 / 2.2 mlx-video checkpoints. |
 | `~/.chaosengine/test-results/` | E2E suite JSON + Markdown reports. |
-| `~/AI_Models/` | Default model directory (configurable in Settings). |
-| `~/.cache/huggingface/` | Standard Hugging Face cache used for downloads. |
+| `~/.cache/huggingface/hub/` | The Hugging Face cache: downloaded models. |
+| `~/Models/` | A folder the app looks in for your own model files. |
 
-You can move the data directory from **Settings → Storage**; the backend will
-copy existing models to the new path before switching over.
+**Settings > Storage** moves the data folder or the models to another drive, and
+adds more folders to look in.
 
 ## First model
 
-Open **Chat > Models**. It lists every chat model in one place: what is
-already on disk, the curated catalog, and Hugging Face search results. Each
-row says whether it fits this machine, and the newest model of a family that
-fits comfortably carries a **Best fit** ribbon. Pick a model family, expand to
-see quant variants, and queue a download. Smaller models
-(Qwen3-4B 4-bit MLX, ~2.3 GB) finish in a couple of minutes on a normal
-connection and are a good way to verify the full pipeline.
+The quickest way: on the **Dashboard**, press the **Get …** button under
+**Start here**. It downloads the chat model ranked best for this computer.
+
+To choose yourself, open **Chat > Models**. It lists every chat model in one
+place: what is already on disk, the curated catalog, and Hugging Face search
+results. Each row says whether it fits this computer (**Fits**, **Tight**,
+**Won't fit**), and **Best fit** marks the pick of a family. Open a row to see
+its sizes and download one. A small model (Qwen3-4B 4-bit, about 2.3 GB) is a
+good way to check that everything works.
+
+Images, Video, Voice, and Music and Audio each have their own **Models** page
+with a recommended model. When a model needs an engine that is not there yet,
+the page or the Studio shows an Install button.
+
+!!! tip "A computer with 16 GB"
+    Pick what is marked **Fits**. For chat, a 4B to 8B model in 4-bit. For
+    pictures, **FLUX 3 Image Klein** in 4-bit on stable-diffusion.cpp (3.5 GB).
+    Close other large apps before a run.
 
 ![Chat > Models with fit chips and Best fit ribbons](../screenshots/models-chat.png)
 
-When the download lands, the launch modal pre-populates with sensible defaults
-for the model's architecture — engine, context length, cache strategy,
-sampling presets. Hit **Launch**, wait for the warm-pool entry to flip green,
-and head over to the **Chat** tab.
+When the download is done, open **Chat**, click the model name under the message
+box, pick the model and press **Load for Chat**. **Launch settings** in the same
+window is optional: the app starts with sensible values.
 
 ## First-launch troubleshooting
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| Dashboard shows red "Backend offline" | Bundled Python failed to extract | Settings → Diagnostics → **Re-extract runtime**. |
-| No GPU detected on a known-GPU machine | Capabilities probe ran before drivers loaded | Restart the app, or Settings → Diagnostics → **Refresh capabilities**. |
-| Model load fails with "MLX is not available" | The bundled Python's `mlx` didn't import | Confirm Apple Silicon hardware; on Intel Macs / x86 Linux, use GGUF models with `llama.cpp` instead. |
+| The window says the backend is offline | Bundled Python failed to extract, or the backend stopped | Press **Restart**. If it comes back, Settings > Diagnostics > **Re-extract runtime**. |
+| No GPU detected on a computer that has one | The check ran before the driver was ready | Restart the app, or Settings > Diagnostics > **Refresh**. |
+| Model load fails with "MLX is not available" | The bundled Python's `mlx` didn't import | Confirm Apple Silicon hardware; on Windows and Linux, use GGUF models with `llama.cpp` instead. |
 | Updater banner won't dismiss | An update check is still in flight | Wait ~30 s for it to finish, or restart the app — the banner is sticky during the check. |
 
 See [Troubleshooting](../troubleshooting/faq.md) for the longer list.

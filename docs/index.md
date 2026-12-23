@@ -2,12 +2,10 @@
 
 **The local AI model runner for serious tinkerers.**
 
-ChaosEngineAI is a desktop control plane for running large language models, image
-diffusion pipelines, and video diffusion pipelines locally on your own machine.
-It pairs a Tauri + React shell with a Python FastAPI backend that drives
-`llama.cpp`, Apple MLX, and (optionally) vLLM — so you get one window for
-everything from "I want to try this Hugging Face model" to "show me
-tokens-per-second across three quantizations of the same prompt."
+ChaosEngineAI is a desktop app for running AI models on your own computer: chat,
+images, video, voice, music, and whole films. It pairs a Tauri + React window
+with a Python FastAPI backend that drives `llama.cpp`, Apple MLX, and
+(optionally) vLLM.
 
 !!! warning "Work in progress"
     ChaosEngineAI is under active development. Expect rough edges, breaking
@@ -17,11 +15,12 @@ tokens-per-second across three quantizations of the same prompt."
 ## What's in this guide
 
 - [Getting started](getting-started/installation.md) — install the desktop
-  app, set up the Python backend, and verify your first launch.
+  app and get your first model.
 - [Usage](usage/chat.md) — walkthroughs for Chat, Compare, HTML Challenge,
-  Image Studio, Video Studio, the local server, and Benchmarks.
+  the image, video, voice and music Studios, Studio Projects, the local
+  server, and Benchmarks.
 - [Features](features/mtplx.md) — deep dives into speculative decoding
-  (DFlash, DDTree, MTPLX) and cache compression strategies.
+  (DFlash, DDTree, MTPLX, TensorFold), cache strategies, and the agent bridge.
 - [CLI](cli/overview.md) — automating the entire app surface from the
   terminal with `chaosengine-cli`.
 - [Testing](testing/overview.md) — Python + TypeScript unit tests, the

@@ -10,10 +10,12 @@ import {
 import { Disclosure } from "../../components/Disclosure";
 import { appConfirmAction } from "../../utils/appConfirm";
 import { confirmRestart } from "../server/restartConfirm";
+import { GpuRuntimeAgain } from "./GpuRuntimeAgain";
 
 // The recovery buttons near the top of Settings > Diagnostics: restart the
-// backend and re-extract the embedded runtime first, then reinstall
-// mlx-video (Apple Silicon) or CUDA torch (Windows / Linux). Showing both installs to everyone is
+// backend and re-extract the embedded runtime first, then install the GPU
+// runtime again, then reinstall mlx-video (Apple Silicon) or CUDA torch
+// (Windows / Linux). Showing both installs to everyone is
 // noise; showing neither hides the way out when a prior install broke.
 
 export interface DiagnosticsRecoveryActionsProps {
@@ -40,6 +42,8 @@ export function DiagnosticsRecoveryActions({
   const [cudaResult, setCudaResult] = useState<CudaTorchInstallResult | null>(null);
   const [mlxVideoBusy, setMlxVideoBusy] = useState(false);
   const [mlxVideoResult, setMlxVideoResult] = useState<InstallResult | null>(null);
+  const [gpuRuntimeBusy, setGpuRuntimeBusy] = useState(false);
+  const restarting = busyAction === "Restarting server...";
 
   async function handleInstallCuda() {
     if (cudaBusy) return;
@@ -156,7 +160,7 @@ export function DiagnosticsRecoveryActions({
             onClick={() => void confirmRestart().then((yes) => { if (yes) onRestartServer(); })}
             disabled={Boolean(busyAction)}
           >
-            {busyAction === "Restarting server..."
+            {restarting
               ? t("panel.restarting", { defaultValue: "Restarting..." })
               : t("panel.restart", { defaultValue: "Restart backend" })}
           </button>
@@ -181,6 +185,13 @@ export function DiagnosticsRecoveryActions({
           <p className="muted-text" style={{ marginTop: 8 }}>{reextractMessage}</p>
         ) : null}
       </div>
+      <GpuRuntimeAgain
+        key={`${backendOnline}-${restarting}`} // after a restart it asks anew: the backend has forgotten the install
+        backendOnline={backendOnline}
+        otherInstall={cudaBusy || mlxVideoBusy}
+        onInstalling={setGpuRuntimeBusy}
+        onInstalled={onRefresh}
+      />
       {isAppleSilicon ? (
         <div className="diagnostics-actions" style={{ marginTop: 18 }}>
           <p className="muted-text" style={{ margin: "0 0 8px" }}>
@@ -194,7 +205,7 @@ export function DiagnosticsRecoveryActions({
               className="secondary-button"
               type="button"
               onClick={() => void handleInstallMlxVideo()}
-              disabled={!backendOnline || mlxVideoBusy}
+              disabled={!backendOnline || mlxVideoBusy || gpuRuntimeBusy}
             >
               {mlxVideoBusy
                 ? t("panel.mlxVideo.installing", { defaultValue: "Installing mlx-video..." })
@@ -231,7 +242,7 @@ export function DiagnosticsRecoveryActions({
               className="secondary-button"
               type="button"
               onClick={() => void handleInstallCuda()}
-              disabled={!backendOnline || cudaBusy}
+              disabled={!backendOnline || cudaBusy || gpuRuntimeBusy}
             >
               {cudaBusy
                 ? t("panel.cuda.installing", { defaultValue: "Installing CUDA torch..." })

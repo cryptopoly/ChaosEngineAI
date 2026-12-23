@@ -2,8 +2,9 @@
 
 The Studios show Install GPU runtime only while a core package is missing and the engine cannot run at all, Install
 tokenizers while a tokenizer package is, and Install CUDA torch only for a CPU-only torch. Settings > Diagnostics always
-has Install CUDA torch. Any other package of the GPU runtime has no button: chaosengine-cli gpu-bundle-install brings it.
-No install puts that script on the path, so the text gives a whole line that can be pasted into a terminal.
+has Install CUDA torch and Install GPU runtime again, which brings any other package of the GPU runtime. Without the app
+window chaosengine-cli gpu-bundle-install does the same. No install puts that script on the path, so the text gives a whole
+line that can be pasted into a terminal.
 """
 
 import os
@@ -32,6 +33,8 @@ from backend_service.video_runtime import device as video_device, ltx25_loader, 
 from backend_service.video_runtime.defaults import _CORE_DEPS, _VIDEO_MODEL_DEPS
 
 ROOT = Path(__file__).resolve().parents[1]
+STUDIO_BUTTON = r"Install GPU runtime(?! again)"  # there only while the engine cannot run at all
+AGAIN = "click Install GPU runtime again under Settings > Diagnostics"
 LAZY = "Failed to import diffusers.pipelines.wan because of the following error (look up to see its traceback): x"
 OLD = types.ModuleType("old_library")  # a diffusers or transformers without the class that is asked for
 
@@ -65,7 +68,7 @@ class NoButtonThatIsNotThere(unittest.TestCase):
     def test_the_loaders(self):
         for note in self.notes():
             with self.subTest(note=note):
-                self.assertNotIn("Install GPU runtime", note)
+                self.assertNotRegex(note, STUDIO_BUTTON)
                 self.assertIn(GPU_RUNTIME_AGAIN, note)
 
     def test_what_a_failed_clip_or_picture_says(self):
@@ -73,7 +76,7 @@ class NoButtonThatIsNotThere(unittest.TestCase):
         for name in diagnostics._GPU_BUNDLE_MODULES:
             hint = diagnostics.diagnose_diffusers_lazy_import_error(f"No module named '{name}'")
             with self.subTest(name=name):
-                self.assertNotIn("Install GPU runtime", hint)
+                self.assertNotRegex(hint, STUDIO_BUTTON)
                 tokenizer = name in {module for _package, module in _VIDEO_MODEL_DEPS}
                 self.assertIn("Install tokenizers in Video Studio" if tokenizer else GPU_RUNTIME_AGAIN, hint)
         with without("gguf"):
@@ -86,7 +89,7 @@ class NoButtonThatIsNotThere(unittest.TestCase):
             stored = media.scrub(diagnostics.diagnose_diffusers_lazy_import_error(note) or note)
             with self.subTest(stored=stored):
                 self.assertNotIn("chaosengine-cli", stored)
-                self.assertIn("in Image Studio or Video Studio: the message there has the command", stored)
+                self.assertIn(f"{AGAIN}, then click Restart Backend", stored)
 
     def test_the_reason_a_run_stopped_keeps_no_broken_command(self):
         """A run's card hides the home folder; with "~" inside its quotes the command would not run."""
@@ -98,7 +101,7 @@ class NoButtonThatIsNotThere(unittest.TestCase):
                     shown = model_events.redact(note)
                 self.assertNotIn("chaosengine-cli", shown)
                 self.assertNotIn('"~', shown)
-                self.assertIn("in Image Studio or Video Studio: the message there has the command", shown)
+                self.assertIn(f"{AGAIN}, then click Restart Backend", shown)
 
     def missing(self, *names):
         with without(*names), mock.patch.object(diagnostics, "_probe_torch_device", return_value={"installed": True}), \
@@ -110,10 +113,10 @@ class NoButtonThatIsNotThere(unittest.TestCase):
         for name in ("sentencepiece", "google.protobuf"):
             hint = self.missing(name)
             self.assertIn("Install tokenizers in Video Studio", hint)
-            self.assertNotIn("Install GPU runtime", hint)
+            self.assertNotRegex(hint, STUDIO_BUTTON)
         hint = self.missing("transformers")  # not a core package: the engine counts as ready
         self.assertIn(GPU_RUNTIME_AGAIN, hint)
-        self.assertNotIn("Install GPU runtime", hint)
+        self.assertNotRegex(hint, STUDIO_BUTTON)
         self.assertIsNone(self.missing())
 
     def test_a_broken_part_of_the_text_encoder(self):
@@ -121,16 +124,16 @@ class NoButtonThatIsNotThere(unittest.TestCase):
                 mock.patch.object(diagnostics, "_probe_module_import_error", return_value="ImportError: broken"):
             hint = diagnostics.diagnose_diffusers_lazy_import_error(LAZY)
         self.assertIn(GPU_RUNTIME_AGAIN, hint)
-        self.assertNotIn("Install GPU runtime", hint)
+        self.assertNotRegex(hint, STUDIO_BUTTON)
 
     def test_a_download_with_a_broken_library(self):
         for error in ("ModuleNotFoundError: No module named 'yaml.error'", "ModuleNotFoundError: No module named 'huggingface_hub.x'"):
             message = _friendly_hf_download_error("org/model", error)
             self.assertIn(GPU_RUNTIME_AGAIN, message)
-            self.assertNotIn("Install GPU runtime", message)
+            self.assertNotRegex(message, STUDIO_BUTTON)
 
     def test_an_install_that_met_locked_files(self):
-        """The person may have started it with the command: then the page has no button for it."""
+        """It may have been started in a Studio, in Diagnostics or with the command: the text names no button."""
         source = (ROOT / "backend_service/routes/setup/gpu_bundle.py").read_text(encoding="utf-8")
         self.assertNotIn("Install GPU runtime again", source)
         self.assertEqual(source.count("then start the install again."), 3)
@@ -165,7 +168,7 @@ class TheButtonsAreThere(unittest.TestCase):
         loader = SourceFileLoader("chaosengine_cli_hints", str(ROOT / "scripts" / "chaosengine-cli"))
         cli = module_from_spec(spec_from_loader("chaosengine_cli_hints", loader))
         loader.exec_module(cli)
-        line = re.search(r"run (.+) in (?:a terminal|Command Prompt), then", GPU_RUNTIME_AGAIN).group(1)
+        line = re.search(r"run (.+) in (?:a terminal|Command Prompt)\), then", GPU_RUNTIME_AGAIN).group(1)
         python, script, *words = shlex.split(line, posix=os.name != "nt")
         self.assertTrue(Path(python.strip('"')).is_file() and Path(script.strip('"')).samefile(ROOT / "scripts" / "chaosengine-cli"))
         args = cli.build_parser().parse_args(words)
@@ -198,7 +201,7 @@ class TheButtonsAreThere(unittest.TestCase):
                     copy = module_from_spec(spec_from_file_location("torch_status_there", torch_status.__file__))
                     copy.__spec__.loader.exec_module(copy)
                     self.assertTrue(copy.cli_command("x").startswith(start + sys.executable), copy.cli_command("x"))
-                    self.assertIn(f"--wait in {where}, then click", copy.GPU_RUNTIME_AGAIN)
+                    self.assertIn(f"--wait in {where}), then click", copy.GPU_RUNTIME_AGAIN)
         with mock.patch.dict(os.environ), mock.patch.object(sys, "platform", "linux"):
             os.environ.pop("CHAOSENGINE_EMBEDDED_RUNTIME", None)
             self.assertTrue(cli_command("x").startswith(f'"{sys.executable}"'))  # the source: Python finds its library
@@ -242,6 +245,11 @@ class TheButtonsAreThere(unittest.TestCase):
         for package, _module in _VIDEO_MODEL_DEPS:
             self.assertIn(f'"{package}"', known[:known.index("]")])
         self.assertIn('defaultValue: "Install tokenizers ({count})"', page("features/video/VideoStudioRuntimeBanner.tsx"))
+
+    def test_diagnostics_has_install_gpu_runtime_again(self):
+        self.assertTrue(GPU_RUNTIME_AGAIN.startswith(AGAIN))  # the button first
+        self.assertIn('defaultValue: "Install GPU runtime again"', page("features/settings/GpuRuntimeAgain.tsx"))
+        self.assertIn("<GpuRuntimeAgain", page("features/settings/DiagnosticsRecoveryActions.tsx"))
 
     def test_diagnostics_has_cuda_torch_on_windows_and_linux(self):
         self.assertIn('defaultValue: "Install / reinstall CUDA torch"', page("features/settings/DiagnosticsRecoveryActions.tsx"))

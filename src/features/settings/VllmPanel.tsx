@@ -66,7 +66,7 @@ export function VllmPanel({ backendOnline }: { backendOnline: boolean }) {
                 version: status.sharedInstall.version,
                 path: status.sharedInstall.path,
                 defaultValue:
-                  "An older vLLM {version} is still in the shared packages folder {path}. The app no longer uses it and has not removed anything. It may have replaced the GPU runtime's PyTorch there: run Install GPU runtime again to put the tested version back. To free the space, delete the vllm folder and its vllm-*.dist-info folder.",
+                  "An older vLLM {version} is still in the shared packages folder {path}. The app no longer uses it and has not removed anything. It may have replaced the GPU runtime's PyTorch there: click Install GPU runtime again under Settings > Diagnostics to put the tested version back. To free the space, delete the vllm folder and its vllm-*.dist-info folder.",
               })
             : t("vllmPanel.sharedInUse", {
                 version: status.sharedInstall.version,

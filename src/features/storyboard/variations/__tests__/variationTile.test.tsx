@@ -4,11 +4,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (_key: string, options: { defaultValue?: string } = {}) => options.defaultValue ?? "" }) }));
-const media = vi.hoisted(() => ({ asked: [] as string[] }));
+const media = vi.hoisted(() => ({ asked: [] as string[], waitsForScreen: [] as string[] }));
 vi.mock("../../ProjectMedia", () => ({
   ProjectImage: () => null,
-  useProjectFileUrl: (_project: string, rel: string | null, _version: string | null, options: { thumb?: number } = {}) => {
+  useProjectFileUrl: (_project: string, rel: string | null, _version: string | null, options: { thumb?: number; target?: unknown } = {}) => {
     if (!rel) return null;
+    if (options.target) media.waitsForScreen.push(rel);
     media.asked.push(options.thumb ? `${rel} @${options.thumb}` : rel);
     return `blob:${rel}`;
   },
@@ -30,6 +31,7 @@ function find(node: unknown, match: (el: El) => boolean): El | null {
 
 function mount(extra: Partial<TileModel> = {}) {
   media.asked = [];
+  media.waitsForScreen = [];
   const noop = () => undefined;
   const tile: TileModel = { kind: "clip", take: take("t1", 1, "a", "x"), own: true, inFilm: false, isNew: false, behind: false, canUse: true, canDiscard: true, ...extra };
   const outer = mountHook(() => VariationTile({ projectId: "p", tile, name: "Clip 1", ticked: false, canTick: true, onOpen: noop, onUse: noop, onDiscard: noop, onTick: noop }) as El);
@@ -63,10 +65,12 @@ describe("a clip's tile", () => {
     expect(media.asked).toContain("media/a.png @256");
   });
 
-  it("shows the clip's own first frame when it has no picture, or a picture made after it", () => {
+  it("shows the clip's own first frame when it has no picture, or a picture made after it, fetched near the screen", () => {
     expect(mount({ take: take("t1", 1, null, "x") }).shown().type).toBe("video");
+    expect(media.waitsForScreen).toContain("media/x.mp4");
     const behind = mount({ behind: true });
     expect(behind.shown().type).toBe("video");
+    expect(media.waitsForScreen).toContain("media/x.mp4");
     expect(behind.shown().props.poster).toBeUndefined();
   });
 

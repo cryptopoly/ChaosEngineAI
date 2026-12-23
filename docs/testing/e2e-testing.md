@@ -84,7 +84,7 @@ without the desktop shell:
 
 ```bash
 # In one shell — keep the backend running for the entire suite
-./scripts/chaosengine-cli serve
+.venv/bin/python scripts/chaosengine-cli serve
 
 # In another shell
 ./scripts/e2e_test_suite.py

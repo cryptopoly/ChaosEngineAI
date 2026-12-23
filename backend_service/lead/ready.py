@@ -55,9 +55,20 @@ def steps_aside(state: Any, need_gb: float | None) -> bool | None:
         return None
 
 
+def _refused_on_the_way(variant: dict[str, Any]) -> bool:
+    """On an NVIDIA card: the system memory cannot hold this model on its way there, so the check before a run refuses
+    its clips at every size. The Models page's own rule (``fit.variant_fit``)."""
+    from backend_service.helpers.fit import variant_fit
+    from backend_service.helpers.hardware_class import host_hardware_class
+
+    hardware = host_hardware_class()
+    return hardware.kind == "cuda" and not hardware.unified and bool(variant_fit(variant, "video", hardware).get("systemMemory"))
+
+
 def clip_fit(variant: dict[str, Any] | None, width: int, height: int, fps: int, room: float | None,
              seconds: float = CLIP_SECONDS) -> dict[str, Any]:
-    """``level`` (safe, tight, wontfit or unknown) and ``needGb`` for a short clip of this size with this model."""
+    """``level`` (safe, tight, wontfit or unknown) and ``needGb`` for a short clip of this size with this model. ``room`` and
+    ``needGb`` are the graphics card's memory on an NVIDIA card."""
     if variant is None or room is None:
         return {"level": "unknown", "needGb": None}
     try:
@@ -69,9 +80,10 @@ def clip_fit(variant: dict[str, Any] | None, width: int, height: int, fps: int, 
         render_width, render_height, frames = video_render_size(variant, width, height, frames)
         need = float(video_need_gb(variant, render_width, render_height, frames,
                                    from_picture=starts_from_picture(variant)))
+        refused = _refused_on_the_way(variant)
     except Exception:  # noqa: BLE001
         return {"level": "unknown", "needGb": None}
-    level = "wontfit" if need > room else "tight" if need > room - TIGHT_GB else "safe"
+    level = "wontfit" if refused or need > room else "tight" if need > room - TIGHT_GB else "safe"
     return {"level": level, "needGb": round(need, 1)}
 
 

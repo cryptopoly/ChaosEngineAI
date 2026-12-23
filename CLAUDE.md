@@ -33,7 +33,7 @@ ChaosEngineAI is a desktop AI inference app built with:
 | `backend_service/` | Python FastAPI backend |
 | `backend_service/inference/` | Core inference engine package — `controller.py` (RuntimeController), `engine_selection.py`, `memory_accounting.py`, `stale_processes.py`, `conversion_job.py`, `engines/`, `binaries.py`, `capabilities.py`, `conversion.py`, `jsonrpc.py` |
 | `backend_service/state/` | App state package — `__init__.py` (ChaosEngineState facade), `documents.py`, `benchmarks.py`, `openai_compat.py`, `payloads.py`, `settings_state.py`, `sessions.py`, `downloads.py`, `metrics.py`, `logs.py` |
-| `backend_service/mlx_worker*.py` | MLX subprocess worker — `mlx_worker.py` orchestrator + `mlx_worker_{request,prompt,prompt_cache,io,diagnostics,multimodal,cache,eval,loader,generate,lifecycle,speculative}.py` siblings |
+| `backend_service/mlx_worker*.py` | MLX subprocess worker — `mlx_worker.py` orchestrator + `mlx_worker_{request,prompt,prompt_cache,io,diagnostics,multimodal,cache,cancel,eval,imports,loader,generate,lifecycle,speculative}.py` siblings |
 | `backend_service/routes/` | API endpoints (34 route modules plus the `setup/` package) |
 | `backend_service/helpers/` | System stats, settings, persistence, cache estimation |
 | `cache_compression/` | Cache strategy registry + adapters (native, turboquant, triattention, plus diffusion-only fbcache/teacache/taylorseer/magcache/pab/fastercache). Renamed from `compression/` so it doesn't shadow Python 3.14's stdlib `compression` namespace package. Legacy ids `chaosengine` and `rotorquant` were dropped in FU-030 and now coerce to `turboquant` via `registry.resolve_legacy_id`. |

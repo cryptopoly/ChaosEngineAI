@@ -24,6 +24,7 @@ from backend_service.helpers import torch_status, video_runtime_diagnostics as d
 from backend_service.helpers.hf_errors import _friendly_hf_download_error
 from backend_service.helpers.torch_status import GPU_RUNTIME_AGAIN, cli_command
 from backend_service.image_runtime import device as image_device, transformer_loaders as image_loaders
+from backend_service.routes import agent
 from backend_service.routes.setup.gpu_bundle import _GPU_BUNDLE_PACKAGES
 from backend_service.storyboard import ffmpeg_bin, media
 from backend_service.video_runtime import device as video_device, ltx25_loader, transformer_loaders as video_loaders
@@ -176,9 +177,10 @@ class TheButtonsAreThere(unittest.TestCase):
             self.assertIn('chaosengine-cli" --port 8876 ', cli_command("x"))
 
     def test_the_line_on_each_system(self):
+        library = f'"/usr/bin/env" "LD_LIBRARY_PATH={Path(sys.prefix) / "lib"}" "'
         with mock.patch.dict(os.environ, {"CHAOSENGINE_EMBEDDED_RUNTIME": "1"}):
             for system, start, where in (("darwin", '"', "a terminal"), ("win32", '"', "Command Prompt"),
-                                         ("linux", f'LD_LIBRARY_PATH="{Path(sys.prefix) / "lib"}" "', "a terminal")):
+                                         ("linux", library, "a terminal")):
                 with self.subTest(system=system), mock.patch.object(sys, "platform", system):
                     copy = module_from_spec(spec_from_file_location("torch_status_there", torch_status.__file__))
                     copy.__spec__.loader.exec_module(copy)
@@ -187,6 +189,34 @@ class TheButtonsAreThere(unittest.TestCase):
         with mock.patch.dict(os.environ), mock.patch.object(sys, "platform", "linux"):
             os.environ.pop("CHAOSENGINE_EMBEDDED_RUNTIME", None)
             self.assertTrue(cli_command("x").startswith(f'"{sys.executable}"'))  # the source: Python finds its library
+
+    def test_the_command_for_a_program_that_starts_it_without_a_shell(self):
+        """Agent access hands the same command to clients that only start local programs: a list, so ``env`` sets what the
+        Python inside the Linux app needs. The one inside the macOS and Windows apps finds its library by itself."""
+        script = str(ROOT / "scripts" / "chaosengine-cli")
+        plain = [sys.executable, script, "--port", "9123", "mcp"]
+        env = ["/usr/bin/env", f"LD_LIBRARY_PATH={Path(sys.prefix) / 'lib'}"]
+        for system in ("darwin", "win32", "linux"):
+            for inside_the_app in (True, False):
+                with self.subTest(system=system, inside_the_app=inside_the_app), mock.patch.dict(os.environ), \
+                        mock.patch.object(sys, "platform", system):
+                    os.environ.pop("CHAOSENGINE_EMBEDDED_RUNTIME", None)
+                    if inside_the_app:
+                        os.environ["CHAOSENGINE_EMBEDDED_RUNTIME"] = "1"
+                    self.assertEqual(agent._stdio_command(9123), (env if system == "linux" and inside_the_app else []) + plain)
+        with mock.patch.object(torch_status, "CLI_SCRIPT", ROOT / "scripts" / "none"):
+            self.assertIsNone(agent._stdio_command(9123))
+
+    @unittest.skipIf(os.name == "nt", "the form for Linux")
+    def test_the_command_inside_the_linux_app_starts(self):
+        """As a client starts it: a list, no shell, and nothing of the backend's environment."""
+        with mock.patch.dict(os.environ, {"CHAOSENGINE_EMBEDDED_RUNTIME": "1"}), mock.patch.object(sys, "platform", "linux"):
+            command = agent._stdio_command(1)  # no app answers there
+        asks = '{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}\n'
+        done = subprocess.run(command, input=asks, capture_output=True, text=True, timeout=240,
+                              env={"PYTHONDONTWRITEBYTECODE": "1"})
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn('"serverInfo"', done.stdout)
 
     def test_no_core_package_is_sent_to_the_command(self):
         """A core package that is missing leaves the Studios with Install GPU runtime."""

@@ -1,9 +1,9 @@
 # WSL + CUDA Testing Plan
 
-Live-validated 2026-05-18 against WSL2 Ubuntu 24.04 + RTX 4090. All
-phases ran end-to-end; the gotchas section at the bottom captures the
-non-obvious bits that surfaced during the dry run so the next operator
-doesn't trip on them.
+A page for developers, last run on 2026-05-18 with Ubuntu 24.04 in WSL2 and an
+NVIDIA card with 24 GB. Versions and results below are from that day. To *use*
+vLLM on Windows you need none of this: Settings > Accelerators installs it in
+WSL2. The gotchas section at the bottom has what surprised us.
 
 This document describes how to exercise ChaosEngineAI's CUDA inference
 lanes from a Windows host using WSL2 — useful both for validating the
@@ -32,10 +32,10 @@ What it does **not** exercise:
 | llama.cpp + cuBLAS | — | partial | — | **target** |
 | vLLM | — | — | — | **target** |
 | TriAttention (vLLM mode) | — | — | — | **target** |
-| Nunchaku CUDA SVDQuant (FU-023) | — | — | — | **target** |
-| SageAttention (FU-016) | — | — | — | **target** |
-| FP8 layerwise (FU-024) | — | — | — | **target** |
-| DFlash CUDA + kvpress (FU-027) | — | — | — | **target** |
+| Nunchaku CUDA SVDQuant | — | — | — | **target** |
+| SageAttention | — | — | — | **target** |
+| FP8 layerwise | — | — | — | **target** |
+| DFlash CUDA + kvpress | — | — | — | **target** |
 | stable-diffusion.cpp + cuBLAS | — | — | — | **target** |
 | Cache-strategy matrix CUDA cells | — | — | — | **target** |
 
@@ -46,21 +46,19 @@ a Linux CI box exists or this plan runs.
 
 ## Preconditions
 
-Already satisfied on this machine (verified 2026-05-18):
+| Requirement | Check with |
+|---|---|
+| Windows 11 22H2 or later (WSL2 GPU passthrough) | `winver` |
+| NVIDIA driver ≥ 535, on Windows | `nvidia-smi.exe` |
+| WSL2 + Ubuntu 24.04 | `wsl --list -v` |
+| Python 3.11+ inside WSL | `wsl -- python3 --version` |
+| CUDA Toolkit 12.x inside WSL | `/usr/local/cuda/bin/nvcc --version` |
+| libcudart / libcublas / libcuda passthrough | `ldconfig -p | grep libcu` |
+| Build tools (gcc 13 / cmake 3.28+) | `gcc --version`, `cmake --version` |
+| ≥ 100 GB free in WSL filesystem | `df -h ~` |
 
-| Requirement | Status | Where |
-|---|---|---|
-| Windows 11 22H2 or later (WSL2 GPU passthrough) | ✅ Build 26200 | host |
-| NVIDIA driver ≥ 535 | ✅ 591.86 | host (visible via `nvidia-smi.exe`) |
-| WSL2 + Ubuntu distro | ✅ Ubuntu 24.04 | `wsl --list -v` |
-| Python 3.10+ inside WSL | ✅ 3.12.3 | `wsl -- python3 --version` |
-| CUDA Toolkit 12.x inside WSL | ✅ 12.6.85 (nvcc) | `/usr/local/cuda/bin/nvcc --version` |
-| libcudart / libcublas / libcuda passthrough | ✅ | `ldconfig -p | grep libcu` |
-| Build tools (gcc 13 / cmake 3.28+) | ✅ | `gcc --version`, `cmake --version` |
-| ≥ 100 GB free in WSL filesystem | ✅ ~920 GB | `df -h ~` |
-
-Not yet satisfied — install in Phase A:
-- `nvcc` not on `PATH` (only at `/usr/local/cuda/bin/nvcc`)
+Phase A sets up the rest:
+- `nvcc` on `PATH` (it is only at `/usr/local/cuda/bin/nvcc`)
 - CUDA pip wheels (`vllm`, `bitsandbytes`, `sageattention`, `nunchaku`)
 - llama.cpp Linux build with cuBLAS
 - stable-diffusion.cpp Linux build with cuBLAS
@@ -82,7 +80,7 @@ echo 'export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH' >> ~/.bashr
 rsync -a \
   --exclude='.venv' --exclude='node_modules' \
   --exclude='.chaosengine' --exclude='.tmp-py312-deps' \
-  /mnt/c/Users/Dan/ChaosEngineAI/ ~/ChaosEngineAI/
+  /mnt/c/Users/<you>/ChaosEngineAI/ ~/ChaosEngineAI/
 
 # A3. Python venv + base extras (~150 MB, ~30s)
 cd ~/ChaosEngineAI
@@ -133,7 +131,7 @@ find scripts tests backend_service -type f \( -name "*.py" -o -name "*.sh" -o -n
 
 ```bash
 .venv/bin/python -c 'import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))'
-# → True NVIDIA GeForce RTX 4090
+# → True and the name of your card
 
 .venv/bin/python -c 'import vllm; print(vllm.__version__)'
 .venv/bin/python -c 'import sageattention'
@@ -149,7 +147,7 @@ phase assumes the wheels imported cleanly.
 scripts already exist in the repo and detect WSL automatically.
 
 ```bash
-# B1. llama.cpp with cuBLAS (~10 min on RTX 4090)
+# B1. llama.cpp with cuBLAS (~10 min)
 cd ~/llama.cpp 2>/dev/null || git clone https://github.com/ggml-org/llama.cpp.git ~/llama.cpp
 cd ~/llama.cpp && git pull
 cmake -B build -DGGML_CUDA=ON -DLLAMA_CURL=OFF
@@ -259,8 +257,8 @@ cd ~/ChaosEngineAI
 .venv/bin/python scripts/cache-strategy-matrix.py --port 8877
 ```
 
-Live result on a fresh M4 Windows + WSL2 + RTX 4090 (2026-05-18,
-backend on :8877 with vllm wheel + Qwen3-0.6B staged):
+Result on 2026-05-18 (backend on :8877 with the vllm wheel and
+Qwen3-0.6B):
 
 | Cell | Result |
 |---|---|
@@ -274,7 +272,7 @@ backend on :8877 with vllm wheel + Qwen3-0.6B staged):
 | **vllm native (Qwen3-0.6B)** | **PASS** — SHA `d18c2b8cb410`, runtimeNote=`Applied Native f16 vLLM patches` |
 | vllm turboquant | SKIP — strategy unavailable (no CUDA TurboQuant adapter shipped today) |
 | vllm triattention | SKIP — strategy unavailable (TriAttention CUDA needs `[triattention]` extra w/ vllm >=0.21) |
-| vllm dflash | SKIP — needs vLLM >=0.28 (native DFlash; FU-091) |
+| vllm dflash | SKIP — needs vLLM >=0.28 (native DFlash) |
 
 The vLLM native cell is the canary — once that's green, the CUDA path
 (driver → libcuda → vllm → backend) is healthy end-to-end. The other
@@ -287,7 +285,7 @@ CUDA-specific cells to watch:
 - `vllm triattention (Qwen3-0.6B)` — TriAttention through vLLM
 - `vllm dflash (Qwen3.5-4B)` — speculative decoding via dflash-cuda
 
-The runner asserts the FU-030 legacy-id coercion (`chaosengine` /
+The runner asserts the legacy-id coercion (`chaosengine` /
 `rotorquant` → `turboquant`). Any regression there exits code 2.
 
 ## Phase F — Pre-build gate
@@ -324,7 +322,7 @@ curl -X POST http://127.0.0.1:8877/api/models/load \
 # Stream a chat turn
 curl -N -X POST http://127.0.0.1:8877/api/chat/generate/stream \
   -H "Content-Type: application/json" \
-  -d '{"sessionId": "smoke", "message": "Write one short sentence.",
+  -d '{"sessionId": "smoke", "prompt": "Write one short sentence.",
        "maxTokens": 64}'
 
 # Watch GPU utilisation in another pane
@@ -394,7 +392,7 @@ current as a tripwire for the next operator.
    torch first, you'll hit "Cannot install vllm because these package
    versions have conflicting dependencies." Let vllm pick the torch.
 8. **CRLF stripping needs `tr -d '\r'`, not `sed`.** `sed 's/\r$//'`
-   under WSL's bash-inside-PowerShell-inside-Claude-Code quote chain
+   under WSL's bash-inside-PowerShell quote chain
    can lose its backslash and become `s/r$//` — which strips trailing
    `r` characters from every line. That ate the `r` off `import
    mlx_video_wan_installer`, breaking `test_mlx_video_wan_installer.py`
@@ -416,14 +414,13 @@ current as a tripwire for the next operator.
     MLX isn't available**, returning a confusing "MLX backend
     requested but unavailable" 500. Workaround for now: pass
     `--backend vllm` explicitly when loading from a HF safetensors
-    repo on CUDA. (FU-063 candidate — the auto picker should fall
+    repo on CUDA. (The auto picker should fall
     through to vllm when MLX is gated out by platform.)
 12. **fnm puts node in `~/.local/share/fnm/aliases/default/bin`** —
     not on the default PATH. Either source `fnm env --shell bash`
     in your shell rc, or use `npm` via its absolute path. The
     `pre-build-check.sh` script's i18n probe assumes `node` is on
-    `PATH` and will FAIL with `node: command not found` otherwise
-    (FU-064 candidate — make pre-build-check.sh aware of fnm).
+    `PATH` and will FAIL with `node: command not found` otherwise.
 13. **Matrix runner shows `0.0 tok/s` for vLLM cells** even when the
     cell PASSes with a real SHA hash. The pass/fail assertion works
     (compares decoded SHA-12 of generated text), but vLLM's metrics

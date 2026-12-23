@@ -11,7 +11,7 @@ ChaosEngineAI is three cooperating processes joined by HTTP:
 ```
 ┌─────────────────────────────────────────────────────────┐
 │  Tauri shell  (Rust, src-tauri/)                        │
-│  ├─ webview2 / WebKit / WebView2 renders React          │
+│  ├─ WebKit / WebKitGTK / WebView2 renders React         │
 │  ├─ Bundled Python runtime extraction at first launch   │
 │  ├─ Spawns the Python backend on 127.0.0.1:8876         │
 │  ├─ Signed in-app updater (tauri-plugin-updater)        │
@@ -21,12 +21,15 @@ ChaosEngineAI is three cooperating processes joined by HTTP:
                           ▼
 ┌─────────────────────────────────────────────────────────┐
 │  Python backend  (FastAPI, backend_service/)            │
-│  ├─ routes/        — 14 route modules, 125 endpoints    │
+│  ├─ routes/        — about 400 endpoints                │
 │  ├─ state/         — workspace, sessions, downloads,    │
 │  │                   metrics, logs, generation          │
 │  ├─ inference/     — RuntimeController + engines        │
-│  ├─ image_runtime/ — diffusers / sd-cli pipeline mgr    │
-│  ├─ video_runtime/ — diffusers / mlx-video / sd-cli     │
+│  ├─ image_runtime/ — diffusers / mflux / sd.cpp         │
+│  ├─ video_runtime/ — diffusers / ltx-2-mlx / mlx-video  │
+│  ├─ storyboard/, lead/ — Studio Projects                │
+│  ├─ voice_*, music_*   — speech and music               │
+│  ├─ mcp_bridge/    — tools for outside agents           │
 │  ├─ catalog/       — curated text / image / video lists │
 │  ├─ helpers/       — system stats, settings, persist    │
 │  ├─ rag/           — workspace knowledge stack          │
@@ -49,8 +52,11 @@ inference engines run in **separate subprocesses** so a wedged generation
 never takes the whole FastAPI parent down with it:
 
 - The MLX worker speaks JSON-RPC over a pipe to the parent.
-- `llama-server`, `MTPLX` and `TensorFold` run as HTTP servers on dynamic local ports;
-  the parent proxies requests.
+- `llama-server`, MTPLX, TensorFold, Splash and vLLM run as HTTP servers on
+  dynamic local ports; the parent proxies requests.
+- The voice and music workers, mflux, ltx-2-mlx, mlx-video and
+  stable-diffusion.cpp run as processes of their own too. Diffusers runs inside
+  the backend, on a thread of its own.
 - Each subprocess is supervised by the parent; if it dies the parent
   surfaces the death cleanly and lets the user retry.
 
@@ -60,14 +66,14 @@ own subprocess children for the same reason.
 
 ## The Python package layout
 
-After the v0.8.0 refactor (CHANGELOG entry), the backend looks like this:
+The chat side of the backend:
 
 ```
 backend_service/
 ├── app.py                    FastAPI app + lifespan + DI wiring
 ├── inference/
-│   ├── __init__.py           Public re-exports (97 LOC — facade only)
-│   ├── controller.py         RuntimeController (~1300 LOC) — the orchestrator
+│   ├── __init__.py           Public re-exports (facade only)
+│   ├── controller.py         RuntimeController — the orchestrator
 │   ├── engine_selection.py   Which engine loads a model
 │   ├── memory_accounting.py  What loaded models take and give back
 │   ├── stale_processes.py    Stray model processes
@@ -76,17 +82,22 @@ backend_service/
 │   ├── _mtp.py               MTP model registry
 │   ├── _tensorfold.py        TensorFold model registry + routing helpers
 │   ├── _tensorfold_wire.py   TensorFold request/stream translation
+│   ├── _splash.py            Splash model registry
 │   ├── capabilities.py       Backend probe (mlx, gguf, vllm, mtplx)
 │   ├── binaries.py           Binary path resolution + bundled bin dir
 │   ├── conversion.py         MLX conversion helpers
 │   ├── jsonrpc.py            JsonRpcProcess for subprocess IPC
 │   ├── llama_cpp_engine.py   GGUF / llama-server adapter
-│   ├── mlx_engine.py         In-proc MLX engine (rarely used)
+│   ├── mlx_engine.py         MLX worker adapter
 │   ├── mtplx_engine.py       MTPLX subprocess adapter
-│   ├── tensorfold_engine.py  TensorFold subprocess adapter
+│   ├── tensorfold_native_engine.py  TensorFold (native program)
+│   ├── tensorfold_engine.py  TensorFold (older Python version)
+│   ├── splash_engine.py      Splash subprocess adapter
+│   ├── vllm_venv_engine.py   vLLM on Linux
+│   ├── vllm_wsl_engine.py    vLLM inside WSL 2
 │   └── simple_engines.py     RemoteOpenAIEngine + MockInferenceEngine
 ├── state/
-│   ├── __init__.py           ChaosEngineState facade (860 LOC — was 4418)
+│   ├── __init__.py           ChaosEngineState facade
 │   ├── sessions.py           Chat session persistence
 │   ├── documents.py          Per-session document attachments
 │   ├── benchmarks.py         Benchmark history
@@ -101,12 +112,12 @@ backend_service/
 │   ├── payloads.py           Request schema parsing
 │   ├── settings_state.py     User preferences persistence
 │   └── _helpers.py           Title / system-prompt / catalog helpers
-├── mlx_worker.py             MLX subprocess orchestrator (318 LOC)
-├── mlx_worker_*.py           11 sibling modules: request/prompt/io/...
+├── mlx_worker.py             MLX subprocess orchestrator
+├── mlx_worker_*.py           Its parts: request/prompt/io/...
 ├── image_runtime/            Image diffusion runtime manager
 ├── video_runtime/            Video diffusion runtime manager
 ├── sdcpp_{image,video}_runtime.py  stable-diffusion.cpp adapters
-├── mlx_video_runtime.py      Subprocess engine for LTX-2 + Wan
+├── mlx_video_runtime.py      Subprocess engine for LTX-2 rows
 ├── routes/                   FastAPI endpoint modules
 └── helpers/                  Cross-cutting helpers
 ```
@@ -118,27 +129,31 @@ the symbols are re-exported.
 
 ## Routing layer (`routes/`)
 
-Every API surface lives in its own file under `backend_service/routes/`:
+Each part of the API lives in its own file under `backend_service/routes/`. The main ones:
 
 | File | Endpoints |
 |---|---|
 | `auth.py` | `/api/auth/session` |
-| `benchmarks.py` | `/api/benchmarks/run` |
+| `agent.py` | `/api/agent/*`, `/mcp` |
+| `benchmarks.py` | `/api/benchmarks/*` |
 | `cache.py` | `/api/cache/preview` |
-| `chat.py` | `/api/chat/*` (23 endpoints incl. compare + HTML challenge + sessions + delve + variants) |
+| `chat.py` | `/api/chat/*` (sessions, generate, variants, delve) |
 | `compare.py` | `/api/chat/compare` |
 | `diagnostics.py` | `/api/diagnostics/*` |
 | `finetuning.py` | `/api/finetuning/*` |
 | `health.py` | `/api/health` |
-| `images.py` | `/api/images/*` |
+| `images.py`, `image_upscale.py` | `/api/images/*` |
 | `metrics.py` | `/api/metrics/gpu` |
-| `models.py` | `/api/models/*` |
+| `models.py`, `model_hub.py` | `/api/models/*` |
+| `music.py`, `music_library.py` | `/api/music/*` |
 | `openai_compat.py` | `/v1/*` |
 | `server.py` | `/api/server/*` |
 | `settings.py` | `/api/settings/*` |
-| `setup/` | `/api/setup/*` — submodules per installer (mtplx, tensorfold, wan, gpu_bundle, cuda_torch, turbo) |
+| `setup/` | `/api/setup/*` — one submodule per installer |
 | `storage.py` | `/api/settings/storage/*` |
-| `video.py` | `/api/video/*` |
+| `storyboard*.py` | `/api/storyboard/*` |
+| `video.py`, `video_lipsync.py`, `video_upscale.py` | `/api/video/*` |
+| `voice.py`, `voice_clone.py`, `voice_files.py` | `/api/voice/*` |
 | `workspaces.py` | `/api/workspaces/*` |
 | `html_challenges/` | `/api/chat/html-challenges/*` submodule |
 

@@ -7,11 +7,8 @@ supported, and a no-op everywhere else.
 
 ## When it helps
 
-- **Apple Silicon, MLX worker.** mlx-lm exposes a fused-attention path on
-  recent silicon (M3+). Enabling it on smaller models is usually a small win
-  (~5 - 15% prompt-eval throughput, depending on context length); on larger
-  models the win is larger because the kernel keeps more of the working set
-  in registers.
+- **Apple Silicon, MLX worker.** mlx-lm uses the fused kernel on recent chips
+  (M3 and newer). The win is in reading the prompt and grows with the model.
 - **llama.cpp GGUF.** The bundled / Homebrew `llama-server` accepts
   `--flash-attn` when the model architecture supports it. Generally a win
   for prompt eval; effect on token generation is smaller.
@@ -29,8 +26,8 @@ supported, and a no-op everywhere else.
 
 ## Where the toggle lives
 
-- **Launch modal.** "Fused attention" checkbox under Runtime Controls.
-- **Settings → Defaults.** The default for new model loads.
+- **Select model.** The **Fused attention** box in the launch settings. The app
+  remembers it for the next load.
 - **CLI.** `--fused-attention` / `--no-fused-attention` on
   `chaosengine-cli load`.
 
@@ -42,7 +39,6 @@ supported, and a no-op everywhere else.
 | TurboQuant (MLX) | Supported — the cache and the attention kernel are orthogonal. |
 | TurboQuant (`llama-server-turbo`) | Supported. The turbo fork inherits llama.cpp's flash-attention path; the turbo cache types compose with it. |
 | TriAttention (vLLM) | vLLM picks the kernel; the toggle is a no-op. |
-| TriAttention (MLX direct path) | Falls back to standard attention — the TriAttention compressor patches the cache, not the kernel. |
 
 If you enable fused attention and the engine downgrades it for any reason,
 `runtimeNote` reports the downgrade so you can see what the backend
@@ -50,14 +46,9 @@ actually did.
 
 ## Diagnostics
 
-The per-turn host strip on Chat / Compare turns includes the active engine
-+ binary + cache strategy. The fused-attention state isn't called out
-explicitly there, but it surfaces in the runtime snapshot:
+**Model details** under a reply names the engine and cache, and a note when
+something was changed at load. To check from a terminal:
 
 ```bash
-./scripts/chaosengine-cli runtime | jq '.attention, .runtimeNote'
+./scripts/chaosengine-cli runtime
 ```
-
-If you're benchmarking and the toggle isn't showing the expected win, check
-the diagnostics snapshot's `attention` field — it'll report whether the
-fused path actually engaged.

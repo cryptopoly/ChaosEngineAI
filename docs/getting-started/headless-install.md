@@ -11,6 +11,12 @@ This is the recommended setup for servers, CI, and remote development boxes.
 - Python 3.11 or newer
 - `git`
 - ~5 GB free disk (more if you plan to download models)
+- An engine for chat models. A Mac with Apple silicon gets MLX with the install
+  below. Every other computer needs `llama-server` from
+  [llama.cpp](https://github.com/ggml-org/llama.cpp) on its `PATH`:
+  `brew install llama.cpp`, a release from its GitHub page, or your own build
+  (`CHAOSENGINE_LLAMA_SERVER` can name it instead). With an NVIDIA card the
+  backend can also [install an engine](#engines-for-an-nvidia-card) for you.
 
 You do **not** need `rustc`, `node`, `npm`, or `cargo` for headless mode.
 
@@ -20,12 +26,20 @@ You do **not** need `rustc`, `node`, `npm`, or `cargo` for headless mode.
 git clone https://github.com/cryptopoly/ChaosEngineAI.git
 cd ChaosEngineAI
 python3 -m venv .venv
-.venv/bin/pip install -e .
+source .venv/bin/activate
+
+# On a Mac with Apple silicon write ".[desktop,mlx-lm,mlx-vlm]" to get MLX too
+pip install -e ".[desktop]"
 ```
 
-The `-e .` editable install pulls every direct dependency listed in
-`pyproject.toml`. Optional extras (MTPLX, DFlash, turboquant-mlx-full, etc.)
-are installed separately on demand.
+`desktop` is the part the backend cannot start without; a plain
+`pip install -e .` installs no packages at all. Other engines (MTPLX, vLLM,
+TensorFold and so on) are installed later, when you want them.
+
+Activate the environment again in every new terminal: `serve` runs the backend
+with the Python that starts it. On Windows the command is
+`.venv\Scripts\activate`, and `python scripts\chaosengine-cli` takes the place
+of `./scripts/chaosengine-cli`.
 
 ## Run the backend
 
@@ -42,8 +56,19 @@ Override host or port via environment variables or flags:
 ```bash
 CHAOSENGINE_HOST=0.0.0.0 CHAOSENGINE_PORT=9000 ./scripts/chaosengine-cli serve
 
-# or per-command
-./scripts/chaosengine-cli --host 0.0.0.0 --port 9000 health
+# the other commands then need the same port
+./scripts/chaosengine-cli --port 9000 health
+```
+
+## The API key
+
+Every call except the health check needs the API key. On the same computer the CLI
+gets it by itself. For `curl`, other programs and other computers, set your own
+before you start the backend; without it a new one is made at every start:
+
+```bash
+export CHAOSENGINE_API_TOKEN=choose-a-long-random-value
+./scripts/chaosengine-cli serve
 ```
 
 ## Smoke test
@@ -54,22 +79,43 @@ CHAOSENGINE_HOST=0.0.0.0 CHAOSENGINE_PORT=9000 ./scripts/chaosengine-cli serve
 ./scripts/chaosengine-cli status | jq '.runtime.state'
 ```
 
-A healthy install reports `"ok"`, `125` routes (as of v0.8.0), and a runtime
+A healthy install reports `"ok"`, several hundred routes, and a runtime
 state of `"idle"`.
+
+## Engines for an NVIDIA card
+
+Both installs run in the background; the second command of each pair shows how
+far it is, until `done` is true.
+
+```bash
+# llama.cpp with CUDA, for GGUF models (Linux and Windows)
+./scripts/chaosengine-cli call POST /api/setup/install-llama-cuda
+./scripts/chaosengine-cli call GET /api/setup/install-llama-cuda/status | jq '{phase, percent, done, error}'
+
+# vLLM, for safetensors models (Linux)
+./scripts/chaosengine-cli call POST /api/setup/install-vllm
+./scripts/chaosengine-cli call GET /api/setup/install-vllm/status | jq '{phase, percent, done, error}'
+```
 
 ## Add a model
 
+A small GGUF model (about 1.1 GB) runs on every computer that has
+`llama-server`:
+
 ```bash
 # Catalog search
-./scripts/chaosengine-cli search "qwen3"
+./scripts/chaosengine-cli search "lfm3"
 
-# Direct Hugging Face download
-./scripts/chaosengine-cli download Qwen/Qwen3-4B
+# Download one file of the repository, and wait for it
+./scripts/chaosengine-cli download LiquidAI/LFM3-1.7B-GGUF --file LFM3-1.7B-Q4_K_M.gguf --wait
 
 # Load + prompt
-./scripts/chaosengine-cli load Qwen/Qwen3-4B
+./scripts/chaosengine-cli load LiquidAI/LFM3-1.7B-GGUF
 ./scripts/chaosengine-cli prompt "Write a Rust quicksort." --max-tokens 256 --stream
 ```
+
+A repository with `.safetensors` files, such as `Qwen/Qwen3-4B`, needs MLX on a
+Mac, or vLLM on Linux with an NVIDIA card (`load Qwen/Qwen3-4B --backend vllm`).
 
 ## OpenAI-compatible endpoint
 
@@ -78,20 +124,21 @@ Once a model is loaded, the same backend exposes
 
 ```bash
 curl http://127.0.0.1:8876/v1/chat/completions \
+  -H "Authorization: Bearer $CHAOSENGINE_API_TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{
-    "model": "loaded",
+    "model": "current-model",
     "messages": [{"role": "user", "content": "hi"}]
   }'
 ```
 
-Point any OpenAI client at `http://127.0.0.1:8876/v1` to use it.
+Point any OpenAI client at `http://127.0.0.1:8876/v1` and give it the same key.
 
 ## What you give up
 
 A headless install skips:
 
-- The Tauri shell (no system tray, no in-app updater, no signed bundle).
+- The desktop window (no in-app updater, no signed bundle).
 - The React UI (Image Studio, Video Studio, the Dashboard, etc. all live
   there — the headless backend still exposes the underlying HTTP endpoints).
 - The cross-platform signed installer pipeline.

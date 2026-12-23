@@ -1,8 +1,8 @@
 # Adding a feature
 
 The discoverability invariant: **every feature ships with at least one
-E2E check**. The pre-build gate enforces this — phase 9 runs the E2E
-smoke suite, and a feature without a check is invisible to that smoke.
+E2E check**. The pre-build gate runs the E2E
+smoke suite, and a feature without a check is invisible to it.
 
 This page is the checklist to follow when landing a feature, big or
 small.
@@ -16,7 +16,7 @@ so. If something is unclear, stop and ask before writing code.
 For multi-step work, write a brief plan and verify each step:
 
 ```
-1. Add Pydantic model field        → verify: tests/test_payloads pass
+1. Add Pydantic model field        → verify: its test file passes
 2. Wire field through controller   → verify: pytest tests/test_inference passes
 3. Add CLI flag                    → verify: scripts/chaosengine-cli call ... returns 200
 4. Add E2E check                   → verify: e2e_test_suite --phases <N> green
@@ -99,17 +99,8 @@ Then build the docs locally:
 ./scripts/pre-build-check.sh
 ```
 
-This runs:
-
-1. Python tests
-2. TypeScript tests
-3. TypeScript type-check
-4. Licence notices
-5. Cache strategy validation
-6. Upstream dependency check
-7. Binary availability
-8. i18n locale validation
-9. E2E smoke
+[Pre-build check](../testing/pre-build-check.md) lists what it runs, from the
+Python and TypeScript tests to the E2E smoke.
 
 Everything must be green before merging.
 

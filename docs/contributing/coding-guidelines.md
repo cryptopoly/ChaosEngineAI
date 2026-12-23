@@ -1,6 +1,6 @@
 # Coding guidelines
 
-These rules came out of the v0.7.6 → v0.8.0 refactor + audit. Apply them to
+Apply these rules to
 every PR that touches a backend module > 500 LOC, a hook > 400 LOC, or any
 file that mutates worker subprocess / file-system / network state. Skip on
 trivial typo fixes, doc-only edits, and one-line bug patches.
@@ -46,8 +46,8 @@ than third-party tools that expose them.
   FastAPI parent — a stuck pipeline takes the whole backend down with it.
 - **Always release before reload.** Before swapping models, call the
   engine's `unload_model()` (or equivalent) so the OS reclaims the RAM
-  before the next snapshot is mapped in. Two 47 GB workers = a 96 GB RAM
-  exhaustion bug, not a feature.
+  before the next snapshot is mapped in. Two large workers at
+  once can take all the memory there is.
 - **No re-render thunder in React.** New object literals in `useMemo` /
   `useState` initialisers without a stable dep array are silent
   performance killers. Run the React Profiler on any tab > 200 LOC of
@@ -84,7 +84,7 @@ than third-party tools that expose them.
 - **File-size soft caps.** Backend modules > 600 LOC, hooks > 400 LOC,
   components > 500 LOC, Rust modules > 800 LOC are a refactor signal —
   not an automatic block, but a prompt for the next change to extract
-  before adding. The v0.8.0 pattern: pull a coherent subset into a
+  before adding. The pattern: pull a coherent subset into a
   sibling module, leave thin wrappers in the original site, re-export so
   test mock paths and existing imports don't break.
 - **Single-purpose modules.** A file's docstring should fit in one

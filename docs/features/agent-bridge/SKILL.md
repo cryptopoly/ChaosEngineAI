@@ -14,7 +14,7 @@ open ChaosEngineAI > Settings > Integrations > Agent access, switch it on, and r
 2. Run **one job at a time** (each token may hold 20 unfinished jobs). Start a job, call `wait_for_job` with its `jobId`, repeat until `state` is
    `done`, `failed` or `cancelled`. Do not start the next job before that.
 3. Call `list_models` for the kind you need. If it is empty, call `recommend_models`, tell the user which
-   model to download from ChaosEngineAI > Models and why, and stop. Never try to download anything.
+   model to download and on which page (Images, Video, Voice or Music and Audio > Models) and why, and stop. Never try to download anything.
 4. Use `seconds` for video, not frames. Read the job `notes`: they list every size or frame correction.
 5. A finished job gives a file path. Use that path for editing, sharing or placing in a project. Tell the
    user the path.
@@ -34,14 +34,14 @@ Prompts: be concrete about subject, style, light and framing. Keep video prompts
 Pass the path of an earlier output as an input image. Only models with `acceptsImageInput` in `list_models` take one; the others return an error.
 
 - Poster to clip: `generate_video` with `start_image` set to the poster path (LTX-2 models). Add `end_image` to land on a second image.
-- Same subject in new scenes: `generate_image` with `reference_images` set to the earlier image (FLUX 3 Klein takes up to four; FLUX.1, FLUX.2 Klein and Qwen take one, with `image_strength` where higher stays closer).
+- Same subject in new scenes: `generate_image` with `reference_images` set to the earlier image (`maxReferenceImages` in `list_models` says how many a model takes; `image_strength` higher stays closer).
 - Leave width and height out and the output takes the image's shape.
-- Cloned voices: `list_cloned_voices` then `speak_cloned` (needs the `clone` scope and the person's "Allow agents to use cloned voices" switch). You can only use a voice the person already made in the app (it has a stored permission record); you cannot create one. Pass `permission_confirmed: true` only when this is the person's own voice or the speaker's permission covers this use; it is recorded in the audit log. The output is tagged and watermarked as AI-made, and a film clip made from it is marked automatically. If refused, tell the user what the error says.
+- Cloned voices: `list_cloned_voices` then `speak_cloned` (needs the `clone` scope and a voice setting the person turns on; both are off by default). You can only use a voice the person already made in the app (it has a stored permission record); you cannot create one. Pass `permission_confirmed: true` only when this is the person's own voice or the speaker's permission covers this use; it is recorded in the audit log. The output is tagged and watermarked as AI-made, and a film clip made from it is marked automatically. If refused, tell the user what the error says.
 - On another machine, paths in a job result are not readable from here: send inputs with `upload_file` (use the `upload:` handle as the path) and fetch a result from `output.download.url` with the same token.
 
 ## Making a short film (storyboard)
 
-`storyboard_project` create, then `storyboard_shot` add one shot per beat (`stillPrompt`, `motionPrompt`, `seconds`; `startFrom: previous-shot` continues from the last frame). Every edit needs the `revision` from the last answer; if it is refused, call `storyboard_project` get and retry. `storyboard_generate` makes new takes (stills first, then clips); `wait_for_job`, then `get` to check statuses. To redo shots, `storyboard_shot` redo them and generate again: other shots are untouched, and shots that continue from a redone one turn `stale`. Add sound with `storyboard_audio` (anchor voice to its shot), then `storyboard_render` with `preview` true; render the final with `preview` false and give the user the path.
+`storyboard_project` create, then `storyboard_shot` add one shot per beat (`stillPrompt`, `motionPrompt`, `seconds`; `startFrom: previous-shot` continues from the last frame). Every edit needs the `revision` from the last answer; if it is refused, call `storyboard_project` get and retry. `storyboard_generate` makes new takes (stills first, then clips); `storyboard_batch` can pause and resume them; `wait_for_job`, then `get` to check statuses. To redo shots, `storyboard_shot` redo them and generate again: other shots are untouched, and shots that continue from a redone one turn `stale`. Add sound with `storyboard_audio` (anchor voice to its shot), then `storyboard_render` with `preview` true; render the final with `preview` false and give the user the path.
 
 ## Captions, stems and editor export
 
@@ -49,7 +49,7 @@ Pass the path of an earlier output as an input image. Only models with `acceptsI
 
 ## Music
 
-`list_models` kind `music`, then `make_music` with a style `caption` (genre, instruments, mood, voice) and `lyrics` with `[verse]` / `[chorus]` tags, or `instrumental: true`; `seconds` 10 to 600; the same `seed` gives the same track. `variations` 2 or 4 gives takes with seeds `seed`, `seed+1`, ... in `output.tracks`. The result is a FLAC in the Music Library; `music_library` lists, gets (with a download), renames or tags, and deletes tracks (delete is permanent: ask the user first). Write your own lyrics; do not name an artist in the caption, describe the sound. When a storyboard has a music lane, ask for clips with "no music" in the prompt so the clip's own sound does not fight the soundtrack.
+`list_models` kind `music`, then `make_music` with a style `caption` (genre, instruments, mood, voice) and `lyrics` with `[verse]` / `[chorus]` tags, or `instrumental: true`; `seconds` 10 to 600; the same `seed` gives the same track. `variations` 2 or 4 gives takes with seeds `seed`, `seed+1`, ... in `output.tracks`. The result is a FLAC in the Music Library; `music_library` lists, gets (with a download), renames or tags, and deletes tracks (delete is permanent: ask the user first). Write your own lyrics; do not name an artist in the caption, describe the sound. For a sound effect use `make_sound`. When a storyboard has a music lane, ask for clips with "no music" in the prompt so the clip's own sound does not fight the soundtrack.
 
 ## Film with music
 
@@ -71,7 +71,7 @@ Pass the path of an earlier output as an input image. Only models with `acceptsI
 
 ## Using an app on another machine
 
-Paths in results belong to that machine. Send inputs with `upload_file`, fetch outputs from `output.download.url` with the same token, and check `output.download.sha256`. Transcribing needs a path on that machine. Models cannot be downloaded by you: use `recommend_models` and tell the user. A request-and-approve download flow is planned; until it exists, never try to install anything.
+Paths in results belong to that machine. Send inputs with `upload_file`, fetch outputs from `output.download.url` with the same token, and check `output.download.sha256`. Transcribing needs a path on that machine. Models cannot be downloaded by you: use `recommend_models` and tell the user. Never try to install anything.
 
 ## Estimating the wait
 

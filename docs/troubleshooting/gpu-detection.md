@@ -1,120 +1,81 @@
 # GPU detection
 
-ChaosEngineAI probes for GPU support at backend startup and exposes the
-result through:
+Use this page when the app does not use your graphics card, or when image, video or chat is much slower than it should
+be.
 
-- `GET /api/health` — the `nativeBackends` block.
-- `GET /api/system/gpu-status` — a structured GPU detail.
-- `GET /api/metrics/gpu` — live utilization metrics.
+## See what the app found
 
-If the dashboard says "No GPU detected" on a machine you know has one,
-or live GPU metrics don't show up while a generation is in flight,
-walk through the steps below.
-
-## Apple Silicon
-
-On Apple Silicon the "GPU" is the unified-memory GPU baked into the
-SoC. There's no separate driver to check; MLX talks to Metal directly.
-
-What to verify:
-
-- `./scripts/chaosengine-cli health | jq '.nativeBackends.mlxUsable'`
-  should be `true`.
-- `./scripts/chaosengine-cli gpu-status | jq '.'` should report the
-  Metal device.
-- During a generation, `./scripts/chaosengine-cli metrics-gpu` reports
-  live MPS / Metal utilization (sampled from the Activity Monitor APIs).
-
-If the live metrics endpoint reports zero utilization during an
-active generation, the model probably isn't actually using MPS — check
-the per-turn host strip's engine field. If it shows
-`engine: "llama-server"` instead of `engine: "mlx"`, you're on the
-CPU GGUF path.
-
-## Linux + CUDA
-
-CUDA detection runs through `torch.cuda.is_available()` + `nvidia-smi`.
-
-What to verify:
-
-- `./scripts/chaosengine-cli health | jq '.nativeBackends'` should
-  include CUDA-aware backend flags.
-- `nvidia-smi` works from the same shell that launched the backend.
-- The CUDA + PyTorch versions match — mismatched torch / cuda installs
-  silently fall back to CPU.
-
-Common gotchas:
-
-- **`torch` was pip-installed before CUDA tooling.** Reinstall torch
-  with the right CUDA wheel:
-  ```bash
-  .venv/bin/pip install --force-reinstall \
-      --index-url https://download.pytorch.org/whl/cu121 \
-      torch torchvision
-  ```
-  Or use the **Setup → Install CUDA torch** button in the app, which
-  wraps the same install.
-
-- **The user running the backend doesn't have GPU permissions.** On
-  Linux, ensure your user is in the `video` group (some distros) or
-  has read access to `/dev/nvidia*`.
-
-- **Driver / runtime mismatch.** `nvidia-smi` reports the driver
-  version; `torch.version.cuda` reports the runtime. They need to be
-  compatible — `nvidia-smi` will refuse to run if not.
-
-## Windows + CUDA
-
-Same as Linux but the path resolution is different. The backend
-defers to `torch.cuda.is_available()` first, then `nvidia-smi.exe`.
-
-Common gotchas:
-
-- **Conda / system Python mix.** If you've installed PyTorch into a
-  conda env but the backend runs from a different Python, CUDA
-  detection will fail. Match the interpreter.
-- **WSL.** WSL 2 with CUDA-on-WSL is supported but the GPU bundle
-  installer assumes native Windows. Use the WSL Linux path instead.
-
-## "GPU bundle" install
-
-The GPU bundle installer fetches a pre-built set of CUDA wheels
-matched to a specific CUDA version. It's a convenience wrapper for
-the "first time on a new box" case.
-
-Status endpoint:
+- **Settings > Diagnostics > Details** shows the graphics card, its memory and its driver. The page also names the
+  problems it found.
+- **Model details** under a chat reply names the engine that wrote it.
+- From a terminal:
 
 ```bash
-./scripts/chaosengine-cli gpu-bundle-status
-./scripts/chaosengine-cli gpu-bundle-info
+./scripts/chaosengine-cli gpu-status
+./scripts/chaosengine-cli metrics-gpu
+./scripts/chaosengine-cli health | jq '.nativeBackends'
 ```
 
-If you've already got a working torch + CUDA install, skip the bundle
-— installing it on top of an existing setup can cause version drift.
+`gpu-status` has a `recommendation` when something is wrong.
 
-## CPU fallback
+## Mac with Apple silicon
 
-When no GPU is detected, the runtime falls back to CPU. Everything
-works but it's slow. The dashboard reports `engine: "cpu"` and the
-per-turn host strip carries the same. There's no toggle for "force
-GPU" — the engine selection is automatic based on what's actually
-available.
+The graphics card is part of the chip, so there is no driver to install. MLX and llama.cpp both use it: a GGUF model
+that shows llama.cpp as its engine still runs on the GPU. `health` should say `mlxUsable: true`; if not, see the
+[FAQ](faq.md#mlx-is-not-available-in-this-environment). A Mac does not report the GPU load or temperature, so
+`metrics-gpu` leaves them empty.
 
-## Refreshing the probe
+## Windows and Linux with an NVIDIA card
 
-After installing drivers / torch / CUDA tooling, refresh the
-capability probe so the backend re-detects:
+First run `nvidia-smi` in a terminal. If it fails, install or repair the NVIDIA driver; the app cannot help with that.
+[System requirements](../getting-started/system-requirements.md) has the driver versions.
+
+### "Running on CPU"
+
+This bar shows when the card is there but image and video generation cannot use it. Click **Install CUDA torch** in the
+bar, or **Install GPU runtime** in Image Studio or Video Studio. Restart when the app asks for it.
+
+From a terminal:
+
+```bash
+./scripts/chaosengine-cli gpu-bundle-info        # size and folder
+./scripts/chaosengine-cli gpu-bundle-install --wait
+./scripts/chaosengine-cli gpu-bundle-status
+```
+
+The GPU runtime goes into the app's own folder. It does not touch your own Python or Conda environments.
+
+### Chat models
+
+- GGUF models use the graphics card through the bundled Vulkan build. **Settings > Accelerators** can install the CUDA
+  build of llama.cpp, which reads long prompts faster.
+- vLLM runs safetensors models. Install it in **Settings > Accelerators**: directly on Linux, inside WSL 2 on Windows.
+- When a model is larger than the free memory of the card, part of it runs on the processor and replies are slow. Close
+  other models or pick a smaller one.
+
+### Linux permissions
+
+Your user needs access to `/dev/nvidia*`. On some systems that means being in the `video` group.
+
+## Other graphics cards
+
+On Windows and Linux, GGUF chat models, and pictures through stable-diffusion.cpp, run on AMD and Intel cards
+through Vulkan. The GPU runtime for images and video needs NVIDIA.
+
+## No graphics card
+
+Chat models run on the processor: pick small GGUF models. Images and videos can run there too, but take very long.
+
+## After a driver update
+
+Restart the app, or let it look again:
 
 ```bash
 ./scripts/chaosengine-cli setup-refresh
 ```
 
-Then check `health` again. If the probe still says no GPU, the issue
-is in the underlying detection — file an issue with:
-
-- `./scripts/chaosengine-cli diagnostics-snapshot > snap.json` output.
-- `nvidia-smi` output (Linux / Windows).
-- `system_profiler SPDisplaysDataType` output (macOS).
+If the card is still not found, open an issue with the text from **Settings > Diagnostics > Copy diagnostics** and the
+output of `nvidia-smi`, or of `system_profiler SPDisplaysDataType` on a Mac.
 
 ## See also
 

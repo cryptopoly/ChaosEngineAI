@@ -1,146 +1,85 @@
 # FAQ
 
-## "Backend offline" on the Dashboard
+## "The backend is not answering"
 
-The Tauri shell spawns the Python backend on `127.0.0.1:8876` and waits for
-`/api/health` to return 200. If the dashboard banner is red:
+The window talks to a backend program on `127.0.0.1:8876` (or another port when that one is taken). When it does not answer, a bar at
+the top says so, with the reason when the app knows it.
 
-1. Try **Settings → Diagnostics → Re-extract runtime**. This forces the
-   bundled Python runtime + binaries to re-extract from the app bundle.
-2. Check the **Diagnostics log tail** for the failure mode. Common
-   culprits: a port already bound on 8876, a corrupted runtime
-   extraction, missing OS-level dependencies (Linux: `libwebkit2gtk`,
-   `librsvg2-dev`).
-3. From a terminal: `curl http://127.0.0.1:8876/api/health` should
-   return JSON. If it doesn't, the backend never started; the Tauri
-   stderr buffer (View → Developer Tools → Console in dev builds, or
-   `right-click → Inspect Element` in release builds — added in FU-037)
-   carries the actual stack trace.
+1. Wait a moment. The app starts a stopped backend again by itself and reconnects.
+2. Click **Restart backend** in the bar, or in **Settings > Diagnostics**.
+3. Still nothing: **Settings > Diagnostics > Re-extract runtime**, then **Restart backend**. This unpacks the app's own
+   Python and engines again and helps after a broken install or update.
+4. The bar shows **Why it stopped** and **Full log** with the path of the log file. Add both to a bug report.
+
+On Linux, a window that does not open at all often lacks a system library: see
+[Linux system libraries](../getting-started/system-requirements.md#linux-system-libraries).
+
+## An engine is missing
+
+Each engine has an Install button where you need it. Installs run in the background and show their progress.
+
+| You need | Where to install it |
+|---|---|
+| stable-diffusion.cpp (GGUF image models, upscaling) | **Settings > Accelerators**, or the message in Image Studio and Video Studio |
+| GPU runtime for images and video (NVIDIA) | **Install GPU runtime** in Image Studio or Video Studio |
+| llama.cpp for NVIDIA cards | **Settings > Accelerators** |
+| vLLM (Linux, or WSL 2 on Windows, with an NVIDIA card) | **Settings > Accelerators** |
+| MTPLX, TensorFold, Splash, DFlash | the launch settings of a model that can use them; DFlash also in **Settings > Accelerators** |
+| LTX video and mflux images (Mac) | their Install buttons in Video Studio and Image Studio |
+| FFmpeg | **Settings > Accelerators** |
+| Voice | the **Voice setup** card in **Voice > Models** |
+| Music | **Install the music pack** in **Music and Audio > Models** |
 
 ## "MLX is not available in this environment"
 
-The MLX runtime requires Apple Silicon. On Intel Macs / x86_64 Linux /
-Windows, MLX falls back gracefully and the launch modal shows GGUF /
-vLLM options instead.
+MLX needs a Mac with Apple silicon. On other computers, pick a GGUF model: it runs on llama.cpp. **Chat > Models** marks
+which models fit your computer.
 
-If you're on Apple Silicon and still get this error:
+On a Mac with Apple silicon:
 
-- Check the bundled Python is native arm64:
-  `file /path/to/python` should report `arm64`.
-- Confirm `mlx` and `mlx_lm` are importable: `.venv/bin/python -c
-  "import mlx, mlx_lm; print(mlx.__version__, mlx_lm.__version__)"`.
-- Inspect the capabilities probe:
-  `./scripts/chaosengine-cli health | jq '.nativeBackends'`. Look for
-  `mlxUsable: true`.
+- Try **Restart backend**, then **Re-extract runtime**, both in **Settings > Diagnostics**.
+- When you run from the source code, the Python must be native: `file $(which python3)` has to say `arm64`.
+- `./scripts/chaosengine-cli health | jq '.nativeBackends.mlxUsable'` says `true` once it works.
 
-## DFlash toggle is hidden in the launch modal
+## The DFlash setting is not shown
 
-After FU-034, the launch modal hides options the user has no in-app
-path to recover. The DFlash toggle is hidden when:
+DFlash is offered only when all of these are true:
 
-- The model has no draft in [`DRAFT_MODEL_MAP`](../features/dflash.md).
-- The selected engine is GGUF (DFlash needs MLX / vLLM today).
+- the model has a DFlash draft model: see [DFlash](../features/dflash.md);
+- it runs on MLX, or on vLLM with an NVIDIA card. GGUF models use other drafts.
 
-If your model is in the registry but the toggle is still missing,
-check `./scripts/chaosengine-cli status | jq '.capabilities.dflashAvailable'`.
-A `false` reading means `dflash-mlx` / `dflash` isn't installed — fix
-by `.venv/bin/pip install dflash-mlx` on Apple Silicon, or
-`.venv/bin/pip install dflash` on CUDA.
+If the setting is there but DFlash is not installed, the same place has an Install button.
 
-## "DFLASH unavailable for X: no compatible draft model is registered"
+## Speculative decoding is on but the reply was not faster
 
-The model isn't in `DRAFT_MODEL_MAP` and doesn't match any alias. Two
-fixes:
+Open **Model details** under the reply. It names the engine and says whether a draft was used, and why not if it was not.
 
-- If the model is a community quant of a registry-listed canonical
-  repo, add the alias to
-  [`dflash/__init__.py::_ALIASES`](https://github.com/cryptopoly/ChaosEngineAI/blob/staging/dflash/__init__.py).
-- If the model genuinely has no drafter (z-lab hasn't released one),
-  there's nothing to fix — DFlash isn't available for this model. The
-  E2E suite reports `skip` for these cases rather than `fail`.
+- **MTPLX:** the model needs MTP heads and MTPLX must be installed. See [MTPLX](../features/mtplx.md).
+- **DFlash:** the first load downloads the draft model, so that load takes longer.
+- Creative or random text gains little: the draft guesses wrong more often.
 
-## "speculativeDecoding=true" but `runtimeNote` shows only `mlx`
+## A page shows "Try again"
 
-The model is in your library, you flipped the toggle, but the
-runtime didn't actually route through MTPLX / DFlash. Check:
+When one page fails, the rest of the app keeps running. Click **Try again** on that page. If one chat always fails, open
+another one and delete the failing chat from the list.
 
-1. **MTPLX:** is the model in `MTP_MODEL_MAP`? Is MTPLX installed?
-   `./scripts/chaosengine-cli mtplx-status` should report `installed: true`.
-2. **DFlash:** is `dflashAvailable: true`? Is the draft on disk? The
-   first DFlash load downloads the drafter; subsequent loads are fast.
-   Check `~/AI_Models/z-lab/` for the drafter checkpoint.
+## A model download stops or stays at 99%
 
-The runtimeNote string is the source of truth — when it shows only
-`mlx`, the speculative-decoding path didn't fire. The diagnostics
-snapshot's `recentErrors` block usually carries the underlying reason.
-
-## Generation crashes the Chat tab
-
-FU-037 added a React error boundary that scopes crashes to the
-current tab. If a single bad message took down only the Chat tab,
-hit **Try again** in the boundary's fallback UI to recover.
-
-The FU-039 fix landed alongside that — when a model emitted a tool
-call with `arguments: null`, the old `ToolCallCard` rendered called
-`Object.entries(null)` and crashed forever. Both backend and frontend
-now coerce `null` / non-dict arguments to `{}`.
-
-If your Chat tab is wedged on an older session that pre-dates the
-fix, the boundary will recover it; you can also delete the offending
-turn from the session JSON under
-`~/Library/Application Support/com.chaosengineai.desktop/sessions/`.
-
-## Model download stuck at 99%
-
-Hugging Face downloads are resumable. If the spinner says 99% forever:
+Click **Pause**, then **Resume**. A download carries on where it stopped. The last step checks the files and can take a
+minute for a large model.
 
 ```bash
-./scripts/chaosengine-cli download-status | jq '.active'
+./scripts/chaosengine-cli download-status | jq '.downloads'
 ./scripts/chaosengine-cli download-cancel <repo>
-./scripts/chaosengine-cli download <repo>  # resumes
+./scripts/chaosengine-cli download <repo>      # carries on
 ```
 
-The download manager uses `huggingface_hub`'s standard cache + lock
-files; corrupted partials should self-heal on retry.
+A model with an access form on Hugging Face needs your token: **Settings > Providers**.
 
-## "MTPLX is not installed" but I just installed it
+## Another program gets "401" from the server
 
-The capability probe caches results for the lifetime of the backend
-process. After installing MTPLX:
-
-```bash
-./scripts/chaosengine-cli setup-refresh
-```
-
-Then load the model again — the runtimeNote should pick up `mtplx`.
-
-## I keep seeing `MallocStackLogging` spam in the logs
-
-Pre-FU-038 builds hit this on macOS hardened runtime. The fix
-(2026-05-10) suppresses it at the subprocess-spawn boundary in
-[`src-tauri/src/backend.rs`](https://github.com/cryptopoly/ChaosEngineAI/blob/staging/src-tauri/src/backend.rs)
-and adds a regex filter to the diagnostics log endpoints so older
-installs also surface clean logs. If you're on a release that
-predates the fix, update — there's no opt-in cleanup.
-
-## "No orphan workers" check failed in E2E Phase 7
-
-The diagnostics snapshot is reporting subprocess children that
-didn't shut down cleanly. From the CLI:
-
-```bash
-./scripts/chaosengine-cli diagnostics-snapshot \
-    | jq '.recentOrphanedWorkers'
-```
-
-Each entry includes the PID + worker type. Kill them manually:
-
-```bash
-kill -9 <pid>
-```
-
-Then file an issue — orphan tracking is a regression signal, not a
-normal-state condition.
+Every request needs the API key. **Server > Overview** shows it (**Reveal**, **Copy**). The key is new at each start,
+unless you set `CHAOSENGINE_API_TOKEN`. See [Server mode](../usage/server-mode.md).
 
 ## See also
 

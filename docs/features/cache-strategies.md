@@ -8,23 +8,22 @@ it without knowing the details.
 
 ## Strategy registry
 
-The current registry (after FU-030 cleanup):
+The current registry:
 
 | ID | Display | Domain | Backing | Platforms |
 |---|---|---|---|---|
 | `native` | Native f16 | text | Built-in | All |
 | `triattention` | TriAttention | text | `triattention` + `vllm` | Linux + CUDA (via vLLM) |
 | `turboquant` | TurboQuant | text | `turboquant-mlx-full` (MLX) or `llama-server-turbo` (GGUF fork) | Apple Silicon (MLX) + Linux/Windows + CUDA / Metal (llama.cpp fork) |
-| `teacache` | TeaCache | image / video | Vendored forward patches | DiT: FLUX, HunyuanVideo, LTX-Video, CogVideoX, Mochi |
-| `fbcache` | First Block Cache | image / video | `diffusers ≥0.36` | DiT: FLUX, SD3.5, Wan, HunyuanVideo, LTX-Video, CogVideoX, Mochi |
+| `teacache` | TeaCache | image / video | Vendored forward patches | DiT: FLUX, HunyuanVideo, LTX-Video, CogVideoX |
+| `fbcache` | First Block Cache | image / video | `diffusers ≥0.36` | DiT: FLUX, SD3.5, Wan, HunyuanVideo, LTX-Video, CogVideoX |
 | `taylorseer` | TaylorSeer Cache | image / video | `diffusers ≥0.38` | DiT (per-pipeline) |
 | `magcache` | MagCache | image / video | `diffusers ≥0.38` | FLUX only without calibration |
 | `pab` | Pyramid Attention Broadcast | image / video | `diffusers ≥0.38` | DiT (per-pipeline) |
 | `fastercache` | FasterCache | image / video | `diffusers ≥0.38` | DiT (per-pipeline) |
 
-UNet pipelines (SD 1.5, SDXL) don't accept the diffusion caches — the
-strategy raises `NotImplementedError` and the backend surfaces that as a
-`runtimeNote` so the UI can grey out the unsupported choice.
+SDXL has no transformer and doesn't take the diffusion caches; the app says so
+and runs without one.
 
 ## Which one should I pick?
 
@@ -38,13 +37,13 @@ memory forces you to.
 | A long context that will not fit in memory | **TurboQuant** (*memory saver*) | Stores the KV cache in 1–4 bits, about 4–5× smaller at 3-bit. You pay for it in generation speed. |
 | A vLLM server on Linux + CUDA with a fixed KV budget | **TriAttention** | Hooks into vLLM's scheduler. Not available on Apple Silicon (see below). |
 
-The launch modal and the chat composer label TurboQuant a **memory saver** for
-this reason, and the filters on the **Models** page tag it the same way.
+The launch settings and the chat composer label TurboQuant a **Memory saver** for
+this reason.
 
 ## Legacy aliases
 
-FU-030 removed the `chaosengine` and `rotorquant` strategy slots. Persisted
-configs that still reference them coerce silently to `turboquant`:
+The older ids `chaosengine` and `rotorquant` are gone. Saved settings that still
+name them are read as `turboquant`:
 
 ```python
 # cache_compression/__init__.py
@@ -71,11 +70,9 @@ that's compatible with DFlash / DDTree speculative decoding today.
 Hadamard / Walsh-Hadamard rotation-based KV cache compression. Two
 backends share the strategy id:
 
-- **MLX path** — `turboquant-mlx-full ≥0.3.0` (pinned in `pyproject.toml`).
-  Native MLX cache replacement; auto-falls back to `QuantizedKVCache` when
-  the full TurboQuant path is unavailable. v0.3.0 (2026-05-03) brought
-  asymmetric K/V bits, layer-adaptive precision, the `--no-quant` eval
-  flag, NumPy 2.0 + transformers 5.x compatibility.
+- **MLX path** — `turboquant-mlx-full` (pinned in `pyproject.toml`). Replaces the
+  MLX cache; falls back to `QuantizedKVCache` when the full TurboQuant path is
+  unavailable.
 - **llama.cpp path** — the `llama-server-turbo` fork at
   [TheTom/llama-cpp-turboquant](https://github.com/TheTom/llama-cpp-turboquant)
   (`feature/turboquant-kv-cache` branch). Adds `--cache-type-k turbo{2,3,4}`
@@ -86,31 +83,24 @@ backends share the strategy id:
   `required_llama_binary() == "turbo"`.
 
 Bit range: 1 - 4. Default: 3. Layer-adaptive fp16-layer count is
-configurable from the launch modal.
+configurable in the launch settings.
 
 ### A memory saver, not a speed option
 
 TurboQuant trades speed for memory. Treat it as the answer to "this context
 does not fit", not as a way to go faster:
 
-- **Slower decode, and slower as the conversation grows.** Measured on an M4
-  Max with `Qwen3-4B-4bit` (`turboquant-mlx-full` 0.28, 128-token decode, 2026-10-29):
-  Native ran at 163 / 128 / 75 tok/s after prompts of 512 / 4096 / 16384 tokens;
-  TurboQuant at 2 to 4 bits ran at 29-34 / 14-15 / 3.0. That is 0.18-0.21 of
-  Native at 512 tokens, 0.10-0.12 at 4K and 0.04 at 16K, the same at every bit
-  width. A longer context is exactly where the memory saving matters, and where
-  decode is slowest. Output stayed coherent. The launch-modal estimate uses the
-  figure for a typical 2048-token conversation (0.13 at 1 to 3 bits, 0.15 at 4)
-  and adds the long-context figure to its summary past 4K tokens. To replace
-  these with numbers for your Mac and model, run
-  `scripts/calibrate-cache-speed.py`: it loads Native and then TurboQuant at each
-  bit width, times a fixed-length reply after prompts of several sizes, and
-  prints a line to paste into `_strategy_speed_map`.
+- **Slower generation on a Mac, and slower as the conversation grows.** With a
+  short conversation TurboQuant writes at about a fifth of Native's speed, after
+  a few thousand tokens at about a tenth, at every bit width. The estimate in the
+  launch settings counts this in. To measure it for your Mac and model, run
+  `scripts/calibrate-cache-speed.py`. On an NVIDIA card with `llama-server-turbo`
+  the difference is small, about a tenth to a fifth.
 - **No chat-history cache reuse on MLX.** Native keeps a persistent prompt
   cache between turns, so a follow-up only prefills the new message. The
   compressed caches do not, so every turn re-processes the whole conversation.
 - **Not combinable with MLX speculative decoding.** DFlash, DDTree, MTPLX and
-  TensorFold all need the native cache; the launch modal locks the strategy to
+  TensorFold all need the native cache; the launch settings lock the strategy to
   Native while one of them is on. (GGUF MTP is the exception: llama.cpp's KV
   cache type is independent of the draft path.)
 - **GGUF needs the fork.** The llama.cpp path uses `llama-server-turbo`; without
@@ -125,14 +115,14 @@ isn't packaged for macOS.
 The strategy's `apply_vllm_patches()` hook is called by `VLLMEngine.load_model()`
 before constructing the `LLM` instance.
 
-**It does not run with the vLLM that Setup installs.** That vLLM is newer than
+**It does not run with the vLLM the app installs.** That vLLM is newer than
 0.18, the last version the patches work on, and runs as a separate server in its
 own environment, where the backend cannot patch it. TriAttention needs a backend
 started from a Python environment that holds both packages:
-`pip install -e '.[desktop,triattention]'`. With the Setup vLLM the model loads
+`pip install -e '.[desktop,triattention]'`. With the app's vLLM the model loads
 with the native cache and the runtime note says so.
 
-**There is no Apple Silicon path.** Upstream's MLX port only attaches a compressor that mlx-lm's generation loop never calls, so it did nothing (B0094). The MLX lane no longer offers or installs it; a request for it there runs on the native cache.
+**There is no Apple Silicon path.** A request for it there runs on the native cache.
 
 The `triattention` extra is pinned to an exact commit in `pyproject.toml`
 (mirrored in `backend_service/routes/setup/__init__.py`); the pre-build check
@@ -142,7 +132,10 @@ Bit range: 1 - 4. Default: 3.
 
 ## Diffusion caches
 
-All five diffusion-side strategies share the same contract:
+The diffusion-side strategies make pictures and clips faster by reusing work
+between steps. Choose one under **Expert > Diffusion cache** in Image or Video
+Studio, on a computer with an NVIDIA card: **Off**, **First Block Cache**,
+**TeaCache**, **TaylorSeer** or **PAB**. They share the same contract:
 
 - `applies_to() == {"image", "video"}` — they don't surface in the LLM
   cache picker.
@@ -152,21 +145,18 @@ All five diffusion-side strategies share the same contract:
   0.4), FBCache's threshold (default 0.12), TaylorSeer / PAB / FasterCache's
   cache interval or skip range.
 
-FBCache + SageAttention stack multiplicatively on CUDA — community Wan 2.1
-720P reports cumulative 54% wall-time reduction.
+SageAttention, an optional package for NVIDIA cards that you add by hand (see the
+Boost Pack under **Settings > Accelerators**), works together with FBCache.
 
 ## Cache preview
 
-The launch modal previews how much memory each strategy will use for the
-current context length. The `GET /api/cache/preview` endpoint takes the
-model architecture parameters (layer count, head count, hidden size, KV
-heads) and returns baseline + optimised bytes per strategy. The MLX worker
-+ llama.cpp engine consult the same helper at load time.
+**Performance preview** in **Select model** shows how much memory each strategy
+uses at the chosen context length. `GET /api/cache/preview` gives the same
+figures:
 
 ```bash
-./scripts/chaosengine-cli cache-preview \
-    --layers 64 --heads 64 --hidden 8192 --context 32768 --kv-heads 8 \
-    --strategy turboquant --bits 3
+./scripts/chaosengine-cli cache-preview "Qwen/Qwen3-4B" \
+    --context 32768 --cache-strategy turboquant --cache-bits 3
 ```
 
 ## See also

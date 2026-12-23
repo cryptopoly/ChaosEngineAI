@@ -1,159 +1,148 @@
 # CLI recipes
 
-Practical end-to-end workflows you can copy + paste. Each recipe assumes the
-backend is running on `127.0.0.1:8876` (the default).
+Whole workflows to copy. Each one needs a running backend on `127.0.0.1:8876`: the open app, or `serve` from a
+[headless install](../getting-started/headless-install.md).
 
-## Smoke test a fresh install
+The examples with `Qwen/Qwen3-4B` and `Qwen/Qwen3-8B` are written for a Mac (MLX). On Linux with an NVIDIA card and
+vLLM, add `--backend vllm` to `load`. Elsewhere, and for `bench` on Linux and Windows, use a GGUF repository.
+
+## Check a new install
 
 ```bash
 ./scripts/chaosengine-cli health
 ./scripts/chaosengine-cli status | jq '.runtime.state'
 ./scripts/chaosengine-cli routes | jq '.count'
-./scripts/chaosengine-cli call GET /api/setup/mtplx-status | jq '.'
+./scripts/chaosengine-cli gpu-status
 ```
 
-If every command returns 200 / non-error and you see 125 routes, the
-install is healthy.
-
-## Find + download a model
+## Find and download a model
 
 ```bash
-# Catalog search (curated models)
-./scripts/chaosengine-cli search "qwen3" | jq '.results[].repo'
+# In the app's catalogue
+./scripts/chaosengine-cli search "qwen3" | jq -r '.results[].variants[].repo'
 
-# Hugging Face Hub search (everything)
-./scripts/chaosengine-cli hub-search "qwen3.5 14b" --limit 10
+# On Hugging Face
+./scripts/chaosengine-cli hub-search "qwen3 8b" | jq -r '.results[].repo'
 
-# Look at what files a repo carries
-./scripts/chaosengine-cli hub-files "Qwen/Qwen3.5-14B"
+# The files of a model
+./scripts/chaosengine-cli hub-files "Qwen/Qwen3-8B"
 
-# Trigger a download
-./scripts/chaosengine-cli download "Qwen/Qwen3.5-14B"
+# Download, and wait for the end
+./scripts/chaosengine-cli download "Qwen/Qwen3-8B" --wait
 
-# Watch progress
-watch -n2 './scripts/chaosengine-cli download-status | jq ".active[] | {repo, percent}"'
+# Or look at the progress from another terminal
+./scripts/chaosengine-cli download-status | jq '.downloads[] | {repo, state, progress}'
 ```
 
-## Load + chat
+For a GGUF model, `--file` picks one quantisation:
 
 ```bash
-./scripts/chaosengine-cli load "Qwen/Qwen3.5-14B" \
-    --context 32768 --spec --fused-attention
+./scripts/chaosengine-cli download LiquidAI/LFM3-1.7B-GGUF --file LFM3-1.7B-Q4_K_M.gguf --wait
+```
+
+## Load and chat
+
+```bash
+./scripts/chaosengine-cli load "Qwen/Qwen3-8B" --context 32768 --spec
 
 ./scripts/chaosengine-cli prompt "Write a haiku about a chaotic engine" \
     --max-tokens 128 --stream --metrics
 ```
 
-## Batch prompts from a file
+`chat` opens a conversation in the terminal.
+
+## Many prompts from a file
 
 ```bash
 # prompts.txt: one prompt per line
+mkdir -p out
+n=0
 while IFS= read -r line; do
-    ./scripts/chaosengine-cli prompt "$line" --max-tokens 256 --json \
-        > "out/$(date +%s%N).json"
+    n=$((n + 1))
+    ./scripts/chaosengine-cli prompt "$line" --max-tokens 256 > "out/$n.txt" < /dev/null
 done < prompts.txt
 ```
 
-## Benchmark a model
+## Measure a model
 
 ```bash
-./scripts/chaosengine-cli load "Qwen/Qwen3-4B" --context 8192
-./scripts/chaosengine-cli bench "Qwen/Qwen3-4B" --runs 3 --prompts short
+# Three runs of one prompt, with the mean speed
+./scripts/chaosengine-cli bench "Qwen/Qwen3-4B" --context 8192 --runs 3
 
+# How well it predicts text
 ./scripts/chaosengine-cli benchmark-run --body '{
     "modelRef": "Qwen/Qwen3-4B",
     "mode": "perplexity",
-    "dataset": "wikitext-2",
-    "runs": 1
+    "perplexityDataset": "wikitext-2"
 }'
 ```
 
-## Compare two models on the same prompt
+## Compare two models on one prompt
 
 ```bash
 ./scripts/chaosengine-cli compare --body '{
-    "prompt": "Explain the difference between MTPLX and DFlash in one paragraph.",
-    "slots": [
-        {"modelRef": "Qwen/Qwen3.5-14B", "speculativeDecoding": true},
-        {"modelRef": "Qwen/Qwen3.5-9B",  "speculativeDecoding": true}
+    "prompt": "Explain speculative decoding in one paragraph.",
+    "models": [
+        {"modelRef": "Qwen/Qwen3-4B", "launch": {"speculativeDecoding": true}},
+        {"modelRef": "Qwen/Qwen3-8B", "launch": {"speculativeDecoding": true}}
     ]
 }'
 ```
 
-## Generate an image, watch progress, save the output
+## Make a picture
+
+The command waits until the picture is ready. `image-progress` in another terminal shows how far it is.
 
 ```bash
 ./scripts/chaosengine-cli image-generate "a desert sunset, photoreal, 35mm" \
-    --model FLUX.1-schnell --steps 4 --width 1024 --height 1024 \
-    --seed 42 | tee /tmp/gen.json
-
-JOB=$(jq -r '.jobId' < /tmp/gen.json)
-
-# Poll until done
-while :; do
-    state=$(./scripts/chaosengine-cli image-progress \
-        | jq -r --arg j "$JOB" '.jobs[] | select(.jobId==$j) | .state')
-    [[ "$state" == "complete" || "$state" == "failed" ]] && break
-    sleep 1
-done
-
-# Fetch the artifact
-./scripts/chaosengine-cli image-outputs | jq '.outputs[0]'
+    --model "black-forest-labs/FLUX.1-schnell" --steps 4 \
+    --width 1024 --height 1024 --seed 42 | jq -r '.artifacts[].imagePath'
 ```
 
-## Generate a Wan 2.1 video on Apple Silicon
+The model has to be downloaded first: `image-download "black-forest-labs/FLUX.1-schnell"`. `image-catalog` lists the
+ids, and `image-outputs` what was made.
+
+## Make a clip
 
 ```bash
-# One-time: install + convert the model
-./scripts/chaosengine-cli wan-install "Wan-AI/Wan2.1-T2V-1.3B"
+./scripts/chaosengine-cli video-download "Wan-AI/Wan2.1-T2V-1.3B-Diffusers"
 
-# Watch the install + convert progress
-./scripts/chaosengine-cli call GET /api/setup/install-mlx-video-wan/status
-
-# Confirm conversion landed
-./scripts/chaosengine-cli wan-inventory
-
-# Generate
 ./scripts/chaosengine-cli video-generate \
     "a fox running through a forest at dawn" \
-    --model "Wan-AI/Wan2.1-T2V-1.3B" \
-    --frames 5 --fps 16 --steps 4 --seed 42
+    --model "Wan-AI/Wan2.1-T2V-1.3B-Diffusers" \
+    --frames 33 --fps 16 --seed 42 | jq -r '.artifact.videoPath'
 ```
 
-## Diagnose a failed load
+## Find out why a model does not load
 
 ```bash
-./scripts/chaosengine-cli diagnostics-snapshot > /tmp/snap.json
-
-# Capabilities + recent errors
-jq '.capabilities, .recentErrors' < /tmp/snap.json
-
-# Live log tail
+./scripts/chaosengine-cli load "<repo>" --context 4096
 ./scripts/chaosengine-cli diagnostics-log-tail --lines 200
+./scripts/chaosengine-cli diagnostics-snapshot > snapshot.json
 ```
 
-## Install MTPLX from scratch
+See [Model load failures](../troubleshooting/model-load-failures.md).
+
+## Install an engine
 
 ```bash
-./scripts/chaosengine-cli mtplx-install
-# Phase events stream to stderr; final JSON to stdout.
-
+./scripts/chaosengine-cli mtplx-install --wait
 ./scripts/chaosengine-cli mtplx-status | jq '.installed, .version'
 ```
 
-If install fails, see
-[Troubleshooting → MTPLX install issues](../troubleshooting/mtplx-install-issues.md).
+`--wait` prints each step. If it fails, see
+[MTPLX install issues](../troubleshooting/mtplx-install-issues.md).
 
 ## Run the E2E suite
 
 ```bash
-# Smoke (~60s)
+# Quick
 ./scripts/e2e_test_suite.py --smoke
 
-# Full sweep
+# Everything
 ./scripts/e2e_test_suite.py
 
-# Specific phases
+# Some phases
 ./scripts/e2e_test_suite.py --phases 0,1,7
 ```
 

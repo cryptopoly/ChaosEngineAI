@@ -47,38 +47,6 @@ def _parse_top_mem_value(mem_str: str) -> float | None:
         return None
 
 
-def _get_top_memory_map() -> dict[int, float]:
-    """Use macOS `top` to get real memory (including GPU/compressed) per PID.
-
-    psutil's RSS misses Metal GPU memory used by MLX models. macOS `top`
-    reports the full footprint that matches Activity Monitor.
-    """
-    try:
-        result = subprocess.run(
-            ["top", "-l", "1", "-stats", "pid,mem", "-o", "mem", "-n", "120"],
-            capture_output=True, text=True, timeout=10,
-        )
-        mem_map: dict[int, float] = {}
-        for line in result.stdout.strip().split("\n"):
-            line = line.strip()
-            if not line or not line[0].isdigit():
-                continue
-            parts = line.split(None, 1)
-            if len(parts) < 2:
-                continue
-            try:
-                pid = int(parts[0])
-            except ValueError:
-                continue
-            parsed = _parse_top_mem_value(parts[1])
-            if parsed is None:
-                continue
-            mem_map[pid] = parsed
-        return mem_map
-    except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
-        return {}
-
-
 def _get_top_memory_for_pid(pid: int) -> float | None:
     """Query a single PID via macOS `top` for a more reliable live footprint."""
     if platform.system() != "Darwin":

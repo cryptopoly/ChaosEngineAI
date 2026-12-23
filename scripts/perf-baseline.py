@@ -202,7 +202,7 @@ print(json.dumps({{
 # App engines: one cold CLI run, then three warm-worker runs (I1, V1)
 # ---------------------------------------------------------------------------
 
-# Summarise one cold run and the warm runs: the warm median is the gated number (protocol section 9).
+# Summarise one cold run and the warm runs: the warm median is the number to compare.
 ENGINE_SUMMARY = """
 import statistics
 def _summary(cold, first, warm):

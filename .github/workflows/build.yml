@@ -351,3 +351,8 @@ jobs:
           path: |
             src-tauri/target/release/bundle/msi/*.msi
             src-tauri/target/release/bundle/nsis/*.exe
+
+      # After the uploads, so that a page over its limit does not cost the packages. It is the same page everywhere.
+      - name: Size of the built page
+        if: matrix.platform == 'linux' && matrix.arch == 'x86_64'
+        run: node scripts/check-page-size.mjs

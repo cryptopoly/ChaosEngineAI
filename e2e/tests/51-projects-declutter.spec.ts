@@ -2,7 +2,8 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
-import { openProject, SHOTS_DIR, seedProject } from "./helpers";
+import { openProject, SHOTS_DIR } from "./helpers";
+import { deleteSeededProjects, seedProject } from "./seededProjects";
 
 // UX declutter phase 7: Projects (D0178). The project's header is one row: the back link, the navigation row
 // (Overview, the Board, the stages of the film from Cast, the Editor; the old tab row merged into the stage rail) with the stage's sentence and
@@ -11,6 +12,8 @@ import { openProject, SHOTS_DIR, seedProject } from "./helpers";
 // group on Overview is Film setup. The shot editor keeps the prompts, where the shot starts and its length on
 // top; seed, sound level, trims and speed sit in a closed "More" group with a summary, an "N changed" mark and Reset. Export reads: the check, the Export button, the settings, then the brand cards and
 // "Captions and extras" as closed groups. Projects are seeded through the backend; nothing is rendered.
+
+deleteSeededProjects();
 
 const SHOTS = process.env.PHASE7_SHOTS ?? path.join(SHOTS_DIR, "projects-declutter");
 

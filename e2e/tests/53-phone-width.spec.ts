@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
-import { goToProjects, openApp, openProjectTab, openTab, primaryNav, seedProject, showExperimentalTabs } from "./helpers";
+import { goToProjects, openApp, openProjectTab, openTab, primaryNav, showExperimentalTabs } from "./helpers";
+import { deleteSeededProjects, seedProject } from "./seededProjects";
 import { mockChat } from "./chatMocks";
 import { mockVideoStudio } from "./videoMocks";
 import { mockHost, mockMusic, mockUpscale } from "./audioUpscaleMocks";
@@ -15,6 +16,7 @@ import { mockVoiceApi } from "./voiceMocks";
 // sideways. Nothing is generated, downloaded or loaded: the studios' catalogues and runtimes are mocked.
 
 test.use({ viewport: { width: 375, height: 812 } });
+deleteSeededProjects();
 
 async function openTop(page: Page, label: string): Promise<void> {
   const nav = await primaryNav(page);

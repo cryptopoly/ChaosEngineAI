@@ -12,7 +12,7 @@ from unittest import mock
 
 from backend_service.keep_going import rest
 from backend_service.keep_going.project_state import film_state
-from backend_service.storyboard import deps, quality, variations
+from backend_service.storyboard import deps, quality, store, variations
 from backend_service.storyboard.store import PROJECT_FILE
 from tests.test_do_the_rest_fresh import LARGE, SMALL, RunCase
 from tests.test_lead_start_fresh import DRAFT, MODELS
@@ -108,6 +108,15 @@ class ClipInTheFilmTests(RunCase):
         self.assertEqual(self.sizes(p), ["draft"])
         p = self.changed(p, 0, motionPrompt="she turns around")
         self.assertEqual(self.dialog(p), ([], [1]))
+
+    def test_a_full_size_clip_of_a_smaller_film_is_not_made_again_as_a_draft(self):
+        """In a 4K film a draft is larger than it, but it was the full size of its own film."""
+        p = self.op(self.film_of(1), "edit_project", defaults={"width": 3840, "height": 2160, "resolution": "2160p"})
+        take = p.shots[0].active()
+        width, height = quality.draft_sizes(p)["clip"]
+        self.assertGreater(width * height, take.settings["clipWidth"] * take.settings["clipHeight"])
+        self.assertTrue(quality.outdoes_draft(p, p.shots[0], take))
+        self.assertEqual(self.dialog(self.changed(p, 0, **SNOW)), ([], [1]))
 
     def test_the_dialog_counts_with_the_model_start_names(self):
         """MiniMax-H3 makes its drafts at 480 lines, larger than half of 720p: on Automatic the dialog called such a
@@ -206,6 +215,12 @@ class PickedPictureTests(RunCase):
                     self.assertEqual(rest._pictures_left(p), [])  # noqa: SLF001
                     self.assertEqual(p.shots[1].active().hashes["still"], still)
                     self.assertEqual(rest._pictures_left(self.changed(p, **SNOW)), [2])  # noqa: SLF001
+
+    def test_new_words_of_the_runs_own_end_the_pick(self):
+        p = self.picked()
+        with deps.app_fills_in():
+            p = self.changed(p, **SNOW)
+        self.assertEqual(rest._pictures_left(p), [2])  # noqa: SLF001
 
     def test_the_run_goes_on_from_the_picked_picture(self):
         p = self.film_of(2)
@@ -324,6 +339,15 @@ class UndoOfTheRunTests(RunCase):
         self.assertEqual(rest._pictures_left(p), [])  # noqa: SLF001
         self.on(p)
         self.assertEqual(self.starts, [("clip", [2], False)])
+
+    def test_undo_puts_back_a_note_only_where_nothing_was_noted_since_but_always_a_pick(self):
+        def shot(**settings):
+            return {"takes": [{"id": "t1", "settings": settings}]}
+
+        now = shot(stillFrom="since", film="after", stillPicked="since")
+        store._replay_notes(now, shot(stillFrom="before", film="before", stillPicked="before"),  # noqa: SLF001
+                            shot(stillFrom="after", film="after", stillPicked="after"))
+        self.assertEqual(now, shot(stillFrom="since", film="before", stillPicked="before"))
 
     def test_undo_of_the_persons_pick_of_a_picture_ends_it(self):
         p = self.changed(self.film_of(2), **SNOW)

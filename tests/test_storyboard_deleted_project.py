@@ -253,6 +253,46 @@ class WriterTests(StoreCase):
             media.make_dir(self.at, "cache/new")
         self.assertEqual(str(caught.exception), media.REFUSED)
 
+    def test_only_a_refusal_in_the_projects_own_folder_is_called_one(self):
+        def refused(*path):
+            with media.writing(self.at):
+                raise PermissionError(13, "Permission denied", *path)
+
+        for path in ((str(self.at / "exports" / "film.srt"),), (str(self.at.resolve() / "exports" / "film.srt"),), ()):
+            with self.assertRaises(media.MediaError) as caught:
+                refused(*path)
+            self.assertEqual(str(caught.exception), media.REFUSED)
+        with self.assertRaises(PermissionError):  # a program that may not run is another fault
+            refused(str(self.src / "ffmpeg"))
+        (self.at / PROJECT_FILE).unlink()
+        with self.assertRaises(ProjectNotFound):
+            refused(str(self.at / "exports" / "film.srt"))
+
+    def test_a_colour_frame_the_system_refuses_is_said_plainly(self):
+        project = self.op(self.project, "edit_project", export={"colour": {"look": "warm"}})
+        frame = lambda: colour_preview.frame(project, self.at, project.shots[0].id, "after")  # noqa: E731
+
+        def refuse(path, *_args, **_kwargs):
+            raise PermissionError(13, "Permission denied", str(path))
+
+        with mock.patch.object(colour_preview.ffmpeg_bin, "ffmpeg_exe", return_value="ffmpeg"), \
+                mock.patch.object(colour_preview.ffmpeg_bin, "ffmpeg_filters", return_value={"lut3d"}), \
+                mock.patch.object(colour, "shot_key_part", return_value=["x"]), \
+                mock.patch.object(colour, "cube_text", return_value="1"), \
+                mock.patch.object(colour.Finisher, "move_for", return_value=None), \
+                mock.patch.object(Path, "write_text", refuse), self.assertRaises(media.MediaError) as caught:
+            frame()
+        self.assertEqual(str(caught.exception), media.REFUSED)
+
+    def test_a_bundle_still_being_written_when_the_project_goes_is_not_kept(self):
+        def goes(_project):
+            (self.at / PROJECT_FILE).unlink()  # an open file keeps the rest of the folder
+            return {}
+
+        with mock.patch.object(bundle, "bundle_json", goes), self.assertRaises(ProjectNotFound):
+            bundle.export_bundle(self.store, self.project.id)
+        self.assertEqual([f for f in self.files() if f.startswith("exports")], [])
+
     def test_a_file_that_lands_while_the_folder_is_removed_goes_too(self):
         real, passes = shutil.rmtree, []
 

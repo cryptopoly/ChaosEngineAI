@@ -4282,7 +4282,7 @@
         "first": "画像を作る",
         "title": "バリエーション",
         "howMany": "枚数",
-        "whyModel": null
+        "whyModel": "使える画像モデルがありません"
       },
       "refs": {
         "title": "参照",
@@ -4354,7 +4354,7 @@
       "more": {
         "again": "クリップをさらに作る",
         "first": "クリップを作る",
-        "whyModel": null
+        "whyModel": "使えるクリップモデルがありません"
       },
       "picked": {
         "plain": "{name} を映画で使用します。",

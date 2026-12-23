@@ -4282,7 +4282,7 @@
         "first": "制作图片",
         "title": "变体",
         "howMany": "数量",
-        "whyModel": null
+        "whyModel": "没有可用的图片模型"
       },
       "refs": {
         "title": "参考",
@@ -4354,7 +4354,7 @@
       "more": {
         "again": "更多片段",
         "first": "制作片段",
-        "whyModel": null
+        "whyModel": "没有可用的片段模型"
       },
       "picked": {
         "plain": "{name}已用在影片中。",

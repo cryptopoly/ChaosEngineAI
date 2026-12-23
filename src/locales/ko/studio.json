@@ -4282,7 +4282,7 @@
         "first": "이미지 만들기",
         "title": "변형",
         "howMany": "개수",
-        "whyModel": null
+        "whyModel": "쓸 수 있는 그림 모델이 없습니다"
       },
       "refs": {
         "title": "참조",
@@ -4354,7 +4354,7 @@
       "more": {
         "again": "클립 더 만들기",
         "first": "클립 만들기",
-        "whyModel": null
+        "whyModel": "쓸 수 있는 클립 모델이 없습니다"
       },
       "picked": {
         "plain": "{name}을(를) 영상에 사용합니다.",

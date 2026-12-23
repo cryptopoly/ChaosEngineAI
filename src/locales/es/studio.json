@@ -4282,7 +4282,7 @@
         "first": "Crear imágenes",
         "title": "Variaciones",
         "howMany": "Cuántas",
-        "whyModel": null
+        "whyModel": "Ningún modelo de imagen utilizable"
       },
       "refs": {
         "title": "Referencias",
@@ -4354,7 +4354,7 @@
       "more": {
         "again": "Más clips",
         "first": "Crear clips",
-        "whyModel": null
+        "whyModel": "Ningún modelo de clip utilizable"
       },
       "picked": {
         "plain": "{name} está en la película.",

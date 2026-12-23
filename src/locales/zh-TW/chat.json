@@ -649,7 +649,7 @@
       "repeated_error": "同一錯誤連續出現 3 次:{detail}",
       "calls_unreadable": "模型的工具呼叫連續 3 個回合無法讀取,因此未執行:{detail}",
       "call_refused": "同一呼叫連續 3 個回合被拒絕,因此沒有任何變更:{detail}",
-      "context_full": "對話空間快用完了（{detail}）。請開新的負責人對話串後繼續，專案已儲存。",
+      "context_full": "對話空間快用完了（{detail}）。請再次啟動「完成其餘部分」以繼續，專案已儲存。",
       "plan_declined": "您拒絕了計畫。",
       "plan_edit": "您要求修改計畫。",
       "plan_unanswered": "計畫等待回覆逾時,因此未產生任何內容。",

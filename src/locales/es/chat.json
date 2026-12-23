@@ -649,7 +649,7 @@
       "repeated_error": "el mismo error volvió 3 veces: {detail}",
       "calls_unreadable": "las llamadas a herramientas del modelo no se pudieron leer 3 turnos seguidos, así que nunca se ejecutaron: {detail}",
       "call_refused": "la misma llamada fue rechazada 3 turnos seguidos, así que nada cambió: {detail}",
-      "context_full": "la conversación casi no tiene espacio ({detail}). Empieza un hilo nuevo con el líder para seguir; el proyecto está guardado.",
+      "context_full": "la conversación casi no tiene espacio ({detail}). Inicia «Hacer el resto» otra vez para seguir; el proyecto está guardado.",
       "plan_declined": "rechazaste el plan.",
       "plan_edit": "pediste cambiar el plan.",
       "plan_unanswered": "un plan esperó sin respuesta, así que no se generó nada.",

@@ -219,7 +219,7 @@ export function ProjectDialog({
                           {imageModels.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
                         </select>
                       </label>
-                      <FilmModelAdvice kind="image" value={imageModel} other={videoModel} onPick={setImageModel} />
+                      <FilmModelAdvice kind="image" value={imageModel} other={videoModel} saysCannotRun onPick={setImageModel} />
                       <label className="control-stack">
                         <span className="eyebrow">{t("flow.overview.models.clips", { defaultValue: "Clips" })}</span>
                         <select className="text-input" value={videoModel ?? ""} onChange={(event) => setVideoModel(event.target.value || null)}>
@@ -227,7 +227,7 @@ export function ProjectDialog({
                           {videoModels.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
                         </select>
                       </label>
-                      <FilmModelAdvice kind="video" value={videoModel} other={imageModel} onPick={setVideoModel} />
+                      <FilmModelAdvice kind="video" value={videoModel} other={imageModel} saysCannotRun onPick={setVideoModel} />
                       <label className="control-stack">
                         <span className="eyebrow">{t("flow.overview.models.music", { defaultValue: "Music" })}</span>
                         <select className="text-input" value={musicModel ?? ""} onChange={(event) => setMusicModel(event.target.value || null)}>

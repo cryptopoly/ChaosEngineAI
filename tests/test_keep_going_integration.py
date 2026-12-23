@@ -18,6 +18,7 @@ from backend_service import keep_going
 from backend_service.helpers import chat_room
 from backend_service.keep_going import adapters as kg_adapters
 from backend_service.keep_going.project_state import FilmState
+from backend_service.models import GenerateRequest
 from backend_service.state import ChaosEngineState
 from backend_service.storyboard.models import BatchRecord, BatchResult
 from backend_service.storyboard.ops import run_op
@@ -124,6 +125,11 @@ class Harness(unittest.TestCase):
                                     json={"sessionId": self.sid, "prompt": prompt, "maxTokens": 1024, **body})
         return response.text
 
+    def background_turn(self, prompt):
+        """A turn on the lead's thread that no window waits for, as each step of a run is."""
+        self.state.generate_stream(GenerateRequest(prompt=prompt, sessionId=self.sid), app_request=self.app_request(),
+                                   background=True)
+
     def messages(self):
         return next(s for s in self.state.chat_sessions if s["id"] == self.sid)["messages"]
 
@@ -161,7 +167,6 @@ class RouteTests(Harness):
     def test_bad_requests(self):
         self.assertEqual(self.client.post("/api/storyboard/projects/nosuchproject/lead/start", json={}).status_code, 404)
         self.assertEqual(self.client.post(f"{self.lead}/start", json={"hours": 13}).status_code, 422)
-        self.assertEqual(self.client.post(f"{self.lead}/message", json={"text": ""}).status_code, 422)
         # A chat thread's run can no longer be started, carried on or switched off from Chat.
         for gone in ("start", "resume", "studio-off"):
             self.assertIn(self.client.post(f"/api/chat/keepgoing/{self.sid}/{gone}", json={}).status_code, (404, 405))
@@ -202,9 +207,11 @@ class RouteTests(Harness):
         self.assertEqual(self.client.get("/api/storyboard/lead-status").json()["projects"], {})
 
     def test_a_fresh_thread_keeps_the_old_one_hidden_and_the_film(self):
+        from backend_service.lead import service
+
         self.send("Hello")
-        fresh = self.client.post(f"{self.lead}/fresh").json()
-        self.assertEqual(fresh["messages"], [])
+        service.fresh(self.state, self.film)  # what Carry on does with a full thread
+        self.assertEqual(self.client.get(self.lead).json()["messages"], [])
         ids = [s["id"] for s in self.state.chat_sessions]
         self.assertTrue(any(i.startswith(f"archive-lead-{self.pid}-") for i in ids))
         self.assertEqual(self.client.get("/api/workspace").json()["chatSessions"], [])
@@ -315,8 +322,7 @@ class ScriptedRunTests(Harness):
         self.assertEqual((run["stopCode"], run["nudges"]), ("asked_owner", 1))
         self.assertIn("blue or red?", run["stopDetail"])
         self.assertEqual(self.client.get("/api/storyboard/lead-status").json()["projects"], {self.pid: "needsYou"})
-        answered = self.client.post(f"{self.lead}/message", json={"text": "Blue."})
-        self.assertEqual(answered.status_code, 200, answered.text)
+        self.background_turn("Blue.")
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline and self.status()["nudges"] < 2:
             time.sleep(0.05)
@@ -395,6 +401,23 @@ class ScriptedRunTests(Harness):
             if message.get("keepGoing"):
                 self.assertEqual(messages[index + 1]["role"], "assistant", [m["role"] for m in messages])
         self.assertEqual(messages[-1]["role"], "assistant")
+
+    def test_the_owners_words_stay_when_the_turn_fails(self):
+        def script(model, history):
+            raise RuntimeError("the engine went away")
+
+        self.start()
+        self.wait_stopped()
+        self.state.chat_sessions[0]["messages"] = []
+        self.use(script)
+        self.background_turn("Make it night.")
+        deadline = time.monotonic() + 60
+        while studio_gate.turn_running(self.sid) and time.monotonic() < deadline:
+            time.sleep(0.05)
+        thread = self.messages()
+        self.assertEqual([m["role"] for m in thread], ["user", "assistant"])  # the roles still alternate
+        self.assertEqual(thread[0]["text"], "Make it night.")
+        self.assertIn("the engine went away", thread[1]["text"])
 
     def test_a_plain_message_on_a_thread_with_no_settings_yet_is_answered(self):
         # A lead's thread starts without the chat settings a turn stores in it. The launch preferences have no
@@ -562,139 +585,6 @@ class DeletedProjectTests(Harness):
         self.assertTrue(self.gone())
 
 
-class KeptMessageTests(Harness):
-    """What the owner writes while the chat model is out for a render is kept, and the lead reads it when it is back."""
-
-    def setUp(self):
-        super().setUp()
-        self.room = chat_room.for_state(self.state)
-        self.room.threaded = False
-
-    def away(self):
-        self.loaded = self.state.runtime.loaded_model
-        self.state.runtime.loaded_model = None
-        self.room.fields, self.room.phase = {"modelRef": "x"}, "away"
-
-    def back(self):
-        self.state.runtime.loaded_model = self.loaded
-        self.room.fields = self.room.phase = None
-
-    def wait_for(self, check, timeout=10.0):
-        deadline = time.monotonic() + timeout
-        while not check():
-            self.assertLess(time.monotonic(), deadline, self.status())
-            time.sleep(0.05)
-
-    def say(self, text):
-        answer = self.client.post(f"{self.lead}/message", json={"text": text})
-        self.assertEqual(answer.status_code, 200, answer.text)
-        return answer.json()
-
-    def owner_words(self):
-        return [m["text"] for m in self.messages() if m["role"] == "user" and not m.get("keepGoing")]
-
-    def ask_then_rest(self):
-        """The lead starts a render and ends on a question; the render then takes the chat model's memory."""
-        self.use(lambda model, history: result("Blue or red?" if model.steps == 1 else "Going on."))
-        self.start(grant="auto", hours=2)
-        self.assertEqual(self.wait_stopped()["stopCode"], "asked_owner")
-        self.away()
-
-    def test_an_answer_sent_while_the_model_is_away_carries_the_run_on_when_it_is_back(self):
-        self.ask_then_rest()
-        sent = self.say("Blue.")
-        self.assertEqual([m["text"] for m in sent["kept"]], ["Blue."])
-        self.assertEqual(self.client.get("/api/storyboard/lead-status").json()["projects"], {self.pid: "working"})
-        self.say("And a longer title.")
-        time.sleep(0.8)
-        run = self.status()
-        self.assertEqual((run["stopCode"], run["nudges"]), ("asked_owner", 1))  # nothing is spent while it waits
-        self.assertEqual(self.owner_words(), [])
-        self.back()
-        self.wait_for(lambda: self.status()["nudges"] >= 2)
-        self.assertEqual(self.owner_words(), ["Blue.\n\nAnd a longer title."])
-        self.assertEqual(self.client.get(self.lead).json()["kept"], [])
-        run = self.wait_stopped()
-        self.assertEqual(run["stopCode"], "no_progress")  # on the grant from Start: no card was waited for
-
-    def test_a_message_to_a_working_lead_pauses_it_when_the_model_is_back(self):
-        self.use(slow)
-        self.start(grant="auto", hours=2)
-        self.wait_for(lambda: self.status()["turnRunning"])
-        self.away()
-        self.wait_for(lambda: not self.status()["turnRunning"])
-        self.say("Make it night.")
-        self.assertIn(self.status()["state"], ("running", "waiting"))
-        self.back()
-        self.wait_for(lambda: self.status()["stopCode"] == "user_message")
-        self.wait_for(lambda: self.owner_words() == ["Make it night."])
-
-    def test_a_restart_of_the_app_keeps_it(self):
-        self.ask_then_rest()
-        self.say("Blue.")
-        state2 = self.make_state()
-        state2.runtime.loaded_model = self.loaded
-        client2 = make_test_client(state2)
-        self.assertEqual([m["text"] for m in client2.get(self.lead).json()["kept"]], ["Blue."])  # the screen is open again
-        read = lambda: [m["text"] for s in state2.chat_sessions if s["id"] == self.sid  # noqa: E731
-                        for m in s["messages"] if m["role"] == "user" and not m.get("keepGoing")]
-        # B1529: the second app's kept message goes out on threads of its own, which write the chat sessions into
-        # this test's folder: the sender (until "kept" is cleared and saved) and the turn it started. Wait for both,
-        # or the folder can be removed while one is still writing.
-        kept = lambda: any(s.get("kept") for s in state2.chat_sessions if s["id"] == self.sid)  # noqa: E731
-        self.wait_for(lambda: read() == ["Blue."] and not kept())
-        with state2._lock:  # noqa: SLF001 - the sender saves under this lock
-            pass
-        keep_going.for_state(state2).stop(self.sid)
-        for thread in threading.enumerate():
-            if thread.name in (f"chat-turn-{self.sid}", f"keep-going-{self.sid}", f"keep-going-wait-{self.sid}"):
-                thread.join(10)
-
-    def test_a_fresh_thread_takes_it_along_and_a_deleted_project_does_not_bring_it_back(self):
-        self.ask_then_rest()
-        self.say("Blue.")
-        fresh = self.client.post(f"{self.lead}/fresh").json()
-        self.assertEqual([m["text"] for m in fresh["kept"]], ["Blue."])
-        self.client.delete(f"/api/storyboard/projects/{self.pid}", params={"revision": self.project().revision})
-        self.back()
-        time.sleep(1.0)
-        self.assertEqual([s["id"] for s in self.state.chat_sessions if "lead-" in s["id"]], [])
-
-    def test_the_owners_words_stay_when_the_turn_fails(self):
-        def script(model, history):
-            raise RuntimeError("the engine went away")
-
-        self.start()
-        self.wait_stopped()
-        self.state.chat_sessions[0]["messages"] = []
-        self.use(script)
-        self.say("Make it night.")
-        self.wait_for(lambda: not studio_gate.turn_running(self.sid))
-        thread = self.messages()
-        self.assertEqual([m["role"] for m in thread], ["user", "assistant"])  # the roles still alternate
-        self.assertEqual(thread[0]["text"], "Make it night.")
-        self.assertIn("the engine went away", thread[1]["text"])
-
-
-class NeverStartedTests(Harness):
-    def test_a_message_before_the_first_start_says_so_and_makes_no_thread(self):
-        for loaded in (self.state.runtime.loaded_model, None):
-            with self.subTest(loaded=loaded is not None):
-                self.state.runtime.loaded_model = loaded
-                answer = self.client.post(f"{self.lead}/message", json={"text": "Hello"})
-                self.assertEqual(answer.status_code, 409)
-                self.assertIn("Press Do the rest for me in this project first", answer.text)
-                self.assertEqual(self.state.chat_sessions, [])
-
-    def test_a_started_lead_with_no_model_loaded_says_that(self):
-        self.client.post(self.lead)
-        self.state.chat_sessions[0]["messages"] = [{"role": "user", "text": "x"}]
-        self.state.runtime.loaded_model = None
-        answer = self.client.post(f"{self.lead}/message", json={"text": "Hello"})
-        self.assertEqual(answer.status_code, 409)
-        self.assertIn("No chat model is loaded", answer.text)
-
-
 class OneLeadTests(Harness):
     def setUp(self):
         super().setUp()
@@ -712,24 +602,13 @@ class OneLeadTests(Harness):
         return [sid for sid in (self.sid, lead_sid(self.other))
                 if (run := self.controller.get(sid)) is not None and run.state in ("running", "waiting")]
 
-    def test_an_answer_does_not_start_a_second_lead(self):
-        self.use(lambda model, history: result("Blue or red?") if model.steps == 1 else slow(model, history))
-        self.start(grant="auto", hours=2)
-        self.assertEqual(self.wait_stopped()["stopCode"], "asked_owner")
-        self.assertEqual(self.start_other().status_code, 200)
-        refused = self.client.post(f"{self.lead}/message", json={"text": "Blue."})
-        self.assertEqual(refused.status_code, 409)
-        self.assertIn("another project", refused.text)
-        self.assertEqual(self.working(), [lead_sid(self.other)])
-        self.assertEqual(self.status()["stopCode"], "asked_owner")  # it can still be answered later
-
     def test_a_turn_without_a_run_counts_too(self):
         hold = threading.Event()
         self.start()
         self.client.post(f"{self.lead}/stop")
         self.wait_stopped()
         self.use(lambda model, history: hold.wait(5) and result("ok"))
-        self.client.post(f"{self.lead}/message", json={"text": "What is missing?"})
+        self.background_turn("What is missing?")
         try:
             self.assertEqual(self.start_other().status_code, 409)
         finally:

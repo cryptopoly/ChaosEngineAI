@@ -497,48 +497,26 @@ class ChatOpenedAgainWhileLockedTests(_Locks):
             self.assertEqual(answer.status_code, 200, answer.text)
         self.assertEqual(self._on_disk_texts(), ["Where to?", "Lisbon.", "One", "Streaming compare output."])
 
-    def test_a_films_lead_thread_keeps_its_messages_and_what_the_lead_has_not_read(self):
+    def test_a_films_lead_thread_keeps_its_messages(self):
         from types import SimpleNamespace
 
         from backend_service.lead import service
 
         project = SimpleNamespace(id="p1", name="Film")
-        waiting = said("user", "Make it darker", 3)
-        saved = {"id": "lead-p1", "title": "Film", "messages": self.SAVED["messages"], "kept": [waiting]}
-        for refused in (False, True):
-            with self.subTest(refused=refused), mock.patch.dict("os.environ"):
+        saved = {"id": "lead-p1", "title": "Film", "messages": self.SAVED["messages"]}
+        for opened in (False, True):  # the lead's thread was asked for while the file was held, or only after
+            with self.subTest(opened=opened), mock.patch.dict("os.environ"):
                 self.chats.write_text(json.dumps([saved]), encoding="utf-8")
                 with self._locked(self.chats, 10_000):
-                    client = self._client()
-                    state = client.app.state.chaosengine
-                    if refused:
-                        service.ensure(state, project)["kept"] = [said("user", "And rain", 4)]
+                    state = self._client().app.state.chaosengine
+                    if opened:
+                        service.ensure(state, project)
                 thread = service.ensure(state, project)
-                app_request = SimpleNamespace(app=client.app)
-                with mock.patch("backend_service.lead.guard.project_models", return_value=lambda kind: ["org/x"]), \
-                        mock.patch.object(state, "generate_stream", side_effect=lambda request, **_: state._ensure_session(request.sessionId)):
-                    self.assertTrue(service._send(app_request, "lead-p1", thread, "Go on"))
+                with state._lock:
+                    state._persist_sessions()
                 self.assertEqual(self._on_disk_texts("lead-p1"), ["Where to?", "Lisbon."])
                 self.assertIs(service.find(state, "lead-p1"), thread)
-                # In the thread before the turn was made up, it went with it; otherwise it is still to be sent.
-                self.assertEqual(thread.get("kept") or [], [waiting] if refused else [])
-
-
-    def test_a_message_to_a_films_lead_finds_its_thread_once_the_file_opens(self):
-        """It was refused as never started until something else saved a chat."""
-        from types import SimpleNamespace
-
-        from backend_service.lead import service
-
-        self.chats.write_text(json.dumps([{"id": "lead-p1", "title": "Film", "messages": self.SAVED["messages"]}]), encoding="utf-8")
-        project = SimpleNamespace(id="p1", name="Film")
-        with mock.patch.dict("os.environ"), mock.patch.object(service, "_send", return_value=True) as sent:
-            with self._locked(self.chats, 10_000):
-                app_request = SimpleNamespace(app=self._client().app)
-                with self.assertRaises(service.LeadError):
-                    service.message(app_request, project, "Make it darker")
-            service.message(app_request, project, "Make it darker")
-        self.assertEqual([m["text"] for m in sent.call_args.args[2]["messages"]], ["Where to?", "Lisbon."])
+                self.assertEqual([m["text"] for m in thread["messages"]], ["Where to?", "Lisbon."])
 
 
 class NamelessChatTests(_Folder):

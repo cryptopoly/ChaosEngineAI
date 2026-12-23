@@ -25,10 +25,6 @@ class LeadStart(BaseModel):
     job: Literal["lead", "rest"] = "lead"
 
 
-class LeadMessage(BaseModel):
-    text: str = Field(min_length=1, max_length=8000)
-
-
 def _project(project_id: str) -> Any:
     return _guard(get_store().load, project_id)
 
@@ -53,9 +49,7 @@ def lead_statuses(request: Request) -> dict[str, Any]:
 def lead_read(request: Request, project_id: str, have: int | None = None) -> dict[str, Any]:
     from backend_service.lead import service
 
-    project = _project(project_id)
-    service.watch_kept(request, project_id)
-    return service.snapshot(_state(request), project, have)
+    return service.snapshot(_state(request), _project(project_id), have)
 
 
 @router.post("/api/storyboard/projects/{project_id}/lead")
@@ -97,43 +91,10 @@ def lead_start(request: Request, project_id: str, body: LeadStart) -> dict[str, 
     return service.snapshot(_state(request), project)
 
 
-@router.post("/api/storyboard/projects/{project_id}/lead/grant")
-def lead_grant(request: Request, project_id: str, body: LeadStart) -> dict[str, Any]:
-    """Choose again how renders are approved while the lead works ("Approve and carry on" on a plan card)."""
-    from backend_service import keep_going, lead
-    from backend_service.lead import service
-
-    project = _project(project_id)
-    keep_going.for_state(_state(request)).regrant(lead.session_id_for(project_id), grant_mode=body.grant, hours=body.hours)
-    return service.snapshot(_state(request), project)
-
-
 @router.post("/api/storyboard/projects/{project_id}/lead/stop")
 def lead_stop(request: Request, project_id: str) -> dict[str, Any]:
     from backend_service.lead import service
 
     project = _project(project_id)
     service.stop(_state(request), project_id)
-    return service.snapshot(_state(request), project)
-
-
-@router.post("/api/storyboard/projects/{project_id}/lead/message")
-def lead_message(request: Request, project_id: str, body: LeadMessage) -> dict[str, Any]:
-    from backend_service.lead import service
-
-    project = _project(project_id)
-    try:
-        service.message(request, project, body.text.strip())
-    except service.LeadError as exc:
-        raise _refused(request, exc) from exc
-    return service.snapshot(_state(request), project)
-
-
-@router.post("/api/storyboard/projects/{project_id}/lead/fresh")
-def lead_fresh(request: Request, project_id: str) -> dict[str, Any]:
-    """Start a fresh lead thread when the old one is full. The film is kept."""
-    from backend_service.lead import service
-
-    project = _project(project_id)
-    service.fresh(_state(request), project)
     return service.snapshot(_state(request), project)

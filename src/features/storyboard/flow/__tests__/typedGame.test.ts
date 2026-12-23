@@ -237,12 +237,15 @@ describe("two windows, an agent and a backend that comes and goes", () => {
     vi.unstubAllGlobals();
   });
 
-  it(`loses no word in ${GAMES} games`, { timeout: 175000 }, async () => {
-    let bad = 0; let undead = 0; let stale = 0; let first = "";
-    for (let seed = 1; seed <= 9000; seed += 1) {
-      localStorage.clear(); vi.clearAllTimers();
-      try { const { lost, back, log, texts, server } = await play(seed); if (back) { undead += 1; first ||= `BACK ${server.text}\n${log.join("\n")}`; } if (lost.length || texts.some((x) => x !== server.text)) { bad += 1; first ||= `${lost} | ${texts} | ${server.text}\n${log.join("\n")}`; } } catch (err) { stale += 1; first ||= String(err); }
+  it(`loses no word in ${GAMES} games`, { timeout: 60_000 }, async () => {
+    for (let seed = 1; seed <= GAMES; seed += 1) {
+      localStorage.clear();
+      vi.clearAllTimers();
+      const { lost, back, log, texts, server } = await play(seed);
+      expect(lost, `game ${seed}\n${log.join("\n")}`).toEqual([]);
+      expect(back, `game ${seed}: ${server.text} was given up\n${log.join("\n")}`).toBe(false);
+      expect(texts, `game ${seed}\n${log.join("\n")}`).toEqual([server.text, server.text]);
+      expect(localStorage.getItem("chaosengine.studio.typedWords"), `game ${seed}`).toBeNull();
     }
-    throw new Error(`LOST ${bad} BACK ${undead} STALE ${stale}\n${first}`);
   });
 });

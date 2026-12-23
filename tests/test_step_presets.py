@@ -81,7 +81,7 @@ class CatalogueTests(unittest.TestCase):
             ("black-forest-labs/FLUX.1-schnell", 4, 1.0), ("black-forest-labs/FLUX.1-dev", 50, 3.5),
             ("stabilityai/stable-diffusion-3.5-medium", 40, 4.5), ("stabilityai/stable-diffusion-3.5-large-turbo", 4, 1.0),
             ("lightx2v/Qwen-Image-Lightning", 8, 1.0), ("Tongyi-MAI/Z-Image-Turbo", 9, 1.0),
-            ("black-forest-labs/FLUX.2-klein-4B", 4, 1.0), (KLEIN, 8, 1.0),
+            ("black-forest-labs/FLUX.2-klein-4B", 4, 1.0), (KLEIN, 8, 1.0), ("leejet/flux-3-image-klein-GGUF-q4k", 8, 1.0),
             ("Wan-AI/Wan2.1-T2V-14B-Diffusers", 50, 5.0), (WAN22, 50, 5.0), ("Wan-AI/Wan2.2-T2V-A14B-Diffusers", 40, 4.0),
             ("THUDM/CogVideoX-5b", 50, 6.0), (LTX_DISTILLED, 8, 1.0),
         ):

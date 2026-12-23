@@ -44,6 +44,7 @@ _FLUX_3_KLEIN = [
     "black-forest-labs/flux-3-image-klein-mflux",
     "leejet/flux-3-image-klein-GGUF-q8",
     "black-forest-labs/flux-3-image-klein",
+    "leejet/flux-3-image-klein-GGUF-q4k",
 ]
 _H3 = ["leejet/MiniMax-H3-GGUF~fl2va-pruned-q4km"]  # territory-limited: picked only once its licence is confirmed
 _LTX_2_5 = ["dgrauet/ltx-2.5-mlx-q4", "Lightricks/LTX-2.5-Diffusers~nf4", "Lightricks/LTX-2.5-Diffusers"]
@@ -137,7 +138,11 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
         "kind": "image",
         "ranks": [
             {
-                "models": ["black-forest-labs/flux-3-image-klein-mflux", "leejet/flux-3-image-klein-GGUF-q8"],
+                "models": [
+                    "black-forest-labs/flux-3-image-klein-mflux",
+                    "leejet/flux-3-image-klein-GGUF-q8",
+                    "leejet/flux-3-image-klein-GGUF-q4k",
+                ],
                 "reason": "Keeps a character's look from up to 4 pictures; the top-rated picture editing model that does this here.",
                 "source": f"{_AA_EDIT}: Elo 1066, the highest of the models that take reference pictures here",
                 "checked": _CHECKED,

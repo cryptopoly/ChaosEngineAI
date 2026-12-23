@@ -789,7 +789,8 @@ export function useImageState(
   function handleDeleteImageArtifact(artifactId: string): Promise<void> {
     return deleteArtifact(artifactId, {
       imageGenerationArtifacts,
-      showImageGenerationModal,
+      // Only a dialog with the run's pictures closes with the last of them, not one hidden with a failure in it.
+      showImageGenerationModal: showImageGenerationModal && imageGenerationArtifacts.length > 0,
       imageBusy,
       setImageOutputs,
       setImageGenerationArtifacts,

@@ -54,7 +54,9 @@ never takes the whole FastAPI parent down with it:
 - The MLX worker speaks JSON-RPC over a pipe to the parent.
 - `llama-server`, MTPLX, TensorFold, Splash and vLLM run as HTTP servers on
   dynamic local ports; the parent proxies requests.
-- Image, video, voice and music engines run in processes of their own too.
+- The voice and music workers, mflux, ltx-2-mlx, mlx-video and
+  stable-diffusion.cpp run as processes of their own too. Diffusers runs inside
+  the backend, on a thread of its own.
 - Each subprocess is supervised by the parent; if it dies the parent
   surfaces the death cleanly and lets the user retry.
 

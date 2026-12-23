@@ -32,7 +32,8 @@ To call it from anywhere, add a link:
 ln -s /path/to/ChaosEngineAI/scripts/chaosengine-cli ~/.local/bin/chaosengine-cli
 ```
 
-The script is part of the source code, not of the installed app.
+The installed app carries the same script. Its full path is in **Settings > Integrations > Agent access**, under
+**Clients that only start local programs (stdio)**.
 
 ## API key
 

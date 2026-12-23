@@ -217,7 +217,7 @@
       "music": "Musik-Engine belegt: {detail}",
       "musicBare": "Musik-Engine belegt"
     },
-    "apiKeyAgentNote": "Agenten nutzen ein eigenes Token, festgelegt unter Einstellungen > Integrationen > Agentenzugriff.",
+    "apiKeyAgentNote": "Agenten nutzen ein eigenes Token, festgelegt unter Einstellungen > Integrationen > Agent-Zugriff.",
     "lanWarning": {
       "title": "Für dein Netzwerk offen",
       "body": "Jeder in deinem Netzwerk, der den API-Schlüssel hat, kann diesen Server nutzen: mit deinen Modellen chatten, sie laden und entladen und Dateien auf diesem Computer erstellen. Gib den Schlüssel nur Personen, denen du vertraust.",
@@ -1309,7 +1309,7 @@
     "description": "Führt Chat-Modelle im Safetensors-Format aus, mit DFlash-Drafts, wo es welche gibt. Es wird in einer eigenen Umgebung mit eigenem PyTorch installiert und ändert darum nie die GPU-Laufzeit für Bilder und Video. TriAttention läuft damit nicht.",
     "installed": "vLLM {version} ist in {path} installiert.",
     "notInstalled": "Nicht installiert. vLLM {version} kommt nach {path}; der Download ist mehrere GB groß.",
-    "sharedUnused": "Ein älteres vLLM {version} liegt noch im gemeinsamen Paketordner {path}. Die App nutzt es nicht mehr und hat nichts entfernt. Es kann dort das PyTorch der GPU-Laufzeit ersetzt haben: Führe GPU-Laufzeit installieren erneut aus, um die getestete Version zurückzuholen. Um Platz freizugeben, lösche den Ordner vllm und den Ordner vllm-*.dist-info.",
+    "sharedUnused": "Ein älteres vLLM {version} liegt noch im gemeinsamen Paketordner {path}. Die App nutzt es nicht mehr und hat nichts entfernt. Es kann dort das PyTorch der GPU-Laufzeit ersetzt haben: Klicke unter Einstellungen > Diagnose auf „GPU-Laufzeit erneut installieren“, um die getestete Version zurückzuholen. Um Platz freizugeben, lösche den Ordner vllm und den Ordner vllm-*.dist-info.",
     "sharedInUse": "vLLM {version} liegt im gemeinsamen Paketordner {path} und kann dort das PyTorch der GPU-Laufzeit ersetzen. Installiere vLLM hier, um es in eine eigene Umgebung zu verschieben; im alten Ordner wird nichts gelöscht."
   },
   "acceleratorsBoostPack": {
@@ -1631,9 +1631,16 @@
     "processesStop": "Die untätigen Prozesse konnten nicht beendet werden.",
     "download": "Download fehlgeschlagen",
     "downloadPause": "Der Download konnte nicht angehalten werden",
-    "downloadDelete": "Der Download konnte nicht gelöscht werden"
+    "downloadDelete": "Der Download konnte nicht gelöscht werden",
+    "downloadOffline": "Das Backend startet gerade neu oder ist nicht erreichbar. Starte den Download noch einmal, wenn es wieder da ist.",
+    "conversionSourceFirst": "Gib vor dem Start der Konvertierung eine Modellreferenz oder einen lokalen Pfad ein.",
+    "conversion": "Das Modell konnte nicht konvertiert werden.",
+    "modelUnload": "Das Modell konnte nicht entladen werden.",
+    "modelDelete": "Das Modell konnte nicht gelöscht werden."
   },
   "tabLoad": {
-    "failed": "Diese Seite konnte nicht geladen werden."
+    "failed": "Diese Seite konnte nicht geladen werden.",
+    "reload": "Diese Seite lässt sich noch immer nicht laden. Das ganze Fenster neu zu laden kann helfen, bricht aber eine laufende Antwort ab, und nicht gesendeter oder nicht gespeicherter Text geht verloren.",
+    "reloadWindow": "Fenster neu laden"
   }
 }

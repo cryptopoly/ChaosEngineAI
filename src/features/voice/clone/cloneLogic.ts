@@ -91,8 +91,8 @@ export function cloneActionBlock(
     return {
       reason:
         kind === "clone"
-          ? t("voice.clone.macOnly", { defaultValue: "Voice cloning runs on Apple Silicon Macs for now." })
-          : t("voice.voices.designMacOnly", { defaultValue: "Designing a voice runs on Apple Silicon Macs for now." }),
+          ? t("voice.clone.macOnly", { defaultValue: "Cloning a voice needs an Apple Silicon Mac or an NVIDIA GPU." })
+          : t("voice.voices.designMacOnly", { defaultValue: "Designing a voice needs an Apple Silicon Mac or an NVIDIA GPU." }),
       fix: null,
     };
   }

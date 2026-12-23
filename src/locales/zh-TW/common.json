@@ -217,7 +217,7 @@
       "music": "音樂引擎忙碌:{detail}",
       "musicBare": "音樂引擎忙碌"
     },
-    "apiKeyAgentNote": "代理使用另一個權杖,在 設定 > 整合 > 代理存取 中設定。",
+    "apiKeyAgentNote": "代理使用另一個權杖,在 偏好設定 > 整合 > 代理程式存取 中設定。",
     "lanWarning": {
       "title": "已向你的網路開放",
       "body": "你網路中任何擁有 API 金鑰的人都可以使用此伺服器:與你的模型聊天、載入和卸載模型,以及在這台電腦上產生檔案。只把金鑰分享給你信任的人。",
@@ -1309,7 +1309,7 @@
     "description": "執行 safetensors 對話模型，有 DFlash 草稿時一併使用。它安裝在自己的環境中，並帶有自己的 PyTorch，因此不會更動影像與影片使用的 GPU 執行環境。TriAttention 無法與它一起執行。",
     "installed": "vLLM {version} 已安裝在 {path}。",
     "notInstalled": "尚未安裝。vLLM {version} 會放入 {path}，下載量為數 GB。",
-    "sharedUnused": "共用套件資料夾 {path} 中還留有舊版 vLLM {version}。應用程式不再使用它，也沒有刪除任何內容。它可能已取代那裡 GPU 執行環境的 PyTorch：請再次執行「安裝 GPU 執行環境」，還原經過測試的版本。要釋出空間，請刪除 vllm 資料夾與 vllm-*.dist-info 資料夾。",
+    "sharedUnused": "共用套件資料夾 {path} 中還留有舊版 vLLM {version}。應用程式不再使用它，也沒有刪除任何內容。它可能已取代那裡 GPU 執行階段的 PyTorch：請在「偏好設定 > 診斷」按「重新安裝 GPU 執行階段」，還原經過測試的版本。要釋出空間，請刪除 vllm 資料夾與 vllm-*.dist-info 資料夾。",
     "sharedInUse": "共用套件資料夾 {path} 中有 vLLM {version}，它可能取代 GPU 執行環境的 PyTorch。請在此安裝 vLLM，把它移到自己的環境；舊資料夾中不會刪除任何內容。"
   },
   "acceleratorsBoostPack": {
@@ -1631,9 +1631,16 @@
     "processesStop": "無法停止閒置處理程序。",
     "download": "下載失敗",
     "downloadPause": "無法暫停下載",
-    "downloadDelete": "無法刪除下載"
+    "downloadDelete": "無法刪除下載",
+    "downloadOffline": "後端正在重新啟動或無法連線。請在恢復後重新開始下載。",
+    "conversionSourceFirst": "開始轉換前，請輸入模型參照或本機路徑。",
+    "conversion": "無法轉換模型。",
+    "modelUnload": "無法卸載模型。",
+    "modelDelete": "無法刪除模型。"
   },
   "tabLoad": {
-    "failed": "無法載入此頁面。"
+    "failed": "無法載入此頁面。",
+    "reload": "此頁面仍無法載入。重新載入整個視窗可能有用，但會中斷正在產生的回覆，未傳送或未儲存的文字也會遺失。",
+    "reloadWindow": "重新載入視窗"
   }
 }

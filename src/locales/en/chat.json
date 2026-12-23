@@ -18,7 +18,7 @@
     },
     "settings": {
       "title": "Settings",
-      "tooltip": "Temperature, samplers, KV cache, tools and prompts",
+      "tooltip": "Tools, skills, temperature, samplers and KV cache",
       "changed": "{count, plural, one {# changed} other {# changed}}",
       "dialogLabel": "Chat settings",
       "temperature": "Temperature",

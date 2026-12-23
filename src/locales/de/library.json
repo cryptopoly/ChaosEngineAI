@@ -17,7 +17,7 @@
       "allBackends": "Alle Backends"
     },
     "strategy": {
-      "dflashEmptyTooltip": "DFlash-Spec-Decode-Drafts existieren nur für bestimmte Basismodelle: Qwen/Qwen3 (4B, 8B), Qwen/Qwen3-Coder (4B, 8B, 30B-A3B, Next), Qwen/Qwen3.5 (4B, 7B, 9B, 14B, 27B, 35B-A3B), Qwen/Qwen3.6-35B-A3B, meta-llama/Llama-3.1-8B-Instruct, gpt-oss (20B, 120B), moonshotai/Kimi-K2.5. Fine-Tunes passen typischerweise nicht. Lade ein Basismodell auf der Seite „Modelle“ herunter, um DFlash zu aktivieren."
+      "dflashEmptyTooltip": "Kein Modell hier hat einen DFlash-Draft. Drafts gibt es für bestimmte Basismodelle: die wichtigsten Modelle von Qwen3, Qwen3-Coder, Qwen3.5, Qwen3.6, Gemma 4, gpt-oss, MiniMax M2 und Kimi K2 sowie Llama 3.1 8B Instruct. Ein Fine-Tune hat meist keinen. Lade eines davon unter Chat > Modelle herunter, um DFlash zu nutzen."
     },
     "column": {
       "model": "Modell",

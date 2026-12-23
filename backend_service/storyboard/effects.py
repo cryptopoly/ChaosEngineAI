@@ -102,4 +102,4 @@ def make(request: Any, project_id: str, caption: str, seconds: float, at: float,
                           {"kind": "sfx", "path": str(path), "start": max(0.0, float(at)), "label": caption[:120]})
         except store_module.RevisionConflict:
             continue
-    raise store_module.StoreError("The project kept changing; the effect was made but not added. It is in the Music Library.")
+    raise store_module.StoreError("The project kept changing; the effect was made but not added. It is in the Music and Audio Library.")

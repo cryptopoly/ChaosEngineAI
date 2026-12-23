@@ -130,6 +130,13 @@
       "problems": "{count, plural, one {# Punkt zu prüfen} other {# Punkte zu prüfen}}",
       "noLlamaServer": "llama-server wurde nicht gefunden, daher können GGUF-Chatmodelle nicht geladen werden.",
       "torchCpu": "Eine NVIDIA-GPU wurde gefunden, aber torch kann sie nicht nutzen. Installiere CUDA torch unten neu."
+    },
+    "gpuRuntime": {
+      "hint": "Installiert diffusers und die Pakete darum herum neu, und PyTorch, falls das getestete noch nicht da ist. Nutze dies, wenn Bilder oder Clips laufen, eine Meldung aber sagt, dass ein Paket fehlt oder defekt ist.",
+      "button": "GPU-Laufzeit erneut installieren",
+      "installing": "GPU-Laufzeit wird installiert ...",
+      "confirm": "Die GPU-Laufzeit erneut installieren? Dabei werden bis zu etwa {size} GB heruntergeladen und die Pakete in {folder} ersetzt. Bricht es auf halbem Weg ab, laufen Bilder und Clips womöglich erst nach einer weiteren Installation wieder.",
+      "installed": "GPU-Laufzeit installiert. Klicke auf „Backend neu starten“, um sie zu nutzen."
     }
   }
 }

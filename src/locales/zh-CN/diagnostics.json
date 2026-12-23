@@ -130,6 +130,13 @@
       "problems": "{count, plural, other {# 项需要检查}}",
       "noLlamaServer": "未找到 llama-server，因此无法加载 GGUF 聊天模型。",
       "torchCpu": "检测到 NVIDIA GPU，但 torch 无法使用它。请在下方重新安装 CUDA torch。"
+    },
+    "gpuRuntime": {
+      "hint": "重新安装 diffusers 及其相关软件包；如果还没有经过测试的 PyTorch，也会一并安装。当图像或片段可以生成，但有消息提示某个软件包缺失或损坏时使用。",
+      "button": "重新安装 GPU 运行时",
+      "installing": "正在安装 GPU 运行时...",
+      "confirm": "要重新安装 GPU 运行时吗？这最多会下载约 {size} GB，并替换 {folder} 中的软件包。如果中途停止，在重新安装之前可能无法生成图像和片段。",
+      "installed": "GPU 运行时已安装。点击“重启后端”即可使用。"
     }
   }
 }

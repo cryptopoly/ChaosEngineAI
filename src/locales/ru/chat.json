@@ -18,7 +18,7 @@
     },
     "settings": {
       "title": "Настройки",
-      "tooltip": "Температура, сэмплеры, KV cache, инструменты и промпты",
+      "tooltip": "Инструменты, навыки, температура, сэмплеры и KV cache",
       "changed": "{count, plural, one {# изменён} few {# изменено} many {# изменено} other {# изменено}}",
       "dialogLabel": "Настройки чата",
       "temperature": "Температура",

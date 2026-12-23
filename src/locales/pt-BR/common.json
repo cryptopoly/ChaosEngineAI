@@ -217,7 +217,7 @@
       "music": "Motor de música ocupado: {detail}",
       "musicBare": "Motor de música ocupado"
     },
-    "apiKeyAgentNote": "Agentes usam um token separado, definido em Configurações > Integrações > Acesso de agentes.",
+    "apiKeyAgentNote": "Agentes usam um token separado, definido em Preferências > Integrações > Acesso de agentes.",
     "lanWarning": {
       "title": "Aberto para a sua rede",
       "body": "Qualquer pessoa na sua rede que tenha a chave de API pode usar este servidor: conversar com seus modelos, carregá-los e descarregá-los e criar arquivos neste computador. Compartilhe a chave só com quem você confia.",
@@ -1309,7 +1309,7 @@
     "description": "Executa modelos de chat safetensors, com drafts DFlash quando existem. Ele se instala em um ambiente próprio, com PyTorch próprio, então nunca altera o runtime de GPU usado para imagens e vídeo. O TriAttention não funciona com ele.",
     "installed": "O vLLM {version} está instalado em {path}.",
     "notInstalled": "Não instalado. O vLLM {version} vai para {path}; o download tem vários GB.",
-    "sharedUnused": "Um vLLM {version} mais antigo ainda está na pasta de pacotes compartilhada {path}. O app não o usa mais e não removeu nada. Ele pode ter substituído o PyTorch do runtime de GPU ali: execute Instalar runtime de GPU de novo para recolocar a versão testada. Para liberar espaço, exclua a pasta vllm e a pasta vllm-*.dist-info.",
+    "sharedUnused": "Um vLLM {version} mais antigo ainda está na pasta de pacotes compartilhada {path}. O app não o usa mais e não removeu nada. Ele pode ter substituído o PyTorch do runtime de GPU ali: clique em Instalar runtime de GPU novamente em Preferências > Diagnóstico para recolocar a versão testada. Para liberar espaço, exclua a pasta vllm e a pasta vllm-*.dist-info.",
     "sharedInUse": "O vLLM {version} está na pasta de pacotes compartilhada {path}, onde pode substituir o PyTorch do runtime de GPU. Instale o vLLM aqui para movê-lo para um ambiente próprio; nada é excluído da pasta antiga."
   },
   "acceleratorsBoostPack": {
@@ -1631,9 +1631,16 @@
     "processesStop": "Não foi possível parar os processos ociosos.",
     "download": "Falha no download",
     "downloadPause": "Não foi possível pausar o download",
-    "downloadDelete": "Não foi possível excluir o download"
+    "downloadDelete": "Não foi possível excluir o download",
+    "downloadOffline": "O backend está reiniciando ou não pode ser acessado. Inicie o download de novo quando ele voltar.",
+    "conversionSourceFirst": "Informe uma referência de modelo ou um caminho local antes de iniciar a conversão.",
+    "conversion": "Não foi possível converter o modelo.",
+    "modelUnload": "Não foi possível descarregar o modelo.",
+    "modelDelete": "Não foi possível excluir o modelo."
   },
   "tabLoad": {
-    "failed": "Não foi possível carregar esta página."
+    "failed": "Não foi possível carregar esta página.",
+    "reload": "Esta página ainda não pôde ser carregada. Recarregar a janela inteira pode ajudar, mas interrompe uma resposta em andamento, e o texto não enviado ou não salvo se perde.",
+    "reloadWindow": "Recarregar a janela"
   }
 }

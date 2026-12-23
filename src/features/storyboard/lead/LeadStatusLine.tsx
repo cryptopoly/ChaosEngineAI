@@ -97,7 +97,7 @@ export interface LeadStatusLineProps {
 export function noteText(t: T, note: LeadNote): string {
   switch (note.code) {
     case "no-music":
-      return t("lead.notes.noMusicGet", { defaultValue: "The film has no music: nothing on this computer can make it yet. Get a music model and its pack in Music." });
+      return t("lead.notes.noMusicGet", { defaultValue: "The film has no music: nothing on this computer can make it yet. Get a music model and its pack under Music and Audio > Models." });
     case "cast-words":
       return note.why === "not-made"
         ? t("lead.notes.castNotMade", {

@@ -166,7 +166,11 @@ describe("Speech models on the shared Models table (D-73 M3b)", () => {
     // With the add-on in, a GPU row that still cannot run has the GPU's numbers; no add-on line.
     const withAddon = runtime({ lane: "portable", extras: [{ id: "speech-gpu", label: "", installed: true }] });
     expect(panel({ lanes: ["cuda"], unsupportedFacts: { kind: "memory", need: 5.4, have: 4 } }, withAddon)).not.toContain(addon);
-    expect(unsupportedModelText({ lanes: ["cuda"] }, runtime())).toBe("Apple Silicon Macs only for now.");
+    // A PC without an NVIDIA GPU: the backend lists no add-on there. The model has a Mac twin too, so both are named.
+    const noGpu = runtime({ lane: "portable", extras: [] });
+    expect(panel({ lanes: ["cuda"] }, noGpu)).toContain("Needs an Apple Silicon Mac or an NVIDIA GPU.");
+    expect(panel({ lanes: ["cuda"] }, noGpu)).not.toContain("Apple Silicon Macs only for now.");
+    expect(unsupportedModelText({ lanes: ["mlx"] }, noGpu)).toBe("Apple Silicon Macs only for now.");
     expect(speechGpuAddonMissing(pc)).toBe(true);
     expect(speechGpuAddonMissing(withAddon)).toBe(false);
     expect(speechGpuAddonMissing(runtime())).toBe(false);

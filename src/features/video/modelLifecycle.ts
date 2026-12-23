@@ -9,6 +9,7 @@
  * Extracted as part of the v0.8.0 Phase 2c-6 refactor.
  */
 
+import i18next from "i18next";
 import { preloadVideoModel, unloadVideoModel } from "../../api";
 import type { VideoModelVariant, VideoRuntimeStatus } from "../../types";
 
@@ -23,7 +24,7 @@ export async function handlePreloadVideoModel(
 ): Promise<void> {
   const { setVideoBusyLabel, setVideoRuntimeStatus, setError } = deps;
   if (!variant) {
-    setError("Choose an installed video model first.");
+    setError(i18next.t("studio:runErrors.installedVideoModelFirst", { defaultValue: "Choose an installed video model first." }));
     return;
   }
   setVideoBusyLabel(`Loading ${variant.name} into memory...`);
@@ -32,7 +33,7 @@ export async function handlePreloadVideoModel(
     setVideoRuntimeStatus(runtime);
     setError(null);
   } catch (err) {
-    setError(err instanceof Error ? err.message : "Could not preload the video model.");
+    setError(err instanceof Error ? err.message : i18next.t("studio:runErrors.videoPreload", { defaultValue: "Could not preload the video model." }));
   } finally {
     setVideoBusyLabel(null);
   }
@@ -57,7 +58,7 @@ export async function handleUnloadVideoModel(
     setVideoRuntimeStatus(runtime);
     setError(null);
   } catch (err) {
-    setError(err instanceof Error ? err.message : "Could not unload the video model.");
+    setError(err instanceof Error ? err.message : i18next.t("studio:runErrors.videoUnload", { defaultValue: "Could not unload the video model." }));
   } finally {
     setVideoBusyLabel(null);
   }

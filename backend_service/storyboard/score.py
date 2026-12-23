@@ -321,7 +321,7 @@ def pick(project_id: str, item_id: str | None, revision: int | None) -> Project:
         raise store_module.StoreError(f"Take '{item_id}' is not one of this project's music takes.")
     path = music_library.audio_path(item_id)
     if path is None:
-        raise store_module.StoreError("The take's file is gone from the Music Library.")
+        raise store_module.StoreError("The take's file is gone from the Music and Audio Library.")
     return put(project_id, path, str(item.get("title") or "")[:200], revision)
 
 
@@ -346,7 +346,7 @@ def put(project_id: str, path: Path | None, label: str, revision: int | None) ->
             return run_op(store, project_id, current.revision, "pick_score", args(current))
         except store_module.RevisionConflict:
             continue
-    raise store_module.StoreError("The project kept changing; the take was not put in. It is in the Music Library.")
+    raise store_module.StoreError("The project kept changing; the take was not put in. It is in the Music and Audio Library.")
 
 
 # ---- the writer ----

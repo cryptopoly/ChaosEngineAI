@@ -855,7 +855,7 @@
       "openModels": "Abrir Modelos de voz",
       "macOnlyHidden": "No se muestran {count} voces de los modelos de voz para Mac con Apple Silicon: no funcionan en este PC.",
       "openLanguage": null,
-      "designMacOnly": "Por ahora, diseñar una voz solo funciona en Mac con Apple Silicon.",
+      "designMacOnly": "Para diseñar una voz se necesita un Mac con Apple Silicon o una GPU NVIDIA.",
       "backupNoteVoice": "Si una voz elegida no puede hablar (el modelo no está descargado o no se carga), lee en su lugar la voz de respaldo {name} y Chat lo indica.",
       "backupNoteNone": "No hay voz de respaldo: si una voz elegida no puede hablar, la lectura en voz alta y las llamadas muestran un error en lugar de cambiar de voz.",
       "useNameInSpeak": "Usar {name} en Hablar",
@@ -1029,8 +1029,8 @@
       "errorDetails": "Detalles",
       "noFile": "Este clip no tiene ningún archivo que mostrar.",
       "showFile": "Mostrar archivo",
-      "speedNeedsFfmpeg": "La velocidad de esta voz necesita ffmpeg, que no está instalado. Instálalo desde Preferencias.",
-      "pitchNeedsFfmpeg": "El tono necesita ffmpeg, que no está instalado. Instálalo desde Preferencias.",
+      "speedNeedsFfmpeg": "La velocidad de esta voz necesita ffmpeg, que no está instalado. Instálalo en Preferencias > Aceleradores.",
+      "pitchNeedsFfmpeg": "El tono necesita ffmpeg, que no está instalado. Instálalo en Preferencias > Aceleradores.",
       "recent": "Clips recientes",
       "emptyTakes": null,
       "emptyRunning": null,
@@ -1048,7 +1048,9 @@
       "summarySeed": "Semilla {n}",
       "summaryRandomSeed": "Semilla aleatoria",
       "summaryGuidance": "Seguir la muestra {n}",
-      "noVoiceYet": null
+      "noVoiceYet": null,
+      "modelsNeed": "Estas voces necesitan un Mac con Apple Silicon o una GPU NVIDIA.",
+      "needsMacOrNvidia": "Necesita un Mac con Apple Silicon o una GPU NVIDIA."
     },
     "studio": {
       "title": "Estudio de voz",
@@ -1145,7 +1147,7 @@
     },
     "clone": {
       "statement": "Clona solo tu propia voz o la de alguien que te haya dado permiso. Nada de figuras públicas, niños ni personas fallecidas. Cada clip hecho con una voz clonada se etiqueta como hecho con IA dentro del archivo y lleva una marca de agua inaudible; ninguna de las dos cosas se puede desactivar.",
-      "macOnly": "La clonación de voz solo funciona por ahora en Mac con Apple Silicon.",
+      "macOnly": "Para clonar una voz se necesita un Mac con Apple Silicon o una GPU NVIDIA.",
       "deleteConfirm": "¿Eliminar la voz «{name}»? También se eliminan su muestra y el registro de permiso. No se puede deshacer.",
       "downloading": "Descargando…",
       "notHere": "Las voces clonadas solo se pueden usar desde la ventana de ChaosEngineAI de este equipo.",
@@ -1593,7 +1595,7 @@
     },
     "screen": {
       "asks": "Lo que te exige esta licencia",
-      "gatedNote": "Este modelo es de acceso restringido: acepta los términos en Hugging Face y luego descárgalo aquí con tu token (Preferencias > Hugging Face).",
+      "gatedNote": "Este modelo es de acceso restringido: acepta los términos en Hugging Face y luego descárgalo aquí con tu token (Preferencias > Proveedores).",
       "readFull": "Leer la licencia completa",
       "readLive": "Lee la licencia actual en Hugging Face",
       "openHub": "Abrir en Hugging Face",
@@ -1661,7 +1663,7 @@
       "summarySteps": "{n} pasos",
       "random": "Aleatorio"
     },
-    "lyricsModelAdvice": null,
+    "lyricsModelAdvice": "{name} a menudo deja la letra sin cantar. ACE Music V1 Flash sí la canta: instálalo, con su paquete, en Música > Modelos.",
     "lyricsModelAdviceReady": null,
     "artistWarning": "Nombrar a un artista puede producir una copia de su estilo. Describe el sonido en su lugar.",
     "cancel": "Cancelar",
@@ -1804,7 +1806,7 @@
       "folderLabel": "Guardar en",
       "useDefault": "Usar el valor predeterminado",
       "note": "También se guarda en esta carpeta una copia con el nombre del título.",
-      "libraryOnly": null,
+      "libraryOnly": "Solo la Biblioteca de música",
       "change": null
     },
     "aceMusicTime": "Los creadores de ACE Music midieron este tiempo en un M5 Max. Otros Mac tardan más, algunos más de diez veces más."
@@ -1899,7 +1901,7 @@
       "clipSoundOn": "El sonido propio del clip se reproduce sobre la canción.",
       "clipSoundOff": "Silenciado bajo la canción.",
       "endFrame": "Fotograma final",
-      "endFrameHint": "La imagen con la que debe terminar el clip. Solo los modelos de video LTX-2 la usan; los demás te pedirán que la quites.",
+      "endFrameHint": "La imagen con la que debe terminar el clip. Solo los modelos LTX-2 y MiniMax H3 la usan; los demás te pedirán que la quites.",
       "endFrameAlt": "Fotograma final del plano {number}",
       "endFrameChange": "Cambiar fotograma final",
       "endFramePick": "Elegir fotograma final",
@@ -2185,7 +2187,7 @@
       "kindStyle": "Estilo",
       "lockedShot": "Este plano está bloqueado. Desbloquéalo en el paso Planos para rehacerlo.",
       "noPrompt": "Aún no hay prompt de imagen.",
-      "noSong": "Adjunta una canción en el paso Planos para ver sus secciones abajo.",
+      "noSong": "En un videoclip musical, adjunta una canción en el paso Planos para ver sus secciones abajo.",
       "openCast": "Editar en Reparto",
       "orderAll": "Ordenar todos los planos",
       "orderThese": "Ordenar estos {n}",
@@ -2236,7 +2238,7 @@
       "fromFile": "O un archivo de audio (WAV, FLAC, MP3, OGG, M4A)",
       "fromLibrary": "De la Biblioteca de música",
       "intro": "Para un videoclip: adjunta la canción, y los planos pueden cortarse según sus secciones y pulsos.",
-      "libraryEmpty": "Aún no hay pistas en la Biblioteca de música. Crea una en Música, o elige un archivo.",
+      "libraryEmpty": "Aún no hay pistas en la Biblioteca de música. Crea una en el Estudio de música, o elige un archivo.",
       "libraryFailed": "No se pudo leer la Biblioteca de música. Elige un archivo en su lugar.",
       "libraryLoading": "Leyendo la Biblioteca de música…",
       "lyrics": "Letra",
@@ -3007,7 +3009,6 @@
   },
   "musicUnsupported": {
     "reason": "La generación de música requiere un Mac con Apple Silicon o una GPU NVIDIA en Windows o Linux; no se instala ni se descarga nada en este equipo.",
-    "soundReason": "Los efectos de sonido funcionan en Mac con Apple Silicon en esta versión. Se prevé compatibilidad con GPU NVIDIA; no se instala ni se descarga nada para sonidos en este equipo.",
     "badge": "Aún no disponible en este equipo"
   },
   "territoryGate": {
@@ -3068,7 +3069,7 @@
       "retry": "Reintentar la instalación",
       "failed": "La instalación falló: {error}",
       "unknownError": "No se indicó ningún motivo.",
-      "needsGpuRuntime": "El escalador se ejecuta en el runtime de GPU. Haz clic primero en Instalar runtime de GPU en el Estudio de imagen o el Estudio de video, y vuelve aquí."
+      "needsGpuRuntime": "El escalador se ejecuta en el runtime de GPU. Haz clic primero en Instalar runtime de GPU en el Estudio de video, y vuelve aquí."
     },
     "source": {
       "label": "Video",
@@ -3084,7 +3085,6 @@
       "notInstalled": "Aún no descargado",
       "downloadMissing": "Descargar los modelos que faltan",
       "downloadOptional": "Descargar {label} ({size} GB)",
-      "needsMflux": "{label} se ejecuta con la herramienta de imágenes. Instala primero mflux desde Setup y luego descárgalo aquí.",
       "notOffered": "{label} no está disponible: necesita más memoria gráfica de la que tiene este equipo."
     },
     "size": {
@@ -3158,7 +3158,7 @@
       "notCuda": "No disponible en este ordenador: el escalador de calidad necesita una tarjeta gráfica NVIDIA con memoria propia.",
       "warningTitle": "Este escalador inventa detalle",
       "warningBody": "Añade textura que el original nunca tuvo: pelo, piel, tela, agua. Eso va bien con vídeo hecho con IA. Puede cambiar caras y estropea el texto que cambia, como un código de tiempo o un rótulo. Para cintas familiares, el escalador rápido es la opción fiel.",
-      "speed": "Medido en una RTX 4090: unos 5 fotogramas por segundo a 1280 × 1024, 3 a 1080p y 1,4 a 1440p; el escalador rápido hace de 11 a 27. Una hora de cinta tarda unas 5 horas.",
+      "speed": "Unos pocos fotogramas por segundo en una tarjeta NVIDIA reciente, menos en tamaños mayores, así que una hora de cinta tarda horas; el escalador rápido es mucho más veloz.",
       "maxOutput": "En esta tarjeta de {card} GB llega hasta {width} × {height}. No se ofrece 4K.",
       "installTitle": "Instalar el escalador de calidad",
       "installBody": "Esto añade FlashVSR+ Turbo (de OpenImagingLab) con su propia copia de Python y PyTorch, en su propia carpeta. Unos {size} GB de descarga y {free} GB de espacio libre en disco. No cambia nada más en tu ordenador.",
@@ -3397,7 +3397,7 @@
       "tries": "El plano {shot} necesitó {tries} intentos.",
       "failed": "{n, plural, one {El plano {list} falló y aún necesita revisión.} other {Los planos {list} fallaron y aún necesitan revisión.}}",
       "picks": "{n, plural, one {# elección del escritor} other {# elecciones del escritor}} en {step}",
-      "noMusicGet": "La película no tiene música: nada en este equipo puede hacerla todavía. Consigue un modelo de música y su paquete en Música.",
+      "noMusicGet": "La película no tiene música: nada en este equipo puede hacerla todavía. Consigue un modelo de música y su paquete en Música > Modelos.",
       "picksTitle": "Elecciones del escritor:",
       "pickOn": "{step} ({n})",
       "count": "{n, plural, one {# nota} other {# notas}}"
@@ -4526,7 +4526,14 @@
     "imageUnload": "No se pudo descargar de la memoria el modelo de imagen.",
     "videoFilesFirst": "{name} aún no está instalado en este equipo. Descarga primero los archivos necesarios: {repos}.",
     "seed": "La semilla debe ser un número entero no negativo.",
-    "videoDelete": "No se pudo eliminar el video."
+    "videoDelete": "No se pudo eliminar el video.",
+    "installedVideoModelFirst": "Elige primero un modelo de video instalado.",
+    "videoPreload": "No se pudo precargar el modelo de video.",
+    "videoUnload": "No se pudo descargar de la memoria el modelo de video.",
+    "imageDelete": "No se pudo eliminar la imagen.",
+    "mp4Encoder": "Falló la instalación del codificador mp4: {reason}",
+    "videoPackages": "Falló la instalación de paquetes del runtime de video: {reason}",
+    "mlxVideo": "Falló la instalación de mlx-video: {reason}"
   },
   "gpuInstall": {
     "start": "No se pudo iniciar la instalación del paquete de GPU: {reason}",

@@ -552,7 +552,8 @@ export function useVideoState(
       setError(i18next.t("studio:runErrors.videoFilesFirst", { defaultValue: "{name} is not installed locally yet. Download required files first: {repos}.", name: selectedVideoVariant.name, repos: missingRepos }));
       return;
     }
-    if (gpuBundleJob?.phase === "done" && gpuBundleJob.requiresRestart) {
+    // The page keeps a finished install that the restarted backend no longer knows. An engine that runs needs no restart.
+    if (gpuBundleJob?.phase === "done" && gpuBundleJob.requiresRestart && !videoRuntimeStatus.realGenerationAvailable) {
       setError(i18next.t("studio:videoStudio.disabled.restartRequired", { defaultValue: "Restart the backend to activate the newly installed GPU runtime before generating." }));
       return;
     }

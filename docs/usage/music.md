@@ -36,7 +36,7 @@ you to the right place.
 - **Describe the music.** Up to 512 characters, for example "warm lo-fi hip hop, vinyl crackle, mellow piano,
   85 bpm". Describe the sound, not an artist. If the text names a known artist, a warning says that can
   produce a copy of their style. It does not block you.
-- **Title**, if you want one, and **Save to**: the Music Library only, or also a folder of your own.
+- **Title**, if you want one, and **Save to**: the Music and Audio Library only, or also a folder of your own.
 - **Lyrics** (songs only). Up to 4,096 characters. Mark sections with `[verse]` and `[chorus]`. A song needs
   lyrics; if you have none, switch to Instrumental.
 - **Length.** 15 s, 30 s, 1 min, 2 min, or **Custom** for 10 to 600 seconds. ACE Music treats the length as a target:

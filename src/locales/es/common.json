@@ -217,7 +217,7 @@
       "music": "Motor de música ocupado: {detail}",
       "musicBare": "Motor de música ocupado"
     },
-    "apiKeyAgentNote": "Los agentes usan un token aparte, que se fija en Ajustes > Integraciones > Acceso de agentes.",
+    "apiKeyAgentNote": "Los agentes usan un token aparte, que se fija en Preferencias > Integraciones > Acceso de agentes.",
     "lanWarning": {
       "title": "Abierto a tu red",
       "body": "Cualquiera en tu red que tenga la clave API puede usar este servidor: chatear con tus modelos, cargarlos y descargarlos, y crear archivos en este ordenador. Comparte la clave solo con personas de confianza.",
@@ -1309,7 +1309,7 @@
     "description": "Ejecuta modelos de chat safetensors, con borradores DFlash cuando los hay. Se instala en su propio entorno con su propio PyTorch, así que nunca cambia el runtime de GPU que usan las imágenes y el video. TriAttention no funciona con él.",
     "installed": "vLLM {version} está instalado en {path}.",
     "notInstalled": "No instalado. vLLM {version} se instalará en {path}; la descarga son varios GB.",
-    "sharedUnused": "Todavía hay un vLLM {version} más antiguo en la carpeta de paquetes compartida {path}. La app ya no lo usa y no ha borrado nada. Puede haber reemplazado el PyTorch del runtime de GPU allí: ejecuta Instalar runtime de GPU otra vez para volver a poner la versión probada. Para liberar el espacio, elimina la carpeta vllm y su carpeta vllm-*.dist-info.",
+    "sharedUnused": "Todavía hay un vLLM {version} más antiguo en la carpeta de paquetes compartida {path}. La app ya no lo usa y no ha borrado nada. Puede haber reemplazado el PyTorch del runtime de GPU allí: haz clic en Instalar runtime de GPU de nuevo en Preferencias > Diagnóstico para volver a poner la versión probada. Para liberar el espacio, elimina la carpeta vllm y su carpeta vllm-*.dist-info.",
     "sharedInUse": "vLLM {version} está en la carpeta de paquetes compartida {path}, donde puede reemplazar el PyTorch del runtime de GPU. Instala vLLM aquí para pasarlo a su propio entorno; no se borra nada de la carpeta antigua."
   },
   "acceleratorsBoostPack": {
@@ -1631,9 +1631,16 @@
     "processesStop": "No se pudieron detener los procesos inactivos.",
     "download": "Falló la descarga",
     "downloadPause": "No se pudo pausar la descarga",
-    "downloadDelete": "No se pudo eliminar la descarga"
+    "downloadDelete": "No se pudo eliminar la descarga",
+    "downloadOffline": "El backend se está reiniciando o no responde. Inicia la descarga de nuevo cuando vuelva.",
+    "conversionSourceFirst": "Escribe una referencia de modelo o una ruta local antes de iniciar la conversión.",
+    "conversion": "No se pudo convertir el modelo.",
+    "modelUnload": "No se pudo descargar de la memoria el modelo.",
+    "modelDelete": "No se pudo eliminar el modelo."
   },
   "tabLoad": {
-    "failed": "No se pudo cargar esta página."
+    "failed": "No se pudo cargar esta página.",
+    "reload": "Esta página sigue sin poder cargarse. Volver a cargar toda la ventana puede ayudar, pero detiene una respuesta en curso, y se pierde el texto que no hayas enviado o guardado.",
+    "reloadWindow": "Volver a cargar la ventana"
   }
 }

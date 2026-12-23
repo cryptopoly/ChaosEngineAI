@@ -232,7 +232,7 @@ describe("install card", () => {
       <UpscaleInstallCard status={addon({ needsGpuRuntime: true })} licence={null} licenceNote={null}
         requestError={null} onInstall={noop} />,
     );
-    expect(html).toContain("Click Install GPU runtime in Image Studio or Video Studio first");
+    expect(html).toContain("Click Install GPU runtime in Video Studio first");
     expect(html).not.toContain("Install (about");
   });
 

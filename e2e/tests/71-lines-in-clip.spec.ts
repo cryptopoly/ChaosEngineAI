@@ -1,6 +1,6 @@
 import type { APIRequestContext, Page, Route } from "@playwright/test";
 import { test, expect } from "./fixtures";
-import { API_BASE, TOKEN, openProject, openProjectTab } from "./helpers";
+import { API_BASE, openProject, openProjectTab } from "./helpers";
 import { loadFilm, mockVariationRuns, op, sampleFilm, type Film } from "./variationsMocks";
 
 // Lines said in the clip (D0260). Iris is in every shot of the sample film and has a line on shot 1, so the clip says
@@ -9,7 +9,6 @@ import { loadFilm, mockVariationRuns, op, sampleFilm, type Film } from "./variat
 // made to say the line and heard saying it, or "Thank you." (the project and guide reads are changed in flight), and Clips shows the warning with
 // "Speak it with a voice instead" (the backend's own op, read back) and "Remake clip" (the batch is stood in for).
 
-const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
 const LINE = "You came back.";
 
 async function seed(request: APIRequestContext, name: string): Promise<{ film: Film; iris: string; line: string }> {

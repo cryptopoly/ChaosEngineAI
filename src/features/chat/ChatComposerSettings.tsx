@@ -98,7 +98,7 @@ export function ChatComposerSettings({
         aria-haspopup="dialog"
         aria-expanded={popover.open}
         title={t("composer.settings.tooltip", {
-          defaultValue: "Temperature, samplers, KV cache, tools and prompts",
+          defaultValue: "Tools, skills, temperature, samplers and KV cache",
         })}
         onClick={() => popover.setOpen((value) => !value)}
       >

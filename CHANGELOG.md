@@ -174,6 +174,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - Licence notices (a `licenses/` folder with the binaries' MIT texts, and rows for CPython, FastAPI and others in `THIRD_PARTY_NOTICES.md`) ship inside the runtime.
 - Other pins: imageio-ffmpeg 0.8.1 (bundled ffmpeg 7.1 to 9.0), stable-audio-3 `4007b6f` (documentation changes only) and TriAttention `ee5e2f8` (if you calibrated TriAttention stats for a Qwen3-family model, make them again).
 - `scripts/check-upstreams.py` compares every pin with the newest release (D-78); Playwright 1.65.2 for the E2E suite (own lockfile).
+- **Install GPU runtime again** in Settings > Diagnostics, for a runtime that lacks a package or has a broken one. It asks first and names the download and the folder; messages about a missing package name this button.
 
 ### Changed
 
@@ -194,6 +195,9 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - The app's page is ready about twice as fast after a start: it begins with 1.1 MB of script instead of 4 MB, and each tab loads when it is first opened.
 - File sizes are written one way in Settings, exports, projects and the model picker, in thousands like the Finder and the Hub (35 GB, not 32.6 GB), in the app's language. My Models still shows the older figure.
 - Memory warnings and the errors of the image, video, settings and chat screens follow the app's language.
+- Music and Audio > Models offers first what Music and Audio Studio recommends (ACE Music V1 Flash, whose licence is accepted before the download).
+- Video > Upscale on a Mac installs its picture engine on the page itself.
+- Texts name the screens, engines and models that exist, with each language's own menu names. Errors of installs, downloads, loading and conversion follow the app's language.
 
 ### Removed
 
@@ -269,6 +273,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - Image and Video Studio ask before a restart that would stop running work, also after an install, and offer no engine for a model larger than all of the computer's memory.
 - **Studio Projects open faster**: the list of films reads only the films that changed.
 - **Studio Projects say what stops them**: a time that did not come is asked for again, Make on Style and Cast is off while no picture model can run, with the reason, and Clips and Overview name the same clip size.
+- After an install of the GPU runtime and a restart, Video Studio no longer refuses every clip until the window is reloaded.
 
 ### Known limits
 

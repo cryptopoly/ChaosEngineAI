@@ -159,14 +159,14 @@ describe("VoicesScreen as the voice catalogue (D-73 S2, D0142)", () => {
     expect(ok).not.toContain("Needs the speech GPU part.");
   });
 
-  it("a Mac-only model says so in words without a button; a window-only clone says so too", () => {
+  it("a computer without a Mac chip or an NVIDIA GPU says what is needed, without a button; a window-only clone says so too", () => {
     const mac = render(runtime(), "", { ...catalog, modelsAvailable: false });
-    expect(mac).toContain("Voice cloning runs on Apple Silicon Macs for now.");
-    expect(mac).toContain("Designing a voice runs on Apple Silicon Macs for now.");
+    expect(mac).toContain("Cloning a voice needs an Apple Silicon Mac or an NVIDIA GPU.");
+    expect(mac).toContain("Designing a voice needs an Apple Silicon Mac or an NVIDIA GPU.");
     expect(mac).not.toContain("Open Voice setup");
     const windowOnly = render(runtime(), "", { ...catalog, cloneAllowed: false });
     expect(windowOnly).toContain("Cloned voices can only be used from the ChaosEngineAI window on this computer.");
-    expect(windowOnly).not.toContain("Designing a voice runs on");
+    expect(windowOnly).not.toContain("Designing a voice needs");
     // Nothing greyed, nothing to explain.
     expect(render()).not.toContain("voice-voices__reason");
     // Before the catalogue loads, no reason is guessed.

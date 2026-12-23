@@ -49,7 +49,7 @@ export function UpscaleInstallCard({ status, licence, licenceNote, requestError,
         <p className="caution-text" role="note">
           {t("videoUpscale.install.needsGpuRuntime", {
             defaultValue:
-              "The upscaler runs on the GPU runtime. Click Install GPU runtime in Image Studio or Video Studio first, then come back here.",
+              "The upscaler runs on the GPU runtime. Click Install GPU runtime in Video Studio first, then come back here.",
           })}
         </p>
       ) : running ? (

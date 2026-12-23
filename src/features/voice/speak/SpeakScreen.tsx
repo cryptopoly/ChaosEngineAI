@@ -388,7 +388,7 @@ export function SpeakScreen({
               </div>
               {limits.speed ? null : (
                 <p id="voice-speak-speed-reason" className="muted-text voice-speak__hint">
-                  {t("voice.speak.speedNeedsFfmpeg", { defaultValue: "Speed for this voice needs ffmpeg, which is not installed. Install it from Settings." })}
+                  {t("voice.speak.speedNeedsFfmpeg", { defaultValue: "Speed for this voice needs ffmpeg, which is not installed. Install it under Settings > Accelerators." })}
                 </p>
               )}
 

@@ -154,7 +154,7 @@ export function LicenceScreen({
             <p className="muted-text">
               {t("licence.screen.gatedNote", {
                 defaultValue:
-                  "This model is gated: accept the terms on Hugging Face, then download here with your token (Settings > Hugging Face).",
+                  "This model is gated: accept the terms on Hugging Face, then download here with your token (Settings > Providers).",
               })}
             </p>
           ) : null}

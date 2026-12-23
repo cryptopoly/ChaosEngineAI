@@ -217,7 +217,7 @@ describe("tiles and counts (review m1, m10)", () => {
 });
 
 describe("smaller fixes (review m2, m4, m6, m7)", () => {
-  it("Effects with no sound model: one sentence and the way to Music > Models, as on the Music card", async () => {
+  it("Effects with no sound model: one sentence and the way to Music and Audio > Models, as on the Music card", async () => {
     effects.info = {
       choice: null, models: [], seconds: 4, model: null, estimate: null,
       needed: { id: "sa3", name: "Stable Audio 3 Small SFX", installed: false },
@@ -227,9 +227,9 @@ describe("smaller fixes (review m2, m4, m6, m7)", () => {
     const mounted = mountHook(() => EffectsCard({ projectId: "p", revision: 1, playheadS: 0, heldBy: null, disabled: false, onChooseModel: vi.fn(), onChanged: vi.fn(), onOpenModels: open }));
     await new Promise((r) => setTimeout(r, 0));
     const html = renderToStaticMarkup(mounted.now);
-    expect(html).toContain("No sound model is installed yet. Get Stable Audio 3 Small SFX under Music &gt; Models.");
+    expect(html).toContain("No sound model is installed yet. Get Stable Audio 3 Small SFX under Music and Audio &gt; Models.");
     expect(html).not.toContain("The sounds pack is not installed");
-    expect(html).toContain(">Open Music Models</button>");
+    expect(html).toContain(">Open Music and Audio Models</button>");
   });
 
   it("a chosen model that is not installed shows its catalogue name, not its repo id", () => {

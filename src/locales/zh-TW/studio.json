@@ -855,7 +855,7 @@
       "openModels": "開啟語音模型",
       "macOnlyHidden": "適用於 Apple Silicon Mac 的語音模型共有 {count} 種語音未列出:它們無法在此電腦上執行。",
       "openLanguage": null,
-      "designMacOnly": "語音設計目前僅支援搭載 Apple 晶片的 Mac。",
+      "designMacOnly": "設計聲音需要搭載 Apple 晶片的 Mac 或 NVIDIA GPU。",
       "backupNoteVoice": "如果所選語音無法朗讀（模型未下載或載入失敗），將改由備用語音 {name} 朗讀，並在對話中說明。",
       "backupNoteNone": "未設定備用語音：如果所選語音無法朗讀，朗讀和通話會顯示錯誤，而不會切換語音。",
       "useNameInSpeak": "在朗讀中使用 {name}",
@@ -1029,8 +1029,8 @@
       "errorDetails": "詳細資料",
       "noFile": "此片段沒有可顯示的檔案。",
       "showFile": "顯示檔案",
-      "speedNeedsFfmpeg": "調整此語音的語速需要 ffmpeg，但它尚未安裝。請在「設定」中安裝。",
-      "pitchNeedsFfmpeg": "調整音高需要 ffmpeg，但它尚未安裝。請在「設定」中安裝。",
+      "speedNeedsFfmpeg": "調整此語音的語速需要 ffmpeg，但它尚未安裝。請在「偏好設定 > 加速器」中安裝。",
+      "pitchNeedsFfmpeg": "調整音高需要 ffmpeg，但它尚未安裝。請在「偏好設定 > 加速器」中安裝。",
       "recent": "最近的片段",
       "emptyTakes": null,
       "emptyRunning": null,
@@ -1048,7 +1048,9 @@
       "summarySeed": "種子 {n}",
       "summaryRandomSeed": "隨機種子",
       "summaryGuidance": "緊貼範例 {n}",
-      "noVoiceYet": null
+      "noVoiceYet": null,
+      "modelsNeed": "這些聲音需要搭載 Apple 晶片的 Mac 或 NVIDIA GPU。",
+      "needsMacOrNvidia": "需要搭載 Apple 晶片的 Mac 或 NVIDIA GPU。"
     },
     "studio": {
       "title": "語音工作室",
@@ -1145,7 +1147,7 @@
     },
     "clone": {
       "statement": "僅複製您自己的聲音,或已取得您同意者的聲音。不得複製公眾人物、兒童或已故者的聲音。每段以複製語音製作的音訊,檔案內都會標示為 AI 製作並加入不可聽見的浮水印;兩者都無法關閉。",
-      "macOnly": "聲音複製目前僅支援搭載 Apple 晶片的 Mac。",
+      "macOnly": "複製聲音需要搭載 Apple 晶片的 Mac 或 NVIDIA GPU。",
       "deleteConfirm": "要刪除語音「{name}」嗎?其範例與同意紀錄也會一併刪除。此操作無法復原。",
       "downloading": "下載中…",
       "notHere": "複製聲音只能在這台電腦上的 ChaosEngineAI 視窗中使用。",
@@ -1593,7 +1595,7 @@
     },
     "screen": {
       "asks": "此授權條款對你的要求",
-      "gatedNote": "此模型為受限模型：請先在 Hugging Face 上接受條款，然後使用你的權杖在此下載（偏好設定 > Hugging Face）。",
+      "gatedNote": "此模型為受限模型：請先在 Hugging Face 上接受條款，然後使用你的權杖在此下載（偏好設定 > 提供者）。",
       "readFull": "閱讀完整授權條款",
       "readLive": "在 Hugging Face 閱讀最新授權條款",
       "openHub": "在 Hugging Face 開啟",
@@ -1661,7 +1663,7 @@
       "summarySteps": "{n} 步",
       "random": "隨機"
     },
-    "lyricsModelAdvice": null,
+    "lyricsModelAdvice": "{name} 常常不會唱出歌詞。ACE Music V1 Flash 會唱：請在「音樂 > 模型」中安裝它及其資源包。",
     "lyricsModelAdviceReady": null,
     "artistWarning": "寫出藝術家的名字可能會產生其風格的仿作。請改為描述聲音本身。",
     "cancel": "取消",
@@ -1804,7 +1806,7 @@
       "folderLabel": "儲存到",
       "useDefault": "使用預設值",
       "note": "同時會在此資料夾儲存一份以標題命名的副本。",
-      "libraryOnly": null,
+      "libraryOnly": "僅音樂庫",
       "change": null
     },
     "aceMusicTime": "此時間由 ACE Music 的開發者在 M5 Max 上測得。其他 Mac 需要更長時間，有些要十倍以上。"
@@ -1899,7 +1901,7 @@
       "clipSoundOn": "此片段本身的聲音會蓋在歌曲之上播放。",
       "clipSoundOff": "歌曲播放時靜音。",
       "endFrame": "結尾幀",
-      "endFrameHint": "片段應當結束在的畫面。只有 LTX-2 影片模型會用到它；其他模型會請你把它移除。",
+      "endFrameHint": "片段應當結束在的畫面。只有 LTX-2 模型和 MiniMax H3 會用到它；其他模型會請你把它移除。",
       "endFrameAlt": "鏡頭 {number} 的結尾幀",
       "endFrameChange": "更換結尾幀",
       "endFramePick": "選擇結尾幀",
@@ -2185,7 +2187,7 @@
       "kindStyle": "風格",
       "lockedShot": "此鏡頭已鎖定。請在「鏡頭」步驟中解鎖後再修改。",
       "noPrompt": "尚無畫面提示詞。",
-      "noSong": "在「鏡頭」步驟中加入一首歌曲，即可在底部看到它的段落。",
+      "noSong": "在音樂影片中，於「鏡頭」步驟加入一首歌曲，即可在底部看到它的段落。",
       "openCast": "在角色中編輯",
       "orderAll": "排序所有鏡頭",
       "orderThese": "排序這 {n} 張",
@@ -2234,11 +2236,11 @@
       },
       "cutting": "依音樂剪輯中…",
       "fromFile": "或音訊檔案(WAV、FLAC、MP3、OGG、M4A)",
-      "fromLibrary": "從音樂圖庫選取",
+      "fromLibrary": "從音樂庫選取",
       "intro": "製作音樂影片時:附加歌曲,鏡頭即可依其段落與節拍剪輯。",
-      "libraryEmpty": "音樂圖庫中尚無曲目。請先在音樂中製作,或選擇一個檔案。",
-      "libraryFailed": "無法讀取音樂圖庫。請改選一個檔案。",
-      "libraryLoading": "正在讀取音樂圖庫…",
+      "libraryEmpty": "音樂庫中尚無曲目。請在音樂工作室中製作一首，或選擇檔案。",
+      "libraryFailed": "無法讀取音樂庫。請改選一個檔案。",
+      "libraryLoading": "正在讀取音樂庫…",
       "lyrics": "歌詞",
       "lyricsPlaceholder": "每行一句字幕。省略 [verse] 等標籤。",
       "noClip": "此歌曲不在混音器中,因此沒有可加上字幕的片段。請在混音器開啟的狀態下重新附加。",
@@ -3007,7 +3009,6 @@
   },
   "musicUnsupported": {
     "reason": "音樂生成需要 Apple Silicon Mac,或 Windows 或 Linux 上的 NVIDIA GPU;此電腦上不會安裝或下載任何內容。",
-    "soundReason": "此版本的音效僅能在 Apple Silicon Mac 上執行。NVIDIA GPU 支援已在規劃中;此電腦上不會為音效安裝或下載任何內容。",
     "badge": "此電腦目前尚無法使用"
   },
   "territoryGate": {
@@ -3068,7 +3069,7 @@
       "retry": "重新安裝",
       "failed": "安裝失敗：{error}",
       "unknownError": "未提供原因。",
-      "needsGpuRuntime": "放大器需在 GPU 執行階段上執行。請先在影像工作室或影片工作室中按「安裝 GPU 執行階段」，再回到這裡。"
+      "needsGpuRuntime": "放大器需在 GPU 執行階段上執行。請先在影片工作室中按「安裝 GPU 執行階段」，再回到這裡。"
     },
     "source": {
       "label": "影片",
@@ -3084,7 +3085,6 @@
       "notInstalled": "尚未下載",
       "downloadMissing": "下載缺少的模型",
       "downloadOptional": "下載 {label}（{size} GB）",
-      "needsMflux": "{label} 透過影像工具執行。請先在「設定」中安裝 mflux，再在這裡下載。",
       "notOffered": "{label} 無法使用：它所需的顯示記憶體超出了此電腦的容量。"
     },
     "size": {
@@ -3158,7 +3158,7 @@
       "notCuda": "此電腦不提供：高畫質放大器需要具備獨立記憶體的 NVIDIA 顯示卡。",
       "warningTitle": "這個放大器會創造細節",
       "warningBody": "它會加入原片沒有的紋理：頭髮、皮膚、布料、水面。這適合 AI 生成的影片。它可能改變人臉，並會弄錯變化的文字，例如時間碼或字幕。家庭錄影帶請選快速放大器，它更忠實。",
-      "speed": "在 RTX 4090 上實測：放大到 1280 × 1024 約每秒 5 格，到 1080p 約 3 格，到 1440p 約 1.4 格；快速放大器為 11 到 27 格。一小時錄影帶約需 5 小時。",
+      "speed": "在較新的 NVIDIA 顯示卡上每秒幾格，尺寸越大越慢，所以一小時錄影帶需要數小時；快速放大器要快得多。",
       "maxOutput": "在這張 {card} GB 的顯示卡上最大可到 {width} × {height}。不提供 4K。",
       "installTitle": "安裝高畫質放大器",
       "installBody": "這會把 FlashVSR+ Turbo（OpenImagingLab 出品）連同它自己的 Python 和 PyTorch 裝進獨立的資料夾。下載約 {size} GB，需要 {free} GB 可用磁碟空間。電腦上的其他內容不會改變。",
@@ -3397,7 +3397,7 @@
       "tries": "鏡頭 {shot} 嘗試了 {tries} 次。",
       "failed": "{n, plural, other {鏡頭 {list} 失敗}}，仍需查看。",
       "picks": "{step}：{n, plural, other {寫作助手的選擇 # 項}}",
-      "noMusicGet": "影片沒有音樂：這台電腦上還沒有能產生音樂的模型。請在「音樂」中取得音樂模型及其資源包。",
+      "noMusicGet": "影片沒有音樂：這台電腦上還沒有能產生音樂的模型。請在「音樂 > 模型」中取得音樂模型及其資源包。",
       "picksTitle": "寫作助手的選擇：",
       "pickOn": "{step}（{n}）",
       "count": "{n, plural, other {# 則備註}}"
@@ -3756,7 +3756,7 @@
       "toOverview": "前往概覽",
       "redo": "重寫所有鏡頭",
       "noWriterLoaded": "尚未載入聊天模型。在此步驟頂端載入一個，編劇即可開始寫。",
-      "noWriterInstalled": "尚未安裝聊天模型。在「聊天 > 模型」中取得一個，編劇即可開始寫。",
+      "noWriterInstalled": "尚未安裝聊天模型。在「對話 > 模型」中取得一個，編劇即可開始寫。",
       "fromShot": "接續鏡頭 {n}",
       "uncast": "{names} 出現在 {n} 個鏡頭裡，但不在角色裡，所以不同鏡頭裡的臉可能會變。",
       "uncastAdd": "{count, plural, other {加入角色}}",
@@ -4268,7 +4268,7 @@
         "stop": "停止",
         "speak": "說出台詞",
         "allLeft": "還有 {left, plural, other {# 句台詞}}要說。",
-        "noVoice": "沒有可以說台詞的聲音。請在 聲音 > 模型 中取得一個。",
+        "noVoice": "沒有可以說台詞的聲音。請在「語音 > 模型」中取得一個。",
         "noLines": "還沒有鏡頭有台詞。在鏡頭中寫台詞,或從聲音庫新增一句。",
         "inClip": "{n} 句台詞由畫面中的人物在片段裡說出，使用角色中設定的聲音。這些片段本身的聲音就是對白。",
         "bodyVoice": "旁白（在概覽中設定）和畫面外角色的台詞由語音朗讀：每個角色用自己的聲音，在角色中設定。"
@@ -4526,7 +4526,14 @@
     "imageUnload": "無法卸載影像模型。",
     "videoFilesFirst": "{name} 尚未在本機安裝。請先下載所需檔案：{repos}。",
     "seed": "種子必須是非負整數。",
-    "videoDelete": "無法刪除影片。"
+    "videoDelete": "無法刪除影片。",
+    "installedVideoModelFirst": "請先選擇已安裝的影片模型。",
+    "videoPreload": "無法預先載入影片模型。",
+    "videoUnload": "無法卸載影片模型。",
+    "imageDelete": "無法刪除影像。",
+    "mp4Encoder": "mp4 編碼器安裝失敗：{reason}",
+    "videoPackages": "影片執行階段套件安裝失敗：{reason}",
+    "mlxVideo": "mlx-video 安裝失敗：{reason}"
   },
   "gpuInstall": {
     "start": "無法開始安裝 GPU 套件組：{reason}",

@@ -52,7 +52,7 @@ export function SpeakAdvanced({ pitch, pitchEnabled, onPitch, seed, onSeed, guid
       </label>
       {pitchEnabled ? null : (
         <p id="voice-speak-pitch-reason" className="muted-text voice-speak__hint">
-          {t("voice.speak.pitchNeedsFfmpeg", { defaultValue: "Pitch needs ffmpeg, which is not installed. Install it from Settings." })}
+          {t("voice.speak.pitchNeedsFfmpeg", { defaultValue: "Pitch needs ffmpeg, which is not installed. Install it under Settings > Accelerators." })}
         </p>
       )}
       <label className="voice-settings__field">

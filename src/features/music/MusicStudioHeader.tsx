@@ -58,7 +58,7 @@ export interface MusicStudioHeaderProps {
   fit?: unknown;
   /** Opens the attribution link of a licence that names a site. */
   onOpenExternalUrl?: (url: string) => void;
-  /** Opens Music > Models, where the recommended model is downloaded when it is not installed. */
+  /** Opens Music and Audio > Models, where the recommended model is downloaded when it is not installed. */
   onGetModel?: () => void;
 }
 

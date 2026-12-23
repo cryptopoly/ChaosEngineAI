@@ -113,7 +113,7 @@ export function strategyInfoFor(id: string, t: TFunction<"runtime">): StrategyIn
     case "triattention":
       return {
         description: t("strategyInfo.triattention.description", {
-          defaultValue: "KV cache compression for long replies. It patches vLLM 0.18 or older inside the backend's own Python (Linux with an NVIDIA GPU), so it does not run with the vLLM that Setup installs, which is newer and runs as a separate server. Not supported on macOS.",
+          defaultValue: "KV cache compression for long replies. It patches vLLM 0.18 or older inside the backend's own Python (Linux with an NVIDIA GPU), so it does not run with the vLLM that the app installs, which is newer and runs as a separate server. Not supported on macOS.",
         }),
         // No install button: in the shared packages folder it cannot run, and its PyTorch would replace the GPU runtime's.
         install: "python -m pip install -e '.[desktop,triattention]'",

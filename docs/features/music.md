@@ -55,7 +55,7 @@ A second, newer music model with its own pack and process ([ACE Music](https://a
 
 - FLAC, 24-bit, 48 kHz stereo, peak-normalised to -1 dBFS, exactly the length you asked for. ACE Music keeps its own
   loudness and takes the length as a target: it ends when the song does, so a few lines of lyrics give a shorter track.
-- Saved in the Music Library: `~/.chaosengine/music/library/<id>.flac` with `<id>.json` (title, style prompt,
+- Saved in the Music and Audio Library: `~/.chaosengine/music/library/<id>.flac` with `<id>.json` (title, style prompt,
   lyrics, seed, model, BPM, key, tags). Rename, tag and delete through `/api/music/library/{id}`; the audio route
   answers `Range` requests.
 - The same seed with the same settings gives the same file, byte for byte.

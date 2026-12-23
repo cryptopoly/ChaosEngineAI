@@ -18,7 +18,7 @@
     },
     "settings": {
       "title": "設定",
-      "tooltip": "溫度、取樣器、KV 快取、工具與提示詞",
+      "tooltip": "工具、技能、溫度、取樣器與 KV 快取",
       "changed": "{count, plural, other {已變更 # 項}}",
       "dialogLabel": "聊天設定",
       "temperature": "溫度",

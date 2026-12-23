@@ -54,10 +54,27 @@ test("a tab whose file did not come says so, and Try again brings it", async ({ 
   await expect(failure).toContainText("This page could not be loaded.");
   await (await primaryNav(page)).locator(".nav-button", { hasText: /^Dashboard/ }).click();
   await expect(failure).toHaveCount(0);
-  // Still broken, but the page itself can be reached: it is loaded again (some browsers keep the failed import).
+  // Still broken, but the page itself can be reached: loading the window again may help (some browsers keep the failed
+  // import). It ends a reply under way, so the page says so and waits for the person.
   await openTab(page, "Voice", "Library");
+  await page.evaluate(() => { (window as unknown as { __same: boolean }).__same = true; });
+  const tryAgain = failure.getByRole("button", { name: "Try again" });
+  const reload = failure.getByRole("button", { name: "Load the window again" });
+  const box = (await tryAgain.boundingBox())!;
+  const samePlace = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await samePlace();
+  await expect(failure).toContainText("it stops a reply under way, and text you have not sent or saved is lost");
+  await expect(reload).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("reload.png") });
+  // The second click of a double click lands where the first one did: that must not load the window before the line is read.
+  let documents = 0;
+  page.on("request", (request) => { if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents += 1; });
+  await samePlace();
+  await expect(reload).toBeVisible();
+  expect(documents).toBe(0);
+  expect(await page.evaluate(() => (window as unknown as { __same?: boolean }).__same)).toBe(true);
   const loadedAgain = page.waitForEvent("load");
-  await failure.getByRole("button", { name: "Try again" }).click();
+  await reload.click();
   await loadedAgain;
   await expect(page.locator(".loading-state")).toHaveCount(0);
   await openTab(page, "Voice", "Library");

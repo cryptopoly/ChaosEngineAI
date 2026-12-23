@@ -247,7 +247,7 @@ the film (48 kHz stereo). A stem has its clips' gain, fades, trims and positions
 
 **Music video** opens the film on its **Song** step.
 
-1. Attach a track from the Music library or an audio file (WAV, FLAC, MP3, OGG or M4A), with the lyrics if you have
+1. Attach a track from the Music and Audio Library or an audio file (WAV, FLAC, MP3, OGG or M4A), with the lyrics if you have
    them.
 2. Answer **Does someone sing on screen?** Then **Cut the song into shots**: to its sections and beats, or, with
    singing, into shots short enough to lip-sync.

@@ -171,7 +171,7 @@ export function SpeculativeDecodingToggles({
               <span>
                 {t("dflash.requiresBody", {
                   defaultValue:
-                    "Apple Silicon + dflash-mlx, or Linux/CUDA + dflash. Compatible draft model for the target.",
+                    "Apple Silicon with dflash-mlx, or an NVIDIA GPU with vLLM 0.28 or newer. The model needs a draft model made for it.",
                 })}
               </span>
             </div>
@@ -327,7 +327,7 @@ export function SpeculativeDecodingToggles({
               <span className="cache-strategy-meta-label">{t("mtplx.requiresLabel", { defaultValue: "Requires:" })}</span>
               <span>
                 {t("mtplx.requiresBody", {
-                  defaultValue: "Apple Silicon + MTPLX isolated venv. Model must have baked-in MTP heads (Qwen3.5/3.6, DeepSeek V3/R1, Qwen3-Coder-Next).",
+                  defaultValue: "Apple Silicon and MTPLX in its own environment (installed from this panel). The model needs built-in MTP heads (Qwen3.5, Qwen3.6, Qwen3-Coder-Next, DeepSeek V3 and R1) or a pack made for MTPLX (such as Qwen3.8, Qwen4, Inkling 2 and Bonsai 2).",
                 })}
               </span>
             </div>
@@ -406,7 +406,7 @@ export function SpeculativeDecodingToggles({
               <span className="cache-strategy-meta-label">{t("ggufMtp.requiresLabel", { defaultValue: "Requires:" })}</span>
               <span>
                 {t("ggufSpec.requiresBody", {
-                  defaultValue: "A current llama-server, such as the one the app ships or the build Setup installs. Older builds fall back to standard decoding with a note.",
+                  defaultValue: "A current llama-server, such as the one the app ships or the build it installs. Older builds fall back to standard decoding with a note.",
                 })}
               </span>
             </div>

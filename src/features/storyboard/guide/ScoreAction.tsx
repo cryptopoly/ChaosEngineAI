@@ -25,9 +25,9 @@ export function scoreLine(t: TFn, info: StoryboardScoreStatus): string {
     return t("guide.score.with", { defaultValue: "Makes {seconds} s of music from the brief with {model}, on the music lane.", seconds: info.seconds, model: info.model.name });
   }
   if (info.needed) {
-    return t("guide.score.needs", { defaultValue: "No music model can run here. The score needs {model}: get it under Music > Models.", model: info.needed.name });
+    return t("guide.score.needs", { defaultValue: "No music model can run here. The score needs {model}: get it under Music and Audio > Models.", model: info.needed.name });
   }
-  return t("guide.score.none", { defaultValue: "No music model can run here: install one under Music > Models." });
+  return t("guide.score.none", { defaultValue: "No music model can run here: install one under Music and Audio > Models." });
 }
 
 export function ScoreAction({ projectId, revision, heldBy, onMade }: ScoreActionProps) {

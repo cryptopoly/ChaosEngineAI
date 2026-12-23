@@ -10,7 +10,6 @@ import { API_BASE, RUN_HOME, TOKEN, goToProjects, writeFixtureMedia, openNewProj
 // and a voice clip are seeded through the backend's own API with a tiny still and a two-second tone;
 // nothing is rendered, so no model is needed and the render buttons are never pressed.
 
-const main = (page: Page) => page.getByRole("main");
 const shell = (page: Page) => page.locator(".project-shell");
 /** The step bar (the step flow, schema 4; the stage rail before it): the steps of the film in order, then the Board
  *  and the Editor, as one tab list, with the step line under it. */

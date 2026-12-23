@@ -58,13 +58,14 @@ def cli_command(arguments: str) -> str:
 
 
 # What to do about a missing or broken package of an engine that does run. The Studios show Install GPU runtime only while
-# it cannot run at all; this starts the same install. ``tests/test_install_hints.py`` has who shows which button when.
+# it cannot run at all; Settings > Diagnostics always has the same install under this name, and the command is for people
+# without the app window. ``tests/test_install_hints.py`` has who shows which button when.
+_GPU_RUNTIME_BUTTON = "click Install GPU runtime again under Settings > Diagnostics"
 # PowerShell does not run a line that starts with a quoted path, so on Windows it is Command Prompt.
-GPU_RUNTIME_AGAIN = (f"run {cli_command('gpu-bundle-install --wait')} in "
-                     f"{'Command Prompt' if sys.platform == 'win32' else 'a terminal'}, then click Restart Backend")
+GPU_RUNTIME_AGAIN = (f"{_GPU_RUNTIME_BUTTON} (without the app window, run {cli_command('gpu-bundle-install --wait')} in "
+                     f"{'Command Prompt' if sys.platform == 'win32' else 'a terminal'}), then click Restart Backend")
 # The same for a text that must not carry folder names (the errors a film stores, ``storyboard.media.scrub``).
-GPU_RUNTIME_AGAIN_NO_FOLDERS = (
-    "make something with the same model in Image Studio or Video Studio: the message there has the command to run")
+GPU_RUNTIME_AGAIN_NO_FOLDERS = f"{_GPU_RUNTIME_BUTTON}, then click Restart Backend"
 
 # Cached torch availability — see ``gpu_status_snapshot``. Cleared after a
 # successful GPU bundle install via ``reset_torch_status_cache``.

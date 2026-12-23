@@ -254,7 +254,7 @@ export function ChatHeader({
                       await onDeleteSessionDocument(activeChat.id, doc.id);
                       await onRefreshWorkspace(activeChat.id);
                     } catch (err) {
-                      onSetError(err instanceof Error ? err.message : "Delete failed");
+                      onSetError(err instanceof Error ? err.message : t("common:actionErrors.unknown", { defaultValue: "Unknown error" }));
                     }
                   }}
                 >

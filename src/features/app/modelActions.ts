@@ -38,7 +38,7 @@ export async function performUnloadModel(
     setWorkspace((current) => syncRuntime(current, runtime));
     await refreshWorkspace(activeChatId || undefined);
   } catch (actionError) {
-    setError(actionError instanceof Error ? actionError.message : "Failed to unload model.");
+    setError(actionError instanceof Error ? actionError.message : i18next.t("common:actionErrors.modelUnload", { defaultValue: "Failed to unload model." }));
   } finally {
     setBusyAction(null);
   }
@@ -72,7 +72,7 @@ export async function performDeleteModel(
     setWorkspace((current) => ({ ...current, library: result.library }));
     await refreshWorkspace(activeChatId || undefined);
   } catch (actionError) {
-    setError(actionError instanceof Error ? actionError.message : "Failed to delete model.");
+    setError(actionError instanceof Error ? actionError.message : i18next.t("common:actionErrors.modelDelete", { defaultValue: "Failed to delete model." }));
   } finally {
     setBusyAction(null);
   }

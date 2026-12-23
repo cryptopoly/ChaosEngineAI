@@ -33,7 +33,7 @@ MIN_ONSET_SHARE = 0.02  # the strongest onset must add this share of a frame's s
 DECODE_TIMEOUT_S = 300
 ROUGH_NOTE = "Tempo, beats and sections are estimated from onsets and loudness; check them by ear and edit the sections if needed."
 NO_BEAT_NOTE = "No steady beat was found, so there are no beats; cuts follow the sections only."
-HINT_NOTE = "The tempo is the one the Music library track was made at; beats are placed on it."
+HINT_NOTE = "The tempo is the one the Music and Audio Library track was made at; beats are placed on it."
 
 
 class SongError(ValueError):
@@ -73,11 +73,11 @@ def library_source(item_id: str) -> tuple[Path, dict[str, Any]]:
 
     hint = "Use a track id from music_library list (make_music returns it as tracks[].id)."
     if not music_library.is_valid_id(item_id):
-        raise SongError(f"Unknown Music library item '{item_id[:40]}'. {hint}")
+        raise SongError(f"Unknown Music and Audio Library item '{item_id[:40]}'. {hint}")
     meta = music_library.get(item_id)
     path = music_library.audio_path(item_id)
     if meta is None or path is None:
-        raise SongError(f"The Music library item '{item_id[:40]}' is gone or has no audio file. {hint}")
+        raise SongError(f"The Music and Audio Library item '{item_id[:40]}' is gone or has no audio file. {hint}")
     return check_source(str(path)), meta
 
 

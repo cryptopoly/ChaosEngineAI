@@ -98,12 +98,12 @@ export function EffectsCard({ projectId, revision, playheadS, heldBy, disabled, 
             <div className="callout warning" role="note">
               <p>
                 {info.needed
-                  ? t("flow.timeline.effects.needsGet", { defaultValue: "No sound model is installed yet. Get {model} under Music > Models.", model: info.needed.name })
-                  : t("flow.timeline.effects.noModel", { defaultValue: "No sound model can run here. Install one under Music > Models." })}
+                  ? t("flow.timeline.effects.needsGet", { defaultValue: "No sound model is installed yet. Get {model} under Music and Audio > Models.", model: info.needed.name })
+                  : t("flow.timeline.effects.noModel", { defaultValue: "No sound model can run here. Install one under Music and Audio > Models." })}
               </p>
               {onOpenModels ? (
                 <button type="button" className="secondary-button" onClick={onOpenModels}>
-                  {t("flow.overview.models.openMusic", { defaultValue: "Open Music Models" })}
+                  {t("flow.overview.models.openMusic", { defaultValue: "Open Music and Audio Models" })}
                 </button>
               ) : null}
             </div>

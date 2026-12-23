@@ -16,6 +16,7 @@
  * Extracted as part of the v0.8.0 Phase 2c-6 refactor.
  */
 
+import i18next from "i18next";
 import {
   getGpuBundleStatus,
   getMlxVideoRuntime,
@@ -29,6 +30,7 @@ import type {
 } from "../../api";
 import { formatGpuBundleLabel } from "../../hooks/installLabels";
 import type { VideoRuntimeStatus } from "../../types";
+import { errorText } from "../../utils/errorText";
 
 
 type MlxVideoStatus = Awaited<ReturnType<typeof getMlxVideoRuntime>>;
@@ -56,7 +58,7 @@ export async function handleInstallVideoGpuRuntime(
       job = await startGpuBundleInstall();
       setGpuBundleJob(job);
     } catch (err) {
-      const message = `Failed to start GPU bundle install: ${err instanceof Error ? err.message : String(err)}`;
+      const message = i18next.t("studio:gpuInstall.start", { defaultValue: "Failed to start GPU bundle install: {reason}", reason: errorText(err) });
       setError(message);
       return { ok: false, output: message, capabilities: {} };
     }
@@ -85,16 +87,17 @@ export async function handleInstallVideoGpuRuntime(
     }
 
     if (job.phase === "error" || job.error) {
-      const rawMessage = job.error || job.message || "GPU bundle install failed.";
-      const hint = job.targetDir
-        ? ` See the install log below for per-step pip output. Target: ${job.targetDir}`
-        : " See the install log below for per-step pip output.";
-      const message = rawMessage + hint;
+      const rawMessage = job.error || job.message || i18next.t("studio:gpuInstall.failed", { defaultValue: "GPU bundle install failed." });
+      const hint = i18next.t("studio:gpuInstall.seeLog", { defaultValue: "See the install log below for per-step pip output." });
+      const target = job.targetDir
+        ? i18next.t("studio:gpuInstall.target", { defaultValue: "Target: {folder}", folder: job.targetDir })
+        : "";
+      const message = [rawMessage, hint, target].filter(Boolean).join(" ");
       setError(message);
       return { ok: false, output: message, capabilities: {} };
     }
     if (!job.done) {
-      const message = "GPU bundle install did not finish within 30 minutes. See the install log below.";
+      const message = i18next.t("studio:gpuInstall.timeout", { defaultValue: "GPU bundle install did not finish within 30 minutes. See the install log below." });
       setError(message);
       return { ok: false, output: message, capabilities: {} };
     }
@@ -151,10 +154,10 @@ export async function handleInstallVideoOutputDeps(
       // keep the pre-install status if the probe itself fails
     }
     if (failures.length > 0) {
-      const failureSummary = isMp4Only
-        ? "mp4 encoder install failed"
-        : "Video runtime package install failed";
-      const message = `${failureSummary}:\n${failures.join("\n")}`;
+      const reason = failures.join("\n");
+      const message = isMp4Only
+        ? i18next.t("studio:runErrors.mp4Encoder", { defaultValue: "mp4 encoder install failed: {reason}", reason })
+        : i18next.t("studio:runErrors.videoPackages", { defaultValue: "Video runtime package install failed: {reason}", reason });
       setError(message);
       return { ok: false, output: message, capabilities: {} };
     }
@@ -178,6 +181,11 @@ export async function refreshMlxVideoStatus(
 }
 
 
+function mlxVideoFailed(reason: string): string {
+  return i18next.t("studio:runErrors.mlxVideo", { defaultValue: "mlx-video install failed: {reason}", reason });
+}
+
+
 export async function handleInstallMlxVideo(
   deps: {
     setInstallingMlxVideo: (busy: boolean) => void;
@@ -191,12 +199,12 @@ export async function handleInstallMlxVideo(
   try {
     const result = await installPipPackage("mlx-video");
     if (!result.ok) {
-      setError(`mlx-video install failed: ${result.output.slice(0, 300)}`);
+      setError(mlxVideoFailed(result.output.slice(0, 300)));
     }
     await refreshMlxVideoStatus(setMlxVideoStatus);
     return result;
   } catch (err) {
-    const message = err instanceof Error ? err.message : "mlx-video install failed.";
+    const message = mlxVideoFailed(errorText(err));
     setError(message);
     return { ok: false, output: message, capabilities: {} };
   } finally {

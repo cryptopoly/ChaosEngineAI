@@ -668,7 +668,7 @@ export function useChat(
       if (!streamStarted) takeBackTurn();
       // Aborted by user — not a real error
       if (actionError instanceof DOMException && actionError.name === "AbortError") return;
-      const detail = actionError instanceof Error ? actionError.message : "Unknown error";
+      const detail = actionError instanceof Error ? actionError.message : t("common:actionErrors.unknown", { defaultValue: "Unknown error" });
       if (detail.includes("Load a model") || detail.includes("409")) {
         setError(t("replyFailed.noModel", { defaultValue: "No model is loaded. Select a model and try again." }));
       } else {

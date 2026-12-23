@@ -28,6 +28,7 @@ import { UpscaleSizeRow, sizeOffered } from "./UpscaleSizeRow";
 import { UpscaleSourceField } from "./UpscaleSourceField";
 import { UpscaleTiles } from "./UpscaleTiles";
 import { useUpscaleMedia } from "./useUpscaleMedia";
+import { useMfluxInstall } from "../../hooks/useMfluxInstall";
 import { errorText } from "../../utils/errorText";
 import { UPSCALE_POLL_MS, useUpscaleInstalls } from "./useUpscaleInstalls";
 import {
@@ -87,6 +88,7 @@ function useClipUrl(artifactId: string | null): string | null {
 export function VideoUpscaleTab({ onRevealPath, onOpenPath, onOpenGallery }: VideoUpscaleTabProps) {
   const { t } = useTranslation("studio");
   const installs = useUpscaleInstalls();
+  const mflux = useMfluxInstall(installs.refreshAddon);
   const { addon, models, modelId, qualityModels, qualityStatus, deinterlaceAvailable } = installs;
   const [source, setSource] = useState<UpscaleSource | null>(() => peekUpscaleRequest());
   const [pathInput, setPathInput] = useState(() => peekUpscaleRequest()?.path ?? "");
@@ -301,6 +303,7 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath, onOpenGallery }: Vid
         missing={missing}
         optionalDownloads={optionalDownloads(addon)}
         mfluxReady={addon?.mfluxReady !== false}
+        mflux={mflux}
         onDownloadOptional={(id) => installs.install([id])}
         installRunning={addon.job.running}
         onFast={(id) => {

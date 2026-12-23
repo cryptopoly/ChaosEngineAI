@@ -45,14 +45,14 @@ export function SongAttach({ disabled, onLibrary, onFile }: SongAttachProps) {
   return (
     <div className="song-attach">
       <div className="song-attach__library">
-        <label className="eyebrow" htmlFor="song-library-choice">{t("board.song.fromLibrary", { defaultValue: "From the Music library" })}</label>
+        <label className="eyebrow" htmlFor="song-library-choice">{t("board.song.fromLibrary", { defaultValue: "From the Music and Audio Library" })}</label>
         {tracks === null ? (
-          <p className="muted-text" role="status">{t("board.song.libraryLoading", { defaultValue: "Reading the Music library…" })}</p>
+          <p className="muted-text" role="status">{t("board.song.libraryLoading", { defaultValue: "Reading the Music and Audio Library…" })}</p>
         ) : tracks.length === 0 ? (
           <p className="muted-text">
             {failed
-              ? t("board.song.libraryFailed", { defaultValue: "The Music library could not be read. Choose a file instead." })
-              : t("board.song.libraryEmpty", { defaultValue: "No tracks in the Music library yet. Make one in Music, or choose a file." })}
+              ? t("board.song.libraryFailed", { defaultValue: "The Music and Audio Library could not be read. Choose a file instead." })
+              : t("board.song.libraryEmpty", { defaultValue: "No tracks in the Music and Audio Library yet. Make one in the Music and Audio Studio, or choose a file." })}
           </p>
         ) : (
           <div className="path-field__row">

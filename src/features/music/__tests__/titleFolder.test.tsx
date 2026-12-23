@@ -72,7 +72,7 @@ describe("MusicSaveFields", () => {
     const html = render("");
     expect(html).toContain("Title (optional)");
     expect(html).toContain('value="Night Drive"');
-    expect(html).toContain(">Music Library only</span>");
+    expect(html).toContain(">Music and Audio Library only</span>");
     expect(html).toContain(">Change…</button>");
     expect(html).not.toContain("Use the default");
     expect(html).not.toContain("mono-text");

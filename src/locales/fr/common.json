@@ -217,7 +217,7 @@
       "music": "Moteur musique occupé : {detail}",
       "musicBare": "Moteur musique occupé"
     },
-    "apiKeyAgentNote": "Les agents utilisent un jeton distinct, réglé dans Réglages > Intégrations > Accès des agents.",
+    "apiKeyAgentNote": "Les agents utilisent un jeton distinct, réglé dans Préférences > Intégrations > Accès des agents.",
     "lanWarning": {
       "title": "Ouvert à votre réseau",
       "body": "Toute personne de votre réseau qui a la clé API peut utiliser ce serveur : discuter avec vos modèles, les charger et les décharger, et créer des fichiers sur cet ordinateur. Ne partagez la clé qu'avec des personnes de confiance.",
@@ -1309,7 +1309,7 @@
     "description": "Exécute des modèles de chat safetensors, avec des brouillons DFlash quand il en existe. Il s’installe dans son propre environnement avec son propre PyTorch, donc il ne modifie jamais le runtime GPU utilisé pour les images et la vidéo. TriAttention ne fonctionne pas avec lui.",
     "installed": "vLLM {version} est installé dans {path}.",
     "notInstalled": "Non installé. vLLM {version} ira dans {path} ; le téléchargement fait plusieurs Go.",
-    "sharedUnused": "Un ancien vLLM {version} se trouve encore dans le dossier de paquets partagé {path}. L’app ne l’utilise plus et n’a rien supprimé. Il a pu remplacer le PyTorch du runtime GPU : relancez Installer le runtime GPU pour remettre la version testée. Pour libérer l’espace, supprimez le dossier vllm et son dossier vllm-*.dist-info.",
+    "sharedUnused": "Un ancien vLLM {version} se trouve encore dans le dossier de paquets partagé {path}. L’app ne l’utilise plus et n’a rien supprimé. Il a pu remplacer le PyTorch du runtime GPU : cliquez sur Réinstaller le runtime GPU dans Préférences > Diagnostic pour remettre la version testée. Pour libérer l’espace, supprimez le dossier vllm et son dossier vllm-*.dist-info.",
     "sharedInUse": "vLLM {version} se trouve dans le dossier de paquets partagé {path}, où il peut remplacer le PyTorch du runtime GPU. Installez vLLM ici pour le déplacer dans son propre environnement ; rien n’est supprimé de l’ancien dossier."
   },
   "acceleratorsBoostPack": {
@@ -1631,9 +1631,16 @@
     "processesStop": "Impossible d’arrêter les processus inactifs.",
     "download": "Échec du téléchargement",
     "downloadPause": "Impossible de suspendre le téléchargement",
-    "downloadDelete": "Impossible de supprimer le téléchargement"
+    "downloadDelete": "Impossible de supprimer le téléchargement",
+    "downloadOffline": "Le backend redémarre ou est injoignable. Relancez le téléchargement quand il sera de retour.",
+    "conversionSourceFirst": "Saisissez une référence de modèle ou un chemin local avant de lancer la conversion.",
+    "conversion": "Impossible de convertir le modèle.",
+    "modelUnload": "Impossible de décharger le modèle.",
+    "modelDelete": "Impossible de supprimer le modèle."
   },
   "tabLoad": {
-    "failed": "Impossible de charger cette page."
+    "failed": "Impossible de charger cette page.",
+    "reload": "Cette page ne se charge toujours pas. Recharger toute la fenêtre peut aider, mais cela arrête une réponse en cours, et le texte non envoyé ou non enregistré est perdu.",
+    "reloadWindow": "Recharger la fenêtre"
   }
 }

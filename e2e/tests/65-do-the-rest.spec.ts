@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures";
 import type { APIRequestContext, Page, Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { mockChat } from "./chatMocks";
-import { API_BASE, TOKEN, openProject, openProjectTab, writeFixtureMedia } from "./helpers";
+import { API_BASE, TOKEN, openProject, writeFixtureMedia } from "./helpers";
 
 // "Do the rest for me" (D0242, WP9; D0245) and the journey review's M1 and M7. The run home has no chat model: a run
 // that needs the writer later (here, for the shots) is refused before it picks anything (design review B1), even when

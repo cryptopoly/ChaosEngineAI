@@ -360,8 +360,8 @@ describe("the film's score on the Sound stage (review 2026-12-15, item 4)", () =
     expect(scoreLine(t, { ...base, model: { id: "ace", name: "ACE-Step 1.5" }, needed: null }))
       .toBe("Makes 64 s of music from the brief with ACE-Step 1.5, on the music lane.");
     expect(scoreLine(t, { ...base, model: null, needed: { id: "ace", name: "ACE-Step 1.5", installed: false } }))
-      .toBe("No music model can run here. The score needs ACE-Step 1.5: get it under Music > Models.");
-    expect(scoreLine(t, { ...base, model: null, needed: null })).toContain("install one under Music > Models");
+      .toBe("No music model can run here. The score needs ACE-Step 1.5: get it under Music and Audio > Models.");
+    expect(scoreLine(t, { ...base, model: null, needed: null })).toContain("install one under Music and Audio > Models");
   });
 
   it("opens the Timeline when the button is not drawn in place", () => {

@@ -6,7 +6,7 @@
     "stackTrace": "堆疊追蹤",
     "noJsStack": "(未擷取 JS 堆疊)",
     "componentStack": "元件堆疊",
-    "hint": "前端錯誤也會出現在 webview 主控台中(在發行版中右鍵點擊 → 檢查元素,或使用 npm run dev 執行應用程式)。後端記錄在 診斷 分頁中可見。"
+    "hint": "前端錯誤也會出現在 webview 主控台中(在發行版中右鍵點擊 → 檢查元素,或使用 npm run dev 執行應用程式)。後端記錄可在「偏好設定 > 診斷」中查看。"
   },
   "musicModelsFailed": "無法載入音樂模型。"
 }

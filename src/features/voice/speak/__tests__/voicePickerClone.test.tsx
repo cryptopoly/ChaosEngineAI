@@ -52,7 +52,7 @@ describe("the picker's Clone a voice card (UX audit change 5)", () => {
 
   it("gives the Mac-only note without a button elsewhere", () => {
     const html = render(false);
-    expect(html).toContain("Voice cloning runs on Apple Silicon Macs for now.");
+    expect(html).toContain("Cloning a voice needs an Apple Silicon Mac or an NVIDIA GPU.");
     expect(html).not.toContain("Open Voice setup");
   });
 });

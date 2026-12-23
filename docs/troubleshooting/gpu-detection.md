@@ -35,6 +35,9 @@ First run `nvidia-smi` in a terminal. If it fails, install or repair the NVIDIA 
 This bar shows when the card is there but image and video generation cannot use it. Click **Install CUDA torch** in the
 bar, or **Install GPU runtime** in Image Studio or Video Studio. Restart when the app asks for it.
 
+If pictures or clips run but a message names a missing package, click **Install GPU runtime again** in
+**Settings > Diagnostics**.
+
 From a terminal:
 
 ```bash

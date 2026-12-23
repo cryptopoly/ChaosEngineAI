@@ -141,7 +141,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         <p className="error-boundary__hint">
           {bt(
             "boundary.hint",
-            "Frontend errors also appear in the webview console (right-click → Inspect Element in release builds, or run the app with npm run dev). Backend logs are visible in the Diagnostics tab.",
+            "Frontend errors also appear in the webview console (right-click → Inspect Element in release builds, or run the app with npm run dev). Backend logs are visible under Settings > Diagnostics.",
           )}
         </p>
       </div>

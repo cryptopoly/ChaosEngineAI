@@ -12,6 +12,7 @@
  * Extracted as part of the v0.8.0 Phase 2c-6 refactor.
  */
 
+import i18next from "i18next";
 import {
   cancelVideoDownload,
   deleteVideoDownload,
@@ -91,7 +92,7 @@ export async function handleVideoDownload(
     void refreshVideoData();
   } catch (err) {
     if (isTransientNetworkError(err)) {
-      setError("Backend is restarting or temporarily unreachable. Try the download again when it is online.");
+      setError(i18next.t("common:actionErrors.downloadOffline", { defaultValue: "The backend is restarting or cannot be reached. Start the download again when it is back." }));
       setActiveVideoDownloads((prev) => {
         const next = { ...prev };
         delete next[activeKey];
@@ -99,7 +100,7 @@ export async function handleVideoDownload(
       });
       return;
     }
-    setError(err instanceof Error ? err.message : "Video download failed");
+    setError(err instanceof Error ? err.message : i18next.t("common:actionErrors.download", { defaultValue: "Download failed" }));
     setActiveVideoDownloads((prev) => ({
       ...prev,
       [activeKey]: failedDownloadStatus(repo, String(err)),
@@ -120,7 +121,7 @@ export async function handleCancelVideoDownload(
     const download = await cancelVideoDownload(repo);
     setActiveVideoDownloads((prev) => ({ ...prev, [repo]: download }));
   } catch (err) {
-    setError(err instanceof Error ? err.message : "Could not pause video download");
+    setError(err instanceof Error ? err.message : i18next.t("common:actionErrors.downloadPause", { defaultValue: "Could not pause download" }));
   }
 }
 
@@ -140,6 +141,6 @@ export async function handleDeleteVideoDownload(
     setActiveVideoDownloads(buildDownloadStatusMap(statuses));
     await refreshVideoData();
   } catch (err) {
-    setError(err instanceof Error ? err.message : "Could not delete video download");
+    setError(err instanceof Error ? err.message : i18next.t("common:actionErrors.downloadDelete", { defaultValue: "Could not delete download" }));
   }
 }

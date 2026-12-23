@@ -13,7 +13,7 @@ export interface KokoroInfo {
 export interface VoiceCatalog {
   voices: VoiceEntry[];
   models: VoiceModelRow[];
-  /** Preset, designed and cloned voices run on Apple Silicon Macs for now. */
+  /** Preset, designed and cloned voices need an Apple Silicon Mac or an NVIDIA GPU with the speech GPU part. */
   modelsAvailable: boolean;
   /** Cloned voices can be listed and used from this window. */
   cloneAllowed: boolean;

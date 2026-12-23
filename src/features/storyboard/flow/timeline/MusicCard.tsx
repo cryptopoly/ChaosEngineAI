@@ -171,12 +171,12 @@ export function MusicCard({ projectId, revision, info, infoError, heldBy, disabl
             <div className="callout warning" role="note">
               <p>
                 {info.needed
-                  ? t("flow.timeline.music.needs", { defaultValue: "No music model is installed yet. Get {model} under Music > Models.", model: info.needed.name })
+                  ? t("flow.timeline.music.needs", { defaultValue: "No music model is installed yet. Get {model} under Music and Audio > Models.", model: info.needed.name })
                   : t("flow.timeline.music.noModel", { defaultValue: "No music model can run here. {reason}", reason: info.reason ?? "" })}
               </p>
               {onOpenModels ? (
                 <button type="button" className="secondary-button" onClick={() => onOpenModels(info.needed?.id)}>
-                  {t("flow.overview.models.openMusic", { defaultValue: "Open Music Models" })}
+                  {t("flow.overview.models.openMusic", { defaultValue: "Open Music and Audio Models" })}
                 </button>
               ) : null}
             </div>

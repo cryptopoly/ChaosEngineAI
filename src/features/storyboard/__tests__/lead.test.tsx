@@ -390,7 +390,7 @@ describe("a stopped run's notes in its card", () => {
     expect(html).toContain("2 pictures were made before the cast picture, so the cast went in as words only.");
     expect(html).toContain("Shot 2 took 3 tries.");
     expect(html).toContain("Shot 4 failed and still needs a look.");
-    expect(html).toContain("Get a music model and its pack in Music.");
+    expect(html).toContain("Get a music model and its pack under Music and Audio &gt; Models.");
     // While the run works there is nothing to read yet.
     const working = snapshot({ run: run() });
     expect(renderToStaticMarkup(

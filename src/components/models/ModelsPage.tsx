@@ -26,7 +26,6 @@ export interface ModelsPageColumn {
   detail?: boolean;
 }
 
-
 /** The row of every Models page: name, size, memory and fit, status, action. */
 export const MODELS_ROW_GRID = "minmax(0, 2.6fr) minmax(72px, 0.6fr) minmax(128px, 1fr) minmax(96px, 0.7fr) 176px";
 
@@ -307,7 +306,6 @@ export function ModelsPage<E extends ModelEntry>(props: ModelsPageProps<E>) {
               onSortChange(id, option?.defaultDir ?? "desc");
             },
           }}
-          hasActiveFilters={hasActiveFilters}
           onClear={clearAll}
         />
       </Panel>

@@ -35,10 +35,6 @@ export function fitZoomIndex(totalS: number, widthPx: number): number {
   return best;
 }
 
-export function timeToPx(timeS: number, pps: number): number {
-  return timeS * pps;
-}
-
 export function pxToTime(px: number, pps: number): number {
   return pps > 0 ? px / pps : 0;
 }
@@ -103,21 +99,6 @@ export function snapEdges(spans: Pick<StoryboardShotSpan, "start" | "end">[], pl
     edges.add(round(span.end, 3));
   }
   return [...edges].sort((a, b) => a - b);
-}
-
-/** A time pulled to the nearest edge within SNAP_PX, else rounded to the 0.1 s grid. */
-export function snapTime(timeS: number, pps: number, edges: number[]): number {
-  const limit = SNAP_PX / Math.max(1, pps);
-  let best: number | null = null;
-  let bestDistance = limit;
-  for (const edge of edges) {
-    const distance = Math.abs(edge - timeS);
-    if (distance <= bestDistance) {
-      best = edge;
-      bestDistance = distance;
-    }
-  }
-  return best ?? round(Math.round(timeS / GRID_S) * GRID_S, 3);
 }
 
 /** Snap a clip by its start or its end, whichever is closer to an edge; keeps the length. */
@@ -189,13 +170,6 @@ export function dropToAnchor(
   }
   const shot = under ?? spans[0];
   return { anchor: { shotId: shot.id, offset: round(at - shot.start, 2) } };
-}
-
-export const NUDGE_S = 0.1;
-export const NUDGE_BIG_S = 1;
-
-export function nudgeAmount(shift: boolean): number {
-  return shift ? NUDGE_BIG_S : NUDGE_S;
 }
 
 const MAX_OFFSET = 3600;

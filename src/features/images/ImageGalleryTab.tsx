@@ -48,11 +48,9 @@ export interface ImageGalleryTabProps {
   imageGallerySort: ImageGallerySort;
   onImageGallerySortChange: (value: ImageGallerySort) => void;
   imageGalleryModelOptions: { id: string; name: string }[];
-  imageGalleryModelCount: number;
   imageGalleryRealCount: number;
   imageGalleryPlaceholderCount: number;
   imageGalleryWarningCount: number;
-  imageGalleryHasActiveFilters: boolean;
   onActiveTabChange: (tab: TabRequest) => void;
   onOpenImageStudio: (modelId?: string) => void;
   onResetImageGalleryFilters: () => void;

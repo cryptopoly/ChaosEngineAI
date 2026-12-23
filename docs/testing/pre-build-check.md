@@ -1,17 +1,17 @@
 # Pre-build check
 
 `scripts/pre-build-check.sh` is the canonical gate that runs before every
-release. It runs the nine shared checks, then its own three, prints a
-`PASS / FAIL / WARN` summary after each part, and exits non-zero on any
-failure.
+release. It runs the nine shared checks, then the type check of the browser
+tests (`tsc --noEmit -p e2e`) and its own three, prints a `PASS / FAIL / WARN`
+summary after each part, and exits non-zero on any failure.
 
 ```bash
 ./scripts/pre-build-check.sh
 ```
 
 The checks themselves are in `scripts/pre-build-check.mjs`, which also runs
-alone (`npm run pre-build-check`). The `.sh` runs that file, then the three
-checks only it has: the upstream freshness report, the draft-mtp probe of
+alone (`npm run pre-build-check`). The `.sh` runs that file, then the type
+check of the browser tests and the three checks only it has: the upstream freshness report, the draft-mtp probe of
 `llama-server`, and the E2E smoke.
 
 ## What each phase validates
@@ -87,7 +87,7 @@ snapshot reports `recentOrphanedWorkers == []`. Wall time: < 60 s.
 ## Output
 
 The shared checks end with a summary like this one; the `.sh` prints a second
-one for its own three:
+one for the type check of the browser tests and its own three:
 
 ```
 === Summary ===

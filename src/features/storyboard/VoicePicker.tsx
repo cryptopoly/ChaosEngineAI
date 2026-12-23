@@ -13,8 +13,6 @@ import { useVoiceList } from "./useVoiceList";
 import { canPlaySample, groupVoices, voiceLabel } from "./voicePickerLogic";
 import "./voices/voices.css";
 
-export { voiceDisplayName } from "./useVoiceList";
-
 export interface VoicePickerProps {
   value: string | null;
   disabled?: boolean;

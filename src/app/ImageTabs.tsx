@@ -54,7 +54,6 @@ export function ImageStudioView({ ctx }: { ctx: AppTabContext }) {
   const {
     workspace,
     imgState,
-    tauriBackend,
     busy,
     busyAction,
     backendOnline,
@@ -86,7 +85,6 @@ export function ImageStudioView({ ctx }: { ctx: AppTabContext }) {
       imageRuntimeLoadedDifferentModel={imgState.imageRuntimeLoadedDifferentModel}
       loadedImageVariant={imgState.loadedImageVariant}
       imageRuntimeStatus={imgState.imageRuntimeStatus}
-      tauriBackend={tauriBackend}
       busy={busy}
       busyAction={busyAction}
       imageBusy={imgState.imageBusy}
@@ -119,7 +117,6 @@ export function ImageStudioView({ ctx }: { ctx: AppTabContext }) {
       onImageFp8LayerwiseCastingChange={imgState.setImageFp8LayerwiseCasting}
       isAppleSiliconHost={isAppleSilicon}
       hostSystem={workspace.system}
-      imageRatioId={imgState.imageRatioId}
       imageWidth={imgState.imageWidth}
       onImageWidthChange={imgState.setImageWidth}
       imageHeight={imgState.imageHeight}
@@ -137,10 +134,8 @@ export function ImageStudioView({ ctx }: { ctx: AppTabContext }) {
       imageOutputs={imgState.imageOutputs}
       recentImageOutputs={imgState.recentImageOutputs}
       onActiveTabChange={setActiveTab}
-      onOpenImageStudio={imgState.openImageStudio}
       onOpenImageGallery={imgState.openImageGallery}
       onSubmitImageGeneration={(options) => void imgState.submitImageGeneration(undefined, options)}
-      onApplyImageRatioPreset={imgState.applyImageRatioPreset}
       onApplyImageQuality={imgState.applyImageQuality}
       onPreloadImageModel={(variant) => void imgState.handlePreloadImageModel(variant)}
       onUnloadImageModel={(variant) => void imgState.handleUnloadImageModel(variant)}
@@ -193,11 +188,9 @@ export function ImageGalleryView({ ctx }: { ctx: AppTabContext }) {
       imageGallerySort={imgState.imageGallerySort}
       onImageGallerySortChange={imgState.setImageGallerySort}
       imageGalleryModelOptions={imgState.imageGalleryModelOptions}
-      imageGalleryModelCount={imgState.imageGalleryModelCount}
       imageGalleryRealCount={imgState.imageGalleryRealCount}
       imageGalleryPlaceholderCount={imgState.imageGalleryPlaceholderCount}
       imageGalleryWarningCount={imgState.imageGalleryWarningCount}
-      imageGalleryHasActiveFilters={imgState.imageGalleryHasActiveFilters}
       onActiveTabChange={setActiveTab}
       onOpenImageStudio={imgState.openImageStudio}
       onResetImageGalleryFilters={imgState.resetImageGalleryFilters}

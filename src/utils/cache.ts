@@ -82,15 +82,6 @@ export function detectBitsPerWeight(haystack: string): number {
   return 16;
 }
 
-export function compareOptionalNumber(left: number | null | undefined, right: number | null | undefined, dir: 1 | -1) {
-  const leftKnown = typeof left === "number" && Number.isFinite(left);
-  const rightKnown = typeof right === "number" && Number.isFinite(right);
-  if (leftKnown && rightKnown) return dir * ((left as number) - (right as number));
-  if (leftKnown && !rightKnown) return -1;
-  if (!leftKnown && rightKnown) return 1;
-  return 0;
-}
-
 export interface CacheFitStatus {
   label: string;
   className: string;

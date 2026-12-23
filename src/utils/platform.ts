@@ -9,7 +9,7 @@ import type { SystemStats } from "../types";
  * ``workspace.system`` which the backend already populates from
  * ``platform.system()`` + ``platform.machine()``.
  *
- * The three checks here are the ones that actually gate UI today:
+ * The two checks here are the ones that actually gate UI today:
  *
  *   - ``isAppleSiliconHost`` — Darwin + arm64. MLX, MLX-LM, MLX-VLM,
  *     mlx-video, mflux, MTPLX, TensorFold, dflash-mlx, turboquant-mlx-full all
@@ -23,11 +23,6 @@ import type { SystemStats } from "../types";
  *     sageattention, dflash (CUDA package), triattention, kvpress
  *     all need a CUDA-class GPU. macOS hosts can't reach
  *     these regardless of GPU brand (no CUDA drivers on macOS).
- *
- *   - ``isIntelMac`` — Darwin + x86_64. Rare today but worth gating
- *     separately because the user gets neither Apple-Silicon-only
- *     MLX nor (typically) CUDA, so the UI should be honest about
- *     the empty option set.
  *
  * All checks accept a missing / partial ``system`` so the early-paint
  * skeleton state never crashes a surface. ``undefined`` reads as
@@ -79,15 +74,6 @@ export function hasNvidiaGpu(system: SystemLike): boolean {
   const vram = system?.gpuVramTotalGb;
   if (vram === undefined) return true;
   return typeof vram === "number" && vram > 0;
-}
-
-/** True when ``system`` describes an Intel Mac (rare in 2026 but
- * still shipping — neither MLX nor CUDA applies). */
-export function isIntelMac(system: SystemLike): boolean {
-  if (!system) return false;
-  const platform = normalize(system.platform);
-  const arch = normalize(system.arch);
-  return platform === "darwin" && (arch === "x86_64" || arch === "amd64");
 }
 
 
@@ -198,26 +184,4 @@ export function isVariantCompatibleWithHost(
   if (gate === "apple-silicon") return isAppleSiliconHost(system);
   if (gate === "cuda") return hasNvidiaGpu(system);
   return true;
-}
-
-interface FamilyLike<V> {
-  variants: V[];
-}
-
-/** Drop the chat-catalog variants this host cannot run (MLX, MTPLX and
- * TensorFold rows on Windows / Linux, vLLM rows on a Mac) and the families
- * left with none, so Discover only lists what the user can launch. */
-export function filterFamiliesForHost<V extends VariantLikeChat, F extends FamilyLike<V>>(
-  families: F[],
-  system: SystemLike,
-): F[] {
-  if (!system) return families;
-  return families
-    .map((family) => ({
-      ...family,
-      variants: family.variants.filter((variant) =>
-        isVariantCompatibleWithHost(chatVariantPlatformGate(variant), system),
-      ),
-    }))
-    .filter((family) => family.variants.length > 0);
 }

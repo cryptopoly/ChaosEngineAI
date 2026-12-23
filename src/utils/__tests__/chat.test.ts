@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { isBehind, isUnsavedEmptySession, mergeBackendSessions, mergeReadSession, retryTurn, sessionPreview, sortSessions, titleFromPrompt, uniqueSessionTitle, updateSessionCopy, upsertSession } from "../chat";
+import { isBehind, isUnsavedEmptySession, mergeBackendSessions, mergeReadSession, retryTurn, sortSessions, titleFromPrompt, uniqueSessionTitle, updateSessionCopy, upsertSession } from "../chat";
 import type { ChatMessage, ChatSession, SessionDocument } from "../../types";
 
 function makeSession(overrides: Partial<ChatSession>): ChatSession {
   return {
     id: "a",
     title: "Test",
-    updatedAt: new Date().toISOString(),
+    updatedAt: "2026-01-01T00:00:00.000Z",
     model: "test-model",
     cacheLabel: "none",
     messages: [],
@@ -243,24 +243,6 @@ describe("upsertSession()", () => {
     const session = makeSession({ id: "x" });
     const result = upsertSession([], session);
     expect(result).toEqual([session]);
-  });
-});
-
-describe("sessionPreview()", () => {
-  it("returns text of the last message", () => {
-    const session = makeSession({
-      id: "a",
-      messages: [
-        { role: "user", text: "Hello" } as any,
-        { role: "assistant", text: "Hi there" } as any,
-      ],
-    });
-    expect(sessionPreview(session)).toBe("Hi there");
-  });
-
-  it("returns fallback for empty messages", () => {
-    const session = makeSession({ id: "a", messages: [] });
-    expect(sessionPreview(session)).toBe("No messages yet");
   });
 });
 

@@ -15,7 +15,6 @@ import {
   MAX_SIDE,
   NO_MEDIA,
   defaultModelId,
-  defaultSizeChoice,
   deinterlaceDefault,
   durationText,
   etaParts,
@@ -112,7 +111,6 @@ describe("size choice against the limit", () => {
     expect(sizeRequest("1440p", { width: 640, height: 360 })).toEqual({ width: 2560, height: 1440 });
     expect(sizeRequest("1440p", null)).toBeNull();
     expect(sizeRequest("4x", { width: 1920, height: 1080 })).toBeNull();
-    expect(defaultSizeChoice({ width: 2560, height: 1440 })).toBe("2160p"); // 2x is 5120 wide
   });
 });
 

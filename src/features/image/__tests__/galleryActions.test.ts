@@ -28,7 +28,7 @@ function form(imageOutputs: ImageOutputArtifact[] = []) {
   const deps = {
     makerUnusable: null as string | null,
     setSelectedImageModelId: (id: string) => { state.model = id; }, setImagePrompt: (text: string) => { state.prompt = text; }, setImageNegativePrompt: noop, setImageWidth: noop, setImageHeight: noop,
-    setImageSteps: noop, setImageGuidance: noop, setImageBatchSize: noop, setImageRatioId: noop, setImageQualityPreset: noop,
+    setImageSteps: noop, setImageGuidance: noop, setImageBatchSize: noop, setImageQualityPreset: noop,
     setImageUseRandomSeed: noop, setImageSeedInput: noop,
     openImageStudio: () => { state.error = null; state.studioOpened += 1; },
     imageOutputs,

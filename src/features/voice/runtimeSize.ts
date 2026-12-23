@@ -13,13 +13,6 @@ export const ADDON_GB: Record<string, number> = {
   "stt-gpu": 2.9,
 };
 
-/** The runtime with these add-ons, rounded to one decimal (unknown ids count nothing). */
-export function runtimeInstallGb(addons: Iterable<string>): number {
-  let total = RUNTIME_BASE_GB;
-  for (const id of addons) total += ADDON_GB[id] ?? 0;
-  return Math.round(total * 10) / 10;
-}
-
 /** One add-on's size for its label: "330 MB" below 1 GB, else "5.7 GB". */
 export function addonSizeText(id: string): string {
   const gb = ADDON_GB[id] ?? 0;

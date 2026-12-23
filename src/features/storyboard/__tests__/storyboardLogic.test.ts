@@ -7,33 +7,16 @@ import {
   classifyFailure,
   draftFromShot,
   drawerEscapeAction,
-  effectiveShotStatus,
   emptyThumbState,
   hasNoPrompt,
   importKindOf,
-  isBareKey,
-  liveShotStates,
   mapWithLimit,
   missingShotIds,
-  moveItem,
-  nextTakeIndex,
-  primaryPass,
-  reorderByDrop,
-  reorderByStep,
-  rovingTakeIndex,
-  SLOW_STILL_SECONDS,
-  secondsPerStill,
-  shotCardClassName,
-  shotNeedsWork,
   shotPatchFromDraft,
   sortByRecent,
-  staleAfterShot,
   thumbnailOf,
   toggleReference,
-  transitionWith,
   trapTabTarget,
-  unlockedShotIds,
-  unwrittenShotIds,
 } from "../storyboardLogic";
 
 function take(id: string, extra: Partial<StoryboardTake> = {}): StoryboardTake {
@@ -54,71 +37,12 @@ function batch(results: StoryboardBatchRecord["results"], state: StoryboardBatch
 }
 
 describe("shot card state", () => {
-  it("maps each status to a state class and adds locked on top", () => {
-    for (const status of ["idle", "queued", "running", "done", "failed", "stale", "missing"] as const) {
-      expect(shotCardClassName(status, false)).toBe(`shot-card shot-card--${status}`);
-    }
-    expect(shotCardClassName("done", true)).toBe("shot-card shot-card--done shot-card--locked");
-  });
-
-  it("lets the live batch state win over the stored status", () => {
-    const s = shot("s1", { status: "done" });
-    expect(effectiveShotStatus(s, "running")).toBe("running");
-    expect(effectiveShotStatus(s, undefined)).toBe("done");
-  });
-
-  it("reads live states from an unfinished batch only, running over queued", () => {
-    const live = liveShotStates(
-      batch([
-        { shotId: "a", kind: "still", state: "done", takeId: null, error: null },
-        { shotId: "a", kind: "clip", state: "running", takeId: null, error: null },
-        { shotId: "b", kind: "still", state: "queued", takeId: null, error: null },
-        { shotId: "b", kind: "clip", state: "queued", takeId: null, error: null },
-      ]),
-    );
-    expect(live.get("a")).toBe("running");
-    expect(live.get("b")).toBe("queued");
-    expect(liveShotStates(batch([{ shotId: "a", kind: "still", state: "queued", takeId: null, error: null }], "done")).size).toBe(0);
-    expect(liveShotStates(null).size).toBe(0);
-  });
-
-  it("names the shot a stale shot continues from only when it starts from the previous shot", () => {
-    const shots = [shot("a"), shot("b", { status: "stale", startFrom: "previous-shot" }), shot("c", { status: "stale" })];
-    expect(staleAfterShot(shots, 1)).toBe(0);
-    expect(staleAfterShot(shots, 2)).toBeNull();
-    expect(staleAfterShot(shots, 0)).toBeNull();
-  });
-
   it("shows the still of the active take, else its clip", () => {
     const both = shot("a", { takes: [take("t1", { still: "media/a/t1/still.png", clip: "media/a/t1/clip.mp4" })], activeTake: "t1" });
     const clipOnly = shot("b", { takes: [take("t1", { clip: "media/b/t1/clip.mp4" })], activeTake: "t1" });
     expect(thumbnailOf(both)).toEqual({ kind: "still", path: "media/a/t1/still.png" });
     expect(thumbnailOf(clipOnly)).toEqual({ kind: "clip", path: "media/b/t1/clip.mp4" });
     expect(thumbnailOf(shot("c"))).toBeNull();
-  });
-});
-
-describe("takes strip keyboard model", () => {
-  it("moves with arrows, Home and End, clamped at the ends", () => {
-    expect(nextTakeIndex(1, 4, "ArrowRight")).toBe(2);
-    expect(nextTakeIndex(3, 4, "ArrowRight")).toBe(3);
-    expect(nextTakeIndex(1, 4, "ArrowLeft")).toBe(0);
-    expect(nextTakeIndex(0, 4, "ArrowLeft")).toBe(0);
-    expect(nextTakeIndex(2, 4, "Home")).toBe(0);
-    expect(nextTakeIndex(0, 4, "End")).toBe(3);
-  });
-
-  it("ignores other keys and an empty strip", () => {
-    expect(nextTakeIndex(0, 3, "a")).toBeNull();
-    expect(nextTakeIndex(0, 0, "ArrowRight")).toBeNull();
-  });
-
-  it("makes exactly one take tabbable: the focused one, else the active one, else the first", () => {
-    const ids = ["t1", "t2", "t3"];
-    expect(rovingTakeIndex(ids, "t2", null)).toBe(1);
-    expect(rovingTakeIndex(ids, "t2", 2)).toBe(2);
-    expect(rovingTakeIndex(ids, null, null)).toBe(0);
-    expect(rovingTakeIndex(ids, "gone", null)).toBe(0);
   });
 });
 
@@ -169,7 +93,7 @@ describe("which shots a batch makes", () => {
     expect(missingShotIds([...shots, still])).toEqual(["a", "f"]);
   });
 
-  it("leaves shots with no prompt out of Make and names them (review 2026-12-15)", () => {
+  it("leaves shots with no prompt out of Make (review 2026-12-15)", () => {
     const blank = shot("g", { stillPrompt: "" });
     // A still imported into an empty shot: its clip has nothing to be made from.
     const imported = shot("h", { stillPrompt: "", takes: [take("t1", { still: "media/h/t1/still.png" })], activeTake: "t1", status: "done" });
@@ -180,67 +104,6 @@ describe("which shots a batch makes", () => {
     for (const s of [fromPrevious, titled, shot("l")]) expect(hasNoPrompt(s)).toBe(false);
     const shots = [shot("a"), blank, imported, motionOnly, fromPrevious, titled];
     expect(missingShotIds(shots)).toEqual(["a", "j", "k"]);
-    expect(unwrittenShotIds(shots)).toEqual(["g", "h", "i"]);
-    expect(unlockedShotIds(shots)).toEqual(["a", "j", "k"]);
-    // ... and a still with no prompt and no clip is not "done".
-    expect(effectiveShotStatus(imported, undefined)).toBe("idle");
-    expect(effectiveShotStatus(imported, "running")).toBe("running");
-    expect(effectiveShotStatus({ ...imported, stillPrompt: "x" }, undefined)).toBe("done");
-  });
-
-  it("makes all unlocked: every unlocked shot a batch can work on, taken or not", () => {
-    const shots = [shot("a"), withTake("b"), shot("c", { locked: true }), shot("d", { startFrom: "upload" })];
-    expect(unlockedShotIds(shots)).toEqual(["a", "b"]);
-  });
-
-  it("matches the backend rule for what needs work", () => {
-    expect(shotNeedsWork(shot("a"))).toBe(true);
-    expect(shotNeedsWork(withTake("b"))).toBe(false);
-    expect(shotNeedsWork(withTake("c", { redo: true }))).toBe(true);
-    expect(shotNeedsWork(withTake("d", { status: "stale" }))).toBe(true);
-    expect(shotNeedsWork(shot("e", { startFrom: "upload" }))).toBe(false);
-  });
-});
-
-describe("reorder", () => {
-  it("moves an item and clamps the target", () => {
-    expect(moveItem(["a", "b", "c"], 0, 2)).toEqual(["b", "c", "a"]);
-    expect(moveItem(["a", "b", "c"], 2, -4)).toEqual(["c", "a", "b"]);
-    const same = ["a", "b"];
-    expect(moveItem(same, 1, 1)).toBe(same);
-  });
-
-  it("steps one place with the buttons and refuses to leave the list", () => {
-    expect(reorderByStep(["a", "b", "c"], "b", -1)).toEqual(["b", "a", "c"]);
-    expect(reorderByStep(["a", "b", "c"], "b", 1)).toEqual(["a", "c", "b"]);
-    expect(reorderByStep(["a", "b", "c"], "a", -1)).toBeNull();
-    expect(reorderByStep(["a", "b", "c"], "c", 1)).toBeNull();
-    expect(reorderByStep(["a"], "zz", 1)).toBeNull();
-  });
-
-  it("drops a dragged shot onto another and ignores a drop on itself", () => {
-    expect(reorderByDrop(["a", "b", "c"], "a", "c")).toEqual(["b", "c", "a"]);
-    expect(reorderByDrop(["a", "b", "c"], "c", "a")).toEqual(["c", "a", "b"]);
-    expect(reorderByDrop(["a", "b"], "a", "a")).toBeNull();
-    expect(reorderByDrop(["a", "b"], "a", "x")).toBeNull();
-  });
-
-  it("always keeps every id exactly once", () => {
-    const order = reorderByDrop(["a", "b", "c", "d"], "b", "d") as string[];
-    expect([...order].sort()).toEqual(["a", "b", "c", "d"]);
-  });
-});
-
-describe("transitions", () => {
-  it("a cut has no length; switching to crossfade starts at half a second", () => {
-    expect(transitionWith({ type: "crossfade", seconds: 1 }, { type: "cut" })).toEqual({ type: "cut", seconds: 0 });
-    expect(transitionWith({ type: "cut", seconds: 0 }, { type: "crossfade" })).toEqual({ type: "crossfade", seconds: 0.5 });
-  });
-
-  it("clamps the crossfade length to 0.1 to 5 s", () => {
-    expect(transitionWith({ type: "crossfade", seconds: 1 }, { seconds: 99 }).seconds).toBe(5);
-    expect(transitionWith({ type: "crossfade", seconds: 1 }, { seconds: 0 }).seconds).toBe(0.1);
-    expect(transitionWith({ type: "crossfade", seconds: 1 }, { seconds: Number.NaN }).seconds).toBe(0.5);
   });
 });
 
@@ -319,13 +182,6 @@ describe("shot editor keys", () => {
     expect(trapTabTarget(5, -1, true)).toBe(4);
     expect(trapTabTarget(0, -1, false)).toBeNull();
   });
-
-  it("ignores card shortcuts that carry Cmd, Ctrl or Alt", () => {
-    expect(isBareKey({ metaKey: false, ctrlKey: false, altKey: false })).toBe(true);
-    expect(isBareKey({ metaKey: true, ctrlKey: false, altKey: false })).toBe(false);
-    expect(isBareKey({ metaKey: false, ctrlKey: true, altKey: false })).toBe(false);
-    expect(isBareKey({ metaKey: false, ctrlKey: false, altKey: true })).toBe(false);
-  });
 });
 
 describe("mapWithLimit", () => {
@@ -350,35 +206,5 @@ describe("emptyThumbState", () => {
     expect(emptyThumbState({ shots: [] })).toBe("noShots");
     expect(emptyThumbState({ shots: [shot("a"), shot("b")] })).toBe("noTakes");
     expect(emptyThumbState({ shots: [shot("a"), shot("b", { takes: [take("t")] })] })).toBe("noPreview");
-  });
-});
-
-describe("primary pass button (FU-188 item 3)", () => {
-  const fresh = [shot("a"), shot("b"), shot("c")];
-  const slow = { stills: 3, stillSeconds: 3 * 540 };
-  const fast = { stills: 3, stillSeconds: 3 * 15 };
-
-  it("makes drafts primary on a fresh film whose still model is slow", () => {
-    expect(primaryPass(fresh, 3, slow)).toBe("drafts");
-    expect(primaryPass(fresh, 3, { stills: 1, stillSeconds: SLOW_STILL_SECONDS })).toBe("drafts");
-  });
-
-  it("keeps Make primary with a fast or unknown still model", () => {
-    expect(primaryPass(fresh, 3, fast)).toBe("make");
-    expect(primaryPass(fresh, 3, null)).toBe("make");
-    expect(primaryPass(fresh, 3, { stills: 3, stillSeconds: null })).toBe("make");
-    expect(primaryPass(fresh, 3, { stills: 0, stillSeconds: 0 })).toBe("make");
-  });
-
-  it("keeps Make primary once any shot has a take, and has no primary with nothing missing", () => {
-    const started = [shot("a", { takes: [take("t")], activeTake: "t" }), shot("b"), shot("c")];
-    expect(primaryPass(started, 2, slow)).toBe("make");
-    expect(primaryPass(fresh, 0, slow)).toBeNull();
-    expect(primaryPass([], 0, slow)).toBeNull();
-  });
-
-  it("reads seconds per still from the estimate", () => {
-    expect(secondsPerStill({ stills: 4, stillSeconds: 100 })).toBe(25);
-    expect(secondsPerStill(undefined)).toBeNull();
   });
 });

@@ -8,18 +8,15 @@ export interface QualityTagProps {
   quality: StoryboardTakeQuality | null | undefined;
   /** The film's size, named in the explanation. */
   target?: StoryboardSize | null;
-  /** `corner`: over a picture; `inline`: beside text; `mini`: just "Draft" on a small thumbnail (size in the tooltip). */
-  variant?: "corner" | "inline" | "mini";
 }
 
-export function QualityTag({ quality, target, variant = "corner" }: QualityTagProps) {
+export function QualityTag({ quality, target }: QualityTagProps) {
   const { t } = useTranslation("studio");
   const tag = draftTag(t as unknown as TFn, quality, target);
   if (!tag) return null;
-  const text = variant === "mini" ? (t as unknown as TFn)("board.quality.tagNoSize", { defaultValue: "Draft" }) : tag.label;
   return (
-    <span className={`quality-tag quality-tag--${variant}`} title={tag.title}>
-      {text}
+    <span className="quality-tag quality-tag--inline" title={tag.title}>
+      {tag.label}
     </span>
   );
 }

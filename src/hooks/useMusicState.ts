@@ -25,7 +25,7 @@ export function useMusicState(
   // The song / instrumental switch, mirrored from the Studio form so the default model follows it (D0284).
   const [musicMode, setMusicMode] = useState<MusicMode>("song");
   const runtimeState = useMusicRuntime(backendOnline, setError, musicMode);
-  const library = useMusicLibrary(backendOnline, setError);
+  const library = useMusicLibrary(setError);
   const { selectedVariant, refreshRuntime, setSelectedModelId, setSelectedSoundModelId } = runtimeState;
   const studio = useMusicStudio({
     backendOnline,

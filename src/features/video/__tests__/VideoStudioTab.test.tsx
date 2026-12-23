@@ -43,11 +43,9 @@ function props(overrides: Partial<VideoStudioTabProps> = {}, variant?: Partial<V
     selectedVideoVariant: selected,
     selectedVideoFamily: family,
     selectedVideoLoaded: false,
-    selectedVideoWillLoadOnGenerate: false,
     videoRuntimeLoadedDifferentModel: false,
     loadedVideoVariant: null,
     videoRuntimeStatus: runtime(),
-    tauriBackend: null,
     busy: false,
     busyAction: null,
     videoBusy: false,
@@ -135,7 +133,7 @@ describe("Video Studio busy and loading feedback", () => {
   });
 
   it("says on the status line that an installed model loads on the first run, and Ready once it is in memory", () => {
-    expect(render({ selectedVideoWillLoadOnGenerate: true })).toContain("Installed, loads on first run");
+    expect(render()).toContain("Installed, loads on first run");
     const loaded = render({ selectedVideoLoaded: true });
     expect(loaded).toContain("Ready");
     expect(loaded).not.toContain("loads on first run");

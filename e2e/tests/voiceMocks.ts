@@ -33,7 +33,7 @@ function model(key: string, name: string, kind: string, sizeGb: number, capabili
     supported: true,
     installed,
     licence: { id: "apache-2.0", name: "Apache 2.0", url: "https://example.invalid/licence" },
-    download: { state: "idle", error: null, phase: null },
+    download: { state: "idle", error: null, phase: null as string | null },
   };
 }
 

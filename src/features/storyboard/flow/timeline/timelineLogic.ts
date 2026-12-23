@@ -3,7 +3,7 @@
  * the model picker's value, the end title, and the clip-sound switch's state for a film with or without a song.
  */
 import type { StoryboardProject } from "../../../../types";
-import type { AudioModelRow, MusicTake, ScoreInfo, TimeEstimate } from "./timelineApi";
+import type { AudioModelRow, ScoreInfo, TimeEstimate } from "./timelineApi";
 
 /** The picker's value for Automatic (the project stores null). */
 export const AUTOMATIC = "";
@@ -36,11 +36,6 @@ export function choiceOf(value: string): string | null {
 /** The row of the model the music is made with now, for its licence line. */
 export function rowOf(rows: AudioModelRow[], id: string | null | undefined): AudioModelRow | null {
   return rows.find((row) => row.id === id) ?? null;
-}
-
-/** The take that is the film's music now, if one is. */
-export function takeOnLane(takes: MusicTake[]): MusicTake | null {
-  return takes.find((take) => take.onLane) ?? null;
 }
 
 /** The end title's words: the Export text, else the film's name. */

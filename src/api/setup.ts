@@ -51,10 +51,6 @@ async function waitForVllmInstall(job: VllmJobState): Promise<InstallResult> {
   };
 }
 
-export async function installSystemPackage(packageName: string): Promise<InstallResult> {
-  return await postJson<InstallResult>("/api/setup/install-system-package", { package: packageName }, 660000);
-}
-
 /** A system-package install (llama.cpp, llama-server-turbo) running in the background. */
 export interface SystemInstallJob {
   package: string;
@@ -147,19 +143,6 @@ export async function installCudaTorch(): Promise<CudaTorchInstallResult> {
 // GPU bundle background install
 // ---------------------------------------------------------------------------
 
-export interface GpuBundlePackage {
-  label: string;
-  spec: string;
-}
-
-export interface GpuBundleInfo {
-  targetDir: string | null;
-  approxDownloadBytes: number;
-  requiredFreeBytes: number;
-  freeBytes: number | null;
-  packages: GpuBundlePackage[];
-}
-
 export interface GpuBundleAttempt {
   indexUrl?: string;
   package?: string;
@@ -188,10 +171,6 @@ export interface GpuBundleJobState {
   finishedAt: number;
   attempts: GpuBundleAttempt[];
   done: boolean;
-}
-
-export async function fetchGpuBundleInfo(): Promise<GpuBundleInfo> {
-  return await fetchJson<GpuBundleInfo>("/api/setup/gpu-bundle-info", 15000);
 }
 
 export async function startGpuBundleInstall(): Promise<GpuBundleJobState> {

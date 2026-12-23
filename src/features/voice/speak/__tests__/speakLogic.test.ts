@@ -8,7 +8,6 @@ import {
   costLabel,
   defaultVoice,
   effectiveFallback,
-  ffmpegBlocked,
   groupVoices,
   installedCloneModels,
   quickShortlist,
@@ -296,26 +295,6 @@ describe("cost label", () => {
   });
 });
 
-describe("ffmpegBlocked", () => {
-  const quick = { id: "af_heart", name: "Heart", kind: "builtin", language: "en-US", model: "kokoro", models: ["kokoro"], capabilities: caps(), available: true } as VoiceEntry;
-  const preset = { ...quick, id: "qwen3:Ryan", kind: "preset", models: ["c17"] } as VoiceEntry;
-
-  it("never blocks when ffmpeg is there", () => {
-    expect(ffmpegBlocked(preset, 1.5, 3)).toBe(false);
-    expect(ffmpegBlocked(null, 1.5, 3)).toBe(false);
-  });
-
-  it("blocks pitch on every voice and speed on all but quick voices when ffmpeg is missing", () => {
-    const q = { ...quick, needsFfmpeg: true };
-    const p = { ...preset, needsFfmpeg: true };
-    expect(ffmpegBlocked(q, 1.5, 0)).toBe(false);
-    expect(ffmpegBlocked(q, 1, 2)).toBe(true);
-    expect(ffmpegBlocked(p, 1, 0)).toBe(false);
-    expect(ffmpegBlocked(p, 1.2, 0)).toBe(true);
-    expect(ffmpegBlocked(p, 1, -1)).toBe(true);
-  });
-});
-
 describe("wave-2 models: controls drawn from data", () => {
   const turbo = row({
     key: "chatterbox-turbo", kind: "turbo", family: "chatterbox-turbo", installed: true,
@@ -377,8 +356,6 @@ describe("chat and call voices (D-72)", () => {
   const base = { language: "en", capabilities: caps(), available: true, models: [] as string[] };
   const heart: VoiceEntry = { ...base, id: "af_heart", name: "Heart", kind: "builtin", model: "kokoro", chatUse: { read: true, call: true }, chatCost: { firstAudioS: 0.13, slowForCalls: false } };
   const ryan: VoiceEntry = { ...base, id: "qwen3:Ryan", name: "Ryan", kind: "preset", model: "c17", chatUse: { read: true, call: true }, chatCost: { firstAudioS: 1.3, slowForCalls: false } };
-  const turbo: VoiceEntry = { ...base, id: "chatterbox-turbo", name: "Turbo", kind: "preset", model: "t", chatUse: { read: true, call: true }, chatCost: { firstAudioS: 0.6, slowForCalls: false } };
-  const orpheus: VoiceEntry = { ...base, id: "orpheus:tara", name: "Tara", kind: "preset", model: "o", chatUse: { read: true, call: true }, chatCost: null };
   const ada: VoiceEntry = { ...base, id: "clone:1", name: "Ada", kind: "clone", model: "b06", chatUse: { read: true, call: false } };
   const design: VoiceEntry = { ...base, id: "design", name: "Describe a voice", kind: "design", model: "d", chatUse: { read: false, call: false } };
   const missing: VoiceEntry = { ...ryan, id: "qwen3:Aiden", name: "Aiden", available: false };

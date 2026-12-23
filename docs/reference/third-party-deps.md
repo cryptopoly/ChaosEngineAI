@@ -105,8 +105,6 @@ with adapter to dflash-mlx's per-family target ops. MIT licensed upstream.
 |---|---|---|
 | Frontend i18n | `i18next` | MIT |
 | Frontend React bindings | `react-i18next` | MIT |
-| Frontend ICU formatter | `i18next-icu` | MIT |
-| Frontend lang detection | `i18next-browser-languagedetector` | MIT |
 | ICU message format | `intl-messageformat` | BSD-3-Clause |
 | Python message catalogs | `Babel` | BSD-3-Clause |
 | Rust localization | `rust-i18n` | MIT |

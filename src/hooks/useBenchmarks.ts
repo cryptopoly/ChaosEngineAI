@@ -8,7 +8,6 @@ import type {
   BenchmarkCancelOutcome,
   BenchmarkRunPayload,
   LaunchPreferences,
-  TabId,
   WorkspaceData,
 } from "../types";
 import type { ChatModelOption } from "../types/chat";
@@ -17,7 +16,6 @@ export function useBenchmarks(
   workspace: WorkspaceData,
   setWorkspace: React.Dispatch<React.SetStateAction<WorkspaceData>>,
   launchSettings: LaunchPreferences,
-  activeTab: TabId,
   setError: (msg: string | null) => void,
   setBusyAction: (action: string | null) => void,
 ) {
@@ -196,20 +194,6 @@ export function useBenchmarks(
     }
   }
 
-  // Computed
-  const selectedBenchmark = workspace.benchmarks.find((item) => item.id === selectedBenchmarkId) ?? workspace.benchmarks[0] ?? null;
-  const compareBenchmark =
-    workspace.benchmarks.find((item) => item.id === compareBenchmarkId && item.id !== selectedBenchmark?.id) ??
-    workspace.benchmarks.find((item) => item.id !== selectedBenchmark?.id) ??
-    null;
-  const benchmarkSpeedDelta = selectedBenchmark && compareBenchmark ? selectedBenchmark.tokS - compareBenchmark.tokS : 0;
-  const benchmarkCacheDelta =
-    selectedBenchmark && compareBenchmark ? selectedBenchmark.cacheGb - compareBenchmark.cacheGb : 0;
-  const benchmarkLatencyDelta =
-    selectedBenchmark && compareBenchmark ? selectedBenchmark.responseSeconds - compareBenchmark.responseSeconds : 0;
-  const benchmarkMaxTokS = Math.max(1, ...workspace.benchmarks.map((item) => item.tokS));
-  const benchmarkMaxCacheGb = Math.max(1, ...workspace.benchmarks.map((item) => item.baselineCacheGb || item.cacheGb));
-
   return {
     benchmarkDraft,
     setBenchmarkDraft,
@@ -237,12 +221,5 @@ export function useBenchmarks(
     handleRunBenchmark,
     handleCancelBenchmark,
     handleDeleteBenchmark,
-    selectedBenchmark,
-    compareBenchmark,
-    benchmarkSpeedDelta,
-    benchmarkCacheDelta,
-    benchmarkLatencyDelta,
-    benchmarkMaxTokS,
-    benchmarkMaxCacheGb,
   };
 }

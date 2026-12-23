@@ -11,7 +11,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 import i18n from "i18next";
 import { BatchBar, batchProgressText } from "../../BatchBar";
 import { MediaViewer, shotViewerItems, viewerFooterActions, type ViewerTakeActions } from "../../MediaViewer";
-import { batchProgress, followedBatch, liveShotStates, runLostFiles, variationSourcesGone, waitingBatchCount, waitingRuns } from "../../storyboardLogic";
+import { batchProgress, followedBatch, runLostFiles, variationSourcesGone, waitingRuns } from "../../storyboardLogic";
 import { TakeCompare } from "../../TakeCompare";
 import { batch, fourTakes } from "./fixtures";
 import type { StoryboardShot } from "../../../../types";
@@ -104,13 +104,10 @@ describe("following the running run when another waits behind it", () => {
   const making = batch("more-stills", [{ state: "running" }], { id: "b1" });
   const behind = batch("more-clips", [{ state: "queued" }], { id: "b2", state: "queued" });
 
-  it("keeps the one making steps and counts the ones waiting", () => {
+  it("keeps the one making steps and lists the ones waiting", () => {
     expect(followedBatch([making, behind], making)?.id).toBe("b1");
     // A second request answered with its own (waiting) run: the page stays on the one running.
     expect(followedBatch([making, behind], behind)?.id).toBe("b1");
-    expect(waitingBatchCount([making, behind], "b1")).toBe(1);
-    expect(waitingBatchCount([making], "b1")).toBe(0);
-    expect(waitingBatchCount(undefined, null)).toBe(0);
     expect(waitingRuns([making, behind], "b1").map((b) => b.id)).toEqual(["b2"]);
     expect(waitingRuns([making, behind, { ...behind, id: "b3", state: "cancelled" as const }], "b1", new Set(["b2"]))).toEqual([]);
   });
@@ -124,11 +121,6 @@ describe("following the running run when another waits behind it", () => {
     // Started but not in the list yet (a read that left before it): keep following it.
     const fresh = batch("more-stills", [{ state: "queued" }], { id: "b3" });
     expect(followedBatch([ended], fresh)?.id).toBe("b3");
-  });
-
-  it("leaves the shots' own status alone during a variations run", () => {
-    expect(liveShotStates(making).size).toBe(0);
-    expect(liveShotStates(batch("still", [{ state: "running" }])).get("s1")).toBe("running");
   });
 });
 

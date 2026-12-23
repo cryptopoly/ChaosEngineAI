@@ -1,6 +1,5 @@
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PlanShotRow } from "../PlanShotRow";
 import { SongLyrics } from "../song/SongLyrics";
 import { SongRuler } from "../song/SongRuler";
 import { createUnsavedTextStore, UnsavedTextContext, type UnsavedTextStore } from "../unsavedText";
@@ -113,16 +112,10 @@ describe("a field left and the page gone while the save is on its way", () => {
     const song = { lyrics: ["Rain"], seconds: 20, sections: [] };
     const lyrics = mountHook(() => SongLyrics({ story: { op } as never, song: song as never, projectId: "p1" }));
     await type(() => lyrics.now, (el) => el.type === "textarea", "Rain\nof neon");
-    const shot = { id: "s1", title: "Gate", stillPrompt: "a gate", motionPrompt: "", seconds: 4, takes: [], status: "idle", startFrom: "generate" };
-    const row = mountHook(() => PlanShotRow({ story: { op }, projectId: "p1", shot, number: 1 } as never));
-    await type(() => row.now, (el) => el.type === "textarea", "a gate in fog");
-    await type(() => row.now, (el) => el.type === "input" && el.props.type === "number", "6");
-    expect(op).toHaveBeenCalledTimes(3);
+    expect(op).toHaveBeenCalledTimes(1);
     window.dispatchEvent(new Event("pagehide"));
     expect(after("song:lyrics")).toEqual({ text: "Rain\nof neon", kind: "left", base: "Rain" });
-    expect(after("plan:s1:stillPrompt")).toEqual({ text: "a gate in fog", kind: "left", base: "a gate" });
-    expect(after("plan:s1:seconds")).toEqual({ text: "6", kind: "left", base: "4.0" });
-    for (const page of [lyrics, row]) page.unmount();
+    lyrics.unmount();
   });
 
   it("lyrics that landed as the page went are not offered, blank lines and spaces or not", async () => {
@@ -139,16 +132,11 @@ describe("a field left and the page gone while the save is on its way", () => {
     next.unmount();
   });
 
-  it("words typed and never sent, since the page went first: lyrics, a section's name, a shot's words", async () => {
+  it("words typed and never sent, since the page went first: lyrics, a section's name", async () => {
     const op = vi.fn(async () => true);
     const typing = (is: (el: El) => boolean, tree: () => unknown, text: string) => (find(tree(), is)!.props.onChange as (event: unknown) => void)({ target: { value: text } });
     const lyrics = mountHook(() => SongLyrics({ story: { op } as never, song: { lyrics: ["Rain"], seconds: 20, sections: [] } as never, projectId: "p1" }));
     typing((el) => el.type === "textarea", () => lyrics.now, "Rain\nof neon");
-    const shot = { id: "s1", title: "Gate", stillPrompt: "a gate", motionPrompt: "", seconds: 4, takes: [], status: "idle", startFrom: "generate" };
-    const row = mountHook(() => PlanShotRow({ story: { op }, projectId: "p1", shot, number: 1 } as never));
-    typing((el) => el.type === "textarea", () => row.now, "a gate in fog");
-    await flush();
-    typing((el) => el.type === "input" && el.props.type === "number", () => row.now, "6");
     // A section's box hands its text to the notice below it, which keeps it.
     const ruler = mountHook(() => SongRuler({ seconds: 20, sections: [{ label: "intro", start: 0, end: 20 }] as never, onRename: op }));
     (find(ruler.now, (el) => el.type === "button")!.props.onClick as () => void)();
@@ -161,22 +149,9 @@ describe("a field left and the page gone while the save is on its way", () => {
     window.dispatchEvent(new Event("pagehide"));
     expect(op).not.toHaveBeenCalled();
     expect(after("song:lyrics")).toEqual({ text: "Rain\nof neon", kind: "left", base: "Rain" });
-    expect(after("plan:s1:stillPrompt")).toEqual({ text: "a gate in fog", kind: "left", base: "a gate" });
-    expect(after("plan:s1:seconds")).toEqual({ text: "6", kind: "left", base: "4.0" });
-    expect(after("plan:s1:title")).toBeNull();
     expect(after("song:section:0")).toEqual({ text: "chorus", kind: "left", base: "intro" });
     expect(after("song:section:1")).toBeNull();
-    for (const page of [lyrics, row, ruler, section, idle]) page.unmount();
-  });
-
-  it("a shot's words in the plan", async () => {
-    const story = { op: vi.fn(() => new Promise<boolean>(() => undefined)) };
-    const shot = { id: "s1", title: "Gate", stillPrompt: "a gate", motionPrompt: "", seconds: 4, takes: [], status: "idle", startFrom: "generate" };
-    const page = mountHook(() => PlanShotRow({ story, projectId: "p1", shot, number: 1 } as never));
-    await type(() => page.now, (el) => el.type === "textarea", "a gate in fog");
-    expect(store.get("plan:s1:stillPrompt")?.kind).toBe("sending");
-    expect(after("plan:s1:stillPrompt")).toMatchObject({ text: "a gate in fog", base: "a gate" });
-    page.unmount();
+    for (const page of [lyrics, ruler, section, idle]) page.unmount();
   });
 
   it("a section's name on the song", async () => {

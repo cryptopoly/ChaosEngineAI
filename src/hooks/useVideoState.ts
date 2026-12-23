@@ -1,4 +1,4 @@
-import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { EMPTY_LIP_SYNC, lipSyncPayloadFields, type LipSyncInput } from "../features/video/lipSyncLogic";
 import { VIDEO_RUNTIME_UNREAD } from "../features/video/videoStudioStatus";
 import { useLookAgain } from "./useLookAgain";
@@ -45,12 +45,9 @@ import {
   findVideoVariantByRepo,
   flattenVideoVariants,
   isTransientNetworkError,
-  videoDiscoverFamilyMatchesQuery,
-  videoDiscoverVariantMatchesQuery,
   videoDownloadRepos,
   videoRunSteps,
   videoRuntimeErrorStatus,
-  videoVariantMatchesDiscoverFilters,
 } from "../utils";
 import type {
   TabId,
@@ -63,7 +60,6 @@ import type {
 } from "../types";
 import type { VideoDiscoverTaskFilter } from "../types/video";
 import type { DiscoverSort } from "../types/image";
-import { compareDiscoverVariants } from "../utils";
 import type { InputImage } from "../components/InputImagePicker";
 import { runOutOfSight } from "../components/HiddenRun";
 import type { VideoGenerationRunInfo } from "../components/VideoGenerationModal";
@@ -83,7 +79,6 @@ import {
   recommendedGuidanceForRepo,
 } from "./videoStateDefaults";
 
-
 export function useVideoState(
   backendOnline: boolean,
   setError: (msg: string | null) => void,
@@ -98,7 +93,6 @@ export function useVideoState(
   // Default: most recently released first. Same contract as image.
   const [videoDiscoverSort, setVideoDiscoverSort] = useState<DiscoverSort>("release");
   const [videoDiscoverSearchInput, setVideoDiscoverSearchInput] = useState("");
-  const deferredVideoDiscoverSearch = useDeferredValue(videoDiscoverSearchInput);
   const [selectedVideoModelId, setSelectedVideoModelId] = useState("");
   const [videoPrompt, setVideoPrompt] = useState("");
   const askForPrompt = usePromptReminder(videoPrompt, setError);
@@ -228,11 +222,6 @@ export function useVideoState(
     !!selectedVideoVariant
     && !!videoRuntimeStatus.loadedModelRepo
     && videoRuntimeStatus.loadedModelRepo === selectedVideoVariant.repo;
-  const selectedVideoWillLoadOnGenerate =
-    !!selectedVideoVariant
-    && selectedVideoVariant.availableLocally
-    && videoRuntimeStatus.realGenerationAvailable
-    && !selectedVideoLoaded;
   const videoRuntimeLoadedDifferentModel =
     !!selectedVideoVariant
     && !!loadedVideoVariant
@@ -271,46 +260,6 @@ export function useVideoState(
         },
       ]
     : videoCatalog;
-
-  const videoDiscoverSearchQuery = deferredVideoDiscoverSearch.trim().toLowerCase();
-
-  const filteredVideoDiscoverFamilies = videoCatalog
-    .map((family) => ({
-      ...family,
-      variants: family.variants.filter((variant) => {
-        if (!videoVariantMatchesDiscoverFilters(variant, videoDiscoverTaskFilter)) return false;
-        return (
-          videoDiscoverFamilyMatchesQuery(family, videoDiscoverSearchQuery)
-          || videoDiscoverVariantMatchesQuery(variant, videoDiscoverSearchQuery)
-        );
-      }),
-    }))
-    .filter((family) => family.variants.length > 0);
-
-  // Same rule as images: a tracked entry the curated catalog already lists
-  // must not show twice.
-  const curatedVideoRepos = new Set(
-    videoCatalog.flatMap((family) => family.variants.map((variant) => variant.repo.toLowerCase())),
-  );
-  const filteredLatestVideoDiscoverResults = latestVideoDiscoverResults.filter(
-    (variant) =>
-      !curatedVideoRepos.has(variant.repo.toLowerCase())
-      && videoVariantMatchesDiscoverFilters(variant, videoDiscoverTaskFilter)
-      && videoDiscoverVariantMatchesQuery(variant, videoDiscoverSearchQuery),
-  );
-
-  const combinedVideoDiscoverResults: VideoModelVariant[] = [
-    ...filteredVideoDiscoverFamilies.flatMap((family) =>
-      family.variants.map((variant) => ({
-        ...variant,
-        familyName: variant.familyName ?? family.name,
-      })),
-    ),
-    ...filteredLatestVideoDiscoverResults,
-  ].sort((a, b) => compareDiscoverVariants(videoDiscoverSort, a, b));
-
-  const videoDiscoverHasActiveFilters =
-    videoDiscoverTaskFilter !== "all" || videoDiscoverSearchQuery.length > 0;
 
   const knownVideoDownloadVariants = flattenVideoVariants(videoCatalogWithLatest);
 
@@ -377,18 +326,12 @@ export function useVideoState(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedVideoVariant?.id]);
 
-  // ── Poll while the runtime is warming up ────────────────────
-  // When the sidecar is still importing PyTorch the probe returns either
-  // ``activeEngine: "initializing"`` (fast-path from the background warmup
-  // worker) or ``"unavailable"`` (when the 30s fetchJson cap fired before
-  // warmup finished). In both cases the correct UX is "retry every few
-  // seconds and flip to Ready when torch lands in the module cache" — the
-  // timeout message promises exactly that, so we need to actually do it.
-  // Stops as soon as the engine reports any other state.
+  // ── Poll while the runtime cannot be read ───────────────────
+  // ``unavailable`` is what a failed or timed-out status request leaves here. Ask again
+  // every few seconds, as its message says, until the engine reports any other state.
   useEffect(() => {
     if (!backendOnline) return;
-    const engine = videoRuntimeStatus.activeEngine;
-    if (engine !== "initializing" && engine !== "unavailable") return;
+    if (videoRuntimeStatus.activeEngine !== "unavailable") return;
     const interval = window.setInterval(() => {
       void refreshVideoData();
     }, 5000);
@@ -839,7 +782,6 @@ export function useVideoState(
     videoCatalogSettled,
     videoCatalogWithLatest,
     latestVideoDiscoverResults,
-    setLatestVideoDiscoverResults,
     videoDiscoverTaskFilter,
     setVideoDiscoverTaskFilter,
     videoDiscoverSort,
@@ -893,7 +835,6 @@ export function useVideoState(
     videoFastPreview,
     setVideoFastPreview,
     videoRuntimeStatus,
-    setVideoRuntimeStatus,
     videoBusyLabel,
     videoBusy,
     showVideoGenerationModal,
@@ -905,24 +846,15 @@ export function useVideoState(
     videoGenerationArtifact,
     videoGenerationRunInfo,
     activeVideoDownloads,
-    setActiveVideoDownloads,
     videoOutputs,
-    setVideoOutputs,
     videoOutputsLoad,
     // Computed
-    videoVariants,
     selectedVideoVariant,
     selectedVideoFamily,
     loadedVideoVariant,
     selectedVideoLoaded,
-    selectedVideoWillLoadOnGenerate,
     videoRuntimeLoadedDifferentModel,
     installedVideoVariants,
-    videoDiscoverSearchQuery,
-    filteredVideoDiscoverFamilies,
-    filteredLatestVideoDiscoverResults,
-    combinedVideoDiscoverResults,
-    videoDiscoverHasActiveFilters,
     // Handlers
     refreshVideoData,
     refreshVideoOutputs,

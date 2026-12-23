@@ -184,10 +184,6 @@ export function uniqueSessionTitle(
   return `${base} (${highestSuffix + 1})`;
 }
 
-export function sessionPreview(session: ChatSession) {
-  return session.messages[session.messages.length - 1]?.text ?? "No messages yet";
-}
-
 export function sortSessions(sessions: ChatSession[]) {
   return [...sessions].sort((left, right) => {
     if (Boolean(left.pinned) !== Boolean(right.pinned)) {

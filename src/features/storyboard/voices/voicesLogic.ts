@@ -93,12 +93,6 @@ export function sampleLine(project: Pick<StoryboardProject, "shots">, ref: Pick<
   return first?.line.text ?? hello;
 }
 
-/** The characters who speak and have no voice yet. */
-export function speakersWithoutVoice(project: StoryboardProject): StoryboardReference[] {
-  const talking = new Set(allLines(project).map(({ line }) => line.speaker).filter(Boolean));
-  return project.references.characters.filter((r) => talking.has(r.id) && !r.voice);
-}
-
 /** Bug N: a character's lines moved to a voice that their clip could say instead (they are in the picture), by shot:
  * "Keep {name}'s lines in the clip" moves them back. */
 export function linesBackToClip(project: StoryboardProject, refId: string): Array<{ shotId: string; lineIds: string[] }> {

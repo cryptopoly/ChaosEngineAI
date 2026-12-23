@@ -27,7 +27,6 @@ import {
   pickerValue,
   runSeconds,
   startingWords,
-  takeOnLane,
 } from "../timelineLogic";
 
 const noop = () => undefined;
@@ -110,9 +109,7 @@ describe("timeline rules", () => {
     expect(choiceOf("m1")).toBe("m1");
   });
 
-  it("finds the take in the film and the end title", () => {
-    expect(takeOnLane([take("1"), take("2", { onLane: true })])?.id).toBe("2");
-    expect(takeOnLane([take("1")])).toBeNull();
+  it("finds the end title", () => {
     const p = project({ export: { ...project().export, endCard: true, cardSeconds: 3 } });
     expect(endTitleText(p)).toBe("The Gate");
     expect(endTitleSpan(p, 8)).toEqual({ text: "The Gate", start: 8, seconds: 3 });
@@ -216,7 +213,6 @@ describe("the other cards", () => {
     expect(html).toContain("Make it at 1:05");
     expect(html).toContain("No effects");
   });
-
 
   it("picture and sound: clip sound and the end title", () => {
     const off = renderToStaticMarkup(<PictureSoundCard story={{} as never} project={project()} disabled={false} onClipSound={noop} onEndTitle={noop} />);

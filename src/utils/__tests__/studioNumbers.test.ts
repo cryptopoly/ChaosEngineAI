@@ -10,7 +10,6 @@ import { defaultNumFramesFor } from "../../hooks/videoStateDefaults";
 import type { ImageModelFamily, ImageModelVariant } from "../../types/image";
 import type { AdviceJob, ModelAdvicePick, VideoModelFamily } from "../../types";
 import type { VideoModelVariant } from "../../types/video";
-import { compareDiscoverVariants } from "../discoverSort";
 import { imagePrimarySizeLabel, imageSecondarySizeLabel, videoPrimarySizeLabel, videoSecondarySizeLabel } from "../format";
 import { defaultImageVariantFor, imageVariantEngineMissing } from "../images";
 import { defaultVideoVariantFor } from "../videos";
@@ -47,7 +46,6 @@ describe("download size before a download (D-108)", () => {
 
   it("falls back to the Hub figures only for a row with no catalogue size", () => {
     expect(imagePrimarySizeLabel(image({ sizeGb: 0, coreWeightsGb: 12 }))).toBe("12.0 GB weights");
-    expect(compareDiscoverVariants("size", { name: "a", sizeGb: 2, coreWeightsGb: 236 }, { name: "b", sizeGb: 10 })).toBeGreaterThan(0);
   });
 });
 

@@ -31,7 +31,6 @@ export interface ModelFilterBarProps<E extends ModelEntry = ModelEntry> {
     onChange: (id: string) => void;
     label?: string;
   };
-  hasActiveFilters: boolean;
   onClear: () => void;
   /** Extra controls at the end of the row. */
   extra?: ReactNode;

@@ -38,11 +38,6 @@ export function clipMusic(shot: Pick<StoryboardShot, "takes" | "activeTake" | "k
   return shot.keepClipMusic ? "kept" : "muted";
 }
 
-/** How many ambience beds the project has. */
-export function bedCount(project: Pick<StoryboardProject, "audio">): number {
-  return project.audio.filter((clip) => clip.role === "ambience").length;
-}
-
 const LEVEL_TARGET_DB = -24;
 const SPEECH_TARGET_DB = -14; // a clip that says its own lines sits at the spoken lines' level (D0260)
 

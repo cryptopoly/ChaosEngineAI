@@ -446,8 +446,3 @@ export interface VoiceErrorInfo {
   action: VoiceErrorAction;
   extra: VoiceErrorExtra | null;
 }
-
-/** A voice error response body: ``detail`` is the raw text (shown under Details), the rest is ``VoiceErrorInfo``. */
-export interface VoiceErrorBody extends VoiceErrorInfo {
-  detail: string;
-}

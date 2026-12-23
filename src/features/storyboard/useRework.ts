@@ -1,6 +1,5 @@
 /**
- * The "Rework with the model" conversation about one shot (S8), shared by the Plan tab's shot row and the freestyle
- * board's card chat (S-M2). The model answers with a new prompt and why; `use` applies only the fields it changed,
+ * The "Rework with the model" conversation about one shot (S8), for the freestyle board's card chat (S-M2). The model answers with a new prompt and why; `use` applies only the fields it changed,
  * as one edit (Undo works). The state lives in the caller, so the chat survives closing its panel.
  */
 import { useState } from "react";
@@ -21,8 +20,6 @@ export interface ReworkState {
   elapsed: number;
   send: () => Promise<void>;
   use: (index: number, suggestion: StoryboardRework) => Promise<void>;
-  /** The newest suggestion not used yet. */
-  waiting: ReworkTurn | undefined;
 }
 
 export function useRework(
@@ -68,6 +65,5 @@ export function useRework(
     setTurns((current) => current.map((turn, i) => (i === index ? { ...turn, applied: true } : turn)));
   }
 
-  const waiting = [...turns].reverse().find((turn) => turn.suggestion && !turn.applied);
-  return { turns, ask, setAsk, pending, error, elapsed, send, use, waiting };
+  return { turns, ask, setAsk, pending, error, elapsed, send, use };
 }

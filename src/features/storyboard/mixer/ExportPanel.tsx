@@ -18,7 +18,6 @@ import type {
 } from "../../../types";
 import {
   RENDER_PHASES,
-  captionsExportPatch,
   fileNameOf,
   formatBytes,
   renderPercent,
@@ -36,7 +35,7 @@ import { ExportExtras, ExportFormatSettings } from "./ExportSettings";
 import { useLeadHold } from "../lead/LeadHold";
 
 // The AI label and the settings live in `ExportSettings.tsx`; the label is re-exported for existing imports.
-export { AiLabelNotice, type AiLabelNoticeProps } from "./ExportSettings";
+export { AiLabelNotice } from "./ExportSettings";
 
 // ---- render progress ----
 const PHASE_SHARE: Record<RenderPhaseId, number> = { normalise: 0.4, join: 0.2, mix: 0.15, encode: 0.25 };
@@ -307,7 +306,6 @@ export function ExportPanel(props: ExportPanelProps) {
           ) : null}
         </div>
       ) : null}
-
 
       <div className="export-panel__editor">
         <button type="button" className="secondary-button" disabled={disabled || empty || props.editor.busy} onClick={props.onEditorExport}>

@@ -43,7 +43,7 @@ export function BoardCardChat({ story, projectId, shot, number, canAsk, onModelM
       {shot.locked ? (
         <p className="muted-text">{t("board.freestyle.lockedShot", { defaultValue: "This shot is locked. Unlock it on the Shots step to rework it." })}</p>
       ) : (
-        <PlanReworkChat id={`board-rework-${shot.id}`} shot={shot} number={number} rework={rework} busy={story.busy} autoFocus={false} />
+        <PlanReworkChat id={`board-rework-${shot.id}`} shot={shot} number={number} rework={rework} busy={story.busy} />
       )}
     </section>
   );

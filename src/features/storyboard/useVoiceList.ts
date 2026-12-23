@@ -33,11 +33,6 @@ function read(): Promise<void> {
   return pending;
 }
 
-/** The name of a stored voice id once the list is read, else the id itself. */
-export function voiceDisplayName(id: string): string {
-  return state.voices?.find((voice) => voice.id === id)?.name ?? id;
-}
-
 export interface VoiceList {
   voices: VoiceEntry[] | null;
   /** The list could not be read (the picker says so in plain words, with Retry). */

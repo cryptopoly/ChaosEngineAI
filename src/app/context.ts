@@ -4,7 +4,6 @@ import type {
   LoadModelActionResult,
   ModelVariant,
   TabId,
-  TauriBackendInfo,
   VoiceRuntime,
   WorkspaceData,
 } from "../types";
@@ -65,7 +64,6 @@ export interface AppTabContext {
   // Core workspace state
   workspace: WorkspaceData;
   backendOnline: boolean;
-  tauriBackend: TauriBackendInfo | null;
   busy: boolean;
   busyAction: string | null;
   /** The model that this window is loading. */

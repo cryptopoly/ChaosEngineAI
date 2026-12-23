@@ -124,13 +124,6 @@ export function renderPhase(message: string | undefined): RenderPhaseId {
   return STAGE_TO_PHASE[(message ?? "").trim().toLowerCase()] ?? "normalise";
 }
 
-export type RenderUiState = "idle" | "running" | "done" | "failed" | "cancelled" | "interrupted";
-
-export function renderUiState(job: StoryboardRenderJob | null, starting = false): RenderUiState {
-  if (starting) return "running";
-  return job ? job.state : "idle";
-}
-
 export function isRenderRunning(job: StoryboardRenderJob | null): boolean {
   return !!job && job.state === "running";
 }

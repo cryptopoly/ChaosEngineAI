@@ -4,7 +4,6 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 
 import { StoryboardApiError } from "./storyboard";
 import {
-  directStoryboardPlan,
   getStoryboardPlanStatus,
   proposeStoryboardPlan,
   reworkStoryboardShot,
@@ -36,12 +35,10 @@ describe("plan client (S8, S15)", () => {
     expect(body(fetchMock, "/api/storyboard/projects/p1/plan/propose")).toEqual({ brief: "tea", filmSeconds: 60 });
   });
 
-  it("sends a rework with its history and a direction turn", async () => {
+  it("sends a rework with its history", async () => {
     const fetchMock = stubFetch(() => ({ json: async () => ({}) }));
     await reworkStoryboardShot("p1", "s_1", "closer", [{ role: "user", text: "warmer" }]);
     expect(body(fetchMock, "/api/storyboard/projects/p1/plan/rework")).toEqual({ shotId: "s_1", message: "closer", history: [{ role: "user", text: "warmer" }] });
-    await directStoryboardPlan("p1", "end on the sign");
-    expect(body(fetchMock, "/api/storyboard/projects/p1/plan/direct")).toEqual({ message: "end on the sign" });
   });
 
   it("reads the status", async () => {

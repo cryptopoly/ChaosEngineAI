@@ -16,7 +16,6 @@ import {
   type ChallengeSlot,
   type ChallengeSlotState,
   type HtmlChallengeManifest,
-  type HtmlChallengeManifestSlot,
   htmlValidationForState,
   htmlValidationLabels,
   validationBadgeClass,
@@ -35,7 +34,6 @@ interface ChallengeSlotPanelProps {
   slot: ChallengeSlot;
   state: ChallengeSlotState;
   manifest: HtmlChallengeManifest | null;
-  manifestSlot?: HtmlChallengeManifestSlot;
   modelLabel: string;
   subtitle: string;
   waitingLabel: string;
@@ -71,7 +69,6 @@ export function ChallengeSlotPanel({
   slot,
   state,
   manifest,
-  manifestSlot,
   modelLabel,
   subtitle,
   waitingLabel,

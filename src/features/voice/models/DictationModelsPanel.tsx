@@ -206,7 +206,7 @@ function useDelete(key: string, name: string, sizeGb: number, onChanged: () => v
       setDeleting(false);
     }
   };
-  return { deleting, error, setError, remove };
+  return { deleting, error, remove };
 }
 
 function SttModelCard({

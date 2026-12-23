@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BRIEF_MAX, briefAspect, briefHints, briefResolution, canStart, startProject } from "../briefHints";
+import { briefAspect, briefHints, briefResolution, canStart, startProject } from "../briefHints";
 
 const PUPPETS =
   "A one-minute trailer for a puppet fantasy film. One lead character who looks the same in every shot. A tense score. The title at the end. 1080p.";

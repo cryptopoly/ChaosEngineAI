@@ -7,8 +7,6 @@ import { expertOverrides, formatSeconds, submitPlanDecision, type PlanAction } f
 
 interface StudioPlanCardProps {
   plan: StudioPlan;
-  /** The thread the card is in (kept for callers; the plan carries its own). */
-  sessionId?: string | undefined;
   /** "Edit by chat": the calls are declined; the composer gets focus so the user can say what to change. */
   onEditByChat?: () => void;
 }

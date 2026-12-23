@@ -1,25 +1,15 @@
 /**
  * Pure rules for the Cast picture picker (D-65): what each source offers (the Image gallery, this project's
- * shot stills), which dropped or pasted files are pictures, and the four-picture limit. No React here so the
- * rules are unit-tested directly.
+ * shot stills) and which dropped or pasted files are pictures. No React here so the rules are unit-tested directly.
  */
-import type { ImageOutputArtifact, StoryboardProject, StoryboardReference } from "../../types";
-import { castOutOf } from "./castLock";
+import type { ImageOutputArtifact, StoryboardProject } from "../../types";
 import { takePlaces } from "./variations/variationsLogic";
 
-/** Pictures per character or place (front, side, detail...). Mirrors MAX_REF_IMAGES in models.py. */
-export const MAX_PICTURES = 4;
 /** Gallery and still grids show this many at a time; "Show more" adds as many again. */
 export const PICKER_GRID_LIMIT = 24;
 
-export type PictureSource = "file" | "gallery" | "shot" | "path";
-
 export const PICTURE_MIME = ["image/png", "image/jpeg", "image/webp"] as const;
 const PICTURE_EXT = /\.(png|jpe?g|webp)$/i;
-
-export function canAddPicture(reference: Pick<StoryboardReference, "images">): boolean {
-  return reference.images.length < MAX_PICTURES;
-}
 
 /** True for a file the picker takes: a PNG, JPEG or WebP by type, or by name when the type is empty. */
 export function isPictureFile(file: Pick<File, "type" | "name">): boolean {

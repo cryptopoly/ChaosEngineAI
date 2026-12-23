@@ -1,7 +1,6 @@
 /** What Image Studio is given by the app: the form state from `useImageState`, the catalog and runtime status, and the actions. */
 import type { CudaTorchInstallResult, DownloadStatus, GpuBundleJobState, InstallResult } from "../../api";
 import type { InputImage } from "../../components/InputImagePicker";
-import type { IMAGE_RATIO_PRESETS } from "../../constants";
 import type { TabRequest } from "../../constants/tabRedirects";
 import type { UseMfluxInstallReturn } from "../../hooks/useMfluxInstall";
 import type {
@@ -12,7 +11,6 @@ import type {
   ImageQualityPreset,
   ImageSamplerId,
   ImageRuntimeStatus,
-  TauriBackendInfo,
 } from "../../types";
 import type { NativeBackendStatus } from "../../types/server";
 import type { SystemStats } from "../../types/system";
@@ -34,7 +32,6 @@ export interface ImageStudioTabProps {
   imageRuntimeLoadedDifferentModel: boolean;
   loadedImageVariant: ImageModelVariant | null;
   imageRuntimeStatus: ImageRuntimeStatus;
-  tauriBackend: TauriBackendInfo | null;
   busy: boolean;
   busyAction: string | null;
   imageBusy: boolean;
@@ -54,7 +51,6 @@ export interface ImageStudioTabProps {
   onImageReferenceStrengthChange: (next: number) => void;
   onImageNegativePromptChange: (value: string) => void;
   imageQualityPreset: ImageQualityPreset;
-  imageRatioId: (typeof IMAGE_RATIO_PRESETS)[number]["id"];
   imageWidth: number;
   onImageWidthChange: (value: number) => void;
   imageHeight: number;
@@ -72,11 +68,9 @@ export interface ImageStudioTabProps {
   imageOutputs: ImageOutputArtifact[];
   recentImageOutputs: ImageOutputArtifact[];
   onActiveTabChange: (tab: TabRequest) => void;
-  onOpenImageStudio: (modelId?: string) => void;
   onOpenImageGallery: (modelId?: string) => void;
   /** ``runAnyway``: the person ticked "Run anyway" for these settings. */
   onSubmitImageGeneration: (options?: { runAnyway?: boolean }) => void;
-  onApplyImageRatioPreset: (presetId: (typeof IMAGE_RATIO_PRESETS)[number]["id"]) => void;
   onApplyImageQuality: (presetId: ImageQualityPreset) => void;
   imageDraftMode: boolean;
   onImageDraftModeChange: (value: boolean) => void;

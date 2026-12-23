@@ -120,5 +120,3 @@ export function useMusicStudio({ backendOnline, variant, runtime, refreshRuntime
 
   return { form, setForm, replaceForm, estimate, generation, running, progress, generate, cancel, dismissError, forgetResults };
 }
-
-export type UseMusicStudio = ReturnType<typeof useMusicStudio>;

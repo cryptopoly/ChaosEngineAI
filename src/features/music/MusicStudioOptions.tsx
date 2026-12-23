@@ -78,7 +78,6 @@ function numberOrNull(text: string): number | null {
 
 export function MusicOptionsBody({ form, onChange, estimateSeconds, disabled }: OptionsBodyProps) {
   const { t } = useTranslation("studio");
-  const tf = t as unknown as Translate;
   const timeFor = estimateSeconds != null && form.variations > 1 ? formatDuration(t as unknown as Parameters<typeof formatDuration>[0], estimateSeconds) : null;
   return (
     <div className="music-options">

@@ -309,7 +309,7 @@ export const ChatMessageBubble = memo(function ChatMessageBubble({
       {message.studioPlans?.length ? (
         <div className="studio-plan-stack">
           {message.studioPlans.map((plan) => (
-            <StudioPlanCard key={plan.planId} plan={plan} sessionId={chatId}
+            <StudioPlanCard key={plan.planId} plan={plan}
               onEditByChat={() => document.querySelector<HTMLTextAreaElement>(".composer textarea")?.focus()} />
           ))}
         </div>

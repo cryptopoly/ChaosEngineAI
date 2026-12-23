@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { StoryboardEstimate } from "../../../api/storyboard";
-import type { StoryboardQuality, StoryboardTake, StoryboardTakeQuality } from "../../../types";
-import { draftChoiceText, draftTag, finalChoiceText, startChoice, takeQualityOf, takeSize, type TFn } from "../qualityText";
+import type { StoryboardTake, StoryboardTakeQuality } from "../../../types";
+import { draftTag, takeQualityOf, takeSize, type TFn } from "../qualityText";
 
 const t: TFn = (key, options) => {
   // Mirror the app's helper well enough for the sentences under test: ICU placeholders only.
@@ -65,38 +64,5 @@ describe("the draft tag", () => {
   it("gives a final take no tag", () => {
     expect(draftTag(t, draftQuality({ pass: "final", draft: false }))).toBeNull();
     expect(draftTag(t, null)).toBeNull();
-  });
-});
-
-describe("the draft-or-final choice in sizes", () => {
-  const quality: StoryboardQuality = {
-    target: { width: 1280, height: 720, fps: 24 }, draftSize: { width: 640, height: 384 }, draftShots: [], staleShots: [], takes: {},
-  };
-  const estimate = {
-    what: "both", shots: 3, stills: 3, clips: 3, seconds: 2280, peakGb: 21, totalGb: 24, diskMb: 10, basis: "estimated", missing: [],
-    imageModel: "A", videoModel: "B",
-    passes: {
-      draft: { shots: 3, stills: 3, clips: 3, seconds: 240, stillSeconds: 240, clipSeconds: 600, basis: "estimated", imageModel: "A", videoModel: "B", width: 640, height: 384 },
-      final: { shots: 3, stills: 3, clips: 3, seconds: 2280, stillSeconds: 900, clipSeconds: 1380, basis: "estimated", imageModel: "A", videoModel: "B", width: 1280, height: 720 },
-    },
-  } as StoryboardEstimate;
-
-  it("states both options in sizes and time", () => {
-    const choice = startChoice(quality, estimate);
-    expect(draftChoiceText(t, choice!.draft!)).toBe(
-      "Drafts first: 640 × 384 · about 4 min · half size, to choose the shots you like. You then make those full size.",
-    );
-    expect(finalChoiceText(t, choice!.final!)).toBe("Straight to final: 1280 × 720 · about 38 min · peak 21 GB of 24 GB");
-  });
-
-  it("adds the clips to the draft time when asked", () => {
-    expect(startChoice(quality, estimate, true)?.draft?.seconds).toBe(840);
-  });
-
-  it("works from the guide alone, and says nothing without either", () => {
-    const sizes = startChoice(quality, null);
-    expect(sizes?.draft).toEqual({ size: { width: 640, height: 384 }, seconds: null });
-    expect(draftChoiceText(t, sizes!.draft!)).toContain("Drafts first: 640 × 384 · half size");
-    expect(startChoice(null, null)).toBeNull();
   });
 });

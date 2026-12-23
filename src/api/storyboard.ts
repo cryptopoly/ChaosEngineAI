@@ -184,54 +184,6 @@ export async function runStoryboardOp<K extends StoryboardOpName>(
   return await request("POST", `${base(projectId)}/ops`, { revision, op, args }, op === "add_media" ? 1_800_000 : 120000);
 }
 
-type OpWrapper<K extends StoryboardOpName> = (
-  projectId: string,
-  revision: number,
-  args: StoryboardOpArgs[K],
-) => Promise<StoryboardProjectPayload>;
-
-function wrap<K extends StoryboardOpName>(op: K): OpWrapper<K> {
-  return (projectId, revision, args) => runStoryboardOp(projectId, revision, op, args);
-}
-
-/** One typed wrapper per op name. */
-export const storyboardOps = {
-  editProject: wrap("edit_project"),
-  addReference: wrap("add_reference"),
-  editReference: wrap("edit_reference"),
-  removeReference: wrap("remove_reference"),
-  addShot: wrap("add_shot"),
-  editShot: wrap("edit_shot"),
-  removeShot: wrap("remove_shot"),
-  reorder: wrap("reorder"),
-  lock: wrap("lock"),
-  pickTake: wrap("pick_take"),
-  markRedo: wrap("mark_redo"),
-  setKept: wrap("set_kept"),
-  importTake: wrap("import_take"),
-  setEndImage: wrap("set_end_image"),
-  setVocalClip: wrap("set_vocal_clip"),
-  relink: wrap("relink"),
-  addAudio: wrap("add_audio"),
-  editAudio: wrap("edit_audio"),
-  removeAudio: wrap("remove_audio"),
-  setCaptions: wrap("set_captions"),
-  addCaption: wrap("add_caption"),
-  editCaption: wrap("edit_caption"),
-  removeCaption: wrap("remove_caption"),
-  // Schema 4, the step flow (backend_service/storyboard/flow_ops.py).
-  pickCandidate: wrap("pick_candidate"),
-  discardCandidates: wrap("discard_candidates"),
-  setFlow: wrap("set_flow"),
-  setClipSize: wrap("set_clip_size"),
-  extendShot: wrap("extend_shot"),
-  setShotCast: wrap("set_shot_cast"),
-  setLengths: wrap("set_lengths"),
-  // WP3, the Style and Cast steps (backend_service/storyboard/cast_ops.py).
-  addCharacters: wrap("add_characters"),
-  addOwnCandidate: wrap("add_own_candidate"),
-};
-
 /**
  * Ask for candidate pictures of a style, character or place (schema 4). Answers the queued job; until the generator
  * is built the backend answers 501 with `detail.code` "not-built" and the job it would run.

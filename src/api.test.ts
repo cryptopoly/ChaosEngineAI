@@ -5,24 +5,8 @@ vi.mock("@tauri-apps/api/core", () => ({
   isTauri: vi.fn(() => false),
 }));
 
-import { cancelBenchmark, checkBackend, convertModel, deleteBenchmark, generateChat, getWorkspace, loadModel, searchHub } from "./api";
-import { mockWorkspace } from "./mockData";
-
-const stubSession = {
-  id: "session-1",
-  title: "New chat",
-  updatedAt: "2026-04-13 12:00:00",
-  model: "Preview model",
-  modelRef: null,
-  modelSource: null,
-  modelPath: null,
-  modelBackend: null,
-  cacheLabel: "Native f16",
-  messages: [
-    { role: "user" as const, text: "Hello there" },
-    { role: "assistant" as const, text: "Hi.", metrics: null },
-  ],
-};
+import { cancelBenchmark, checkBackend, convertModel, deleteBenchmark, getWorkspace, loadModel, searchHub } from "./api";
+import { emptyWorkspace } from "./defaults";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -54,7 +38,7 @@ describe("desktop api helpers", () => {
 
   it("posts model load payloads to the sidecar", async () => {
     const mockRuntime = {
-      ...mockWorkspace.runtime,
+      ...emptyWorkspace.runtime,
       loadedModel: {
         ref: "nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF",
         name: "Nemotron 3 Nano 4B GGUF",
@@ -78,26 +62,6 @@ describe("desktop api helpers", () => {
     expect(runtime.loadedModel?.name).toBe("Nemotron 3 Nano 4B GGUF");
     expect(fetchMock).toHaveBeenCalledWith(
       "http://127.0.0.1:8876/api/models/load",
-      expect.objectContaining({ method: "POST" }),
-    );
-  });
-
-  it("posts chat generation payloads to the sidecar", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        session: stubSession,
-        assistant: stubSession.messages[1],
-        runtime: mockWorkspace.runtime,
-      }),
-    });
-    vi.stubGlobal("fetch", fetchMock);
-
-    const result = await generateChat({ prompt: "Hello there" });
-
-    expect(result.assistant.role).toBe("assistant");
-    expect(fetchMock).toHaveBeenCalledWith(
-      "http://127.0.0.1:8876/api/chat/generate",
       expect.objectContaining({ method: "POST" }),
     );
   });
@@ -142,8 +106,8 @@ describe("desktop api helpers", () => {
           dtype: "float16",
           log: "converted",
         },
-        library: mockWorkspace.library,
-        runtime: mockWorkspace.runtime,
+        library: emptyWorkspace.library,
+        runtime: emptyWorkspace.runtime,
       }),
     });
     vi.stubGlobal("fetch", fetchMock);

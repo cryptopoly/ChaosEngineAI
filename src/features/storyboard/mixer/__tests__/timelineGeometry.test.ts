@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { StoryboardAudioClip, StoryboardProject, StoryboardShot, StoryboardTimeline } from "../../../../types";
 import {
   DEFAULT_ZOOM_INDEX,
-  GRID_S,
   ZOOM_LEVELS,
   anchorPatchFor,
   bucketsFor,
@@ -18,7 +17,6 @@ import {
   formatTimecode,
   laneOfKind,
   levelFraction,
-  nudgeAmount,
   peaksForBlock,
   pxPerSecond,
   pxToTime,
@@ -27,9 +25,7 @@ import {
   shiftPosition,
   snapEdges,
   snapRange,
-  snapTime,
   tickStep,
-  timeToPx,
   trimAtPlayhead,
   trimEndPatch,
   trimStartPatch,
@@ -53,10 +49,9 @@ function clip(extra: Partial<StoryboardAudioClip> = {}): StoryboardAudioClip {
 }
 
 describe("time and pixels", () => {
-  it("converts both ways at every zoom level", () => {
+  it("reads the time under a pixel at every zoom level", () => {
     for (const pps of ZOOM_LEVELS) {
-      expect(timeToPx(2.5, pps)).toBeCloseTo(2.5 * pps);
-      expect(pxToTime(timeToPx(7.3, pps), pps)).toBeCloseTo(7.3);
+      expect(pxToTime(7.3 * pps, pps)).toBeCloseTo(7.3);
     }
     expect(pxToTime(100, 0)).toBe(0);
   });
@@ -114,14 +109,6 @@ describe("snapping", () => {
     expect(snapEdges(spans, 5)).toEqual([0, 3.5, 4, 5, 8, 12]);
   });
 
-  it("snaps to an edge within 8 px, else to the 0.1 s grid", () => {
-    const edges = snapEdges(spans, 5);
-    expect(snapTime(4.1, 40, edges)).toBe(4); // 0.1 s = 4 px at 40 px/s
-    expect(snapTime(4.5, 40, edges)).toBe(4.5);
-    expect(snapTime(6.04, 40, edges)).toBe(6);
-    expect(GRID_S).toBe(0.1);
-  });
-
   it("snaps a clip by whichever end is closer to an edge, keeping its length", () => {
     const edges = snapEdges(spans, 99);
     expect(snapRange(1.9, 2.0, 40, edges)).toBe(2); // the end (3.9) is next to 4, so the start moves by 0.1
@@ -159,11 +146,6 @@ describe("drop to anchor", () => {
 });
 
 describe("keyboard nudge", () => {
-  it("moves 0.1 s, or 1 s with Shift", () => {
-    expect(nudgeAmount(false)).toBe(0.1);
-    expect(nudgeAmount(true)).toBe(1);
-  });
-
   it("changes the offset of an anchored clip and the start of an absolute one", () => {
     expect(shiftPosition(clip({ start: null, anchor: { shotId: "s2", offset: 0.5 } }), 0.1)).toEqual({ anchor: { shotId: "s2", offset: 0.6 } });
     expect(shiftPosition(clip({ start: 2 }), -1)).toEqual({ start: 1 });

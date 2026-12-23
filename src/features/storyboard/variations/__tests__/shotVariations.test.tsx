@@ -12,7 +12,7 @@ const estimated = vi.hoisted(() => ({ value: null as StoryboardEstimate | null }
 vi.mock("../useVariationEstimate", () => ({ useVariationEstimate: () => ({ estimate: estimated.value, loading: false }) }));
 
 import { LeadHoldProvider } from "../../lead/LeadHold";
-import { MoreVariationsDialog, ShotVariations, VariationsButton, type ShotVariationsProps } from "../index";
+import { MoreVariationsDialog, ShotVariations, type ShotVariationsProps } from "../index";
 import { batch, fourTakes, project, shot, take } from "./fixtures";
 
 const noop = () => undefined;
@@ -177,11 +177,6 @@ describe("the How many popover", () => {
 });
 
 describe("the Variations button and the several-shots dialog", () => {
-  it("counts the takes and is not there before the first", () => {
-    expect(renderToStaticMarkup(<VariationsButton shot={fourTakes()} onOpen={noop} />)).toContain(">Variations · 4</button>");
-    expect(renderToStaticMarkup(<VariationsButton shot={shot([])} onOpen={noop} />)).toBe("");
-  });
-
   it("covers every unlocked shot it works on, opens on the action asked for, and gives the total time", () => {
     estimated.value = estimate({ seconds: 600 });
     const a = fourTakes();

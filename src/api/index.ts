@@ -2,35 +2,10 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { memoryRefusalText } from "../utils/memoryRefusal";
 import { friendlyValidationDetail } from "./validationErrors";
 import type {
-  AppSettings,
-  BenchmarkRunPayload,
-  BenchmarkRunResponse,
-  ChatSession,
-  ConvertModelPayload,
-  ConvertModelResponse,
-  CreateSessionResponse,
-  GenerationProgressSnapshot,
-  GeneratePayload,
-  GenerateResponse,
-  ImageCatalogResponse,
-  ImageGenerationPayload,
-  ImageGenerationResponse,
-  ImageOutputArtifact,
-  ImageRuntimeStatus,
-  VoiceLibraryItem,
-  LoadModelPayload,
-  ModelFamily,
   PreviewMetrics,
-  RuntimeStatus,
   SettingsUpdateResponse,
   TauriBackendInfo,
   UpdateSettingsPayload,
-  UpdateSessionPayload,
-  VideoCatalogResponse,
-  VideoGenerationPayload,
-  VideoGenerationResponse,
-  VideoOutputArtifact,
-  VideoRuntimeStatus,
 } from "../types";
 
 const DEFAULT_API_BASE = (import.meta.env.VITE_CHAOSENGINE_API_BASE as string | undefined) ?? "http://127.0.0.1:8876";
@@ -344,26 +319,9 @@ export async function getGpuStatus(): Promise<GpuStatus> {
   return await fetchJson<GpuStatus>("/api/system/gpu-status", 15000, { includeAuth: false });
 }
 
-export async function getSettings(): Promise<AppSettings> {
-  const result = await fetchJson<{ settings: AppSettings }>("/api/settings");
-  return result.settings;
-}
-
 export async function updateSettings(payload: UpdateSettingsPayload): Promise<SettingsUpdateResponse> {
   return await patchJson<SettingsUpdateResponse>("/api/settings", payload);
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 export interface ModelMemoryCheck {
   verdict: "fits" | "tight" | "may_not_fit";
@@ -503,48 +461,13 @@ export async function getCachePreview(options: {
   }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 export async function openHtmlChallengeFile(path: string): Promise<void> {
   await postJson<{ opened: string }>("/api/chat/html-challenges/open-file", { path });
 }
 
-
-
 export async function shutdownServer(): Promise<void> {
   await postJson<{ status: string }>("/api/server/shutdown");
 }
-
 
 export async function stopManagedBackend(): Promise<TauriBackendInfo | null> {
   if (!isTauri()) {
@@ -619,7 +542,6 @@ export {
 export {
   checkTorchUpgradeAvailable,
   checkTurboUpdate,
-  fetchGpuBundleInfo,
   getGpuBundleStatus,
   getMtplxInstallStatus,
   getMtplxStatus,
@@ -642,7 +564,6 @@ export {
   getWanInventory,
   installCudaTorch,
   installPipPackage,
-  installSystemPackage,
   runSystemInstall,
   startSystemInstall,
   getSystemInstallStatus,
@@ -670,9 +591,7 @@ export type {
   CudaTorchInstallResult,
   EmbeddingInstallJobState,
   GpuBundleAttempt,
-  GpuBundleInfo,
   GpuBundleJobState,
-  GpuBundlePackage,
   InstallResult,
   SystemInstallJob,
   LipSyncScoreJob,
@@ -712,7 +631,6 @@ export type {
 } from "./setup";
 
 export {
-  fetchDiagnosticsLogTail,
   fetchDiagnosticsSnapshot,
   deleteHfRepo,
   fetchStorageChildren,
@@ -728,7 +646,6 @@ export {
 } from "./admin";
 export type {
   AgentAccess,
-  DiagnosticsLogTail,
   DiagnosticsSnapshot,
   ModelMoveJobState,
   ReextractRuntimeResult,
@@ -754,10 +671,8 @@ export {
   fetchStudioJobMedia,
   fetchStudioTurn,
   forkChatSession,
-  generateChat,
   generateChatStream,
   getChat,
-  listSessionDocuments,
   searchChats,
   updateSession,
   uploadSessionDocument,
@@ -767,7 +682,6 @@ export type {
   ReplyFailure,
   SessionDocument,
   StreamCallbacks,
-  KeepGoingGrant,
   StudioPlanDecisionBody,
   StudioPrice,
   StudioTurn,
@@ -812,7 +726,6 @@ export type {
 export {
   getVoiceRuntime,
   transcribeAudio,
-  synthesizeSpeech,
   getLibrary,
   getLibraryItem,
   updateLibraryItem,
@@ -827,7 +740,6 @@ export {
   getVoices,
   getVoiceModels,
   detectSpeech,
-  getVoiceSettings,
   saveVoiceSettings,
   startVoiceInstall,
   getVoiceInstallStatus,
@@ -861,22 +773,18 @@ export {
   getMusicDownloadStatus,
   getMusicInstallStatus,
   getMusicLibrary,
-  getMusicLibraryItem,
   getMusicProgress,
   getMusicRuntime,
-  getMusicSettings,
   getMusicWeightCopyStatus,
   getAceMusicInstallStatus,
   getSoundInstallStatus,
   musicAudioPath,
-  preloadMusicModel,
   saveMusicEmbedTag,
   saveMusicSettings,
   startMusicInstall,
   startMusicWeightCopy,
   startAceMusicInstall,
   startSoundInstall,
-  unloadMusicModel,
   updateMusicLibraryItem,
 } from "./music";
 
@@ -919,7 +827,6 @@ export {
   StoryboardApiError,
   StoryboardRevisionConflict,
   storyboardFilePath,
-  storyboardOps,
   undoStoryboard,
 } from "./storyboard";
 

@@ -36,7 +36,6 @@ import type { DataDirRestartPrompt, SettingsDraft } from "../types/chat";
 export function useSettings(
   workspace: WorkspaceData,
   setWorkspace: React.Dispatch<React.SetStateAction<WorkspaceData>>,
-  backendOnline: boolean,
   setBackendOnline: (online: boolean) => void,
   tauriBackend: TauriBackendInfo | null,
   setTauriBackend: (info: TauriBackendInfo | null) => void,
@@ -617,23 +616,6 @@ export function useSettings(
     }
   }
 
-  async function handleInstallSystemPackage(packageName: string) {
-    setInstallingPackage(packageName);
-    setError(null);
-    try {
-      const result = await runSystemInstall(packageName, () => undefined);
-      if (result.ok) {
-        await refreshWorkspace(activeChatId || undefined);
-      } else {
-        setError(`Install failed: ${result.output.slice(0, 300)}`);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Install failed.");
-    } finally {
-      setInstallingPackage(null);
-    }
-  }
-
   return {
     settingsDraft,
     setSettingsDraft,
@@ -670,6 +652,5 @@ export function useSettings(
     handleStopServer,
     handleRestartServer,
     handleInstallPackage,
-    handleInstallSystemPackage,
   };
 }

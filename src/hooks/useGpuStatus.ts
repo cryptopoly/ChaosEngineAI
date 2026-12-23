@@ -36,7 +36,6 @@ function writeDismissed(value: boolean) {
 
 export interface UseGpuStatus {
   status: GpuStatus | null;
-  dismissed: boolean;
   dismiss: () => void;
   showBanner: boolean;
 }
@@ -87,5 +86,5 @@ export function useGpuStatus(backendOnline: boolean): UseGpuStatus {
 
   const showBanner = Boolean(status?.cpuFallbackWarning) && !dismissed;
 
-  return { status, dismissed, dismiss, showBanner };
+  return { status, dismiss, showBanner };
 }

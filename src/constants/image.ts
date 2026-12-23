@@ -1,12 +1,5 @@
 import type { ImageQualityPreset, ImageSamplerId } from "../types";
 
-export const IMAGE_RATIO_PRESETS = [
-  { id: "square", label: "Square", hint: "1024 x 1024", width: 1024, height: 1024 },
-  { id: "portrait", label: "Portrait", hint: "832 x 1216", width: 832, height: 1216 },
-  { id: "landscape", label: "Landscape", hint: "1216 x 832", width: 1216, height: 832 },
-  { id: "wide", label: "Wide", hint: "1344 x 768", width: 1344, height: 768 },
-] as const;
-
 // The steps and guidance here are only for a model that names none of its own (a Hub repo with no catalogue row).
 export const IMAGE_QUALITY_PRESETS: Array<{
   id: ImageQualityPreset;

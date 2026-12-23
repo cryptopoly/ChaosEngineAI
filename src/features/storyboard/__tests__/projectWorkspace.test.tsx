@@ -1,16 +1,14 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveTabRequest } from "../../../constants/tabRedirects";
-import type { ImageOutputArtifact, StoryboardProject, StoryboardReference, StoryboardShot, VoiceEntry } from "../../../types";
+import type { ImageOutputArtifact, StoryboardProject, StoryboardShot, VoiceEntry } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
 import { sizeFor } from "../formatLogic";
 import {
-  canAddPicture,
   galleryChoices,
   isPictureFile,
-  MAX_PICTURES,
   picturesFrom,
   shotStillChoices,
 } from "../pickerLogic";
@@ -222,13 +220,6 @@ describe("picture picker sources", () => {
     expect(picturesFrom(files, 2).map((f) => f.name)).toEqual(["1.png", "2.jpg"]);
     expect(picturesFrom(files, 0)).toEqual([]);
   });
-
-  it("holds four pictures", () => {
-    const ref = (n: number) => ({ images: Array.from({ length: n }, (_, i) => ({ path: `media/refs/${i}.png`, hash: null })) });
-    expect(MAX_PICTURES).toBe(4);
-    expect(canAddPicture(ref(3))).toBe(true);
-    expect(canAddPicture(ref(4))).toBe(false);
-  });
 });
 
 describe("voice picker", () => {
@@ -327,7 +318,6 @@ describe("project shell header and cast card", () => {
     expect(html).not.toContain("Change size, shape, models and voice");
     expect(html).toContain(">Film settings on Overview<");
   });
-
 });
 
 describe("shell states and the picker", () => {

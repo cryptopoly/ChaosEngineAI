@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { matchSlashCommands, findExactCommand, type SlashCommandContext } from "../slashCommands";
+import { matchSlashCommands, SLASH_COMMANDS, type SlashCommandContext } from "../slashCommands";
 import type { ChatSession } from "../../../types";
 
 function makeContext(overrides: Partial<SlashCommandContext> = {}): SlashCommandContext {
@@ -74,24 +74,12 @@ describe("matchSlashCommands", () => {
   });
 });
 
-describe("findExactCommand", () => {
-  it("finds /clear exactly", () => {
-    expect(findExactCommand("/clear")?.command).toBe("/clear");
-  });
-
-  it("finds /think on with trailing whitespace", () => {
-    expect(findExactCommand("/think on   ")?.command).toBe("/think on");
-  });
-
-  it("returns undefined for partial match", () => {
-    expect(findExactCommand("/thi")).toBeUndefined();
-  });
-});
-
 describe("slash command run", () => {
+  const commandOf = (command: string) => SLASH_COMMANDS.find((cmd) => cmd.command === command)!;
+
   it("/clear calls onClearDraft and keeps draft", () => {
     const ctx = makeContext();
-    const cmd = findExactCommand("/clear")!;
+    const cmd = commandOf("/clear");
     const shouldClear = cmd.run(ctx);
     expect(ctx.onClearDraft).toHaveBeenCalledTimes(1);
     expect(shouldClear).toBe(false);
@@ -99,19 +87,19 @@ describe("slash command run", () => {
 
   it("/think on calls onThinkingModeChange with 'auto'", () => {
     const ctx = makeContext();
-    findExactCommand("/think on")!.run(ctx);
+    commandOf("/think on").run(ctx);
     expect(ctx.onThinkingModeChange).toHaveBeenCalledWith("auto");
   });
 
   it("/tools off disables tools", () => {
     const ctx = makeContext();
-    findExactCommand("/tools off")!.run(ctx);
+    commandOf("/tools off").run(ctx);
     expect(ctx.onToggleTools).toHaveBeenCalledWith(false);
   });
 
   it("/cancel calls onCancelGeneration", () => {
     const ctx = makeContext({ chatBusySessionId: "s1" });
-    findExactCommand("/cancel")!.run(ctx);
+    commandOf("/cancel").run(ctx);
     expect(ctx.onCancelGeneration).toHaveBeenCalled();
   });
 });

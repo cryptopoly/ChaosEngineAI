@@ -28,8 +28,6 @@ export interface UnsavedTextOptions {
 export interface UnsavedText {
   /** Send `text` with the field's `send` and keep it when the save is refused. */
   save: (text: string) => void;
-  /** Follow a save the field sent itself (one op for two fields). */
-  track: (text: string, result: SaveResult) => void;
   entry: UnsavedEntry | null;
   /** The notice to render under the field, or null. */
   notice: ReactNode;
@@ -90,7 +88,6 @@ export function useUnsavedText(key: string, options: UnsavedTextOptions): Unsave
 
   return {
     save,
-    track,
     entry,
     notice: entry ? <UnsavedTextNotice entry={entry} now={saved} onPutBack={() => putBack(entry.text)} onDismiss={dismiss} /> : null,
   };

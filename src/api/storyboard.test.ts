@@ -27,7 +27,6 @@ import {
   startStoryboardBatch,
   startStoryboardRender,
   storyboardFilePath,
-  storyboardOps,
   undoStoryboard,
 } from "./storyboard";
 
@@ -92,19 +91,6 @@ describe("storyboard api client", () => {
       op: "lock",
       args: { shotId: "s_1", locked: true },
     });
-  });
-
-  it("has a typed wrapper per op that posts the same body", async () => {
-    const fetchMock = stubFetch(() => ({ json: async () => payload }));
-    await storyboardOps.reorder("abc", 4, { order: ["b", "a"] });
-    await storyboardOps.importTake("abc", 5, { shotId: "s_1", clip: "/x/clip.mp4" });
-    const bodies = fetchMock.mock.calls
-      .filter(([url]) => String(url).endsWith("/ops"))
-      .map(([, init]) => JSON.parse((init as RequestInit).body as string));
-    expect(bodies).toEqual([
-      { revision: 4, op: "reorder", args: { order: ["b", "a"] } },
-      { revision: 5, op: "import_take", args: { shotId: "s_1", clip: "/x/clip.mp4" } },
-    ]);
   });
 
   it("sends the revision with undo, redo and delete", async () => {

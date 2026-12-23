@@ -19,7 +19,6 @@ import {
 } from "../features/image/downloadActions";
 import {
   applyQualityPreset,
-  applyRatioPreset,
   imageRunSteps,
   openGallery,
   openStudio,
@@ -43,7 +42,6 @@ import { useMfluxInstall } from "./useMfluxInstall";
 import { installSdcpp, useSdcppChanges } from "./useSdcppInstall";
 import { usePromptReminder } from "./usePromptReminder";
 import { plainRunFailure } from "../utils/runFailure";
-import { IMAGE_RATIO_PRESETS, IMAGE_QUALITY_PRESETS } from "../constants";
 import {
   flattenImageVariants,
   defaultImageVariantFor,
@@ -51,9 +49,6 @@ import {
   imageVariantEngineMissing,
   imageVariantUsable,
   findImageVariantByRepo,
-  imageVariantMatchesDiscoverFilters,
-  imageDiscoverVariantMatchesQuery,
-  imageDiscoverFamilyMatchesQuery,
   imageRuntimeKind,
   imageOrientation,
   imageArtifactTimestamp,
@@ -79,7 +74,6 @@ import type {
   ImageDiscoverTaskFilter,
   ImageDiscoverAccessFilter,
 } from "../types/image";
-import { compareDiscoverVariants } from "../utils";
 import type { InputImage } from "../components/InputImagePicker";
 import { loadFailed, loadStarted, type OutputsLoad } from "../utils/outputsLoad";
 
@@ -106,7 +100,6 @@ export function useImageState(
   // likes / downloads via the sort dropdown.
   const [imageDiscoverSort, setImageDiscoverSort] = useState<DiscoverSort>("release");
   const [imageDiscoverSearchInput, setImageDiscoverSearchInput] = useState("");
-  const deferredImageDiscoverSearch = useDeferredValue(imageDiscoverSearchInput);
   const [selectedImageModelId, setSelectedImageModelId] = useState("");
   const [imagePrompt, setImagePrompt] = useState("");
   const askForPrompt = usePromptReminder(imagePrompt, setError);
@@ -140,7 +133,6 @@ export function useImageState(
   // navigation. Apple Silicon dev boxes never see the gain — backend
   // gates the apply path on device == "cuda" + capability check.
   const [imageFp8LayerwiseCasting, setImageFp8LayerwiseCasting] = useState(false);
-  const [imageRatioId, setImageRatioId] = useState<(typeof IMAGE_RATIO_PRESETS)[number]["id"]>("square");
   const [imageWidth, setImageWidth] = useState(1024);
   const [imageHeight, setImageHeight] = useState(1024);
   const [imageSteps, setImageSteps] = useState(24);
@@ -190,7 +182,6 @@ export function useImageState(
 
   // Computed values
   const imageVariants = flattenImageVariants(imageCatalog);
-  const allImageVariantsIncludingLatest = [...imageVariants, ...latestImageDiscoverResults.filter((v) => !imageVariants.some((iv) => iv.repo === v.repo))];
   const selectedImageVariant = findImageVariantById(imageCatalog, selectedImageModelId)
     ?? latestImageDiscoverResults.find((v) => v.id === selectedImageModelId)
     ?? imageVariants[0] ?? null;
@@ -247,45 +238,6 @@ export function useImageState(
       ]
     : imageCatalog;
 
-  const imageDiscoverSearchQuery = deferredImageDiscoverSearch.trim().toLowerCase();
-
-  const filteredImageDiscoverFamilies = imageCatalog
-    .map((family) => ({
-      ...family,
-      variants: family.variants.filter((variant) => {
-        if (!imageVariantMatchesDiscoverFilters(variant, imageDiscoverTaskFilter, imageDiscoverAccessFilter)) return false;
-        return (
-          imageDiscoverFamilyMatchesQuery(family, imageDiscoverSearchQuery) ||
-          imageDiscoverVariantMatchesQuery(variant, imageDiscoverSearchQuery)
-        );
-      }),
-    }))
-    .filter((family) => family.variants.length > 0);
-
-  // A tracked "latest" entry for a repo the curated catalog already lists
-  // (FLUX.2 Dev, FLUX.2 Klein 4B, Z-Image Turbo) would show up twice.
-  const curatedImageRepos = new Set(imageVariants.map((variant) => variant.repo.toLowerCase()));
-  const filteredLatestImageDiscoverResults = latestImageDiscoverResults.filter((variant) =>
-    !curatedImageRepos.has(variant.repo.toLowerCase()) &&
-    imageVariantMatchesDiscoverFilters(variant, imageDiscoverTaskFilter, imageDiscoverAccessFilter) &&
-    imageDiscoverVariantMatchesQuery(variant, imageDiscoverSearchQuery),
-  );
-
-  // Every variant gets its own row, as in Video Discover. Showing only each
-  // family's default hid the mflux / sd.cpp / GGUF variants from Discover and
-  // reported a family "Not installed" when another of its variants was.
-  const combinedImageDiscoverResults: ImageModelVariant[] = [
-    ...filteredImageDiscoverFamilies.flatMap((family) =>
-      family.variants.map((variant) => ({ ...variant, familyName: variant.familyName ?? family.name })),
-    ),
-    ...filteredLatestImageDiscoverResults,
-  ].sort((a, b) => compareDiscoverVariants(imageDiscoverSort, a, b));
-
-  const imageDiscoverHasActiveFilters =
-    imageDiscoverTaskFilter !== "all" ||
-    imageDiscoverAccessFilter !== "all" ||
-    imageDiscoverSearchQuery.length > 0;
-
   const imageOutputsNewestFirst = [...imageOutputs].sort((left, right) => imageArtifactTimestamp(right) - imageArtifactTimestamp(left));
   // The Studio shows the newest large and the rest as a strip of thumbnails beside the Gallery tile.
   const recentImageOutputs = imageOutputsNewestFirst.slice(0, 6);
@@ -298,13 +250,6 @@ export function useImageState(
       ]),
     ).values(),
   ).sort((left, right) => left.name.localeCompare(right.name));
-
-  const imageGalleryHasActiveFilters =
-    imageGalleryModelFilter !== "all" ||
-    imageGalleryRuntimeFilter !== "all" ||
-    imageGalleryOrientationFilter !== "all" ||
-    imageGallerySort !== "newest" ||
-    deferredImageGallerySearch.trim().length > 0;
 
   const filteredImageOutputs = [...imageOutputs].filter((artifact) => {
     if (imageGalleryModelFilter !== "all" && artifact.modelId !== imageGalleryModelFilter) return false;
@@ -328,7 +273,6 @@ export function useImageState(
   const imageGalleryRealCount = imageOutputs.filter((artifact) => imageRuntimeKind(artifact.runtimeLabel) === "diffusers").length;
   const imageGalleryPlaceholderCount = imageOutputs.filter((artifact) => imageRuntimeKind(artifact.runtimeLabel) === "placeholder").length;
   const imageGalleryWarningCount = imageOutputs.filter((artifact) => Boolean(artifact.runtimeNote)).length;
-  const imageGalleryModelCount = imageGalleryModelOptions.length;
 
   // Image catalog selection sync. FU-478: the Studio never opens on a row whose engine is missing (a Nunchaku
   // row with its files on disk but no Nunchaku package): it was "Installed" with Generate live, and refused.
@@ -496,10 +440,6 @@ export function useImageState(
     return deleteImageDownloadById(repo, { setActiveImageDownloads, setError, refreshImageData }, modelId);
   }
 
-  function applyImageRatioPreset(presetId: (typeof IMAGE_RATIO_PRESETS)[number]["id"]) {
-    applyRatioPreset(presetId, { setImageRatioId, setImageWidth, setImageHeight });
-  }
-
   function applyImageQuality(presetId: ImageQualityPreset) {
     applyQualityPreset(presetId, selectedImageVariant, { setImageQualityPreset, setImageSteps, setImageGuidance });
   }
@@ -538,7 +478,6 @@ export function useImageState(
       setImageSteps,
       setImageGuidance,
       setImageBatchSize,
-      setImageRatioId,
       setImageQualityPreset,
       setImageUseRandomSeed,
       setImageSeedInput,
@@ -845,9 +784,7 @@ export function useImageState(
     imageCatalog,
     imageCatalogSettled,
     imageCatalogWithLatest,
-    setImageCatalog,
     latestImageDiscoverResults,
-    setLatestImageDiscoverResults,
     imageDiscoverTaskFilter,
     setImageDiscoverTaskFilter,
     imageDiscoverAccessFilter,
@@ -881,7 +818,6 @@ export function useImageState(
     setImagePreviewVae,
     imageFp8LayerwiseCasting,
     setImageFp8LayerwiseCasting,
-    imageRatioId,
     imageWidth,
     setImageWidth,
     imageHeight,
@@ -897,7 +833,6 @@ export function useImageState(
     imageSeedInput,
     setImageSeedInput,
     imageOutputs,
-    setImageOutputs,
     imageOutputsLoad,
     imageGallerySearchInput,
     setImageGallerySearchInput,
@@ -910,7 +845,6 @@ export function useImageState(
     imageGallerySort,
     setImageGallerySort,
     imageRuntimeStatus,
-    setImageRuntimeStatus,
     imageBusyLabel,
     imageBusy,
     showImageGenerationModal,
@@ -920,13 +854,10 @@ export function useImageState(
     imageGenerationCancelled,
     imageGenerationCancelling,
     imageGenerationArtifacts,
-    selectedImageGenerationArtifactId,
     setSelectedImageGenerationArtifactId,
     imageGenerationRunInfo,
     activeImageDownloads,
-    setActiveImageDownloads,
     // Computed
-    imageVariants,
     selectedImageVariant,
     selectedImageFamily,
     loadedImageVariant,
@@ -935,20 +866,13 @@ export function useImageState(
     imageRuntimeLoadedDifferentModel,
     selectedImageGenerationArtifact,
     installedImageVariants,
-    imageDiscoverSearchQuery,
-    filteredImageDiscoverFamilies,
-    filteredLatestImageDiscoverResults,
-    combinedImageDiscoverResults,
-    imageDiscoverHasActiveFilters,
     imageOutputsNewestFirst,
     recentImageOutputs,
     imageGalleryModelOptions,
-    imageGalleryHasActiveFilters,
     filteredImageOutputs,
     imageGalleryRealCount,
     imageGalleryPlaceholderCount,
     imageGalleryWarningCount,
-    imageGalleryModelCount,
     // Handlers
     refreshImageData,
     refreshImageOutputs,
@@ -956,7 +880,6 @@ export function useImageState(
     mfluxInstall,
     handleCancelImageDownload,
     handleDeleteImageDownload,
-    applyImageRatioPreset,
     applyImageQuality,
     openImageStudio,
     openImageGallery,

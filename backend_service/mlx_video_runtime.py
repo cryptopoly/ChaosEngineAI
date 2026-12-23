@@ -138,9 +138,8 @@ def supported_repos() -> frozenset[str]:
     - Wan-AI raw checkpoints whose ``mlx_video_wan_convert`` artifacts
       exist on disk (FU-025).
 
-    Exposed so the Setup page and tests can enumerate the supported set
-    without importing the engine class (which would pull in the heavy
-    ``video_runtime`` module and its torch-warmup side effects).
+    At module level, so a caller can ask for the supported set without an
+    engine. Importing this module loads ``video_runtime`` but not torch.
     """
     return _LTX2_SUPPORTED_REPOS | _converted_wan_repos()
 

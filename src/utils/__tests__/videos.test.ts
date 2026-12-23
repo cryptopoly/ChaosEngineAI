@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   assessVideoGenerationSafety,
   inferDeviceFromHostPlatform,
-  videoDeleteLabelForRepo,
   videoDeleteRepoForVariant,
   videoDiscoverMemoryEstimate,
   videoDiscoverFamilyMatchesQuery,
@@ -96,9 +95,7 @@ describe("video delete target helpers", () => {
       primaryLocalRepo: "city96/LTX-Video-gguf",
     });
 
-    const repo = videoDeleteRepoForVariant(variant);
-    expect(repo).toBe("city96/LTX-Video-gguf");
-    expect(videoDeleteLabelForRepo(variant, repo)).toBe("Delete shared GGUF download");
+    expect(videoDeleteRepoForVariant(variant)).toBe("city96/LTX-Video-gguf");
   });
 });
 

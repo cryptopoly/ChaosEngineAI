@@ -41,13 +41,6 @@ function formatBits(bits: number): string {
   return `${bits}-bit`;
 }
 
-function formatLabel(strategy: string, bits: number): string {
-  return `${strategy} ${formatBits(bits)}`;
-}
-
-/** "native f16", "turboquant 3-bit": the label the chip shows. */
-export const kvStrategyLabel = formatLabel;
-
 export function KvStrategyChip({
   override,
   defaultStrategy,

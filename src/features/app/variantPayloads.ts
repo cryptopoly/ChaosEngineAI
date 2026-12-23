@@ -1,20 +1,13 @@
 /**
- * Pure helpers that build load + thread payloads from a ``ModelVariant``.
- *
- * `loadPayloadFromVariant` — turn a catalog variant into the
- * ``handleLoadModel`` payload, preferring a downloaded library entry
- * over the catalog reference when one exists.
- * `threadPatchFromVariant` — turn a catalog variant into the chat-
+ * `threadPatchFromVariant`: turn a catalog variant into the chat-
  * session metadata patch (model fields + cache settings) used when
  * applying a variant to an existing thread or starting a new one.
  *
  * Pulled out of ``App.tsx`` as part of the v0.8.0 Phase 2c-9 refactor.
- * Both helpers were already pure given a few deps; extracting them
- * tightens the App composition root and makes the variant flow
+ * The helper is pure given a few deps, so the variant flow is
  * unit-testable in isolation.
  */
 
-import type { TabId } from "../../types";
 import type {
   ChatSession,
   LaunchPreferences,
@@ -36,33 +29,6 @@ type SanitizeSpeculativeFn = (params: {
   treeBudget: number;
 }) => { speculativeDecoding: boolean; treeBudget: number };
 
-
-export function loadPayloadFromVariant(
-  variant: ModelVariant,
-  chatLibrary: LibraryItem[],
-  nextTab?: TabId,
-) {
-  const localItem = findLibraryItemForVariant(chatLibrary, variant);
-  if (localItem) {
-    return {
-      modelRef: localItem.name,
-      modelName: localItem.name,
-      canonicalRepo: variant.repo,
-      source: "library",
-      backend: libraryItemBackend(localItem),
-      path: localItem.path,
-      nextTab,
-    };
-  }
-  return {
-    modelRef: variant.id,
-    modelName: variant.name,
-    canonicalRepo: variant.repo,
-    source: "catalog",
-    backend: variant.backend,
-    nextTab,
-  };
-}
 
 
 export function threadPatchFromVariant(

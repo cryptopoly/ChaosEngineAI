@@ -14,8 +14,6 @@ import { useVoiceCatalog } from "./speak/useVoiceCatalog";
 import { VoiceRuntimePanel, useVoicePackJob } from "./VoicePackPanel";
 import type { StudioMode } from "./voiceStudioMode";
 
-export { VOICE_LANGUAGES, voiceLanguageName } from "./voiceLanguages";
-
 export interface VoiceModelsTabProps {
   voiceRuntime: VoiceRuntime | null;
   backendOnline: boolean;

@@ -147,13 +147,8 @@ export function applyStoryboardNavigation(request: { projectId?: string | null; 
   else if (request.tab) openLastProjectAt(request.tab);
 }
 
-/** Kept for one release for callers that still name only a project: opens it on its remembered tab. */
 export function readOpenProjectId(): string | null {
   return readRoute().projectId;
-}
-
-export function writeOpenProjectId(id: string | null): void {
-  openProjectAt(id);
 }
 
 /** D0224: a project made from "Edit my own files" shows only these tabs; the others open the Editor. */

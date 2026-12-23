@@ -3,8 +3,6 @@
  * old Studio thread in Chat) carry the eyebrow; `stopReason` is the plain sentence for why a run stopped.
  */
 import { useTranslation } from "react-i18next";
-import type { KeepGoingRun } from "../../types";
-import { KEEP_GOING_STOP_CODES } from "./keepGoing";
 
 export function KeepGoingIcon() {
   return (
@@ -29,17 +27,4 @@ export function KeepGoingEyebrow({ nudge, cap }: { nudge?: number | null; cap?: 
         : t("keepGoing.thread.label", { defaultValue: "Keep going: app message" })}
     </span>
   );
-}
-
-type T = ReturnType<typeof useTranslation>["t"];
-
-export function stopReason(t: T, run: KeepGoingRun): string {
-  const code = run.stopCode ?? "";
-  if (!(KEEP_GOING_STOP_CODES as readonly string[]).includes(code)) return run.stopReason ?? "";
-  return t(`keepGoing.stop.${code}`, {
-    cap: run.cap,
-    minutes: run.stallMinutes ?? 20,
-    detail: run.stopDetail ?? "",
-    defaultValue: run.stopReason ?? code,
-  });
 }

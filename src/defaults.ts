@@ -3,7 +3,6 @@
  *
  * These are NOT mock data — they are the honest "nothing loaded yet" values
  * that hooks hold until the first successful backend response arrives.
- * Production code should never import from mockData.ts (test-only).
  */
 
 import type {

@@ -100,7 +100,7 @@ export function useStageNames() {
         return looks[look];
     }
   };
-  return { names, looks, shortLine };
+  return { names, shortLine };
 }
 
 /** The short line a step shows (m18): Export says To do, not "N to fix", until the clips are made; the step's own

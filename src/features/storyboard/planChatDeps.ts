@@ -7,8 +7,5 @@ export interface PlanChatDeps {
   preferredChatModel?: string | null;
   /** The loaded chat model's name, from the workspace (changes when a load finishes). */
   loadedChatModel?: string | null;
-  /** Whether the loaded chat model calls tools (null: unknown) and its context window. */
-  loadedSupportsTools?: boolean | null;
-  loadedContextTokens?: number | null;
   onLoadChatModel?: (key: string) => Promise<void>;
 }

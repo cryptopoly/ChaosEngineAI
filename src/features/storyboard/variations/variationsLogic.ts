@@ -112,15 +112,7 @@ export function takeNameText(t: TFn, place: TakePlace): string {
   return place.copy > 1 ? t("variations.pictureCopy", { defaultValue: "{picture}, copy {n}", picture, n: place.copy }) : picture;
 }
 
-/** The short mark on a small thumbnail: "2·1" for picture 2, clip 1; "3" for picture 3; "2" for clip 2 with no picture. */
-export function takeShortName(t: TFn, place: TakePlace): string {
-  if (place.clip !== null && place.picture > 0) {
-    return t("variations.shortClipOf", { defaultValue: "{picture}·{clip}", picture: place.picture, clip: place.clip });
-  }
-  return String(place.clip ?? place.picture);
-}
-
-/** Every take's name, the same wherever a take is shown (the panel, the takes strip, the viewers, Compare). */
+/** Every take's name, the same wherever a take is shown (the panel, the viewers, Compare). */
 export function takeNames(t: TFn, shot: Pick<StoryboardShot, "takes">): (takeId: string) => string {
   const places = takePlaces(shot);
   return (takeId) => {
@@ -424,50 +416,6 @@ export function placeholderRowKey(shot: StoryboardShot, batch: StoryboardBatchRe
   const named = mine.map((r) => byId(stepSource(r).fromTake)).find((take) => take !== null);
   const take = byId(made?.takeId) ?? named ?? byId(startedFrom) ?? activeTakeOf(shot);
   return (take && pictureKey(take)) ?? "no-picture";
-}
-
-export interface ShotVariationLive {
-  /** Pictures or clips: a run makes one kind. */
-  kind: "still" | "clip";
-  /** The variation being made now, or null while this shot's steps wait. */
-  making: number | null;
-  total: number;
-  /** Steps not started yet. */
-  waiting: number;
-}
-
-/** Per shot, where a running variations run is: "Clip 2 of 4 is being made". */
-export function liveVariations(batch: StoryboardBatchRecord | null | undefined): Map<string, ShotVariationLive> {
-  const live = new Map<string, ShotVariationLive>();
-  if (!batch || !isVariationBatch(batch) || (batch.state !== "running" && batch.state !== "queued")) return live;
-  const counts = new Map<string, number>();
-  for (const result of batch.results) {
-    const index = (counts.get(result.shotId) ?? 0) + 1;
-    counts.set(result.shotId, index);
-    const entry = live.get(result.shotId) ?? { kind: result.kind, making: null, total: 0, waiting: 0 };
-    entry.total += 1;
-    if (result.state === "running") entry.making = result.variation ?? index;
-    if (result.state === "queued") entry.waiting += 1;
-    live.set(result.shotId, entry);
-  }
-  for (const [shotId, entry] of live) if (entry.making === null && entry.waiting === 0) live.delete(shotId);
-  return live;
-}
-
-/** The card's line for a running variations run, or null: "Clip 2 of 4 is being made", counted as the run bar and
- *  the panel count it. */
-export function liveVariationText(t: TFn, live: ShotVariationLive | null | undefined): string | null {
-  if (!live) return null;
-  if (live.making !== null) {
-    return t("variations.live.makingNamed", {
-      defaultValue: "{name} is being made",
-      name: variationStepName(t, live.kind, live.making, live.total),
-    });
-  }
-  return t("variations.live.waiting", {
-    defaultValue: "{n, plural, one {# variation waits its turn} other {# variations wait their turn}}",
-    n: live.waiting,
-  });
 }
 
 // ---- several shots ----

@@ -89,7 +89,7 @@ const LOCALES_LIST = [
 // them, and the coverage table marks them.
 export const EXPERIMENTAL_LOCALES = new Set(["tlh"]);
 
-// ``intl-messageformat`` is a transitive dep of ``i18next-icu``; load
+// ``intl-messageformat`` is a dependency of the page (package.json); load
 // via createRequire so this CLI script works whether or not the user
 // has run ``npm install`` yet (we fall back to a lighter regex check
 // when the module isn't on disk).

@@ -80,9 +80,3 @@ export function neighbours(items: readonly NavItem[], selected: NavItem | null):
   if (index < 0) return { prev: null, next: null };
   return { prev: steps[index - 1] ?? null, next: steps[index + 1] ?? null };
 }
-
-/** "Work by hand instead" on Overview: the first step after Overview that is not done (Style on a new film), or null. */
-export function firstStepNotDone(items: readonly NavItem[]): Extract<NavItem, { kind: "stage" }> | null {
-  return items.find((item): item is Extract<NavItem, { kind: "stage" }> =>
-    item.kind === "stage" && item.rail.stage.id !== "overview" && item.rail.stage.status !== "done") ?? null;
-}

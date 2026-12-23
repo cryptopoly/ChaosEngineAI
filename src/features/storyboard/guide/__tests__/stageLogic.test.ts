@@ -12,7 +12,7 @@ import { mountHook } from "../../__tests__/hookRunner";
 import { isMusicVideo, isProjectTab, markMusicVideo, MUSIC_VIDEO_KEY, PROJECT_TABS, useMusicVideoList } from "../../projectRoute";
 import { PROJECT_TEMPLATES, templateById } from "../../projectTemplates";
 import { scoreLine } from "../ScoreAction";
-import { batchArgs, batchRuns, currentStage, destinationOf, focusSongSection, normalizeStageId, opensSongSection, railStages, shownStage, STAGE_IDS, visibleStages } from "../stageLogic";
+import { batchArgs, batchRuns, currentStage, destinationOf, focusSongSection, opensSongSection, railStages, shownStage, visibleStages } from "../stageLogic";
 
 /** Every action code the backend sends (`StoryboardGuideAction`). */
 const ACTIONS: StoryboardGuideAction[] = [
@@ -97,15 +97,6 @@ describe("action code to destination", () => {
     expect(destinationOf("remake-stale")).toEqual({ kind: "batch", batch: "stale", tab: "clips" });
     expect(destinationOf("retry-failed")).toEqual({ kind: "batch", batch: "failed-pictures", tab: "pictures" });
     expect(destinationOf("retry-failed", "clips")).toEqual({ kind: "batch", batch: "failed", tab: "clips" });
-  });
-});
-
-describe("old stage ids", () => {
-  it("map to the steps that replaced them", () => {
-    expect(["look", "drafts", "final", "sound", "check"].map(normalizeStageId)).toEqual(["style", "pictures", "clips", "timeline", "export"]);
-    for (const id of STAGE_IDS) expect(normalizeStageId(id)).toBe(id);
-    expect(normalizeStageId("nope")).toBeNull();
-    expect(normalizeStageId(3)).toBeNull();
   });
 });
 

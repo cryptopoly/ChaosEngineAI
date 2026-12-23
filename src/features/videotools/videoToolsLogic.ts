@@ -1,5 +1,5 @@
 /** Pure helpers for the video tools (ffmpeg) prompt and Setup row. */
-import type { FfmpegJob, FfmpegStatus } from "../../api/ffmpeg";
+import type { FfmpegStatus } from "../../api/ffmpeg";
 
 export const INSTALL_FFMPEG_CODE = "install-ffmpeg";
 
@@ -43,10 +43,6 @@ export function sourceLabel(source: string | null): { key: string; fallback: str
 
 export function canRemove(status: FfmpegStatus | null): boolean {
   return status?.source === "download" || status?.source === "custom";
-}
-
-export function jobPercent(job: FfmpegJob | null | undefined): number {
-  return job ? Math.max(0, Math.min(100, Math.round(job.percent))) : 0;
 }
 
 /** Keep the tail of a pip log short enough for one line of the prompt. */

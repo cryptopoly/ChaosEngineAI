@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { StoryboardProject, StoryboardShot } from "../../../types";
+import type { StoryboardProject } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
@@ -11,33 +11,11 @@ vi.mock("../lead/LeadHold", async (original) => {
   return { ...real, useLeadHold: () => { leadHoldCalls.n += 1; return real.useLeadHold(); } };
 });
 
-// The Variations panel is its own work package: stand-ins show what the Shots page hands it.
-vi.mock("../variations", async () => {
-  const { createElement } = await import("react");
-  return {
-    ShotVariations: () => null,
-    VariationsButton: (props: { shot: StoryboardShot; onOpen: () => void }) =>
-      createElement("button", { type: "button", "data-variations-of": props.shot.id }, "Variations"),
-    MoreVariationsDialog: () => null,
-    takeGroups: () => [],
-  };
-});
-
 import { StyleUseField } from "../StyleUseField";
 import { PlanModelBar } from "../PlanModelBar";
-import { PlanShotRow } from "../PlanShotRow";
 import type { UseStoryboardResult } from "../useStoryboard";
 
 const noop = () => undefined;
-
-function shot(id: string, extra: Partial<StoryboardShot> = {}): StoryboardShot {
-  return {
-    id, order: 0, title: "", status: "idle", stillPrompt: "", motionPrompt: "", referenceImages: [],
-    startFrom: "generate", endImage: null, seconds: 4, seed: null, locked: false, trimIn: 0, trimOut: null,
-    speed: 1, takes: [], activeTake: null, transition: { type: "cut", seconds: 0 }, nativeSoundDb: 0, redo: false,
-    ...extra,
-  };
-}
 
 function project(extra: Partial<StoryboardProject> = {}): StoryboardProject {
   return {
@@ -90,61 +68,9 @@ describe("Plan tab parts (S8)", () => {
     expect(html).toContain("The writer: Gemma 4");
     expect(html).toContain("reads your pictures");
   });
-
-  it("edits a shot in place and says how the style went in", () => {
-    const p = project();
-    const s = shot("a", {
-      title: "Steam", stillPrompt: "A teapot", motionPrompt: "steam rises", seconds: 6,
-      takes: [{ id: "t", still: "media/a/t/still.png", clip: null, hashes: {}, settings: { style: "words" }, measuredSeconds: null, createdAt: 0, origin: "batch", basis: null }],
-      activeTake: "t",
-    });
-    const html = renderToStaticMarkup(<PlanShotRow story={story(p)} projectId={p.id} shot={s} number={3} canAsk onModelMissing={noop} />);
-    expect(html).toContain('value="Steam"');
-    expect(html).toContain('aria-label="Picture prompt of shot 3"');
-    expect(html).toContain("Style as words");
-    expect(html).toContain("Rework with the model");
-    expect(html).toContain('aria-expanded="false"');
-  });
-
-});
-
-describe("Shots page: each shot shown with its take (shot variations)", () => {
-  const take = (id: string, clip: string | null) => ({
-    id, still: `media/a/${id}/still.png`, clip, hashes: { still: `${id}s`, ...(clip ? { clip: `${id}c` } : {}) }, settings: {},
-    measuredSeconds: null, createdAt: 0, origin: "batch" as const, basis: null,
-  });
-
-  it("shows the take in use (opening large), the take count and Variations once the shot has a take", () => {
-    const p = project();
-    const s = shot("a", { title: "Steam", takes: [take("t1", "media/a/t1/clip.mp4"), take("t2", null)], activeTake: "t1" });
-    const html = renderToStaticMarkup(<PlanShotRow story={story(p)} projectId={p.id} shot={s} number={3} canAsk onModelMissing={noop} onVariations={noop} />);
-    expect(html).toMatch(/<button type="button" class="open-large plan-shot__picture" aria-label="Open shot 3 large"/);
-    // The take in use has a clip: its picture shows with a play mark, and opening it plays the clip.
-    expect(html).toContain("plan-shot__play");
-    expect(html).toContain("2 takes");
-    expect(html).toContain('data-variations-of="a"');
-    // The picture column comes before the text, so a phone puts it above.
-    expect(html.indexOf("plan-shot__media")).toBeLessThan(html.indexOf("plan-shot__main"));
-    const still = renderToStaticMarkup(
-      <PlanShotRow story={story(p)} projectId={p.id} shot={{ ...s, activeTake: "t2" }} number={3} canAsk onModelMissing={noop} onVariations={noop} />,
-    );
-    expect(still).toContain('aria-label="Open shot 3 large"');
-    expect(still).not.toContain("plan-shot__play");
-  });
-
-  it("shows an empty frame and nothing else before the shot has a take", () => {
-    const p = project();
-    const html = renderToStaticMarkup(<PlanShotRow story={story(p)} projectId={p.id} shot={shot("a")} number={1} canAsk onModelMissing={noop} onVariations={noop} />);
-    expect(html).toContain('class="plan-shot__picture plan-shot__picture--empty" aria-hidden="true"');
-    expect(html).not.toContain("Open shot 1 large");
-    expect(html).not.toContain("plan-shot__takes");
-    expect(html).not.toContain("data-variations-of");
-  });
-
 });
 
 describe("style and brand kit (S15)", () => {
-
   it("renders how shots use the style, and no logo or caption look", () => {
     const p = project({
       references: { characters: [], places: [], styles: [{ id: "r1", name: "Look", description: "", images: [], palette: ["#0a3d1a"] }] },

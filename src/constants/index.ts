@@ -1,6 +1,6 @@
 export { isExperimentalTab, tabs, visibleTabRequest } from "./tabs";
 export type { TabConfig } from "./tabs";
-export { HOME_STUDIO_ENABLED, HOME_STUDIO_GROUPS, HOME_STUDIO_TABS, isHomeStudioTab } from "./features";
+export { HOME_STUDIO_ENABLED, HOME_STUDIO_TABS, isHomeStudioTab } from "./features";
 export { sidebarGroups } from "./sidebarGroups";
 export {
   LEGACY_TAB_REDIRECTS,
@@ -16,7 +16,6 @@ export type { LegacyTabId, ModelsPreset, StoryboardNavigation, TabNavigation, Ta
 export type { SidebarGroup } from "./sidebarGroups";
 export { CAPABILITY_META } from "./capabilities";
 export {
-  IMAGE_RATIO_PRESETS,
   IMAGE_AYS_STEPS,
   IMAGE_QUALITY_PRESETS,
   IMAGE_SAMPLERS,

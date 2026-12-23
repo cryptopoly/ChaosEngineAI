@@ -595,7 +595,6 @@ export function HtmlChallengeTab({
             slot={slot}
             state={state}
             manifest={manifest}
-            manifestSlot={manifestSlot}
             modelLabel={modelLabel}
             subtitle={subtitle}
             waitingLabel={waitingLabel}

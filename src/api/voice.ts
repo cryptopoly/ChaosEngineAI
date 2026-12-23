@@ -141,18 +141,6 @@ export async function transcribeBlob(
   return await transcribeAudio(form, options.signal);
 }
 
-export async function synthesizeSpeech(text: string, voice: string, speed: number): Promise<Blob> {
-  const response = await apiFetch("/api/voice/synthesize", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, voice, speed }),
-  });
-  if (!response.ok) {
-    throw await readVoiceError(response, `Synthesis failed with status ${response.status}`);
-  }
-  return await response.blob();
-}
-
 export interface SpokenSentence {
   index: number;
   total: number;
@@ -224,10 +212,6 @@ export async function speakStream(
 export async function detectSpeech(session: string, pcm: string, reset = false): Promise<number[]> {
   const result = await postJson<{ probs: number[] }>("/api/voice/vad", { session, pcm, reset }, 30000);
   return result.probs;
-}
-
-export async function getVoiceSettings(): Promise<VoiceSettings> {
-  return await fetchJson<VoiceSettings>("/api/voice/settings", 15000);
 }
 
 export async function saveVoiceSettings(patch: Partial<VoiceSettings>): Promise<VoiceSettings> {

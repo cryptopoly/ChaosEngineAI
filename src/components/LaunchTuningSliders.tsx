@@ -75,7 +75,6 @@ export function LaunchTuningSliders({
       {showMoeOffload && isGgufBackend && preview.moeOffload && selectedModelRef ? (
         <MoeOffloadField
           offload={preview.moeOffload}
-          modelRef={selectedModelRef}
           value={moeCpuLayersForLoad(settings, selectedModelRef)}
           fitEnabled={settings.fitModelInMemory}
           onChange={(layers) => {

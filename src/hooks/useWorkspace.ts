@@ -6,7 +6,7 @@ import {
 } from "../api";
 import { checkForUpdates } from "../updater";
 import { emptyWorkspace } from "../defaults";
-import { mergeBackendSessions, settingsDraftFromWorkspace } from "../utils";
+import { mergeBackendSessions } from "../utils";
 import type { TauriBackendInfo, WorkspaceData } from "../types";
 
 /** Words in the backend's notes about an outdated llama-server (llama_cpp_engine.py); such an error stays up. */
@@ -223,7 +223,6 @@ export function useWorkspace() {
     setWorkspace,
     loading,
     loadingElapsedSeconds,
-    setLoading,
     backendOnline,
     setBackendOnline,
     tauriBackend,

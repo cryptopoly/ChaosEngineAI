@@ -18,6 +18,7 @@ export interface FilmShot {
   id: string;
   title: string;
   activeTake: string | null;
+  status?: string;
   takes: FilmTake[];
 }
 

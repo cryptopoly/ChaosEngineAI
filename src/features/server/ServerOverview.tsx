@@ -239,7 +239,6 @@ export function ServerOverview({
       ) : null}
 
       {(() => {
-        const loadingName = serverLoading?.modelName ?? null;
         if (warmModels.length === 0) {
           return null;
         }

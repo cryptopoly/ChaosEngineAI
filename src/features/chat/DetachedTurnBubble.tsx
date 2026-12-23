@@ -28,7 +28,7 @@ export function ToolCallList({ calls }: { calls: ToolCallInfo[] }) {
 }
 
 /** `plain` leaves out the role label: a project lead's column has one speaker, and its finished replies carry none. */
-export function DetachedTurnBubble({ turn, sessionId, plain }: { turn: DetachedTurn; sessionId: string | undefined; plain?: boolean }) {
+export function DetachedTurnBubble({ turn, plain }: { turn: DetachedTurn; plain?: boolean }) {
   const { t } = useTranslation("chat");
   const partial = turn.partial;
   const shown = Boolean(partial && (partial.text || partial.reasoning || partial.toolCalls.length));
@@ -55,7 +55,7 @@ export function DetachedTurnBubble({ turn, sessionId, plain }: { turn: DetachedT
       {turn.plans.length ? (
         <div className="studio-plan-stack">
           {turn.plans.map((plan) => (
-            <StudioPlanCard key={plan.planId} plan={plan} sessionId={sessionId}
+            <StudioPlanCard key={plan.planId} plan={plan}
               onEditByChat={() => document.querySelector<HTMLTextAreaElement>(".composer textarea")?.focus()} />
           ))}
         </div>

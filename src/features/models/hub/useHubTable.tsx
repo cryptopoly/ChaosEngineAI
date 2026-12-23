@@ -301,7 +301,6 @@ export function useHubTable(input: HubTableInput) {
   );
 
   return {
-    stats,
     hubCount: rows.length,
     columns,
     sortOptions,

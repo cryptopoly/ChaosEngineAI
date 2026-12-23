@@ -189,7 +189,7 @@ describe("quality tiers on the plan card (FU-241)", () => {
   });
 
   it("shows three tier buttons with size and time and the chosen one marked", () => {
-    const html = renderToStaticMarkup(<StudioPlanCard plan={clip} sessionId="s1" />);
+    const html = renderToStaticMarkup(<StudioPlanCard plan={clip} />);
     expect(html).toContain('role="radiogroup"');
     for (const text of ["Draft", "Standard", "Final", "384x256 · 12 s", "1152x768 · 3 min"]) {
       expect(html).toContain(text);
@@ -199,10 +199,10 @@ describe("quality tiers on the plan card (FU-241)", () => {
   });
 
   it("lists the Expert settings for a clip (with fps) and for an image (without)", () => {
-    const html = renderToStaticMarkup(<StudioPlanCard plan={clip} sessionId="s1" />);
+    const html = renderToStaticMarkup(<StudioPlanCard plan={clip} />);
     for (const text of ["Expert settings", "Width", "Height", "Steps", "Seed", "fps"]) expect(html).toContain(text);
     const image = plan({ items: [{ ...clip.items[0], tool: "generate_image", kind: "image" }] });
-    expect(renderToStaticMarkup(<StudioPlanCard plan={image} sessionId="s1" />)).not.toContain("<span>fps</span>");
+    expect(renderToStaticMarkup(<StudioPlanCard plan={image} />)).not.toContain("<span>fps</span>");
   });
 
   it("turns the typed boxes into numbers and drops blanks; an approved call carries them, a declined one does not", () => {
@@ -216,7 +216,7 @@ describe("quality tiers on the plan card (FU-241)", () => {
   });
 
   it("has no tier row for a plan without single renders", () => {
-    const html = renderToStaticMarkup(<StudioPlanCard plan={plan()} sessionId="s1" />);
+    const html = renderToStaticMarkup(<StudioPlanCard plan={plan()} />);
     expect(html).not.toContain("radiogroup");
   });
 
@@ -231,7 +231,7 @@ describe("quality tiers on the plan card (FU-241)", () => {
 
 describe("plan card states", () => {
   it("pending: lists what will be made with estimates and all four actions", () => {
-    const html = renderToStaticMarkup(<StudioPlanCard plan={plan()} sessionId="s1" />);
+    const html = renderToStaticMarkup(<StudioPlanCard plan={plan()} />);
     expect(html).toContain("Plan to approve");
     expect(html).toContain("Rose poster");
     expect(html).toContain("1024x1536");
@@ -245,7 +245,7 @@ describe("plan card states", () => {
   });
 
   it("each Approve this has its own accessible name", () => {
-    const html = renderToStaticMarkup(<StudioPlanCard plan={plan()} sessionId="s1" />);
+    const html = renderToStaticMarkup(<StudioPlanCard plan={plan()} />);
     expect(html).toContain('aria-label="Approve only this Image: Rose poster"');
     expect(html).toContain('aria-label="Approve only this Image: Tulip poster"');
   });
@@ -257,7 +257,7 @@ describe("plan card states", () => {
         { callId: "c2", tool: "make_music", kind: "music", prompt: "Jingle", variations: 4 },
         { callId: "c3", tool: "storyboard_generate", kind: "storyboard", prompt: "p1", shots: 6, force: true },
       ],
-    })} sessionId="s1" />);
+    })} />);
     for (const text of ["input images: id.jpg", "121 frames", "30 steps", "4 takes", "6 shots", "includes locked shots", "at the recommended size", ">more<", ">Storyboard<"]) {
       expect(html).toContain(text);
     }
@@ -266,7 +266,7 @@ describe("plan card states", () => {
   it("says how long a clip will be from its frames and fps (B0240)", () => {
     const html = renderToStaticMarkup(<StudioPlanCard plan={plan({
       items: [{ callId: "c1", tool: "generate_video", kind: "video", prompt: "Pan", frames: 121, fps: 24 }],
-    })} sessionId="s1" />);
+    })} />);
     expect(html).toContain("5.0 s long");
   });
 
@@ -280,7 +280,7 @@ describe("plan card states", () => {
           moreShots: 3,
         },
       }],
-    })} sessionId="s1" />);
+    })} />);
     for (const text of ["Time per shot", "Customer enters", "still: About 15 s", "clip: About 1 min", "Shot 2", "clip: time unknown",
       "and 3 more", "Total", "About 2 min 30 s", ">Estimated<", "No video model is installed."]) {
       expect(html).toContain(text);
@@ -288,33 +288,33 @@ describe("plan card states", () => {
     const measured = renderToStaticMarkup(<StudioPlanCard plan={plan({
       items: [{ callId: "c1", tool: "storyboard_generate", kind: "storyboard", prompt: "",
         estimate: { seconds: null, basis: "measured", missing: [], shots: [{ id: "s1", title: "a", still: 20 }] } }],
-    })} sessionId="s1" />);
+    })} />);
     expect(measured).toContain(">Measured<");
     expect(measured).toContain("Time: unknown until the first run");
     expect(measured).not.toContain("clip:");
   });
 
   it("one item: Approve, no per-row button", () => {
-    const html = renderToStaticMarkup(<StudioPlanCard plan={plan({ items: plan().items.slice(0, 1) })} sessionId="s1" />);
+    const html = renderToStaticMarkup(<StudioPlanCard plan={plan({ items: plan().items.slice(0, 1) })} />);
     expect(html).toContain(">Approve<");
     expect(html).not.toContain("Approve this");
   });
 
   it("decided: shows the outcome per row and no buttons", () => {
-    const html = renderToStaticMarkup(<StudioPlanCard plan={plan({ status: "decided", decisions: { c1: "approve", c2: "deny" } })} sessionId="s1" />);
+    const html = renderToStaticMarkup(<StudioPlanCard plan={plan({ status: "decided", decisions: { c1: "approve", c2: "deny" } })} />);
     expect(html).toContain("Approved 1 of 2.");
     expect(html).toContain("Declined");
     expect(html).not.toContain("Approve all");
   });
 
   it("edit and unanswered say nothing was made", () => {
-    expect(renderToStaticMarkup(<StudioPlanCard plan={plan({ status: "edit" })} sessionId="s1" />)).toContain("You asked to change the plan");
-    expect(renderToStaticMarkup(<StudioPlanCard plan={plan({ status: "unanswered" })} sessionId="s1" />)).toContain("Not answered");
+    expect(renderToStaticMarkup(<StudioPlanCard plan={plan({ status: "edit" })} />)).toContain("You asked to change the plan");
+    expect(renderToStaticMarkup(<StudioPlanCard plan={plan({ status: "unanswered" })} />)).toContain("Not answered");
   });
 
   it("is calm when the chat model will be unloaded for the render (B1462)", () => {
     const html = renderToStaticMarkup(
-      <StudioPlanCard plan={plan({ memory: { chatModel: "Qwen", freeGb: 14, level: "ok", advice: null, chatUnloads: true } })} sessionId="s1" />,
+      <StudioPlanCard plan={plan({ memory: { chatModel: "Qwen", freeGb: 14, level: "ok", advice: null, chatUnloads: true } })} />,
     );
     expect(html).toContain("The chat model is unloaded while this renders and loaded again afterwards.");
     expect(html).not.toContain("stays loaded");
@@ -324,7 +324,7 @@ describe("plan card states", () => {
 
   it("a risky memory note is an alert", () => {
     const html = renderToStaticMarkup(
-      <StudioPlanCard plan={plan({ memory: { chatModel: "Qwen", freeGb: 4, level: "risky", advice: "Estimated peak 70 GB." } })} sessionId="s1" />,
+      <StudioPlanCard plan={plan({ memory: { chatModel: "Qwen", freeGb: 4, level: "risky", advice: "Estimated peak 70 GB." } })} />,
     );
     expect(html).toContain('role="alert"');
     expect(html).toContain("Estimated peak 70 GB.");

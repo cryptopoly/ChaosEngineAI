@@ -65,11 +65,6 @@ export function sizeOption(choice: SizeChoice, source: VideoSize | null): SizeOp
   return { choice, size, block: null };
 }
 
-/** The first size that can be picked: 2x unless it is blocked. */
-export function defaultSizeChoice(source: VideoSize | null): SizeChoice {
-  return SIZE_CHOICES.find((choice) => sizeOption(choice, source).block === null) ?? "2x";
-}
-
 /** The size part of the start request, or null when the choice is blocked. */
 export function sizeRequest(choice: SizeChoice, source: VideoSize | null): Pick<VideoUpscaleRequest, "scale" | "width" | "height"> | null {
   const option = sizeOption(choice, source);

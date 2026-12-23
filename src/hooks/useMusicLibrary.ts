@@ -11,7 +11,7 @@ function message(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-export function useMusicLibrary(backendOnline: boolean, setErrorProp: (message: string | null) => void) {
+export function useMusicLibrary(setErrorProp: (message: string | null) => void) {
   const errorRef = useRef(setErrorProp);
   errorRef.current = setErrorProp;
   const setError = useCallback((text: string | null) => errorRef.current(text), []);
@@ -63,5 +63,3 @@ export function useMusicLibrary(backendOnline: boolean, setErrorProp: (message: 
 
   return { items, diskBytes, loaded, refreshLibrary, renameItem: (id: string, title: string) => patchItem(id, { title }), setTags: (id: string, tags: string[]) => patchItem(id, { tags }), deleteItems };
 }
-
-export type UseMusicLibrary = ReturnType<typeof useMusicLibrary>;

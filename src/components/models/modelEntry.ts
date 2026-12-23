@@ -89,6 +89,8 @@ export interface ModelEntry<TSource = unknown> {
   /** Library scan says the files are broken (chat). */
   broken?: { reason: string } | null;
   localPath?: string | null;
+  /** The one file this row runs from, where its repo holds other rows' files too: a download of another is not its own. */
+  downloadFile?: string | null;
   /** False when the row's engine cannot run on this machine. */
   hostCompatible: boolean;
   /** Tracked upstream only: nothing in the app can run it yet (FU-061). */

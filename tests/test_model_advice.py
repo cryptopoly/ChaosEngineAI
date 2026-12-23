@@ -30,6 +30,7 @@ QWEN = "Qwen/Qwen-Image-2.1-mflux-q8"
 QWEN_GGUF = "leejet/Qwen-Image-2.1-GGUF-q4k"
 KLEIN = "black-forest-labs/flux-3-image-klein-mflux"
 KLEIN_GGUF = "leejet/flux-3-image-klein-GGUF-q8"
+KLEIN_Q4 = "leejet/flux-3-image-klein-GGUF-q4k"
 IDEOGRAM = "leejet/Ideogram-4.6-dev-GGUF-q4km"
 IRIS = "speridlabs/iris-3b-mflux"
 
@@ -158,6 +159,37 @@ class RecommendTests(unittest.TestCase):
     def test_the_installed_pack_of_a_rank_is_preferred(self):
         rows = [row(KLEIN), row(KLEIN_GGUF, installed=True)]
         self.assertEqual(self.pick(rows)["best"]["id"], KLEIN_GGUF)
+
+    def test_a_tight_build_that_is_quicker_stays_the_pick_of_its_model(self):
+        def build(model_id, status, seconds, installed=False):
+            return row(model_id, status, seconds=seconds, installed=installed, engine="mflux")
+
+        for eight_bit, four_bit, expected in (
+            (340, 520, QWEN), (520, 340, QWEN_GGUF), (340, 340, QWEN_GGUF),
+            (None, 520, QWEN_GGUF), (340, None, QWEN_GGUF), (None, None, QWEN_GGUF),  # a time nobody knows changes nothing
+        ):
+            with self.subTest(eight_bit=eight_bit, four_bit=four_bit):
+                best = self.pick([build(QWEN, "tight", eight_bit), build(QWEN_GGUF, "fits", four_bit)])["best"]
+                self.assertEqual((best["id"], best["tight"]), (expected, expected == QWEN))
+        # Only a build of the same model, only one listed before the one that fits, and never one that does not run here.
+        self.assertEqual(self.pick([build(QWEN, "tight", 5), build(KLEIN, "fits", 500)])["best"]["id"], KLEIN)
+        self.assertEqual(self.pick([build(QWEN, "fits", 500), build(QWEN_GGUF, "tight", 5)])["best"]["id"], QWEN)
+        self.assertEqual(self.pick([build(QWEN, "wont-fit", 5), build(QWEN_GGUF, "fits", 500)])["best"]["id"], QWEN_GGUF)
+        # A better-ranked model that is tight is still named beside it.
+        best = self.pick([build(QWEN, "tight", 900), build(KLEIN, "tight", 30), build(KLEIN_GGUF, "fits", 90)])["best"]
+        self.assertEqual((best["id"], best["tight"], best["better"]["id"]), (KLEIN, True, QWEN))
+
+    def test_an_installed_build_gives_way_only_to_an_installed_one(self):
+        def picked(eight_bit, four_bit, **kwargs):
+            rows = [row(QWEN, "tight", seconds=340, installed=eight_bit, engine="mflux"),
+                    row(QWEN_GGUF, "fits", seconds=520, installed=four_bit, engine="mflux")]
+            return (self.pick(rows, **kwargs)["best"] or {}).get("id")
+
+        self.assertEqual(picked(False, True), QWEN_GGUF)
+        self.assertEqual((picked(True, True), picked(True, False)), (QWEN, QWEN))
+        # A film's Automatic takes what is on disk and nothing else.
+        self.assertEqual([picked(*here, installed_only=True) for here in ((False, True), (True, True), (True, False), (False, False))],
+                         [QWEN_GGUF, QWEN, QWEN, None])
 
     def test_a_faster_pick_needs_a_third_of_the_time_or_less(self):
         def timed(model_id, status="fits", seconds=None):
@@ -359,9 +391,11 @@ class ReferenceMachineTests(unittest.TestCase):
 
     def test_a_64_gb_mac(self):
         picks = self.ids(MAC_64)
-        # The 8-bit build of the same model needs 43 GB of the 48 (its text encoder stays in half precision), so it is only
-        # a tight fit here; from 96 GB on it is the pick.
-        self.assertEqual(picks["pictures"], (QWEN_GGUF, KLEIN))
+        # The 8-bit build needs 43 GB of the 48 (its text encoder stays in half precision), a tight fit. It is still the
+        # pick: the 4-bit build fits with ease and is slower here (520 s against 340).
+        self.assertEqual(picks["pictures"], (QWEN, KLEIN))
+        best = model_advice.picks_for_hardware(MAC_64)["pictures"]["best"]
+        self.assertEqual((best["tight"], best["seconds"], best["engineMissing"]), (True, 340.0, None))
         mac_96 = hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": 96})
         self.assertEqual(self.ids(mac_96)["pictures"], (QWEN, KLEIN))
         self.assertEqual(picks["pictures-look"], (KLEIN, None))
@@ -374,10 +408,15 @@ class ReferenceMachineTests(unittest.TestCase):
         self.assertEqual(picks["sound"], ("stabilityai/stable-audio-open-small", None))
 
     def test_a_16_gb_mac(self):
-        """No picture model either: the smallest one ranked takes 11.5 GB with its text encoder (9 GB of files), and such a
-        Mac gives 10.7 GB. Its figure counted the model file alone, 8.1 GB."""
+        """Such a Mac gives 10.7 GB. The 8-bit FLUX 3 Klein takes 11.5 with its text encoder; its 4-bit build is worked out
+        at 8.9, so it is the picture model of a small Mac (D0310), and a tight one."""
+        for gb in (16, 18):
+            full = model_advice.picks_for_hardware(hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": gb}))
+            for job in ("pictures", "pictures-look"):
+                best = full[job]["best"]
+                self.assertEqual((best["id"], best["tight"], best["seconds"], full[job]["faster"]), (KLEIN_Q4, True, None, None), (gb, job))
         full = model_advice.picks_for_hardware(MAC_16)
-        for job in ("pictures", "pictures-look", "clip-from-picture", "clip-from-words", "song", "instrumental"):
+        for job in ("clip-from-picture", "clip-from-words", "song", "instrumental"):
             self.assertIsNone(full[job]["best"], job)
         self.assertEqual(full["sound"]["best"]["id"], "stabilityai/stable-audio-open-small")
 

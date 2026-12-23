@@ -1325,6 +1325,50 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 8, "fixed": 0.58, "quad": 2818},
                 "releaseDate": "2026-10",
             },
+            {
+                # The 4-bit file of the same repo, for computers the 8-bit one does not fit (D0310): same parts, same
+                # arguments. The two rows share one repo, so a download or a delete names its row (``routes.images``).
+                "id": "leejet/flux-3-image-klein-GGUF-q4k",
+                "licence": licences.FLUX_KOMMUNITY,
+                "familyId": "flux-3",
+                "name": "FLUX 3 Image Klein · sd.cpp Q4_K",
+                "provider": "Black Forest Labs · sd.cpp",
+                "repo": "leejet/flux-3-image-klein-GGUF",
+                "engine": "sdcpp",
+                "ggufRepo": "leejet/flux-3-image-klein-GGUF",
+                "ggufFile": "flux3-image-klein-Q4_K.gguf",
+                "sdcppAux": {
+                    "--vae": {"repo": "black-forest-labs/flux-3-image-klein", "file": "ae.safetensors"},
+                    "--llm": {"repo": "Qwen/Qwen3-VL-4B-Instruct-GGUF", "file": "Qwen3VL-4B-Instruct-Q4_K_M.gguf"},
+                },
+                "sdcppArgs": ["--sampling-method", "euler", "--fa"],
+                "link": "https://huggingface.co/leejet/flux-3-image-klein-GGUF",
+                "runtime": "stable-diffusion.cpp (subprocess)",
+                "styleTags": ["photoreal", "general", "gguf", "cross-platform", "untested"],
+                "taskSupport": ["txt2img", "img2img"],
+                "sizeGb": 3.5,
+                "loadMemoryGb": 3.9,
+                # Worked out, not measured: the 8-bit row's 11.5 GB less the difference of the two files (6.15 and
+                # 3.51 GB on the Hub, read 2026-12-23). Everything else in memory is the same.
+                "runtimeFootprintGb": 8.9,
+                "footprintBasis": "estimated",
+                # Steps and guidance as the 8-bit row.
+                "defaultSteps": 8,
+                "cfgOverride": 1.0,
+                "authorSteps": 16,
+                "recommendedResolution": "1024x1024",
+                "note": (
+                    "The distilled FLUX 3 Klein as a 4-bit GGUF through stable-diffusion.cpp, the smallest build of it "
+                    "here: text to image, or from up to 4 reference pictures (each adds time and memory). Fine detail "
+                    "is a little weaker than in the 8-bit build. This build is still untested in the app: its memory "
+                    "figure is worked out from the 8-bit one, and there is no time estimate. The first run also fetches the "
+                    "Qwen3-VL-4B text encoder (2.5 GB) and the VAE (0.3 GB) from the gated BFL repo. Gated: accept the "
+                    "FLUX Kommunity licence on Hugging Face first (free for non-commercial use; commercial use of "
+                    "outputs only below US$5M annual revenue)."
+                ),
+                # No estimatedGenerationSeconds and no estimateRef: nothing was timed, so the strip shows no time.
+                "releaseDate": "2026-10",
+            },
         ],
     },
 ]

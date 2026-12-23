@@ -80,6 +80,11 @@ export function imageDownloadRepo(variant: Pick<ImageModelVariant, "repo" | "nun
   return variant.nunchakuRepo || variant.repo;
 }
 
+/** The one file a row downloads where its repo holds other rows' files too. Null for a row whose download is its repo. */
+export function imageDownloadFile(variant: Pick<ImageModelVariant, "ownFile">): string | null {
+  return variant.ownFile ?? null;
+}
+
 export function imageRuntimeKind(label?: string | null) {
   const lowered = (label ?? "").toLowerCase();
   if (lowered.includes("placeholder")) return "placeholder";

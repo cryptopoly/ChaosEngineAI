@@ -17,10 +17,12 @@ IMAGE_ROWS = {
     # id: (engine, expected runtime marker in the response, needs NVIDIA)
     "black-forest-labs/flux-3-image-klein": (None, "Diffusers", True),
     "leejet/flux-3-image-klein-GGUF-q8": ("sdcpp", "stable-diffusion.cpp", False),
+    "leejet/flux-3-image-klein-GGUF-q4k": ("sdcpp", "stable-diffusion.cpp", False),
     "leejet/Ideogram-4.6-dev-GGUF-q4km": ("sdcpp", "stable-diffusion.cpp", False),
     "unsloth/Qwen-Image-2.1-Turbo-GGUF-q4km": ("sdcpp", "stable-diffusion.cpp", False),
     "OpenMOSS-Team/MOSS-Image-SFT": (None, "Diffusers", True),
 }
+NOT_TIMED = {"leejet/flux-3-image-klein-GGUF-q4k"}  # no run of it yet, so it gives no time
 VIDEO_ROW = "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers"
 
 
@@ -61,7 +63,7 @@ def image_rows(h: Any) -> tuple[str, str, dict[str, Any]]:
         row = rows[rid]
         if row.get("engine") != engine:
             return "fail", f"{rid} routed to {row.get('engine')!r}, expected {engine!r}", {}
-        if not isinstance(row.get("estimateRef"), dict) or not row.get("estimatedGenerationSeconds"):
+        if rid not in NOT_TIMED and (not isinstance(row.get("estimateRef"), dict) or not row.get("estimatedGenerationSeconds")):
             return "fail", f"{rid} has no time estimate", {}
     rendered: list[str] = []
     skipped = [f"{rid}: CUDA-only row, not listed without an NVIDIA GPU" for rid in hidden]

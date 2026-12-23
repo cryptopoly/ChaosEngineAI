@@ -30,7 +30,7 @@ class ImageRowTests(unittest.TestCase):
 
     def test_the_edit_models_keep_a_look_from_four_pictures(self):
         for variant_id in ("black-forest-labs/flux-3-image-klein-mflux", "leejet/flux-3-image-klein-GGUF-q8",
-                           "leejet/Ideogram-4.6-dev-GGUF-q4km"):
+                           "leejet/flux-3-image-klein-GGUF-q4k", "leejet/Ideogram-4.6-dev-GGUF-q4km"):
             answer = picture_input(_row(IMAGE_MODEL_FAMILIES, variant_id), "image")
             self.assertEqual((answer["use"], answer["count"]), ("look", 4), variant_id)
 

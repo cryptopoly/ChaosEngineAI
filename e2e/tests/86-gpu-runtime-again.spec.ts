@@ -73,7 +73,9 @@ test("an install that failed names the reason and can be started again", async (
   await answerAppConfirm(page, true);
   await expect(page.getByRole("button", { name: "Installing GPU runtime..." })).toBeDisabled();
   runtime.job = { ...runtime.job, phase: "error", error: "No space left on device", message: "No space left on device", done: true, finishedAt: 2 };
+  await expect(page.getByRole("alert").filter({ hasText: "No space left on device" })).toBeVisible();
   await expect(page.locator(".install-log-panel")).toContainText("No space left on device");
+  await page.screenshot({ path: test.info().outputPath("failed.png") });
   await expect(again(page)).toBeEnabled();
 });
 

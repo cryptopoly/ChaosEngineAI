@@ -132,10 +132,10 @@
       "torchCpu": "Se detectó una GPU NVIDIA, pero torch no puede usarla. Reinstala CUDA torch abajo."
     },
     "gpuRuntime": {
-      "hint": "Vuelve a instalar las versiones probadas de PyTorch, diffusers y los paquetes que los acompañan. Úsalo cuando las imágenes o los clips funcionan, pero un mensaje dice que falta un paquete o está dañado.",
+      "hint": "Vuelve a instalar diffusers y los paquetes que lo acompañan, y también PyTorch si la versión probada no está ya. Úsalo cuando las imágenes o los clips funcionan, pero un mensaje dice que falta un paquete o está dañado.",
       "button": "Instalar runtime de GPU de nuevo",
       "installing": "Instalando runtime de GPU...",
-      "confirm": "¿Instalar de nuevo el runtime de GPU? Se descargan unos {size} GB y se sustituyen los paquetes de {folder}. Si se detiene a medias, puede que las imágenes y los clips no funcionen hasta instalarlo otra vez.",
+      "confirm": "¿Instalar de nuevo el runtime de GPU? Se descargan hasta unos {size} GB y se sustituyen los paquetes de {folder}. Si se detiene a medias, puede que las imágenes y los clips no funcionen hasta instalarlo otra vez.",
       "installed": "Runtime de GPU instalado. Haz clic en Reiniciar backend para usarlo."
     }
   }

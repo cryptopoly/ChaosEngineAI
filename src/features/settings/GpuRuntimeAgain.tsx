@@ -44,6 +44,7 @@ export function GpuRuntimeAgain({ backendOnline, otherInstall, onInstalling, onI
 
   if (!status?.targetDir) return null;
   const { targetDir, approxDownloadBytes } = status;
+  const reason = error ?? (job?.phase === "error" ? job.error : null);
   // A package can fail while the install goes on to its end: then the job's own message says which.
   const failed = [...new Map(job?.attempts.map((tried) => [tried.package ?? tried.phase, tried.ok])).values()].includes(false);
 
@@ -51,7 +52,7 @@ export function GpuRuntimeAgain({ backendOnline, otherInstall, onInstalling, onI
     const confirmed = await appConfirmAction(
       t("panel.gpuRuntime.confirm", {
         defaultValue:
-          "Install the GPU runtime again? This downloads about {size} GB and replaces the packages in {folder}. If it stops halfway, pictures and clips may not run until it has been installed again.",
+          "Install the GPU runtime again? This downloads up to about {size} GB and replaces the packages in {folder}. If it stops halfway, pictures and clips may not run until it has been installed again.",
         size: gbFigure(approxDownloadBytes / 1e9),
         folder: targetDir,
       }),
@@ -65,7 +66,7 @@ export function GpuRuntimeAgain({ backendOnline, otherInstall, onInstalling, onI
       <p className="muted-text" style={{ margin: "0 0 8px" }}>
         {t("panel.gpuRuntime.hint", {
           defaultValue:
-            "Installs the tested PyTorch, diffusers and the packages around them again. Use it when pictures or clips run, but a message says that a package is missing or broken.",
+            "Installs diffusers and the packages around it again, and PyTorch unless the tested one is already there. Use it when pictures or clips run, but a message says that a package is missing or broken.",
         })}
       </p>
       <div className="button-row">
@@ -75,7 +76,7 @@ export function GpuRuntimeAgain({ backendOnline, otherInstall, onInstalling, onI
             : t("panel.gpuRuntime.button", { defaultValue: "Install GPU runtime again" })}
         </button>
       </div>
-      {error ? <p className="error-text" role="alert">{error}</p> : null}
+      {reason ? <p className="error-text" role="alert">{reason}</p> : null}
       {job?.phase === "done" ? (
         <p className={failed ? "caution-text" : "muted-text"} role="status" style={{ margin: "8px 0" }}>
           {failed ? job.message : t("panel.gpuRuntime.installed", { defaultValue: "GPU runtime installed. Click Restart backend to use it." })}

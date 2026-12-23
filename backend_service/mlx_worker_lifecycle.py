@@ -133,9 +133,8 @@ def load_model(state: WorkerState, request: dict[str, Any]) -> dict[str, Any]:
                 from mlx_vlm import load as mlx_vlm_load  # type: ignore[import-untyped]
             except ImportError as exc:
                 multimodal_note = (
-                    f"Vision model {target!r} requires mlx-vlm but the "
-                    f"package isn't installed ({exc}). Falling back to "
-                    "mlx_lm text-only load — image inputs will be ignored."
+                    f"This model can read pictures, but mlx-vlm could not be loaded ({exc}): it was loaded for text "
+                    "only, and pictures are ignored."
                 )
                 use_multimodal = False
         own_code.refuse()
@@ -284,7 +283,7 @@ def load_model(state: WorkerState, request: dict[str, Any]) -> dict[str, Any]:
         "treeBudget": state.tree_budget if state.speculative_decoding and state._dflash_generator is not None else 0,
         # Loaded through mlx-vlm, so the generate paths accept images.
         "multimodal": bool(state.has_vision),
-        "note": _merge_runtime_notes(profile_note, dflash_note),
+        "note": _merge_runtime_notes(multimodal_note, profile_note, dflash_note),
     }
 
 

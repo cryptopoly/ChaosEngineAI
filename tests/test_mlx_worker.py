@@ -896,6 +896,17 @@ class MultimodalGenerationTests(unittest.TestCase):
         worker.config = {}
         return worker
 
+    def test_a_picture_model_without_mlx_vlm_says_that_pictures_are_ignored(self):
+        fake_mlx_lm = SimpleNamespace(load=lambda *args, **kwargs: (object(), object(), {}))
+        worker = self.WorkerState()
+        with patch.dict("sys.modules", {"mlx_lm": fake_mlx_lm, "mlx_vlm": None}), \
+                patch("backend_service.mlx_worker_lifecycle.resolve_local_snapshot", return_value="/tmp/model"):
+            result = worker.load_model({"target": "mlx-community/gemma-4-E4B-it-4bit"})
+        self.assertIn("mlx-vlm could not be loaded", result["note"])
+        self.assertIn("pictures are ignored", result["note"])
+        self.assertFalse(result["multimodal"])
+        self.assertFalse(worker.is_multimodal)
+
     def test_decode_images_to_paths_writes_files(self):
         import base64
         import tempfile

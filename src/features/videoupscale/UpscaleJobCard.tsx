@@ -8,6 +8,7 @@ import { useRef, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { VideoUpscaleJob } from "../../api/videoUpscale";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { etaParts, etaSeconds, fileNameOf, percentDone, type UpscaleMediaView } from "./upscaleLogic";
 
 export interface UpscaleJobViewProps {
@@ -64,6 +65,8 @@ export function UpscaleJobView({ job, modelLabel, media }: UpscaleJobViewProps) 
   const percent = percentDone(job);
   const done = job.state === "done";
   const failed = job.state === "failed";
+  // As in the gallery: with less movement asked for, the films wait on their first frame for the Play control.
+  const autoPlay = !useReducedMotion();
   // The result's controls drive both players, so the two stay on the same moment.
   const beforeRef = useRef<HTMLVideoElement>(null);
   const follow = (event: SyntheticEvent<HTMLVideoElement>) => {
@@ -100,7 +103,7 @@ export function UpscaleJobView({ job, modelLabel, media }: UpscaleJobViewProps) 
             <figure>
               <figcaption>{t("videoUpscale.compare.before", { defaultValue: "Before" })}</figcaption>
               {media.inputPlayUrl ? (
-                <video ref={beforeRef} src={media.inputPlayUrl} muted autoPlay loop playsInline />
+                <video ref={beforeRef} src={media.inputPlayUrl} poster={media.inputFrameUrl ?? undefined} muted autoPlay={autoPlay} loop playsInline />
               ) : media.inputFrameUrl ? (
                 <img src={media.inputFrameUrl} alt={t("videoUpscale.compare.beforeAlt", { defaultValue: "First frame of the original video" })} />
               ) : (
@@ -116,7 +119,7 @@ export function UpscaleJobView({ job, modelLabel, media }: UpscaleJobViewProps) 
                 {t("videoUpscale.compare.after", { defaultValue: "After ({width} × {height})", width: job.width, height: job.height })}
               </figcaption>
               {media.playUrl ? (
-                <video src={media.playUrl} controls muted autoPlay loop playsInline
+                <video src={media.playUrl} poster={media.outputFrameUrl ?? undefined} controls muted autoPlay={autoPlay} loop playsInline
                   onPlay={follow} onPause={follow} onSeeked={follow} onTimeUpdate={follow} />
               ) : media.outputFrameUrl ? (
                 <img src={media.outputFrameUrl} alt={t("videoUpscale.compare.afterAlt", { defaultValue: "First frame of the upscaled video" })} />

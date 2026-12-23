@@ -4,6 +4,8 @@ import i18n from "i18next";
 import type { VideoUpscaleAddonStatus, VideoUpscaleJob, VideoUpscaleModel, VideoUpscaleProbe } from "../../../api/videoUpscale";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
+const motion = vi.hoisted(() => ({ reduced: false }));
+vi.mock("../../../hooks/useReducedMotion", () => ({ useReducedMotion: () => motion.reduced }));
 
 import { UpscaleInstallCard } from "../UpscaleInstallCard";
 import { etaText, progressText, stateText } from "../UpscaleJobCard";
@@ -296,6 +298,19 @@ describe("the job in the result area", () => {
     expect(html.indexOf("blob:before")).toBeLessThan(html.indexOf("blob:film"));
     expect(html).not.toContain("<img");
     expect(html).not.toContain("Play the result");
+    expect(html.match(/autoplay/gi)).toHaveLength(2);
+  });
+
+  it("does not start the films by itself when the system asks for less movement", () => {
+    motion.reduced = true;
+    try {
+      const html = area(done(), { media: { ...NO_MEDIA, inputFrameUrl: "blob:in", outputFrameUrl: "blob:out", inputPlayUrl: "blob:before", playUrl: "blob:film" } });
+      expect(html).not.toMatch(/autoplay/i);
+      expect(html).toContain('<video src="blob:film" poster="blob:out" controls=""');
+      expect(html).toContain('poster="blob:in"');
+    } finally {
+      motion.reduced = false;
+    }
   });
 
   it("falls back to the placeholders, with Open the result, when the backend answers 404", () => {

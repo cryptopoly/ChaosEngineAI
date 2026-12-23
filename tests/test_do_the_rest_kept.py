@@ -369,6 +369,27 @@ class UndoOfTheRunTests(RunCase):
         p = self.op(p, "edit_project", defaults={"imageModel": "org/another"})
         self.assertEqual(rest._pictures_left(p), [1, 2])  # noqa: SLF001 - and ends as a pick does
 
+    def test_undo_of_new_words_brings_the_pick_back_after_a_start_named_the_models(self):
+        """The start passed the pick by, since the words were others at that moment."""
+        p = self.changed(self.film_of(2), **SNOW)
+        p = self.op(p, "pick_take", shotId=p.shots[1].id, takeId=p.shots[1].activeTake)
+        p = self.press_start(self.changed(p, stillPrompt="a lighthouse at night"))
+        for step, left in (("undo", []), ("redo", [2]), ("undo", [])):
+            p = getattr(self.store, step)(p.id, p.revision)
+            self.assertEqual(rest._pictures_left(p), left, step)  # noqa: SLF001
+        p = self.op(p, "edit_project", defaults={"imageModel": "org/another"})
+        self.assertEqual(rest._pictures_left(p), [1, 2])  # noqa: SLF001
+
+    def test_undo_of_a_second_pick_does_not_renew_the_first(self):
+        """Picked, other words, picked again: without the second pick the picture is behind its words."""
+        p = self.film_of(2)
+        for words in (SNOW, {"stillPrompt": "a lighthouse at night"}):
+            p = self.changed(p, **words)
+            p = self.op(p, "pick_take", shotId=p.shots[1].id, takeId=p.shots[1].activeTake)
+        self.assertEqual(rest._pictures_left(p), [])  # noqa: SLF001
+        p = self.store.undo(p.id, p.revision)
+        self.assertEqual(rest._pictures_left(p), [2])  # noqa: SLF001
+
     def test_redo_of_a_change_does_not_pick_a_picture_that_is_behind(self):
         p = self.changed(self.film_of(2), **SNOW)
         p = self.op(p, "pick_take", shotId=p.shots[1].id, takeId=p.shots[1].activeTake)

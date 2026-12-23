@@ -471,6 +471,10 @@ def name_models(project: Project, named: dict[str, str]) -> None:
     if named:
         with kept_fresh(project):
             project.defaults = project.defaults.model_copy(update=named)
+        for take in (t for shot in project.shots for t in shot.takes) if "imageModel" in named else ():
+            picked = str(take.settings.get("stillPicked") or "")
+            if picked.endswith(" "):  # a pick on Automatic whose shot has other words now: Undo may put those back
+                take.settings = {**take.settings, "stillPicked": picked + named["imageModel"]}
 
 
 def clip_outdated(shot: Shot) -> bool:

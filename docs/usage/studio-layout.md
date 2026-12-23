@@ -7,75 +7,62 @@ the layout and the sidebar.
 
 Both Studios open on the controls you use every time:
 
-- **Model** and **Prompt**.
-- An input-image picker where the model takes one (a reference image in Image Studio, a start image in Video
-  Studio).
-- The quality preset and the standard size buttons. Image Studio has an aspect row (1:1, 3:2, 2:3, 4:5, 4:3, 3:4,
-  16:9, 9:16, 21:9) and a size row (0.5, 1, 2, 4 and 8 MP). Video Studio has an aspect row and named
-  resolutions (SD 480p up to 8K). A button the model cannot take is greyed out with the reason.
-- The run estimate strip and **Generate**.
+- **Model**, with a status line (installed or not, size, what it can do on this computer) and **Details**. When another
+  model suits your computer better, a **Recommended** line says which and why. If the engine is missing, its Install
+  button is right there.
+- **Prompt**.
+- **Reference image** (Image Studio) or **Start image** (Video Studio), where the model takes one: **Choose file** or
+  **From gallery**.
+- **Aspect ratio**, and the size: **Size** in megapixels for images, **Resolution** (SD 480p, HD 720p, Full HD 1080p,
+  2K 1440p) for videos. Sizes this computer has too little memory for are not offered here.
+- **Quality preset** for images: **Preview**, **Fast**, **Balanced**, **High quality**. **Length** for videos: 2, 4, 6
+  or 8 seconds, or **Custom**.
+- The estimate and **Generate image** or **Generate video**.
 
-## Options
+The newest result shows large beside the form, with **Use settings**, **Upscale this**, **Reveal file** and **Open
+gallery**.
 
-**Options** is a fold below the action. Its title line shows the current values, so you can see them without
-opening it. It holds the things you change now and then:
+## More options
 
-- Image Studio: negative prompt, **Width** and **Height**, number of images and the seed.
-- Video Studio: negative prompt, **Width** and **Height**, **Frames**, **FPS** and the seed.
+**More options** is a fold. Its title line shows the current values, so you can see them without opening it.
+
+- Image Studio: **Width** and **Height**, number of images, the seed and the negative prompt.
+- Video Studio: **FPS**, **Width**, **Height**, **Frames**, the seed and the negative prompt, **End image**, and
+  **Vocal for lip sync**.
 
 ## Expert
 
-**Expert** holds the engine settings. Which ones you see depends on the model and your machine.
+**Expert** holds the engine settings. Which ones you see depends on the model and your computer: steps, guidance and
+sampler, and on an NVIDIA card also **Diffusion cache**, **CFG decay**, **Preview VAE** and **FP8 layerwise**. The line
+**Model defaults** means nothing was changed.
 
-- Image Studio: **Steps**, **Guidance**, **Sampler**, **Diffusion cache**, **CFG decay**, **Preview VAE** and
-  **FP8 layerwise** on supported NVIDIA cards.
-- Video Studio: **Fast preview**, **Steps**, **Guidance**, **4-bit (NF4)**, the LTX two-stage upscale, **CFG
-  decay**, **Preview VAE**, **FP8 layerwise**, **Diffusion cache** and **STG scale**.
+## The estimate
 
-Options and Expert remember whether you left them open, separately for each Studio.
+The line above the button shows the time, for example "About 40 s", and the memory, for example "Peak 9 GB of 64 GB".
+It changes as you change a setting.
 
-## The run estimate strip
+- **Measured**: timed for this model on a computer like this one.
+- **Estimated**: from the model card or a similar computer, not timed here yet.
 
-The strip sits directly above **Generate** and shows three things:
+When a run is likely to run out of memory, the Studio asks you to confirm **Run anyway**. If another job is running,
+yours waits its turn.
 
-- **Time**, for example "About 40 s", or "Time: unknown until the first run".
-- **Memory**, for example "Peak 9 GB of 64 GB", or "Memory: not estimated". The colour follows how close the
-  peak is to your total memory.
-- **Disk**, for example "Writes 12 MB".
+## While it runs
 
-It updates as you change a control. A chip says where the numbers come from:
-
-- **Measured:** timed on this machine for this model and preset.
-- **Estimated:** taken from the model card or a similar machine, not timed here yet.
-
-When the memory check says a run is likely to crash the backend, the strip asks you to tick "Run anyway. I
-accept that the backend may crash." If another job is running, the strip says so and when yours starts.
-
-Music Studio and the Storyboard Mixer use the same strip.
-
-## The Models button and More actions
-
-The header has one **Models** button, which opens the Models page for that area. Image Studio also keeps
-**Gallery**.
-
-**More actions** holds the less common model actions: **Model card**, and loading or unloading the model
-(**Preload Model** and **Unload Model** in Image Studio; **Load into memory** and **Unload** in Video
-Studio), plus an unload entry for another loaded model.
+A window shows the progress. **Hide** or Escape puts it away and the run goes on. **Cancel** stops it; pictures of a
+batch that were finished stay in the gallery. If a run fails, the reason and **Try again** show.
 
 ## The sidebar
 
-Chat sits at the top, under Dashboard. The rest of the tabs are grouped under two small labels.
+**Dashboard** is first, then **Chat**. The rest is in two groups:
 
-- **Make:** Images, Video, Voice, Music and Audio and Storyboard.
+- **Make:** Images, Video, Voice, Music and Audio, and Studio Projects.
 - **Run:** Benchmarks and Tools.
 
-Dashboard stays first. Server, Logs and Settings stay last. Music and Storyboard appear once those areas are
-switched on.
+**Server** and **Settings** are last.
 
-The sidebar is an accordion. Only the group you are working in stays open, so the list fits a small window.
-To keep every group open, go to **Settings > Appearance** and turn on **Keep all sidebar groups open**. The
-switch applies to the **Collapsible** sidebar style.
+Only the group you are working in stays open, so the list fits a small window. To keep every group open, go to
+**Settings > General > Appearance** and turn on **Keep all sidebar groups open**. **Sidebar style** can also be **Tabs**,
+which puts a group's pages above the content. In a narrow window the sidebar becomes a bar at the top with a menu.
 
-Pages that are not finished yet are marked experimental and are left out of the sidebar. To list them, turn on
-**Show experimental tabs** in **Settings > Appearance** (off by default, remembered). Their pages and routes stay
-either way; a link to a hidden page opens the Dashboard.
+**Show experimental tabs**, in the same place, lists pages that are not finished yet, such as Fine-Tuning.

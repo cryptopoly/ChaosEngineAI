@@ -17,27 +17,21 @@ etc.) for anything OpenAI doesn't model — speculative decoding state, cache
 strategy reporting, runtime telemetry. See the
 [API reference](../reference/api.md) for the full list.
 
-## Starting the server
+## The Server page
 
-The Server tab in the desktop app has two views, Overview and Activity
-(the view you last used is remembered).
+The server runs whenever the app runs. **Server** in the sidebar has two views, **Overview** and **Activity**.
 
 **Overview:**
 
-- **Connect your app**: one line with the base URL and Copy; open it for the
-  Python, JavaScript and config snippets (it stays open or closed as you left it).
-- **Recent activity**: the last few model events, with a way into Activity.
-- **Bind address** (default `127.0.0.1:8876`).
-- **Preferred port** override.
-- **LAN exposure** toggle — flips the bind to `0.0.0.0`.
-- **Auto-start** flag — start the server on app launch.
-- **Warm pool** state — which models are hot and instant-loadable.
-- **Live counters** — request count, active connections.
-- **Remote test panel** — copyable curl commands for `/health`, `/models`,
-  and `/chat/completions`.
-- **API key on screen**: the key field, the Connect snippets, the test
-  commands and Settings > Integrations show the key masked (dots and its last
-  4 characters) until you press **Reveal**. **Copy** always copies the real key.
+- The address, for example `http://127.0.0.1:8876/v1`, with **Load model**, **Restart** and **Test commands**
+  (ready-made `curl` lines).
+- **API key**: masked until you press **Reveal**; **Copy** always copies the real key. A new key is made each time the
+  app starts. To keep the same one, set `CHAOSENGINE_API_TOKEN` before you start the app.
+- **Connect your app**: the base URL, with Python, JavaScript and settings snippets.
+- The model in use, the warm models, LAN state and the number of requests.
+- **Network**: **Port**, **LAN access** (lets other devices on your network reach the server) and **Require the API
+  key**. Press **Save network settings**, then **Restart**.
+- **Recent activity**: the last few model events.
 
 **Activity** (this was the Logs page):
 
@@ -69,19 +63,17 @@ The OpenAI-compatible endpoint accepts the full ChaosEngineAI sampler chain:
 
 - `temperature`, `top_p`, `top_k`, `min_p`
 - `repeat_penalty`, `frequency_penalty`, `presence_penalty`
-- `seed`, `mirostat` (mode + tau + eta), `reasoning_effort`
+- `seed`, `mirostat` (mode + tau + eta)
 - `response_format` with JSON schema for constrained output
 
-Pass them in the request body — they pass through to the engine without
-mangling.
+Pass them in the request body. `llama.cpp` uses all of them; MLX models use the
+temperature, `top_p`, `top_k`, `min_p`, `repeat_penalty` and the seed.
 
 ## Integration snippets
 
-The Settings tab carries copy-paste snippets for common downstream tools:
-
-```bash
-# Continue.dev / Cursor / Goose / Claude Code — point at http://127.0.0.1:8876/v1
-```
+**Server > Connect your app** and **Settings > Integrations** hold ready-made snippets with your address, for example
+for Continue.dev, Goose and Cursor. By hand, any OpenAI client needs three things: the base URL, the API key and a
+model name. `current-model` always means the loaded model.
 
 ```python
 # OpenAI Python SDK
@@ -89,11 +81,11 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="http://127.0.0.1:8876/v1",
-    api_key="not-used-locally",
+    api_key="YOUR_API_KEY",  # Server > API key
 )
 
 resp = client.chat.completions.create(
-    model="loaded",
+    model="current-model",
     messages=[{"role": "user", "content": "hi"}],
 )
 print(resp.choices[0].message.content)
@@ -102,9 +94,10 @@ print(resp.choices[0].message.content)
 ```bash
 # curl streaming
 curl -N http://127.0.0.1:8876/v1/chat/completions \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
-    "model": "loaded",
+    "model": "current-model",
     "messages": [{"role": "user", "content": "hi"}],
     "stream": true
   }'
@@ -112,13 +105,16 @@ curl -N http://127.0.0.1:8876/v1/chat/completions \
 
 ## Security
 
-By default the server binds to `127.0.0.1` — only your own machine can reach
-it. Set `CHAOSENGINE_HOST=0.0.0.0` (or flip the LAN exposure toggle in the
-Server tab) to expose it on the network. There's currently no built-in auth;
-put it behind a reverse proxy with TLS + basic auth if you expose it beyond
-your own machine.
+By default the server listens on `127.0.0.1`: only your own computer can reach it, and every `/v1` and `/api` call
+needs the API key (`Authorization: Bearer <key>`); without it the answer is 401.
 
-The backend itself never reaches outbound on its own. The only outbound
-traffic is Hugging Face for model downloads (when you trigger one) and
-optional remote OpenAI-compatible providers (when you configure one in
-Settings).
+- **LAN access** opens the server to your network. Anyone who has the key can chat with your models, load and unload
+  them, and make files on your computer, so share it only with people you trust. The traffic is not encrypted: beyond
+  your own network, put a reverse proxy with TLS in front.
+- **Require the API key** can be turned off for a program that cannot send a key. Other websites open in your browser
+  are still refused, unless you name them in `CHAOSENGINE_ALLOWED_ORIGINS`.
+- Agents use a token of their own: **Settings > Integrations > Agent access**.
+
+The app goes online to look for updates and model information, to download the models and
+engines you ask for, and to use a remote provider when you set one up. Your chats and files
+stay on your computer.

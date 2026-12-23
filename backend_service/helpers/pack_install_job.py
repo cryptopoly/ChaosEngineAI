@@ -79,7 +79,8 @@ class PackInstallJob:
         return self.to_dict()
 
     def _started_by(self, command: subprocess.Popen) -> set[psutil.Process]:
-        """All that ``command`` started, by the job's mark too: on every system the one trace of it once that has ended."""
+        """All that ``command`` started, by the job's mark too: the one trace of it once that has ended. macOS hides the
+        environment of its own programs (``/bin/sh``, ``/usr/bin/tar``), so one of those left behind is not found."""
         started = set(children_of(command))
         for program in psutil.process_iter():
             with suppress(psutil.Error, OSError):  # another user's, or gone

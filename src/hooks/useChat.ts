@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { chatErrorText } from "../features/chat/chatErrors";
+import { DraftText } from "../features/chat/draftText";
 import { ChatTurns, shownBusyChat, type ChatTurn } from "../features/chat/chatTurns";
 import {
   addMessageVariant,
@@ -34,6 +35,7 @@ import { CHAT_IMAGE_TYPES } from "../utils/chatImageTypes";
 import { sanitizeSpeculativeSelection } from "../components/runtimeSupport";
 import { readKvStrategyOverride } from "../features/chat/kvStrategyOverride";
 import { putMessageBack } from "../features/chat/messageUndo";
+import { useOpenChatMessages } from "../features/chat/openChat";
 import {
   appendOptimisticTurn,
   followTitle,
@@ -118,7 +120,8 @@ export function useChat(
   const { t } = useTranslation("chat");
   const [activeChatId, setActiveChatId] = useState("");
   const [threadTitleDraft, setThreadTitleDraft] = useState("");
-  const [draftMessage, setDraftMessage] = useState("");
+  const [draftMessage] = useState(() => new DraftText());
+  const setDraftMessage = draftMessage.set;
   const [busySessionIds, setBusySessionIds] = useState<string[]>([]);
   const [turns] = useState(() => new ChatTurns(setBusySessionIds));
   const [pendingImages, setPendingImages] = useState<string[]>([]);
@@ -145,6 +148,7 @@ export function useChat(
   // thread counts as busy (Stop cancels it) and the reply is loaded when it is saved.
   const ownStream = activeChat && busySessionIds.includes(activeChat.id) ? activeChat.id : stoppedSessionId;
   const detachedTurn = useDetachedTurn(activeChat, ownStream, (sessionId) => void refreshWorkspace(sessionId));
+  useOpenChatMessages(activeChat, backendOnline, setWorkspace);
   const busySessionId = shownBusyChat(busySessionIds, activeChat?.id, detachedTurn?.sessionId);
   const activeThinkingMode: ChatThinkingMode = activeChat?.thinkingMode === "auto" ? "auto" : "off";
   const activeRuntimeProfile = resolveChatRuntimeProfile(activeChat, launchSettings);
@@ -649,7 +653,7 @@ export function useChat(
   }
 
   async function sendMessage(overrideText?: string, options: SendMessageOptions = {}) {
-    const rawPrompt = overrideText ?? draftMessage;
+    const rawPrompt = overrideText ?? draftMessage.get();
     const trimmed = rawPrompt.trim();
     if (!trimmed) return;
 

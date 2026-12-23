@@ -91,7 +91,7 @@ export function followTitle(draft: string, previousTitle: string, nextTitle: str
 
 
 function isUntitledFirstTurn(session: ChatSession): boolean {
-  return (session.title ?? "").trim() === "New chat" && !session.messages.some((m) => m.role === "user");
+  return (session.title ?? "").trim() === "New chat" && !session.unread && !session.messages.some((m) => m.role === "user");
 }
 
 

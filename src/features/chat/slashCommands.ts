@@ -26,6 +26,10 @@ export interface SlashCommandContext {
   activeThreadOptionKey?: string;
 }
 
+const hasWholeThread = ({ activeChat }: SlashCommandContext) => (
+  Boolean(activeChat && activeChat.messages.length > 0 && !activeChat.unread)
+);
+
 export const SLASH_COMMANDS: SlashCommand[] = [
   {
     command: "/clear",
@@ -93,7 +97,7 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   {
     command: "/export md",
     description: "Export this thread as Markdown",
-    isAvailable: (ctx) => Boolean(ctx.activeChat && ctx.activeChat.messages.length > 0),
+    isAvailable: hasWholeThread,
     run: (ctx) => {
       if (ctx.activeChat) downloadExport(ctx.activeChat, "md");
       return true;
@@ -102,7 +106,7 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   {
     command: "/export json",
     description: "Export this thread as JSON",
-    isAvailable: (ctx) => Boolean(ctx.activeChat && ctx.activeChat.messages.length > 0),
+    isAvailable: hasWholeThread,
     run: (ctx) => {
       if (ctx.activeChat) downloadExport(ctx.activeChat, "json");
       return true;
@@ -111,7 +115,7 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   {
     command: "/export txt",
     description: "Export this thread as plain text",
-    isAvailable: (ctx) => Boolean(ctx.activeChat && ctx.activeChat.messages.length > 0),
+    isAvailable: hasWholeThread,
     run: (ctx) => {
       if (ctx.activeChat) downloadExport(ctx.activeChat, "txt");
       return true;

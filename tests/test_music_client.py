@@ -42,8 +42,9 @@ class MusicClientTests(unittest.TestCase):
         result: dict = {}
         thread = threading.Thread(target=lambda: result.update(_generate(self.worker, self.box, "mus_3", "delay=0.2", steps=10)))
         thread.start()
-        time.sleep(0.8)
-        status = self.worker.status()
+        deadline = time.monotonic() + 30
+        while not (status := self.worker.status() or {}).get("busy") and time.monotonic() < deadline:
+            time.sleep(0.02)
         thread.join(timeout=30)
         self.assertEqual(status["busy"], "mus_3")
         self.assertTrue(result["ok"])

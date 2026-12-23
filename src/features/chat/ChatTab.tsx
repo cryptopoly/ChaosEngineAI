@@ -22,19 +22,20 @@ import { VoiceCallOverlay } from "../voice/conversation/VoiceCallOverlay";
 import { VoicePopover, type VoiceRequirement } from "../voice/VoicePopover";
 import { cancelChatGeneration } from "../../api";
 import type { SendMessageOptions } from "../../hooks/useChat";
-import { ChatComposer } from "./ChatComposer";
+import { ComposerWithDraft } from "./ComposerWithDraft";
+import type { DraftText } from "./draftText";
 import { BusyAdviceNotice } from "../../components/BusyAdviceNotice";
 import { pickChatAdvice } from "../../components/busyAdvice";
 import { ChatModelControl } from "./ChatModelControl";
 import { replyEnded } from "./chatTurns";
 import { placeOf } from "./messageUndo";
 import { useChatThreadOverrides } from "./useChatThreadOverrides";
-import { matchSlashCommands, type SlashCommand, type SlashCommandContext } from "./slashCommands";
+import type { SlashCommandContext } from "./slashCommands";
 
 /**
  * Phase 2.1: ChatTab is now a thin composition root that owns the
- * cross-cutting state (sidebar collapse, slash-menu index, per-thread
- * temperature override, per-thread reasoning effort) and threads it
+ * cross-cutting state (sidebar collapse, per-thread temperature
+ * override, per-thread reasoning effort) and threads it
  * through the four extracted subcomponents:
  *   - ChatSidebar   — session list + search + actions
  *   - ChatHeader    — title editor + export + call and voice
@@ -74,7 +75,8 @@ export interface ChatTabProps {
   activeChat: ChatSession | undefined;
   activeChatId: string;
   threadTitleDraft: string;
-  draftMessage: string;
+  /** The composer's text, which only the composer reads (PF-7). */
+  draftMessage: DraftText;
   pendingImages: string[];
   chatBusySessionId: string | null;
   /** S-J: this thread's turn that runs on after a window reload, with the plan cards it waits on. */
@@ -377,9 +379,6 @@ export function ChatTab({
     onPendingImagesChange([]);
   }, [onDraftMessageChange, onPendingImagesChange]);
 
-  // Slash-command menu wiring lives at this level so the textarea
-  // (inside ChatComposer) and the menu can share the same matches +
-  // selection cursor.
   const slashContext = useMemo<SlashCommandContext>(() => ({
     args: "",
     activeChat,
@@ -404,21 +403,6 @@ export function ChatTab({
     onCancelGeneration,
     activeThreadOptionKey,
   ]);
-  const slashMatches = useMemo(
-    () => matchSlashCommands(draftMessage, slashContext),
-    [draftMessage, slashContext],
-  );
-  const showSlashMenu = slashMatches.length > 0;
-  const [slashIndex, setSlashIndex] = useState(0);
-  useEffect(() => {
-    setSlashIndex((current) => (current >= slashMatches.length ? 0 : current));
-  }, [slashMatches]);
-  const runSlashCommand = useCallback((cmd: SlashCommand) => {
-    const keepDraft = cmd.run(slashContext);
-    if (!keepDraft) {
-      onDraftMessageChange("");
-    }
-  }, [slashContext, onDraftMessageChange]);
 
   const {
     temperatureOverride,
@@ -541,7 +525,8 @@ export function ChatTab({
         {busyNotice && busyNotice.key !== dismissedAdviceKey ? (
           <BusyAdviceNotice advice={busyNotice.advice} onDismiss={() => setDismissedAdviceKey(busyNotice.key)} />
         ) : null}
-        <ChatComposer
+        <ComposerWithDraft
+          slashContext={slashContext}
           modelControl={
             <ChatModelControl
               activeChat={activeChat}
@@ -563,7 +548,7 @@ export function ChatTab({
               onUnloadModel={onUnloadModel}
             />
           }
-          draftMessage={draftMessage}
+          draft={draftMessage}
           pendingImages={pendingImages}
           loadedModelRef={loadedModelRef}
           modelLoading={modelBusyLabel !== null}
@@ -582,10 +567,6 @@ export function ChatTab({
           onKvStrategyOverrideChange={handleKvStrategyOverrideChange}
           availableCacheStrategies={availableCacheStrategies}
           loadedModelEngine={loadedModelEngine ?? null}
-          showSlashMenu={showSlashMenu}
-          slashMatches={slashMatches}
-          slashIndex={slashIndex}
-          setSlashIndex={setSlashIndex}
           onDraftMessageChange={onDraftMessageChange}
           onPendingImagesChange={onPendingImagesChange}
           onSendMessage={onSendMessage}
@@ -598,7 +579,6 @@ export function ChatTab({
           onSetError={onSetError}
           onTemperatureOverrideChange={handleTemperatureOverrideChange}
           onSamplerOverridesChange={handleSamplerOverridesChange}
-          runSlashCommand={runSlashCommand}
           handleEffortOff={handleEffortOff}
           handleEffortChange={handleEffortChange}
           dflashInfo={dflashInfo}

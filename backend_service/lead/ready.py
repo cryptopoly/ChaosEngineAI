@@ -156,7 +156,7 @@ def lead_recommended(state: Any) -> dict[str, Any] | None:
     try:
         from backend_service.helpers.discovery import _model_family_payloads
 
-        for family in _model_family_payloads(state._system_snapshot_provider(), state._library()):
+        for family in _model_family_payloads(state._system_snapshot(), state._library()):
             for variant in family.get("variants") or []:
                 for pick in variant.get("advice") or []:
                     if pick["job"] == "film-lead" and pick["pick"] == "best":

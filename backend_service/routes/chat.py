@@ -28,6 +28,23 @@ def create_session(request: Request, body: CreateSessionRequest) -> dict[str, An
     return {"session": session}
 
 
+@router.get("/api/chat/sessions/{session_id}")
+def get_session(request: Request, session_id: str) -> dict[str, Any]:
+    """One chat with all its messages."""
+    return {"session": request.app.state.chaosengine.chat_session(session_id)}
+
+
+class ChatSearchRequest(BaseModel):
+    words: str = Field(max_length=1000)
+
+
+@router.post("/api/chat/search")
+def search_chats(request: Request, body: ChatSearchRequest) -> dict[str, Any]:
+    """The ids of the chats with these words in the title, a message or its reasoning. A POST, so the words do not
+    end up in the server's log of addresses."""
+    return {"ids": request.app.state.chaosengine.search_chats(body.words)}
+
+
 @router.post("/api/chat/sessions/{session_id}/delve/{message_index}")
 def delve_message(
     request: Request, session_id: str, message_index: int, body: DelveMessageRequest | None = None,

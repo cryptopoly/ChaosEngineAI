@@ -64,9 +64,11 @@ export function buildMarkdown(session: ChatSession): string {
 }
 
 export function buildJson(session: ChatSession): string {
+  // How this window keeps up with the backend is no part of the chat.
+  const { messageCount: _count, rev: _rev, shownRev: _shown, unread: _unread, ...chat } = session;
   const payload = {
     exportedAt: stamp(),
-    session,
+    session: chat,
   };
   return JSON.stringify(payload, null, 2);
 }

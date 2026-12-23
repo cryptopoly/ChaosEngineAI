@@ -74,7 +74,28 @@ describe("performLoadModel", () => {
   it("says which model is loading, for as long as it is (SC-10)", async () => {
     loadModel.mockRejectedValue(new Error("Model load cancelled."));
     const named = deps();
-    await performLoadModel(payload, named);
-    expect(named.setLoadingModelName.mock.calls).toEqual([["Tide 8B"], [null]]);
+    let shown: string | null = null;
+    named.setLoadingModelName.mockImplementation((next: string | null | ((now: string | null) => string | null)) => {
+      shown = typeof next === "function" ? next(shown) : next;
+    });
+    const load = performLoadModel(payload, named);
+    expect(shown).toBe("Tide 8B");
+    await load;
+    expect(shown).toBeNull();
+  });
+
+  it("the end of a load leaves the name of the model picked meanwhile", async () => {
+    let refuse = (_: Error) => {};
+    loadModel.mockReturnValueOnce(new Promise((_, reject) => { refuse = reject; })).mockReturnValueOnce(new Promise(() => undefined));
+    const named = deps();
+    let shown: string | null = null;
+    named.setLoadingModelName.mockImplementation((next: string | null | ((now: string | null) => string | null)) => {
+      shown = typeof next === "function" ? next(shown) : next;
+    });
+    const first = performLoadModel(payload, named);
+    void performLoadModel({ ...payload, modelRef: "other", modelName: "Reef 4B" }, named);
+    refuse(new Error("A newer load request replaced this one."));
+    await first;
+    expect(shown).toBe("Reef 4B");
   });
 });

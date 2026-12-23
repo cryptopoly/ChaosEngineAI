@@ -14,7 +14,10 @@ export function isStreaming(session: Pick<ChatSession, "messages">): boolean {
 /** ``upsertSession`` for an answer that is not the end of a reply: the messages of a thread that streams stay. */
 export function updateSessionCopy(sessions: ChatSession[], nextSession: ChatSession): ChatSession[] {
   const mine = sessions.find((session) => session.id === nextSession.id);
-  return upsertSession(sessions, mine && isStreaming(mine) ? { ...nextSession, messages: mine.messages } : nextSession);
+  return upsertSession(
+    sessions,
+    mine && isStreaming(mine) ? { ...nextSession, messages: mine.messages, unread: mine.unread } : nextSession,
+  );
 }
 
 /**
@@ -72,10 +75,11 @@ function cleanPromptForTitle(prompt: string) {
   return candidate.replace(/^[\s"'`*_~:;,.!?()[\]{}]+|[\s"'`*_~:;,.!?()[\]{}]+$/g, "");
 }
 
-export function isUnsavedEmptySession(session: Pick<ChatSession, "id" | "messages" | "documents">) {
+export function isUnsavedEmptySession(session: Pick<ChatSession, "id" | "messages" | "documents" | "unread">) {
   return (
     session.id.startsWith("draft-") &&
     session.messages.length === 0 &&
+    !session.unread &&
     (!session.documents || session.documents.length === 0)
   );
 }
@@ -86,10 +90,57 @@ function isAhead(mine: ChatSession, saved: ChatSession): boolean {
   return mine.messages.length > saved.messages.length && saved.messages.every((m, n) => m.id === mine.messages[n].id);
 }
 
+/** This window's copy stays: it is ahead, or a reply is being written into it. */
+function staysHere(mine: ChatSession, saved: ChatSession): boolean {
+  return isAhead(mine, saved) || (isStreaming(mine) && !isStreaming(saved));
+}
+
+function same(a: ChatSession, b: ChatSession): ChatSession {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof ChatSession>;
+  return [...keys].every((key) => a[key] === b[key]) ? a : b;
+}
+
+/** A chat as the backend lists it, without its messages (`rev` is there), merged into this window's copy. Whether the
+ * messages here are still right is found out when they are read again: `mergeReadSession`. */
+function mergeListedSession(mine: ChatSession, listed: ChatSession): ChatSession {
+  const saved = listed.messageCount ?? 0;
+  if (isStreaming(mine) || mine.messages.length > saved) return { ...mine, rev: listed.rev };
+  return {
+    ...listed,
+    messages: mine.messages,
+    unread: (saved > 0 && (mine.unread || mine.messages.length === 0)) || undefined,
+    shownRev: saved > 0 ? mine.shownRev : listed.rev,
+  };
+}
+
+/** What this window added to a chat before its saved messages were read, after those. */
+function withEarlier(saved: ChatMessage[], added: ChatMessage[]): ChatMessage[] {
+  const from = added.length ? saved.findIndex((m) => m.id !== undefined && m.id === added[0].id) : -1;
+  return [...(from < 0 ? saved : saved.slice(0, from)), ...added];
+}
+
+/** The chat's messages have to be read: they never were, or it changed since. */
+export function isBehind(session: ChatSession): boolean {
+  return Boolean(session.unread) || (session.rev !== session.shownRev && !isStreaming(session));
+}
+
+/** `saved`, a chat just read with its messages, in the place of this window's copy unless that one stays. */
+export function mergeReadSession(sessions: ChatSession[], saved: ChatSession): ChatSession[] {
+  return sessions.map((mine) => {
+    if (mine.id !== saved.id) return mine;
+    const whole = mine.unread ? { ...mine, messages: withEarlier(saved.messages, mine.messages), unread: undefined } : mine;
+    if (staysHere(whole, saved)) return { ...whole, rev: saved.rev };
+    // A message that did not change stays the same object, so it does not render again (PF-7).
+    const messages = saved.messages.map((m, n) => (JSON.stringify(m) === JSON.stringify(mine.messages[n]) ? mine.messages[n] : m));
+    return { ...saved, messages, shownRev: saved.rev };
+  });
+}
+
 /**
  * The backend's threads merged into the window's. A thread that streams stays, and so does one that is ahead here.
  * So does a draft with no message yet: the backend makes its copy when Keep going is switched on or a file is
  * attached, with a default model, which must not replace the model picked here. Its files come from the backend.
+ * A thread that did not change stays the same object, and so does the list (PF-7).
  */
 export function mergeBackendSessions(
   local: ChatSession[],
@@ -100,14 +151,16 @@ export function mergeBackendSessions(
   const merged = backend.map((session) => {
     const mine = localById.get(session.id);
     if (!mine) return session;
-    if (isAhead(mine, session) || (isStreaming(mine) && !isStreaming(session))) return mine;
-    if (session.id.startsWith("draft-") && session.messages.length === 0) {
-      return { ...mine, documents: session.documents };
+    const count = session.rev === undefined ? session.messages.length : session.messageCount ?? 0;
+    if (session.id.startsWith("draft-") && count === 0 && mine.messages.length === 0) {
+      return same(mine, { ...mine, documents: session.documents });
     }
-    return session;
+    if (session.rev !== undefined) return same(mine, mergeListedSession(mine, session));
+    return staysHere(mine, session) ? mine : session;
   });
   const backendIds = new Set(backend.map((session) => session.id));
-  return [...merged, ...local.filter((session) => !backendIds.has(session.id) && keepLocalOnly(session))];
+  const all = [...merged, ...local.filter((session) => !backendIds.has(session.id) && keepLocalOnly(session))];
+  return all.length === local.length && all.every((session, n) => session === local[n]) ? local : all;
 }
 
 export function uniqueSessionTitle(

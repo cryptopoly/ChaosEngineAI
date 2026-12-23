@@ -55,11 +55,11 @@ async function freshInstall(page: Page, ranked: boolean, theme: "dark" | "light"
     body.settings = { ...body.settings, theme };
     body.library = [];
     body.system = { ...body.system, runningLlmProcesses: [] };
-    body.featuredModels = (body.featuredModels ?? []).map((family: { variants?: Record<string, unknown>[] }) => ({
+    body.featuredModels = body.featuredModels?.map((family: { variants?: Record<string, unknown>[] }) => ({
       ...family,
       variants: (family.variants ?? []).map((variant) => ({ ...variant, advice: [] })),
     }));
-    if (ranked && body.featuredModels[0]?.variants?.[0]) {
+    if (ranked && body.featuredModels?.[0]?.variants?.[0]) {
       const variant = body.featuredModels[0].variants[0];
       variant.repo = RANKED.id;
       variant.advice = [RANKED];

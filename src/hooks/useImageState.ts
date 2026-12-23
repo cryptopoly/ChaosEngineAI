@@ -598,7 +598,8 @@ export function useImageState(
       retry: () => void submitImageGeneration(overrides, { runAnyway }),
     });
     if (seed !== null && !imageUseRandomSeed && !overrides) {
-      setImageSeedInput(String(seed));
+      // Not over one typed since: Try again starts with the settings of the run that failed.
+      setImageSeedInput((typed) => (typed === imageSeedInput ? String(seed) : typed));
     }
     setError(null);
     setImageBusyLabel(

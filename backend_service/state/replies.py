@@ -267,7 +267,8 @@ class SentThread:
             def send() -> Any:
                 if since is None:
                     return generate(prompt=self.prompt, history=self.history, **rest)
-                return generate(prompt=prompt, history=[*self.history, {"role": "user", "text": self.prompt}, *since], **rest)
+                asked = {"role": "user", "text": self.prompt}
+                return generate(prompt=prompt, history=[*self.history, asked, *since], **rest)
 
             try:
                 return send()

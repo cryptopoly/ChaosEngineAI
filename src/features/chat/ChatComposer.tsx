@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef, useState, type Dispatch, type ReactNode, type Ref, type SetStateAction } from "react";
+import { useEffect, useImperativeHandle, useRef, type Dispatch, type ReactNode, type Ref, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { ComposerMicButton } from "../voice/ComposerMicButton";
 import type { ChatSession, ChatThinkingMode, LaunchPreferences, ModelCapabilities, SamplerOverrides, SystemStats } from "../../types";

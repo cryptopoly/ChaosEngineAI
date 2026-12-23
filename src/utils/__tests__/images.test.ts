@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ImageModelVariant } from "../../types";
 import { assessImageGenerationSafety, imageDiscoverMemoryEstimate } from "../images";
-import { compareDiscoverVariants } from "../discoverSort";
 
 // imageDiscoverMemoryEstimate calls assessImageGenerationSafety with
 // device=null, which falls through to inferDeviceFromHostPlatform().
@@ -226,19 +225,6 @@ describe("imageDiscoverMemoryEstimate()", () => {
     });
 
     expect(result).toBeNull();
-  });
-});
-
-describe("compareDiscoverVariants()", () => {
-  it("sorts Discover models by size and RAM metadata with unknowns last", () => {
-    const small = { name: "small", sizeGb: 4, releaseDate: "2026-01" };
-    const large = { name: "large", coreWeightsGb: 12, sizeGb: 8, releaseDate: "2025-01" };
-    const unknown = { name: "unknown", releaseDate: "2027-01" };
-
-    expect([small, unknown, large].sort((a, b) => compareDiscoverVariants("size", a, b)).map((item) => item.name))
-      .toEqual(["large", "small", "unknown"]);
-    expect([small, unknown, large].sort((a, b) => compareDiscoverVariants("ram", a, b)).map((item) => item.name))
-      .toEqual(["large", "small", "unknown"]);
   });
 });
 

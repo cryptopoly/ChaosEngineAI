@@ -28,7 +28,6 @@ export interface UseVideoToolsResult {
   busy: boolean;
   percent: number | null;
   error: string | null;
-  refresh: () => Promise<FfmpegStatus | null>;
   /** The one-button install (imageio-ffmpeg through Setup's pip route). */
   install: () => Promise<boolean>;
   /** The pinned LGPL download (Windows and Linux). */
@@ -157,5 +156,5 @@ export function useVideoTools(enabled: boolean, onChange?: () => void): UseVideo
     }
   }, []);
 
-  return { status, busy, percent, error, refresh, install, download, cancel, chooseFile, remove, clearError: () => setError(null) };
+  return { status, busy, percent, error, install, download, cancel, chooseFile, remove, clearError: () => setError(null) };
 }

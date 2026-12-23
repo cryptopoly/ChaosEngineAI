@@ -8,16 +8,14 @@ import { getStoryboardPlanStatus, type StoryboardPlanStatus } from "../../api/st
 
 export function usePlanStatus(projectId: string, refreshKey: string, enabled = true) {
   const [status, setStatus] = useState<StoryboardPlanStatus | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const live = useRef(true);
   const load = useCallback(async () => {
     try {
       const next = await getStoryboardPlanStatus(projectId);
       if (!live.current) return;
       setStatus(next);
-      setError(null);
-    } catch (err) {
-      if (live.current) setError(err instanceof Error ? err.message : String(err));
+    } catch {
+      // the page keeps the status it has
     }
   }, [projectId]);
   useEffect(() => {
@@ -27,7 +25,7 @@ export function usePlanStatus(projectId: string, refreshKey: string, enabled = t
       live.current = false;
     };
   }, [load, refreshKey, enabled]);
-  return { status, error, reload: load };
+  return { status, reload: load };
 }
 
 /** Whole seconds since `active` turned true; 0 while false. */

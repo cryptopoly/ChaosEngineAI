@@ -72,7 +72,6 @@ function useNarrowChat(): boolean {
 export interface ChatTabProps {
   sortedChatSessions: ChatSession[];
   activeChat: ChatSession | undefined;
-  activeChatId: string;
   threadTitleDraft: string;
   /** The composer's text, which only the composer reads (PF-7). */
   draftMessage: DraftText;
@@ -98,7 +97,6 @@ export interface ChatTabProps {
   warmModels: WarmModel[];
   activeThreadOptionKey: string | undefined;
   thinkingMode: ChatThinkingMode;
-  runtimeProfileReady: boolean;
   onSetActiveChatId: (id: string) => void;
   onThreadTitleDraftChange: (title: string) => void;
   onThinkingModeChange: (mode: ChatThinkingMode) => void;

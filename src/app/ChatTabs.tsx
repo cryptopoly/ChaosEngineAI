@@ -13,7 +13,6 @@ export function ChatView({ ctx }: { ctx: AppTabContext }) {
     workspace,
     chat,
     settings,
-    backendOnline,
     busy,
     busyAction,
     loadingModelName,
@@ -30,7 +29,6 @@ export function ChatView({ ctx }: { ctx: AppTabContext }) {
     handleDetailsToggle,
   } = ctx;
   const {
-    activeChatId,
     setActiveChatId,
     threadTitleDraft,
     setThreadTitleDraft,
@@ -44,7 +42,6 @@ export function ChatView({ ctx }: { ctx: AppTabContext }) {
     sortedChatSessions,
     activeChat,
     activeThinkingMode,
-    activeRuntimeProfileMatchesLaunchSettings,
     handleCreateSession,
     handleRenameActiveThread,
     handleToggleThreadPin,
@@ -89,7 +86,6 @@ export function ChatView({ ctx }: { ctx: AppTabContext }) {
     <ChatTab
       sortedChatSessions={sortedChatSessions}
       activeChat={activeChat}
-      activeChatId={activeChatId}
       threadTitleDraft={threadTitleDraft}
       draftMessage={draftMessage}
       pendingImages={pendingImages}
@@ -111,7 +107,6 @@ export function ChatView({ ctx }: { ctx: AppTabContext }) {
       onSetActiveChatId={setActiveChatId}
       onThreadTitleDraftChange={setThreadTitleDraft}
       thinkingMode={activeThinkingMode}
-      runtimeProfileReady={activeRuntimeProfileMatchesLaunchSettings}
       onThinkingModeChange={handleThinkingModeChange}
       onDraftMessageChange={setDraftMessage}
       onPendingImagesChange={setPendingImages}

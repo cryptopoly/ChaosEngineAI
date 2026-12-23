@@ -7,7 +7,6 @@ import type { InputImage } from "../../components/InputImagePicker";
 import type { TabRequest } from "../../constants/tabRedirects";
 import type { UseLtx2InstallReturn } from "../../hooks/useLtx2Install";
 import type {
-  TauriBackendInfo,
   VideoCacheStrategyId,
   VideoModelFamily,
   VideoModelVariant,
@@ -36,11 +35,9 @@ export interface VideoStudioTabProps {
   selectedVideoVariant: VideoModelVariant | null;
   selectedVideoFamily: VideoModelFamily | null;
   selectedVideoLoaded: boolean;
-  selectedVideoWillLoadOnGenerate: boolean;
   videoRuntimeLoadedDifferentModel: boolean;
   loadedVideoVariant: VideoModelVariant | null;
   videoRuntimeStatus: VideoRuntimeStatus;
-  tauriBackend: TauriBackendInfo | null;
   /** FU-056 Phase 4: capability snapshot for the runtime banner's
    * "Performance boosters" sub-section. Optional — defaults to
    * undefined when the parent's workspace probe hasn't reported yet. */

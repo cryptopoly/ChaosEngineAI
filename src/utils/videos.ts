@@ -2,7 +2,6 @@ import i18next from "i18next";
 import { fitReason, judgeByFit, usableFit, type MemoryFit } from "./fitMemory";
 import { openingModel } from "./openingModel";
 import type { VideoModelFamily, VideoModelVariant, VideoRuntimeStatus } from "../types";
-import type { VideoDiscoverTaskFilter } from "../types/video";
 
 export function flattenVideoVariants(families: VideoModelFamily[]): VideoModelVariant[] {
   return families.flatMap((family) => family.variants);
@@ -88,16 +87,6 @@ export function videoDeleteRepoKind(variant: VideoModelVariant, repo: string): V
   if (repo === variant.textEncoderRepo) return "textEncoder";
   if (repo !== variant.repo) return "component";
   return "primary";
-}
-
-export function videoVariantMatchesDiscoverFilters(
-  variant: VideoModelVariant,
-  taskFilter: VideoDiscoverTaskFilter,
-): boolean {
-  if (taskFilter !== "all" && !variant.taskSupport.includes(taskFilter)) {
-    return false;
-  }
-  return true;
 }
 
 export function videoDiscoverVariantHaystack(variant: VideoModelVariant): string {

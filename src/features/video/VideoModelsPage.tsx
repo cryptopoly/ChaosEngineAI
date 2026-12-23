@@ -12,7 +12,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHubStatsItems } from "../../hooks/useHubStatsItems";
 import type { TFunction } from "i18next";
-import type { DownloadStatus, InstallResult } from "../../api";
+import type { DownloadStatus } from "../../api";
 import type { VideoModelFamily, VideoModelVariant } from "../../types";
 import type { DiscoverSort } from "../../types/image";
 import type { VideoDiscoverTaskFilter } from "../../types/video";
@@ -27,7 +27,6 @@ import { slowAlternativeName as slowAlternativeNameFor, slowRowInfo } from "../.
 import {
   AcceleratorPills,
   MODELS_ROW_GRID,
-  ModelActionMenu,
   ModelCard,
   ModelDetailList,
   ModelDownloadControls,
@@ -98,7 +97,6 @@ export interface VideoModelsPageProps {
   /** Reload the catalog after a licence statement is confirmed or withdrawn (D-76). */
   onTerritoryGateChanged?: () => void;
 }
-
 
 const DEFAULT_SORT: DiscoverSort = "release";
 

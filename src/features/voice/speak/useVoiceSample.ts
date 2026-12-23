@@ -84,5 +84,5 @@ export function useVoiceSample(speed = 1) {
     }
   };
 
-  return { isPlaying, isLoading, play, stop };
+  return { isPlaying, isLoading, play };
 }

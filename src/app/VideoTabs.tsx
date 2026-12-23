@@ -61,7 +61,6 @@ export function VideoStudioView({ ctx }: { ctx: AppTabContext }) {
     workspace,
     imgState,
     videoState,
-    tauriBackend,
     nativeBackends,
     busy,
     busyAction,
@@ -89,11 +88,9 @@ export function VideoStudioView({ ctx }: { ctx: AppTabContext }) {
       selectedVideoVariant={videoState.selectedVideoVariant}
       selectedVideoFamily={videoState.selectedVideoFamily}
       selectedVideoLoaded={videoState.selectedVideoLoaded}
-      selectedVideoWillLoadOnGenerate={videoState.selectedVideoWillLoadOnGenerate}
       videoRuntimeLoadedDifferentModel={videoState.videoRuntimeLoadedDifferentModel}
       loadedVideoVariant={videoState.loadedVideoVariant}
       videoRuntimeStatus={videoState.videoRuntimeStatus}
-      tauriBackend={tauriBackend}
       nativeBackends={nativeBackends}
       busy={busy}
       busyAction={busyAction}

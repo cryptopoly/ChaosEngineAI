@@ -150,5 +150,5 @@ export function useBoardInput(
     }
   };
 
-  return { dragging, dragId: dragging ? drag.current?.id ?? null : null, onCardPointerDown, onPointerMove, onPointerUp, onBackgroundPointerDown, onCardKeyDown };
+  return { dragging, onCardPointerDown, onPointerMove, onPointerUp, onBackgroundPointerDown, onCardKeyDown };
 }

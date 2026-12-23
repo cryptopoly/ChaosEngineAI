@@ -18,7 +18,6 @@ import type {
 } from "../../../types";
 import {
   RENDER_PHASES,
-  captionsExportPatch,
   fileNameOf,
   formatBytes,
   renderPercent,
@@ -307,7 +306,6 @@ export function ExportPanel(props: ExportPanelProps) {
           ) : null}
         </div>
       ) : null}
-
 
       <div className="export-panel__editor">
         <button type="button" className="secondary-button" disabled={disabled || empty || props.editor.busy} onClick={props.onEditorExport}>

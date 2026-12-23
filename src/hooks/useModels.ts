@@ -16,7 +16,6 @@ import {
 import { CHAT_MODELS_DEFAULT_SORT, type ChatModelsSort } from "../components/models/adapters/chat";
 import type {
   ModelFamily,
-  WorkspaceData,
 } from "../types";
 import { useHubSearch } from "./useHubSearch";
 
@@ -157,16 +156,12 @@ export function useModels(
     searchInput,
     setSearchInput,
     searchResults,
-    setSearchResults,
     hub,
     detailFamilyId,
     setDetailFamilyId,
     selectedFamilyId,
-    setSelectedFamilyId,
     selectedVariantId,
-    setSelectedVariantId,
     activeDownloads,
-    setActiveDownloads,
     discoverCapFilter,
     setDiscoverCapFilter,
     discoverFormatFilter,
@@ -179,7 +174,6 @@ export function useModels(
     setChatModelsSort,
     chatModelsSortDir,
     setChatModelsSortDir,
-    hasActiveDownloads,
     handleDownloadModel,
     handleCancelModelDownload,
     handleDeleteModelDownload,

@@ -19,8 +19,8 @@ from pathlib import Path
 def _is_mlx_video_routed_repo(repo_id: str) -> bool:
     """True iff this repo is meant to load through mlx-video on Apple Silicon.
 
-    Imports ``mlx_video_runtime`` lazily so the validator path doesn't drag
-    that module's torch warmup costs into every video catalog refresh.
+    Imports ``mlx_video_runtime`` (and with it ``video_runtime``, not torch)
+    on the first call; an import that fails reads as "not this engine's repo".
     """
     try:
         from backend_service.mlx_video_runtime import _is_mlx_video_repo

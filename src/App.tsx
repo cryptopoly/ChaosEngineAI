@@ -3,12 +3,10 @@ import { useTranslation } from "react-i18next";
 import {
   checkBackend,
   cancelConversion,
-  convertModel,
   getTauriBackendInfo,
   getVoiceRuntime,
   saveVoiceSettings,
   resolveApiToken,
-  updateSession,
   updateSettings as updateSettingsApi,
 } from "./api";
 import { FirstLaunchLocaleBanner } from "./components/FirstLaunchLocaleBanner";
@@ -24,10 +22,6 @@ import {
 } from "./features/app/conversionActions";
 import { performDeleteModel, performUnloadModel } from "./features/app/modelActions";
 import { threadPatchFromOption, threadPatchFromVariant } from "./features/app/variantPayloads";
-import { } from "./components/LaunchModal";
-import { } from "./components/runtimeSupport";
-import { } from "./components/ImageGenerationModal";
-import { } from "./components/VideoGenerationModal";
 import { Sidebar } from "./components/Sidebar";
 import { StartupProgressPanel } from "./components/StartupProgressPanel";
 import { SubtabBar } from "./components/SubtabBar";
@@ -78,8 +72,6 @@ import {
   findVariantForReference,
   findLibraryItemForVariant,
   findCatalogVariantForLibraryItem,
-  libraryItemBackend,
-  inferHfRepoFromLocalPath,
   isChatLibraryItem,
   settingsDraftFromWorkspace,
   estimateParamsBFromDisk,
@@ -262,7 +254,7 @@ export default function App() {
   });
   const settings = useSettings(
     workspace, setWorkspace,
-    backendOnline, setBackendOnline,
+    setBackendOnline,
     tauriBackend, setTauriBackend,
     setError, setBusyAction,
     "", // activeChatId placeholder — will be patched below
@@ -270,9 +262,9 @@ export default function App() {
     imgState.refreshImageData,
   );
   const {
-    settingsDraft, setSettingsDraft,
+    setSettingsDraft,
     launchSettings, setLaunchSettings,
-    preview, setPreview,
+    setPreview,
     previewControls, setPreviewControls,
     dataDirRestartPrompt, setDataDirRestartPrompt,
     conversionDraft, setConversionDraft,
@@ -366,10 +358,8 @@ export default function App() {
     backendOnline, setBackendOnline,
     setError,
     launchSettings,
-    setActiveTab,
     handleLoadModel,
     defaultChatVariant,
-    threadModelOptions,
     currentCacheLabel,
     loadedModelCacheLabel,
     async (preferredChatId?: string) => { await refreshWorkspace(preferredChatId); },
@@ -381,7 +371,6 @@ export default function App() {
     chatBusySessionId,
     chatScrollRef,
     activeChat,
-    sessionModelPayload,
     persistSessionChanges,
   } = chat;
 
@@ -389,13 +378,11 @@ export default function App() {
   const benchmarks = useBenchmarks(
     workspace, setWorkspace,
     launchSettings,
-    activeTab,
     setError, setBusyAction,
   );
   const {
     benchmarkDraft, setBenchmarkDraft,
     benchmarkModelKey, setBenchmarkModelKey,
-    selectedBenchmark, compareBenchmark,
   } = benchmarks;
 
   // ── Remaining cross-domain state ───────────────────────────
@@ -479,7 +466,6 @@ export default function App() {
   // the system probe — falls to ``false`` on early paint before the
   // probe lands, which is the safe default (don't flash MLX UI).
   const isAppleSilicon = isAppleSiliconHost(workspace.system);
-  const previewSavings = Math.max(0, preview.baselineCacheGb - preview.optimizedCacheGb);
   const conversionReady = Boolean(nativeBackends?.converterAvailable ?? workspace.system.mlxLmAvailable);
   const enabledDirectoryCount = (workspace.settings?.modelDirectories ?? []).filter((directory) => directory.enabled).length;
   const fileRevealLabel =
@@ -509,10 +495,6 @@ export default function App() {
         ? findVariantForReference(workspace.featuredModels, activeChat?.modelRef, activeChat?.model) ??
           findVariantForReference(workspace.featuredModels, selectedServerOption?.modelRef ?? workspace.runtime.loadedModel?.ref, selectedServerOption?.model ?? workspace.runtime.loadedModel?.name) ?? defaultChatVariant
         : selectedVariant ?? findVariantForReference(workspace.featuredModels, activeChat?.modelRef, activeChat?.model) ?? defaultChatVariant;
-
-  const bindingSettingsDirty =
-    settingsDraft.preferredServerPort !== (workspace.settings?.preferredServerPort ?? 8876) ||
-    settingsDraft.allowRemoteConnections !== (workspace.settings?.allowRemoteConnections ?? false);
 
   // ── Cross-domain effects ───────────────────────────────────
 
@@ -758,19 +740,6 @@ export default function App() {
 
   // ── Cross-domain handlers ──────────────────────────────────
 
-  async function handleLoadLibraryItem(item: LibraryItem, nextTab: TabId) {
-    const canonicalRepo = inferHfRepoFromLocalPath(item.path);
-    await handleLoadModel({
-      modelRef: item.name,
-      modelName: item.name,
-      canonicalRepo,
-      source: "library",
-      backend: libraryItemBackend(item),
-      path: item.path,
-      nextTab,
-    });
-  }
-
   async function handleUnloadModel(ref?: string) {
     return performUnloadModel(ref, {
       setBusyAction,
@@ -783,23 +752,6 @@ export default function App() {
 
   async function handleUnloadWarmModel(ref: string) {
     await handleUnloadModel(ref);
-  }
-
-  function handleSelectServerModel(nextKey: string) {
-    setServerModelKey(nextKey);
-  }
-
-  async function handleLoadServerModel() {
-    if (!selectedServerOption) { setError("Choose a model for the server before loading it."); return; }
-    await handleLoadModel({
-      modelRef: selectedServerOption.modelRef,
-      modelName: selectedServerOption.model,
-      canonicalRepo: selectedServerOption.canonicalRepo,
-      source: selectedServerOption.source,
-      backend: selectedServerOption.backend,
-      path: selectedServerOption.path ?? undefined,
-      nextTab: "server",
-    });
   }
 
   const { handleRevealPath, handleOpenFilePath, handleOpenExternalUrl } = useFileActions(backendOnline, setError);
@@ -869,12 +821,6 @@ export default function App() {
       launchCacheLabel,
       sanitizeSpeculativeForModel,
     });
-  }
-
-  async function handleApplyVariantToActiveThread(variant: ModelVariant) {
-    if (!activeChat) return;
-    await persistSessionChanges(activeChat.id, threadPatchFromVariantLocal(variant));
-    setActiveTab("chat");
   }
 
   async function handleStartThreadWithVariant(variant: ModelVariant) {
@@ -947,7 +893,7 @@ export default function App() {
 
   // ── Tab context ────────────────────────────────────────────
   const ctx: AppTabContext = {
-    workspace, backendOnline, tauriBackend, busy, busyAction, loadingModelName, endingLoad, endLoad, setError, refreshWorkspace, setActiveTab,
+    workspace, backendOnline, busy, busyAction, loadingModelName, endingLoad, endLoad, setError, refreshWorkspace, setActiveTab,
     imgState, videoState, musicState, models, chat, benchmarks, settings, sidebarPrefs, uiScalePrefs,
     mtplxJob, installingMtplx, handleInstallMtplx, tensorfoldControls,
     installingCudaTorch, cudaTorchRawResult, handleInstallCudaTorch,
@@ -1053,7 +999,6 @@ export default function App() {
           setError(null);
         }}
       />
-
 
       <main className="workspace">
         <WorkspaceHeader activeTab={activeTab} onOpenTab={setActiveTab} />

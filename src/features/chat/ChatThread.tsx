@@ -226,7 +226,7 @@ export function ChatThread({
         </div>
       )}
       {detachedTurn && detachedTurn.sessionId === activeChat?.id ? (
-        <DetachedTurnBubble turn={detachedTurn} sessionId={activeChat?.id} />
+        <DetachedTurnBubble turn={detachedTurn} />
       ) : null}
       {serverLoading ? (
         <div className="message-bubble assistant">

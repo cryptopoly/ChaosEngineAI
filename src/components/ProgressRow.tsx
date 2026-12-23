@@ -4,7 +4,6 @@ interface ProgressRowProps {
   max?: number;
   valueLabel: string;
   baseline?: number;
-  baselineLabel?: string;
   delta?: string;
   deltaPositive?: boolean;
 }

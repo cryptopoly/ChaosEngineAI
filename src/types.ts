@@ -10,9 +10,7 @@ export type {
 } from "./types/system";
 
 import type {
-  LaunchPreferences,
   LibraryItem,
-  ModelDirectorySetting,
   ModelFamily,
 } from "./types/models";
 export type {
@@ -34,7 +32,7 @@ export type {
   UpdateSettingsPayload,
 } from "./types/settings";
 
-import type { ChatMessage, ChatSession } from "./types/chat";
+import type { ChatSession } from "./types/chat";
 export type {
   BusyAdvice,
   ChatMessage,
@@ -151,7 +149,6 @@ export interface LoadModelPayload {
   vision?: boolean;
 }
 
-
 export interface ConvertModelPayload {
   modelRef?: string;
   path?: string;
@@ -220,7 +217,6 @@ export interface ConvertModelResponse {
   runtime: RuntimeStatus;
 }
 
-
 export interface TauriBackendInfo {
   apiBase: string;
   apiToken?: string | null;
@@ -269,7 +265,6 @@ export type {
   VideoOutputArtifact,
   VideoRuntimeStatus,
 } from "./types/video";
-
 
 export type { GenerationProgressSnapshot } from "./types/progress";
 

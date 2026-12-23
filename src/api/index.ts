@@ -2,35 +2,10 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { memoryRefusalText } from "../utils/memoryRefusal";
 import { friendlyValidationDetail } from "./validationErrors";
 import type {
-  AppSettings,
-  BenchmarkRunPayload,
-  BenchmarkRunResponse,
-  ChatSession,
-  ConvertModelPayload,
-  ConvertModelResponse,
-  CreateSessionResponse,
-  GenerationProgressSnapshot,
-  GeneratePayload,
-  GenerateResponse,
-  ImageCatalogResponse,
-  ImageGenerationPayload,
-  ImageGenerationResponse,
-  ImageOutputArtifact,
-  ImageRuntimeStatus,
-  VoiceLibraryItem,
-  LoadModelPayload,
-  ModelFamily,
   PreviewMetrics,
-  RuntimeStatus,
   SettingsUpdateResponse,
   TauriBackendInfo,
   UpdateSettingsPayload,
-  UpdateSessionPayload,
-  VideoCatalogResponse,
-  VideoGenerationPayload,
-  VideoGenerationResponse,
-  VideoOutputArtifact,
-  VideoRuntimeStatus,
 } from "../types";
 
 const DEFAULT_API_BASE = (import.meta.env.VITE_CHAOSENGINE_API_BASE as string | undefined) ?? "http://127.0.0.1:8876";
@@ -348,18 +323,6 @@ export async function updateSettings(payload: UpdateSettingsPayload): Promise<Se
   return await patchJson<SettingsUpdateResponse>("/api/settings", payload);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
 export interface ModelMemoryCheck {
   verdict: "fits" | "tight" | "may_not_fit";
   neededGb: number;
@@ -498,48 +461,13 @@ export async function getCachePreview(options: {
   }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 export async function openHtmlChallengeFile(path: string): Promise<void> {
   await postJson<{ opened: string }>("/api/chat/html-challenges/open-file", { path });
 }
 
-
-
 export async function shutdownServer(): Promise<void> {
   await postJson<{ status: string }>("/api/server/shutdown");
 }
-
 
 export async function stopManagedBackend(): Promise<TauriBackendInfo | null> {
   if (!isTauri()) {

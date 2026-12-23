@@ -8,7 +8,7 @@
  * small drift taken up by the playback rate and large drift by a seek. The picture is drawn late by the
  * audio output latency so what is seen matches what is heard.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "../../../api";
 import { storyboardFilePath } from "../../../api/storyboard";
 import {

@@ -1,6 +1,6 @@
 import i18next from "i18next";
 import type { ImageModelFamily, ImageModelVariant, ImageOutputArtifact } from "../types";
-import type { ImageDiscoverTaskFilter, ImageDiscoverAccessFilter, ImageGalleryOrientationFilter } from "../types/image";
+import type { ImageGalleryOrientationFilter } from "../types/image";
 import { fitReason, judgeByFit, usableFit, type MemoryFit } from "./fitMemory";
 import { openingModel } from "./openingModel";
 import { budgetAfterResidentModels, inferDeviceFromHostPlatform, residentModelNote } from "./videos";
@@ -100,23 +100,6 @@ export function imageOrientation(width: number, height: number): Exclude<ImageGa
 export function imageArtifactTimestamp(artifact: ImageOutputArtifact) {
   const timestamp = Date.parse(artifact.createdAt);
   return Number.isNaN(timestamp) ? 0 : timestamp;
-}
-
-export function imageVariantMatchesDiscoverFilters(
-  variant: ImageModelVariant,
-  taskFilter: ImageDiscoverTaskFilter,
-  accessFilter: ImageDiscoverAccessFilter,
-) {
-  if (taskFilter !== "all" && !variant.taskSupport.includes(taskFilter)) {
-    return false;
-  }
-  if (accessFilter === "open" && variant.gated === true) {
-    return false;
-  }
-  if (accessFilter === "gated" && variant.gated !== true) {
-    return false;
-  }
-  return true;
 }
 
 export function imageDiscoverVariantHaystack(variant: ImageModelVariant) {

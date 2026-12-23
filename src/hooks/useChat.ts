@@ -8,7 +8,6 @@ import {
   checkBackend,
   createSession,
   deleteSession,
-  deleteSessionDocument,
   delveMessage,
   forkChatSession,
   generateChatStream,
@@ -32,7 +31,6 @@ import {
 } from "../utils/chatRuntime";
 import { appConfirm } from "../utils/appConfirm";
 import { CHAT_IMAGE_TYPES } from "../utils/chatImageTypes";
-import { sanitizeSpeculativeSelection } from "../components/runtimeSupport";
 import { readKvStrategyOverride } from "../features/chat/kvStrategyOverride";
 import { putMessageBack } from "../features/chat/messageUndo";
 import { useOpenChatMessages } from "../features/chat/openChat";
@@ -62,8 +60,6 @@ import type {
   WarmModel,
   WorkspaceData,
 } from "../types";
-import type { ChatModelOption } from "../types/chat";
-
 
 function readSamplerPayload(sessionId: string | null | undefined): Record<string, unknown> {
   return samplerPayload(readSamplerOverrides(sessionId));
@@ -90,7 +86,6 @@ export function useChat(
   setBackendOnline: (online: boolean) => void,
   setError: (msg: string | null) => void,
   launchSettings: LaunchPreferences,
-  setActiveTab: (tab: TabId) => void,
   handleLoadModel: (payload: {
     modelRef: string;
     modelName?: string;
@@ -111,7 +106,6 @@ export function useChat(
     vision?: boolean;
   }) => Promise<LoadModelActionResult>,
   defaultChatVariant: ModelVariant | null,
-  threadModelOptions: ChatModelOption[],
   launchCacheLabel: string,
   loadedModelCacheLabel: string,
   refreshWorkspace: (preferredChatId?: string) => Promise<unknown>,
@@ -395,38 +389,6 @@ export function useChat(
     }
   }
 
-  async function handleSelectThreadModel(nextKey: string) {
-    const nextOption = threadModelOptions.find((option) => option.key === nextKey);
-    if (!activeChat || !nextOption) return;
-    const sanitizedSpeculative = sanitizeSpeculativeSelection({
-      dflashInfo: workspace.system.dflash,
-      tensorfoldInfo: workspace.system.tensorfold,
-      mtplxInfo: workspace.system.mtplx,
-      selectedBackend: nextOption.backend,
-      modelRef: nextOption.modelRef,
-      canonicalRepo: nextOption.canonicalRepo ?? null,
-      modelName: nextOption.model,
-      speculativeDecoding: activeChat.speculativeDecoding ?? launchSettings.speculativeDecoding,
-      treeBudget: activeChat.treeBudget ?? launchSettings.treeBudget,
-    });
-    await persistSessionChanges(activeChat.id, {
-      model: nextOption.model,
-      modelRef: nextOption.modelRef,
-      canonicalRepo: nextOption.canonicalRepo ?? null,
-      modelSource: nextOption.source,
-      modelPath: nextOption.path ?? null,
-      modelBackend: nextOption.backend,
-      speculativeDecoding: sanitizedSpeculative.speculativeDecoding,
-      dflashDraftModel: null,
-      treeBudget: sanitizedSpeculative.treeBudget,
-      updatedAt: new Date().toLocaleString(),
-    });
-  }
-
-  async function handleLoadActiveThreadModel() {
-    await loadThreadModel(activeChat, activeRuntimeProfile);
-  }
-
   /** "Load again" after the engine of a thread's model ended by itself. */
   async function handleLoadStoppedModel() {
     const session = workspace.chatSessions.find((item) => item.id === stoppedModel?.sessionId) ?? activeChat;
@@ -679,7 +641,6 @@ export function useChat(
       (!workspace.runtime.loadedModel ||
         !threadModelAlreadyLoaded ||
         !activeRuntimeProfileMatchesLaunchSettings);
-    const requiresPreload = shouldLoadThreadModel || (!workspace.runtime.loadedModel && Boolean(defaultChatVariant));
     // Always show the user message immediately — even when a model
     // preload is needed.  The assistant placeholder is added later
     // when streaming actually begins.
@@ -1181,16 +1142,12 @@ export function useChat(
     sortedChatSessions,
     activeChat,
     activeThinkingMode,
-    activeRuntimeProfileMatchesLaunchSettings,
-    sessionModelPayload,
     persistSessionChanges,
     handleCreateSession,
     handleRenameActiveThread,
     handleToggleThreadPin,
     handleThinkingModeChange,
     handleDeleteSession,
-    handleSelectThreadModel,
-    handleLoadActiveThreadModel,
     stoppedModel,
     dismissStoppedModel: () => setStoppedModel(null),
     handleLoadStoppedModel,
@@ -1203,7 +1160,6 @@ export function useChat(
     handleChatFileDrop,
     sendMessage,
     cancelGeneration,
-    deleteSessionDocument,
     oneTurnOverride,
     setOneTurnOverride,
   };

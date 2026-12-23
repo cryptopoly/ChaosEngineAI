@@ -6,8 +6,8 @@
  * callbacks it actually mutates as a deps object:
  *
  * * ``hydrateFormFromArtifact`` — push every field from a saved artifact
- *   (model, prompt, dimensions, steps/guidance, seed, ratio + quality
- *   preset matches) back into the Studio form, then optionally jump to
+ *   (model, prompt, dimensions, steps/guidance, seed, quality
+ *   preset match) back into the Studio form, then optionally jump to
  *   the Image Studio tab. ``randomizeSeed`` flips the form to "random
  *   each run" and clears the seed input — the entry-point for "Vary
  *   seed". Its reference pictures replace the form's (none clears them);
@@ -36,14 +36,12 @@ import type { Dispatch, SetStateAction } from "react";
 import i18next from "i18next";
 import { deleteImageOutput, getImageMissingPictures } from "../../api";
 import type { InputImage } from "../../components/InputImagePicker";
-import { IMAGE_QUALITY_PRESETS, IMAGE_RATIO_PRESETS } from "../../constants";
+import { IMAGE_QUALITY_PRESETS } from "../../constants";
 import type {
   ImageOutputArtifact,
   ImageQualityPreset,
 } from "../../types";
 import { savedPictures } from "./savedPictures";
-
-type RatioPresetId = (typeof IMAGE_RATIO_PRESETS)[number]["id"];
 
 interface HydrateDeps {
   /** Why the model that made the picture cannot be used here now (``makerUnusableText``), or null when it can. */
@@ -56,7 +54,6 @@ interface HydrateDeps {
   setImageSteps: (steps: number) => void;
   setImageGuidance: (guidance: number) => void;
   setImageBatchSize: (size: number) => void;
-  setImageRatioId: (id: RatioPresetId) => void;
   setImageQualityPreset: (id: ImageQualityPreset) => void;
   setImageUseRandomSeed: (random: boolean) => void;
   setImageSeedInput: (text: string) => void;
@@ -86,10 +83,6 @@ export async function hydrateFormFromArtifact(
   deps.setImageSteps(artifact.steps);
   deps.setImageGuidance(artifact.guidance);
   deps.setImageBatchSize(1);
-  const ratioPreset = IMAGE_RATIO_PRESETS.find(
-    (preset) => preset.width === artifact.width && preset.height === artifact.height,
-  );
-  if (ratioPreset) deps.setImageRatioId(ratioPreset.id);
   const qualityPreset = IMAGE_QUALITY_PRESETS.find(
     (preset) => preset.steps === artifact.steps && preset.guidance === artifact.guidance,
   );

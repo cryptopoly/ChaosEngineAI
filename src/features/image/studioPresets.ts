@@ -1,13 +1,11 @@
 /**
  * Image Studio + Gallery preset / navigation helpers.
  *
- * Five small, synchronous helpers pulled out of ``useImageState`` so the
+ * Small, synchronous helpers pulled out of ``useImageState`` so the
  * hook can stay focused on data fetching + generation lifecycle. Each
  * takes only the setters it actually mutates so call-sites in the hook
  * stay narrow:
  *
- * * ``applyRatioPreset`` — flip the ratio dropdown + push the matching
- *   width/height into the form.
  * * ``applyQualityPreset`` — flip the quality choice + push the model's
  *   step count for it into the form.
  * * ``openStudio`` — switch to the Image Studio tab, optionally selecting
@@ -22,7 +20,7 @@
  * Phase 2c-5 refactor. Pure setter calls — no async, no API.
  */
 
-import { IMAGE_AYS_STEPS, IMAGE_RATIO_PRESETS, IMAGE_QUALITY_PRESETS, isFlowMatchingRepo } from "../../constants";
+import { IMAGE_AYS_STEPS, IMAGE_QUALITY_PRESETS, isFlowMatchingRepo } from "../../constants";
 import type { StepPresets } from "../../utils/stepPresets";
 import type {
   ImageQualityPreset,
@@ -33,22 +31,6 @@ import type {
   ImageGalleryRuntimeFilter,
   ImageGallerySort,
 } from "../../types/image";
-
-type RatioPresetId = (typeof IMAGE_RATIO_PRESETS)[number]["id"];
-
-interface RatioDeps {
-  setImageRatioId: (id: RatioPresetId) => void;
-  setImageWidth: (px: number) => void;
-  setImageHeight: (px: number) => void;
-}
-
-export function applyRatioPreset(presetId: RatioPresetId, deps: RatioDeps): void {
-  const preset = IMAGE_RATIO_PRESETS.find((item) => item.id === presetId);
-  if (!preset) return;
-  deps.setImageRatioId(presetId);
-  deps.setImageWidth(preset.width);
-  deps.setImageHeight(preset.height);
-}
 
 type StepsOf = {
   defaultSteps?: number | null;

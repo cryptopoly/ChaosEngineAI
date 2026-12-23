@@ -12,6 +12,7 @@ Find the row for the area you changed and run its command once. The everyday tes
 | Inference / llama.cpp / binary routing | `test_inference.py` | `pytest tests/test_inference.py -v` |
 | Stopping an engine, cancelling a load or a pack install (`_server_start.py`, `stop_on_cancel.py`, `_abort_inflight_load`) | `test_engine_stop.py`, `test_stop_on_cancel.py`, `test_install_jobs.py`, `test_chat_turn_ends.py` | `pytest tests/test_engine_stop.py tests/test_stop_on_cancel.py tests/test_install_jobs.py tests/test_chat_turn_ends.py -v` |
 | Setup routes / install endpoints | `test_setup_routes.py` | `pytest tests/test_setup_routes.py -v` |
+| What a poll, a list, a key press, a hidden window and the built page may cost ([budgets](code-quality.md#budgets)) | `test_budgets.py`, `e2e/tests/82-budgets.spec.ts`, `scripts/check-page-size.mjs` | `pytest tests/test_budgets.py -v`; `cd e2e && npx playwright test 82-budgets 78-large-galleries`; after `npx vite build`: `node scripts/check-page-size.mjs` |
 | Backend API routes | `test_backend_service.py` | `pytest tests/test_backend_service.py -v` |
 | TensorFold engine (registry / routing / installer / engine vs stub server) | `test_tensorfold_*.py` | `pytest tests/test_tensorfold_registry.py tests/test_tensorfold_routing.py tests/test_tensorfold_setup.py tests/test_tensorfold_engine_integration.py -v` |
 | TensorFold 1.x native engine (platform keys, release assets, GPU gate, registry, serve command, safe unpack, installer, routing) | `test_tensorfold_native.py` | `pytest tests/test_tensorfold_native.py -v` |

@@ -54,8 +54,8 @@ than third-party tools that expose them.
   state before shipping.
 - **Profile before optimizing.** Don't rewrite a hot path on intuition —
   capture a number first (`scripts/perf-baseline.py`, the React Profiler,
-  `python -X importtime`), then validate the win against
-  `PERF_BASELINE.md`'s ±5% gate.
+  `python -X importtime`), then measure again after the
+  change on the same computer.
 
 ## Security
 

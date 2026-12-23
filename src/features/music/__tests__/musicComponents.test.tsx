@@ -358,7 +358,7 @@ describe("MusicStudioTab", () => {
   });
 
   it("says whose Mac an ACE Music time comes from, and says nothing beside a measured one", () => {
-    const show = (basis: string, pack?: string) => {
+    const show = (basis: string, pack?: "acemusic") => {
       const estimate = {
         estimate: { model: "m", seconds: 55, coldStartSeconds: 60, warm: false, peakGb: 25, idleGb: 20, writesMb: 40, modelDiskGb: 10, basis },
         fit: null, totalGb: 64, queue: { running: null, waiting: [] },

@@ -404,6 +404,41 @@ class AudioHelperTests(unittest.TestCase):
         self.assertEqual(seen["weights"], folder / "model.safetensors")
         self.assertEqual((info["device"], info["sample_rate"], engine.sample_size), ("cuda", 44100, 5292032))
 
+    def test_stable_audio_3_is_asked_for_whole_seconds_and_the_clip_keeps_its_length(self) -> None:
+        """Trained on lengths rounded up to a second; a part of a second as the length can come out as loud noise."""
+        class Tensor:
+            def __init__(self, frames: int) -> None:
+                self.samples = np.zeros((2, frames), dtype=np.float32)
+
+            def __getitem__(self, _index: int) -> "Tensor":
+                return self
+
+            def numpy(self) -> np.ndarray:
+                return self.samples
+
+            detach = float = cpu = lambda self: self
+
+        asked: list = []
+        saved: list = []
+        engine = self.engine.create_engine(Path("unused"))
+        engine.name, engine.device, engine.sample_rate, engine.sample_size = "stable-audio-3-small-sfx", "mps", 44100, 5292032
+        engine.model = types.SimpleNamespace(
+            generate=lambda duration, **_: asked.append(duration) or Tensor(int(duration * 44100)))
+        stubs = {
+            "torch": types.ModuleType("torch"),
+            "stable_audio_tools": types.ModuleType("stable_audio_tools"),
+            "stable_audio_tools.inference": types.ModuleType("stable_audio_tools.inference"),
+            "stable_audio_tools.inference.generation": types.SimpleNamespace(generate_diffusion_cond=None),
+            "soundfile": types.SimpleNamespace(write=lambda _path, samples, *_args, **_kwargs: saved.append(samples.shape[0])),
+        }
+        with mock.patch.dict(sys.modules, stubs):
+            for seconds in (1.5, 4.0, 119.6):
+                reply = engine.generate({"model": engine.name, "caption": "a door", "seconds": seconds, "seed": 1,
+                                         "out_dir": "unused", "job": "j"}, mock.Mock())
+                self.assertEqual(reply["tracks"][0]["duration_s"], seconds)
+        self.assertEqual(asked, [2, 4, 120])
+        self.assertEqual(saved, [int(seconds * 44100) for seconds in (1.5, 4.0, 119.6)])
+
 
 class StableAudio3CatalogTests(unittest.TestCase):
     """FU-274: the three Stable Audio 3 rows, gated like Stable Audio Open, measured on an RTX 4090."""

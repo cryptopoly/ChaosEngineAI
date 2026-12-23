@@ -1,24 +1,14 @@
 """Chat generation entrypoints for ``ChaosEngineState``.
 
-Two helpers lifted out of ``state/__init__.py``:
+* ``generate`` — the reply in one piece, for scripts and the command line: the session, the assistant message and the
+  runtime status, or an HTTP error.
+* ``generate_stream`` — the reply as SSE events while it is written (``phase`` / ``token`` / ``reasoning`` /
+  ``toolCallStart`` / ``toolCallResult`` / ``done``), with the Studio tools and the skills, and with four guards
+  (memory pre-flight, output-length runaway, repetition / loop, in-stream panic + thermal) that abort or surface
+  warnings without wedging the UI.
 
-* ``generate`` — synchronous chat completion. Resolves the effective
-  runtime profile (request → session → launch_preferences cascade),
-  reloads the model when the profile changed, runs RAG retrieval,
-  invokes either the agent loop (when ``enableTools``) or the plain
-  ``runtime.generate``, and returns the session + assistant message
-  + runtime status payload routes hand back to the UI.
-* ``generate_stream`` — SSE streaming version. Same profile cascade
-  + RAG injection, then yields ``phase`` / ``token`` /
-  ``reasoning`` / ``toolCallStart`` / ``toolCallResult`` / ``done``
-  events. Ships with four guards (memory pre-flight, output-length
-  runaway, repetition / loop, in-stream panic + thermal)
-  that abort or surface warnings without wedging the UI.
-
-Both take the ``ChaosEngineState`` instance as the first argument so
-the class methods stay 1-line wrappers.
-
-Extracted as part of the v0.8.0 Phase 1a-11 refactor.
+The steps both take are in ``chat_turn``. Both take the ``ChaosEngineState`` instance as the first argument so the
+class methods stay 1-line wrappers.
 """
 
 from __future__ import annotations
@@ -33,8 +23,26 @@ from fastapi import HTTPException
 
 from backend_service.helpers.request_guards import RequestNotUsable
 from backend_service.inference.base import GenerationResult
-from backend_service.state.metrics import speculative_profile
-from backend_service.models import GenerateRequest, LoadModelRequest
+from backend_service.models import GenerateRequest
+from backend_service.state.chat_turn import (  # noqa: F401 - not used here, but still imported from here
+    VISION_OFF_DETAIL,
+    _backend_hint,
+    _desired_vision,
+    _load_for_chat,
+    _refuse_images_without_vision,
+    _refuse_swap_under_lead,
+    _refuse_while_chat_model_away,
+)
+from backend_service.state.chat_turn import (
+    _apply_canonical_hint,
+    _still_there,
+    history_window,
+    launch_profile,
+    model_for_turn,
+    note_turn_in_session,
+    reply_message,
+    system_prompt_with_documents,
+)
 from backend_service.state.replies import (
     STILL_WORKING_SECONDS,
     Failure,
@@ -49,62 +57,14 @@ from backend_service.state.replies import (
 from backend_service.state.sessions import unsaved_notice
 from backend_service.state.turns import NO_WORDS, Turn, refuse_impossible_retry
 from backend_service.state._helpers import (
-    _build_history_with_reasoning,
-    _owner_only,
     _build_sampler_overrides,
-    _compose_chat_system_prompt,
-    _history_token_budget,
+    _owner_only,
     tool_block_tokens,
 )
 
 
 if TYPE_CHECKING:
     from backend_service.state import ChaosEngineState
-
-
-
-def _refuse_while_chat_model_away(state: Any) -> None:
-    """B1462: the chat model stepped aside for a render and comes back when it ends. Loading it now would put it
-    next to the render it made room for, so the message is refused with the reason."""
-    from backend_service.helpers.chat_room import AWAY_TEXT, away
-
-    if away(state):
-        raise HTTPException(status_code=409, detail=AWAY_TEXT)
-
-
-def _refuse_swap_under_lead(state: Any, session_id: str | None) -> None:
-    """D0230: a chat message never swaps the model out from under a project lead that is working with it."""
-    from backend_service import keep_going, lead
-
-    if state.runtime.loaded_model is None or lead.is_lead(session_id):
-        return
-    working = keep_going.for_state(state).working_lead()
-    if working is not None:
-        raise HTTPException(status_code=409, detail=(
-            f"Do the rest is working with {state.runtime.loaded_model.name}, so another model cannot be loaded "
-            "now. Stop it in its project, or send this message with the model that is loaded."))
-
-
-def _load_for_chat(state: Any, request: LoadModelRequest, session_id: str | None = None) -> None:
-    """Load the model a chat message names; a load that fails answers with its reason, as ``/api/models/load`` does.
-
-    Without this a refused load (MLX on Windows, a folder without weights) reached the client as a bare
-    "Internal Server Error" with no reason.
-    """
-    from backend_service.state.lifecycle import ModelNotDownloaded
-
-    _refuse_while_chat_model_away(state)
-    _refuse_swap_under_lead(state, session_id)
-    try:
-        state.load_model(request)
-    except (HTTPException, RequestNotUsable):
-        raise
-    except ModelNotDownloaded as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
-    except Exception as exc:
-        detail = str(exc) or "Unknown error during model loading."
-        state.add_log("runtime", "error", f"Load failed for {request.modelRef}: {detail}")
-        raise HTTPException(status_code=500, detail=detail) from exc
 
 
 @contextmanager
@@ -126,64 +86,14 @@ def _keep_going_start_guard(state: Any, session_id: str | None, user_turn: bool)
         raise
 
 
-def _still_there(state: Any, session: dict[str, Any]) -> dict[str, Any]:
-    """``session`` after slow work outside the state lock (now held again), refused when the chat was deleted meanwhile."""
-    if not any(item is session for item in state.chat_sessions):
-        raise HTTPException(status_code=404, detail="Session not found.")
-    return session
-
-
-def _apply_canonical_hint(state: Any, hint: str | None) -> None:
-    """Record a client's repo hint on the loaded model only when the model's own path agrees (L-16)."""
-    loaded = state.runtime.loaded_model
-    if not hint or loaded is None:
-        return
-    checked = state._resolve_canonical_repo(model_ref=loaded.ref, path=loaded.path, canonical_repo=hint)
-    if checked and loaded.canonicalRepo != checked:
-        loaded.canonicalRepo = checked
-
-def _backend_hint(state: Any, model_ref: str | None, backend: str | None) -> str | None:
-    """The engine a turn runs on: the loaded model's when it is the one asked for, else the request's backend."""
-    loaded = state.runtime.loaded_model
-    if loaded is not None and model_ref and loaded.ref == model_ref:
-        return getattr(loaded, "engine", None) or backend
-    return backend
-
-
-def _desired_vision(state: Any, request: GenerateRequest, launch_preferences: dict[str, Any]) -> bool:
-    """The Vision setting a reload for this turn keeps: the request's, else the loaded model's, else the saved one."""
-    if request.vision is not None:
-        return bool(request.vision)
-    loaded = state.runtime.loaded_model
-    if loaded is not None and getattr(loaded, "visionAvailable", False) is True:
-        return getattr(loaded, "vision", False) is True
-    return bool(launch_preferences.get("vision", False))
-
-
-VISION_OFF_DETAIL = (
-    "This model reads images only with Vision on, and it was loaded with Vision off. "
-    "Reload it with Vision on (launch settings) and send the image again."
-)
-
-
-def _refuse_images_without_vision(state: Any, request: GenerateRequest) -> None:
-    """Images for a GGUF loaded without its projector are refused, not dropped: the reply would ignore them."""
-    loaded = state.runtime.loaded_model
-    if (
-        request.images
-        and loaded is not None
-        and getattr(loaded, "visionAvailable", False) is True
-        and not loaded.visionEnabled
-    ):
-        raise HTTPException(status_code=409, detail=VISION_OFF_DETAIL)
-
-
 def generate(state: ChaosEngineState, request: GenerateRequest) -> dict[str, Any]:
     with ReplyCount(state) as counted:
         return _generate(state, request, counted)
 
 
 def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyCount) -> dict[str, Any]:
+    """Left out on purpose, since nobody sees this reply grow: Stop, the watchers of a streamed reply, and the skills
+    and Studio tools that need a window."""
     refuse_impossible_retry(state, request.sessionId, request.replaces)
     # FU-194: a message sent here stops an active Keep going run, as on the streaming path. This path has no
     # Studio tools, so it never carries a run on.
@@ -197,182 +107,28 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
         refuse_impossible_retry(state, request.sessionId, request.replaces)  # nothing began since, and nothing can now
         session = state._ensure_session(request.sessionId, request.title)
         counted.begin(session["id"])
-        launch_preferences = state._launch_preferences()
-        effective_model_ref = request.modelRef or session.get("modelRef")
-        effective_model_name = request.modelName or session.get("model")
-        effective_canonical_repo = request.canonicalRepo or session.get("canonicalRepo")
-        effective_source = request.source or session.get("modelSource") or "catalog"
-        effective_path = request.path if request.path is not None else session.get("modelPath")
-        effective_backend = request.backend or session.get("modelBackend") or "auto"
-        effective_thinking_mode = request.thinkingMode or session.get("thinkingMode") or "off"
-        desired_cache_strategy = (
-            request.cacheStrategy if request.cacheStrategy is not None
-            else session.get("cacheStrategy") or launch_preferences["cacheStrategy"]
-        )
-        desired_cache_bits = (
-            request.cacheBits if request.cacheBits is not None
-            else session.get("cacheBits") if session.get("cacheBits") is not None
-            else launch_preferences["cacheBits"]
-        )
-        desired_fp16_layers = (
-            request.fp16Layers if request.fp16Layers is not None
-            else session.get("fp16Layers") if session.get("fp16Layers") is not None
-            else launch_preferences["fp16Layers"]
-        )
-        desired_fused_attention = (
-            request.fusedAttention if request.fusedAttention is not None
-            else session.get("fusedAttention") if session.get("fusedAttention") is not None
-            else launch_preferences["fusedAttention"]
-        )
-        desired_fit_model = (
-            request.fitModelInMemory if request.fitModelInMemory is not None
-            else session.get("fitModelInMemory") if session.get("fitModelInMemory") is not None
-            else launch_preferences["fitModelInMemory"]
-        )
-        desired_context_tokens = (
-            request.contextTokens if request.contextTokens is not None
-            else session.get("contextTokens") if session.get("contextTokens") is not None
-            else launch_preferences["contextTokens"]
-        )
-        desired_speculative_decoding = (
-            request.speculativeDecoding if request.speculativeDecoding is not None
-            else session.get("speculativeDecoding") if session.get("speculativeDecoding") is not None
-            else launch_preferences.get("speculativeDecoding", False)
-        )
-        desired_tree_budget = (
-            request.treeBudget if request.treeBudget is not None
-            else session.get("treeBudget") if session.get("treeBudget") is not None
-            else launch_preferences.get("treeBudget", 0)
-        )
-        requested_runtime = state._requested_runtime_metrics_fields(
-            cache_strategy=str(desired_cache_strategy),
-            cache_bits=int(desired_cache_bits),
-            fp16_layers=int(desired_fp16_layers),
-            fit_model_in_memory=bool(desired_fit_model),
-            speculative_decoding=bool(desired_speculative_decoding),
-            tree_budget=int(desired_tree_budget),
-        )
-        effective_cache_strategy, effective_cache_bits, effective_fp16_layers = speculative_profile(
-            speculative=bool(desired_speculative_decoding), cache_strategy=str(desired_cache_strategy),
-            cache_bits=int(desired_cache_bits), fp16_layers=int(desired_fp16_layers),
-            backend=_backend_hint(state, effective_model_ref, effective_backend),
-        )
+        profile = launch_profile(state, request, session)
 
-        should_reload_model = state._should_reload_for_profile(
-            model_ref=effective_model_ref,
-            cache_bits=effective_cache_bits,
-            fp16_layers=effective_fp16_layers,
-            fused_attention=desired_fused_attention,
-            cache_strategy=effective_cache_strategy,
-            fit_model_in_memory=desired_fit_model,
-            context_tokens=desired_context_tokens,
-            speculative_decoding=desired_speculative_decoding,
-            tree_budget=desired_tree_budget,
-        )
-
-    if effective_model_ref and should_reload_model:
-        _load_for_chat(
-            state,
-            LoadModelRequest(
-                modelRef=effective_model_ref,
-                modelName=effective_model_name,
-                canonicalRepo=effective_canonical_repo,
-                source=effective_source,
-                backend=effective_backend,
-                path=effective_path,
-                cacheStrategy=desired_cache_strategy,
-                cacheBits=desired_cache_bits,
-                fp16Layers=desired_fp16_layers,
-                fusedAttention=desired_fused_attention,
-                fitModelInMemory=desired_fit_model,
-                contextTokens=desired_context_tokens,
-                speculativeDecoding=desired_speculative_decoding,
-                treeBudget=desired_tree_budget,
-                vision=_desired_vision(state, request, launch_preferences),
-            )
-        )
-
-    loaded = state.runtime.loaded_model
-    if loaded is None:
-        raise HTTPException(status_code=409, detail="Load a model before sending prompts.")
-    _refuse_images_without_vision(state, request)
-
-    _apply_canonical_hint(state, effective_canonical_repo)
+    # No chat id: this is never a project lead's own turn, so it swaps no model under a lead that is at work.
+    loaded = model_for_turn(state, request, profile)
+    _apply_canonical_hint(state, profile.canonical_repo)
 
     with state._lock:
         session = _still_there(state, session)
         turn = Turn(state, counted, session, request.prompt, message_id=request.messageId,
                     replaces=request.replaces)
         thread, engine_prompt = with_unanswered_joined(turn.earlier, request.prompt)
-        history = _build_history_with_reasoning(
-            thread,
-            # Don't replay prior <think> reasoning — upstream chat templates
-            # (Qwen3 / DeepSeek-R1) strip it, and re-feeding it bloats the
-            # prompt every turn. token_budget windows the oldest turns out so
-            # a long chat can't silently overflow the context.
-            preserve_reasoning=False,
-            token_budget=_history_token_budget(
-                context_tokens=desired_context_tokens,
-                max_tokens=request.maxTokens,
-                system_prompt=request.systemPrompt,
-                prompt=request.prompt,
-                tool_tokens=tool_block_tokens(None, request.availableTools) if request.enableTools else 0,
-            ),
-        )
+        history = history_window(
+            request, profile, thread, system_prompt=request.systemPrompt,
+            tool_tokens=tool_block_tokens(None, request.availableTools) if request.enableTools else 0)
         turn.begin()
-        session["updatedAt"] = state._time_label()
-        # Phase 2.12: if `oneTurnOverride` is set, skip persisting the
-        # active runtime's model identity onto the session so the
-        # session default (the previously-loaded model) sticks for
-        # the next plain message. Other session metadata (cache
-        # strategy, context, thinking mode) still updates so the
-        # picked model's runtime profile is reflected on this turn.
-        if not getattr(request, "oneTurnOverride", False):
-            session["model"] = loaded.name
-            session["modelRef"] = loaded.ref
-            session["canonicalRepo"] = loaded.canonicalRepo
-            session["modelSource"] = loaded.source
-            session["modelPath"] = loaded.path
-            session["modelBackend"] = loaded.backend
-        if not request.voiceTurn:  # a voice call's Thinking Off is for that turn only
-            session["thinkingMode"] = effective_thinking_mode
-        session["cacheLabel"] = state._cache_label(
-            cache_strategy=str(loaded.cacheStrategy),
-            bits=int(loaded.cacheBits),
-            fp16_layers=int(loaded.fp16Layers),
-        )
-        session["cacheStrategy"] = loaded.cacheStrategy
-        session["cacheBits"] = loaded.cacheBits
-        session["fp16Layers"] = loaded.fp16Layers
-        session["fusedAttention"] = loaded.fusedAttention
-        session["fitModelInMemory"] = loaded.fitModelInMemory
-        session["contextTokens"] = loaded.contextTokens
-        session["speculativeDecoding"] = loaded.speculativeDecoding
-        session["dflashDraftModel"] = loaded.dflashDraftModel
-        session["treeBudget"] = loaded.treeBudget
-        if session["title"] == "New chat":
-            requested_title = str(request.title or "").strip()
-            session["title"] = (
-                requested_title
-                if requested_title and requested_title != "New chat"
-                else state._auto_session_title(request.prompt, exclude_session_id=session["id"])
-            )
+        note_turn_in_session(state, request, session, loaded, profile)
         model_tag = loaded.name
         msg_count = len(history) + 1
         state.add_log("chat", "info", f"[{model_tag}] Running chat completion on conversation with {msg_count} messages.")
         state.add_log("chat", "info", f"[{model_tag}] Generating response...")
 
-    effective_system_prompt = _compose_chat_system_prompt(request.systemPrompt, effective_thinking_mode)
-    doc_context, rag_citations = state._retrieve_session_context(session["id"], request.prompt)
-    if doc_context:
-        rag_preamble = (
-            "You have access to the following document context retrieved from the user's uploaded files. "
-            "Use it to answer their questions when relevant.\n\n--- DOCUMENT CONTEXT ---\n"
-            + doc_context
-            + "\n--- END CONTEXT ---"
-        )
-        effective_system_prompt = (rag_preamble + "\n\n" + effective_system_prompt).strip()
-        state.add_log("chat", "info", f"[{model_tag}] Injected {len(doc_context)} chars of document context.")
+    effective_system_prompt, rag_citations = system_prompt_with_documents(state, request, session, profile, model_tag)
 
     gen_start = time.perf_counter()
     try:
@@ -426,7 +182,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
                 max_tokens=request.maxTokens,
                 temperature=request.temperature,
                 images=request.images,
-                thinking_mode=effective_thinking_mode,
+                thinking_mode=profile.thinking_mode,
                 samplers=_build_sampler_overrides(request),
                 reasoning_effort=request.reasoningEffort,
                 json_schema=request.jsonSchema,
@@ -435,6 +191,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
     except Exception as exc:  # not only RuntimeError: an engine can also lose its connection or answer nonsense
         failure = reply_failure(state, exc)
         with state._lock:
+            # The caller has only the error, so its message goes again. A streamed one stays: a window shows it.
             if turn.take_back():
                 session["updatedAt"] = state._time_label()
                 state._persist_sessions()
@@ -446,19 +203,8 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
     with state._lock:
         counted.end()
         state.requests_served += 1
-        metrics = state._assistant_metrics_payload(result, requested_runtime=requested_runtime)
-        if tool_call_payloads:
-            metrics["toolCalls"] = tool_call_payloads
-        assistant_message: dict[str, Any] = {
-            "role": "assistant",
-            "text": result.text,
-            "metrics": metrics,
-            "createdAt": int(time.time() * 1000),
-        }
-        if tool_call_payloads:
-            assistant_message["toolCalls"] = tool_call_payloads
-        if rag_citations:
-            assistant_message["citations"] = rag_citations
+        metrics = state._assistant_metrics_payload(result, requested_runtime=profile.requested_runtime)
+        assistant_message = reply_message(result.text, metrics, tool_calls=tool_call_payloads, citations=rag_citations)
         if turn.replaces is not None and not result.text.strip():
             raise HTTPException(status_code=500, detail=NO_WORDS)
         turn.answer(assistant_message)
@@ -469,8 +215,8 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
             f"[{model_tag}] Finished response -- {result.completionTokens} tokens in {gen_elapsed}s "
             f"({result.tokS} tok/s, {result.promptTokens} prompt tokens).",
         )
-        state.add_activity("Chat completion", session["title"])
-        state._persist_sessions()
+        state.add_activity("Chat completion", session["title"])  # a streamed one is seen as it is written
+        state._persist_sessions()  # that this failed is told with the next streamed reply, whose window can show it
 
         from backend_service.helpers.busy_advice import current_advice
 
@@ -566,99 +312,15 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         session = state._ensure_session(request.sessionId, request.title)
         counted.begin(session["id"])
         stop.begin(session["id"])  # before the load, so that Stop during it is seen
-        launch_preferences = state._launch_preferences()
-        effective_model_ref = request.modelRef or session.get("modelRef")
-        effective_model_name = request.modelName or session.get("model")
-        effective_canonical_repo = request.canonicalRepo or session.get("canonicalRepo")
-        effective_source = request.source or session.get("modelSource") or "catalog"
-        effective_path = request.path if request.path is not None else session.get("modelPath")
-        effective_backend = request.backend or session.get("modelBackend") or "auto"
-        effective_thinking_mode = request.thinkingMode or session.get("thinkingMode") or "off"
-        desired_cache_strategy = (
-            request.cacheStrategy if request.cacheStrategy is not None
-            else session.get("cacheStrategy") or launch_preferences["cacheStrategy"]
-        )
-        desired_cache_bits = (
-            request.cacheBits if request.cacheBits is not None
-            else session.get("cacheBits") if session.get("cacheBits") is not None
-            else launch_preferences["cacheBits"]
-        )
-        desired_fp16_layers = (
-            request.fp16Layers if request.fp16Layers is not None
-            else session.get("fp16Layers") if session.get("fp16Layers") is not None
-            else launch_preferences["fp16Layers"]
-        )
-        desired_fused_attention = (
-            request.fusedAttention if request.fusedAttention is not None
-            else session.get("fusedAttention") if session.get("fusedAttention") is not None
-            else launch_preferences["fusedAttention"]
-        )
-        desired_fit_model = (
-            request.fitModelInMemory if request.fitModelInMemory is not None
-            else session.get("fitModelInMemory") if session.get("fitModelInMemory") is not None
-            else launch_preferences["fitModelInMemory"]
-        )
-        desired_context_tokens = (
-            request.contextTokens if request.contextTokens is not None
-            else session.get("contextTokens") if session.get("contextTokens") is not None
-            else launch_preferences["contextTokens"]
-        )
-        desired_speculative_decoding = (
-            request.speculativeDecoding if request.speculativeDecoding is not None
-            else session.get("speculativeDecoding") if session.get("speculativeDecoding") is not None
-            else launch_preferences.get("speculativeDecoding", False)
-        )
-        desired_tree_budget = (
-            request.treeBudget if request.treeBudget is not None
-            else session.get("treeBudget") if session.get("treeBudget") is not None
-            else launch_preferences.get("treeBudget", 0)
-        )
-        requested_runtime = state._requested_runtime_metrics_fields(
-            cache_strategy=str(desired_cache_strategy),
-            cache_bits=int(desired_cache_bits),
-            fp16_layers=int(desired_fp16_layers),
-            fit_model_in_memory=bool(desired_fit_model),
-            speculative_decoding=bool(desired_speculative_decoding),
-            tree_budget=int(desired_tree_budget),
-        )
-        effective_cache_strategy, effective_cache_bits, effective_fp16_layers = speculative_profile(
-            speculative=bool(desired_speculative_decoding), cache_strategy=str(desired_cache_strategy),
-            cache_bits=int(desired_cache_bits), fp16_layers=int(desired_fp16_layers),
-            backend=_backend_hint(state, effective_model_ref, effective_backend),
-        )
-
-        should_reload = state._should_reload_for_profile(
-            model_ref=effective_model_ref, cache_bits=effective_cache_bits,
-            fp16_layers=effective_fp16_layers, fused_attention=desired_fused_attention,
-            cache_strategy=effective_cache_strategy, fit_model_in_memory=desired_fit_model,
-            context_tokens=desired_context_tokens,
-            speculative_decoding=desired_speculative_decoding,
-            tree_budget=desired_tree_budget,
-        )
+        profile = launch_profile(state, request, session)
         if lead_pid is not None and state.runtime.loaded_model is not None:
-            should_reload = False  # D0230: the lead works with the chat model that is loaded, and never swaps it
+            # D0230: the lead works with the chat model that is loaded, and never swaps it
+            profile.should_reload = False
 
     with _keep_going_start_guard(state, request.sessionId, keep_going is None):
-        if effective_model_ref and should_reload:
-            _load_for_chat(state, session_id=request.sessionId, request=LoadModelRequest(
-                modelRef=effective_model_ref, modelName=effective_model_name,
-                canonicalRepo=effective_canonical_repo,
-                source=effective_source, backend=effective_backend, path=effective_path,
-                cacheStrategy=desired_cache_strategy, cacheBits=desired_cache_bits,
-                fp16Layers=desired_fp16_layers,
-                fusedAttention=desired_fused_attention,
-                fitModelInMemory=desired_fit_model, contextTokens=desired_context_tokens,
-                speculativeDecoding=desired_speculative_decoding,
-                treeBudget=desired_tree_budget,
-                vision=_desired_vision(state, request, launch_preferences),
-            ))
+        loaded = model_for_turn(state, request, profile, session_id=request.sessionId)
 
-        loaded = state.runtime.loaded_model
-        if loaded is None:
-            raise HTTPException(status_code=409, detail="Load a model before sending prompts.")
-        _refuse_images_without_vision(state, request)
-
-    _apply_canonical_hint(state, effective_canonical_repo)
+    _apply_canonical_hint(state, profile.canonical_repo)
 
     with state._lock:
         session = _still_there(state, session)
@@ -668,61 +330,12 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                     replaces=request.replaces)
         history_messages, engine_prompt = with_unanswered_joined(
             _owner_only(turn.earlier) if afresh else turn.earlier, request.prompt)
-        history = _build_history_with_reasoning(
-            history_messages,
-            # Don't replay prior <think> reasoning — upstream chat templates
-            # (Qwen3 / DeepSeek-R1) strip it, and re-feeding it bloats the
-            # prompt every turn. token_budget windows the oldest turns out so
-            # a long chat can't silently overflow the context.
-            preserve_reasoning=False,
-            token_budget=_history_token_budget(
-                context_tokens=desired_context_tokens,
-                max_tokens=request.maxTokens,
-                system_prompt=request.systemPrompt,
-                prompt=request.prompt,
-            ),
-        )
+        history = history_window(request, profile, history_messages, system_prompt=request.systemPrompt)
         if keep_going is not None:  # shown in the thread as the app's message, not the user's
             turn.message["keepGoing"] = {"runId": keep_going.get("runId"), "nudge": keep_going.get("nudge"),
                                          "cap": keep_going.get("cap"), "why": keep_going.get("why")}
         turn.begin()
-        session["updatedAt"] = state._time_label()
-        # Phase 2.12: if `oneTurnOverride` is set, skip persisting the
-        # active runtime's model identity onto the session so the
-        # session default (the previously-loaded model) sticks for
-        # the next plain message. Other session metadata (cache
-        # strategy, context, thinking mode) still updates so the
-        # picked model's runtime profile is reflected on this turn.
-        if not getattr(request, "oneTurnOverride", False):
-            session["model"] = loaded.name
-            session["modelRef"] = loaded.ref
-            session["canonicalRepo"] = loaded.canonicalRepo
-            session["modelSource"] = loaded.source
-            session["modelPath"] = loaded.path
-            session["modelBackend"] = loaded.backend
-        if not request.voiceTurn:  # a voice call's Thinking Off is for that turn only
-            session["thinkingMode"] = effective_thinking_mode
-        session["cacheLabel"] = state._cache_label(
-            cache_strategy=str(loaded.cacheStrategy),
-            bits=int(loaded.cacheBits),
-            fp16_layers=int(loaded.fp16Layers),
-        )
-        session["cacheStrategy"] = loaded.cacheStrategy
-        session["cacheBits"] = loaded.cacheBits
-        session["fp16Layers"] = loaded.fp16Layers
-        session["fusedAttention"] = loaded.fusedAttention
-        session["fitModelInMemory"] = loaded.fitModelInMemory
-        session["contextTokens"] = loaded.contextTokens
-        session["speculativeDecoding"] = loaded.speculativeDecoding
-        session["dflashDraftModel"] = loaded.dflashDraftModel
-        session["treeBudget"] = loaded.treeBudget
-        if session["title"] == "New chat":
-            requested_title = str(request.title or "").strip()
-            session["title"] = (
-                requested_title
-                if requested_title and requested_title != "New chat"
-                else state._auto_session_title(request.prompt, exclude_session_id=session["id"])
-            )
+        note_turn_in_session(state, request, session, loaded, profile)
         # Saved now, not when the reply ends: a reload while the turn runs (or waits on a plan card) lists the
         # thread by its first message, not "New chat".
         state._persist_sessions()
@@ -750,17 +363,8 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             "lands with the mmproj loader.",
         )
         request.images = None
-    effective_system_prompt = _compose_chat_system_prompt(request.systemPrompt, effective_thinking_mode)
-    doc_context, stream_rag_citations = state._retrieve_session_context(session["id"], request.prompt)
-    if doc_context:
-        rag_preamble = (
-            "You have access to the following document context retrieved from the user's uploaded files. "
-            "Use it to answer their questions when relevant.\n\n--- DOCUMENT CONTEXT ---\n"
-            + doc_context
-            + "\n--- END CONTEXT ---"
-        )
-        effective_system_prompt = (rag_preamble + "\n\n" + effective_system_prompt).strip()
-        state.add_log("chat", "info", f"[{model_tag}] Injected {len(doc_context)} chars of document context.")
+    effective_system_prompt, stream_rag_citations = system_prompt_with_documents(
+        state, request, session, profile, model_tag)
 
     chaosengine = state
     owner_to_lead = lead_project is not None and keep_going is None
@@ -849,17 +453,8 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
     if enable_tools:
         # B0231: the tool block (about 15,800 characters for the Studio tools) and the lead's or skills' text in the
         # system prompt take context too; the window above only knew the user's system prompt.
-        history = _build_history_with_reasoning(
-            history_messages,
-            preserve_reasoning=False,
-            token_budget=_history_token_budget(
-                context_tokens=desired_context_tokens,
-                max_tokens=request.maxTokens,
-                system_prompt=effective_system_prompt,
-                prompt=request.prompt,
-                tool_tokens=tool_block_tokens(chat_registry, available_tools),
-            ),
-        )
+        history = history_window(request, profile, history_messages, system_prompt=effective_system_prompt,
+                                 tool_tokens=tool_block_tokens(chat_registry, available_tools))
 
     if background and studio_gate is None:
         raise HTTPException(status_code=400, detail="A background turn needs the studio tools.")
@@ -1108,7 +703,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                     system_prompt=effective_system_prompt,
                     max_tokens=request.maxTokens, temperature=request.temperature,
                     images=request.images,
-                    thinking_mode=effective_thinking_mode,
+                    thinking_mode=profile.thinking_mode,
                     samplers=_build_sampler_overrides(request),
                     reasoning_effort=request.reasoningEffort,
                     json_schema=request.jsonSchema,
@@ -1327,7 +922,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                 final_chunk=final_chunk,
                 tok_s=tok_s,
                 response_seconds=gen_elapsed,
-                requested_runtime=requested_runtime,
+                requested_runtime=profile.requested_runtime,
                 ttft_seconds=ttft_seconds,
             )
             agent_prompt_tokens = int(turn_result["prompt_tokens"] or 0)
@@ -1336,25 +931,11 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                 metrics["promptTokens"] = agent_prompt_tokens
                 metrics["completionTokens"] = agent_completion_tokens
                 metrics["totalTokens"] = agent_prompt_tokens + agent_completion_tokens
-            if agent_tool_calls:
-                metrics["toolCalls"] = agent_tool_calls
 
-            assistant_message: dict[str, Any] = {
-                "role": "assistant",
-                "text": full_text,
-                "metrics": metrics,
-                "createdAt": int(time.time() * 1000),
-            }
-            if full_reasoning:
-                assistant_message["reasoning"] = full_reasoning
-            if agent_tool_calls:
-                assistant_message["toolCalls"] = agent_tool_calls
-            if studio_gate is not None and studio_gate.resolved:
-                assistant_message["studioPlans"] = studio_gate.resolved
-            if stream_rag_citations:
-                assistant_message["citations"] = stream_rag_citations
-            if cut is not None:
-                assistant_message["cut"] = cut
+            assistant_message = reply_message(
+                full_text, metrics, reasoning=full_reasoning, tool_calls=agent_tool_calls,
+                studio_plans=studio_gate.resolved if studio_gate is not None else None,
+                citations=stream_rag_citations, cut=cut)
             # Right after its own message: a newer one may have arrived while this turn was still stopping, and it
             # keeps its own reply. Stopped before anything was written: the message stays without a reply, as in the
             # window that stopped it (a project lead's thread always alternates, so there it is kept). A message sent

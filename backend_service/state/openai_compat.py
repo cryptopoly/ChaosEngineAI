@@ -36,6 +36,7 @@ from backend_service.models import (
     OpenAIChatCompletionRequest,
     OpenAIEmbeddingsRequest,
 )
+from backend_service.state.chat_turn import _refuse_while_chat_model_away
 from backend_service.state.replies import ReplyCount, StreamingReply, on_own_thread, reply_failure
 
 
@@ -283,8 +284,6 @@ def _chat_completion(
     if not names_known_model(state, request.model):
         raise ModelNotFound(str(request.model).strip())
     if state.runtime.loaded_model is None:
-        from backend_service.state.generation import _refuse_while_chat_model_away
-
         _refuse_while_chat_model_away(state)
     launch_preferences = state._launch_preferences()
     if state.runtime.loaded_model is None and request.model:

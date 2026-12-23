@@ -94,11 +94,13 @@ phase "installing"
 
 log "Installing ltx-2-mlx at ${LTX2_MLX_REF:0:8} (mlx, mlx-lm and transformers; about 1 GB)"
 # Both packages in one command so the pipelines package resolves ltx-core-mlx
-# from the same commit instead of looking for it on PyPI.
+# from the same commit instead of looking for it on PyPI. They take any newer
+# mlx; 0.33 has not been run with them.
 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_INPUT=1 \
     "${VENV_DIR}/bin/pip" install --upgrade \
     "ltx-core-mlx @ git+${LTX2_MLX_REPO}@${LTX2_MLX_REF}#subdirectory=packages/ltx-core-mlx" \
-    "ltx-pipelines-mlx @ git+${LTX2_MLX_REPO}@${LTX2_MLX_REF}#subdirectory=packages/ltx-pipelines-mlx"
+    "ltx-pipelines-mlx @ git+${LTX2_MLX_REPO}@${LTX2_MLX_REF}#subdirectory=packages/ltx-pipelines-mlx" \
+    "mlx<0.33"
 
 phase "verifying"
 

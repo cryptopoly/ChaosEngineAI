@@ -25,7 +25,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from backend_service import voice_client, voice_env, voice_runtime
+from backend_service import voice_client, voice_env, voice_errors, voice_runtime
 from backend_service.voice_text import MAX_SPEAK_CHARS, clean_for_speech, speech_sentences, split_sentences
 
 
@@ -108,6 +108,14 @@ class LaneTests(unittest.TestCase):
         # Conversation mode's VAD runs on onnxruntime on both lanes.
         self.assertTrue(any(p.startswith("onnxruntime") for p in mlx))
         self.assertTrue(any(p.startswith("onnxruntime") for p in portable))
+
+    def test_no_mac_install_takes_a_pytorch_or_mlx_the_pack_was_not_run_with(self) -> None:
+        # Every way into the Mac pack: a new install, an update or repair, the Mandarin add-on, the watermark later.
+        for packages in (voice_env.packages_for("mlx"), voice_env.packages_for("mlx", ["chinese"])):
+            self.assertIn("torch<2.16", packages)
+            self.assertIn("mlx<0.33", packages)
+        self.assertIn("torch<2.16", voice_env.WATERMARK_PACKAGES)
+        self.assertEqual(voice_env.WATERMARK_PACKAGES[0], "audioseal==0.2.1")  # its version is read from this entry
 
     def test_extras_apply_only_to_their_lane(self) -> None:
         self.assertTrue(any("misaki[zh]" in p for p in voice_env.packages_for("mlx", ["chinese"])))
@@ -297,6 +305,47 @@ class InstalledMarkerTests(unittest.TestCase):
             marker.write_text(json.dumps({**old, "lane": "mlx", "features": voice_env.FEATURES}), encoding="utf-8")
             self.assertEqual(voice_env.missing_features(), [])
         self.assertIn("mlx-audio>=0.6.10,<0.7", voice_env.packages_for("mlx"))
+
+    def _mac_pack(self, torch: str) -> None:
+        """A complete Mac pack of this version (every feature) with ``torch`` in it."""
+        (self.venv / "chaosengine-voice.json").write_text(
+            json.dumps({"schema": 1, "lane": "mlx", "features": voice_env.FEATURES}), encoding="utf-8")
+        packages = self.venv / "lib" / "python3.12" / "site-packages"
+        for old in packages.glob("torch-*"):
+            old.rmdir()
+        (packages / f"torch-{torch}.dist-info").mkdir(parents=True)
+
+    def test_a_pack_with_a_pytorch_it_cannot_use_says_so_and_asks_for_the_update(self) -> None:
+        with mock.patch.dict(os.environ, {"CHAOSENGINE_VOICE_LANE": "mlx"}):
+            for version in ("2.15.0", "2.9.1", "1.13.1"):
+                self._mac_pack(version)
+                report = voice_runtime.get_voice_capabilities()
+                self.assertEqual((report["updateAvailable"], report["problem"]), (False, None), version)
+            for version in ("2.16.0", "2.16.1+cpu", "3.0.0"):
+                self._mac_pack(version)
+                report = voice_runtime.get_voice_capabilities()
+                self.assertTrue(report["updateAvailable"], version)
+                self.assertEqual((report["problem"]["code"], report["problem"]["version"]), ("torch-too-new", version))
+                self.assertIn(version, report["problem"]["message"])
+                self.assertEqual(voice_errors.classify(report["problem"]["message"]).code, "runtime_outdated")
+        self._mac_pack("2.16.0")  # the portable lane: its PyTorch comes with the add-ons, which pin it
+        self.assertIsNone(voice_env.pack_problem())
+
+    def test_an_english_quick_voice_that_fails_on_such_a_pack_names_the_update(self) -> None:
+        voices = [{"id": voice, "available": True, "languageLabel": "x"} for voice in ("af_heart", "bf_emma", "ff_siwis")]
+        worker = mock.Mock()
+        worker.request.side_effect = voice_client.VoiceWorkerError("AttributeError: no attribute 'script'")
+        with mock.patch.dict(os.environ, {"CHAOSENGINE_VOICE_LANE": "mlx"}), \
+                mock.patch.object(voice_runtime, "list_tts_voices", return_value=voices), \
+                mock.patch.object(voice_env, "tts_data_installed", return_value=True), \
+                mock.patch.object(voice_client, "get_worker", return_value=worker):
+            for torch, voice, code in (("2.16.0", "af_heart", "runtime_outdated"), ("2.16.0", "bf_emma", "runtime_outdated"),
+                                       ("2.16.0", "ff_siwis", "unknown"), ("2.15.0", "af_heart", "unknown")):
+                self._mac_pack(torch)
+                with self.subTest(torch=torch, voice=voice), self.assertRaises(voice_client.VoiceWorkerError) as caught:
+                    voice_runtime.synthesize("Hi.", voice, 1.0)
+                self.assertIn("no attribute 'script'", str(caught.exception))
+                self.assertEqual(voice_errors.classify(caught.exception).code, code)
 
     def test_vad_needs_the_marker_feature_and_the_model_file(self) -> None:
         model = self.venv / "model.onnx"  # not Path(): os.name is patched to posix

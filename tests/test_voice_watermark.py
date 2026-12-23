@@ -48,6 +48,58 @@ class MessageTests(unittest.TestCase):
             self.assertTrue(voice_env._watermark_package_present())
 
 
+class InstallTests(unittest.TestCase):
+    """``_install_watermark`` with stand-ins: no pip, no download."""
+
+    def _install(self, torch_version: str | None, present: bool, fails: str = "") -> tuple[list[str], dict]:
+        steps: list[str] = []
+
+        class Process:
+            def __init__(self, command, **_options) -> None:
+                steps.append(" ".join(command[1:]))
+                self.returncode = int(bool(fails) and fails in steps[-1])
+
+            def communicate(self, timeout=None):
+                return "AttributeError: module 'torch.jit' has no attribute 'script'", None
+
+        with tempfile.TemporaryDirectory() as folder:
+            marker = Path(folder) / "marker.json"
+            marker.write_text("{}", encoding="utf-8")
+            with mock.patch.object(voice_env, "is_installed", return_value=True), \
+                    mock.patch.object(voice_env, "_MARKER", marker), \
+                    mock.patch.object(voice_env, "torch_too_new", return_value=torch_version), \
+                    mock.patch.object(voice_env, "_watermark_package_present", return_value=present), \
+                    mock.patch.object(voice_env.subprocess, "Popen", Process), \
+                    mock.patch("backend_service.voice_client.stop_speech_worker", side_effect=lambda: steps.append("worker ended")), \
+                    mock.patch("huggingface_hub.hf_hub_download", side_effect=lambda _repo, name, **_kw: steps.append(name)):
+                if fails:
+                    with self.assertRaisesRegex(RuntimeError, "watermark component failed: .*torch.jit"):
+                        voice_env._install_watermark(None)
+                else:
+                    voice_env._install_watermark(None)
+            return steps, json.loads(marker.read_text(encoding="utf-8"))
+
+    def test_it_is_imported_before_it_counts_as_installed(self) -> None:
+        steps, marker = self._install(None, present=False)
+        self.assertIn("pip install", steps[0])
+        self.assertIn("torch<2.16", steps[0])
+        self.assertIn("import audioseal.loader", steps[1])
+        self.assertEqual(len(steps), 4)  # and the two weight files
+        self.assertEqual(marker["watermark"], "audioseal==0.2.1")
+
+    def test_a_failed_import_is_an_error_and_nothing_is_marked(self) -> None:
+        steps, marker = self._install(None, present=False, fails="import audioseal")
+        self.assertEqual((len(steps), marker), (2, {}))
+
+    def test_present_with_a_pytorch_it_cannot_use_goes_through_pip_again_and_the_worker_is_ended(self) -> None:
+        steps, _marker = self._install("2.16.0", present=True)
+        self.assertIn("pip install", steps[0])
+        self.assertEqual(steps[2], "worker ended")
+        steps, _marker = self._install(None, present=True)
+        self.assertIn("import audioseal.loader", steps[0])
+        self.assertNotIn("worker ended", steps)
+
+
 _NEEDS_LIBROSA = unittest.skipIf(
     importlib.util.find_spec("librosa") is None, "librosa is not installed (the resampling step imports it)"
 )

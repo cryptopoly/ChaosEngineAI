@@ -25,6 +25,7 @@ if [[ "$1" == "-m" && "$2" == "venv" ]]; then
   cat > "$3/bin/pip" <<'PIP'
 #!/bin/bash
 [[ "$1" == "install" && "$*" == *"mflux=="* && -n "$FAKE_PIP_FAIL" ]] && { echo "boom" >&2; exit 1; }
+[[ "$1" == "install" ]] && echo "pip $*"
 [[ "$1" == "show" ]] && { echo "Version: 0.24.0"; exit 0; }
 exit 0
 PIP
@@ -75,6 +76,7 @@ class InstallMfluxRestoreTests(unittest.TestCase):
             venv = self._old_install(home)
             result = self._run(home, fail_pip=False)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertRegex(result.stdout, r"pip install --upgrade mflux==\S+ torch<2\.16\n")
             self.assertEqual((venv / "marker").read_text().strip(), "new")
             self.assertEqual((home / ".chaosengine" / "bin" / "mflux.version").read_text().splitlines()[0], "0.24.0")
             self.assertFalse((home / ".chaosengine" / "mflux-venv.previous").exists())

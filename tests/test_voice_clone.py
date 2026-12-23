@@ -271,6 +271,16 @@ class StoreTests(_DataDir):
              mock.patch.object(voice_env, "watermark_installed", return_value=False):
             with self.assertRaisesRegex(RuntimeError, "watermark"):
                 voice_clone.speak(voice["id"], "Hi", "", origin="ui")
+        # A PyTorch the watermark cannot use is named before anything is spoken, not after the whole text.
+        with mock.patch.object(voice_clone, "snapshot_dir", return_value=self.data), \
+             mock.patch.object(voice_clone, "available_here", return_value=True), \
+             mock.patch.object(voice_env, "is_installed", return_value=True), \
+             mock.patch.object(voice_env, "watermark_installed", return_value=True), \
+             mock.patch.object(voice_env, "torch_too_new", return_value="2.16.0"), \
+             mock.patch("backend_service.voice_client.get_worker") as worker:
+            with self.assertRaisesRegex(RuntimeError, "PyTorch 2.16.0.*voice runtime update"):
+                voice_clone.speak(voice["id"], "Hi", "", origin="ui")
+        worker.assert_not_called()
 
 
 class DownloadTests(unittest.TestCase):

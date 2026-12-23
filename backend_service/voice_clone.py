@@ -601,6 +601,8 @@ def clone_plan(
         raise RuntimeError(f"{row['name']} is not downloaded. Download it in Voice > Models.")
     if not voice_env.watermark_installed():
         raise RuntimeError(safety.WATERMARK_MISSING)
+    if (problem := voice_env.pack_problem()):  # the watermark would fail after the whole text was spoken
+        raise RuntimeError(problem)
     reference = voice_library.audio_path(voice_id)
     if reference is None:
         raise RuntimeError("This voice's sample is missing. Delete the voice and make it again.")

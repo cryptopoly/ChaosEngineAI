@@ -72,6 +72,10 @@ class _Locks(_Folder):
         waits.start()
         self.addCleanup(waits.stop)
         self.addCleanup(persistence._BUSY.clear)
+        # A reply is refused on a computer without free memory, and the one that runs the tests may be just that.
+        memory = mock.patch("backend_service.helpers.memory_gate.snapshot_memory_signals", return_value=(64.0, 10.0))
+        memory.start()
+        self.addCleanup(memory.stop)
 
     def _kept(self, name: str) -> list[Path]:
         return sorted(self.dir.glob(f"{name}.unreadable-*"))

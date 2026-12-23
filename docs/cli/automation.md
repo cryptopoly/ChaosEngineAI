@@ -126,8 +126,8 @@ done
 
 ## Long installs
 
-`mtplx-install`, `tensorfold-install`, `mflux-install`, `ltx2-install`,
-`wan-install` and `gpu-bundle-install` run in the background. Without options
+`mtplx-install`, `tensorfold-install`, `mflux-install`, `ltx2-install`
+and `gpu-bundle-install` run in the background. Without options
 they return at once with the state of the job. With `--wait` they print each step
 to stderr and end when the install does, with exit code 1 if it failed:
 

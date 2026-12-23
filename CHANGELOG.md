@@ -175,6 +175,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 
 ### Changed
 
+- Loading a model no longer waits for the engine check: it goes by the last answer, which is renewed once the load is over (the first load after a start still waits). A cancel is heard at every point of a load.
+- `POST /api/chat/generate` answers 503 with the reason, and keeps no message, when less than 1 GB of memory is free, as the streamed route already did. Both say so when attached pictures were left out, and count a document's text in the context.
 - A Studio's Cancel stops only its own job. An agent's running or waiting job is left alone; an agent cancels its own with `cancel_job`.
 - Hardware-specific rows follow the host: `cudaOnly` rows (Nunchaku, Wan 2.2 TI2V 5B) are hidden on Apple Silicon (MPS corrupts Wan 2.2 TI2V output); a PC shows only the voice models it can run.
 - Dropped cache strategy ids (`chaosengine`, `rotorquant`) load and report as `turboquant` on every engine (FU-185).

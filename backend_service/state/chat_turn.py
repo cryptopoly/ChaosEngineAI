@@ -284,7 +284,8 @@ def _refuse_images_without_vision(state: Any, request: GenerateRequest) -> None:
 
 def log_unseen_images(state: Any, request: GenerateRequest, loaded: Any, model_tag: str) -> None:
     """Pictures for a model that cannot see. They stay in the request: the runtime and the engines leave them out and say
-    so in the reply's note (``guard_chat_request``), which a request without them would not get. The app offers no
+    so in the reply's note (``guard_chat_request``), which a request without them would not get. A reply with tools has
+    no such note yet, only the log line: the agent loop keeps no notes of its steps. The app offers no
     picture button for such a model, so they come from another client or an older window."""
     if request.images and not loaded.visionEnabled:
         state.add_log(

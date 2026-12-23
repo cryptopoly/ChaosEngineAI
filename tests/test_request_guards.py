@@ -50,7 +50,7 @@ class ChatGuardTests(unittest.TestCase):
         self.assertIsNone(guard.samplers)
 
     def test_images_are_dropped_for_a_model_without_vision(self):
-        for engine in ("llama.cpp", "mlx"):
+        for engine in ("llama.cpp", "mlx", "mtplx", "vllm", "vllm-wsl", "remote"):
             guard = _guard(engine=engine, vision_enabled=False, images=["abc"])
             self.assertIsNone(guard.images)
             self.assertTrue(any("cannot read images" in note for note in guard.notes))

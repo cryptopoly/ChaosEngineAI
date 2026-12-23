@@ -96,7 +96,8 @@ def generate(state: ChaosEngineState, request: GenerateRequest) -> dict[str, Any
 
 def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyCount) -> dict[str, Any]:
     """Left out on purpose, since nobody sees this reply grow: Stop, the watchers of a streamed reply, and the skills
-    and Studio tools that need a window."""
+    and Studio tools that need a window. Two more differences, not on purpose: the model's thoughts are not kept, and
+    with tools the token counts are the sum of all steps where the streamed reply gives the last one."""
     refuse_impossible_retry(state, request.sessionId, request.replaces)
     # FU-194: a message sent here stops an active Keep going run, as on the streaming path. This path has no
     # Studio tools, so it never carries a run on.

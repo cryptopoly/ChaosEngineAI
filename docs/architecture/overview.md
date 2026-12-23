@@ -91,7 +91,9 @@ backend_service/
 │   ├── documents.py          Per-session document attachments
 │   ├── benchmarks.py         Benchmark history
 │   ├── downloads.py          Download manager
-│   ├── generation.py         In-flight generation tracker
+│   ├── generation.py         A chat reply, streamed or in one piece
+│   ├── chat_turn.py          Steps both kinds of reply share
+│   ├── chat_stream.py        Frames of a streamed reply and its watchers
 │   ├── lifecycle.py          Backend lifecycle (start/stop)
 │   ├── logs.py               LogManager
 │   ├── metrics.py            Hardware telemetry

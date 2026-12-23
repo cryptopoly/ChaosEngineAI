@@ -221,13 +221,8 @@ class LoadedModelInfo:
     speculativeDecoding: bool = False
     dflashDraftModel: str | None = None
     treeBudget: int = 0
-    # Hotfix (2026-05-01 v2): the runtime currently has no mmproj path
-    # wired for either backend — `_resolve_gguf_path` strips mmproj
-    # files, and the MLX worker has never carried images. Until those
-    # paths land (Phase 2.6+ work), `visionEnabled` stays False on every
-    # load and the capability resolver demotes the typed `supportsVision`
-    # flag accordingly. The catalog `tags` keep "vision" so the UI can
-    # still surface "this model supports vision once mmproj loads".
+    # True when this load can read images (llama.cpp with its mmproj file, MLX vision models, TensorFold with vision
+    # on). False: images are left out and the reply says so.
     visionEnabled: bool = False
     # The context the load asked for, before it was clamped to the model's
     # maximum; the app compares its launch settings against this.

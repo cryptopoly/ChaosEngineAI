@@ -4,6 +4,10 @@ The pick is the best-ranked model that fits comfortably (fit ``fits``, judged on
 chat model unloaded). It depends on the machine only: never on what is open or free now, on a saved Hugging Face
 token, or on whether live Hub data arrived. When nothing ranked fits comfortably, the best-ranked model that is a tight fit is picked and
 marked ``tight``; when the pick fits but a better-ranked model is a tight fit, the pick names it (``better``).
+One rank is one model in several builds, best quality first. A build that is a tight fit gives way to a later one that
+fits comfortably, unless it is also the quicker of the two by times known for this kind of computer: then it is the
+pick, marked ``tight`` (``_quicker_build``). Giving up quality buys room or speed; here it would cost both quality and
+time (Qwen-Image-2.1 on a 64 GB Mac: 8-bit 340 s a picture, 4-bit 520 s). A time that is not known changes nothing.
 A ``faster`` pick is added when a lower-ranked model that fits takes a third of the time or
 less, by times known for this kind of computer only. A model limited to some territories is picked only once the user confirmed its licence statement (D0287), and a licence that limits or forbids commercial use is
 named with the pick. Nothing here names a model: the ranks are data.
@@ -122,6 +126,26 @@ def _usable(rows: dict[str, dict[str, Any]], rank: dict[str, Any], status: str, 
     return next((row for row in found if _installed(row)), found[0] if found else None)
 
 
+def _quicker_build(fitting: dict[str, Any], rows: dict[str, dict[str, Any]], rank: dict[str, Any],
+                   installed_only: bool, hardware_kind: str | None) -> dict[str, Any]:
+    """The first build listed before ``fitting`` in its rank that is a tight fit and quicker here, else ``fitting``.
+    An installed build gives way to an installed one only. The builds of one rank are timed at one size."""
+    seconds = _seconds(fitting, hardware_kind)
+    if not seconds:
+        return fitting
+    for model in rank["models"]:
+        row = rows.get(model)
+        if row is fitting:
+            break
+        if row is None or _status(row) != "tight" or not _allowed(row):
+            continue
+        if (installed_only or _installed(fitting)) and not _installed(row):
+            continue
+        if (_seconds(row, hardware_kind) or seconds) < seconds:
+            return row
+    return fitting
+
+
 def _can(job: str, row: dict[str, Any]) -> bool:
     """Whether a catalogue row can do the job at all, read from what the row says it takes and makes."""
     takes = (row.get("pictureInput") or {}).get("use")
@@ -177,8 +201,11 @@ def recommend(job: str, variants: Iterable[dict[str, Any]], *, installed_only: b
     if best_row is None or best_index is None:
         stand_in = ADVICE_JOBS[job].get("standIn", True)
         return {"best": _stand_in(job, rows, installed_only, hardware_kind) if stand_in else None, "faster": None}
+    fits = _status(best_row) == "fits"
+    if fits:
+        best_row = _quicker_build(best_row, rows, ranks[best_index], installed_only, hardware_kind)
     best = _pick(best_row, ranks[best_index], job, "best", hardware_kind)
-    if not best["tight"]:
+    if fits:
         # "Fits" comes first, but a better-ranked model that is only a tight fit here is named beside the pick.
         tight = next((row for row in (_usable(rows, rank, "tight", installed_only) for rank in ranks[:best_index])
                       if row is not None), None)

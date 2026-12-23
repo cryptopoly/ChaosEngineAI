@@ -98,9 +98,11 @@ def make_way(ctrl: Any, run: Any, render: tuple[str, dict[str, Any]] | None) -> 
         return
     while (ctrl.aside or {}).get("coming") and _active(ctrl, run):
         time.sleep(ctrl.poll_seconds)
-    if not swap.loaded() or getattr(swap, "gate_makes_room", lambda: False)() or not ctrl.swap_choice(run, *render):
+    fields = swap.fields()
+    if fields is None or getattr(swap, "gate_makes_room", lambda: False)() or not ctrl.swap_choice(run, *render):
         return
     _phase(ctrl, run, "unloading")
+    _save_out(ctrl, {"session": run.session_id, "fields": fields})  # first: the app may be closed while it leaves
     try:
         fields = swap.unload(lambda: not _active(ctrl, run))
     except Exception as exc:  # noqa: BLE001 - the render runs beside it, or not at all when the run was stopped
@@ -112,6 +114,13 @@ def make_way(ctrl: Any, run: Any, render: tuple[str, dict[str, Any]] | None) -> 
     if fields is not None:
         ctrl.hooks.log("info", f"Keep going unloaded the chat model in chat {run.session_id} for the app's own renders.")
         keep_aside(ctrl, {"session": run.session_id, "fields": fields})
+    _save_out(ctrl, None)
+
+
+def _save_out(ctrl: Any, aside: dict[str, Any] | None) -> None:
+    with ctrl._lock:
+        ctrl.saved_aside = aside
+        ctrl._save()
 
 
 def keep_aside(ctrl: Any, aside: dict[str, Any]) -> None:

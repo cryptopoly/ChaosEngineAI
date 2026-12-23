@@ -1,6 +1,7 @@
 """Keep going phase 2 (FU-191): free GPU memory while rendering. The swap rule and the unload, render, reload
 sequence with fakes; the real CUDA path is not exercised here."""
 
+import json
 import threading
 import time
 import unittest
@@ -23,6 +24,14 @@ class SwapRuleTests(unittest.TestCase):
         self.assertEqual(swap_decision("auto", job_gb=3, free_gb=6, chat_gb=16).why, "fits")
         # Too big even with the chat model gone: leave it to the job's own memory gate.
         self.assertEqual(swap_decision("auto", job_gb=40, free_gb=6, chat_gb=16).why, "too_big")
+
+    def test_what_else_is_on_the_card_makes_no_render_too_big(self):
+        # 24 GB: the writer's file is 16 GB, and an idle speech model or the picture model of the step before holds the
+        # rest. The render's own start frees those; only the whole card is a limit.
+        for free, chat in ((3.3, 16.0), (1.2, 14.0), (4.0, 14.0)):
+            self.assertEqual(swap_decision("auto", job_gb=19.5, free_gb=free, chat_gb=chat, card_gb=24.0).why, "swap")
+            self.assertEqual(swap_decision("auto", job_gb=23.0, free_gb=free, chat_gb=chat, card_gb=24.0).why, "too_big")
+        self.assertEqual(swap_decision("auto", job_gb=2.0, free_gb=4.0, chat_gb=16.0, card_gb=24.0).why, "fits")
 
     def test_auto_on_a_64_gb_mac_rarely_swaps(self):
         self.assertFalse(swap_decision("auto", job_gb=20, free_gb=38, chat_gb=16).swap)
@@ -54,6 +63,14 @@ class SwapRuleTests(unittest.TestCase):
                 mock.patch("psutil.virtual_memory", return_value=memory):
             self.assertAlmostEqual(swap.free_ram_gb(), 12.0)
         self.assertIsNone(swap.chat_ram_gb())
+
+    def test_app_swap_reads_the_whole_card_only_on_a_cuda_host(self):
+        from backend_service.keep_going.gpu_swap import AppSwap
+
+        for free, card in ((None, None), (20.0, 24.0)):  # a Mac's figure is its unified memory
+            with mock.patch("backend_service.helpers.memory_gate.cuda_free_vram_gb", return_value=free), \
+                    mock.patch("backend_service.helpers.gpu.get_device_vram_total_gb", return_value=24.0):
+                self.assertEqual(AppSwap(None).card_gb(), card)
 
     def test_the_chat_model_counts_as_system_memory_only_when_its_weights_sit_there(self):
         from unittest import mock
@@ -88,7 +105,7 @@ class SwapRuleTests(unittest.TestCase):
 class FakeSwap:
     def __init__(self, hooks):
         self.hooks = hooks
-        self.free, self.chat, self.peak = 6.0, 16.0, 18.0
+        self.free, self.chat, self.peak, self.card = 6.0, 16.0, 18.0, 24.0
         self.calls = []
         self.reload_error = None
         self.on_render = None
@@ -101,6 +118,9 @@ class FakeSwap:
     def chat_gb(self):
         return self.chat
 
+    def card_gb(self):
+        return self.card
+
     def job_gb(self, name, args):
         return self.peak
 
@@ -110,10 +130,13 @@ class FakeSwap:
     def busy(self):
         return self.others
 
+    def fields(self):
+        return {"modelRef": self.model, "modelName": "Qwen3.8-27B", "cacheBits": 4} if self.model else None
+
     def unload(self, stopped=lambda: False):
         self.calls.append("unload")
-        ref, self.model = self.model, None
-        return {"modelRef": ref, "modelName": "Qwen3.8-27B", "cacheBits": 4}
+        fields, self.model = self.fields(), None
+        return fields
 
     def reload(self, fields):
         if self.model is not None:
@@ -422,6 +445,24 @@ class AppRendersTests(AppRunCase):
         self.made()
         self.assertEqual(self.swap.calls, [PICTURES, "unload", CLIPS])
 
+    def test_a_model_still_on_the_card_from_another_step_does_not_keep_the_writer_there(self):
+        """Free is what the writer and the last render leave: 24 GB and an idle speech model, then the pictures' own."""
+        for card, writer, idle, clip, steps in ((24.0, 16.0, 4.7, 19.5, [CLIPS]), (24.0, 9.0, 0.0, 19.5, [PICTURES, CLIPS]),
+                                                (16.0, 5.0, 0.0, 13.2, [PICTURES, CLIPS])):
+            with self.subTest(card=card, writer=writer):
+                prices = {PICTURES: 8.8, CLIPS: clip}
+
+                def free():
+                    warm = next((prices[c] for c in reversed(self.swap.calls) if c in prices), idle)  # noqa: B023
+                    return card - warm - (writer if self.swap.loaded() else 0.0)  # noqa: B023
+
+                self.run_with(*steps, "write", swap={"card": card, "chat": writer, "free_gb": free,
+                                                     "job_gb": lambda name, _args: prices[name]})  # noqa: B023
+                for _ in steps:
+                    self.made()
+                self.assertEqual(self.swap.calls, [*steps[:-1], "unload", CLIPS, RELOAD])
+                self.ctrl.forget(SID)
+
     def test_nothing_changes_where_the_render_makes_room_itself_or_with_no_writer(self):
         for swap in ({"gate_makes_room": lambda: True}, {"model": None}):
             for mode in ("auto", "always"):
@@ -485,6 +526,29 @@ class AppRendersTests(AppRunCase):
         self.closed_and_opened("write")
         self.assertIsNone(self.ctrl.saved_aside)  # it was back: the next Carry on loads nothing
 
+    def test_the_app_closed_while_the_writer_was_leaving(self):
+        """The unload takes up to 20 s: which model it was is on disk before it starts."""
+        self.ctrl, saved = self.make(PICTURES, "write"), []
+        unload = self.swap.unload
+        self.swap.unload = lambda stopped: saved.append(self.path.read_bytes()) or unload()
+        self.ctrl.start(SID, app_request=object(), project_id="p1", goal="The film.", adapter="rest")
+        self.path.write_bytes(saved[0])
+        self.closed_and_opened(PICTURES, "write")
+        self.ctrl.resume(SID, app_request=object())
+        self.made()
+        self.assertEqual((self.swap.calls, len(self.hooks.turns)), ([PICTURES, RELOAD], 1))
+
+    def test_a_writer_that_did_not_leave_is_not_remembered(self):
+        self.ctrl = self.make(PICTURES)
+        for unload in (mock.Mock(return_value=None), mock.Mock(side_effect=RuntimeError("the engine did not stop"))):
+            self.film.steps, self.film.making, self.swap.unload = [PICTURES], False, unload
+            self.ctrl.start(SID, app_request=object(), project_id="p1", goal="The film.", adapter="rest")
+            self.assertEqual((unload.call_count, self.swap.calls), (1, [PICTURES]))  # rendered beside it, as before
+            self.assertEqual((self.ctrl.aside, self.ctrl.saved_aside), (None, None))
+            self.assertNotIn("aside", json.loads(self.path.read_text(encoding="utf-8")))
+            self.ctrl.forget(SID)
+            self.swap.calls.clear()
+
     def test_after_a_restart_another_film_starts_with_the_model_that_is_loaded(self):
         self.run_with(PICTURES, "write")
         self.closed_and_opened("write")
@@ -543,6 +607,25 @@ class AppRendersByThemselvesTests(AppRunCase):
         self.film.making = False
         self.until(lambda: self.ctrl.aside is None, "the writer is back")
         self.assertEqual(self.swap.calls, ["unload", PICTURES, RELOAD])
+
+    def test_a_render_waits_for_a_writer_that_is_on_its_way_back(self):
+        """Carry on while the writer loads: the clips do not start in the middle of the load."""
+        self.run_with(PICTURES)
+        self.until(lambda: self.film.making and self.state().state == "waiting", "the pictures")
+        loading, go_on = threading.Event(), threading.Event()  # the load ends once the run waits for it, or renders
+        reload, act = self.swap.reload, self.film.act
+        self.swap.reload = lambda fields: (loading.set(), go_on.wait(60), reload(fields))
+        self.film.act = lambda request: (go_on.set(), act(request))
+        self.ctrl.stop(SID)
+        self.film.making = False
+        self.until(loading.is_set, "the writer's load")
+        self.film.steps = [CLIPS]
+        waits = SimpleNamespace(sleep=lambda seconds: (go_on.set(), time.sleep(seconds)))
+        with mock.patch("backend_service.keep_going.swap_run.time", waits):
+            self.ctrl.resume(SID, app_request=object())
+            self.until(lambda: CLIPS in self.swap.calls and self.film.making, "the clips")
+        self.assertEqual(self.swap.calls, ["unload", PICTURES, RELOAD, "unload", CLIPS])
+        self.film.making = False
 
 
 class CardTests(unittest.TestCase):

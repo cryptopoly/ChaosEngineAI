@@ -9,9 +9,10 @@ the results. A model that will not load again stops the run with a reason; nothi
 the app starts itself ("Do the rest") go by the same rule (``swap_run.make_way``).
 
 The rule (``swap_decision``): Never, Always, or Auto. Auto swaps only when the render's estimated peak does not fit
-the memory free now but would fit with the chat model's share freed. Free memory is the GPU's on a CUDA card and
-the system's on unified memory (Apple Silicon, DGX Spark), where Auto rarely triggers. On a CUDA card the system
-memory is checked too (B1303): a render that fits the card can still need more free RAM than is left beside a chat
+the memory free now but would fit with the chat model's share freed, or on the whole card where there is one: what the
+app's other idle models hold there (a picture model still warm, a speech model) goes when the render starts. Free memory
+is the GPU's on a CUDA card and the system's on unified memory (Apple Silicon, DGX Spark), where Auto rarely triggers.
+On a CUDA card the system memory is checked too (B1303): a render that fits the card can still need more free RAM than is left beside a chat
 model that keeps weights there (experts in system RAM), so Auto swaps when the render's RAM need fits only with the
 chat model's files freed. A render's RAM need is taken as its peak, since its weights pass through system memory
 when they load.
@@ -45,9 +46,11 @@ class SwapChoice:
 
 
 def swap_decision(mode: str, *, job_gb: float | None, free_gb: float | None, chat_gb: float | None,
-                  free_ram_gb: float | None = None, chat_ram_gb: float | None = None) -> SwapChoice:
-    """Whether to unload the chat model for a render. Pure, so every branch is unit-tested. ``free_ram_gb`` and
-    ``chat_ram_gb`` are given on a CUDA host only (on unified memory ``free_gb`` is the system's already)."""
+                  free_ram_gb: float | None = None, chat_ram_gb: float | None = None,
+                  card_gb: float | None = None) -> SwapChoice:
+    """Whether to unload the chat model for a render. Pure, so every branch is unit-tested. ``free_ram_gb``,
+    ``chat_ram_gb`` and ``card_gb`` (the whole card) are given on a CUDA host only (on unified memory ``free_gb`` is the
+    system's already)."""
     if mode == "never":
         return SwapChoice(False, "never")
     if mode == "always":
@@ -59,7 +62,7 @@ def swap_decision(mode: str, *, job_gb: float | None, free_gb: float | None, cha
                 and job_gb + HEADROOM_GB <= free_ram_gb + chat_ram_gb:
             return SwapChoice(True, "ram")  # fits the card, but not the system memory beside the chat model
         return SwapChoice(False, "fits")
-    if chat_gb is not None and job_gb + HEADROOM_GB > free_gb + chat_gb:
+    if chat_gb is not None and job_gb + HEADROOM_GB > max(free_gb + chat_gb, card_gb or 0.0):
         return SwapChoice(False, "too_big")  # it would not fit without the chat model either: the job's gate says so
     return SwapChoice(True, "swap")
 
@@ -155,6 +158,9 @@ class AppSwap:
     def loaded(self) -> bool:
         return self.state.runtime.loaded_model is not None
 
+    def fields(self) -> dict[str, Any] | None:
+        return launch_fields(self.state.runtime.loaded_model)
+
     def busy(self) -> bool:
         """Something heavy runs or waits, anybody's: the chat model does not come back beside it."""
         from backend_service.helpers.chat_room import for_state
@@ -176,6 +182,13 @@ class AppSwap:
             return available_memory_gb(memory.total, memory.available)
         except Exception:  # noqa: BLE001 - unknown memory: Auto does not swap
             return None
+
+    def card_gb(self) -> float | None:
+        """The whole graphics card on a CUDA host, None elsewhere."""
+        from backend_service.helpers.gpu import get_device_vram_total_gb
+        from backend_service.helpers.memory_gate import cuda_free_vram_gb
+
+        return None if cuda_free_vram_gb() is None else get_device_vram_total_gb()
 
     def free_ram_gb(self) -> float | None:
         """Free system memory on a CUDA host (B1303), None elsewhere: on unified memory ``free_gb`` is it already."""
@@ -256,7 +269,7 @@ class AppSwap:
         from backend_service.helpers.chat_room import for_state
 
         room = for_state(self.state)
-        while launch_fields(self.state.runtime.loaded_model) and room._wait_for_replies(stopped):  # noqa: SLF001
+        while self.fields() and room._wait_for_replies(stopped):  # noqa: SLF001
             with room._gate:  # noqa: SLF001
                 if room._unload(room.held_gb(), self._free_now):  # noqa: SLF001 - False: a reply began meanwhile
                     self._empty_gb = self.free_gb()

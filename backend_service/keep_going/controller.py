@@ -104,7 +104,7 @@ class KeepGoing:
         self._lock = threading.RLock()
         self._runs: dict[str, Run] = {}
         self.aside: dict[str, Any] | None = None  # the chat model that is out for the app's own renders (``swap_run``)
-        self.saved_aside: dict[str, Any] | None = None  # the same, from before the app was closed
+        self.saved_aside: dict[str, Any] | None = None  # the same, for when the app is closed meanwhile
         self.wait_marks: dict[str, tuple[str, float]] = {}  # waiting runs: (jobs signature, when it changed)
         self._load()
 
@@ -736,7 +736,7 @@ class KeepGoing:
         ram = getattr(self.swap, "free_ram_gb", None)  # B1303: a CUDA host's system memory too
         choice = swap_decision(run.gpu_mode, job_gb=self.swap.job_gb(name, args), free_gb=self.swap.free_gb(),
                                chat_gb=self.swap.chat_gb(), free_ram_gb=ram() if ram else None,
-                               chat_ram_gb=self.swap.chat_ram_gb() if ram else None)
+                               chat_ram_gb=self.swap.chat_ram_gb() if ram else None, card_gb=self.swap.card_gb())
         self.hooks.log("info", f"Keep going GPU swap for {name} in chat {run.session_id}: "
                                f"{'unload the chat model' if choice.swap else 'no swap'} ({run.gpu_mode}, {choice.why}).")
         return choice.swap

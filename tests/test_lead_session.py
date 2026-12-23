@@ -321,7 +321,7 @@ class ReadyTests(unittest.TestCase):
     def test_says_when_the_chat_model_steps_aside_for_a_clip(self):
         """The screen suggests "Keep going by itself" only when each render unloads the chat model."""
         class Swap:
-            free, chat, gate = 12.0, 14.0, False
+            free, chat, card, gate = 12.0, 14.0, 24.0, False
 
             def __init__(self, state):
                 pass
@@ -332,6 +332,9 @@ class ReadyTests(unittest.TestCase):
             def chat_gb(self):
                 return self.chat
 
+            def card_gb(self):
+                return self.card
+
             def gate_makes_room(self):
                 return self.gate
 
@@ -339,6 +342,11 @@ class ReadyTests(unittest.TestCase):
             self.assertIs(self.check()["stepsAside"], False)  # 10 GB beside the chat model
             self.need = 16
             self.assertIs(self.check()["stepsAside"], True)  # only with the chat model out
+            Swap.free = 2.0
+            self.assertIs(self.check()["stepsAside"], True)  # the same with a picture model still on the card
+            Swap.card = 16.0
+            self.assertIs(self.check()["stepsAside"], False)  # too big for the whole card
+            Swap.free, Swap.card = 12.0, 24.0
             Swap.gate = True  # no card of its own: the render's gate answers, with its own margin
             for verdict, aside in (("fits", False), ("chat-unloads", True), ("short", False), ("unknown", None)):
                 with mock.patch("backend_service.helpers.chat_room.verdict", return_value=verdict):

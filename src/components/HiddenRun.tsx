@@ -3,8 +3,9 @@
  * same progress, failure and buttons into the place the screen has for them (`HiddenRunPlace`), until it is opened
  * again. Hidden is not cancelled: the run itself, and who may start another one, stay as they are.
  */
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
+import { focusInDialogAbove } from "../hooks/useDialogFocus";
 
 export type RunKind = "image" | "video";
 
@@ -12,10 +13,13 @@ interface RunPlace {
   hidden: boolean;
   /** Where the screen in front shows a hidden run; null on a screen without such a place. */
   place: HTMLElement | null;
+  /** The last run ended well while it was hidden: a screen reader is told, on whatever screen the person is. */
+  ready: boolean;
 }
 
 // One per kind for the whole app: the dialog and the screen that shows its run are far apart in the tree.
-let runs: Record<RunKind, RunPlace> = { image: { hidden: false, place: null }, video: { hidden: false, place: null } };
+const NONE: RunPlace = { hidden: false, place: null, ready: false };
+let runs: Record<RunKind, RunPlace> = { image: NONE, video: NONE };
 const listeners = new Set<() => void>();
 
 function change(kind: RunKind, next: Partial<RunPlace>) {
@@ -51,6 +55,20 @@ const PLACE: Record<RunKind, (place: HTMLElement | null) => void> = {
   video: (place) => change("video", { place }),
 };
 
+/** The words for a run that ended well while hidden. Always there: text in a new live region may not be read out. */
+export function HiddenRunReady({ kind, children }: { kind: RunKind; children: ReactNode }) {
+  return <p className="sr-only" aria-live="polite">{useRun(kind).ready ? children : null}</p>;
+}
+
+/** The result area (or the gallery) around a hidden run: where the focus goes when the button it was on goes. */
+const areaAround = (card: HTMLElement | null) => card?.closest<HTMLElement>(".studio-result, .gallery-page") ?? null;
+
+function focusArea(area: HTMLElement | null) {
+  if (!area) return;
+  area.tabIndex = -1;
+  area.focus({ preventScroll: true });
+}
+
 export interface HideableRun {
   hidden: boolean;
   hide: () => void;
@@ -65,29 +83,44 @@ export interface HideableRun {
  */
 export function useHideableRun(
   kind: RunKind,
-  { show, busy, startedAt, ended, onClose }: { show: boolean; busy: boolean; startedAt: number | null; ended: boolean; onClose: () => void },
+  { show, busy, startedAt, ended, onClose, dialog }: {
+    show: boolean; busy: boolean; startedAt: number | null; ended: boolean; onClose: () => void; dialog: RefObject<HTMLElement | null>;
+  },
 ): HideableRun {
   const run = useRun(kind);
   const hidden = show && run.hidden;
   const takesFocus = useRef(false);
   // A new run opens its dialog, also when the one before it was hidden.
   useEffect(() => {
-    if (startedAt !== null) setRunHidden(kind, false);
+    if (startedAt !== null) change(kind, { hidden: false, ready: false });
   }, [kind, startedAt]);
   const over = !show || (hidden && !busy && !ended);
   useEffect(() => {
     if (!over) return;
-    if (show) onClose();
+    if (show) {
+      change(kind, { ready: true });
+      onClose();
+    }
     setRunHidden(kind, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind, over]);
+  // In the open dialog Hide and Cancel go when the run ends, and the focus with them: it moves on to Done or Close. When
+  // Vary seed starts the next run there, it moves to Hide.
+  useEffect(() => {
+    const box = dialog.current;
+    if (!box || box.contains(document.activeElement) || focusInDialogAbove(box, document.activeElement)) return;
+    box.querySelector<HTMLElement>(busy ? ".modal-footer button" : ".modal-footer .primary-button")?.focus();
+  }, [dialog, busy]);
   return {
     hidden,
     hide: () => {
       takesFocus.current = true;
       setRunHidden(kind, true);
     },
-    open: () => setRunHidden(kind, false),
+    open: () => {
+      focusArea(areaAround(run.place)); // the dialog gives the focus back to it when it closes
+      setRunHidden(kind, false);
+    },
     render: (content) => run.place && createPortal(<HiddenRunCard takesFocus={takesFocus}>{content}</HiddenRunCard>, run.place),
   };
 }
@@ -99,5 +132,16 @@ function HiddenRunCard({ takesFocus, children }: { takesFocus: { current: boolea
     if (takesFocus.current) card.current?.querySelector("button")?.focus();
     takesFocus.current = false;
   }, [takesFocus]);
+  useLayoutEffect(() => {
+    const own = card.current;
+    const area = areaAround(own);
+    return () => {
+      if (!own?.contains(document.activeElement)) return;
+      // Once it is gone, not before: a development build runs this with the card still there.
+      queueMicrotask(() => {
+        if (!own.isConnected) focusArea(area);
+      });
+    };
+  }, []);
   return <div ref={card} className="hidden-run" data-testid="hidden-run">{children}</div>;
 }

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDialogFocus } from "../hooks/useDialogFocus";
 import { useReducedMotion } from "../hooks/useReducedMotion";
-import { useHideableRun } from "./HiddenRun";
+import { HiddenRunReady, useHideableRun } from "./HiddenRun";
 import { LiveProgress, type LiveProgressPhase } from "./LiveProgress";
 import { SoundBadge } from "./SoundBadge";
 import { fetchVideoOutputBlobUrl } from "../api";
@@ -123,6 +123,7 @@ export function VideoGenerationModal({
     };
   }, []);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
   const close = () => onShowVideoGenerationModalChange(false);
   const { hidden, hide, open, render: renderHidden } = useHideableRun("video", {
     show: showVideoGenerationModal,
@@ -130,15 +131,16 @@ export function VideoGenerationModal({
     startedAt: videoGenerationStartedAt,
     ended: Boolean(videoGenerationError) || videoGenerationCancelled,
     onClose: close,
+    dialog: dialogRef,
   });
 
   // A dialog to assistive tech, with focus kept in it; Escape hides it while the run goes on and closes it after (B0251, M9).
-  const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useDialogFocus(dialogRef, { active: showVideoGenerationModal && !hidden, onEscape: videoBusy ? hide : close });
 
+  const ready = <HiddenRunReady kind="video">{t("video.modal.ready", { defaultValue: "Video ready" })}</HiddenRunReady>;
   if (!showVideoGenerationModal) {
-    return null;
+    return ready;
   }
 
   const runInfo = videoGenerationRunInfo;
@@ -252,12 +254,17 @@ export function VideoGenerationModal({
   );
 
   if (hidden) {
-    return running && renderHidden(
+    return (
       <>
-        {videoBusy ? null : <strong>{title}</strong>}
-        {running}
-        <div className="button-row">{buttons}</div>
-      </>,
+        {ready}
+        {running && renderHidden(
+          <>
+            {videoBusy ? null : <strong>{title}</strong>}
+            {running}
+            <div className="button-row">{buttons}</div>
+          </>,
+        )}
+      </>
     );
   }
 

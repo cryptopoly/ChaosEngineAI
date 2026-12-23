@@ -1,7 +1,7 @@
 import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDialogFocus } from "../hooks/useDialogFocus";
-import { useHideableRun } from "./HiddenRun";
+import { HiddenRunReady, useHideableRun } from "./HiddenRun";
 import { LiveProgress, type LiveProgressPhase } from "./LiveProgress";
 import { OutputImage } from "./OutputImage";
 import { number, findImageVariantById, formatImageTimestamp, formatImageAccessError, isGatedImageAccessError } from "../utils";
@@ -78,6 +78,7 @@ export function ImageGenerationModal({
   // is hidden. The hook itself short-circuits when ``active`` is false.
   const realProgress = useGenerationProgress("image", imageBusy);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
   const close = () => onShowImageGenerationModalChange(false);
   const { hidden, hide, open, render: renderHidden } = useHideableRun("image", {
     show: showImageGenerationModal,
@@ -85,15 +86,16 @@ export function ImageGenerationModal({
     startedAt: imageGenerationStartedAt,
     ended: Boolean(imageGenerationError) || imageGenerationCancelled,
     onClose: close,
+    dialog: dialogRef,
   });
 
   // A dialog to assistive tech, with focus kept in it; Escape hides it while the run goes on and closes it after (B0251, M9).
-  const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useDialogFocus(dialogRef, { active: showImageGenerationModal && !hidden, onEscape: imageBusy ? hide : close });
 
+  const ready = <HiddenRunReady kind="image">{t("image.modal.imageReady", { defaultValue: "Image ready" })}</HiddenRunReady>;
   if (!showImageGenerationModal) {
-    return null;
+    return ready;
   }
 
   const activeArtifact = selectedImageGenerationArtifact;
@@ -220,12 +222,17 @@ export function ImageGenerationModal({
   );
 
   if (hidden) {
-    return running && renderHidden(
+    return (
       <>
-        {imageBusy ? null : <strong>{title}</strong>}
-        {running}
-        <div className="button-row">{buttons}</div>
-      </>,
+        {ready}
+        {running && renderHidden(
+          <>
+            {imageBusy ? null : <strong>{title}</strong>}
+            {running}
+            <div className="button-row">{buttons}</div>
+          </>,
+        )}
+      </>
     );
   }
 

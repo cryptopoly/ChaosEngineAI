@@ -26,13 +26,12 @@ export function ModelStoragePanel({
   platform,
 }: ModelStoragePanelProps) {
   const { t } = useTranslation("common");
-  const [snapshot, setSnapshot] = useState<StorageSettingsSnapshot | null>(null);
+  // ``restartRequired``: the backend's own answer, so the restart button is still there when this tab is opened again.
+  const [snapshot, setSnapshot] = useState<(StorageSettingsSnapshot & { restartRequired?: boolean }) | null>(null);
   const [draftPath, setDraftPath] = useState("");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
-  // What the backend said of the last save. The two paths alone do not show it once the override is cleared.
-  const [restartPending, setRestartPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [startingMove, setStartingMove] = useState(false);
   const [deleteOld, setDeleteOld] = useState(true);
@@ -74,7 +73,6 @@ export function ModelStoragePanel({
   const restarting = busyAction === "Restarting server...";
   useEffect(() => {
     if (!backendOnline || restarting) return;
-    setRestartPending(false);
     void refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [backendOnline, restarting]);
@@ -106,7 +104,6 @@ export function ModelStoragePanel({
     try {
       const result = await updateHfCachePath(draftPath.trim());
       setSavedMessage(t("modelStoragePanel.pathSaved", { defaultValue: "Path saved." }));
-      setRestartPending(result.restartRequired);
       await refresh();
       if (result.restartRequired) onRestartServer();
     } catch (err) {
@@ -129,7 +126,6 @@ export function ModelStoragePanel({
           ? t("modelStoragePanel.resetDoneRestart", { defaultValue: "Reset to default. Restart the backend to use the default location." })
           : t("modelStoragePanel.resetDone", { defaultValue: "Reset to default." }),
       );
-      setRestartPending(result.restartRequired);
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -180,14 +176,6 @@ export function ModelStoragePanel({
   }
 
   const configuredPath = snapshot?.configuredPath ?? "";
-  const effectivePath = snapshot?.effectivePath ?? "";
-  const restartRequired =
-    !!snapshot
-    && draftPath.trim() === configuredPath
-    && configuredPath !== ""
-    && effectivePath !== ""
-    && !effectivePath.startsWith(configuredPath)
-    && !configuredPath.startsWith(effectivePath);
   const pathDirty = draftPath.trim() !== configuredPath;
   const moveDone = moveJob?.phase === "done";
   // After a move the backend still looks at the folder the models left: only a restart makes another change safe.
@@ -283,13 +271,13 @@ export function ModelStoragePanel({
           {savedMessage ? (
             <p className="help-text" style={{ color: "var(--green-1)" }}>{savedMessage}</p>
           ) : null}
-          {(restartRequired || (restartPending && !pathDirty)) && !moveDone ? (
+          {snapshot.restartRequired && !pathDirty && !moveDone ? (
             <div className="button-row" style={{ marginTop: 4 }}>
               <button
                 className="secondary-button"
                 type="button"
                 onClick={() => onRestartServer()}
-                disabled={Boolean(busyAction)}
+                disabled={Boolean(busyAction) || loading}
               >
                 {busyAction === "Restarting server..."
                   ? t("modelStoragePanel.restarting", { defaultValue: "Restarting..." })

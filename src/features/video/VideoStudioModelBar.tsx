@@ -19,7 +19,7 @@ import { isGpuBundleActive } from "./installActions";
 import type { VideoStudioModel } from "./useVideoStudioModel";
 import { VideoStudioRuntimeBanner } from "./VideoStudioRuntimeBanner";
 import type { VideoStudioTabProps } from "./videoStudioProps";
-import { videoEngineProblem } from "./videoStudioStatus";
+import { VIDEO_RUNTIME_UNKNOWN, videoEngineProblem } from "./videoStudioStatus";
 
 /**
  * " — {family}" after a variant's name, left out when the name already starts with the family's name
@@ -101,12 +101,14 @@ export function VideoStudioModelBar({
     ltx2Missing: m.ltx2MlxEngine && ltx2Missing,
     restartRequired: m.gpuBundleRestartRequired,
     engineAvailable: m.selectedVideoRuntimeStatus.realGenerationAvailable,
+    engineUnknown: m.selectedVideoRuntimeStatus.activeEngine === VIDEO_RUNTIME_UNKNOWN,
     mlxVideoMissing: m.isMlxVideoVariant && m.mlxVideoMissing,
     gpuInactive: Boolean(m.selectedVideoRuntimeStatus.torchInstallWarning),
   });
   const problemLabel: Record<NonNullable<typeof problem>, string> = {
     ltx2: t("videoStudio.status.ltx2Missing", { defaultValue: "LTX-2.3 engine not installed" }),
     restart: t("videoStudio.status.restartNeeded", { defaultValue: "Restart the backend to finish the install" }),
+    unknown: t("runtimeBanner.runtimeUnavailable", { defaultValue: "Runtime unavailable" }),
     runtime: t("videoStudio.status.engineNotReady", { defaultValue: "Video engine not installed" }),
     mlxVideo: t("videoStudio.status.mlxVideoMissing", { defaultValue: "mlx-video engine not installed" }),
     gpuInactive: t("videoStudio.status.gpuInactive", { defaultValue: "GPU acceleration not active" }),

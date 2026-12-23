@@ -24,7 +24,7 @@ import type { VideoModelVariant, VideoRuntimeStatus } from "../../types";
 import type { NativeBackendStatus } from "../../types/server";
 import type { SystemStats } from "../../types/system";
 import { MediaStudioBoosters } from "../../components/MediaStudioBoosters";
-import { VIDEO_RUNTIME_UNREAD } from "./videoStudioStatus";
+import { VIDEO_RUNTIME_UNKNOWN, VIDEO_RUNTIME_UNREAD } from "./videoStudioStatus";
 
 
 export interface VideoStudioRuntimeBannerProps {
@@ -116,6 +116,8 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
   const facts = section !== "actions";
   const actions = section !== "facts";
   const engineReady = videoRuntimeStatus.realGenerationAvailable && !selectedVideoVariant?.engineMissing;
+  // The status could not be read, so whether the engine is there is not known: the reason and a restart, no install.
+  const engineUnknown = videoRuntimeStatus.activeEngine === VIDEO_RUNTIME_UNKNOWN && !installingGpuRuntime;
 
   return (
     <div className={section === "all" ? "callout image-callout image-runtime-callout compact" : `video-runtime-banner video-runtime-banner--${section}`}>
@@ -399,21 +401,23 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
         <>
           <div className="image-runtime-actions">
             <p className="muted-text">
-              {t("videoStudioRuntimeBanner.gpuRuntimeNeed", {
+              {engineUnknown ? videoRuntimeStatus.message : t("videoStudioRuntimeBanner.gpuRuntimeNeed", {
                 defaultValue: "Clips need the video engine (about 2.5 GB). It installs once, into your own folder, so app updates keep it.",
               })}
             </p>
             <div className="button-row">
-              <button
-                className="primary-button"
-                type="button"
-                onClick={() => onInstallGpuRuntime()}
-                disabled={installingGpuRuntime || !backendOnline}
-              >
-                {installingGpuRuntime
-                  ? t("videoStudioRuntimeBanner.installingGpuRuntime", { defaultValue: "Installing GPU runtime..." })
-                  : t("videoStudioRuntimeBanner.installGpuRuntime", { defaultValue: "Install GPU runtime" })}
-              </button>
+              {engineUnknown ? null : (
+                <button
+                  className="primary-button"
+                  type="button"
+                  onClick={() => onInstallGpuRuntime()}
+                  disabled={installingGpuRuntime || !backendOnline}
+                >
+                  {installingGpuRuntime
+                    ? t("videoStudioRuntimeBanner.installingGpuRuntime", { defaultValue: "Installing GPU runtime..." })
+                    : t("videoStudioRuntimeBanner.installGpuRuntime", { defaultValue: "Install GPU runtime" })}
+                </button>
+              )}
               <button className="secondary-button" type="button" onClick={() => onRestartServer()} disabled={busy}>
                 {busyAction === "Restarting server..."
                   ? t("videoStudioRuntimeBanner.restartingButton", { defaultValue: "Restarting..." })

@@ -14,6 +14,7 @@ import { capacityLine, deviceLabel } from "../videoCapacity";
 import { VIDEO_RUNTIME_UNREAD } from "../videoStudioStatus";
 import { DEFAULT_VIDEO_NEGATIVE_PROMPT } from "../../../hooks/videoStateDefaults";
 import { installSdcpp } from "../../../hooks/useSdcppInstall";
+import { videoRuntimeErrorStatus } from "../../../utils";
 
 const noop = () => undefined;
 const NO_INSTALL = { ltx2Job: null, ltx2Status: null, installingLtx2: false, handleInstallLtx2: async () => undefined, refreshLtx2Status: async () => undefined };
@@ -192,6 +193,16 @@ describe("Video Studio install buttons", () => {
     expect(render({ videoRuntimeStatus: runtime(missing) })).toContain("Install GPU runtime");
   });
 
+  it("offers a restart and the reason, no install, when the status could not be read", () => {
+    const videoRuntimeStatus = videoRuntimeErrorStatus(new Error("The status could not be read."));
+    const html = render({ videoRuntimeStatus });
+    expect(html).not.toContain("Install GPU runtime");
+    expect(html).not.toContain("Video engine not installed");
+    expect(html).toContain("Runtime unavailable");
+    expect(html).toMatch(/image-runtime-actions"><p class="muted-text">The status could not be read\.</);
+    expect(html).toContain("Restart backend</button>");
+  });
+
   it("offers only Install GPU runtime when it is missing, since it brings those packages too", () => {
     for (const gpuBundleJob of [null, job("error")]) {
       const html = render({ videoRuntimeStatus: noRuntime, gpuBundleJob });
@@ -267,6 +278,21 @@ describe("Video Studio shapes", () => {
     const shown = pills(render({ videoWidth: 512, videoHeight: 704 }));
     expect(shown.map(([label]) => label)).toEqual(["16:9", "9:16", "1:1", "4:5", "3:4", "4:3", "21:9"]);
     expect(shown[4][1]).toBe("Portrait post, taller · 512 x 704");
+  });
+});
+
+describe("Video Studio better options (M13)", () => {
+  it("are one quiet line that opens, with nothing in amber above the form", () => {
+    const best = {
+      job: "clip-from-words", pick: "best", id: "ltx", name: "LTX-2.5", reason: "The best one.", thin: false, tight: false, installed: false, sizeGb: 20, gated: false,
+      seconds: 60, licence: null,
+    } as const;
+    const wan = makeVideoVariant({ id: "wan", availableLocally: true, hasLocalData: true });
+    const ltx = makeVideoVariant({ id: "ltx", name: "LTX-2.5", advice: [best, { ...best, job: "clip-from-picture" }] });
+    const html = render({ videoCatalog: [makeVideoFamily({}, [wan, ltx])] }, { id: "wan", pictureInput: { use: "none", count: 0, endFrame: false, soundGuide: false } });
+    expect(html).toMatch(/<details class="model-advice model-advice--quiet"><summary[^>]*>Better options: 1</);
+    expect(html).not.toContain("model-advice__pictures--none");
+    expect(html.indexOf("model-advice--quiet")).toBeGreaterThan(html.indexOf('role="status">Installed'));
   });
 });
 

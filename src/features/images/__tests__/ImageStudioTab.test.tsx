@@ -11,6 +11,7 @@ import { imageMenuItems } from "../imageMenu";
 import { ImageStudioSafetyCallout } from "../ImageStudioSafetyCallout";
 import { ImageStudioTab, type ImageStudioTabProps } from "../ImageStudioTab";
 import { assessImageGenerationSafety } from "../../../utils/images";
+import { imageRuntimeErrorStatus } from "../../../utils";
 import { installSdcpp } from "../../../hooks/useSdcppInstall";
 
 const noop = () => undefined;
@@ -153,6 +154,13 @@ describe("Image Studio loading feedback", () => {
   it("keeps the engine banner in view when it has something to act on", () => {
     const html = render({ imageRuntimeStatus: runtime({ realGenerationAvailable: false, message: "Install the GPU image runtime packages." }) });
     expect(html).toContain("Install GPU runtime");
+  });
+
+  it("offers a restart and the reason, no install, when the engine's status could not be read", () => {
+    const html = render({ imageRuntimeStatus: imageRuntimeErrorStatus(new Error("The status could not be read.")) });
+    expect(html).not.toContain("Install GPU runtime");
+    expect(html).toMatch(/image-runtime-actions"><p class="muted-text">The status could not be read\.</);
+    expect(html).toContain("Restart backend</button>");
   });
 });
 

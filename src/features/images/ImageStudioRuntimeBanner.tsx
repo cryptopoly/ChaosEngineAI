@@ -74,6 +74,8 @@ export function ImageStudioRuntimeBanner(props: ImageStudioRuntimeBannerProps) {
     hostSystem,
     hideBoosters,
   } = props;
+  // The status could not be read, so whether the engine is there is not known: the reason and a restart, no install.
+  const engineUnknown = imageRuntimeStatus.activeEngine === "unavailable" && !installingImageRuntime;
 
   return (
     <div className="callout image-callout image-runtime-callout">
@@ -265,21 +267,23 @@ export function ImageStudioRuntimeBanner(props: ImageStudioRuntimeBannerProps) {
             ) : (
               <>
                 <p className="muted-text">
-                  {t("runtimeBanner.gpuRuntimeNeed", {
+                  {engineUnknown ? imageRuntimeStatus.message : t("runtimeBanner.gpuRuntimeNeed", {
                     defaultValue: "Pictures need the image engine (about 2.5 GB). It installs once, into your own folder, so app updates keep it.",
                   })}
                 </p>
                 <div className="button-row">
-                  <button
-                    className="primary-button"
-                    type="button"
-                    onClick={() => onInstallImageRuntime()}
-                    disabled={installingImageRuntime || !backendOnline}
-                  >
-                    {installingImageRuntime
-                      ? t("runtimeBanner.installing", { defaultValue: "Installing..." })
-                      : t("runtimeBanner.installGpuRuntime", { defaultValue: "Install GPU runtime" })}
-                  </button>
+                  {engineUnknown ? null : (
+                    <button
+                      className="primary-button"
+                      type="button"
+                      onClick={() => onInstallImageRuntime()}
+                      disabled={installingImageRuntime || !backendOnline}
+                    >
+                      {installingImageRuntime
+                        ? t("runtimeBanner.installing", { defaultValue: "Installing..." })
+                        : t("runtimeBanner.installGpuRuntime", { defaultValue: "Install GPU runtime" })}
+                    </button>
+                  )}
                   <button className="secondary-button" type="button" onClick={() => onRestartServer()} disabled={busy}>
                     {busyAction === "Restarting server..."
                       ? t("runtimeBanner.restarting", { defaultValue: "Restarting..." })

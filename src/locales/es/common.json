@@ -1751,5 +1751,8 @@
     "download": "Falló la descarga",
     "downloadPause": "No se pudo pausar la descarga",
     "downloadDelete": "No se pudo eliminar la descarga"
+  },
+  "tabLoad": {
+    "failed": "No se pudo cargar esta página."
   }
 }

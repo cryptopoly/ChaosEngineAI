@@ -1751,5 +1751,8 @@
     "download": "Échec du téléchargement",
     "downloadPause": "Impossible de suspendre le téléchargement",
     "downloadDelete": "Impossible de supprimer le téléchargement"
+  },
+  "tabLoad": {
+    "failed": "Impossible de charger cette page."
   }
 }

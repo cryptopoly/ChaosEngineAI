@@ -1751,5 +1751,8 @@
     "download": "Download failed",
     "downloadPause": "Could not pause download",
     "downloadDelete": "Could not delete download"
+  },
+  "tabLoad": {
+    "failed": "This page could not be loaded."
   }
 }

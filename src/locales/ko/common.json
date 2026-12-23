@@ -1751,5 +1751,8 @@
     "download": "다운로드 실패",
     "downloadPause": "다운로드를 일시 중지하지 못했습니다",
     "downloadDelete": "다운로드를 삭제하지 못했습니다"
+  },
+  "tabLoad": {
+    "failed": "이 페이지를 불러올 수 없습니다."
   }
 }

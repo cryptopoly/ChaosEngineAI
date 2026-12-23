@@ -1751,5 +1751,8 @@
     "download": "下載失敗",
     "downloadPause": "無法暫停下載",
     "downloadDelete": "無法刪除下載"
+  },
+  "tabLoad": {
+    "failed": "無法載入此頁面。"
   }
 }

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import "./app/sheets";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import {
   checkBackend,
@@ -18,7 +19,8 @@ import { Sidebar } from "./components/Sidebar";
 import { StartupProgressPanel } from "./components/StartupProgressPanel";
 import { SubtabBar } from "./components/SubtabBar";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { tabViewFor } from "./app/tabViews";
+import { TabLoading } from "./app/TabLoading";
+import { loadTabsWhenIdle, loadTabView, tabViewFor } from "./app/tabViews";
 import { deriveModelSelections } from "./app/modelSelections";
 import { WorkspaceHeader } from "./app/WorkspaceHeader";
 import { StatusBanners } from "./app/StatusBanners";
@@ -122,6 +124,15 @@ export default function App() {
   // other tab starts on the dashboard as before.
   const [activeTab, setActiveTabState] = useState<TabId>(() => (HOME_STUDIO_ENABLED && readReopenProjects() ? "storyboard" : "dashboard"));
   useEffect(() => writeLastAppTab(activeTab), [activeTab]);
+  // Null until the tab's file is here (app/tabViews.ts). The first tab's file is asked for while the workspace loads.
+  const [, tabLoaded] = useReducer((count: number) => count + 1, 0);
+  const ActiveView = tabViewFor(activeTab);
+  const chatShown = activeTab === "chat" && ActiveView !== null;
+  useEffect(() => {
+    if (!loading) return loadTabsWhenIdle();
+    void loadTabView(activeTab).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading]);
   // Availability filter of each area's Models page (FU-129). Lives here so
   // it survives tab switches and so a navigation can preset it.
   const [modelsAvailability, setModelsAvailability] = useState<Record<ModelsArea, ModelAvailabilityFilter>>({
@@ -619,29 +630,29 @@ export default function App() {
   const chatSticky = useRef<StickyScroll>(newStickyScroll());
   const lastMessageLength = activeChat?.messages[activeChat.messages.length - 1]?.text?.length ?? 0;
   useEffect(() => {
-    if (activeTab !== "chat") return;
+    if (!chatShown) return;
     const el = chatScrollRef.current;
     if (!el) return;
     const onScroll = () => { updateStickyScroll(el, chatSticky.current); };
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => el.removeEventListener("scroll", onScroll);
-  }, [activeTab, activeChat?.id, chatScrollRef]);
+  }, [chatShown, activeChat?.id, chatScrollRef]);
   useEffect(() => {
     chatSticky.current.stuck = true;
   }, [activeChat?.id, activeChat?.messages.length]);
   useEffect(() => {
-    if (activeTab !== "chat") return;
+    if (!chatShown) return;
     const handle = requestAnimationFrame(() => {
       const el = chatScrollRef.current;
       if (!el || !chatSticky.current.stuck) return;
       stickToBottom(el, chatSticky.current);
     });
     return () => cancelAnimationFrame(handle);
-  }, [activeTab, activeChat?.id, activeChat?.messages.length, lastMessageLength, chatScrollRef]);
+  }, [chatShown, activeChat?.id, activeChat?.messages.length, lastMessageLength, chatScrollRef]);
   // Tool calls, plan cards, job cards and media grow the thread without changing the reply text, so the
   // effect above missed them and the newest card sat below the fold. Follow any growth while the follow is on.
   useEffect(() => {
-    if (activeTab !== "chat") return;
+    if (!chatShown) return;
     const el = chatScrollRef.current;
     if (!el || typeof MutationObserver === "undefined") return;
     let handle = 0;
@@ -661,7 +672,7 @@ export default function App() {
       el.removeEventListener("load", follow, true);
       cancelAnimationFrame(handle);
     };
-  }, [activeTab, activeChat?.id, chatScrollRef]);
+  }, [chatShown, activeChat?.id, chatScrollRef]);
 
   // Re-anchor previewControls when benchmark/conversion model changes
   useEffect(() => {
@@ -857,10 +868,6 @@ export default function App() {
 
   const terms = useTermsAcceptance(setWorkspace);
 
-  // ── Tab content ────────────────────────────────────────────
-  const ActiveView = tabViewFor(activeTab);
-  const content = <ActiveView ctx={ctx} />;
-
   return (
     <div
       className="app-shell"
@@ -960,7 +967,7 @@ export default function App() {
             // is the active tab id so switching tabs unmounts the
             // boundary and gives the user a clean recovery path.
             <ErrorBoundary key={activeTab} scope={tabs.find((tab) => tab.id === activeTab)?.label ?? activeTab}>
-              <VoiceProvider value={voiceContext}>{content}</VoiceProvider>
+              {ActiveView ? <VoiceProvider value={voiceContext}><ActiveView ctx={ctx} /></VoiceProvider> : <TabLoading tab={activeTab} onLoaded={tabLoaded} />}
             </ErrorBoundary>
           )}
         </div>

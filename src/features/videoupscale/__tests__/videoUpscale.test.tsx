@@ -37,7 +37,7 @@ import {
 } from "../upscaleLogic";
 import { clearUpscaleRequest, peekUpscaleRequest, requestUpscale } from "../upscaleSource";
 import { upscaleSourceOf } from "../../video/VideoGalleryTab";
-import { tabViewFor } from "../../../app/tabViews";
+import { loadTabView, tabViewFor } from "../../../app/tabViews";
 import { VideoUpscaleView } from "../../../app/VideoTabs";
 
 const noop = () => undefined;
@@ -409,7 +409,8 @@ describe("Video Gallery hand-off and tab wiring", () => {
     expect(peekUpscaleRequest()).toBeNull();
   });
 
-  it("renders the Upscale view for its tab id", () => {
+  it("renders the Upscale view for its tab id", async () => {
+    await loadTabView("video-upscale");
     expect(tabViewFor("video-upscale")).toBe(VideoUpscaleView);
   });
 });

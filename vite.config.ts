@@ -7,6 +7,9 @@ export default defineConfig({
   // One dependency cache per checkout and per server. The default (node_modules/.vite) is shared by
   // every worktree that links node_modules, and two dev servers writing it at once leave the app blank.
   cacheDir: process.env.CHAOSENGINE_VITE_CACHE_DIR || path.resolve(__dirname, ".vite-cache"),
+  // The tabs are files of their own (src/app/tabViews.ts), but the styles stay one sheet: a sheet that came with a tab
+  // would land after all the others and win over them.
+  build: { cssCodeSplit: false },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

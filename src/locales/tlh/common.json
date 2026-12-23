@@ -1751,5 +1751,8 @@
     "download": null,
     "downloadPause": null,
     "downloadDelete": null
+  },
+  "tabLoad": {
+    "failed": null
   }
 }

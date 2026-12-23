@@ -11,7 +11,7 @@ export interface LoadModelDeps {
   setError: (msg: string | null) => void;
   setBusyAction: (label: string | null) => void;
   /** The model a load started in this window is for. The workspace says which only when it is read again. */
-  setLoadingModelName: (name: string | null) => void;
+  setLoadingModelName: Dispatch<string | null>;
   setWorkspace: Dispatch<WorkspaceData>;
   setActiveTab: (request: TabRequest) => void;
   launchSettings: LaunchPreferences;
@@ -25,6 +25,9 @@ export interface LoadModelDeps {
   }) => { speculativeDecoding: boolean; treeBudget: number };
 }
 
+/** The chats in it are rows without their messages: this window's own stay. */
+const keepChats = (ws: WorkspaceData) => (current: WorkspaceData) => ({ ...ws, chatSessions: current.chatSessions });
+
 /** Load a model into the runtime; polls the workspace when the request times out. */
 export async function performLoadModel(
   payload: LoadModelPayload,
@@ -36,7 +39,8 @@ export async function performLoadModel(
   } = deps;
   setError(null);
   setBusyAction(payload.busyLabel ?? "Loading model...");
-  setLoadingModelName(payload.modelName ?? payload.modelRef);
+  const loadingName = payload.modelName ?? payload.modelRef;
+  setLoadingModelName(loadingName);
   try {
     const sanitizedSpeculative = sanitizeSpeculativeForModel({
       backend: payload.backend ?? "auto",
@@ -87,13 +91,13 @@ export async function performLoadModel(
           try {
             const ws = await getWorkspace();
             if (ws.runtime.loadedModel?.ref === payload.modelRef || ws.runtime.loadedModel?.runtimeTarget === payload.path) {
-              setWorkspace(ws);
+              setWorkspace(keepChats(ws));
               loadSucceeded = true;
               loadErrorMessage = null;
               loadedRuntime = ws.runtime;
               break;
             }
-            if (ws.server.loading) { setWorkspace(ws); continue; }
+            if (ws.server.loading) { setWorkspace(keepChats(ws)); continue; }
             break;
           } catch { /* backend unreachable */ }
         }
@@ -107,7 +111,7 @@ export async function performLoadModel(
       // Not waited for: reading it all takes seconds, and the model is ready for the message that waits for it. The
       // reply to that message may end before this is read, so the chats stay as they are here.
       void getWorkspace()
-        .then((ws) => setWorkspace((current) => ({ ...ws, chatSessions: current.chatSessions })))
+        .then((ws) => setWorkspace(keepChats(ws)))
         .catch(() => undefined);
       if (payload.nextTab) setActiveTab(payload.nextTab);
       return { ok: true, runtime: loadedRuntime };
@@ -124,6 +128,7 @@ export async function performLoadModel(
     return { ok: false, error: detail };
   } finally {
     setBusyAction(null);
-    setLoadingModelName(null);
+    // Another model picked meanwhile is loading now: its name stays.
+    setLoadingModelName((now) => (now === loadingName ? null : now));
   }
 }

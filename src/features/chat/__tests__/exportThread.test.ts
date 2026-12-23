@@ -43,6 +43,11 @@ describe("exportThread", () => {
     expect(parsed.session.messages).toHaveLength(2);
   });
 
+  it("the JSON leaves out how the window keeps up with the backend", () => {
+    const { session } = JSON.parse(buildJson(makeSession({ messageCount: 2, rev: "a", shownRev: "a", unread: true })));
+    expect(session).toEqual(JSON.parse(JSON.stringify(makeSession())));
+  });
+
   it("builds plain text with role headers", () => {
     const txt = buildTxt(makeSession());
     expect(txt).toContain("Test Thread");

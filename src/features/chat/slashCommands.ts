@@ -138,10 +138,4 @@ export function matchSlashCommands(draft: string, ctx: SlashCommandContext): Sla
   });
 }
 
-/** Find an exact command match for a draft, ignoring trailing whitespace. */
-export function findExactCommand(draft: string): SlashCommand | undefined {
-  const trimmed = draft.trim().toLowerCase();
-  return SLASH_COMMANDS.find((cmd) => cmd.command === trimmed);
-}
-
 export type { ExportFormat };

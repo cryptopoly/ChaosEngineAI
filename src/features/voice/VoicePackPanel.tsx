@@ -18,7 +18,7 @@ import type { VoicePackJob } from "./setup/voicePackJob";
 import { kokoroInstalled, runtimePartsSummary, voicePackMode } from "./voicePackState";
 import { appConfirmAction } from "../../utils/appConfirm";
 
-export { InstallLog, InstallProgress, useVoicePackJob, type VoicePackJob } from "./setup/voicePackJob";
+export { InstallProgress, useVoicePackJob } from "./setup/voicePackJob";
 
 function formatInstalledAt(value: string | null | undefined): string {
   if (!value) return "";

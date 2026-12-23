@@ -11,8 +11,6 @@ import type { ProjectTabId } from "../projectRoute";
 import type { UseStoryboardResult } from "../useStoryboard";
 import type { UseStoryboardRenderResult } from "../useStoryboardRender";
 
-export type { OverviewExtras } from "./overview/extras";
-
 export interface FlowStepProps {
   story: UseStoryboardResult;
   project: StoryboardProject;

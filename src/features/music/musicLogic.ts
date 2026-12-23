@@ -255,11 +255,6 @@ export function stripFromEstimate(
   };
 }
 
-/** The extra time a cold worker needs, for the strip's tooltip text; 0 when the model is loaded. */
-export function coldStartSeconds(response: MusicEstimateResponse | null | undefined): number {
-  return response && !response.estimate.warm ? response.estimate.coldStartSeconds : 0;
-}
-
 /** True when a run is waiting behind another job (the Studio shows "Queued"). */
 export function isQueued(progress: MusicProgressSnapshot | null | undefined): boolean {
   return Boolean(progress?.queue?.waiting);

@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { Ref } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
@@ -9,7 +9,6 @@ import type { ChatMessage, ChatSession, ChatThinkingMode, ModelCapabilities, Mod
  * surface and is forwarded as a prop to consumers like the ChatComposer.
  */
 type WarmModelType = WarmModel;
-import type { ChatModelOption } from "../../types/chat";
 import type { DetachedTurn } from "./detachedTurn";
 import { ChatSidebar, ChatThreadList } from "./ChatSidebar";
 import { Drawer } from "../../components/Drawer";
@@ -176,11 +175,6 @@ export interface ChatTabProps {
   onBrowseDiscover?: () => void;
   onOpenModels?: () => void;
 }
-
-// Avoid an unused-import diagnostic — ChatModelOption is still part of
-// the wider chat type vocabulary; keeping the import registered here
-// preserves the module's surface for downstream Phase 2 work.
-type _ChatModelOptionRef = ChatModelOption;
 
 export function ChatTab({
   sortedChatSessions: allChatSessions,

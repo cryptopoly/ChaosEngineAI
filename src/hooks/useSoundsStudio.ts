@@ -126,5 +126,3 @@ export function useSoundsStudio({ backendOnline, variant, runtime, refreshRuntim
 
   return { form, setForm, replaceForm, estimate, run, running: run.running, progress, generate, cancel, dismissError, forgetResults };
 }
-
-export type UseSoundsStudio = ReturnType<typeof useSoundsStudio>;

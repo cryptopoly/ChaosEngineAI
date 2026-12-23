@@ -37,11 +37,6 @@ export function normalizeDiscoverSearchText(value: string): string {
   return normalized.replace(DISCOVER_SEARCH_PUNCT_RE, " ").trim().replace(/\s+/g, " ");
 }
 
-export function discoverSearchTokens(query: string): string[] {
-  const normalized = normalizeDiscoverSearchText(query);
-  return normalized ? normalized.split(" ") : [];
-}
-
 /** What a query has to find: one phrase per typed word, so "qwen4" needs
  * "qwen 4" side by side and a "4" elsewhere (Q4_K_M) does not count. A bare
  * number typed on its own belongs to the word before it ("qwen 4"). */

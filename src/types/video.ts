@@ -287,8 +287,3 @@ export interface VideoGenerationResponse {
   outputs: VideoOutputArtifact[];
   runtime?: VideoRuntimeStatus;
 }
-
-export interface VideoGenerationCachePayload {
-  cacheStrategy?: VideoCacheStrategyId | null;
-  cacheRelL1Thresh?: number | null;
-}

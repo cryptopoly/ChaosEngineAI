@@ -130,10 +130,6 @@ export async function deleteSession(sessionId: string): Promise<void> {
 // Generate / cancel / streaming
 // ---------------------------------------------------------------------------
 
-export async function generateChat(payload: GeneratePayload): Promise<GenerateResponse> {
-  return await postJson<GenerateResponse>("/api/chat/generate", payload, WHOLE_REPLY_MS);
-}
-
 export type ChatStreamPhase = "prompt_eval" | "finishing_stopped" | "generating";
 
 /** Why a streamed reply failed, for what the page does next. */
@@ -459,9 +455,6 @@ export async function fetchStudioTurn(sessionId: string): Promise<StudioTurn> {
   return fetchJson<StudioTurn>(`/api/chat/studio/sessions/${encodeURIComponent(sessionId)}/turn`, 10000);
 }
 
-/** How a project lead may render: asking each time, or carrying on without asking for some hours. */
-export type KeepGoingGrant = "auto" | "manual";
-
 export async function fetchStudioJob(jobId: string): Promise<StudioJob> {
   const result = await fetchJson<{ job: StudioJob }>(`/api/chat/studio/jobs/${encodeURIComponent(jobId)}`, 10000);
   return result.job;
@@ -506,11 +499,6 @@ export async function uploadSessionDocument(sessionId: string, file: File): Prom
   }
   const result = await response.json();
   return result.document;
-}
-
-export async function listSessionDocuments(sessionId: string): Promise<SessionDocument[]> {
-  const result = await fetchJson<{ documents: SessionDocument[] }>(`/api/chat/sessions/${encodeURIComponent(sessionId)}/documents`);
-  return result.documents;
 }
 
 export async function deleteSessionDocument(sessionId: string, docId: string): Promise<void> {

@@ -6,11 +6,5 @@
  * The Board and the Shots page import from here.
  */
 export { ShotVariations, type ShotVariationsProps } from "./ShotVariations";
-export { MoreVariationsDialog, type MoreVariationsDialogProps } from "./MoreVariationsDialog";
-export {
-  canMoreClips,
-  canMoreStills,
-  takeGroups,
-  type TakeGroup,
-  type VariationAction,
-} from "./variationsLogic";
+export { MoreVariationsDialog } from "./MoreVariationsDialog";
+export type { VariationAction } from "./variationsLogic";

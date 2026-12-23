@@ -25,7 +25,7 @@ import {
 } from "../api";
 import type { DownloadStatus } from "../api";
 import type { MusicInstallJob, MusicModelFamily, MusicRuntimeStatus } from "../types";
-import { DOWNLOAD_POLL_MS, MAX_POLL_FAILURES, flattenVariants, pickDefaultVariant, pollDelay } from "../features/music/musicLogic";
+import { MAX_POLL_FAILURES, flattenVariants, pickDefaultVariant, pollDelay } from "../features/music/musicLogic";
 import type { MusicMode } from "../features/music/musicLogic";
 
 const INSTALL_POLL_MS = 1500;
@@ -372,5 +372,3 @@ export function useMusicRuntime(
     deleteDownload,
   };
 }
-
-export type UseMusicRuntime = ReturnType<typeof useMusicRuntime>;

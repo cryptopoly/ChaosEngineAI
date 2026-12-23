@@ -14,7 +14,6 @@ import {
   transcribeBlob,
   startVoiceInstall,
   saveVoiceSettings,
-  synthesizeSpeech,
   transcribeAudio,
   speakVoice,
   VoiceApiError,
@@ -76,23 +75,6 @@ describe("voice api client", () => {
     await expect(transcribeAudio(new FormData())).rejects.toThrow(
       "Transcription failed with status 500",
     );
-  });
-
-  it("sends synthesis parameters as JSON and returns the audio blob", async () => {
-    const wav = new Blob(["RIFF"], { type: "audio/wav" });
-    const fetchMock = stubFetch(() => ({ ok: true, blob: async () => wav }));
-
-    await expect(synthesizeSpeech("Hi there", "bf_emma", 1.25)).resolves.toBe(wav);
-
-    const init = requestTo(fetchMock, "/api/voice/synthesize");
-    expect(init.method).toBe("POST");
-    expect(JSON.parse(init.body as string)).toEqual({ text: "Hi there", voice: "bf_emma", speed: 1.25 });
-    expect(new Headers(init.headers).get("Content-Type")).toBe("application/json");
-  });
-
-  it("throws the backend detail when synthesis fails", async () => {
-    stubFetch(() => ({ ok: false, status: 400, text: async () => "Unknown voice 'zz'" }));
-    await expect(synthesizeSpeech("x", "zz", 1)).rejects.toThrow("Unknown voice 'zz'");
   });
 
   it("lists the Library with the search and kind as query parameters", async () => {

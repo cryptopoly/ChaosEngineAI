@@ -7,7 +7,7 @@
  */
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { storyboardOps } from "../../../api";
+import { runStoryboardOp } from "../../../api";
 import { CandidateModelNote } from "../WaitingModelHelp";
 import { PaletteSwatches } from "../PaletteSwatches";
 import { ReferenceImagePicker } from "../ReferenceImagePicker";
@@ -53,7 +53,7 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
     let id: string | null = null;
     try {
       const ok = await story.call?.(async (projectId, revision) => {
-        const payload = await storyboardOps.addReference(projectId, revision, { kind: "style", name: "" });
+        const payload = await runStoryboardOp(projectId, revision, "add_reference", { kind: "style", name: "" });
         id = payload.project.references.styles?.[0]?.id ?? null;
         return payload;
       });

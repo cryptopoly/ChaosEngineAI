@@ -116,10 +116,6 @@ export async function cancelMusicGeneration(): Promise<boolean> {
   return (await request<{ cancelled: boolean }>("POST", "/api/music/cancel", {}, 10000)).cancelled;
 }
 
-export async function preloadMusicModel(modelId: string | null): Promise<MusicRuntimeStatus> {
-  return (await request<{ runtime: MusicRuntimeStatus }>("POST", "/api/music/preload", { modelId }, null)).runtime;
-}
-
 // Copy now: the weight files a link could not place (D-100)
 
 export async function startMusicWeightCopy(): Promise<MusicWeightCopyStatus> {
@@ -132,10 +128,6 @@ export async function getMusicWeightCopyStatus(): Promise<MusicWeightCopyStatus>
 
 export async function cancelMusicWeightCopy(): Promise<MusicWeightCopyStatus> {
   return await request<MusicWeightCopyStatus>("POST", "/api/music/weights/copy/cancel", {}, 10000);
-}
-
-export async function unloadMusicModel(): Promise<MusicRuntimeStatus> {
-  return (await request<{ runtime: MusicRuntimeStatus }>("POST", "/api/music/unload", {}, 30000)).runtime;
 }
 
 /** Makes the track(s); resolves when the run is finished, rejects with `detail` otherwise. An hour: ACE Music's first start on a GPU alone can take 20 minutes. */
@@ -186,10 +178,6 @@ export async function getMusicLibrary(query = "", tag = ""): Promise<MusicLibrar
   return await request<MusicLibraryListResponse>("GET", `/api/music/library${suffix}`, undefined, 20000);
 }
 
-export async function getMusicLibraryItem(id: string): Promise<MusicLibraryItem> {
-  return await request<MusicLibraryItem>("GET", `/api/music/library/${encodeURIComponent(id)}`);
-}
-
 export async function updateMusicLibraryItem(
   id: string,
   patch: { title?: string; tags?: string[] },
@@ -226,10 +214,6 @@ export async function getMusicInstallStatus(): Promise<MusicInstallJob> {
 
 export async function cancelMusicInstall(): Promise<MusicInstallJob> {
   return await request<MusicInstallJob>("POST", "/api/music/install/cancel", {});
-}
-
-export async function getMusicSettings(): Promise<MusicSettings> {
-  return await request<MusicSettings>("GET", "/api/music/settings");
 }
 
 export async function saveMusicSettings(patch: { idleUnloadMinutes?: number; outputDirectory?: string }): Promise<MusicSettings> {

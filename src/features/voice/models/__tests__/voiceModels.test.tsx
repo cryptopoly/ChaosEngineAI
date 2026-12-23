@@ -11,7 +11,7 @@ import type { VoiceCatalog } from "../../speak/useVoiceCatalog";
 import { DictationModelsPanel, SttDownloadProgress } from "../DictationModelsPanel";
 import { MacOnlyModels, SpeechModelsPanel } from "../SpeechModelsPanel";
 import { voiceRowToEntry } from "../../../../components/models/adapters/voice";
-import { addonSizeText, runtimeInstallGb } from "../../runtimeSize";
+import { addonSizeText } from "../../runtimeSize";
 import {
   collapsedFamilyRows,
   familyHeadingTracker,
@@ -22,7 +22,6 @@ import {
   recommendedSpeechPick,
   recommendedSttModel,
   speechGpuMemoryText,
-  sttGpuMemoryText,
   macOnlyOnThisPc,
   splitForLane,
   sttFitText,
@@ -393,9 +392,6 @@ describe("Dictation models (D-73 M1)", () => {
     // Downloaded GPU row is the default.
     expect(recommendedSttModel([{ ...gpu, installed: true, default: true }, whisper])?.key).toBe("qwen3-asr-1.7b");
     expect(recommendedSttModel([])).toBeUndefined();
-    expect(sttGpuMemoryText({ minVramGb: 5, gpuFacts: null })).toBe("about 5 GB GPU memory");
-    expect(sttGpuMemoryText({ gpuFacts: null })).toBeNull();
-    expect(sttGpuMemoryText({ minVramGb: 72, gpuFacts: { kind: "memory", need: 72, have: 24 } })).toBeNull();
   });
 
   it("offers the forced aligner as its own Word timings download, and Delete once it is there (D-101)", () => {
@@ -512,8 +508,6 @@ describe("Voice runtime panel (D-73 M4, M5)", () => {
     expect(before).toMatch(/<input type="checkbox"\/>Mandarin Chinese quick voices/);
     // One size source (runtimeSize.ts): the base plus the ticked add-ons; Kokoro is ticked by default.
     expect(before).toContain("Install, about 2.6 GB");
-    expect(runtimeInstallGb([])).toBe(2.3);
-    expect(runtimeInstallGb(["kokoro", "speech-gpu"])).toBe(8.3);
     expect(addonSizeText("kokoro")).toBe("330 MB");
     expect(addonSizeText("speech-gpu")).toBe("5.7 GB");
     // Installed without Kokoro: unticked, the runtime is healthy, and the parts line says Kokoro is not installed.

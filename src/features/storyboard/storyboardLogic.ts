@@ -14,9 +14,6 @@ import { castOutOf } from "./castLock";
 import { roundSeconds, shotSeconds } from "./planLogic";
 import { noModelText, waitingBothText, waitingText } from "./WaitingModelHelp";
 
-// The open project now lives in the Projects route (D-65); these stay importable from here for one release.
-export { readOpenProjectId, writeOpenProjectId } from "./projectRoute";
-
 // ---- failed requests ----
 export type FailureOutcome =
   | { kind: "conflict"; project: StoryboardProject }

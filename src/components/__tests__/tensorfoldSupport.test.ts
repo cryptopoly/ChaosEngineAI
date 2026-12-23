@@ -9,7 +9,6 @@ import {
   tensorfoldEngaged,
   tensorfoldLaunchInfoFor,
   tensorfoldMemoryShortfall,
-  tensorfoldModelList,
   tensorfoldNotOffered,
   type TensorfoldInfo,
 } from "../tensorfoldSupport";
@@ -169,14 +168,9 @@ describe("optional extras (image input, structured output)", () => {
   });
 });
 
-describe("tensorfoldModelList() / isTensorfoldRepo()", () => {
-  it("lists the registry's checkpoints", () => {
-    expect(tensorfoldModelList(makeInfo())).toEqual([DENSE, FLASH, GEMMA]);
-    expect(tensorfoldModelList(undefined)).toEqual([]);
-  });
-
+describe("isTensorfoldRepo()", () => {
   it("tests membership exactly", () => {
-    const models = tensorfoldModelList(makeInfo());
+    const models = [DENSE, FLASH, GEMMA];
     expect(isTensorfoldRepo(models, [GEMMA.toLowerCase()])).toBe(true);
     expect(isTensorfoldRepo(models, ["mlx-community/gemma-4-26b-a4b-it-5bit"])).toBe(false);
     expect(isTensorfoldRepo([], [DENSE])).toBe(false);

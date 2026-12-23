@@ -35,7 +35,7 @@ vi.mock("../../../../api", async (original) => ({
   ...(await original<object>()),
   requestStoryboardCandidates: api.request,
   uploadStoryboardPicture: api.upload,
-  storyboardOps: { addReference: api.addReference },
+  runStoryboardOp: api.addReference,
 }));
 vi.mock("../style/candidatesApi", () => ({
   listCandidateJobs: api.list,

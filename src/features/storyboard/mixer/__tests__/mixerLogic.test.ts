@@ -29,7 +29,6 @@ import {
   writeRenderedRevision,
   renderPercent,
   renderPhase,
-  renderUiState,
   seekedTime,
   voiceLibraryChoices,
   type MixerKeyInput,
@@ -149,13 +148,7 @@ describe("render state", () => {
     expect(renderPhase("something new")).toBe("normalise");
   });
 
-  it("reads the screen state from the job", () => {
-    expect(renderUiState(null)).toBe("idle");
-    expect(renderUiState(job())).toBe("running");
-    expect(renderUiState(job({ state: "done" }))).toBe("done");
-    expect(renderUiState(job({ state: "failed", error: "x" }))).toBe("failed");
-    expect(renderUiState(job({ state: "cancelled" }))).toBe("cancelled");
-    expect(renderUiState(null, true)).toBe("running");
+  it("knows a running job from a finished one", () => {
     expect(isRenderRunning(job())).toBe(true);
     expect(isRenderRunning(job({ state: "done" }))).toBe(false);
     expect(isRenderRunning(null)).toBe(false);

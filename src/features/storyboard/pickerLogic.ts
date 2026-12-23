@@ -1,13 +1,10 @@
 /**
  * Pure rules for the Cast picture picker (D-65): what each source offers (the Image gallery, this project's
- * shot stills), which dropped or pasted files are pictures, and the four-picture limit. No React here so the
- * rules are unit-tested directly.
+ * shot stills) and which dropped or pasted files are pictures. No React here so the rules are unit-tested directly.
  */
 import type { ImageOutputArtifact, StoryboardProject } from "../../types";
 import { takePlaces } from "./variations/variationsLogic";
 
-/** Pictures per character or place (front, side, detail...). Mirrors MAX_REF_IMAGES in models.py. */
-export const MAX_PICTURES = 4;
 /** Gallery and still grids show this many at a time; "Show more" adds as many again. */
 export const PICKER_GRID_LIMIT = 24;
 

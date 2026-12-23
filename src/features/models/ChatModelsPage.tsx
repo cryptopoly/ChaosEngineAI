@@ -45,7 +45,6 @@ import { chatFilterGroups } from "./chatFilters";
 import { chatSortOptions } from "./chatSort";
 import { HUB_GRID, HUB_GRID_NARROW, useHubTable } from "./hub/useHubTable";
 
-export type { ChatLaunchAction } from "./ChatModelRow";
 export { chatLaunchActions } from "./ChatModelRow";
 export { chatSortOptions } from "./chatSort";
 

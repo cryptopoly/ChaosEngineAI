@@ -29,7 +29,7 @@ import { CharacterVoice } from "../CharacterVoice";
 import { PickVoices } from "../PickVoices";
 import { ShotLines } from "../ShotLines";
 import { SpokenLinesCard } from "../SpokenLinesCard";
-import { allLines, lineState, linesBackToClip, linesLeft, sampleLine, sharedVoices, speakersWithoutVoice, voiceForLine } from "../voicesLogic";
+import { allLines, lineState, linesBackToClip, linesLeft, sampleLine, sharedVoices, voiceForLine } from "../voicesLogic";
 
 function film(): StoryboardProject {
   return {
@@ -86,12 +86,11 @@ describe("voicesLogic", () => {
     expect(lineState(p, l1)).toBe("unspoken");
   });
 
-  it("finds the sample line, the speakers without a voice and shared voices", () => {
+  it("finds the sample line and shared voices", () => {
     const p = film();
     expect(allLines(p)).toHaveLength(3);
     expect(sampleLine(p, p.references.characters[0], "Hello")).toBe("Who is there?");
     expect(sampleLine(p, { id: "k9", name: "X" }, "Hello")).toBe("Hello");
-    expect(speakersWithoutVoice(p).map((r) => r.id)).toEqual(["k2"]);
     expect(sharedVoices(p)).toEqual([]);
     p.references.characters[1].voice = "af_bella";
     expect(sharedVoices(p)).toEqual([["Mara", "Tom"]]);

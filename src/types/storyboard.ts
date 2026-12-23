@@ -632,8 +632,6 @@ export interface StoryboardReadiness {
 
 /** The steps of the flow (schema 4), in order; `song` and `lipsync` only for a film cut to a song. */
 export type StoryboardStageId = "overview" | "song" | "style" | "cast" | "shots" | "pictures" | "clips" | "lipsync" | "timeline" | "export";
-/** Stage ids before the step flow; `LEGACY_STAGE_IDS` in `guide/stageLogic.ts` maps each to its step. */
-export type StoryboardLegacyStageId = "look" | "drafts" | "final" | "sound" | "check";
 export type StoryboardStageStatus = "not-started" | "in-progress" | "done" | "needs-attention";
 
 /** The step bar's short status line as a code and its numbers (`backend_service/storyboard/stages.py`). */

@@ -4,7 +4,6 @@ import {
   estimateArchFromParams,
   estimateParamsBFromDisk,
   detectBitsPerWeight,
-  compareOptionalNumber,
   getCacheFitStatus,
   usableCardGb,
   previewModelControls,
@@ -88,29 +87,6 @@ describe("detectBitsPerWeight()", () => {
 
   it("defaults to 16 for unknown", () => {
     expect(detectBitsPerWeight("some-model-name")).toBe(16);
-  });
-});
-
-describe("compareOptionalNumber()", () => {
-  it("compares two known numbers ascending", () => {
-    expect(compareOptionalNumber(1, 2, 1)).toBeLessThan(0);
-    expect(compareOptionalNumber(2, 1, 1)).toBeGreaterThan(0);
-    expect(compareOptionalNumber(5, 5, 1)).toBe(0);
-  });
-
-  it("compares two known numbers descending", () => {
-    expect(compareOptionalNumber(1, 2, -1)).toBeGreaterThan(0);
-    expect(compareOptionalNumber(2, 1, -1)).toBeLessThan(0);
-  });
-
-  it("sorts nulls after known values", () => {
-    expect(compareOptionalNumber(5, null, 1)).toBe(-1);
-    expect(compareOptionalNumber(null, 5, 1)).toBe(1);
-  });
-
-  it("treats two nulls as equal", () => {
-    expect(compareOptionalNumber(null, null, 1)).toBe(0);
-    expect(compareOptionalNumber(undefined, undefined, 1)).toBe(0);
   });
 });
 

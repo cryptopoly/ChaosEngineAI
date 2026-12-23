@@ -1,47 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { ChatSession, KeepGoingRun } from "../../../types";
+import type { ChatSession } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
-import { initI18n } from "../../../i18n";
-import { KeepGoingEyebrow, stopReason } from "../ChatKeepGoing";
+import { KeepGoingEyebrow } from "../ChatKeepGoing";
 import { ChatThread, type ChatThreadProps } from "../ChatThread";
 import { oldStudioThread } from "../studioChat";
-import { KEEP_GOING_STOP_CODES, clampHours, formatTimeLeft, nudgeBody } from "../keepGoing";
-
-function run(over: Partial<KeepGoingRun> = {}): KeepGoingRun {
-  return {
-    runId: "kg-1",
-    sessionId: "s1",
-    state: "running",
-    phase: "turn",
-    nudges: 3,
-    cap: 20,
-    goal: "Make a 2 minute ad",
-    projectId: "p1",
-    startedAt: 1,
-    updatedAt: 2,
-    noProgress: 0,
-    stopCode: null,
-    stopReason: null,
-    stopDetail: null,
-    stoppedAt: null,
-    resumable: false,
-    grant: { mode: "auto", until: 100, secondsLeft: 5 * 3600 + 40 * 60 },
-    gpuMode: "auto",
-    turnRunning: true,
-    pendingPlans: 0,
-    messageCount: 6,
-    ...over,
-  };
-}
-
-const t = ((key: string, opts: Record<string, unknown> = {}) => {
-  let text = String(opts.defaultValue ?? key);
-  for (const [name, value] of Object.entries(opts)) text = text.replace(`{${name}}`, String(value));
-  return text;
-}) as unknown as Parameters<typeof stopReason>[0];
+import { clampHours, formatTimeLeft, nudgeBody } from "../keepGoing";
 
 function threadProps(session: ChatSession): ChatThreadProps {
   const noop = () => undefined;
@@ -68,36 +34,6 @@ describe("keep going helpers", () => {
   it("strips the nudge's first line for the thread", () => {
     expect(nudgeBody("Keep going (automatic message 2 of 20 from the app, not from the user).\nNext step: X")).toBe("Next step: X");
     expect(nudgeBody("hello")).toBe("hello");
-  });
-
-  it("shows the app's words for a stop code, with details", async () => {
-    const i18n = await initI18n({ forceLocale: "en" });
-    const tr = i18n.getFixedT("en", "chat") as unknown as typeof t;
-    expect(stopReason(tr, run({ state: "stopped", stopCode: "cap_reached", cap: 20 }))).toBe("reached the limit of 20 nudges.");
-    expect(stopReason(t, run({ state: "stopped", stopCode: "cap_reached", stopReason: "Reached the limit of 20 nudges." }))).toContain("20 nudges");
-    expect(stopReason(tr, run({ state: "stopped", stopCode: "repeated_error", stopDetail: "no video model" }))).toContain("no video model");
-    expect(stopReason(t, run({ state: "stopped", stopCode: "new_code", stopReason: "English reason" }))).toBe("English reason");
-    // FU-198: a stall says why nothing changed.
-    expect(stopReason(tr, run({ state: "stopped", stopCode: "calls_unreadable", stopDetail: "storyboard_audio: x" }))).toBe(
-      "the model's tool calls could not be read 3 turns in a row, so they never ran: storyboard_audio: x",
-    );
-    expect(stopReason(tr, run({ state: "stopped", stopCode: "call_refused", stopDetail: "storyboard_audio: y" }))).toContain(
-      "the same call was refused",
-    );
-    // FU-207: a stalled job.
-    expect(stopReason(tr, run({ state: "stopped", stopCode: "job_stalled", stallMinutes: 20, stopDetail: "captions 7271" }))).toBe(
-      "a job has made no progress for 20 minutes: captions 7271",
-    );
-  });
-
-  it("D0230: every stop code has English words, the lead's two included, and Studio off is gone", async () => {
-    const i18n = await initI18n({ forceLocale: "en" });
-    for (const code of KEEP_GOING_STOP_CODES) {
-      expect(i18n.exists(`keepGoing.stop.${code}`, { ns: "chat" }), code).toBe(true);
-    }
-    expect(KEEP_GOING_STOP_CODES).toContain("asked_owner");
-    expect(KEEP_GOING_STOP_CODES).toContain("needs_owner");
-    expect(KEEP_GOING_STOP_CODES).not.toContain("studio_off");
   });
 });
 

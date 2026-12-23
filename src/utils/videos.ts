@@ -90,19 +90,6 @@ export function videoDeleteRepoKind(variant: VideoModelVariant, repo: string): V
   return "primary";
 }
 
-export function videoDeleteLabelForRepo(variant: VideoModelVariant, repo: string, fallback = "Delete model"): string {
-  switch (videoDeleteRepoKind(variant, repo)) {
-    case "gguf":
-      return "Delete shared GGUF download";
-    case "textEncoder":
-      return "Delete shared text encoder download";
-    case "component":
-      return "Delete shared component download";
-    default:
-      return fallback;
-  }
-}
-
 export function videoVariantMatchesDiscoverFilters(
   variant: VideoModelVariant,
   taskFilter: VideoDiscoverTaskFilter,

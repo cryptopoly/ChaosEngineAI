@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  discoverSearchTokens,
   discoverTextMatches,
   extractHuggingFaceRepoIdFromQuery,
   capabilityMeta,
@@ -65,17 +64,13 @@ describe("Discover search helpers", () => {
     expect(normalizeDiscoverSearchText(" Qwen3-Coder.Next 32B ")).toBe("qwen 3 coder next 32 b");
   });
 
-  it("splits normalized tokens for token-based matching", () => {
-    expect(discoverSearchTokens("qwen next 32b")).toEqual(["qwen", "next", "32", "b"]);
-  });
-
   it("extracts repo ids from Hugging Face model URLs", () => {
     expect(extractHuggingFaceRepoIdFromQuery("https://huggingface.co/Qwen/Qwen3.6-35B-A3B")).toBe("Qwen/Qwen3.6-35B-A3B");
     expect(extractHuggingFaceRepoIdFromQuery("https://hf.co/Qwen/Qwen3.6-35B-A3B")).toBe("Qwen/Qwen3.6-35B-A3B");
   });
 
-  it("normalizes Hugging Face URLs into search tokens", () => {
-    expect(discoverSearchTokens("https://huggingface.co/Qwen/Qwen3.6-35B-A3B")).toEqual(["qwen", "qwen", "3", "6", "35", "b", "a", "3b"]);
+  it("normalizes Hugging Face URLs", () => {
+    expect(normalizeDiscoverSearchText("https://huggingface.co/Qwen/Qwen3.6-35B-A3B")).toBe("qwen qwen 3 6 35 b a 3b");
   });
 
   it("matches families across name, variant, and repo text", () => {

@@ -261,7 +261,6 @@ export type {
 export type {
   VideoCacheStrategyId,
   VideoCatalogResponse,
-  VideoGenerationCachePayload,
   VideoGenerationPayload,
   VideoGenerationResponse,
   VideoModelFamily,
@@ -276,8 +275,6 @@ export type { GenerationProgressSnapshot } from "./types/progress";
 
 export type {
   HubError,
-  HubFile,
-  HubFileListResponse,
   HubKind,
   HubModel,
   HubQuant,
@@ -313,7 +310,6 @@ export type {
   SpeakBody,
   SpeakResult,
   VoiceErrorAction,
-  VoiceErrorBody,
   VoiceErrorCode,
   VoiceErrorExtra,
   VoiceErrorInfo,

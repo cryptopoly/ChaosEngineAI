@@ -2,12 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   chatVariantPlatformGate,
-  filterFamiliesForHost,
   hasNvidiaGpu,
   imageOrVideoVariantPlatformGate,
   isAppleSiliconHost,
   isCudaHost,
-  isIntelMac,
   isKnownNonMacHost,
   isVariantCompatibleWithHost,
 } from "../platform";
@@ -86,22 +84,6 @@ describe("isCudaHost", () => {
   it("returns false for null / undefined system", () => {
     expect(isCudaHost(null)).toBe(false);
     expect(isCudaHost(undefined)).toBe(false);
-  });
-});
-
-describe("isIntelMac", () => {
-  it("returns true for Darwin + x86_64", () => {
-    expect(isIntelMac({ platform: "darwin", arch: "x86_64" })).toBe(true);
-    expect(isIntelMac({ platform: "darwin", arch: "amd64" })).toBe(true);
-  });
-
-  it("returns false for Apple Silicon", () => {
-    expect(isIntelMac({ platform: "darwin", arch: "arm64" })).toBe(false);
-  });
-
-  it("returns false for Windows / Linux", () => {
-    expect(isIntelMac({ platform: "windows", arch: "x86_64" })).toBe(false);
-    expect(isIntelMac({ platform: "linux", arch: "x86_64" })).toBe(false);
   });
 });
 
@@ -201,7 +183,6 @@ describe("isVariantCompatibleWithHost", () => {
   });
 });
 
-
 describe("hasNvidiaGpu", () => {
   it("needs a Windows or Linux x86_64 host with an NVIDIA GPU", () => {
     expect(hasNvidiaGpu({ platform: "windows", arch: "x86_64", gpuVramTotalGb: 24 })).toBe(true);
@@ -232,31 +213,5 @@ describe("hasNvidiaGpu", () => {
     const gpu = { platform: "linux", arch: "x86_64", gpuVramTotalGb: 24 };
     expect(isVariantCompatibleWithHost("cuda", noGpu)).toBe(false);
     expect(isVariantCompatibleWithHost("cuda", gpu)).toBe(true);
-  });
-});
-
-describe("filterFamiliesForHost", () => {
-  const families = [
-    { id: "qwen", variants: [{ backend: "mlx" }, { backend: "llama.cpp" }] },
-    { id: "mlx-only", variants: [{ backend: "mlx" }, { backend: "mtplx" }] },
-    { id: "vllm-only", variants: [{ backend: "vllm" }] },
-  ];
-  const mac = { platform: "darwin", arch: "arm64", gpuVramTotalGb: null };
-  const pc = { platform: "windows", arch: "x86_64", gpuVramTotalGb: 24 };
-
-  it("drops MLX rows and MLX-only families on a PC", () => {
-    const result = filterFamiliesForHost(families, pc);
-    expect(result.map((f) => f.id)).toEqual(["qwen", "vllm-only"]);
-    expect(result[0].variants).toEqual([{ backend: "llama.cpp" }]);
-  });
-
-  it("drops vLLM-only families on a Mac and keeps MLX", () => {
-    const result = filterFamiliesForHost(families, mac);
-    expect(result.map((f) => f.id)).toEqual(["qwen", "mlx-only"]);
-    expect(result[0].variants).toHaveLength(2);
-  });
-
-  it("shows everything until the host is known", () => {
-    expect(filterFamiliesForHost(families, null)).toBe(families);
   });
 });

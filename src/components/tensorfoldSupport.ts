@@ -143,12 +143,7 @@ export function tensorfoldEngaged(
   return launch.support.tier === "exclusive" || speculativeDecoding;
 }
 
-/** Repo ids of every checkpoint TensorFold serves, for the Discover / My Models filters. */
-export function tensorfoldModelList(info: TensorfoldInfo | null | undefined): string[] {
-  return info?.supportedModels ?? [];
-}
-
-/** Exact, case-insensitive membership test against ``tensorfoldModelList``. */
+/** Exact, case-insensitive membership test against the checkpoints TensorFold serves. */
 export function isTensorfoldRepo(
   models: readonly string[] | null | undefined,
   candidates: Array<string | null | undefined>,

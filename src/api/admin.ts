@@ -89,12 +89,6 @@ export interface DiagnosticsSnapshot {
   };
 }
 
-export interface DiagnosticsLogTail {
-  path: string | null;
-  lines: string[];
-  lineCount: number;
-}
-
 export interface ReextractRuntimeResult {
   path: string | null;
   deleted: boolean;
@@ -106,13 +100,6 @@ export async function fetchDiagnosticsSnapshot(): Promise<DiagnosticsSnapshot> {
   // scans, which on a slow NTFS volume can add a few seconds. Plenty of
   // headroom beyond the typical ~500ms.
   return await fetchJson<DiagnosticsSnapshot>("/api/diagnostics/snapshot", 60000);
-}
-
-export async function fetchDiagnosticsLogTail(lines = 200): Promise<DiagnosticsLogTail> {
-  return await fetchJson<DiagnosticsLogTail>(
-    `/api/diagnostics/log-tail?lines=${encodeURIComponent(lines)}`,
-    15000,
-  );
 }
 
 export async function reextractRuntime(): Promise<ReextractRuntimeResult> {

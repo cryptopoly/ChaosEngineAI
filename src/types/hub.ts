@@ -81,22 +81,3 @@ export interface HubReadme {
   truncated: boolean;
   error: HubError | null;
 }
-
-export interface HubFile {
-  path: string;
-  sizeBytes: number;
-  sizeGb: number;
-  kind: "weight" | "vision_projector" | "config" | "tokenizer" | "readme" | "template" | "other";
-}
-
-export interface HubFileListResponse {
-  repo: string;
-  files: HubFile[];
-  totalSizeBytes: number;
-  totalSizeGb: number;
-  license: string | null;
-  tags: string[];
-  pipelineTag: string | null;
-  lastModified: string | null;
-  warning?: string | null;
-}

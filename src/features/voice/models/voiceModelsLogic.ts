@@ -170,12 +170,6 @@ export function recommendedSttModel(models: SttModel[]): SttModel | undefined {
   );
 }
 
-/** "about 5 GB GPU memory" for a GPU speech to text row with a figure; null for Whisper, the Mac and rows this GPU cannot run. */
-export function sttGpuMemoryText(model: Pick<SttModel, "minVramGb" | "gpuFacts">, t: T = tStudio): string | null {
-  if (model.minVramGb == null || model.gpuFacts) return null;
-  return t("voice.models.pick.gpuMemory", { defaultValue: "about {gb} GB GPU memory", gb: model.minVramGb });
-}
-
 /** The speech model the Models page opens with: the natural voice model that runs here, else the Kokoro quick voices. */
 export type SpeechPick = { kind: "model"; row: VoiceModelRow } | { kind: "kokoro" };
 

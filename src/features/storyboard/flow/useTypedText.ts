@@ -11,8 +11,6 @@ import type { UseStoryboardResult } from "../useStoryboard";
 import { UnsavedTextNotice } from "../useUnsavedText";
 import { OtherTextNotice } from "./OtherTextNotice";
 
-export type { TextOp } from "../typedWords";
-
 export interface TypedTextOptions extends FieldOptions {
   story: UseStoryboardResult;
   /** Which text of the project this is (`fieldText` in `typedWords.ts`). */

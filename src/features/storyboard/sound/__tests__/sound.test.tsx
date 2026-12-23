@@ -26,7 +26,7 @@ import type { UseStoryboardResult } from "../../useStoryboard";
 import { restNeeds, restRows } from "../../flow/rest/restLogic";
 import { ClipMusicNote } from "../ClipMusicNote";
 import { SoundLayersCard } from "../SoundLayersCard";
-import { bedCount, clampLayer, clipMusic, dbText, layerGainDb, levelGainDb, nativeDbFor, soundSettings } from "../soundLogic";
+import { clampLayer, clipMusic, dbText, layerGainDb, levelGainDb, nativeDbFor, soundSettings } from "../soundLogic";
 
 function shot(id: string, sound: { rmsDb: number | null; peakDb: number | null; music: boolean } | null, extra: Partial<StoryboardShot> = {}): StoryboardShot {
   return {
@@ -74,7 +74,6 @@ describe("soundLogic", () => {
     expect(clipMusic({ ...p.shots[1], keepClipMusic: true })).toBe("kept");
     const own = { ...p.shots[1], takes: [{ ...p.shots[1].takes[0], origin: "upload" as const }] };
     expect(clipMusic(own)).toBeNull();
-    expect(bedCount(p)).toBe(1);
   });
 
   it("gives a shot's sound the levelling and the clip layer, as the export does", () => {

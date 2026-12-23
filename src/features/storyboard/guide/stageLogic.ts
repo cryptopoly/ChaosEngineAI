@@ -2,14 +2,13 @@
  * The step bar's rules (the step flow, schema 4; the audit's stage rail before it), without React so they are
  * unit-tested directly. The backend decides each step's status, short status line, sentence and action code
  * (`guide.stages`, `backend_service/storyboard/stages.py`); this file decides only what the app does with them: which
- * steps show, which one is current, how each one reads, where each action code goes (one of the project's steps, or
- * the batch the run bar would start), and which step an old stage id is now.
+ * steps show, which one is current, how each one reads, and where each action code goes (one of the project's steps, or
+ * a batch).
  */
 import type {
   StoryboardBatchWhat,
   StoryboardGuide,
   StoryboardGuideAction,
-  StoryboardLegacyStageId,
   StoryboardProject,
   StoryboardShot,
   StoryboardStage,
@@ -29,25 +28,6 @@ export type StageDestination =
   | { kind: "tab"; tab: ProjectTabId }
   | { kind: "batch"; batch: StageBatch; tab: ProjectTabId }
   | { kind: "resume"; tab: ProjectTabId };
-
-/** Stage ids from before the step flow, and the step each one is now (as `stages.LEGACY_STAGE_IDS`). */
-export const LEGACY_STAGE_IDS: Record<StoryboardLegacyStageId, StoryboardStageId> = {
-  look: "style",
-  drafts: "pictures",
-  final: "clips",
-  sound: "timeline",
-  check: "export",
-};
-
-/** A stage id, old or new, as the step it is now; null for anything else. */
-export function normalizeStageId(value: unknown): StoryboardStageId | null {
-  if (typeof value !== "string") return null;
-  if ((STAGE_IDS as readonly string[]).includes(value)) return value as StoryboardStageId;
-  return Object.prototype.hasOwnProperty.call(LEGACY_STAGE_IDS, value) ? LEGACY_STAGE_IDS[value as StoryboardLegacyStageId] : null;
-}
-
-/** The steps in order (as `stages.STAGE_IDS`). */
-export const STAGE_IDS: readonly StoryboardStageId[] = ["overview", "song", "style", "cast", "shots", "pictures", "clips", "lipsync", "timeline", "export"];
 
 /**
  * Where each action code goes. The song, its cut plan and lip sync live in the Shots step's Song section, so every

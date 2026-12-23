@@ -5,7 +5,6 @@
  * applied as ordinary ops (`apply_plan`, `edit_shot`, `plan_changes`) so Undo works.
  */
 import type {
-  StoryboardPlanChanges,
   StoryboardPlannedShot,
   StoryboardProjectPayload,
 } from "../types";
@@ -110,11 +109,6 @@ export interface StoryboardRework extends StoryboardModelFacts {
   why: string;
 }
 
-export interface StoryboardDirection extends StoryboardModelFacts, StoryboardProjectPayload {
-  reply: string;
-  changes: StoryboardPlanChanges;
-}
-
 export interface StoryboardChatTurn {
   role: "user" | "assistant";
   text: string;
@@ -150,8 +144,4 @@ export async function reworkStoryboardShot(
   history: StoryboardChatTurn[],
 ): Promise<StoryboardRework> {
   return await request("POST", `${base(projectId)}/rework`, { shotId, message, history }, PLAN_TIMEOUT_MS);
-}
-
-export async function directStoryboardPlan(projectId: string, message: string): Promise<StoryboardDirection> {
-  return await request("POST", `${base(projectId)}/direct`, { message }, PLAN_TIMEOUT_MS);
 }

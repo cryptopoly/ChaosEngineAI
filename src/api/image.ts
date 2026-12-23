@@ -85,8 +85,9 @@ export async function getImageGenerationProgress(): Promise<GenerationProgressSn
 // Downloads
 // ---------------------------------------------------------------------------
 
-export async function downloadImageModel(repo: string): Promise<DownloadStatus> {
-  const result = await postJson<{ download: DownloadStatus }>("/api/images/download", { repo });
+/** ``modelId`` says whose file to fetch when a repo holds the file of more than one row. */
+export async function downloadImageModel(repo: string, modelId?: string): Promise<DownloadStatus> {
+  const result = await postJson<{ download: DownloadStatus }>("/api/images/download", modelId ? { repo, modelId } : { repo });
   return result.download;
 }
 

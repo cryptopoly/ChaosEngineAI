@@ -227,6 +227,7 @@ def _start_reserved(
             "downloadedGb": downloaded_gb,
             "totalGb": total_gb,
             "error": friendly_error,
+            **({"file": model_file} if model_file else {}),
         }
         with state._lock:
             if _stopped():
@@ -292,7 +293,7 @@ def _start_reserved(
     # A caller that names its files (GPU dictation rows skip the .nemo archive and pictures) sizes the bar with
     # those files, not the whole repo. The Hub listing is top level only, so a pattern with a folder is left alone.
     if selection is not None:
-        total_gb = _bytes_to_gb(selection["bytes"])
+        total_gb, pinned_catalog_gb = _bytes_to_gb(selection["bytes"]), None
     elif allow_patterns and not pinned_catalog_gb and not any("/" in pattern for pattern in allow_patterns):
         try:
             named_bytes = matched_size_bytes(_hub_repo_files(repo).get("files") or [], allow_patterns)
@@ -704,10 +705,10 @@ def cancel_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
 
     note = hub_selection.read(repo)
     scope_patterns = (
-        _video_repo_allow_patterns(repo)
+        (hub_selection.patterns_for(note) if note else None)
+        or _video_repo_allow_patterns(repo)
         or _image_repo_allow_patterns(repo)
         or music_repo_allow_patterns(repo)
-        or (hub_selection.patterns_for(note) if note else None)
         or text_repo_allow_patterns(repo)
     )
     downloaded_gb = _bytes_to_gb(_hf_repo_downloaded_bytes(repo, scope_patterns) + _companion_downloaded_bytes(repo))
@@ -760,11 +761,16 @@ def delete_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
             only_pick = bool(note and hub_selection.missing_files(repo_cache_dir, note)) and (
                 hub_selection.discard_selection_files(repo)
             )
-            if only_pick:
+            # One that failed before it wrote anything (no connection, a full disk): nothing but its record goes.
+            failed = str(current.get("file") or "") if current and current.get("state") == "failed" else ""
+            only_record = bool(failed) and not only_pick and hub_selection.never_started(repo_cache_dir, failed)
+            if only_record:
+                pass
+            elif only_pick:
                 removed_local_data = True
             else:
                 unload_repo_from_runtimes(state, repo, repo_cache_dir)
-            if not only_pick and repo_cache_dir.exists():
+            if not (only_pick or only_record) and repo_cache_dir.exists():
                 import shutil as _shutil
 
                 _shutil.rmtree(repo_cache_dir)

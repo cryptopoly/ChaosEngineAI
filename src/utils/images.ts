@@ -80,6 +80,12 @@ export function imageDownloadRepo(variant: Pick<ImageModelVariant, "repo" | "nun
   return variant.nunchakuRepo || variant.repo;
 }
 
+/** The one file a row runs from in its own GGUF repo, which may hold other rows' files too (FLUX 3 Klein, 8-bit and
+ * 4-bit). Null for a row whose download is its whole repo. */
+export function imageDownloadFile(variant: Pick<ImageModelVariant, "repo" | "ggufRepo" | "ggufFile">): string | null {
+  return variant.ggufRepo === variant.repo ? variant.ggufFile ?? null : null;
+}
+
 export function imageRuntimeKind(label?: string | null) {
   const lowered = (label ?? "").toLowerCase();
   if (lowered.includes("placeholder")) return "placeholder";

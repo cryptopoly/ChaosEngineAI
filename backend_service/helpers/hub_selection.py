@@ -171,6 +171,14 @@ def missing_files(repo_dir: Path, selection: dict[str, Any]) -> list[str]:
     return [name for name in selection["files"] if name not in present]
 
 
+def never_started(repo_dir: Path, model_file: str) -> bool:
+    """Whether a picked download left nothing here, and the repo holds another model that was there before it."""
+    from backend_service.helpers.hub_quants import is_model_file
+
+    note, present = read_note(repo_dir), present_files(repo_dir)
+    return (note is None or note["file"] != model_file) and model_file not in present and any(map(is_model_file, present))
+
+
 def preferred_model_file(directory: Path, model_files: list[Path]) -> Path | None:
     """The picked quant's first part among ``model_files``, when it is on disk."""
     repo_dir = repo_dir_of(directory)

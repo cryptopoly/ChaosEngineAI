@@ -6,6 +6,11 @@ export function buildDownloadStatusMap(statuses: DownloadStatus[]): Record<strin
   return Object.fromEntries(statuses.map((status) => [status.repo, status]));
 }
 
+/** Whether a download fetches another file of the repo than ``file``, the one this row runs from: not this row's then. */
+export function isOtherFile(download: DownloadStatus | null | undefined, file: string | null | undefined): boolean {
+  return Boolean(download?.file && file && download.file !== file);
+}
+
 export function pendingDownloadStatus(repo: string, existing?: DownloadStatus | null): DownloadStatus {
   return {
     repo,

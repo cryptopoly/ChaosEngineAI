@@ -33,6 +33,7 @@ from backend_service.helpers.image_validation import (
     _nunchaku_download_validation_error,
     _nunchaku_generation_block,
     _nunchaku_variant_for_pack,
+    _sdcpp_gguf_files,
     _transformer_weights_present,
 )
 from backend_service.app import (
@@ -252,10 +253,11 @@ def download_image_model(request: Request, body: DownloadModelRequest) -> dict[s
     from backend_service.catalog import IMAGE_MODEL_FAMILIES
     from backend_service.helpers.engine_presence import download_refused
 
-    refused = download_refused([
+    rows = [
         row for family in IMAGE_MODEL_FAMILIES for row in family["variants"]
         if body.repo == (row.get("nunchakuRepo") or row["repo"])
-    ])
+    ]
+    refused = download_refused(rows)
     if refused:
         raise HTTPException(status_code=409, detail=refused)
     # A Nunchaku variant downloads under its pack repo; the base repo's text encoders and VAE come along.
@@ -265,6 +267,11 @@ def download_image_model(request: Request, body: DownloadModelRequest) -> dict[s
                 body.repo, validation_error_fn=_nunchaku_download_validation_error,
             )
         }
+    # A repo with the file of more than one row (FLUX 3 Klein, 8-bit and 4-bit): the asked row's file alone.
+    files = _sdcpp_gguf_files(body.repo)
+    if len(files) > 1:
+        asked = next((row["ggufFile"] for row in rows if row["id"] == body.modelId), files[0])
+        return {"download": state.start_download(body.repo, model_file=asked)}
     return {"download": state.start_download(body.repo)}
 
 

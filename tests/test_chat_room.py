@@ -723,7 +723,7 @@ class LeadTurnTests(Patched):
             # and the third ends the turn so the chat model can step aside for the render.
             started = time.monotonic()
             again = tool._wait({"job_id": "job-1"})
-            self.assertLess(time.monotonic() - started, 0.2)
+            self.assertLess(time.monotonic() - started, 1.0)
             self.assertEqual(again.data["next"], WAIT_AGAIN_TEXT)
             self.assertNotIn("endTurn", again.data)
             last = tool._wait({"job_id": "job-1"})

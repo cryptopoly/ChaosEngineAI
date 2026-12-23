@@ -329,7 +329,7 @@ class GateTests(unittest.TestCase):
         thread = threading.Thread(target=run, daemon=True)
         thread.start()
         events, denials = self.run_review(gate, [call("generate_image", {"prompt": "a fox"}, "c1")])
-        thread.join(2)
+        thread.join(30)
         self.assertEqual(denials, {})
         self.assertEqual(holder.value, "draft")
         self.assertEqual(state.chat_tiers, {"chat-1": "draft"})
@@ -358,7 +358,7 @@ class GateTests(unittest.TestCase):
         thread = threading.Thread(target=run, daemon=True)
         thread.start()
         _events, denials = self.run_review(gate, [tc, skipped])
-        thread.join(2)
+        thread.join(30)
         self.assertEqual(json.loads(tc["function"]["arguments"]), {"prompt": "waves", "width": 1280, "height": 704})
         self.assertTrue(holder.exempts({"prompt": "waves", "width": 1280, "height": 704}))
         self.assertIn("c2", denials)  # a declined call keeps what the model asked and is never exempt

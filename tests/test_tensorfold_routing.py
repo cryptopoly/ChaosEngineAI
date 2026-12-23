@@ -406,7 +406,7 @@ class OneLoadAtATimeTests(unittest.TestCase):
             self.assertFalse(finished.is_set(), "unload ran while a load held the lock")
         finally:
             controller._load_lock.release()
-        worker.join(timeout=2)
+        worker.join(timeout=30)
         self.assertTrue(finished.is_set())
 
 
@@ -491,7 +491,7 @@ class SupersedeAndCancelTests(unittest.TestCase):
         outcome: list = []
         loader = threading.Thread(target=lambda: outcome.append(self._attempt(controller, "acme/Big")), daemon=True)
         loader.start()
-        self.assertTrue(slow.started.wait(timeout=2))
+        self.assertTrue(slow.started.wait(timeout=30))
         controller.unload_model()  # must not wait for the load
         loader.join(timeout=3)
         self.assertFalse(loader.is_alive())

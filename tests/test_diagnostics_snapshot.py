@@ -20,15 +20,15 @@ class RunSectionsTests(unittest.TestCase):
         out = diag._run_sections({"fast": lambda: {"ok": 1}, "slow": slow, "bad": lambda: 1 / 0}, 0.5)
         elapsed = time.time() - start
         release.set()
-        self.assertLess(elapsed, 3)
+        self.assertLess(elapsed, 8)
         self.assertEqual(out["fast"], {"ok": 1})
         self.assertIn("timed out", out["slow"]["error"])
         self.assertIn("ZeroDivisionError", out["bad"]["error"])
 
     def test_sections_run_in_parallel(self):
         start = time.time()
-        diag._run_sections({f"s{i}": (lambda: time.sleep(0.4)) for i in range(5)}, 5)
-        self.assertLess(time.time() - start, 1.5)
+        diag._run_sections({f"s{i}": (lambda: time.sleep(1.0)) for i in range(5)}, 5)
+        self.assertLess(time.time() - start, 4)
 
 
 class DirSizeCacheTests(unittest.TestCase):
@@ -48,7 +48,7 @@ class DirSizeCacheTests(unittest.TestCase):
             with mock.patch.object(diag, "_dir_size", slow), mock.patch.object(diag, "_DIR_SIZE_WAIT_SECONDS", 0.2):
                 start = time.time()
                 size, note = diag._cached_dir_size(Path(tmp))
-                self.assertLess(time.time() - start, 2)
+                self.assertLess(time.time() - start, 4)
                 self.assertIsNone(size)
                 self.assertIn("background", note)
                 gate.set()

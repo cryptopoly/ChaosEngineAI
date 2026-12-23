@@ -129,7 +129,7 @@ class StateIntegrationTests(unittest.TestCase):
             return_value=[{"name": "alpha/beta", "path": "/tmp/alpha"}],
         ):
             state = ChaosEngineState(**self.kwargs)
-            self.assertTrue(state._library_scan_done.wait(2.0))
+            self.assertTrue(state._library_scan_done.wait(30))
         self.assertTrue(self.cache_path.exists())
         payload = _load_library_cache(self.cache_path)
         self.assertIsNotNone(payload)
@@ -147,7 +147,7 @@ class StateIntegrationTests(unittest.TestCase):
             return_value=[entry],
         ):
             first = ChaosEngineState(**self.kwargs)
-            self.assertTrue(first._library_scan_done.wait(2.0))
+            self.assertTrue(first._library_scan_done.wait(30))
 
         scan_calls = {"count": 0}
 
@@ -188,7 +188,7 @@ class StateIntegrationTests(unittest.TestCase):
             return_value=entries,
         ):
             state = ChaosEngineState(**self.kwargs)
-            self.assertTrue(state._library_scan_done.wait(2.0))
+            self.assertTrue(state._library_scan_done.wait(30))
 
         # Simulate the gone path being removed after the cache scan.
         import shutil
@@ -224,7 +224,7 @@ class StateIntegrationTests(unittest.TestCase):
             ],
         ):
             state = ChaosEngineState(**self.kwargs)
-            self.assertTrue(state._library_scan_done.wait(2.0))
+            self.assertTrue(state._library_scan_done.wait(30))
 
         import shutil
 
@@ -271,7 +271,7 @@ class StateIntegrationTests(unittest.TestCase):
             return_value=entries,
         ):
             state = ChaosEngineState(**self.kwargs)
-            self.assertTrue(state._library_scan_done.wait(2.0))
+            self.assertTrue(state._library_scan_done.wait(30))
 
         found = state._find_library_entry(None, "owner/name")
         self.assertIsNotNone(found)

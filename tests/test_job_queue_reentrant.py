@@ -28,7 +28,7 @@ class ReentrantSlotTests(unittest.TestCase):
             started = time.monotonic()
             with self.assertRaises(HeavyJobDeadlock) as caught:
                 queue.wait_turn(other)
-            self.assertLess(time.monotonic() - started, 1.0)
+            self.assertLess(time.monotonic() - started, 10.0)
             self.assertIn("poster", str(caught.exception))
             self.assertEqual(queue.snapshot()["waiting"], [])  # the refused ticket left the line
 

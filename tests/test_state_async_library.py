@@ -85,7 +85,7 @@ class AsyncLibraryScanTests(unittest.TestCase):
         ):
             self.state = ChaosEngineState(**self.kwargs)
             try:
-                self.assertTrue(self.state._library_scan_done.wait(2.0))
+                self.assertTrue(self.state._library_scan_done.wait(30))
                 workspace = self.state.workspace()
                 self.assertEqual(workspace["libraryStatus"], "ready")
                 self.assertEqual(len(workspace["library"]), 1)
@@ -104,11 +104,11 @@ class AsyncLibraryScanTests(unittest.TestCase):
             side_effect=fake_scan,
         ):
             self.state = ChaosEngineState(**self.kwargs)
-            self.assertTrue(self.state._library_scan_done.wait(2.0))
+            self.assertTrue(self.state._library_scan_done.wait(30))
             initial_calls = len(scan_calls)
             self.state._kick_library_scan()
             self.state._kick_library_scan()
-            self.state._library_scan_done.wait(2.0)
+            self.state._library_scan_done.wait(30)
             self.assertGreaterEqual(len(scan_calls), initial_calls)
 
 

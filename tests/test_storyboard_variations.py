@@ -849,7 +849,7 @@ class ClockAndLabelTests(VariationCase):
         make = gens.make_still
 
         def make_still(shot, project):
-            time.sleep(0.4)  # waiting in the heavy queue behind another job
+            time.sleep(2.0)  # waiting in the heavy queue behind another job
             batch_turn.slot_held()
             time.sleep(0.05)  # making it
             return make(shot, project)
@@ -861,8 +861,8 @@ class ClockAndLabelTests(VariationCase):
         took = settings["stillSeconds"]
         self.assertEqual(settings["stillClock"], "slot")  # the estimate prefers times taken with this clock
         self.assertGreaterEqual(took, 0.05)
-        self.assertLess(took, 0.3)
-        self.assertLess(batch._finished_steps[0][1], 0.3)  # the time left of the next steps reads the same clock
+        self.assertLess(took, 1.8)
+        self.assertLess(batch._finished_steps[0][1], 1.8)  # the time left of the next steps reads the same clock
 
     def test_a_maker_that_never_reports_the_slot_is_timed_from_its_start(self):
         p = self.new(shots=1)

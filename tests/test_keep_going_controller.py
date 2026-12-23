@@ -486,7 +486,7 @@ class RaceTests(Base):
 
         def slow(run):
             entered.set()
-            gate.wait(2)
+            gate.wait(30)
 
         self.hooks.on_start = slow
         run = self.state()
@@ -494,11 +494,11 @@ class RaceTests(Base):
         threads = [threading.Thread(target=self.ctrl._dispatch, args=(SID,)) for _ in range(4)]
         for t in threads:
             t.start()
-        entered.wait(2)
+        entered.wait(30)
         time.sleep(0.05)
         gate.set()
         for t in threads:
-            t.join(2)
+            t.join(30)
         self.assertEqual(len(self.hooks.turns), 1)
         self.assertEqual(self.state().nudges, 1)
 

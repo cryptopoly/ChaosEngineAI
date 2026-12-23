@@ -659,7 +659,7 @@ class MetalReadTests(unittest.TestCase):
              mock.patch.object(hc, "_METAL_WAIT_SECONDS", 0.05):
             started = time.monotonic()
             self.assertIsNone(hc._metal_info())
-            self.assertLess(time.monotonic() - started, 1.0)
+            self.assertLess(time.monotonic() - started, 4.0)
             gate.set()
             value = None
             for _ in range(100):

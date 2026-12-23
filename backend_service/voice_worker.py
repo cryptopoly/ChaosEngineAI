@@ -306,8 +306,8 @@ def transcribe(request: dict[str, Any]) -> dict[str, Any]:
         if want_words:
             segment["words"] = [_word(w.start, w.end, w.word) for w in (s.words or []) if w.word.strip()]
         segments.append(segment)
-    # Segment texts carry their own leading space (none for CJK).
-    text = " ".join(s["text"] for s in segments) if info.language not in ("zh", "ja", "ko") else "".join(
+    # Chinese and Japanese are written without spaces between sentences; Korean has them.
+    text = " ".join(s["text"] for s in segments) if info.language not in ("zh", "ja") else "".join(
         s["text"] for s in segments
     )
     return {"text": text.strip(), "language": info.language, "segments": segments, "durationS": round(duration, 2)}

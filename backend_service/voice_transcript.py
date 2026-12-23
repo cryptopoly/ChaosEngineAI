@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 # Languages written without spaces between words.
-_NO_SPACE_LANGUAGES = {"zh", "ja", "ko", "th", "lo", "my"}
+_NO_SPACE_LANGUAGES = {"zh", "ja", "th", "lo", "my"}
 
 
 def _speaker_for(start: float, end: float, turns: list[dict[str, Any]]) -> int | None:

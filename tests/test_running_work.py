@@ -85,7 +85,7 @@ STARTS = {
         routes.diagnostics:_cached_dir_size state.__init__:ChaosEngineState._announce_backend_readiness_when_known
         state.__init__:ChaosEngineState._kick_library_scan storyboard.batch:_look_unless_stopped storyboard.look_check:studio_look_later
         storyboard.peaks:_decode_chunks storyboard.proxy:_queue video_runtime.warmup:start_torch_warmup""",
-    "kept on disk and picked up after the restart": "lead.service:watch_kept",
+    "kept on disk and picked up after the restart": "lead.service:watch_kept keep_going.swap_run:keep_aside",
     "the restart itself, or another program that stays open": """
         routes.server:shutdown_server helpers.model_family_payload:_reveal_path_in_file_manager
         routes.html_challenges._helpers:_open_default_app storyboard.longrun:_spawn""",

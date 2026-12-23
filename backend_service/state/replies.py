@@ -259,9 +259,9 @@ class SentThread:
         self.history, self.prompt = with_unanswered_joined(window, prompt)
 
     def cut(self, excess: int | None, since: list[dict[str, Any]] | None = None) -> bool:
-        """Leave out more, for an engine that counted ``excess`` tokens more than its context holds: the estimate was too
-        low for this text. ``since``: what a reply with tools has added to the thread. False when nothing is left to
-        leave out.
+        """Leave out more, for an engine that counted ``excess`` tokens more than its context holds: the estimate was
+        too low for this text. ``since``: what a reply with tools has added to the thread. False when nothing is left
+        to leave out.
 
         What stays may be just the part that holds more than estimated (the newest messages are in another script). So
         twice the excess goes, but never more than leaves a third of the context, which fits whatever the text is: a

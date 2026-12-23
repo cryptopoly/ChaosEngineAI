@@ -279,7 +279,8 @@ class DraftAcceptanceTests(unittest.TestCase):
                     {"choices": [{"delta": {}, "finish_reason": "stop"}]},
                     {"choices": [], "usage": {"prompt_tokens": 9, "completion_tokens": 21}}], OneEachSecond)
                 # From the first piece: the other pieces, the end of the reply, the counts and [DONE].
-                self.assertEqual((chunks[-1].completion_tokens, chunks[-1].tok_s), (21, round(20 / (len(pieces) + 2), 1)))
+                seconds = len(pieces) + 2
+                self.assertEqual((chunks[-1].completion_tokens, chunks[-1].tok_s), (21, round(20 / seconds, 1)))
 
     def test_a_server_that_sends_no_counts_still_gets_a_count(self):
         chunks, _asked = self._streamed(self._engine(""), [

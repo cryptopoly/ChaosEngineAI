@@ -3,7 +3,7 @@
 Reads ``~/.chaosengine/bin/llama-server-turbo.version`` (3-line file:
 commit / branch / build-date written by the build-* scripts) and
 compares against the live HEAD of the upstream branch via
-``git ls-remote``. Result is hour-cached so the Setup tab can poll
+``git ls-remote``. Result is hour-cached so the launch settings can poll
 without rate-limiting GitHub.
 
 Extracted from ``routes/setup/__init__.py`` as part of the v0.8.0 refactor.

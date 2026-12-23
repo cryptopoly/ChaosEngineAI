@@ -423,8 +423,8 @@ def add_message_variant(
     render it side-by-side with the original answer.
 
     The override model must already be loaded as the current
-    runtime — callers should preload via the existing My Models
-    flow before invoking compare. Raising on misalignment keeps
+    runtime — callers should load it before
+    invoking compare. Raising on misalignment keeps
     the contract simple: variant generation never reloads the
     runtime under the user.
 

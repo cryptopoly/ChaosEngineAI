@@ -132,7 +132,7 @@ _INSTALLABLE_PIP_PACKAGES: dict[str, str] = {
     # 26 releases as of v0.5.3 / 2026-04-09). HF transformers + multi-GPU
     # Accelerate hookups. CUDA-side complement to TurboQuant on Apple
     # Silicon. Hooks land separately under cache_compression/kvpress.py
-    # — installable here so the Setup tab can pre-stage the wheel before
+    # — installable here so the wheel can be in place before
     # the integration code goes live.
     "kvpress": "kvpress>=0.5.3",
     # mflux is NOT installable here: it pins mlx >=0.32 and torch >=2.13, which
@@ -253,8 +253,8 @@ _NO_DEPS_PACKAGES = frozenset({"kvpress", "triattention"})
 # "No matching distribution found for triton". The button says so at once instead of running a pip that cannot work.
 _WINDOWS_UNSUPPORTED: dict[str, str] = {
     "vllm": (
-        "vLLM has no Windows build, so it cannot be installed here. Use \"Install vLLM in WSL\" under the "
-        "Boost Pack (needs WSL2 and an NVIDIA driver), or run ChaosEngineAI on Linux."
+        "vLLM has no Windows build, so it cannot be installed here. Use \"Install vLLM in WSL\" under "
+        "Settings > Accelerators (needs WSL2 and an NVIDIA driver), or run ChaosEngineAI on Linux."
     ),
     "triattention": (
         "TriAttention needs triton, which has no Windows build, so it cannot be installed on native Windows. "

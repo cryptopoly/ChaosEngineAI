@@ -98,6 +98,7 @@ class McpBridgeTests(unittest.TestCase):
         is_error, text = call(self.client, "recommend_models", {"kind": "image"}, self.auth())
         self.assertFalse(is_error)
         self.assertIn('"models"', text)
+        self.assertIn("Images > Models", text)
 
     def test_generate_image_runs_job_to_a_path(self):
         access.set_enabled(True)
@@ -151,6 +152,7 @@ class McpBridgeTests(unittest.TestCase):
             is_error, text = call(self.client, "generate_image", {"prompt": "x"}, self.auth())
         self.assertTrue(is_error)
         self.assertIn("recommend_models", text)
+        self.assertIn("Images > Models", text)
 
     def test_failed_job_carries_the_refusal(self):
         from fastapi import HTTPException

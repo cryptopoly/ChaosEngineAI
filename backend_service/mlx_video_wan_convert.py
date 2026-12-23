@@ -177,7 +177,7 @@ def status_for(repo: str) -> WanConvertStatus:
 def list_converted() -> list[WanConvertStatus]:
     """Return ``WanConvertStatus`` for every converted dir under
     ``CONVERT_ROOT`` that maps back to a known supported repo. Useful
-    for the Setup page's "Available Wan MLX runtimes" listing."""
+    for the Wan inventory route."""
     if not CONVERT_ROOT.exists():
         return []
     out: list[WanConvertStatus] = []

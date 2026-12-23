@@ -250,7 +250,7 @@ def _pick_variant(ctx: Any, kind: str, model: str | None) -> dict[str, Any]:
                 raise ToolError(waiting)
             raise ToolError(
                 f"No {kind} model is installed. Call recommend_models with kind '{kind}' and tell the user "
-                "which to download from ChaosEngineAI > Models."
+                f"which to download under {'Images' if kind == 'image' else 'Video'} > Models in ChaosEngineAI."
             )
         model = str(picked["id"])
     rows = bridge_models.installed_models(_state(ctx), kind)

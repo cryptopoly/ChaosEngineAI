@@ -397,7 +397,7 @@ def recommend(state: Any, kind: str, limit: int = 3) -> dict[str, Any]:
     out = {
         "kind": kind,
         "models": list(rows.values())[:limit],
-        "howToGet": "Ask the user to open ChaosEngineAI > Models and download one. Gated models need "
+        "howToGet": f"Ask the user to open {'Images' if kind == 'image' else 'Video'} > Models in ChaosEngineAI and download one. Gated models need "
         "the licence accepted on Hugging Face first.",
     }
     if installed:

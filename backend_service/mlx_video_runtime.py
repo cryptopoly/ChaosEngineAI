@@ -62,7 +62,7 @@ _LTX2_SUPPORTED_REPOS: frozenset[str] = frozenset({
     "prince-canuma/LTX-2.3-dev",
 })
 
-# Backwards-compatible alias. Tests + the Setup page used to import
+# Backwards-compatible alias. Tests import
 # ``_SUPPORTED_REPOS`` directly; keep it pointing at the LTX-2 set so
 # their assertions don't break. Callers that want the full dynamic
 # (LTX-2 + converted-Wan) view should use ``supported_repos()``.
@@ -138,7 +138,7 @@ def supported_repos() -> frozenset[str]:
     - Wan-AI raw checkpoints whose ``mlx_video_wan_convert`` artifacts
       exist on disk (FU-025).
 
-    Exposed so the Setup page and tests can enumerate the supported set
+    Exposed so callers and tests can enumerate the supported set
     without importing the engine class (which would pull in the heavy
     ``video_runtime`` module and its torch-warmup side effects).
     """

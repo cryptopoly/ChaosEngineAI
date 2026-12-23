@@ -107,7 +107,7 @@ def llama_install_hint() -> str:
 
 
 def _resolve_llama_server() -> str | None:
-    # A CUDA build the user installed from Setup (Linux or Windows + NVIDIA) wins over the
+    # A CUDA build the user installed from Settings > Accelerators (Linux or Windows + NVIDIA) wins over the
     # bundled portable build, but only when it actually sees a CUDA device.
     from backend_service.helpers import llama_cuda
 

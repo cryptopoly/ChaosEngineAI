@@ -711,7 +711,7 @@ Installed one by one through `/api/setup/install-package`, instead of `misaki[ja
 
 ## Music (ACE-Step 1.5)
 
-Installed on demand by "Install music pack" (Music > Models) into a separate environment,
+Installed on demand by "Install the music pack" (Music and Audio > Models) into a separate environment,
 `~/.chaosengine/music-venv`; not bundled with the app. Run by `backend_service/music_worker.py`.
 Weights are downloaded by the user into the Hugging Face cache at pinned revisions; none ship with the app.
 

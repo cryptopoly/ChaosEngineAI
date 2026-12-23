@@ -269,7 +269,7 @@ class UpdateSettingsRequest(BaseModel):
     # info. Off by default.
     advancedLogprobs: bool | None = None
     # FU-052 follow-up: list of canonical model refs the user has
-    # starred from the Chat → My Models tab. ``None`` means "leave the
+    # starred from Chat > Models. ``None`` means "leave the
     # current list alone"; an empty list clears all favourites.
     favoriteModelRefs: list[str] | None = None
     # D-34: the machine-generated tag in music files (on by default).

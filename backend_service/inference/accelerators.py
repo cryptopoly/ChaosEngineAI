@@ -1,7 +1,7 @@
 """Probe helpers for CUDA-side accelerator packages (FU-056 Phase 1).
 
 Lazy importability + version probes for the five accelerators the
-Setup tab + per-feature install panels expose:
+Settings > Accelerators + per-feature install panels expose:
 
 - **nunchaku** — SVDQuant 4-bit transformers for FLUX / SD3.5 / Qwen-Image
   (FU-023). Pulled in by ``ImageStudio`` when a DiT pipeline loads with
@@ -244,7 +244,7 @@ def wsl2_available() -> bool:
 #
 # vLLM ships no native Windows wheels; the practical path on a Windows +
 # CUDA box is to install vLLM inside a WSL2 Ubuntu distro and run it
-# there. These three probes feed the Setup tab's WSL bridge panel +
+# there. These three probes feed the WSL bridge panel in Settings +
 # the future engine-routing layer:
 #
 #   - ``wsl_default_distro()`` → string name reported by ``wsl --status``

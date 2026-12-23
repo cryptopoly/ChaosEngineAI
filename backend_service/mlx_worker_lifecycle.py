@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING, Any
 from backend_service.mlx_models import needs_vlm_runtime, vendored_load_kwargs
 from backend_service.mlx_worker_cache import make_mlx_cache
 from backend_service.mlx_worker_diagnostics import _reject_unsupported_quant
+from backend_service.mlx_worker_imports import import_transformers, needs_torch
 from backend_service.mlx_worker_io import emit_progress
 from backend_service.mlx_worker_loader import resolve_local_snapshot
 from backend_service.mlx_worker_prompt import _merge_runtime_notes
@@ -47,8 +48,6 @@ class _DflashSelfCheckFailed(Exception):
 
 
 def load_model(state: WorkerState, request: dict[str, Any]) -> dict[str, Any]:
-    from mlx_lm import load
-
     target = str(request["target"])
     requested_cache_strategy = str(request.get("cacheStrategy", "native"))
     requested_cache_bits = int(request.get("cacheBits", 0))
@@ -104,8 +103,12 @@ def load_model(state: WorkerState, request: dict[str, Any]) -> dict[str, Any]:
     # runtimeNote so the user gets a clear "install mlx-vlm" hint.
     from backend_service.helpers.chat_template import is_multimodal_family
     multimodal_note: str | None = None
-    use_multimodal = is_multimodal_family(target) or needs_vlm_runtime(local_path)
     try:
+        use_multimodal = is_multimodal_family(target)
+        import_transformers(torch=use_multimodal or needs_torch(local_path))
+        from mlx_lm import load
+
+        use_multimodal = use_multimodal or needs_vlm_runtime(local_path)
         # Reject quantisation formats that MLX cannot dequantize.
         _reject_unsupported_quant(local_path)
         if use_multimodal:

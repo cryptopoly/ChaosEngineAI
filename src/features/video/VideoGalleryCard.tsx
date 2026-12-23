@@ -109,7 +109,8 @@ export function VideoGalleryCard({
     t("videoGallery.card.meta.fps", { defaultValue: "{fps} fps", fps: artifact.fps }),
     t("videoGallery.card.meta.clipSeconds", { defaultValue: "{seconds}s clip", seconds: number(clipSeconds) }),
     t("videoGallery.card.meta.steps", { defaultValue: "{count, plural, one {# step} other {# steps}}", count: artifact.steps }),
-    t("videoGallery.card.meta.cfg", { defaultValue: "CFG {value}", value: artifact.guidance }),
+    // 1 or less is no guidance: the model ran without it.
+    ...(artifact.guidance > 1 ? [t("videoGallery.card.meta.cfg", { defaultValue: "CFG {value}", value: artifact.guidance })] : []),
     t("videoGallery.card.meta.seed", { defaultValue: "Seed {value}", value: artifact.seed }),
     t("videoGallery.card.meta.render", { defaultValue: "{seconds}s render", seconds: number(artifact.durationSeconds) }),
   ].join(" · ");

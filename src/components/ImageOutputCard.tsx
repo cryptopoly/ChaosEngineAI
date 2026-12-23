@@ -63,13 +63,15 @@ export function ImageOutputCard({
   const artifactVariant = findImageVariantById(imageCatalog, artifact.modelId);
   const friendlyRuntimeNote = formatImageAccessError(artifact.runtimeNote, artifactVariant);
   const artifactNeedsGatedAccess = isGatedImageAccessError(artifact.runtimeNote);
+  // 1 or less is no guidance. A picture saved before that was kept so has a figure its model never read.
+  const guided = artifact.guidance > 1 && artifactVariant?.acceptsGuidance !== false;
   const figures = [
     `${artifact.width} x ${artifact.height}`,
     ...(artifact.upscale
       ? [upscaledFrom(t, artifact.upscale)]
       : [
           t("imageOutputCard.stepsCount", { defaultValue: "{count} steps", count: artifact.steps }),
-          t("imageOutputCard.cfgLabel", { defaultValue: "CFG {value}", value: artifact.guidance }),
+          ...(guided ? [t("imageOutputCard.cfgLabel", { defaultValue: "CFG {value}", value: artifact.guidance })] : []),
           t("imageOutputCard.seedLabel", { defaultValue: "Seed {value}", value: artifact.seed }),
         ]),
     t("imageOutputCard.durationSeconds", { defaultValue: "{value}s", value: number(artifact.durationSeconds) }),

@@ -123,6 +123,8 @@ export interface VoiceRuntime {
   speakersAvailable: boolean;
   /** The installed pack lacks something this version provides. */
   updateAvailable: boolean;
+  /** What is wrong with the installed pack when the update puts it right (an older backend sends none). */
+  problem?: { code: "torch-too-new"; version: string; message: string } | null;
   sttBackend: string | null;
   ttsBackend: string | null;
   cuda: boolean;

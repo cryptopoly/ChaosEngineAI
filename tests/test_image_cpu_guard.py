@@ -97,6 +97,14 @@ class CpuLoadGuardTests(unittest.TestCase):
             write_snapshot(Path(tmp), "stabilityai/stable-diffusion-xl-base-1.0")
             self.assertAlmostEqual(cpu_held_gb(Path(tmp)) * GB / 1e9, 0.492 + 2.779 + 10.27 + 0.335, delta=0.01)
 
+    def test_a_part_in_one_file_and_in_shards_counts_once(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            part = Path(tmp) / "transformer"
+            for name, size in (("diffusion_pytorch_model.safetensors", 3000), ("diffusion_pytorch_model-00001-of-00002.safetensors", 2000),
+                               ("diffusion_pytorch_model-00002-of-00002.safetensors", 1000)):
+                write_weights(part / name, size, "F32")
+            self.assertAlmostEqual(cpu_held_gb(Path(tmp)) * GB, 3000)
+
     def test_a_gguf_transformer_takes_the_place_of_the_full_one(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             write_snapshot(Path(tmp), "black-forest-labs/FLUX.1-dev")

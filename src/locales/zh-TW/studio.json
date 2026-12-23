@@ -1278,7 +1278,8 @@
       "troubleshootBody": "重新安裝會完整執行一次安裝流程。移除則會釋放磁碟空間;在重新安裝前,語音輸入、朗讀、通話與語音工作室都將停止運作。",
       "updateFeatures": "更新語音執行階段,以啟用對話中的語音通話與逐字稿的說話者標籤(新增約 40 MB 模型;約需一至兩分鐘)。",
       "workerOnly": "語音工作程序,尚無模型",
-      "removeConfirmSetup": "要移除語音執行階段{size}嗎？在重新安裝之前，語音輸入、朗讀、語音通話和語音工作室都將停止運作。已下載的語音轉文字和語音模型、已複製的語音以及圖庫會保留。"
+      "removeConfirmSetup": "要移除語音執行階段{size}嗎？在重新安裝之前，語音輸入、朗讀、語音通話和語音工作室都將停止運作。已下載的語音轉文字和語音模型、已複製的語音以及圖庫會保留。",
+      "updateTorch": "此語音執行階段中的 PyTorch {version} 無法用於英文快速語音和複製語音。更新後會換回可用的版本。"
     },
     "chatVoices": {
       "chooseRead": "選擇朗讀對話回覆的語音",
@@ -1834,7 +1835,8 @@
       "note": "同時會在此資料夾儲存一份以標題命名的副本。",
       "libraryOnly": null,
       "change": null
-    }
+    },
+    "aceMusicTime": "此時間由 ACE Music 的開發者在 M5 Max 上測得。其他 Mac 需要更長時間，有些要十倍以上。"
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"
@@ -1878,7 +1880,7 @@
       "automaticFast": "自動:最快({name})",
       "automaticLook": "自動：維持角色外觀（{name}）",
       "automaticQuality": "自動:最佳品質({name})",
-      "stillTime": "{name}:{width} x {height} 下每張靜態圖約 {time}"
+      "stillTime": "{name}:{width} × {height} 下每張靜態圖約 {time}"
     },
     "editor": {
       "discard": "捨棄變更",
@@ -2060,10 +2062,10 @@
       "draftTimed": "製作草稿 · 約 {time}",
       "withClips": "草稿與片段",
       "draftPer": "每份草稿約 {time}。",
-      "draftTitleChoose": "用 {model} 以 {width} x {height} 快速產生靜態圖。選出你喜歡的鏡頭加入最終輸出，然後執行最終輸出。",
+      "draftTitleChoose": "用 {model} 以 {width} × {height} 快速產生靜態圖。選出你喜歡的鏡頭加入最終輸出，然後執行最終輸出。",
       "finalChosenTimed": "對 {n, plural, other {# 個已選鏡頭}} 進行最終輸出 · 約 {time}",
       "finalChosen": "對 {n, plural, other {# 個已選鏡頭}} 進行最終輸出",
-      "finalChosenTitle": "用 {model} 以 {width} x {height} 重新製作每個已選鏡頭，再用新的靜態圖產生它的片段。",
+      "finalChosenTitle": "用 {model} 以 {width} × {height} 重新製作每個已選鏡頭，再用新的靜態圖產生它的片段。",
       "chooseHint": "在鏡頭上使用「選入最終輸出」，即可把它加入最終輸出。"
     },
     "preview": {
@@ -2211,7 +2213,7 @@
         "pickLabel": "要載入的對話模型",
         "using": "編劇：{name}",
         "vision": "· 會讀取您的圖片",
-        "leadHas": "負責人正在使用對話模型。負責人完成後，它會再次空出。"
+        "leadHas": "「完成剩下的」正在使用對話模型。執行結束後，它會再次空出。"
       },
       "proposal": {
         "confirmTitle": "要取代鏡頭嗎?",
@@ -2450,7 +2452,6 @@
         "review": "你會先檢視剪輯計畫；此時還不會製作任何內容。",
         "cutAgain": "重新剪輯歌曲"
       },
-      "cutSongIntoShots": "把歌曲剪成鏡頭",
       "lipSyncRange": "{min} 秒或更長的鏡頭可以做嘴型同步。它的片段長度為 {clipMin} 到 {clipMax} 秒：短於 {clipMin} 秒的鏡頭會補上無聲的空白來湊足長度。",
       "noteRough": "節奏、節拍和段落是依據起音和響度估算的；請用耳朵確認，必要時編輯段落。",
       "noteHint": "節奏取自音樂庫曲目生成時的節奏；節拍依它放置。",
@@ -2466,7 +2467,19 @@
       "putBack": "放回去",
       "retry": "重試",
       "keepLatest": "保留最新",
-      "discard": "捨棄我的文字"
+      "discard": "捨棄我的文字",
+      "other": {
+        "title": "這段文字在別處也有改動",
+        "note": "您寫的內容會留在輸入框裡並儲存。另一份文字：",
+        "use": "使用這段文字",
+        "keepMine": "保留我的"
+      },
+      "changed": "您寫完之後，這段文字已有改動。",
+      "left": "頁面在儲存之前就關閉了。",
+      "tooLong": "文字太長：最多 {n, number} 個字元。",
+      "tooMany": "這裡已有 {n} 個，已達上限。",
+      "now": "現在",
+      "yours": "您的，未儲存"
     },
     "chip": {
       "noCharacterTitle": "此鏡頭中沒有角色，所以畫面會在沒有角色的情況下產生。開啟鏡頭即可新增。",
@@ -2695,7 +2708,7 @@
       "methodNeedsAddon": "放大附加元件尚未安裝，因此選擇此項時無法開始匯出。請安裝它，或改選「標準拉伸」。",
       "methodOpenUpscale": "開啟「放大」頁籤",
       "anyway": "仍然匯出",
-      "whyLead": "負責人完成前，無法匯出。",
+      "whyLead": "「完成剩下的」結束前，無法匯出。",
       "shape": "畫面比例",
       "shapeLine": "{shape} · {width} × {height} px,依總覽中的設定。",
       "changeShape": "以其他畫面比例匯出",
@@ -3569,18 +3582,21 @@
       "offline": "應用程式的引擎回應前，無法開始。",
       "short": "請再多寫幾個字再開始。"
     },
-    "openHint": "以您寫的內容作為簡介，開啟影片的概覽。您要求之前不會轉譯任何內容。"
+    "openHint": "以您寫的內容作為簡介，開啟影片的概覽。您要求之前不會轉譯任何內容。",
+    "unnamed": "短片"
   },
   "lead": {
     "backToFilm": "返回 {film}",
     "notes": {
-      "title": "備註",
       "castWords": "{n, plural, other {# 張圖片}}是在沒有角色圖片的情況下製作的：影像模型無法使用角色圖片。",
       "castNotMade": "{n, plural, other {# 張圖片}}是在角色圖片之前製作的，因此角色只以文字形式加入。",
       "tries": "鏡頭 {shot} 嘗試了 {tries} 次。",
       "failed": "{n, plural, other {鏡頭 {list} 失敗}}，仍需查看。",
       "picks": "{step}：{n, plural, other {寫作助手的選擇 # 項}}",
-      "noMusicGet": "影片沒有音樂：這台電腦上還沒有能產生音樂的模型。請在「音樂」中取得音樂模型及其資源包。"
+      "noMusicGet": "影片沒有音樂：這台電腦上還沒有能產生音樂的模型。請在「音樂」中取得音樂模型及其資源包。",
+      "picksTitle": "寫作助手的選擇：",
+      "pickOn": "{step}（{n}）",
+      "count": "{n, plural, other {# 則備註}}"
     },
     "status": {
       "setup": "正在等您檢查設定。",
@@ -3588,7 +3604,7 @@
       "renderingEta": "正在製作 {what} · 約剩 {minutes} 分鐘。",
       "rendering": "正在製作 {what}。",
       "renderingPlain": "正在轉譯。",
-      "resting": "負責人在休息。",
+      "resting": "寫作助手在休息。",
       "thinking": "正在想下一步…",
       "question": "有一個問題要問您。",
       "finished": "影片已完成。",
@@ -3596,9 +3612,10 @@
       "export": "匯出",
       "carrying": "自行繼續 · 還剩 {hours} 小時 {minutes} 分鐘。",
       "stop": "停止",
-      "lines": "畫面中的人物在片段裡說出 {inClip} 句台詞，語音朗讀 {voice} 句。"
+      "lines": "畫面中的人物在片段裡說出 {inClip} 句台詞，語音朗讀 {voice} 句。",
+      "finishing": "正在停止。會先完成正在製作的內容，之後不再開始新的。",
+      "drafts": "{n, plural, other {# 個片段是草稿尺寸。可以在「匯出」中按完整尺寸重做。}}"
     },
-    "name": "負責人",
     "pause": {
       "short": {
         "other": "已暫停。",
@@ -3612,7 +3629,7 @@
         "declined": "已暫停：您拒絕了計畫。",
         "unanswered": "已暫停：有計畫沒有得到回答。",
         "long": "已暫停：它已工作很長時間。",
-        "stuck": "已暫停：負責人卡住了。",
+        "stuck": "已暫停：寫作助手卡住了。",
         "owner": "已暫停：需要您來決定。",
         "stalled": "已暫停：轉譯停止了。",
         "failed": "已暫停：對話模型失敗了。",
@@ -3628,11 +3645,11 @@
       }
     },
     "hold": {
-      "making": "負責人正在製作 {what}。",
-      "rendering": "負責人有一個轉譯正在執行。",
-      "waiting": "負責人正在總覽中等您同意。",
-      "working": "負責人正在工作。",
-      "note": "負責人工作期間，無法製作、匯出與載入對話模型。您仍可編輯文字、順序與角色。"
+      "making": "「完成剩下的」正在製作 {what}。",
+      "rendering": "「完成剩下的」有一個轉譯正在執行。",
+      "waiting": "「完成剩下的」正在總覽中等您同意。",
+      "working": "「完成剩下的」正在工作。",
+      "note": "「完成剩下的」工作期間，無法製作、匯出與載入對話模型。您仍可編輯文字、順序與角色。"
     },
     "what": {
       "pictures": "圖片",
@@ -3935,7 +3952,7 @@
       "needBrief": "請先在概覽中寫幾句關於影片的話。",
       "writingShots": "正在寫鏡頭…",
       "add": "新增鏡頭",
-      "kept": "專案主導為這部影片寫了 {n} 個鏡頭。",
+      "kept": "寫作助手為這部影片寫了 {n} 個鏡頭。",
       "keptUse": "使用",
       "keptDrop": "捨棄",
       "landedRedo": "新鏡頭：{n} 個，{seconds} 秒。可隨意修改；復原會找回原來的鏡頭。",
@@ -3954,8 +3971,12 @@
       "uncastAdd": "{count, plural, other {加入角色}}",
       "clipMade": null,
       "whyBrief": null,
-      "whyLead": null,
-      "whyWriter": null
+      "whyLead": "「完成剩下的」正在執行",
+      "whyWriter": null,
+      "redoAsk": "要重寫所有鏡頭嗎？",
+      "redoLoses": "為現有鏡頭製作的內容會隨它們一起離開影片：{pictures} 張圖片和 {clips} 個片段。復原可全部找回。",
+      "nowLocked": "鏡頭 {n} 已鎖定。",
+      "nowUnlocked": "鏡頭 {n} 已解鎖。"
     },
     "timeline": {
       "automatic": "自動",
@@ -4086,7 +4107,6 @@
         "draftClips": "草稿片段",
         "fullClips": "完整尺寸片段",
         "music": "音樂",
-        "noShots": "鏡頭寫好後",
         "noModel": "未知：沒有安裝模型",
         "unknown": "暫時未知",
         "measured": "實測",
@@ -4099,10 +4119,13 @@
         "note": "實測：來自本專案在這台電腦上已產生的鏡次。估算：推算得出，尚未在這裡計時。",
         "musicNote": "音樂的時間來自模型本身的數據。",
         "noLength": "影片有長度後",
-        "waitLength": null,
+        "waitLength": "影片有了長度後，這裡會顯示所需時間。",
         "waitModel": null,
-        "waitShots": null,
-        "waitTimes": null
+        "waitTimes": null,
+        "pricing": "正在計算…",
+        "atLeast": "至少 {time}",
+        "songMusic": "使用附加的歌曲，無需產生",
+        "planned": "還沒有寫好的鏡頭：時間按計畫的 {n, plural, other {# 個鏡頭}}計算。"
       },
       "glance": {
         "title": "影片目前的樣子",
@@ -4128,7 +4151,10 @@
         "otherRange": "影片長度為 5 到 600 秒。",
         "size": "尺寸",
         "sizeNote": "這台電腦用片段模型能做的尺寸。{width} × {height}。",
-        "lengthUnset": null
+        "lengthUnset": null,
+        "titleWanted": "簡介要求有標題卡。在這裡為影片取標題，它就會出現在卡片上。",
+        "titleOnCard": "標題卡會顯示這個名稱。請在這裡為影片取標題。",
+        "titleFromBrief": "片尾卡會顯示這個取自簡介的名稱。如果影片另有標題，請在這裡修改。"
       },
       "template": {
         "title": "鏡頭清單",
@@ -4196,7 +4222,13 @@
         "uncast": "{names} 出現在 {n} 個鏡頭裡，但不在角色裡，所以不同鏡頭裡的臉可能會變。",
         "castInNoShot": "{name} 不在任何鏡頭裡。",
         "noPicture": "{n, plural, other {鏡頭 {shots} 的片段沒有鏡頭圖片，僅憑文字生成，}}因此沒有用到角色和風格圖片：面孔和地點可能變化。請先生成圖片，再重新生成片段。",
-        "unheard": "鏡頭 {shots} 可能沒有說出台詞：片段已產生兩次，台詞仍未被正確聽到。請在片段中改用語音朗讀，或重新產生片段。"
+        "unheard": "鏡頭 {shots} 可能沒有說出台詞：片段已產生兩次，台詞仍未被正確聽到。請在片段中改用語音朗讀，或重新產生片段。",
+        "unsurePictures": "{n, plural, other {鏡頭 {shots} 的圖片可能與文字或圖片模型不符。}}請在「畫面」步驟製作新圖片，或保留現有的。",
+        "smaller": "{n, plural, other {# 個片段}}是在影片改為 {width} × {height} 之前以 {sizes} 製作的。可以按完整尺寸重做，也可以按原樣匯出。",
+        "lengthCards": "片頭卡和片尾卡另加 {length}。",
+        "silentLines": "{n, plural, other {# 句台詞沒有配音，在影片中不會有聲音。}}",
+        "noTitle": "簡介要求有標題卡，但影片還沒有標題，因此沒有加入卡片。請在總覽中為影片命名。",
+        "noTitleOn": "標題卡顯示「{text}」，這是對影片的描述，不是標題。請在總覽中為影片命名。"
       },
       "level": {
         "stop": "會阻止匯出：",
@@ -4230,7 +4262,9 @@
         "takes": "全部 {n} 個鏡次",
         "retry": "重試",
         "words": "編輯文字",
-        "allTakes": "全部畫面和片段（{n}）"
+        "allTakes": "全部畫面和片段（{n}）",
+        "unsure": "這張圖片可能與鏡頭的文字或圖片模型不符：它們可能在圖片生成之後改過。",
+        "keep": "保留這張圖片"
       },
       "goShots": "前往鏡頭",
       "tile": {
@@ -4283,7 +4317,8 @@
       "goClips": "前往片段",
       "noWordsNote": "{n, plural, other {鏡頭 {shots} 還沒有文字，所以製作時會略過。}}",
       "lockedNote": "{n, plural, other {# 個已鎖定的鏡頭沒有圖片，製作時會略過。}}",
-      "writeWords": "寫文字"
+      "writeWords": "寫文字",
+      "referencesOnTop": "尚未製作的風格和角色圖片另計時間。"
     },
     "clips": {
       "row": {
@@ -4349,7 +4384,7 @@
       "doingPlain": "正在完成剩下的",
       "stop": "停止",
       "nothingLeft": "匯出之前的每個步驟都已完成。",
-      "leadAtWork": "負責人正在製作這部影片。",
+      "leadAtWork": "「完成剩下的」正在製作這部影片。",
       "title": "依序完成尚未完成的步驟，每一步選第一張圖。在匯出前停下。",
       "writerPick": "寫作助手的選擇",
       "writerPickTitle": "由「剩下的交給我」選定。選擇另一個即可變更。",
@@ -4400,13 +4435,18 @@
         "voiceModel": "聲音",
         "voicesPicked": "說台詞時選擇",
         "soundModel": "聲音",
-        "inClip": "{n} 句台詞由畫面中的人物用自己的聲音在片段裡說出；只有旁白和畫面外的台詞由語音朗讀。"
+        "inClip": "{n} 句台詞由畫面中的人物用自己的聲音在片段裡說出；只有旁白和畫面外的台詞由語音朗讀。",
+        "reading": "正在讀取還有哪些步驟要做…",
+        "musicWorkPlain": "產生音樂並放好",
+        "totalAtLeast": "至少 {time}",
+        "totalAtLeastPlus": "至少 {time}，另加寫作時間",
+        "notCounted": "未計入（時間未知）：{steps}。"
       },
       "name": "完成剩下的",
       "needsBrief": "請先在總覽中寫簡報:其餘內容都由它產生。",
       "whyBrief": null,
       "whyDone": null,
-      "whyLead": null
+      "whyLead": "「完成剩下的」正在執行"
     },
     "run": {
       "makingPictures": "正在製作畫面",
@@ -4424,7 +4464,10 @@
       "pausedBoth": "畫面和片段已暫停",
       "pausedPicturesCount": "已完成 {done} / {total} 張畫面，還要做 {left} 張",
       "pausedClipsCount": "已完成 {done} / {total} 個片段，還要做 {left} 個",
-      "toMake": "還要做 {n} 個"
+      "toMake": "還要做 {n} 個",
+      "lost": "找不到其鏡頭的檔案，因此無法繼續。請找回這些檔案，或清除這次執行，再在每個鏡頭上重新製作。",
+      "clear": "清除",
+      "clearTitle": "移除這次執行。已做好的保留。"
     },
     "lines": {
       "failed": "無法說出台詞。",
@@ -4457,7 +4500,8 @@
         "pastEnd": "{n} 句台詞超出了影片結尾，{seconds} 秒語音會被截掉。請在鏡頭中縮短台詞，或重新產生這些片段：重新產生的片段會隨台詞加長，最長 8 秒。",
         "pastShot": "{n} 個鏡頭的台詞超出了鏡頭結尾，會壓到下一個鏡頭上。請在鏡頭中縮短台詞，或重新產生這些片段：重新產生的片段會隨台詞加長，最長 8 秒。"
       },
-      "inClip": "在片段中說出"
+      "inClip": "在片段中說出",
+      "said": "{who}：{words}"
     },
     "checks": {
       "label": "產生之前",
@@ -4532,8 +4576,18 @@
       "remake": null
     },
     "make": {
-      "whyLead": null,
+      "whyLead": "「完成剩下的」正在執行",
       "whyLocked": null
+    },
+    "missing": {
+      "badge": "檔案遺失",
+      "find": "尋找檔案",
+      "picture": "此圖片的檔案遺失。",
+      "makePicture": "製作新圖片",
+      "clip": "此片段的檔案遺失。",
+      "makeClip": "製作新片段",
+      "both": "此片段及其圖片的檔案遺失。請先重新製作圖片。",
+      "footage": "你的素材檔案遺失。"
     }
   },
   "colourFinish": {
@@ -4618,11 +4672,23 @@
     "both": null,
     "one": null
   },
+  "memoryRefusal": {
+    "model": "此模型",
+    "modelTotal": "{name} 約需 {need} GB 可用記憶體，而這台電腦總共只有 {total} GB，因此無法在此執行。請選擇更小的模型。",
+    "modelFree": "{name} 約需 {need} GB 可用記憶體，但目前只有 {free} GB 可用。請關閉其他應用程式、卸載其他模型，或選擇更小的模型。",
+    "sizeTotal": "使用 {name} 產生 {width}x{height} 約需 {need} GB 可用記憶體，而這台電腦總共只有 {total} GB。請嘗試 {fitWidth}x{fitHeight} 或更小的尺寸。",
+    "sizeFree": "使用 {name} 產生 {width}x{height} 約需 {need} GB 可用記憶體，但目前只有 {free} GB 可用。請嘗試 {fitWidth}x{fitHeight} 或更小的尺寸，或關閉其他應用程式並卸載模型。",
+    "sizeCard": "使用 {name} 產生 {width}x{height} 約需 {need} GB 可用顯示記憶體，但顯示卡上目前只有 {free} GB 可用。請嘗試 {fitWidth}x{fitHeight} 或更小的尺寸，或關閉其他應用程式並卸載模型。",
+    "low": "目前只有 {free} GB 記憶體可用，至少需要 {need} GB。請卸載模型或關閉其他應用程式，然後再試一次。",
+    "pressure": "這台電腦的記憶體已使用 {percent}%，因此沒有開始執行。請卸載模型或關閉其他應用程式，然後再試一次。"
+  },
   "memoryCheck": {
     "caution": "此次執行約需 {peak} GB，而此處模型可用記憶體為 {free} GB。可能會較慢；請先關閉其他應用程式。",
     "modelTooLarge": "此模型在建議尺寸下約需 {need} GB，而此處模型可用記憶體約為 {free} GB。執行可能失敗或非常慢；較小的模型會更合適。",
     "runTooLarge": "這些設定約需 {peak} GB，而此處模型可用記憶體約為 {free} GB。執行很可能失敗；此模型在建議尺寸下約需 {need} GB。",
-    "overTotal": "此模型約需 {need} GB，超過了這台電腦的全部記憶體，因此無法在此執行。請選擇更小的模型。"
+    "overTotal": "此模型約需 {need} GB，超過了這台電腦的全部記憶體，因此無法在此執行。請選擇更小的模型。",
+    "systemMemory": "此模型送往顯示卡途中約需 {need} GB 系統 RAM，而此處模型可用的約為 {free} GB。執行可能失敗或非常慢；較小的模型會更合適。",
+    "systemMemoryTotal": "此模型送往顯示卡途中約需 {need} GB 系統 RAM，超過了這台電腦的容量，因此無法在此執行。請選擇更小的模型。"
   },
   "engineMissing": {
     "named": "{name}：{reason}",

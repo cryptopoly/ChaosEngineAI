@@ -181,7 +181,7 @@ def _whole_need(variant: dict[str, Any], body: VideoGenerationRequest | None) ->
         return None
 
 
-def _cpu_clip_refusal(variant: dict[str, Any], available_gb: float) -> str | None:
+def _cpu_clip_refusal(variant: dict[str, Any], available_gb: float) -> dict[str, Any] | None:
     """Why the weights of this clip model cannot be loaded on a computer without a graphics card, or None. The picture
     loader has this check of its own; a clip's load has none, and one that does not fit ends the whole backend."""
     from types import SimpleNamespace
@@ -200,7 +200,11 @@ def _cpu_clip_refusal(variant: dict[str, Any], available_gb: float) -> str | Non
     dtype = preferred_torch_dtype(SimpleNamespace(float32="float32", float16="float16", bfloat16="bfloat16"), "cpu")
     gguf = variant.get("ggufFile") and cached_gguf_path(str(variant.get("ggufRepo") or variant["repo"]), str(variant["ggufFile"]))
     held = device.cpu_held_gb(root, {"default": dtype}, transformer_file=gguf or None)
-    return device.cpu_load_refusal(held, available_gb, nvidia_gpu_present())
+    message = device.cpu_load_refusal(held, available_gb, nvidia_gpu_present())
+    return {
+        "code": "memory_gate_video_model_too_large", "message": message,
+        "say": {**device.cpu_load_say(held, available_gb), "name": variant.get("name")},
+    } if message else None
 
 
 def _video_memory_gate(
@@ -268,8 +272,7 @@ def _video_memory_gate(
             run_anyway=run_anyway,
         )
         if refused is None and run_anyway and not resident["reuse"]:
-            held = _cpu_clip_refusal(variant, available_gb)
-            refused = {"code": "memory_gate_video_model_too_large", "message": held} if held else None
+            refused = _cpu_clip_refusal(variant, available_gb)
         return refused, available_gb, pressure_percent
 
     try:
@@ -288,7 +291,7 @@ def _video_memory_gate(
             f"Memory gate refused {action}: {refusal['code']} "
             f"(avail={available_gb:.1f} GB, pressure={pressure_percent:.0f}%).",
         )
-        raise HTTPException(status_code=503, detail=localized_detail(request, refusal["message"]))
+        raise HTTPException(status_code=503, detail={**localized_detail(request, refusal["message"]), "say": refusal["say"]})
 
 
 @router.post("/api/video/preload")

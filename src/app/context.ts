@@ -29,6 +29,7 @@ import type {
   useWorkspace,
 } from "../hooks";
 import type { UseMtplxInstallReturn } from "../hooks/useMtplxInstall";
+import type { EndLoad } from "./useEndLoad";
 
 export type LoadModelPayload = {
   modelRef: string;
@@ -67,6 +68,11 @@ export interface AppTabContext {
   tauriBackend: TauriBackendInfo | null;
   busy: boolean;
   busyAction: string | null;
+  /** The model that this window is loading. */
+  loadingModelName: string | null;
+  /** Cancel load, Unload or Stop has asked the backend to end the load, and it has not ended yet. */
+  endingLoad: boolean;
+  endLoad: EndLoad;
   setError: (msg: string | null) => void;
   refreshWorkspace: WorkspaceHook["refreshWorkspace"];
   setActiveTab: (request: TabRequest) => void;

@@ -16,13 +16,14 @@ with a system banner (``longrun``).
 from __future__ import annotations
 
 import json
-import os
 import threading
 import time
 from pathlib import Path
 from typing import Any, Callable
 
+from backend_service.helpers.atomic_file import write_atomic
 from backend_service.storyboard import longrun
+from backend_service.storyboard.media import REFUSED, MediaError, check_there, make_dir, writing
 from backend_service.storyboard.models import new_id
 
 MANIFEST_VERSION = 1
@@ -55,12 +56,10 @@ def _intermediates(plan: dict[str, Any]) -> list[str]:
 
 
 def _atomic_json(path: Path, data: dict[str, Any]) -> None:
-    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     try:
-        tmp.write_text(json.dumps(data), encoding="utf-8")
-        os.replace(tmp, path)
+        write_atomic(path, json.dumps(data))
     except OSError:
-        tmp.unlink(missing_ok=True)
+        pass  # the render goes on; its next save tries again
 
 
 class RenderJob:
@@ -133,7 +132,7 @@ class RenderJob:
 
     def save(self) -> None:
         work = Path(self.plan["work_dir"])
-        if work.is_dir():
+        if work.is_dir() and (work.parent.parent / "project.json").is_file():  # not in what is left of a deleted project
             _atomic_json(manifest_path(work, self.preview), self.manifest())
             self._saved_at = time.monotonic()
 
@@ -196,16 +195,17 @@ class RenderManager:
     def _run(self, job: RenderJob) -> None:
         from backend_service.storyboard import assemble
         from backend_service.storyboard.media import scrub
+        from backend_service.storyboard.store import ProjectNotFound  # the store imports this module
 
         result: Any = None
         try:
             out_dir, work = Path(job.plan["out_path"]).parent, Path(job.plan["work_dir"])
-            out_dir.mkdir(parents=True, exist_ok=True)
-            work.mkdir(parents=True, exist_ok=True)
+            make_dir(out_dir.parent, out_dir.name)
+            make_dir(work.parent.parent, f"{work.parent.name}/{work.name}")
             assemble.remove_leftovers(work, out_dir)  # what a killed render left half-written
             job.shots = _intermediates(job.plan)
             job.save()
-            with longrun.keep_awake("Rendering a Storyboard film"):
+            with longrun.keep_awake("Rendering a Storyboard film"), writing(out_dir.parent):
                 result = render(job.plan, job.progress, job.cancel_event)
             if job.cancel_event.is_set():
                 job.state = "cancelled"
@@ -218,7 +218,8 @@ class RenderManager:
             if job.cancel_event.is_set():
                 job.state = "cancelled"
             else:
-                job.state, job.error = "failed", scrub(f"{type(exc).__name__}: {exc}")
+                plain = isinstance(exc, (MediaError, ProjectNotFound))  # a sentence already
+                job.state, job.error = "failed", scrub(str(exc) if plain else f"{type(exc).__name__}: {exc}")
         finally:
             job.finished_at = time.time()
             job.save()
@@ -234,13 +235,13 @@ class RenderManager:
         sidecar = job.plan.get("sidecar_srt")
         if sidecar:
             target = Path(sidecar["path"])
-            tmp = target.with_name(f".{target.name}.{os.getpid()}.tmp")
+            check_there(target.parent.parent)
             try:
-                tmp.write_text(str(sidecar["text"]), encoding="utf-8")
-                os.replace(tmp, target)
+                write_atomic(target, str(sidecar["text"]))
                 job.extras.append(f"exports/{target.name}")
+            except PermissionError:
+                job.warnings.append(f"The caption file could not be written. {REFUSED}")
             except OSError as exc:
-                tmp.unlink(missing_ok=True)
                 job.warnings.append(f"The caption file could not be written: {exc}")
 
     @staticmethod

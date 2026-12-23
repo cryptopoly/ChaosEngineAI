@@ -11,9 +11,10 @@ const API_PORT = Number(process.env.E2E_API_PORT ?? 8910);
 const TOKEN = "e2e-dummy-token";
 const repoRoot = path.resolve(__dirname, "..");
 const home = path.join(__dirname, ".run", "home");
+const hfHome = path.join(home, ".cache", "huggingface");
 
 
-function pythonBin(): string {
+export function pythonBin(): string {
   if (process.env.E2E_PYTHON) return process.env.E2E_PYTHON;
   // Walk up so a worktree under .claude/worktrees/ finds the main checkout's .venv.
   const rel = path.join(".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
@@ -60,6 +61,10 @@ export default defineConfig({
         CHAOSENGINE_HOST: "127.0.0.1",
         CHAOSENGINE_API_TOKEN: TOKEN,
         CHAOSENGINE_ALLOWED_ORIGINS: `http://127.0.0.1:${WEB_PORT}`,
+        // A shell that keeps its models elsewhere must not lend them to the run: a test of "no model installed" fails.
+        HF_HOME: hfHome,
+        HF_HUB_CACHE: path.join(hfHome, "hub"),
+        HUGGINGFACE_HUB_CACHE: path.join(hfHome, "hub"),
         HF_TOKEN: "",
         HUGGING_FACE_HUB_TOKEN: "",
       },

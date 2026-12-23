@@ -251,7 +251,7 @@ describe("AiLabelNotice and ExportPanel", () => {
     expect(html).toMatch(/<fieldset class="export-panel__more">.*Audio lanes as separate files/);
     expect(html).not.toContain("Captions are coming");
     expect(html).toContain("Export for an editor (.otio)");
-    expect(html).toContain("Estimate: unknown until the first run");
+    expect(html).not.toContain("until the first run"); // never known here, so never promised (ST-19)
     expect(html).toContain("Export MP4");
   });
 

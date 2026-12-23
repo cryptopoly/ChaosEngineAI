@@ -306,8 +306,8 @@ def transcribe(request: dict[str, Any]) -> dict[str, Any]:
         if want_words:
             segment["words"] = [_word(w.start, w.end, w.word) for w in (s.words or []) if w.word.strip()]
         segments.append(segment)
-    # Segment texts carry their own leading space (none for CJK).
-    text = " ".join(s["text"] for s in segments) if info.language not in ("zh", "ja", "ko") else "".join(
+    # Chinese and Japanese are written without spaces between sentences; Korean has them.
+    text = " ".join(s["text"] for s in segments) if info.language not in ("zh", "ja") else "".join(
         s["text"] for s in segments
     )
     return {"text": text.strip(), "language": info.language, "segments": segments, "durationS": round(duration, 2)}
@@ -454,8 +454,10 @@ def synthesize(request: dict[str, Any]) -> dict[str, Any]:
     engine = str(request["engine"])
     if engine in ("torch", "llama-gguf"):
         _free_tts()  # one speech model in memory at a time
-        samples, sample_rate = _torch_module().synthesize(request, decode_audio)
-        return _wav_reply(samples, sample_rate)
+        module = _torch_module()
+        samples, sample_rate = module.synthesize(request, decode_audio)
+        # The note is about the PyTorch model, which stays loaded while Orpheus speaks through llama-server.
+        return {**_wav_reply(samples, sample_rate), "note": module.load_note() if engine == "torch" else None}
     family = str(request.get("family") or "")
     wave2 = family in ("chatterbox-turbo", "chatterbox", "voxcpm2", "orpheus")
     if wave2:

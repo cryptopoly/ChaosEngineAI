@@ -270,6 +270,7 @@ class PreviewTests(unittest.TestCase):
                 target = folder / f"media/{sid}/clip.mp4"
                 target.parent.mkdir(parents=True)
                 target.write_bytes(clips[name].read_bytes())
+            (folder / "project.json").write_text("{}", encoding="utf-8")  # a project that was not deleted
             self.assertEqual(colour_preview.overview(p)["shots"][1]["reference"], "a")
             before = colour_preview.frame(p, folder, "b", "before")
             after = colour_preview.frame(p, folder, "b", "after")

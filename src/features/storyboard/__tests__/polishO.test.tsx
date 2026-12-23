@@ -49,12 +49,11 @@ function story(p: StoryboardProject): UseStoryboardResult {
 }
 
 describe("A song longer than the film (S-O item 3)", () => {
-  it("says so beside Time the lyrics and offers the cut plan there", () => {
+  it("says so beside Time the lyrics", () => {
     const p = project({ shots: [shot("s1"), shot("s2")], song: song(64) });
     const html = renderToStaticMarkup(<SongPanel story={story(p)} project={p} />);
     expect(html).toContain("The song runs 1:04; the shots add up to 0:08. Lines after 0:08 do not show until the film is that long.");
-    const longer = html.slice(html.indexOf("song-lyrics__longer"));
-    expect(longer).toMatch(/<button[^>]*>Cut the song into shots<\/button>/);
+    expect((html.match(/>Cut the song (?:into shots|again)</g) ?? []).length).toBe(1); // the question's own (ST-22)
   });
 
   it("says nothing when the shots cover the song", () => {
@@ -83,7 +82,7 @@ describe("Make drafts tooltip (S-O item 5)", () => {
 
   it("names the draft model, its size and the time per draft", () => {
     expect(draftPassTitle(t, draft)).toBe(
-      "Quick stills with Iris-3B Turbo at 640 x 360. Choose the shots you like for final, then run the final pass. About 15 s per draft.",
+      "Quick stills with Iris-3B Turbo at 640 × 360. Choose the shots you like for final, then run the final pass. About 15 s per draft.",
     );
     expect(draftPassTitle(t, { ...draft, stillSeconds: null })).not.toContain("per draft");
     expect(draftPassTitle(t, { ...draft, imageModel: null })).toBeUndefined();

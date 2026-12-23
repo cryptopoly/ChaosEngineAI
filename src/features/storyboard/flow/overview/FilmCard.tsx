@@ -1,10 +1,11 @@
 /**
  * "Your film" on Overview (studio flow, WP1): the name, the brief with "Tidy it up for me" (offered as Use this or
  * Keep mine, nothing changes until Use this), the length (15 s to 5 min, or any length from 5 to 600 s), the shot
- * list template (B1492, `TemplateRow`), the size with what fits this computer, the shape and the frame rate. Text saves on blur, the rest at once, each as an ordinary op
- * so Undo works. It merges what the lead's setup and Film setup asked before.
+ * list template (B1492, `TemplateRow`), the size with what fits this computer, the shape and the frame rate. The brief
+ * saves itself when the typing stops, the name when it is left (`useTypedText`), the rest at once, each as an ordinary
+ * op so Undo works. It merges what the lead's setup and Film setup asked before.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LeadReady } from "../../../../api/storyboardLead";
 import { tidyStoryboardBrief } from "../../../../api/storyboardOverview";
@@ -12,13 +13,14 @@ import type { StoryboardProject } from "../../../../types";
 import { filmLength } from "../../filmLength";
 import { FormatFields } from "../../FormatFields";
 import { fitContext, formatPatch, type VideoFitSource } from "../../formatLogic";
+import { briefName, givenTitle, isTitle } from "../../briefName";
 import { suggestedBrief } from "../../lead/briefSuggestion";
 import { LENGTH_CHOICES, planOf } from "../../planLogic";
 import { PlanSuggestion } from "../../PlanSuggestion";
 import { songLength } from "../../song/songLogic";
 import { failureOf, useElapsed } from "../../usePlan";
 import type { UseStoryboardResult } from "../../useStoryboard";
-import { useUnsavedText } from "../../useUnsavedText";
+import { useTypedText } from "../useTypedText";
 import { Icon } from "./icons";
 import { lengthText, MAX_FILM_SECONDS, MIN_FILM_SECONDS, otherLength } from "./overviewLogic";
 import { SizeRow } from "./SizeRow";
@@ -33,51 +35,29 @@ export interface FilmCardProps {
   onFormat: (patch: { defaults: Record<string, unknown> }) => void;
 }
 
-/** Text that follows the project when it changes elsewhere (Undo, another window), and saves on blur. */
-function useSavedText(value: string): [string, (text: string) => void, { current: string }] {
-  const [text, setText] = useState(value);
-  const saved = useRef(value);
-  useEffect(() => {
-    if (value !== saved.current) {
-      saved.current = value;
-      setText(value);
-    }
-  }, [value]);
-  return [text, setText, saved];
-}
-
 export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat }: FilmCardProps) {
   const { t } = useTranslation("studio");
   const plan = planOf(project);
   const d = project.defaults;
   const busy = story.busy;
 
-  const [name, setName, savedName] = useSavedText(project.name);
-  const nameUnsaved = useUnsavedText("overview:name", {
-    text: name,
-    dirty: name !== savedName.current,
-    send: (text) => story.op("edit_project", { name: text }),
-    restore: setName,
+  const titleAsk = story.guide?.titleAsk ?? null;
+  // A name taken from the brief's own words that the end card shows: worth a look, though it may well be the title.
+  const nameFromBrief = Boolean(project.export.endCard) && !project.export.endText?.trim() && !givenTitle(plan.brief) && project.name === briefName(plan.brief);
+  const name = useTypedText({
+    story,
+    id: "overview:name",
+    value: project.name,
+    clean: (text) => text.trim() || null,
+    onPause: false, // half a name would name the project, and could go on a title card
+    // A card that waited for a title (ST-15) goes on with it, in the same Undo step.
+    op: (text) => ["edit_project", {
+      name: text,
+      ...(titleAsk && !titleAsk.on && isTitle(text, plan.brief) ? { export: Object.fromEntries(titleAsk.cards.map((card) => [card, true])) } : {}),
+    }],
   });
-  function saveName() {
-    const next = name.trim();
-    if (!next || next === savedName.current) return setName(savedName.current);
-    savedName.current = next;
-    nameUnsaved.save(next);
-  }
-
-  const [brief, setBrief, savedBrief] = useSavedText(plan.brief);
-  const briefUnsaved = useUnsavedText("overview:brief", {
-    text: brief,
-    dirty: brief !== savedBrief.current,
-    send: (text) => story.op("set_plan", { brief: text }),
-    restore: setBrief,
-  });
-  function saveBrief(text = brief) {
-    if (text === savedBrief.current) return;
-    savedBrief.current = text;
-    briefUnsaved.save(text);
-  }
+  const briefField = useTypedText({ story, id: "overview:brief", value: plan.brief });
+  const brief = briefField.text;
 
   // What the writer offers: a tidied brief, or for a project with none an old Studio chat's first message.
   const [offer, setOffer] = useState<{ text: string; from: "writer" | "chat" } | null>(() => {
@@ -103,8 +83,7 @@ export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat 
 
   function useOffer() {
     if (!offer) return;
-    setBrief(offer.text);
-    saveBrief(offer.text);
+    briefField.put(offer.text);
     setOffer(null);
   }
 
@@ -142,19 +121,26 @@ export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat 
 
       <label className="control-stack">
         <span className="eyebrow">{t("flow.overview.film.name", { defaultValue: "Name" })}</span>
-        <input type="text" className="text-input" value={name} maxLength={200}
-          onChange={(event) => setName(event.target.value)} onBlur={saveName}
+        <input type="text" className="text-input" maxLength={200} {...name.field}
           onKeyDown={(event) => event.key === "Enter" && (event.target as HTMLInputElement).blur()} />
+        {titleAsk || nameFromBrief ? (
+          <span className="muted-text" data-testid="title-ask">
+            {titleAsk && !titleAsk.on
+              ? t("flow.overview.film.titleWanted", { defaultValue: "The brief asks for a title card. Give the film its title here and it goes on the card." })
+              : titleAsk
+                ? t("flow.overview.film.titleOnCard", { defaultValue: "A title card shows this name. Give the film its title here." })
+                : t("flow.overview.film.titleFromBrief", { defaultValue: "The end card shows this name, taken from your brief. Change it here if the film has another title." })}
+          </span>
+        ) : null}
       </label>
-      {nameUnsaved.notice}
+      {name.notice}
 
       <label className="control-stack">
         <span className="eyebrow">{t("flow.overview.film.brief", { defaultValue: "Brief" })}</span>
-        <textarea className="text-area" rows={6} maxLength={4000} value={brief}
-          placeholder={t("flow.overview.film.briefPlaceholder", { defaultValue: "What the film is about, how it should feel, who is in it, and how it ends." })}
-          onChange={(event) => setBrief(event.target.value)} onBlur={() => saveBrief()} />
+        <textarea className="text-area" rows={6} maxLength={4000} {...briefField.field}
+          placeholder={t("flow.overview.film.briefPlaceholder", { defaultValue: "What the film is about, how it should feel, who is in it, and how it ends." })} />
       </label>
-      {briefUnsaved.notice}
+      {briefField.notice}
       {brief.trim() ? (
         <div className="flow-overview__actions">
           <button type="button" className="secondary-button" disabled={writing} onClick={() => void tidy()}>

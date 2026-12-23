@@ -8,6 +8,7 @@ full prefill.
 """
 
 import importlib.util
+import re
 import unittest
 from unittest import mock
 
@@ -190,6 +191,13 @@ except Exception:  # noqa: BLE001
     _HAVE_MLX = False
 
 
+class _Words(dict):
+    """Text to token ids, a word, a tag or a run of line ends at a time."""
+
+    def __getitem__(self, text):
+        return [self.setdefault(piece, len(self) + 1) for piece in re.findall(r"</?think>|\n+|[^\s<]+", text)]
+
+
 class _RealState:
     """Worker-state stand-in around a real (tiny, random) mlx-lm model."""
 
@@ -266,6 +274,49 @@ class HybridCheckpointTests(unittest.TestCase):
 
         reference = self._last_logits(model, make_prompt_cache(model), turn2)
         self.assertTrue(mx.allclose(reused, reference, atol=1e-4).item())
+
+    def _turn(self, state, text):
+        """One reply: (whether the kept cache was used, the logits of its first token)."""
+        before = state._persist_cache
+        acq = pc.acquire(state, text)
+        logits = self._last_logits(state.model, acq.cache, acq.prompt_feed)
+        generated = [90, 91, 92]
+        self._last_logits(state.model, acq.cache, generated)
+        pc.commit(state, cache=acq.cache, commit_tokens=acq.commit_tokens,
+                  generated_ids=generated, model_ref="tiny-hybrid")
+        return acq.cache is before, logits
+
+    def test_a_next_turn_without_the_think_tag_is_reused_and_equals_a_fresh_read(self):
+        # The Qwen3.5 template ends the prompt with a think tag and leaves it out of the
+        # history, so a checkpoint behind the tag never matched and every turn read it all.
+        import mlx.core as mx
+        from mlx_lm.models.cache import make_prompt_cache
+
+        model = self._model()
+        for opening in ("<think>\n", "<think>\n\n</think>\n\n"):
+            first = "user: how many ships came in today\nassistant:\n"
+            told = first + "twelve ships\n"
+            asked = first + opening
+            next_question = told + "user: which came last\nassistant:\n" + opening
+            cases = {
+                "next question": ([asked, next_question], True),
+                "retry": ([asked, asked], True),
+                "question after a retry": ([asked, asked, next_question], True),
+                "tool result": ([asked, asked + "call tides\nuser: high at six\nassistant:\n" + opening], True),
+                "third turn": ([asked, next_question, told + "user: which came last\nassistant:\naurora\nuser: why\n"
+                                "assistant:\n" + opening], True),
+                "edited question": ([asked, asked.replace("ships", "boats")], False),
+                "edited second question": ([asked, next_question, next_question.replace("last", "first")], False),
+                "edited answer": ([asked, next_question, next_question.replace("twelve", "ten")], False),
+            }
+            for name, (turns, reused) in cases.items():
+                with self.subTest(name, opening=opening):
+                    state = _RealState(model, _Words())
+                    for text in turns:
+                        was_reused, logits = self._turn(state, text)
+                    self.assertEqual(was_reused, reused)
+                    reference = self._last_logits(model, make_prompt_cache(model), state.encode(turns[-1]))
+                    self.assertTrue(mx.allclose(logits, reference, atol=1e-4).item())
 
     def test_no_checkpoint_reuse_when_prefix_short_of_boundary(self):
         model = self._model()

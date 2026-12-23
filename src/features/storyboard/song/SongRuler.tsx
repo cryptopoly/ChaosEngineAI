@@ -32,7 +32,10 @@ export function SongRuler({ seconds, sections, onRename, disabled, compact }: So
   }
 
   function finish(save: boolean) {
-    if (editing !== null && save && onRename) trackSave(unsaved, sectionKey(editing), value, onRename(editing, value));
+    const before = parts.find((part) => part.index === editing)?.label;
+    // Left as it was, or empty, nothing is saved and a name offered under the ruler stays.
+    const same = !value.trim() || value.replace(/\s+/g, " ").trim() === before;
+    if (editing !== null && save && !same && onRename) trackSave(unsaved, sectionKey(editing), value, onRename(editing, value), before);
     setEditing(null);
   }
 
@@ -91,7 +94,9 @@ export function SongRuler({ seconds, sections, onRename, disabled, compact }: So
         })}
       </ol>
       {onRename
-        ? parts.map((part) => <SectionUnsaved key={part.index} index={part.index} store={unsaved} onRename={onRename} />)
+        ? parts.map((part) => (
+            <SectionUnsaved key={part.index} index={part.index} label={part.label} typed={editing === part.index ? value : null} store={unsaved} onRename={onRename} />
+          ))
         : null}
     </>
   );
@@ -100,11 +105,19 @@ export function SongRuler({ seconds, sections, onRename, disabled, compact }: So
 const sectionKey = (index: number) => `song:section:${index}`;
 
 /** "Your text was not saved" for one section label, under the ruler (the labels themselves are too small). */
-function SectionUnsaved({ index, store, onRename }: { index: number; store: UnsavedTextStore; onRename: (index: number, label: string) => SaveResult }) {
+function SectionUnsaved({ index, label, typed, store, onRename }: {
+  index: number;
+  label: string;
+  /** What is in its box while it is being named. */
+  typed: string | null;
+  store: UnsavedTextStore;
+  onRename: (index: number, label: string) => SaveResult;
+}) {
   const { notice } = useUnsavedText(sectionKey(index), {
-    text: "",
-    dirty: false,
-    send: (label) => onRename(index, label),
+    text: typed ?? label,
+    saved: label,
+    dirty: typed !== null && typed !== label,
+    send: (text) => onRename(index, text),
     restore: () => undefined,
     store,
   });

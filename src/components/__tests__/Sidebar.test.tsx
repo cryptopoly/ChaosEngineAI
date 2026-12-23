@@ -55,9 +55,9 @@ describe("home studio visibility", () => {
   it("marks Studio Projects with a dot, with words for a screen reader, while a lead waits for the owner", () => {
     expect(render({ homeStudioEnabled: true })).not.toContain("nav-dot");
     const one = render({ homeStudioEnabled: true, leadsWaiting: 1 });
-    expect(one).toMatch(/<span class="nav-dot" role="img" aria-label="A project lead is waiting for you"/);
+    expect(one).toMatch(/<span class="nav-dot" role="img" aria-label="Do the rest is waiting for you"/);
     expect(one.match(/nav-dot/g)).toHaveLength(1);
-    expect(render({ homeStudioEnabled: true, leadsWaiting: 3 })).toContain('aria-label="3 project leads are waiting for you"');
+    expect(render({ homeStudioEnabled: true, leadsWaiting: 3 })).toContain('aria-label="Do the rest is waiting for you in 3 projects"');
     expect(render({ homeStudioEnabled: false, leadsWaiting: 1 })).not.toContain("nav-dot");
   });
 

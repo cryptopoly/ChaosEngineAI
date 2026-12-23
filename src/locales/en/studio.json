@@ -1278,7 +1278,8 @@
       "troubleshootBody": "Reinstall runs the whole install again. Remove frees the disk space; dictation, read-aloud, calls and Voice Studio stop until it is installed again.",
       "updateFeatures": "Update the voice runtime for voice calls in Chat and speaker labels on transcripts (adds about 40 MB of models; a minute or two).",
       "workerOnly": "the voice worker, no model yet",
-      "removeConfirmSetup": "Remove the voice runtime{size}? Dictate, read-aloud, voice calls and Voice Studio stop working until it is installed again. Downloaded speech to text and speech models, cloned voices and the Library stay."
+      "removeConfirmSetup": "Remove the voice runtime{size}? Dictate, read-aloud, voice calls and Voice Studio stop working until it is installed again. Downloaded speech to text and speech models, cloned voices and the Library stay.",
+      "updateTorch": "This voice runtime has PyTorch {version}, which the English quick voices and cloned voices cannot use. The update puts back a version that works."
     },
     "chatVoices": {
       "chooseRead": "Choose the voice that reads Chat replies",
@@ -1834,7 +1835,8 @@
       "note": "A copy named after the title is saved in this folder too.",
       "libraryOnly": "Music Library only",
       "change": "Change…"
-    }
+    },
+    "aceMusicTime": "The makers of ACE Music timed this on an M5 Max. Other Macs take longer, some more than ten times as long."
   },
   "audioPlayer": {
     "timeOf": "{current} of {total}"
@@ -1878,7 +1880,7 @@
       "automaticFast": "Automatic: fastest ({name})",
       "automaticLook": "Automatic: keeps a character's look ({name})",
       "automaticQuality": "Automatic: best quality ({name})",
-      "stillTime": "{name}: about {time} per still at {width} x {height}"
+      "stillTime": "{name}: about {time} per still at {width} × {height}"
     },
     "editor": {
       "discard": "Discard changes",
@@ -2060,10 +2062,10 @@
       "draftTimed": "Make drafts · about {time}",
       "withClips": "Drafts with clips",
       "draftPer": "About {time} per draft.",
-      "draftTitleChoose": "Quick stills with {model} at {width} x {height}. Choose the shots you like for final, then run the final pass.",
+      "draftTitleChoose": "Quick stills with {model} at {width} × {height}. Choose the shots you like for final, then run the final pass.",
       "finalChosenTimed": "Final pass on {n, plural, one {# chosen shot} other {# chosen shots}} · about {time}",
       "finalChosen": "Final pass on {n, plural, one {# chosen shot} other {# chosen shots}}",
-      "finalChosenTitle": "Makes each chosen shot again with {model} at {width} x {height}, then its clip from the new still.",
+      "finalChosenTitle": "Makes each chosen shot again with {model} at {width} × {height}, then its clip from the new still.",
       "chooseHint": "Use Choose for final on a shot to put it in the final pass."
     },
     "preview": {
@@ -2211,7 +2213,7 @@
         "pickLabel": "Chat model to load",
         "using": "The writer: {name}",
         "vision": "· reads your pictures",
-        "leadHas": "The lead has the chat model. It is free again when the lead is done."
+        "leadHas": "Do the rest is using the chat model. It is free again when the run is done."
       },
       "proposal": {
         "confirmTitle": "Replace the shots?",
@@ -2450,7 +2452,6 @@
         "review": "You review the cut first; nothing is made yet.",
         "cutAgain": "Cut the song again"
       },
-      "cutSongIntoShots": "Cut the song into shots",
       "lipSyncRange": "A shot of {min} s or more can lip-sync. Its clip lasts {clipMin} to {clipMax} s: a shot shorter than {clipMin} s gets silent room to fill it.",
       "noteRough": "Tempo, beats and sections are estimated from onsets and loudness; check them by ear and edit the sections if needed.",
       "noteHint": "The tempo is the one the Music library track was made at; beats are placed on it.",
@@ -2466,7 +2467,19 @@
       "putBack": "Put it back",
       "retry": "Retry",
       "keepLatest": "Keep the latest",
-      "discard": "Discard my text"
+      "discard": "Discard my text",
+      "other": {
+        "title": "This text also changed elsewhere",
+        "note": "Your words stay in the field and are saved. The other text:",
+        "use": "Use this text",
+        "keepMine": "Keep mine"
+      },
+      "changed": "The text has changed since you typed yours.",
+      "left": "The page closed before it was saved.",
+      "tooLong": "It is too long: at most {n, number} characters fit.",
+      "tooMany": "There are already {n} here, the most there can be.",
+      "now": "Now",
+      "yours": "Yours, not saved"
     },
     "chip": {
       "noCharacterTitle": "No character is in this shot, so its picture is made without one. Open the shot to add one.",
@@ -2695,7 +2708,7 @@
       "methodNeedsAddon": "The Upscale add-on is not installed, so the export will not start with this choice. Install it, or pick Standard stretch.",
       "methodOpenUpscale": "Open the Upscale tab",
       "anyway": "Export anyway",
-      "whyLead": "Export is off until the lead is done.",
+      "whyLead": "Export is off until Do the rest is done.",
       "shape": "Shape",
       "shapeLine": "{shape} · {width} × {height} px, as set on Overview.",
       "changeShape": "Export in another shape",
@@ -3569,18 +3582,21 @@
       "offline": "Start is off until the app's engine answers.",
       "short": "Write a few more words to start."
     },
-    "openHint": "Opens the film's Overview with your words as its brief. Nothing renders until you ask."
+    "openHint": "Opens the film's Overview with your words as its brief. Nothing renders until you ask.",
+    "unnamed": "A film"
   },
   "lead": {
     "backToFilm": "Back to {film}",
     "notes": {
-      "title": "Notes",
       "castWords": "{n, plural, one {# picture was} other {# pictures were}} made without the cast picture: the pictures model cannot use one.",
       "castNotMade": "{n, plural, one {# picture was} other {# pictures were}} made before the cast picture, so the cast went in as words only.",
       "tries": "Shot {shot} took {tries} tries.",
       "failed": "{n, plural, one {Shot {list} failed} other {Shots {list} failed}} and still {n, plural, one {needs} other {need}} a look.",
       "picks": "{n, plural, one {# Writer's pick} other {# Writer's picks}} on {step}",
-      "noMusicGet": "The film has no music: nothing on this computer can make it yet. Get a music model and its pack in Music."
+      "noMusicGet": "The film has no music: nothing on this computer can make it yet. Get a music model and its pack in Music.",
+      "picksTitle": "Writer's picks:",
+      "pickOn": "{step} ({n})",
+      "count": "{n, plural, one {# note} other {# notes}}"
     },
     "status": {
       "setup": "Waiting for you to check the setup.",
@@ -3588,7 +3604,7 @@
       "renderingEta": "Making {what} · about {minutes} min left.",
       "rendering": "Making {what}.",
       "renderingPlain": "A render is running.",
-      "resting": "The lead is resting.",
+      "resting": "The writer is resting.",
       "thinking": "Working out the next step…",
       "question": "Has a question for you.",
       "finished": "The film is finished.",
@@ -3596,9 +3612,10 @@
       "export": "Export",
       "carrying": "Keeps going by itself · {hours} h {minutes} min left.",
       "stop": "Stop",
-      "lines": "{inClip, plural, one {# line is said in its clip} other {# lines are said in their clips}} by the people in the picture; {voice, plural, =0 {no line is spoken by a voice.} one {# is spoken by a voice.} other {# are spoken by a voice.}}"
+      "lines": "{inClip, plural, one {# line is said in its clip} other {# lines are said in their clips}} by the people in the picture; {voice, plural, =0 {no line is spoken by a voice.} one {# is spoken by a voice.} other {# are spoken by a voice.}}",
+      "finishing": "Stopping. What is being made now is finished first; nothing starts after it.",
+      "drafts": "{n, plural, one {# clip is draft size. Export can make it again at full size.} other {# clips are draft size. Export can make them again at full size.}}"
     },
-    "name": "Lead",
     "pause": {
       "short": {
         "other": "Paused.",
@@ -3612,7 +3629,7 @@
         "declined": "Paused: you declined the plan.",
         "unanswered": "Paused: a plan was not answered.",
         "long": "Paused: it has worked for a long while.",
-        "stuck": "Paused: the lead is stuck.",
+        "stuck": "Paused: the writer is stuck.",
         "owner": "Paused: it needs your decision.",
         "stalled": "Paused: a render stopped moving.",
         "failed": "Paused: the chat model failed.",
@@ -3628,11 +3645,11 @@
       }
     },
     "hold": {
-      "making": "The lead is making {what}.",
-      "rendering": "The lead has a render running.",
-      "waiting": "The lead is waiting for your OK on Overview.",
-      "working": "The lead is working.",
-      "note": "While the lead works, making, exporting and loading a chat model are off. You can still edit text, order and cast."
+      "making": "Do the rest is making {what}.",
+      "rendering": "Do the rest has a render running.",
+      "waiting": "Do the rest is waiting for your OK on Overview.",
+      "working": "Do the rest is working.",
+      "note": "While Do the rest works, making, exporting and loading a chat model are off. You can still edit text, order and cast."
     },
     "what": {
       "pictures": "the pictures",
@@ -3935,7 +3952,7 @@
       "needBrief": "Write a few words about the film on Overview first.",
       "writingShots": "Writing the shots…",
       "add": "Add a shot",
-      "kept": "The project lead wrote {n, plural, one {# shot} other {# shots}} for this film.",
+      "kept": "The writer wrote {n, plural, one {# shot} other {# shots}} for this film.",
       "keptUse": "Use them",
       "keptDrop": "Discard",
       "landedRedo": "New shots: {n, plural, one {# shot} other {# shots}}, {seconds} s. Change any of them; Undo brings the old ones back.",
@@ -3954,8 +3971,12 @@
       "uncastAdd": "{count, plural, one {Add {names} to the cast} other {Add them to the cast}}",
       "clipMade": "clip {n} s",
       "whyBrief": "Write the brief on Overview first",
-      "whyLead": "The lead is at work",
-      "whyWriter": "Needs a chat model"
+      "whyLead": "Do the rest is running",
+      "whyWriter": "Needs a chat model",
+      "redoAsk": "Write every shot again?",
+      "redoLoses": "What was made for the shots you have leaves the film with them: {pictures, plural, =0 {no picture} one {# picture} other {# pictures}} and {clips, plural, =0 {no clip} one {# clip} other {# clips}}. Undo brings everything back.",
+      "nowLocked": "Shot {n} is locked.",
+      "nowUnlocked": "Shot {n} is unlocked."
     },
     "timeline": {
       "automatic": "Automatic",
@@ -4086,7 +4107,6 @@
         "draftClips": "Draft clips",
         "fullClips": "Full-size clips",
         "music": "Music",
-        "noShots": "Once the shots are written",
         "noModel": "Not known: no model installed",
         "unknown": "Not known yet",
         "measured": "Measured",
@@ -4099,10 +4119,13 @@
         "note": "Measured: from the takes this project already made on this computer. Estimated: worked out, not yet timed here.",
         "musicNote": "Music times come from the model's own figures.",
         "noLength": "Once the film has a length",
-        "waitLength": "The times show here once the film has a length and its shots are written.",
+        "waitLength": "The times show here once the film has a length.",
         "waitModel": "Not known yet: no picture or clip model is installed. The times show here once one is.",
-        "waitShots": "The times show here once the shots are written.",
-        "waitTimes": "Not known yet. The times show here once the models are timed or estimated."
+        "waitTimes": "Not known yet. The times show here once the models are timed or estimated.",
+        "pricing": "Working it out…",
+        "atLeast": "at least {time}",
+        "songMusic": "The attached song: nothing to make",
+        "planned": "No shot is written yet: the times are for {n, plural, one {# planned shot} other {# planned shots}}."
       },
       "glance": {
         "title": "The film so far",
@@ -4128,7 +4151,10 @@
         "otherRange": "A film is 5 to 600 seconds long.",
         "size": "Size",
         "sizeNote": "What this computer can make with the clips model. {width} × {height}.",
-        "lengthUnset": "No length chosen: the shots run {length}."
+        "lengthUnset": "No length chosen: the shots run {length}.",
+        "titleWanted": "The brief asks for a title card. Give the film its title here and it goes on the card.",
+        "titleOnCard": "A title card shows this name. Give the film its title here.",
+        "titleFromBrief": "The end card shows this name, taken from your brief. Change it here if the film has another title."
       },
       "template": {
         "title": "Shot list",
@@ -4196,7 +4222,13 @@
         "uncast": "{names} {count, plural, one {is named in {n, plural, one {# shot} other {# shots}} and is not in the cast} other {are named in {n, plural, one {# shot} other {# shots}} and are not in the cast}}, so a face can change from shot to shot.",
         "castInNoShot": "{name} is in none of the shots.",
         "noPicture": "{n, plural, one {Shot {shots} has a clip made from words alone, with no shot picture,} other {Shots {shots} have clips made from words alone, with no shot picture,}} so the cast and style pictures were not used there: faces and places can change. Make their pictures, then their clips again.",
-        "unheard": "{n, plural, one {Shot {shots} may not say its lines:} other {Shots {shots} may not say their lines:}} the clip was made twice and its words were still not heard right. On Clips, speak them with a voice instead or remake the clip."
+        "unheard": "{n, plural, one {Shot {shots} may not say its lines:} other {Shots {shots} may not say their lines:}} the clip was made twice and its words were still not heard right. On Clips, speak them with a voice instead or remake the clip.",
+        "unsurePictures": "{n, plural, one {The picture of shot {shots} may not match its words or the picture model.} other {The pictures of shots {shots} may not match their words or the picture model.}} On Pictures, make a new one or keep it.",
+        "smaller": "{n, plural, one {# clip was} other {# clips were}} made at {sizes}, before the film was set to {width} × {height}. Make them at full size, or export as they are.",
+        "lengthCards": "Title and end cards add {length}.",
+        "silentLines": "{n, plural, one {# line has no voice, so it is silent in the film.} other {# lines have no voice, so they are silent in the film.}}",
+        "noTitle": "The brief asks for a title card, and the film has no title yet, so the card is left out. Name the film on Overview.",
+        "noTitleOn": "A title card shows \"{text}\", which says what the film is, not its title. Name the film on Overview."
       },
       "level": {
         "stop": "Stops the export:",
@@ -4230,7 +4262,9 @@
         "takes": "All {n} takes",
         "retry": "Try again",
         "words": "Edit the words",
-        "allTakes": "All pictures and clips ({n})"
+        "allTakes": "All pictures and clips ({n})",
+        "unsure": "This picture may not match the shot's words or the picture model: they may have changed after it was made.",
+        "keep": "Keep this picture"
       },
       "goShots": "Go to Shots",
       "tile": {
@@ -4283,7 +4317,8 @@
       "goClips": "Go to Clips",
       "noWordsNote": "{n, plural, one {Shot {shots} has no words yet, so Make leaves it out.} other {Shots {shots} have no words yet, so Make leaves them out.}}",
       "lockedNote": "{n, plural, one {# locked shot has no picture: Make leaves it out.} other {# locked shots have no picture: Make leaves them out.}}",
-      "writeWords": "Write the words"
+      "writeWords": "Write the words",
+      "referencesOnTop": "Style and cast pictures still to make come on top."
     },
     "clips": {
       "row": {
@@ -4349,7 +4384,7 @@
       "doingPlain": "Doing the rest",
       "stop": "Stop",
       "nothingLeft": "Every step before Export is done.",
-      "leadAtWork": "The lead is at work on this film.",
+      "leadAtWork": "Do the rest is at work on this film.",
       "title": "Runs the steps that are not done yet, in order, and takes the first picture of each. Stops before Export.",
       "writerPick": "Writer's pick",
       "writerPickTitle": "Picked by Do the rest for me. Pick another to change it.",
@@ -4400,13 +4435,18 @@
         "voiceModel": "Voices",
         "voicesPicked": "picked when the lines are spoken",
         "soundModel": "Sound",
-        "inClip": "{n, plural, one {# line is said} other {# lines are said}} in the clips by the people in the picture, in their own voices; only the Narrator's lines and lines said off screen are spoken by a voice."
+        "inClip": "{n, plural, one {# line is said} other {# lines are said}} in the clips by the people in the picture, in their own voices; only the Narrator's lines and lines said off screen are spoken by a voice.",
+        "reading": "Reading what is left to do…",
+        "musicWorkPlain": "makes the music and places it",
+        "totalAtLeast": "at least {time}",
+        "totalAtLeastPlus": "at least {time}, plus the writing",
+        "notCounted": "Not counted, as the time is not known: {steps}."
       },
       "name": "Do the rest",
       "needsBrief": "Write the brief on Overview first: the rest is made from it.",
       "whyBrief": "Write the brief first",
       "whyDone": "Nothing left before Export",
-      "whyLead": "The lead is at work"
+      "whyLead": "Do the rest is running"
     },
     "run": {
       "makingPictures": "Making pictures",
@@ -4424,7 +4464,10 @@
       "pausedBoth": "Pictures and clips paused",
       "pausedPicturesCount": "{done} of {total} pictures made, {left} to make",
       "pausedClipsCount": "{done} of {total} clips made, {left} to make",
-      "toMake": "{n} to make"
+      "toMake": "{n} to make",
+      "lost": "The files of its shots cannot be found, so it cannot go on. Bring the files back, or clear it and make them again on each shot.",
+      "clear": "Clear",
+      "clearTitle": "Removes this run. What is made stays."
     },
     "lines": {
       "failed": "The lines could not be spoken.",
@@ -4457,7 +4500,8 @@
         "pastEnd": "{n, plural, one {# spoken line runs} other {# spoken lines run}} past the end of the film, so {seconds} s of speech is cut off. Shorten the lines on Shots, or make those clips again: a clip made again grows to fit its lines, up to 8 s.",
         "pastShot": "The lines of {n, plural, one {# shot run on past its end} other {# shots run on past their end}} and are heard over the next shot. Shorten the lines on Shots, or make those clips again: a clip made again grows to fit its lines, up to 8 s."
       },
-      "inClip": "Said in the clip"
+      "inClip": "Said in the clip",
+      "said": "{who}: {words}"
     },
     "checks": {
       "label": "Before it is made",
@@ -4532,8 +4576,18 @@
       "remake": "Remake clip"
     },
     "make": {
-      "whyLead": "The lead is at work",
+      "whyLead": "Do the rest is running",
       "whyLocked": "The shot is locked"
+    },
+    "missing": {
+      "badge": "File missing",
+      "find": "Find the file",
+      "picture": "The file of this picture is missing.",
+      "makePicture": "Make a new picture",
+      "clip": "The file of this clip is missing.",
+      "makeClip": "Make a new clip",
+      "both": "The files of this clip and its picture are missing. Make the picture again first.",
+      "footage": "The file of your footage is missing."
     }
   },
   "colourFinish": {
@@ -4618,11 +4672,23 @@
     "both": "{planned} s planned, {made} s made",
     "one": "{seconds} s"
   },
+  "memoryRefusal": {
+    "model": "This model",
+    "modelTotal": "{name} needs about {need} GB of free memory, and this computer has {total} GB in all, so it cannot run here. Choose a smaller model.",
+    "modelFree": "{name} needs about {need} GB of free memory, but only {free} GB is free. Close other apps, unload the other models, or choose a smaller one.",
+    "sizeTotal": "{width}x{height} with {name} needs about {need} GB of free memory, and this computer has {total} GB in all. Try {fitWidth}x{fitHeight} or smaller.",
+    "sizeFree": "{width}x{height} with {name} needs about {need} GB of free memory, but only {free} GB is free. Try {fitWidth}x{fitHeight} or smaller, or close other apps and unload models.",
+    "sizeCard": "{width}x{height} with {name} needs about {need} GB of free memory on the graphics card, but only {free} GB is free. Try {fitWidth}x{fitHeight} or smaller, or close other apps and unload models.",
+    "low": "Only {free} GB of memory is free, and at least {need} GB is needed. Unload models or close other apps, then try again.",
+    "pressure": "The memory of this computer is {percent}% in use, so the run was not started. Unload models or close other apps, then try again."
+  },
   "memoryCheck": {
     "caution": "This run needs about {peak} GB of the {free} GB a model can use here. It may be slow; close other apps first.",
     "modelTooLarge": "This model needs about {need} GB at its recommended size, and a model can use about {free} GB here. The run may fail or be very slow; a smaller model will work better.",
     "runTooLarge": "These settings need about {peak} GB, and a model can use about {free} GB here. The run is likely to fail; at its recommended size this model needs about {need} GB.",
-    "overTotal": "This model needs about {need} GB, more than all the memory of this computer, so it cannot run here. Choose a smaller model."
+    "overTotal": "This model needs about {need} GB, more than all the memory of this computer, so it cannot run here. Choose a smaller model.",
+    "systemMemory": "This model needs about {need} GB of system RAM on its way to the graphics card, and a model can use about {free} GB of it here. The run may fail or be very slow; a smaller model will work better.",
+    "systemMemoryTotal": "This model needs about {need} GB of system RAM on its way to the graphics card, more than this computer has, so it cannot run here. Choose a smaller model."
   },
   "engineMissing": {
     "named": "{name}: {reason}",

@@ -17,13 +17,11 @@ export interface SongLyricsProps {
   story: UseStoryboardResult;
   song: StoryboardSong;
   projectId: string;
-  /** The shots' seconds added up: a longer song gets a note beside "Time the lyrics" and the cut plan offered there. */
+  /** The shots' seconds added up: a longer song gets a note beside "Time the lyrics" (none while there are no shots). */
   filmSeconds?: number;
-  onCutPlan?: () => void;
-  cutDisabled?: boolean;
 }
 
-export function SongLyrics({ story, song, projectId, filmSeconds, onCutPlan, cutDisabled }: SongLyricsProps) {
+export function SongLyrics({ story, song, projectId, filmSeconds }: SongLyricsProps) {
   const { t } = useTranslation("studio");
   const [text, setText] = useState(song.lyrics.join("\n"));
   const saved = useRef(song.lyrics);
@@ -50,17 +48,21 @@ export function SongLyrics({ story, song, projectId, filmSeconds, onCutPlan, cut
   }, []);
 
   const unsaved = useUnsavedText("song:lyrics", {
-    text,
-    dirty: !sameLines(lyricsToLines(text), saved.current),
+    text: lyricsToLines(text).join("\n"), // as the project holds them
+    saved: song.lyrics.join("\n"),
+    dirty: !sameLines(lyricsToLines(text), song.lyrics),
     send: (value) => story.op("edit_song", { lyrics: lyricsToLines(value) }),
-    restore: setText,
+    restore: (value) => {
+      saved.current = lyricsToLines(value);
+      setText(value);
+    },
   });
 
   function save() {
     const lines = lyricsToLines(text);
     if (sameLines(lines, saved.current)) return;
     saved.current = lines;
-    unsaved.save(text);
+    unsaved.save(lines.join("\n"));
   }
 
   // Not disabled while the project is busy: the op queue runs the timing after the lyrics' blur-save (busyGate.ts).
@@ -123,21 +125,14 @@ export function SongLyrics({ story, song, projectId, filmSeconds, onCutPlan, cut
           </button>
         )}
       </div>
-      {songLonger(song.seconds, filmSeconds) ? (
-        <div className="song-lyrics__longer">
-          <p className="muted-text">
-            {t("board.song.longerThanFilm", {
-              defaultValue: "The song runs {song}; the shots add up to {film}. Lines after {film} do not show until the film is that long.",
-              song: clock(song.seconds),
-              film: clock(filmSeconds ?? 0),
-            })}
-          </p>
-          {onCutPlan ? (
-            <button type="button" className="secondary-button" disabled={cutDisabled} onClick={onCutPlan}>
-              {t("board.song.cutSongIntoShots", { defaultValue: "Cut the song into shots" })}
-            </button>
-          ) : null}
-        </div>
+      {filmSeconds && songLonger(song.seconds, filmSeconds) ? (
+        <p className="muted-text song-lyrics__longer">
+          {t("board.song.longerThanFilm", {
+            defaultValue: "The song runs {song}; the shots add up to {film}. Lines after {film} do not show until the film is that long.",
+            song: clock(song.seconds),
+            film: clock(filmSeconds),
+          })}
+        </p>
       ) : null}
       {speech && !speech.ready && speech.reason && !result ? <p className="muted-text">{speech.reason}</p> : null}
       {noClip ? <p className="muted-text">{t("board.song.noClip", { defaultValue: "The song is not on the mixer, so there is no clip to put captions on. Attach it again with the mixer on." })}</p> : null}

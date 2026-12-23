@@ -133,7 +133,8 @@ export function PlanShotRow({ story, projectId, shot, number, canAsk, tabbable =
   // Each field keeps its text when the save is refused (S-O): the latest shows, with "Put it back" under it.
   const textField = (key: "title" | "stillPrompt" | "motionPrompt") => ({
     text: fields[key],
-    dirty: fields[key] !== saved.current[key],
+    saved: shot[key],
+    dirty: fields[key] !== shot[key],
     send: (text: string) => story.op("edit_shot", { shotId: shot.id, [key]: text }),
     restore: (text: string) => setFields((current) => ({ ...current, [key]: text })),
   });
@@ -144,7 +145,8 @@ export function PlanShotRow({ story, projectId, shot, number, canAsk, tabbable =
   };
   const unsavedSeconds = useUnsavedText(`plan:${shot.id}:seconds`, {
     text: fields.seconds,
-    dirty: Number(fields.seconds) !== saved.current.seconds,
+    saved: shotSeconds(shot.seconds),
+    dirty: Number(fields.seconds) !== roundSeconds(shot.seconds),
     send: (text) => story.op("edit_shot", { shotId: shot.id, seconds: Math.round(Number(text) * 10) / 10 }),
     restore: (text) => setFields((current) => ({ ...current, seconds: text })),
   });

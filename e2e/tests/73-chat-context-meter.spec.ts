@@ -63,7 +63,7 @@ async function withThread(page: Page): Promise<void> {
   });
 }
 
-test("each finished reply shows how full the context window is, amber when it is nearly full", async ({ page }) => {
+test("Model details show how full the context window is; nearly full it is amber and shows without opening them", async ({ page }) => {
   await withThread(page);
   await goTo(page, "Chat", "Chat");
 
@@ -72,10 +72,14 @@ test("each finished reply shows how full the context window is, amber when it is
 
   const first = replies.nth(0).locator(".perf-chip", { hasText: "Context" });
   await expect(first).toHaveText("Context 25%");
+  await expect(first).toBeHidden(); // until the details are opened
   await expect(first).toHaveClass(/perf-chip--default/);
   await expect(first).toHaveAttribute("title", /2,048 of 8,192 context tokens/);
+  await replies.nth(0).locator(".message-details > summary").click();
+  await expect(first).toBeVisible();
 
-  const second = replies.nth(1).locator(".perf-chip", { hasText: "Context" });
+  const second = replies.nth(1).locator(".message-details > summary .perf-chip");
   await expect(second).toHaveText("Context 87%");
   await expect(second).toHaveClass(/perf-chip--warn/);
+  await expect(second).toBeVisible();
 });

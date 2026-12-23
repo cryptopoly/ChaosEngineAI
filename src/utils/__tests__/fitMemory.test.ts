@@ -71,7 +71,8 @@ describe("a larger run", () => {
 describe("a larger clip on a graphics card that moves the model's parts on and off it", () => {
   const at = (row: { needGb: number; usableGb: number; recommended: [string, number] }, width: number, height: number, numFrames: number) =>
     assessVideoGenerationSafety({
-      width, height, numFrames, device: "cuda:0", deviceMemoryGb: row.usableGb, fit: fit("tight", row.needGb, row.usableGb),
+      width, height, numFrames, device: "cuda:0", deviceMemoryGb: row.usableGb,
+      fit: { ...fit("tight", row.needGb, row.usableGb), inParts: true },
       recommendedResolution: row.recommended[0], recommendedFrames: row.recommended[1],
     });
 
@@ -82,9 +83,41 @@ describe("a larger clip on a graphics card that moves the model's parts on and o
   });
 
   it("then grows with the clip, as measured for Wan 2.2 5B", () => {
-    const wan = { needGb: 17.6, usableGb: 24, recommended: ["1280x704", 121] as [string, number] };
+    const wan = { needGb: 18, usableGb: 24, recommended: ["1280x704", 121] as [string, number] };
     expect(at(wan, 1280, 704, 193).estimatedPeakGb).toBeCloseTo(21.9, 0);
     expect(at(wan, 1280, 704, 257).riskLevel).toBe("danger");
+  });
+
+  it("grows from the first frame when the whole model stays on the card", () => {
+    const whole = assessVideoGenerationSafety({
+      width: 1280, height: 704, numFrames: 97, device: "cuda:0", deviceMemoryGb: 24,
+      fit: fit("tight", 16.7, 24), recommendedResolution: "832x480", recommendedFrames: 97,
+    });
+    expect(whole.estimatedPeakGb).toBeCloseTo(16.7 + 3.4, 0);
+  });
+});
+
+describe("a model that the card would hold and the system memory beside it does not", () => {
+  // LTX-2.5 in 4-bit on a 24 GB card with 48 or 32 GB of RAM: its run was refused though the page said it fits.
+  const run = (over: object) => ({
+    width: 768, height: 512, numFrames: 97, device: "cuda:0", deviceMemoryGb: 24,
+    recommendedResolution: "768x512", recommendedFrames: 97, fit: { ...fit("wont-fit", 38, 36), systemMemory: true, inParts: true, ...over },
+  });
+
+  it("says that it is the system memory, at every size, with no smaller one to try", () => {
+    for (const size of [{}, { width: 512, height: 320, numFrames: 25 }]) {
+      const said = assessVideoGenerationSafety({ ...run({}), ...size, otherResidentGb: 10 });
+      expect(said).toMatchObject({ riskLevel: "danger", estimatedPeakGb: 38, suggestion: null, cannotRun: false });
+      expect(said.reason).toContain("about 38 GB of system RAM on its way to the graphics card, and a model can use about 36 GB of it here");
+    }
+    const picture = assessImageGenerationSafety({ ...run({}), width: 2048, height: 2048, recommendedResolution: "1024x1024" });
+    expect(picture).toMatchObject({ riskLevel: "danger", estimatedPeakGb: 38, suggestion: null });
+  });
+
+  it("offers no way to run it when it is more than there is", () => {
+    const said = assessVideoGenerationSafety(run({ usableGb: 24, overTotal: true }));
+    expect(said).toMatchObject({ riskLevel: "danger", cannotRun: true });
+    expect(said.reason).toContain("more than this computer has, so it cannot run here");
   });
 });
 

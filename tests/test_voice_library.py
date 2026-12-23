@@ -7,6 +7,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from backend_service import voice_env, voice_library, voice_runtime
@@ -113,6 +114,12 @@ class AssignSpeakersTests(unittest.TestCase):
         out = assign_speakers([{"start": 0.1, "end": 2.8, "text": "你好再见", "words": words}], self.TURNS, "zh")
         self.assertEqual([s["text"] for s in out], ["你好", "再见"])
 
+    def test_korean_words_keep_their_spaces(self) -> None:
+        words = [{"start": 0.1 + n / 4, "end": 0.3 + n / 4, "text": text} for n, text in enumerate(("오늘", "날씨가"))]
+        words.append({"start": 2.5, "end": 2.8, "text": "좋아요."})
+        out = assign_speakers([{"start": 0.1, "end": 2.8, "text": "오늘 날씨가 좋아요.", "words": words}], self.TURNS, "ko")
+        self.assertEqual([s["text"] for s in out], ["오늘 날씨가", "좋아요."])
+
     def test_segment_without_words_and_words_in_gaps(self) -> None:
         out = assign_speakers([{"start": 2.5, "end": 3.0, "text": "x"}], self.TURNS)
         self.assertEqual(out[0]["speaker"], 1)
@@ -123,6 +130,18 @@ class AssignSpeakersTests(unittest.TestCase):
 
 
 class WorkerWordTests(unittest.TestCase):
+    def test_whisper_segments_are_joined_as_each_language_writes(self) -> None:
+        from backend_service import voice_worker
+
+        for language, parts, joined in (("ko", ("오늘 날씨가", "좋아요."), "오늘 날씨가 좋아요."), ("en", ("It is", "sunny."), "It is sunny."),
+                                        ("ja", ("今日は", "晴れです。"), "今日は晴れです。"), ("zh", ("今天", "天气好。"), "今天天气好。")):
+            segments = [SimpleNamespace(start=n, end=n + 1, text=f" {text}", words=None) for n, text in enumerate(parts)]
+            model = mock.Mock()
+            model.transcribe.return_value = (segments, SimpleNamespace(language=language))
+            with self.subTest(language=language), mock.patch.object(voice_worker, "_load_stt", return_value=model), \
+                    mock.patch.object(voice_worker, "decode_audio", return_value=[0.0] * 32_000):
+                self.assertEqual(voice_worker.transcribe({"backend": "faster-whisper", "source": "/s", "path": "/a.wav"})["text"], joined)
+
     def test_words_are_plain_floats_and_parakeet_tokens_join_at_spaces(self) -> None:
         import numpy as np
 

@@ -51,7 +51,7 @@ export function takeFacts(take: StoryboardTake): TakeFacts {
     stillSeed: take.still ? text(s.stillSeed) ?? (take.clip ? null : seed) : null,
     clipModel: take.clip ? text(s.clipModel) ?? text(s.model) : null,
     clipSeed: take.clip ? text(s.clipSeed) ?? seed : null,
-    size: width && height ? `${width} x ${height}` : null,
+    size: width && height ? `${width} × ${height}` : null,
     length: take.measuredSeconds ? shotSeconds(take.measuredSeconds) : null,
   };
 }

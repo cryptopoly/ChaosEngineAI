@@ -52,10 +52,6 @@ CHAT_MAX_PRESSURE_PERCENT = 98.0
 # decode). The gate is a backstop — refuses when the host is already
 # strained enough that an OOM during inference would wedge the laptop.
 IMAGE_MIN_AVAILABLE_GB = 4.0
-# Weights are mapped into memory twice while a pipeline loads, so a model
-# needs more free memory than its on-disk size. A figure that is a whole peak
-# is asked for as the screens show it (``render_need.image_terms``).
-IMAGE_MODEL_HEADROOM = 1.1
 IMAGE_MAX_PRESSURE_PERCENT = 95.0
 
 # Video gen working set scales with frame count + resolution. Strictest
@@ -63,8 +59,6 @@ IMAGE_MAX_PRESSURE_PERCENT = 95.0
 # swap-thrash for minutes before recovering.
 VIDEO_MIN_AVAILABLE_GB = 6.0
 VIDEO_MAX_PRESSURE_PERCENT = 92.0
-# Video rows carry a runtime footprint that is already the generation peak.
-VIDEO_MODEL_HEADROOM = 1.0
 
 # Larger-than-reference sizes (estimated, not measured; same model as the Studio's own
 # warning in src/utils/images.ts). A catalog footprint describes a run at the variant's
@@ -129,6 +123,12 @@ def total_memory_gb() -> float:
     return psutil.virtual_memory().total / (1024 ** 3)
 
 
+def say(key: str, name: str | None = None, **figures: float) -> dict[str, Any]:
+    """What a refusal says as a key and its figures, for the app's own languages (``src/utils/memoryRefusal.ts``): whole
+    GB, but one decimal for what is free, as in ``message``."""
+    return {"key": key, "name": name, **{k: round(v, 1) if k == "free" else round(v) for k, v in figures.items()}}
+
+
 def _model_refusal(*, code: str, label: str, noun: str, purpose: str, close: str, need_gb: float, available_gb: float,
                    total_gb: float | None, run_anyway: bool) -> dict[str, Any] | None:
     """Refusal for a model whose own figure is above the free memory. A yes lifts it (``run_anyway``), except for one
@@ -142,6 +142,7 @@ def _model_refusal(*, code: str, label: str, noun: str, purpose: str, close: str
                 f"{label} needs about {need_gb:.0f} GB of free memory {purpose}, and this computer has {total_gb:.0f} GB "
                 f"in all, so it cannot run here. Pick a smaller or quantized {noun} model."
             ),
+            "say": say("modelTotal", name=label, need=need_gb, total=total_gb),
         }
     if run_anyway:
         return None
@@ -151,6 +152,7 @@ def _model_refusal(*, code: str, label: str, noun: str, purpose: str, close: str
             f"{label} needs about {need_gb:.0f} GB of free memory {purpose}, but only {available_gb:.1f} GB is "
             f"available. {close} pick a smaller or quantized {noun} model."
         ),
+        "say": say("modelFree", name=label, need=need_gb, free=available_gb),
     }
 
 
@@ -204,49 +206,28 @@ def _size_refusal(
                f"but only {available_gb:.1f} GB is available. Try {fit_w}x{fit_h} or smaller, or close other apps and "
                "unload models.")
         ),
+        "say": say(
+            "sizeTotal" if over_total else "sizeFree" if memory_name == "memory" else "sizeCard",
+            name=label, width=width, height=height, need=need_gb if load_gb > 0 else extra_gb, free=available_gb,
+            total=total_gb or 0.0, fitWidth=fit_w, fitHeight=fit_h,
+        ),
     }
 
 
 def model_memory_gb(variant: dict[str, Any], *, apple_silicon: bool | None = None) -> float | None:
     """Memory an image / video catalog variant needs once loaded, in GB.
 
-    On Apple Silicon the catalog's MPS runtime footprint (or the generic one)
-    is the measured or estimated peak. Elsewhere the weights pass through
-    system RAM on their way to the GPU, so the larger of the download size
-    and the runtime footprint is used. Without a graphics card the model runs
-    in system RAM: the figure is the one the Models page shows (``helpers.fit``).
-    ``None`` when the row has neither.
+    The figure the fit label judges (``fit.run_need_gb``), so a model that is offered is never refused by its own run:
+    the peak on a Mac or without a graphics card; beside an NVIDIA card the system memory the weights pass through.
+    ``apple_silicon`` asks for that kind of computer instead of this one. ``None`` when the row has no figure and no size.
     """
+    from backend_service.helpers import fit, hardware_class
+
     if apple_silicon is None:
-        import platform
-
-        apple_silicon = platform.system() == "Darwin" and platform.machine() in ("arm64", "aarch64")
-        if not apple_silicon:
-            from backend_service.helpers import fit, hardware_class
-
-            hardware = hardware_class.host_hardware_class()
-            if hardware.kind == "cpu":
-                return fit.media_need_gb(variant, hardware)
-
-    def number(key: str) -> float | None:
-        value = variant.get(key)
-        return float(value) if isinstance(value, (int, float)) and value > 0 else None
-
-    if apple_silicon:
-        if number("warmFootprintMpsGb"):
-            from backend_service.image_runtime.mflux_engine import warm_footprint_gb
-
-            warm = warm_footprint_gb(variant)  # B1468: the warm worker holds more than a one-off process
-            if warm:
-                return warm
-        return number("runtimeFootprintMpsGb") or number("runtimeFootprintGb") or number("sizeGb")
-    # A row whose files on disk are larger than what loads (Wan 2.2 TI2V-5B stores its transformer in fp32 and loads
-    # it as bf16: 34 GB on disk, ~22 GB in memory) says so; the disk size would refuse a 64 GB PC with 30 GB free.
-    declared = number("loadMemoryGb")
-    if declared:
-        return declared
-    candidates = [v for v in (number("sizeGb"), number("runtimeFootprintGb")) if v]
-    return max(candidates) if candidates else None
+        hardware = hardware_class.host_hardware_class()
+    else:
+        hardware = hardware_class.HardwareClass("apple" if apple_silicon else "cuda", "", "", 0.0, 0.0)
+    return fit.run_need_gb(variant, hardware)
 
 
 def gate_chat_generation(
@@ -297,7 +278,6 @@ def gate_image_generation(
     height: int | None = None,
     reference_pixels: int | None = None,
     footprint_gb: float | None = None,
-    headroom: float = IMAGE_MODEL_HEADROOM,
     size_available_gb: float | None = None,
     reuse_resident: bool = False,
     total_gb: float | None = None,
@@ -322,8 +302,6 @@ def gate_image_generation(
     recommended resolution); a size above it is charged extra memory
     (``size_extra_gb``) and refused when the free memory cannot hold it.
     ``footprint_gb`` is the model's footprint, resident or not (default: ``model_gb``).
-    ``headroom`` multiplies the model's size for the load check; a footprint that is already a
-    measured process peak passes 1.0, as video does, so it is not counted twice.
     ``size_available_gb`` is the free GPU memory on a CUDA host: the size term is then judged
     against it (the extra memory a large size needs lives on the card, not in system RAM) and the
     model's own load is left to the card's offload modes.
@@ -334,7 +312,7 @@ def gate_image_generation(
     """
     refusal = _model_refusal(
         code="memory_gate_image_model_too_large", label=model_name or "This image model", noun="image", purpose="to load",
-        close="Close other apps, or", need_gb=(model_gb or 0.0) * headroom, available_gb=available_gb, total_gb=total_gb,
+        close="Close other apps, or", need_gb=model_gb or 0.0, available_gb=available_gb, total_gb=total_gb,
         run_anyway=run_anyway,
     ) if model_gb else None
     if refusal is not None:
@@ -347,7 +325,7 @@ def gate_image_generation(
             width=width,
             height=height,
             available_gb=available_gb if size_available_gb is None else size_available_gb,
-            load_gb=0.0 if size_available_gb is not None else (model_gb or 0.0) * headroom,
+            load_gb=0.0 if size_available_gb is not None else (model_gb or 0.0),
             extra_gb=size_extra_gb(
                 width, height, reference_pixels=reference_pixels, footprint_gb=footprint_gb or model_gb
             ),
@@ -370,6 +348,7 @@ def gate_image_generation(
                 "to run safely. Unload warm models or close other apps "
                 "before retrying."
             ),
+            "say": say("low", free=available_gb, need=min_available_gb),
         }
     if pressure_percent > max_pressure_percent:
         return {
@@ -379,6 +358,7 @@ def gate_image_generation(
                 "generation would risk swap thrashing. Free some memory "
                 "before retrying."
             ),
+            "say": say("pressure", percent=pressure_percent),
         }
     return None
 
@@ -419,7 +399,7 @@ def gate_video_generation(
     """
     refusal = _model_refusal(
         code="memory_gate_video_model_too_large", label=model_name or "This video model", noun="video", purpose="to run",
-        close="Close other apps or unload the chat model, or", need_gb=(model_gb or 0.0) * VIDEO_MODEL_HEADROOM,
+        close="Close other apps or unload the chat model, or", need_gb=model_gb or 0.0,
         available_gb=available_gb, total_gb=total_gb, run_anyway=run_anyway,
     ) if model_gb else None
     if refusal is not None:
@@ -432,7 +412,7 @@ def gate_video_generation(
             width=width,
             height=height,
             available_gb=available_gb if size_available_gb is None else size_available_gb,
-            load_gb=0.0 if size_available_gb is not None else (model_gb or 0.0) * VIDEO_MODEL_HEADROOM,
+            load_gb=0.0 if size_available_gb is not None else (model_gb or 0.0),
             extra_gb=size_extra_gb(
                 width, height, reference_pixels=reference_pixels, footprint_gb=footprint_gb or model_gb,
                 frames=frames, reference_frames=reference_frames,
@@ -456,6 +436,7 @@ def gate_video_generation(
                 "to avoid swap thrashing. Unload warm models or close "
                 "other apps before retrying."
             ),
+            "say": say("low", free=available_gb, need=min_available_gb),
         }
     if pressure_percent > max_pressure_percent:
         return {
@@ -465,6 +446,7 @@ def gate_video_generation(
                 "generation would likely OOM. Free some memory before "
                 "retrying."
             ),
+            "say": say("pressure", percent=pressure_percent),
         }
     return None
 
@@ -508,6 +490,7 @@ def gate_music_generation(
                 f"{label} needs about {need:.0f} GB of free memory to make {noun}, but only "
                 f"{available_gb:.1f} GB is available. {fix}"
             ),
+            "say": say("modelFree", name=label, need=need, free=available_gb),
             "fix": "use-turbo" if large else "unload-models",
             "needGb": round(need, 1),
             "availableGb": round(available_gb, 1),
@@ -519,6 +502,7 @@ def gate_music_generation(
                 f"Memory pressure is {pressure_percent:.0f}%; making {noun} now would risk swapping. "
                 "Unload a model or close other apps, then try again."
             ),
+            "say": say("pressure", percent=pressure_percent),
             "fix": "unload-models",
             "needGb": round(need, 1),
             "availableGb": round(available_gb, 1),

@@ -234,7 +234,7 @@ class MediaFootprintTests(unittest.TestCase):
         self.assertEqual(variant_fit(ltx, "video", APPLE_64)["basis"], "measured")
 
     def test_iris_counts_the_warm_worker_peak_when_it_would_run_there(self):
-        # B1468: the warm worker held 18.5 GB at its peak; a one-off process 8 GB.
+        # B1468: the warm worker held 18.5 GB at its peak; a one-off process 15.3 GB.
         from backend_service.helpers.memory_gate import model_memory_gb
         from backend_service.image_runtime import mflux_engine
 
@@ -245,8 +245,8 @@ class MediaFootprintTests(unittest.TestCase):
         self.assertEqual((warm["needGb"], warm["basis"]), (18.5, "measured"))
         self.assertIn("kept loaded", warm["reason"])
         with mock.patch.object(mflux_engine, "warm_worker_wanted", return_value=False):
-            self.assertEqual(variant_fit(iris, "image", APPLE_64)["needGb"], 8.0)
-            self.assertEqual(model_memory_gb(iris, apple_silicon=True), 8.0)
+            self.assertEqual(variant_fit(iris, "image", APPLE_64)["needGb"], 15.5)
+            self.assertEqual(model_memory_gb(iris, apple_silicon=True), 15.5)
 
     def test_copied_or_scaled_footprints_stay_estimated(self):
         # The 8-bit row scales the bf16 figure; only the bf16 and Turbo rows were run.
@@ -276,8 +276,11 @@ class MediaFootprintTests(unittest.TestCase):
         # On a card one part at a time: the 9.5 GB text encoder is the largest.
         self.assertEqual(variant_fit(q4, "image", CUDA_24)["needGb"], 11.0)
         self.assertEqual(variant_fit(rows["black-forest-labs/FLUX.1-dev-gguf-q8"], "image", CUDA_24)["needGb"], 14.2)
-        # The full model is made 4-bit there, so a 24 GB card runs it.
-        self.assertEqual(variant_fit(rows["black-forest-labs/FLUX.1-dev"], "image", CUDA_24)["status"], "fits")
+        # The full model is made 4-bit there, so a 24 GB card runs it. Its 33 GB of files need about 26 GB of system memory.
+        dev = rows["black-forest-labs/FLUX.1-dev"]
+        for ram, status in ((32.0, "wont-fit"), (64.0, "fits")):
+            fit = variant_fit(dev, "image", HardwareClass("cuda", "cuda-24", "", ram, 24.0))
+            self.assertEqual((fit["status"], fit.get("overTotal")), (status, None), fit)
 
     def test_stable_diffusion_runs_in_full_precision_on_a_mac(self):
         rows = {v["id"]: v for f in IMAGE_MODEL_FAMILIES for v in f["variants"]}
@@ -327,6 +330,12 @@ class MediaFootprintTests(unittest.TestCase):
         self.assertIn("without a graphics card, but slowly", dev["reason"])
         self.assertEqual(variant_fit(chat_variant(sizeGb=27.0), "chat", pc)["status"], "wont-fit")
         self.assertEqual(variant_fit(chat_variant(sizeGb=27.0), "chat", pc)["usableGb"], 28.8)
+
+    def test_a_row_without_a_figure_counts_in_the_precision_of_its_engine(self) -> None:
+        """Without a card diffusers loads a half precision download in full precision; stable-diffusion.cpp keeps the file's."""
+        pc = hardware_class({"platform": "linux", "arch": "x86_64", "totalMemoryGb": 48})
+        self.assertEqual(variant_fit(media_variant(), "image", pc)["needGb"], 23.0)
+        self.assertEqual(variant_fit(media_variant(engine="sdcpp"), "image", pc)["needGb"], 13.0)
 
     def test_a_film_is_planned_against_the_same_memory(self) -> None:
         from backend_service.lead.ready import film_memory_gb
@@ -705,7 +714,7 @@ class CatalogPayloadTests(unittest.TestCase):
                 fit = variant["fit"]
                 # ``offload``: a mixture of experts that fits a discrete card with experts in system RAM (FU-550).
                 # ``machineStatus``: a gated row with no token saved keeps what the machine says (f1a03091).
-                self.assertEqual(set(fit) - {"offload", "machineStatus", "slow", "onProcessor", "overTotal"}, FIT_KEYS, f"{label} {variant['id']}")
+                self.assertEqual(set(fit) - {"offload", "machineStatus", "slow", "onProcessor", "overTotal", "inParts", "systemMemory"}, FIT_KEYS, f"{label} {variant['id']}")
                 if "offload" in fit:
                     self.assertEqual(fit["status"], "tight", f"{label} {variant['id']}")
                 self.assertIn(fit["status"], STATUSES)
@@ -824,11 +833,11 @@ class RoutePayloadTests(unittest.TestCase):
         for family in payload["families"]:
             self.assertIn("bestFitVariantId", family)
             for variant in family["variants"]:
-                self.assertEqual(set(variant["fit"]) - {"machineStatus"}, FIT_KEYS)
-                self.assertEqual(variant["fit"]["usableGb"], 24.0)
+                self.assertEqual(set(variant["fit"]) - {"machineStatus", "inParts", "systemMemory", "overTotal"}, FIT_KEYS)
+                self.assertEqual(variant["fit"]["usableGb"], CUDA_24.total_gb * 0.75 if variant["fit"].get("systemMemory") else 24.0)
         wan = next(f for f in payload["families"] if f["id"] == "wan-2-1")
         small = next(v for v in wan["variants"] if v["id"] == "Wan-AI/Wan2.1-T2V-1.3B-Diffusers")
-        self.assertEqual(small["fit"]["status"], "fits")  # 14 GB footprint on a 24 GB card
+        self.assertEqual(small["fit"]["status"], "fits")  # 16.7 GB with everything on the 24 GB card
 
     def test_image_catalog_route_covers_families_and_latest_rows(self):
         latest_rows = [
@@ -840,7 +849,7 @@ class RoutePayloadTests(unittest.TestCase):
         for family in payload["families"]:
             self.assertIn("bestFitVariantId", family)
             for variant in family["variants"]:
-                self.assertEqual(set(variant["fit"]), FIT_KEYS)
+                self.assertEqual(set(variant["fit"]) - {"inParts", "systemMemory", "overTotal"}, FIT_KEYS)
         tracked, unsized = payload["latest"]
         self.assertEqual(tracked["fit"]["status"], "fits")
         self.assertEqual(unsized["fit"]["status"], "unknown")

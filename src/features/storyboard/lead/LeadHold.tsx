@@ -13,18 +13,25 @@ import type { LeadHold } from "./leadGate";
 const LeadHoldContext = createContext<string | null>(null);
 export const LeadHoldProvider = LeadHoldContext.Provider;
 
-/** Why heavy work is off right now ("The lead is making clip 2 of 4."), or null when nothing holds the project. */
+/** Why heavy work is off right now ("Do the rest is making clip 2 of 4."), or null when nothing holds the project. */
 export function useLeadHold(): string | null {
   return useContext(LeadHoldContext);
+}
+
+/** Whether the stopped run's card carries on the batch it was making (`runKeepsBatch`, ST-24). */
+const RunKeepsBatchContext = createContext(false);
+export const RunKeepsBatchProvider = RunKeepsBatchContext.Provider;
+export function useRunKeepsBatch(): boolean {
+  return useContext(RunKeepsBatchContext);
 }
 
 export function holdReason(t: TFunction<"studio">, hold: LeadHold | null): string | null {
   if (!hold) return null;
   const what = jobWhatText(t as never, hold.what);
-  if (what) return t("lead.hold.making", { defaultValue: "The lead is making {what}.", what });
-  if (hold.rendering) return t("lead.hold.rendering", { defaultValue: "The lead has a render running." });
-  if (hold.waiting) return t("lead.hold.waiting", { defaultValue: "The lead is waiting for your OK on Overview." });
-  return t("lead.hold.working", { defaultValue: "The lead is working." });
+  if (what) return t("lead.hold.making", { defaultValue: "Do the rest is making {what}.", what });
+  if (hold.rendering) return t("lead.hold.rendering", { defaultValue: "Do the rest has a render running." });
+  if (hold.waiting) return t("lead.hold.waiting", { defaultValue: "Do the rest is waiting for your OK on Overview." });
+  return t("lead.hold.working", { defaultValue: "Do the rest is working." });
 }
 
 /** Why the buttons are off, as text on the tab (the status line above it says what the lead is doing). */
@@ -34,7 +41,7 @@ export function LeadHoldNote() {
   if (!hold) return null;
   return (
     <p className="lead-hold-note" role="note">
-      {t("lead.hold.note", { defaultValue: "While the lead works, making, exporting and loading a chat model are off. You can still edit text, order and cast." })}
+      {t("lead.hold.note", { defaultValue: "While Do the rest works, making, exporting and loading a chat model are off. You can still edit text, order and cast." })}
     </p>
   );
 }

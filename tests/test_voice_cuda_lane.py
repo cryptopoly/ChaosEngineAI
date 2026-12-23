@@ -8,6 +8,7 @@ import base64
 import io
 import importlib
 import os
+import sys
 import tempfile
 import types
 import unittest
@@ -397,6 +398,85 @@ class GpuWorkerTests(unittest.TestCase):
         self.assertEqual(vox.generate.call_args.kwargs["text"], "(cheerful)Hi.")
         with self.assertRaisesRegex(ValueError, "does not clone"):
             wt.orpheus_call({"refAudioPath": "/c.wav", "text": "x"})
+
+    def test_the_built_in_voice_is_back_after_a_cloned_sentence_also_after_an_error(self) -> None:
+        # chatterbox-tts stores the sample's voice on the model (``prepare_conditionals`` sets ``conds``) and speaks a
+        # request without a sample with whatever is stored: a person's voice, with no permission step and no label.
+        class Model:
+            sr = 24_000
+
+            def __init__(self) -> None:
+                self.conds = "built-in"
+                self.spoke: list[str] = []
+                self.fails = False
+
+            def generate(self, _text: str, audio_prompt_path: str | None = None, **_kwargs: object) -> list[float]:
+                if audio_prompt_path:
+                    self.conds = audio_prompt_path
+                if self.fails:
+                    raise RuntimeError("CUDA out of memory")
+                self.spoke.append(self.conds)
+                return [0.0]
+
+        for family in ("chatterbox-turbo", "chatterbox"):
+            with self.subTest(family=family):
+                model = Model()
+                plain, clone = {"family": family, "text": "Hi."}, {"family": family, "text": "Hi.", "refAudioPath": "/a.wav"}
+                for request in (plain, clone, clone, plain):
+                    wt.chatterbox_call(model, request)
+                self.assertEqual(model.spoke, ["built-in", "/a.wav", "/a.wav", "built-in"])
+                model.fails = True
+                with self.assertRaises(RuntimeError):
+                    wt.chatterbox_call(model, clone)
+                model.fails = False
+                wt.chatterbox_call(model, plain)
+                self.assertEqual(model.spoke[-1], "built-in")
+
+    def test_voxcpm_without_a_c_compiler_loads_without_its_speed_up_and_says_what_to_install(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            header = Path(folder) / "Python.h"
+
+            def note(system: str = "Linux", have: tuple[str, ...] = (), environ: dict[str, str] | None = None) -> str | None:
+                return wt.voxcpm_compiler_note(system, environ or {}, lambda name: f"/bin/{name}" if name in have else None, folder)
+
+            self.assertIn("build-essential", note() or "")
+            self.assertIn("python3-dev", note(have=("gcc",)) or "")  # a compiler, but no Python.h
+            header.touch()
+            self.assertIn("build-essential", note() or "")
+            for ready in ({"have": ("gcc",)}, {"have": ("clang",)}, {"environ": {"CC": "/opt/cc"}}):
+                self.assertIsNone(note(**ready), ready)
+            header.unlink()
+            for system in ("Windows", "Darwin"):
+                self.assertIsNone(note(system))
+
+        loaded: list[dict] = []
+
+        class VoxCPM:
+            tts_model = types.SimpleNamespace(sample_rate=48_000)
+
+            def __init__(self, **options: object) -> None:
+                loaded.append(options)
+
+            def generate(self, **_options: object) -> list[float]:
+                return [0.0]
+
+        from backend_service import voice_worker
+
+        request = {"engine": "torch", "family": "voxcpm2", "source": "/s", "text": "Hi.", "instruct": "A calm man", "device": "cpu"}
+        with mock.patch.dict(sys.modules, {"voxcpm": types.SimpleNamespace(VoxCPM=VoxCPM)}):
+            for missing in ("no compiler", None):
+                wt.unload()
+                with mock.patch.object(wt, "voxcpm_compiler_note", return_value=missing):
+                    replies = [voice_worker.synthesize(request) for _ in range(2)]
+                self.assertEqual([reply.get("note") for reply in replies], [missing, missing])
+                # Orpheus runs in llama-server and leaves VoxCPM2 loaded: the note is not about its sentence.
+                with mock.patch.object(wt, "orpheus_call", return_value=([0.0], 24_000)):
+                    reply = voice_worker.synthesize({"engine": "llama-gguf", "family": "orpheus", "source": "/o", "text": "Hi."})
+                self.assertIsNone(reply.get("note"))
+            wt.unload()
+        self.assertEqual([options.get("optimize", True) for options in loaded], [False, True])
+        # Another model on the same worker does not carry the note on.
+        self.assertIsNone(wt.load_note())
 
     def test_the_worker_sends_gpu_engines_to_the_gpu_module(self) -> None:
         from backend_service import voice_worker

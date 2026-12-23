@@ -82,8 +82,6 @@ def _why_not(shot: Shot, what: str, take_id: str | None = None) -> str | None:
     """Why this shot cannot get that kind of variation, with ``{n}`` for its number; None when it can."""
     if shot.startFrom == "upload":
         return "Shot {n} is an upload. Import another clip for it instead."
-    if shot.status == "missing":
-        return "Shot {n} has lost its files. Bring them back first."
     if what == "more-stills":
         if shot.startFrom != "generate":
             return "Shot {n} does not start from a picture it makes, so there is no picture to make again."
@@ -94,6 +92,8 @@ def _why_not(shot: Shot, what: str, take_id: str | None = None) -> str | None:
             if take_id:
                 return "That take of shot {n} has no picture. Pick a take that has one."
             return "Shot {n} has no picture yet. Make its picture first, then ask for more clips."
+        if shot.status == "missing" and take is shot.active() and shot._picture_gone:  # noqa: SLF001
+            return "Shot {n}'s picture file is missing. Make its picture again first."
     return None
 
 
@@ -181,8 +181,12 @@ def half_is_draft(project: Project, take: Take, kind: str, sizes: dict[str, tupl
     return size["width"] * size["height"] <= (draft[0] * draft[1] + full) / 2
 
 
-def _made_draft(project: Project, take: Take, kind: str, sizes: dict[str, tuple[int, int]] | None) -> bool:
-    known = half_is_draft(project, take, kind, sizes)
+def _made_draft(project: Project, shot: Shot, take: Take, kind: str, sizes: dict[str, tuple[int, int]] | None) -> bool:
+    """That half was a draft of the film as it was then: a clip made at the full size of a smaller film was none."""
+    from backend_service.storyboard.quality import draft_sizes, film_then
+
+    film = film_then(project, shot, take, kind)
+    known = half_is_draft(film, take, kind, sizes if film is project or not sizes else draft_sizes(film))
     return take.renderPass == "draft" if known is None else known
 
 
@@ -195,7 +199,7 @@ def rule_draft(project: Project, shot: Shot, what: str, source: Take | None,
         return True
     for kind in (("still",) if what == "more-stills" else ("clip", "still")):
         if getattr(take, kind):
-            return _made_draft(project, take, kind, sizes)
+            return _made_draft(project, shot, take, kind, sizes)
     return take.renderPass == "draft"
 
 
@@ -266,11 +270,13 @@ def store_output(batch: "Batch", p: Project, folder: Path, shot_id: str, kind: s
         take.still = source.still
         take.hashes = {"still": source.hashes["still"]} if "still" in source.hashes else {}
         take.settings = {k: v for k, v in source.settings.items() if k in _STILL_KEYS}
-        if _made_draft(p, source, "still", batch.draft_sizes):
+        if _made_draft(p, shot, source, "still", batch.draft_sizes):
             take.renderPass = "draft"  # either half at the draft size makes the take a draft
     put_media(folder, shot, take, kind, path, info)
+    if kind == "still":
+        deps.note_still(p, shot, take)
     shot.takes.append(take)
-    take.basis = deps.fingerprint(p, shot, take)  # as if it were picked: its own style and lines (B1512)
+    deps.stamp(p, shot, take)  # as if it were picked: its own style and lines (B1512)
     if result is not None:
         result.state, result.takeId = "done", take.id
     if shot.activeTake is None:  # the one exception: a shot with no take in use is not left empty
@@ -344,11 +350,9 @@ def estimate(project: Project, folder: Path, *, what: str, shot_ids: list[str] |
         is_draft = draft if draft is not None else rule_draft(project, shot, what, source, sizes)
         groups.setdefault(bool(is_draft), []).append(shot.id)
     why = why_image if kind == "still" else why_video
-    # Measured takes count by the size each half recorded (a draft-size clip on a take marked final prices drafts).
     parts = [base.estimate(project, folder, what=what, shot_ids=ids, count=count, take_id=take_id,
                            image_variant=draft_image if is_draft else image, video_variant=video, missing=[],
-                           hardware=hardware, render_pass="draft" if is_draft else "final", sizes=sizes if is_draft else None,
-                           by_size=sizes)
+                           hardware=hardware, render_pass="draft" if is_draft else "final", sizes=sizes if is_draft else None)
              for is_draft, ids in groups.items()]
     if not parts:
         parts = [base.estimate(project, folder, what=what, shot_ids=shot_ids, count=count, take_id=take_id,

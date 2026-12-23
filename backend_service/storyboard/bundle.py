@@ -94,14 +94,13 @@ def bundle_json(project: Project) -> dict[str, Any]:
 def export_bundle(store: ProjectStore, project_id: str) -> Path:
     project = store.load(project_id)
     folder = store.folder(project_id)
-    exports = folder / "exports"
-    exports.mkdir(exist_ok=True)
+    exports = media.make_dir(folder, "exports")
     # "Petal & Stem" -> "Petal-Stem": one dash for any run of other characters.
     slug = re.sub(r"-+", "-", "".join(c if c.isalnum() else "-" for c in project.name)).strip("-")[:40].strip("-") or "film"
     out = exports / f"{slug}-{time.strftime('%Y%m%d-%H%M%S')}{BUNDLE_SUFFIX}"
     tmp = out.with_name(out.name + ".part")
     try:
-        with zipfile.ZipFile(tmp, "w", allowZip64=True) as zf:
+        with media.writing(folder), zipfile.ZipFile(tmp, "w", allowZip64=True) as zf:
             zf.writestr(PROJECT_FILE, json.dumps(bundle_json(project), indent=1, ensure_ascii=False), zipfile.ZIP_DEFLATED)
             for rel in sorted(referenced(project)):
                 try:
@@ -109,6 +108,7 @@ def export_bundle(store: ProjectStore, project_id: str) -> Path:
                 except media.MediaError:
                     continue  # missing here, missing there
                 zf.write(real, rel, zipfile.ZIP_STORED)
+        media.check_there(folder)
         os.replace(tmp, out)
     finally:
         tmp.unlink(missing_ok=True)  # a failed export leaves nothing in the (downloadable) exports folder

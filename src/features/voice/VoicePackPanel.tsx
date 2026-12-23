@@ -169,10 +169,16 @@ export function VoiceRuntimePanel({
 
         {mode === "update" && !job.running ? (
           <p className="muted-text">
-            {t("voice.runtime.updateFeatures", {
-              defaultValue:
-                "Update the voice runtime for voice calls in Chat and speaker labels on transcripts (adds about 40 MB of models; a minute or two).",
-            })}
+            {runtime.problem
+              ? t("voice.runtime.updateTorch", {
+                  defaultValue:
+                    "This voice runtime has PyTorch {version}, which the English quick voices and cloned voices cannot use. The update puts back a version that works.",
+                  version: runtime.problem.version,
+                })
+              : t("voice.runtime.updateFeatures", {
+                  defaultValue:
+                    "Update the voice runtime for voice calls in Chat and speaker labels on transcripts (adds about 40 MB of models; a minute or two).",
+                })}
           </p>
         ) : null}
 

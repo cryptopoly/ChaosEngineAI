@@ -545,8 +545,8 @@ function assessImageGenerationSafetyForBudget(opts: {
   if (fit) {
     const recommended = parseRecommendedImageResolution(opts.recommendedResolution);
     const workingGb = (w: number, h: number) => estimateActivationGb(w, h, effectiveDevice, engine, fit.needGb);
-    const growthGb = Math.max(0, workingGb(width, height) - workingGb(recommended.width, recommended.height));
-    const freeGb = budgetAfterResidentModels(fit.usableGb, opts.otherResidentGb);
+    const growthGb = fit.systemMemory ? 0 : Math.max(0, workingGb(width, height) - workingGb(recommended.width, recommended.height));
+    const freeGb = budgetAfterResidentModels(fit.usableGb, fit.systemMemory ? null : opts.otherResidentGb);
     const judged = judgeByFit(fit, growthGb, freeGb);
     return {
       riskLevel: judged.riskLevel,

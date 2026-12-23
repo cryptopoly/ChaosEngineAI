@@ -26,7 +26,7 @@ from typing import Any, Callable, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend_service.storyboard import batch_turn, candidate_make, media
-from backend_service.storyboard.models import MAX_CANDIDATES, Candidate, Id, Line, Project, Prompt, new_id
+from backend_service.storyboard.models import MAX_CANDIDATES, Candidate, Id, Line, Project, Prompt, RunAnyway, new_id
 
 MAX_A_GO = 10
 DEFAULT_COUNT = 4
@@ -43,6 +43,7 @@ class CandidateRequest(BaseModel):
     count: int = Field(DEFAULT_COUNT, ge=1, le=MAX_A_GO)
     prompt: Prompt | None = None
     model: Line | None = None
+    runAnyway: RunAnyway | None = None  # the person's yes to a picture model that is probably too large, for this job only
 
 
 class CandidateJob(BaseModel):
@@ -70,6 +71,7 @@ class CandidateJob(BaseModel):
     height: int | None = None
     estimate: dict[str, Any] | None = None  # {seconds, perPicture, basis: "measured" | "estimated"}
     startedAt: float | None = None
+    runAnyway: RunAnyway | None = None
 
 
 def kind_of(project: Project, ref_id: str) -> Literal["character", "place", "style"] | None:
@@ -103,7 +105,7 @@ def check(project: Project, body: CandidateRequest) -> CandidateJob:
                          "Clear the others first." if room > 0 else
                          f"This one already has {MAX_CANDIDATES} pictures. Clear the others first.")
     return CandidateJob(id=new_id("cj"), projectId=project.id, refId=ref.id, kind=kind, count=body.count,
-                        prompt=prompt, model=body.model or project.defaults.imageModel,
+                        prompt=prompt, model=body.model or project.defaults.imageModel, runAnyway=body.runAnyway,
                         references=[] if kind == "style" else style_pictures(project), createdAt=time.time())
 
 
@@ -232,7 +234,7 @@ def start(request: Any, job: CandidateJob, maker: candidate_make.Maker | None = 
     job, variant, prompt = plan(request, project, folder, job)
     if maker is None:
         label = f"{project.name}: {_name(project, job)} pictures"
-        maker = candidate_make.real_maker(request, project, job.id, label, variant, folder)
+        maker = candidate_make.real_maker(request, project, job.id, label, variant, folder, job.runAnyway)
     run = _Run(job, maker, prompt, store)
     with _LOCK:
         finished = [k for k, r in JOBS.items() if r.done.is_set()]

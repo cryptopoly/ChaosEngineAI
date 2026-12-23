@@ -99,6 +99,7 @@ export function ShotCard(props: ShotCardProps) {
   const [title, setTitle] = useState(shot.title);
   const unsavedTitle = useUnsavedText(`card:${shot.id}:title`, {
     text: title,
+    saved: shot.title,
     dirty: title !== shot.title,
     send: (text) => props.onRename(text),
     restore: setTitle,

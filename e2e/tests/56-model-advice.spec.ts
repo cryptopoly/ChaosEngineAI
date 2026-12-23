@@ -596,6 +596,9 @@ for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 
       made.project.revision += 1;
       const words = await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/ops`, { headers, data: { revision: made.project.revision, op: "edit_shot", args: { shotId: made.project.shots[1].id, startFrom: "text" } } });
       expect(words.ok(), await words.text()).toBeTruthy();
+      made.project.revision += 1;
+      const style = await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/ops`, { headers, data: { revision: made.project.revision, op: "add_reference", args: { kind: "style", name: "", description: "foggy blue dawn, soft light" } } });
+      expect(style.ok(), await style.text()).toBeTruthy();
       await mockImages(page, { kleinInstalled: true }, (rows) => Object.assign(rows[1], { fit: { ...(rows[1].fit as object), status: "wont-fit", ...FIGURES } }));
       await mockVideos(page);
       const film = `**/api/storyboard/projects/${project.id}`;
@@ -643,12 +646,37 @@ for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 
       await yes.check();
       await page.getByRole("button", { name: /^Make a clip for the 1 shot/ }).click();
       await expect.poll(() => started.length).toBe(2);
-      expect(started[1]).toMatchObject({ what: "clip", runAnyway: ["video"] });
+      const { width, height } = made.project.defaults;
+      expect(started[1]).toMatchObject({ what: "clip", runAnyway: [{ kind: "video", model: "advice/ltx", width, height, seconds: made.project.shots[0].seconds }] });
       await page.locator(".project-shell__actions").getByRole("button", { name: /Do the rest for me/ }).click();
       await eventually(dialog).toContainText(LEFT_OUT);
       await eventually(dialog).toContainText(`LTX-Video: ${WARNED}`);
       await dialog.getByText(LEFT_OUT).scrollIntoViewIfNeeded();
       await shot(page, "film-large-do-the-rest");
+      await page.keyboard.press("Escape");
+      // Style and Cast make pictures with the film's model too: the same box, for the model and size of these pictures.
+      const pictures: Row[] = [];
+      await page.route(`${film}/candidates/estimate?**`, (route: Route) => route.fulfill({ json: {
+        count: 4, model: "advice/klein", modelName: "FLUX 3 Image Klein", width: 1024, height: 576, references: [], note: null, estimate: null, missing: [], tooLarge: FIGURES,
+      } }));
+      await page.route(`${film}/candidates`, (route: Route) => {
+        if (route.request().method() !== "POST") return route.fulfill({ json: { jobs: [] } });
+        pictures.push(route.request().postDataJSON());
+        return route.fulfill({ status: 503, json: { detail: "Stopped by the test." } });
+      });
+      await openProjectTab(page, "Style");
+      const step = page.locator("[data-flow-step=style]");
+      await eventually(step).toContainText(`FLUX 3 Image Klein: ${WARNED}`);
+      await step.getByRole("button", { name: /^Make 4 pictures/ }).click();
+      await expect.poll(() => pictures.length).toBe(1);
+      expect(pictures[0]).not.toHaveProperty("runAnyway");
+      await yes.check();
+      await yes.scrollIntoViewIfNeeded();
+      await shot(page, "film-large-style");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), "Style").toBeLessThanOrEqual(0);
+      await step.getByRole("button", { name: /^Make 4 pictures/ }).click();
+      await expect.poll(() => pictures.length).toBe(2);
+      expect(pictures[1].runAnyway).toEqual({ kind: "image", model: "advice/klein", width: 1024, height: 576 });
     });
   });
 }
@@ -708,6 +736,10 @@ for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 
       await eventually(dialog).toContainText(NOT_HERE);
       await dialog.getByText(GONE).scrollIntoViewIfNeeded();
       await screen("do-the-rest");
+      // Another one is chosen on Overview: the button closes the dialog and opens the models there.
+      await dialog.getByRole("button", { name: "Go to Overview" }).click();
+      await expect(dialog).toHaveCount(0);
+      await eventually(page.getByRole("region", { name: "Models" })).toBeVisible();
     });
   });
 }

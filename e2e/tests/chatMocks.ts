@@ -123,3 +123,37 @@ export async function mockChat(page: Page, world: ChatWorld = {}): Promise<void>
   });
   await page.route("**/api/models/load", (route) => route.fulfill({ json: { runtime } }));
 }
+
+/** Script the chat stream; each sent message opens a new one. ``refuse``: at once, or when ``__refuse`` is called. */
+export async function scriptStream(page: Page, refuse: boolean | "later" = false) {
+  await page.addInitScript((refused) => {
+    const original = window.fetch.bind(window);
+    const encoder = new TextEncoder();
+    const w = window as unknown as Record<string, unknown>;
+    w.__sent = [];
+    const streams: Array<(events: unknown[], close: boolean) => void> = [];
+    w.__push = (events: unknown[], close: boolean, stream: number) => streams.at(stream)?.(events, close);
+    window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      if (!url.includes("/api/chat/generate/stream")) return original(input, init);
+      (w.__sent as unknown[]).push(JSON.parse(String(init?.body)));
+      const refusal = () => new Response(JSON.stringify({ detail: "A render is using the graphics memory." }), { status: 409 });
+      if (refused === "later") return new Promise((resolve) => { w.__refuse = () => resolve(refusal()); });
+      if (refused) return Promise.resolve(refusal());
+      let controller: ReadableStreamDefaultController<Uint8Array>;
+      const body = new ReadableStream<Uint8Array>({ start: (c) => { controller = c; } });
+      init?.signal?.addEventListener("abort", () => controller.error(new DOMException("aborted", "AbortError")));
+      streams.push((events, close) => {
+        for (const event of events) controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+        if (close) controller.close();
+      });
+      return Promise.resolve(new Response(body, { status: 200, headers: { "Content-Type": "text/event-stream" } }));
+    };
+  }, refuse);
+}
+
+/** ``stream``: which reply, the newest one by default. */
+export const push = (page: Page, events: unknown[], close = false, stream = -1) =>
+  page.evaluate(([list, end, n]) => (window as unknown as { __push: (e: unknown[], c: boolean, n: number) => void })
+    .__push(list as unknown[], end as boolean, n as number), [events, close, stream] as const);
+export const sentBodies = (page: Page) => page.evaluate(() => (window as unknown as { __sent: Array<{ prompt: string; replaces?: string[]; messageId?: string }> }).__sent);

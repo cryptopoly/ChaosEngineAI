@@ -46,6 +46,7 @@ from backend_service.helpers.memory_gate import (
 )
 from backend_service.models import ImageGenerationRequest, VideoGenerationRequest
 from backend_service.state import ChaosEngineState
+from tests.storyboard_fixtures import on_a_mac
 from tests.test_backend_service import (
     FakeRuntime,
     fake_library,
@@ -432,6 +433,7 @@ class ImageRouteGateTests(unittest.TestCase):
     """The route judges the size that will render, after the model's limits."""
 
     def setUp(self):
+        on_a_mac(self)
         self.tempdir = tempfile.TemporaryDirectory()
         root = Path(self.tempdir.name)
         state = ChaosEngineState(
@@ -502,6 +504,13 @@ class ImageRouteGateTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 503, response.text)
                 generate.assert_not_called()
 
+    def test_run_anyway_still_holds_after_the_chat_model_stepped_aside(self):
+        with mock.patch("backend_service.helpers.chat_room.make_room", return_value=True), \
+                mock.patch("psutil.virtual_memory", return_value=SimpleNamespace(total=48 * 1024 ** 3)):
+            for yes, status in ((True, 200), (False, 503)):
+                response, _ = self._post(SDXL, 4096, 4096, available_gb=18.0, runAnyway=yes)
+                self.assertEqual(response.status_code, status, response.text)
+
     def test_draft_mode_is_judged_at_its_small_size(self):
         with mock.patch(
             "backend_service.helpers.memory_gate.snapshot_memory_signals", return_value=(18.0, 20.0)
@@ -519,13 +528,13 @@ class ImageRouteGateTests(unittest.TestCase):
 
 
 class VideoGateRouteHelperTests(unittest.TestCase):
-    def _run_gate(self, available_gb, width, height, frames=97, **fields):
+    def _run_gate(self, available_gb, width, height, frames=97, loaded=True, **fields):
         from backend_service.routes import video as video_routes
 
         variant = _video_variant("dgrauet/ltx-2.3-mlx-q4")
         state = SimpleNamespace(
             add_log=mock.Mock(),
-            video_runtime=SimpleNamespace(capabilities=lambda: {"loadedModelRepo": variant["repo"]}),
+            video_runtime=SimpleNamespace(capabilities=lambda: {"loadedModelRepo": variant["repo"] if loaded else None}),
         )
         request = mock.MagicMock()
         request.app.state.chaosengine = state
@@ -536,7 +545,8 @@ class VideoGateRouteHelperTests(unittest.TestCase):
         with mock.patch(
             "backend_service.helpers.memory_gate.snapshot_memory_signals", return_value=(available_gb, 20.0)
         ), mock.patch("backend_service.helpers.memory_gate.cuda_free_vram_gb", return_value=None), \
-                mock.patch("psutil.virtual_memory", return_value=total):
+                mock.patch("backend_service.helpers.memory_gate.process_rss_gb", return_value=0.5), \
+                mock.patch("psutil.virtual_memory", return_value=total):  # the test process itself grows in a long run
             video_routes._video_memory_gate(request, variant, "video generation", body)
         # A gate that could not read its request is skipped, which looks like a pass.
         self.assertFalse([call.args for call in state.add_log.call_args_list if "skipped" in call.args[-1]])
@@ -559,6 +569,21 @@ class VideoGateRouteHelperTests(unittest.TestCase):
         with self.assertRaises(HTTPException) as caught:  # more than all of the 32 GB: never
             self._run_gate(24.0, 4096, 2304, frames=121, runAnyway=True)
         self.assertIn("32 GB in all", str(caught.exception.detail))
+        with mock.patch("backend_service.helpers.chat_room.make_room", return_value=True):  # the chat model stepped aside
+            self._run_gate(24.0, 2880, 1600, frames=121, runAnyway=True)
+
+    def test_the_load_check_is_only_for_a_yes_to_a_clip_model_that_is_not_loaded_yet(self):
+        """Without a yes the model's own figure is above it already, and a loaded one loads nothing."""
+        from backend_service.routes import video as video_routes
+
+        refusal = {"code": "x", "message": "too little RAM", "say": None}
+        with mock.patch.object(video_routes, "_cpu_clip_refusal", return_value=refusal) as check:
+            self._run_gate(24.0, 768, 512)
+            self._run_gate(24.0, 768, 512, runAnyway=True)
+            self._run_gate(24.0, 768, 512, loaded=False)
+            check.assert_not_called()
+            with self.assertRaises(HTTPException):
+                self._run_gate(24.0, 768, 512, loaded=False, runAnyway=True)
 
     def test_run_anyway_never_starts_a_clip_whose_weights_do_not_fit_a_computer_without_a_card(self):
         """Pictures have that check in their loader; a clip's load has none, and the kernel ends the whole backend."""

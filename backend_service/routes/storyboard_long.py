@@ -9,10 +9,12 @@ The agent tools call the helpers here (``attach_song``, ``cut_plan``, ``resume_b
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Any, Literal, Sequence
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from backend_service.storyboard.models import RunAnyway
 
 router = APIRouter()
 
@@ -23,6 +25,7 @@ class _Body(BaseModel):
 
 class ResumeRequest(_Body):
     revision: int
+    runAnyway: list[RunAnyway] = Field(default_factory=list, max_length=2)  # beside the yes the run was started with
 
 
 class SongRequest(_Body):
@@ -70,8 +73,10 @@ def _shared() -> Any:
 
 
 # ---- shared with the agent tools ----
-def resume_batch(request: Request, project_id: str, batch_id: str, revision: int | None) -> Any:
-    """Continue the paused batch ``batch_id`` from its remaining steps, with the same wiring as a new batch."""
+def resume_batch(request: Request, project_id: str, batch_id: str, revision: int | None,
+                 run_anyway: Sequence[RunAnyway] = ()) -> Any:
+    """Continue the paused batch ``batch_id`` from its remaining steps, with the same wiring as a new batch. It keeps the
+    "Run anyway" it was started with, or takes a new one of the same kind."""
     from backend_service.storyboard.store import StoreError
 
     shared = _shared()
@@ -80,7 +85,7 @@ def resume_batch(request: Request, project_id: str, batch_id: str, revision: int
     if record is None:
         raise StoreError(f"Unknown batch '{batch_id}'.")
     batch = shared.build_batch(request, project_id, record.what, None, record.force, record.draft, batch_id=batch_id,
-                               run_anyway=record.runAnyway)
+                               run_anyway=list({yes.kind: yes for yes in (*record.runAnyway, *run_anyway)}.values()))
     batch.resume(batch_id, revision)
     batch.start_thread()
     return batch
@@ -197,7 +202,7 @@ def pause_batch(project_id: str, batch_id: str) -> dict[str, Any]:
 @router.post("/api/storyboard/projects/{project_id}/batches/{batch_id}/resume")
 def resume(request: Request, project_id: str, batch_id: str, body: ResumeRequest) -> dict[str, Any]:
     shared = _shared()
-    batch = shared._guard(resume_batch, request, project_id, batch_id, body.revision)
+    batch = shared._guard(resume_batch, request, project_id, batch_id, body.revision, body.runAnyway)
     return {"batchId": batch.id, **shared._batch_info(project_id, batch.id)}
 
 

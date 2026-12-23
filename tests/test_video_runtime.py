@@ -744,14 +744,14 @@ class ShouldApplyMemorySaversTests(unittest.TestCase):
 
 
 class EstimateModelFootprintTests(unittest.TestCase):
-    def test_known_repo_returns_table_value(self):
+    def test_known_repo_returns_the_weights_of_all_its_parts(self):
+        """The table said 9 GB, less than Wan's text encoder alone (11.4 GB in half precision)."""
         from backend_service.video_runtime import _estimate_model_footprint_gb
-        self.assertAlmostEqual(
-            _estimate_model_footprint_gb(
-                "Wan-AI/Wan2.1-T2V-1.3B-Diffusers", "torch.bfloat16"
-            ),
-            9.0,
-        )
+
+        repo = "Wan-AI/Wan2.1-T2V-1.3B-Diffusers"
+        half = _estimate_model_footprint_gb(repo, "torch.bfloat16")
+        self.assertTrue(14.0 <= half <= 15.0, half)
+        self.assertEqual(_estimate_model_footprint_gb(repo, "torch.float32"), 2 * half)
 
     def test_gguf_q4_shrinks_footprint(self):
         from backend_service.video_runtime import _estimate_model_footprint_gb

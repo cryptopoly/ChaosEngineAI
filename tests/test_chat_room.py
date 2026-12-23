@@ -242,7 +242,7 @@ class EvidenceFigureTests(unittest.TestCase):
             refused = gate_video_generation(free, 0.0, **terms, reuse_resident=True)
             self.assertEqual(refused is None, free >= resident[1], f"free {free}")
         flux = _find_image_variant("black-forest-labs/flux-3-image-klein-mflux")
-        self.assertEqual(round(render_need.image_need_gb(flux, 1024, 1024)), 22)
+        self.assertEqual(render_need.image_need_gb(flux, 1024, 1024), 23.5)
         ace = music_runtime.resolve_variant("ACE-Step/Ace-Step1.5")
         self.assertEqual(render_need.music_need_gb(ace, lane="mlx"), 22.9)
 

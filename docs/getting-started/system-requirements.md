@@ -11,7 +11,11 @@ The reference platform — every feature ships and is exercised here first.
 - **Hardware:** M1 / M2 / M3 / M4 / M5 Mac with at least 16 GB unified memory.
   32 GB unlocks 14B-class models at f16; 64 GB+ comfortably runs 27B / 35B-A3B
   MLX quants and Wan 2.1 / 2.2 video diffusion.
-- **OS:** macOS 13 Ventura or newer. Notarized builds run on macOS 14+.
+- **OS:** macOS 13 Ventura or newer. Notarized builds run on macOS 14+. The
+  MLX library inside the app is the build for macOS 26: MLX features (chat,
+  image, video, music and voice models that run on MLX) were not checked on
+  older versions and may not start there. GGUF chat models run on
+  `llama.cpp`, which does not use MLX.
 - **Engines:** MLX (default), `llama.cpp` GGUF (via Homebrew or bundled binary).
 - **Cache strategies:** Native f16, TurboQuant (MLX + llama.cpp fork),
   TriAttention (CPU fallback — slow), FBCache, TeaCache, TaylorSeer, MagCache,

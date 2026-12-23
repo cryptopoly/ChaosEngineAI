@@ -17,6 +17,14 @@ from typing import Any, Callable
 
 # The project a lead's tool call is running for, read where a batch picks its models (``routes.storyboard``).
 LEAD_PROJECT: contextvars.ContextVar[str | None] = contextvars.ContextVar("lead_project", default=None)
+# The projects whose lead Do the rest drives, by the last call checked (each is checked right before it runs).
+_IN_REST_RUN: set[str] = set()
+
+
+def in_rest_run(project_id: str) -> bool:
+    """This is a tool call of the project's lead while Do the rest drives it: what it changes is the app's own work,
+    not the owner's (D0303, ``storyboard.deps.kept_fresh``)."""
+    return LEAD_PROJECT.get() == project_id and project_id in _IN_REST_RUN
 
 SAY_AND_STOP = "Say what does not fit in one sentence and stop: the owner decides."
 ONE_PROJECT = "You lead one project, id {pid}. {what} Work on project {pid} only."
@@ -75,6 +83,8 @@ class LeadGuard:
 
     def check(self, name: str, args: dict[str, Any]) -> Refusal | None:
         pid = self.project_id
+        step = self._rest_step() if name.startswith("storyboard_") or name in _RENDER_TOOLS else None
+        (_IN_REST_RUN.discard if step is None else _IN_REST_RUN.add)(pid)
         wrong = _wrong_type(args)
         if wrong is not None:
             return Refusal(TYPE_REFUSED.format(arg=wrong[0], kind=wrong[1]))
@@ -93,7 +103,7 @@ class LeadGuard:
         if name in ("storyboard_generate", "storyboard_shot", *_RENDER_TOOLS):
             from backend_service.keep_going.rest import order_refusal
 
-            out_of_order = order_refusal(self._rest_step(), name, args)
+            out_of_order = order_refusal(step, name, args, pid)
             if out_of_order:
                 return Refusal(out_of_order)
         changed = _format_changes(args) if action == "edit" else []

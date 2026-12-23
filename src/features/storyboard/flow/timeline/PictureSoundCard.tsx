@@ -3,28 +3,28 @@
  * through `edit_shot`; a shot's own level stays in the inspector), and the end title after the last shot (the
  * export's end card: on or off, its words and how long it shows).
  */
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardProject } from "../../../../types";
 import { clipSoundState } from "../../mixer/clipSound";
+import type { UseStoryboardResult } from "../../useStoryboard";
+import { useTypedText } from "../useTypedText";
 import { endTitleText } from "./timelineLogic";
 
 export interface PictureSoundCardProps {
+  story: UseStoryboardResult;
   project: StoryboardProject;
   disabled: boolean;
   onClipSound: (on: boolean) => void;
-  onEndTitle: (change: { endCard?: boolean; endText?: string; cardSeconds?: number }) => void;
+  onEndTitle: (change: { endCard?: boolean; cardSeconds?: number }) => void;
 }
 
 const CARD_SECONDS = [1, 2, 3, 4, 5];
 
-export function PictureSoundCard({ project, disabled, onClipSound, onEndTitle }: PictureSoundCardProps) {
+export function PictureSoundCard({ story, project, disabled, onClipSound, onEndTitle }: PictureSoundCardProps) {
   const { t } = useTranslation("studio");
   const state = clipSoundState(project.shots);
   const on = Boolean(project.export.endCard);
-  const saved = project.export.endText ?? "";
-  const [text, setText] = useState(saved);
-  useEffect(() => setText(saved), [saved]);
+  const title = useTypedText({ story, id: "export:endText", value: project.export.endText ?? "", clean: (text) => text.trim() });
   const seconds = project.export.cardSeconds ?? 2;
 
   return (
@@ -60,13 +60,8 @@ export function PictureSoundCard({ project, disabled, onClipSound, onEndTitle }:
               type="text"
               className="text-input"
               maxLength={200}
-              value={text}
               placeholder={endTitleText({ name: project.name, export: { ...project.export, endText: "" } })}
-              disabled={disabled}
-              onChange={(event) => setText(event.target.value)}
-              onBlur={() => {
-                if (text.trim() !== saved.trim()) onEndTitle({ endText: text.trim() });
-              }}
+              {...title.field}
               onKeyDown={(event) => {
                 if (event.key === "Enter") event.currentTarget.blur();
               }}
@@ -82,6 +77,7 @@ export function PictureSoundCard({ project, disabled, onClipSound, onEndTitle }:
           </label>
         </div>
       ) : null}
+      {on ? title.notice : null}
       {on ? (
         <p className="muted-text">
           {t("flow.timeline.together.endTitleNote", { defaultValue: "Shown for {seconds} s after the last shot, in the exported film and in the full-film player. The music plays on under it and fades out." , seconds })}

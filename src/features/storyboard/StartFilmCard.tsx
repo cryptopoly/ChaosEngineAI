@@ -83,7 +83,7 @@ export function StartFilmCard({ offline = false, working = false, error = null, 
           <>
             <span className="muted-text">{t("startFilm.read.label", { defaultValue: "Read from your words:" })}</span>{" "}
             <strong>{`${hints.aspect ?? "16:9"} · ${RESOLUTION_ALIAS[size] ?? size} · ${length}`}</strong>
-            <span className="muted-text">{" · "}{t("startFilm.read.name", { defaultValue: "named {name}", name: hints.name })}</span>
+            <span className="muted-text">{" · "}{t("startFilm.read.name", { defaultValue: "named {name}", name: hints.name || t("startFilm.unnamed", { defaultValue: "A film" }) })}</span>
           </>
         ) : null}
       </p>

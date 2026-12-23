@@ -423,7 +423,8 @@ class ScriptedRunTests(Harness):
                 "sessionId": chat["id"], "prompt": "hi", "modelRef": "some/other-model", "modelName": "Other",
                 "source": "catalog", "backend": "llama.cpp"})
         self.assertEqual(response.status_code, 409, response.text)
-        self.assertIn("A project lead is working", response.text)
+        self.assertIn("Do the rest is working with ", response.text)
+        self.assertNotIn(" lead", response.text)
         load.assert_not_called()
 
     def test_restart_shows_carry_on_and_never_restarts_by_itself(self):
@@ -682,7 +683,7 @@ class NeverStartedTests(Harness):
                 self.state.runtime.loaded_model = loaded
                 answer = self.client.post(f"{self.lead}/message", json={"text": "Hello"})
                 self.assertEqual(answer.status_code, 409)
-                self.assertIn("Start the lead on Overview first", answer.text)
+                self.assertIn("Press Do the rest for me in this project first", answer.text)
                 self.assertEqual(self.state.chat_sessions, [])
 
     def test_a_started_lead_with_no_model_loaded_says_that(self):

@@ -478,7 +478,7 @@ class TooLargeMusicModelTests(unittest.TestCase):
         from backend_service.keep_going.project_state import no_music_model
         from backend_service.mcp_bridge.tools import ToolError, list_models
 
-        for self.memory in (16.0, 32.0):
+        for self.memory in (24.0, 32.0):
             self.submitted.clear()
             listed = list_models(self.ctx, {"kind": "music"})
             self.assertEqual((listed["ids"], [row["id"] for row in listed["tooLarge"]]), ([], [self.TURBO]))
@@ -491,6 +491,11 @@ class TooLargeMusicModelTests(unittest.TestCase):
             self.assertEqual(self.submitted, [])
             self._make(model=self.TURBO)
             self.assertEqual(self.submitted, ["30 s instrumental"])
+        self.memory = 16.0  # less than the model takes: the check before the run refuses it always
+        self.submitted.clear()
+        with self.assertRaisesRegex(ToolError, "more than all the memory of this computer, so it cannot run here"):
+            self._make(model=self.TURBO)
+        self.assertEqual(self.submitted, [])
 
     def test_one_that_fits_is_used_and_one_that_is_not_here_is_not_installed(self):
         from backend_service.keep_going.project_state import no_music_model

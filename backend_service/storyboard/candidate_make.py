@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from backend_service.storyboard import media
-from backend_service.storyboard.models import Project, Reference
+from backend_service.storyboard.models import Project, Reference, RunAnyway
 
 LONG_SIDE = 1024  # candidates are reference pictures: big enough to read a face, quick to make
 CHARACTER_SIZE = (640, 1152)  # 9:16 on the 64 grid, about the area of the 768 x 1024 it replaced
@@ -139,9 +139,10 @@ def variant_for(request: Any, model: str | None) -> dict[str, Any]:
 
 
 def real_maker(request: Any, project: Project, job_id: str, label: str, variant: dict[str, Any],
-               folder: Path) -> Maker:
+               folder: Path, run_anyway: RunAnyway | None = None) -> Maker:
     """The maker a job uses: one picture through ``_generate_image_locked``, in a heavy slot named after the job, so
-    the job's Cancel reaches it (``HEAVY_JOBS.cancel_batch``) and one heavy job runs at a time."""
+    the job's Cancel reaches it (``HEAVY_JOBS.cancel_batch``) and one heavy job runs at a time. ``run_anyway``: the
+    person's yes, sent with the pictures it names."""
 
     def make(prompt: str, refs: list[str], seed: int, width: int, height: int) -> tuple[str, dict[str, Any]]:
         from fastapi import HTTPException
@@ -161,6 +162,8 @@ def real_maker(request: Any, project: Project, job_id: str, label: str, variant:
                 fields[key] = settings[key]
         if refs:
             fields["referenceImagePaths"] = [str(media.inside(folder, rel)) for rel in refs]
+        if run_anyway is not None and run_anyway.covers("image", str(variant["id"]), width, height):
+            fields["runAnyway"] = True
         body = ImageGenerationRequest(**fields)
         try:
             with HEAVY_JOBS.slot("image", "storyboard", label, batch=job_id), provenance(project.id, project.name):

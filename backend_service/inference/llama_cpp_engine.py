@@ -1090,7 +1090,7 @@ class LlamaCppEngine(BaseInferenceEngine):
                     return
             except Exception as exc:
                 last_error = str(exc)
-            time.sleep(1.0)
+            time.sleep(0.2)
 
         logs = _read_text_tail(self.log_path)
         raise RuntimeError(_friendly_llama_error(logs) if logs else last_error)

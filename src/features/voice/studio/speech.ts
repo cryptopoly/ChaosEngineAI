@@ -46,7 +46,7 @@ function cutLong(text: string, max: number): string[] {
   if (text.length <= max) return [text];
   const sentences = text
     .split(FENCE_RE)
-    .flatMap((seg) => (seg.startsWith("```") && seg.endsWith("```") && seg.length >= 6 ? [seg] : seg.match(/[^.!?。！？]+[.!?。！？]*\s*/g) ?? (seg ? [seg] : [])));
+    .flatMap((seg) => (seg.startsWith("```") && seg.endsWith("```") && seg.length >= 6 ? [seg] : seg.match(/[^.!?。！？।॥؟۔]+[.!?。！？।॥؟۔]*\s*/g) ?? (seg ? [seg] : [])));
   const out: string[] = [];
   let current = "";
   for (const sentence of sentences) {

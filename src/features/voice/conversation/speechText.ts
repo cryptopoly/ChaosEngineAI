@@ -7,9 +7,13 @@
  * (markdown, links, code blocks) and splits it into sentences again.
  */
 
-// Sentence end followed by a space and something that starts a sentence,
-// CJK sentence punctuation, or a blank line.
-const BOUNDARY_RE = /[.!?…]["')\]]*\s+(?=["'(\[]?[\p{Lu}\p{N}])|[。！？]["')\]」』]*|\n\s*\n/gu;
+// Sentence end (also the Hindi, Arabic and Urdu marks) followed by a space and
+// something that starts a sentence: a capital, a digit, or a letter of a script
+// without capitals (Korean, Hindi, Arabic, Hebrew), but not Chinese or Japanese,
+// where such a full stop belongs to an abbreviation ("Dr. 王"); CJK sentence
+// punctuation; or a blank line.
+const BOUNDARY_RE =
+  /[.!?…।॥؟۔]["')\]]*\s+(?=["'(\[]?(?:[\p{Lu}\p{N}]|(?![\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}])\p{Lo}))|[。！？]["')\]」』]*|\n\s*\n/gu;
 
 function openBlock(text: string): boolean {
   const fences = text.match(/```/g)?.length ?? 0;

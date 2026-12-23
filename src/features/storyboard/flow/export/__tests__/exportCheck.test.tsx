@@ -96,6 +96,20 @@ describe("Export's one check list", () => {
     expect(lines[2].fix).toEqual({ kind: "style", tab: "style", shotId: null });
   });
 
+  it("keeps clips made when the film was smaller, says their size, and makes them at full size on request (D0306)", () => {
+    const g = guide({ drafts: ["c"] });
+    g.quality.smallerClips = [{ shotId: "a", width: 1280, height: 720 }, { shotId: "b", width: 1280, height: 720 }];
+    const lines = checkList(g.readiness, flowLines(project, timeline, g), []);
+    expect(ids(lines)).toEqual(expect.arrayContaining(["warn:drafts", "warn:smaller"]));
+    expect(ids(lines)).not.toContain("ok:full-size");
+    const html = renderToStaticMarkup(
+      <ExportCheck project={project} lines={lines} fullTime={null} smallerTime={{ seconds: 360, measured: true }} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
+    expect(html).toContain("2 clips were made at 1280 × 720, before the film was set to 1920 × 1080. Make them at full size, or export as they are. Full size takes about");
+    expect(html).toMatch(/data-code="smaller"[^]*?Make 2 at full size/);
+    g.quality.draftShots = [];
+    expect(ids(checkList(g.readiness, flowLines(project, timeline, g), []))).not.toContain("ok:full-size");
+  });
+
   it("names the drafts at the size the clip model made them, not the draft picture size (real run 17 Dec)", () => {
     const g = guide({ readiness: { worthFixing: [item("drafts", "choose-final", ["a"])] }, drafts: ["a"] });
     const withClip = { ...g, quality: { ...g.quality, draftClipSize: { width: 576, height: 320 } } };
@@ -177,7 +191,7 @@ describe("the film's length (review M3)", () => {
     const p = { ...project, plan: { brief: "", filmSeconds: 60 } } as unknown as StoryboardProject;
     const lines = checkList(g.readiness, flowLines(p, { ...timeline, total: 25 }, g), []);
     const length = lines.find((line) => line.source === "flow" && line.line.id === "length")!;
-    expect(length.source === "flow" && length.line).toEqual({ id: "length", seconds: 10, planned: 26, target: 60, leftOut: 3 });
+    expect(length.source === "flow" && length.line).toEqual({ id: "length", seconds: 10, cards: 0, planned: 26, target: 60, leftOut: 3 });
     expect(length.level).toBe("warn");
     expect(length.fix).toEqual({ kind: "clips", tab: "clips", shotId: null });
   });
@@ -186,7 +200,28 @@ describe("the film's length (review M3)", () => {
     const g = guide();
     const spans = { total: 12, shots: [{ id: "a", ready: true, duration: 4 }, { id: "b", ready: false, duration: 4 }, { id: "c", ready: true, duration: 4 }] };
     const lines = flowLines(project, spans as unknown as StoryboardTimeline, g);
-    expect(lines.find((line) => line.id === "length")).toEqual({ id: "length", seconds: 8, planned: 0, target: 12, leftOut: 1 });
+    expect(lines.find((line) => line.id === "length")).toEqual({ id: "length", seconds: 8, cards: 0, planned: 0, target: 12, leftOut: 1 });
+  });
+
+  it("compares the film without its title cards, and says what they add (ST-14)", () => {
+    const check = (made: number, cards: number) => {
+      const g = { ...guide(), length: { made, cards, planned: 20, asked: 20, leftOut: [] } } as StoryboardGuide;
+      const p = { ...project, plan: { brief: "", filmSeconds: 20 } } as unknown as StoryboardProject;
+      const lines = checkList(g.readiness, flowLines(p, timeline, g), []);
+      return {
+        line: lines.find((line) => line.source === "flow" && line.line.id === "length")!,
+        html: renderToStaticMarkup(<ExportCheck project={p} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />),
+      };
+    };
+    const asked = check(22, 2);
+    expect(asked.line.level).toBe("ok");
+    expect(asked.line.fix).toBeNull();
+    expect(asked.html).toContain("The film runs 20 s, as asked. Title and end cards add 2 s.");
+    // Two cards of 5 s on a film that is really too long: the shots' own length is what is wrong.
+    const long = check(34, 10);
+    expect(long.line.level).toBe("warn");
+    expect(long.html).toContain("The film runs 24 s; 20 s was asked. Title and end cards add 10 s.");
+    expect(check(20, 0).html).not.toContain("end cards add");
   });
 
   it("the card names the made, planned and asked lengths", () => {
@@ -194,6 +229,69 @@ describe("the film's length (review M3)", () => {
     const p = { ...project, plan: { brief: "", filmSeconds: 60 } } as unknown as StoryboardProject;
     const html = renderToStaticMarkup(<ExportCheck project={p} lines={checkList(g.readiness, flowLines(p, timeline, g), [])} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
     expect(html).toContain("The film runs 10 s of the 26 s planned; 1 min was asked. 3 shots have no clip yet and are left out.");
+  });
+});
+
+describe("a title card with no title (ST-15)", () => {
+  const check = (titleAsk: StoryboardGuide["titleAsk"]) => {
+    const g = { ...guide(), titleAsk } as StoryboardGuide;
+    const p = { ...project, name: "A 20 second trailer" } as StoryboardProject;
+    const lines = checkList(g.readiness, flowLines(p, timeline, g), []);
+    return { lines, html: renderToStaticMarkup(<ExportCheck project={p} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />) };
+  };
+
+  it("asks for a title, with Go to Overview, instead of calling a description the title", () => {
+    const shown = check({ cards: ["endCard"], on: true });
+    expect(ids(shown.lines)).toContain("warn:noTitle");
+    expect(ids(shown.lines)).not.toContain("info:endTitle");
+    expect(shown.html).toContain("A title card shows &quot;A 20 second trailer&quot;, which says what the film is, not its title.");
+    expect(shown.html).toMatch(/data-code="noTitle"[^]*?Go to Overview/);
+    expect(check({ cards: ["endCard"], on: false }).html).toContain("The brief asks for a title card, and the film has no title yet, so the card is left out.");
+  });
+
+  it("asks nothing when the film has a title", () => {
+    expect(ids(check(null).lines)).not.toContain("warn:noTitle");
+    expect(ids(check(null).lines)).toContain("info:endTitle");
+  });
+});
+
+describe("lines with no voice (ST-10)", () => {
+  const line = (id: string, over: Record<string, unknown> = {}) => ({ id, text: "Go now.", speaker: null, clipId: null, voiceUsed: null, ...over });
+  const talking = (lines: ReturnType<typeof line>[], over: Record<string, unknown> = {}) => ({
+    ...project,
+    defaults: { voice: null },
+    audio: [{ id: "spoken", kind: "voice", status: "ok" }],
+    references: { characters: [{ id: "fox", name: "Fox", description: "", images: [{ path: "f.png" }], voice: null }], places: [], styles: [] },
+    shots: [shot("a", { takes: [{ id: "t", clip: "c.mp4" }], activeTake: "t", startFrom: "upload", lines })],
+    ...over,
+  }) as unknown as StoryboardProject;
+  const found = (p: StoryboardProject) => {
+    const g = guide();
+    const lines = checkList(g.readiness, flowLines(p, timeline, g), []);
+    return {
+      line: lines.find((item) => item.source === "flow" && item.line.id === "silentLines"),
+      html: renderToStaticMarkup(<ExportCheck project={p} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />),
+    };
+  };
+
+  it("says how many are silent, and sends a character with no voice to Cast", () => {
+    const one = found(talking([line("l1", { speaker: "fox" }), line("l2", { clipId: "spoken" })]));
+    expect(one.line).toMatchObject({ level: "warn", line: { id: "silentLines", n: 1 }, fix: { tab: "cast" } });
+    expect(one.html).toContain("1 line has no voice, so it is silent in the film.");
+    expect(one.html).toMatch(/data-code="silentLines"[^]*?Go to Cast/);
+    expect(found(talking([line("l1", { speaker: "fox" }), line("l2")])).html).toContain("2 lines have no voice, so they are silent in the film.");
+  });
+
+  it("sends the narrator's unspoken line to Timeline, where the lines are spoken", () => {
+    expect(found(talking([line("l1")])).line?.fix?.tab).toBe("timeline");
+  });
+
+  it("says nothing for spoken lines, lines the clip says, or a film cut to its song", () => {
+    expect(found(talking([line("l2", { clipId: "spoken" })])).line).toBeUndefined();
+    const said = [line("l1", { speaker: "fox" })];
+    const shots = [shot("a", { takes: [{ id: "t", clip: "c.mp4", speech: { ok: true, lines: [{ id: "l1", text: "Go now." }] } }], activeTake: "t", lines: said })];
+    expect(found(talking(said, { shots })).line).toBeUndefined();
+    expect(found(talking(said, { song: { seconds: 12 } })).line).toBeUndefined();
   });
 });
 
@@ -240,6 +338,19 @@ describe("spoken lines that run late (D0257)", () => {
     expect(shotHtml).toContain("The lines of 2 shots run on past their end and are heard over the next shot.");
     const fits = { ...guide(), lines: { pastShot: [], pastEnd: 0, cutSeconds: 0 } } as unknown as StoryboardGuide;
     expect(ids(checkList(fits.readiness, flowLines(project, timeline, fits), []))).not.toContain("warn:linesLate");
+  });
+});
+
+describe("pictures of an older film that may not match the words", () => {
+  it("names the shots, with the way to Pictures", () => {
+    const g = { ...guide(), unsurePictures: ["b"] } as unknown as StoryboardGuide;
+    const lines = checkList(g.readiness, flowLines(project, timeline, g), []);
+    expect(ids(lines)).toContain("warn:unsurePictures");
+    const html = renderToStaticMarkup(<ExportCheck project={project} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
+    expect(html).toContain("The picture of shot 2 may not match its words or the picture model. On Pictures, make a new one or keep it.");
+    expect(html).toMatch(/data-code="unsurePictures"[^]*?Go to Pictures/);
+    const sure = { ...guide(), unsurePictures: [] } as unknown as StoryboardGuide;
+    expect(ids(checkList(sure.readiness, flowLines(project, timeline, sure), []))).not.toContain("warn:unsurePictures");
   });
 });
 

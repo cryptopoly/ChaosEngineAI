@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from backend_service.catalog.music_models import sound_max_seconds
 from backend_service.helpers.render_need import CUDA_HOST_PEAK_GB  # noqa: F401 - kept importable from here
+from backend_service.i18n import localized_detail
 from backend_service.progress import MUSIC_PROGRESS, GenerationCancelled
 
 router = APIRouter()
@@ -350,7 +351,7 @@ def generate_music_locked(request: Request, body: MusicGenerateRequest, source: 
                                     source=source if source in SOURCES else None)
     if refusal is not None:
         state.add_log("music", "warning", f"Memory gate refused music: {refusal['code']}")
-        raise HTTPException(status_code=503, detail=refusal["message"])
+        raise HTTPException(status_code=503, detail={**localized_detail(request, refusal["message"]), "say": refusal["say"]})
 
     fields = {**body.model_dump(), "model": variant["id"], "source": source}
     MUSIC_PROGRESS.begin(run_label=f"{int(body.seconds)} s · {variant['name']}", total_steps=8,
@@ -427,7 +428,7 @@ def generate_sound_locked(request: Request, body: SoundGenerateRequest, source: 
                                     source=source if source in SOURCES else None)
     if refusal is not None:
         state.add_log("music", "warning", f"Memory gate refused a sound: {refusal['code']}")
-        raise HTTPException(status_code=503, detail=refusal["message"])
+        raise HTTPException(status_code=503, detail={**localized_detail(request, refusal["message"]), "say": refusal["say"]})
 
     fields = {**body.model_dump(), "model": variant["id"], "source": source}
     MUSIC_PROGRESS.begin(run_label=f"{body.seconds:g} s sound · {variant['name']}",

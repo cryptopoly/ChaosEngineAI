@@ -129,7 +129,7 @@
     "sectionMake": "Создание",
     "sectionRun": "Запуск",
     "menuButton": "Меню",
-    "leadWaiting": "{n, plural, one {Вас ждёт руководитель проекта} few {Вас ждут # руководителя проекта} many {Вас ждут # руководителей проекта} other {Вас ждут # руководителя проекта}}",
+    "leadWaiting": "{n, plural, one {«Остальное» ждёт вас} few {«Остальное» ждёт вас в # проектах} many {«Остальное» ждёт вас в # проектах} other {«Остальное» ждёт вас в # проекта}}",
     "engineIdle": null,
     "openServer": null,
     "openDiagnostics": null

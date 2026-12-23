@@ -177,8 +177,8 @@ def on_vulkan(variant: dict[str, Any]) -> bool:
 
 def mark_engine_device(families: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Set ``engineDevice`` (``sdcpp_device``) on every stable-diffusion.cpp row of these payload families. On Vulkan the
-    row also loses its times, and its NVIDIA memory figure becomes the estimate: it is the peak of the same program and
-    files, far nearer than what the download's size suggests."""
+    row also loses its times, and its figure for the whole model becomes an estimate where it was measured on an NVIDIA
+    card: it is the peak of the same program and files, far nearer than what the download's size suggests."""
     rows = [v for f in families for v in f.get("variants") or [] if engine_of(v) == "sdcpp"]
     device = sdcpp_device() if rows else None
     for variant in rows:
@@ -187,8 +187,7 @@ def mark_engine_device(families: list[dict[str, Any]]) -> list[dict[str, Any]]:
             continue
         variant.update(estimatedGenerationSeconds=None, estimatedGenerationSecondsCuda=None)
         if variant.get("footprintMeasuredOn") == "cuda":
-            variant.update(runtimeFootprintGb=variant.get("runtimeFootprintGb") or variant.get("runtimeFootprintCudaGb"),
-                           runtimeFootprintCudaGb=None, footprintBasis="estimated", footprintMeasuredOn=None)
+            variant.update(runtimeFootprintCudaGb=None, footprintBasis="estimated", footprintMeasuredOn=None)
     return families
 
 

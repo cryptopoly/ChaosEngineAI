@@ -6,6 +6,7 @@ import asyncio
 import json
 import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -136,6 +137,120 @@ class RedactionTests(unittest.TestCase):
         self.assertNotIn(home, out)
         self.assertIn("~/models/qwen.gguf", out)
         self.assertIn("<secret path>", out)
+
+    def test_hides_the_value_and_keeps_the_name(self):
+        # Built from parts: nothing in this file may look like a real key to a secret scanner.
+        value, word = "Zq7" + "x" * 9, "hunter" + "2"
+        gh, amz = "gh" + "p_", "X-" + "Amz-"
+        for text, want in (
+            (f"api_key: {value}", "api_key: ***"),
+            (f"OPENAI_API_KEY: {value}", "OPENAI_API_KEY: ***"),
+            (f"x-api-key: {value}", "x-api-key: ***"),
+            (f"api-key={value}, then", "api-key=*** then"),
+            (f'{{"api_key": "{value}", "n": 1}}', '{"api_key": "***", "n": 1}'),
+            (f"{{'apikey': '{value}'}}", "{'apikey': '***'}"),
+            (f'body {{\\"api_key\\": \\"{value}\\", \\"n\\": 1}}', 'body {\\"api_key\\": \\"***\\", \\"n\\": 1}'),
+            (f"password: {word}", "password: ***"),
+            (f'"password": "two {word} \\"words\\" here", x', '"password": "***", x'),
+            ('"password": "no one ' + word + '"', '"password": "***"'),
+            (f'"password": "{word}', '"password": "***'),  # the text was cut before the closing quote
+            (f"401 for {gh}{value * 3}.", f"401 for {gh}***."),
+            (f"proxy http://me:{word}@10.0.0.2:8080/v1 failed", "proxy http://me:***@10.0.0.2:8080/v1 failed"),
+            (f"redis://:p@{word}@cache:6379", "redis://:***@cache:6379"),
+            (f"url: /f?{amz}Credential={value}%2Fs3&{amz}Signature={value}&x=1",
+             f"url: /f?{amz}Credential=***&{amz}Signature=***&x=1"),
+        ):
+            with self.subTest(want):
+                self.assertEqual(redact(text), want)
+                self.assertEqual(redact(want), want)
+
+    def test_hides_tokens_and_secrets_under_their_other_names(self):
+        value, word = "Zq7" + "x" * 9, "hunter" + "2"
+        for text, want in (
+            (f'{{"token": "{value}", "n": 1}}', '{"token": "***", "n": 1}'),
+            (f"{{'token': '{value}'}}", "{'token': '***'}"),
+            (f'{{"access_token": "{word}"}}', '{"access_token": "***"}'),
+            (f'body {{\\"accessToken\\": \\"{value}\\"}}', 'body {\\"accessToken\\": \\"***\\"}'),
+            (f'{{"secret": "{word}"}}', '{"secret": "***"}'),
+            (f"token: {value}", "token: ***"),
+            (f"401 for token: {value}, try again", "401 for token: *** try again"),
+            (f"HF_TOKEN: {word}", "HF_TOKEN: ***"),
+            (f"refresh_token: {word}", "refresh_token: ***"),
+            (f"client_secret: {word}", "client_secret: ***"),
+            (f"clientSecret: '{word}'", "clientSecret: '***'"),
+            (f"AWS_SECRET_ACCESS_KEY: {word}", "AWS_SECRET_ACCESS_KEY: ***"),
+            (f"Authorization: Basic {value}==", "Authorization: Basic ***"),
+            (f'"Authorization": "Basic {value}==", x', '"Authorization": "Basic ***", x'),
+            (f"authorization: token {word}", "authorization: token ***"),
+            (f"Uid=sa Pwd={word}", "Uid=sa Pwd=***"),
+            (f'{{"pwd": "{word}"}}', '{"pwd": "***"}'),
+            (f"GET /v1/models?key={word}&alt=sse", "GET /v1/models?key=***&alt=sse"),
+            (f"https://b.example/f.bin?sv=2026&sig={word}%3D", "https://b.example/f.bin?sv=2026&sig=***"),
+        ):
+            with self.subTest(want):
+                self.assertEqual(redact(text), want)
+                self.assertEqual(redact(want), want)
+
+    def test_hides_the_keys_of_services_wherever_they_stand(self):
+        for head, tail in (("AK" + "IA", "Q" * 16), ("AS" + "IA", "Q7" * 8), ("AI" + "za", "Zq7_" * 9), ("ya" + "29.", "a0" * 12),
+                           ("GOC" + "SPX-", "Zq7-" * 7), ("xo" + "xb-", "123456789012-abcDEF"), ("xa" + "pp-", "1-A0B1-22-abc"),
+                           ("gl" + "pat-", "Zq7_" * 5), ("gl" + "dt-", "Zq7_" * 5)):
+            with self.subTest(head):
+                self.assertEqual(redact(f"refused ({head}{tail}), sorry"), f"refused ({head}***), sorry")
+        jwt = ".".join(("ey" + "J" + "hbGciOiJIUzI1NiJ9", "ey" + "J" + "zdWIiOiIxIn0", "Zq7_x-y"))
+        self.assertEqual(redact(f"cookie {jwt}; path=/"), "cookie ey" + "J***; path=/")
+        hook = "https://hooks." + "slack.com/services/"
+        self.assertEqual(redact(f"POST {hook}T0/B0/Zq7x failed"), f"POST {hook}*** failed")
+
+    def test_hides_a_key_file_in_a_windows_folder(self):
+        for text, want in (
+            ("open C:\\Users\\me\\.ssh\\id_ed25519: denied", "open C:\\Users\\me\\.ssh\\***: denied"),
+            ('{"path": "C:\\\\Users\\\\me\\\\.ssh\\\\id_rsa"}', '{"path": "C:\\\\Users\\\\me\\\\.ssh\\\\***"}'),
+            ("~\\.ssh\\keys\\work.pub", "~\\.ssh\\***"),
+            ("C:/Users/me/.ssh/id_rsa", "C:<secret path>"),
+        ):
+            with self.subTest(want):
+                self.assertEqual(redact(text), want)
+                self.assertEqual(redact(want), want)
+
+    def test_ordinary_text_stays_readable(self):
+        for text in (
+            "Unexpected token: <", "max_tokens: 4096", "token limit: 8192", "tokens: 512", "key: value",
+            "password: required", "api_key: missing.", "password: must not be empty", '"password": "required"',
+            "Qwen/Qwen3.6-35B-A3B Q4_K_M", "mlx-community/gemma-3-4b-it-4bit", "api_key.py: line 3", "password_store.json",
+            "listening on 127.0.0.1:8876", "http://127.0.0.1:8876/api/health", "https://host:8443/x?to=a@b.c",
+            "https://registry.example.org/@scope/pkg@1.2.3", "react@18.2.0", "npm:react@18.2.0", "git@github.com:owner/repo.git",
+            "ssh://git@github.com:22/owner/repo", "C:\\Users\\me@work\\models\\a.gguf", "file:///C:/Users/me@work/a.gguf",
+            "/models/a/b.gguf, /models/key/c.keys",
+            "Unexpected token: identifier", "unexpected token: 'endfor'", "next token: 151643", "eos_token: </s>",
+            '"eos_token": "<|im_end|>"', '{"id": 5, "token": " because", "logprob": -0.1}', '{"token": "straightforward"}',
+            "HF_TOKEN: not set", "HF_TOKEN: set", '"token": null', "client_secret: missing", "The secret: use a smaller batch",
+            "Authorization: required", "authorization failed for basic information", "basic settings", "PWD=/srv/films", "pwd=C:\\films",
+            "pwd: command not found", '"pwd": "/srv/films"', "OLDPWD=~/films", "?keys=2", "key=value", "a key: b", "signal=9", "config=1",
+            "glibc-2.41-0ubuntu8.3", "gluten-free-and-more-words", "AKIAN the wanderer", "eyJ is how it starts", "xoxo-hugs-and-kisses",
+            "control token: 151661 '<|fim_suffix|>' is not marked as EOG", "EOS token = 151645 '<|im_end|>'",
+            "tokenizer: Qwen2Tokenizer", "tokens_per_second: 41.6", "C:\\Users\\me\\films\\a.gguf", "ssh C:\\tools\\ssh\\ssh.exe",
+        ):
+            with self.subTest(text):
+                self.assertEqual(redact(text), text)
+
+    def test_two_secret_paths_in_one_word_are_both_hidden(self):
+        self.assertEqual(redact("open /a/b.pem,/c/.netrc:1 and =/d/e.key"),
+                         "open <secret path>,<secret path>:1 and =<secret path>")
+
+    def test_a_very_long_line_is_quick(self):
+        size = 100_000
+        lines = ["lorem ipsum ", "a", "a-", "a.", "/a", "/", "~", "/.ssh", "/a.key", "/a.pem,", "api_key", "api_key: ", 'api_key: "', "api_key:\\",
+                 "password", "://a:b", "://", ":", "@", "a@", "gh" + "p_", "X-" + "Amz-Signature", "token_", "bearer ", "--token", "hf" + "_",
+                 "ey" + "J", "ey" + "Jaaaaaa-", "ey" + "Jaaaaaa.", "xo" + "xb-", "gl" + "pat-", "AI" + "za", "ya" + "29.", "AK" + "IA", "\\.ssh\\", "\\", "?key=", "&sig=",
+                 "token: ", 'token": "', "secret", "pwd=", "authorization: basic ", "access_token", "_secret: "]
+        texts = [(part * size)[:size] for part in lines]
+        texts += [head + fill * size for head, fill in (("api_key:", " "), ('password: "', "\\"), ("https://u:", "a"), ("https://", "a"))]
+        for text in texts:
+            with self.subTest(text[:20]):
+                began = time.process_time()  # this process's own time: another program's load does not count
+                redact(text)
+                self.assertLess(time.process_time() - began, 1.5)
 
     def test_emit_redacts_message_model_and_detail(self):
         log = ModelEventLog()

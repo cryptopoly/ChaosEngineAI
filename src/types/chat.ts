@@ -325,6 +325,8 @@ export interface UpdateSessionPayload {
   treeBudget?: number | null;
   /** The id of one message to delete. The whole thread is never sent: more may be saved than this window shows. */
   deleteMessage?: string;
+  /** Undo of deleteMessage: the message as it was, and the ids of those before it, in order. */
+  restoreMessage?: { message: ChatMessage; before: string[] };
 }
 
 export interface GeneratePayload {

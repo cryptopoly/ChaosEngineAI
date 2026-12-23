@@ -1278,7 +1278,8 @@
       "troubleshootBody": "重新安装会完整地再次运行安装。移除会释放磁盘空间；在重新安装前，听写、朗读、通话和语音工作室都将停止。",
       "updateFeatures": "更新语音运行时，以支持对话中的语音通话和转写稿中的说话人标签（新增约 40 MB 模型；需一到两分钟）。",
       "workerOnly": "语音工作进程，尚无模型",
-      "removeConfirmSetup": "要移除语音运行时{size}吗？在重新安装之前，听写、朗读、语音通话和语音工作室都将停止工作。已下载的语音转文字和语音模型、克隆语音以及资料库会保留。"
+      "removeConfirmSetup": "要移除语音运行时{size}吗？在重新安装之前，听写、朗读、语音通话和语音工作室都将停止工作。已下载的语音转文字和语音模型、克隆语音以及资料库会保留。",
+      "updateTorch": "此语音运行时中的 PyTorch {version} 无法用于英语快速语音和克隆语音。更新后会换回可用的版本。"
     },
     "chatVoices": {
       "chooseRead": "选择朗读对话回复的语音",
@@ -1834,7 +1835,8 @@
       "note": "同时会在此文件夹保存一份以标题命名的副本。",
       "libraryOnly": null,
       "change": null
-    }
+    },
+    "aceMusicTime": "此时间由 ACE Music 的开发者在 M5 Max 上测得。其他 Mac 需要更长时间，有些要十倍以上。"
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"
@@ -1878,7 +1880,7 @@
       "automaticFast": "自动：最快（{name}）",
       "automaticLook": "自动：保持角色外观（{name}）",
       "automaticQuality": "自动：最佳质量（{name}）",
-      "stillTime": "{name}：{width} x {height} 下每张静帧约 {time}"
+      "stillTime": "{name}：{width} × {height} 下每张静帧约 {time}"
     },
     "editor": {
       "discard": "放弃更改",
@@ -2060,10 +2062,10 @@
       "draftTimed": "制作草稿 · 约 {time}",
       "withClips": "带片段的草稿",
       "draftPer": "每个草稿约 {time}。",
-      "draftTitleChoose": "用 {model} 以 {width} x {height} 快速生成静帧。选出你喜欢的镜头加入定稿，然后运行定稿渲染。",
+      "draftTitleChoose": "用 {model} 以 {width} × {height} 快速生成静帧。选出你喜欢的镜头加入定稿，然后运行定稿渲染。",
       "finalChosenTimed": "对 {n, plural, other {# 个选定镜头}} 进行定稿渲染 · 约 {time}",
       "finalChosen": "对 {n, plural, other {# 个选定镜头}} 进行定稿渲染",
-      "finalChosenTitle": "用 {model} 以 {width} x {height} 重新制作每个选定的镜头，再用新静帧生成它的片段。",
+      "finalChosenTitle": "用 {model} 以 {width} × {height} 重新制作每个选定的镜头，再用新静帧生成它的片段。",
       "chooseHint": "在镜头上使用“选入定稿”，即可把它加入定稿渲染。"
     },
     "preview": {
@@ -2211,7 +2213,7 @@
         "pickLabel": "要加载的对话模型",
         "using": "编剧：{name}",
         "vision": "· 可读取你的图片",
-        "leadHas": "负责人正在使用对话模型。负责人完成后，它会再次空出。"
+        "leadHas": "“完成剩下的”正在使用对话模型。运行结束后，它会再次空出。"
       },
       "proposal": {
         "confirmTitle": "替换这些镜头？",
@@ -2450,7 +2452,6 @@
         "review": "你会先查看剪辑计划；此时还不会制作任何内容。",
         "cutAgain": "重新剪辑歌曲"
       },
-      "cutSongIntoShots": "把歌曲剪成镜头",
       "lipSyncRange": "{min} s 或更长的镜头可以做口型同步。它的片段时长为 {clipMin} 到 {clipMax} s：短于 {clipMin} s 的镜头会补上无声的空白来凑足时长。",
       "noteRough": "节奏、节拍和段落是根据起音和响度估算的；请用耳朵确认，必要时编辑段落。",
       "noteHint": "节奏取自音乐库曲目生成时的节奏；节拍按它放置。",
@@ -2466,7 +2467,19 @@
       "putBack": "放回去",
       "retry": "重试",
       "keepLatest": "保留最新内容",
-      "discard": "放弃我的文字"
+      "discard": "放弃我的文字",
+      "other": {
+        "title": "这段文字在别处也有改动",
+        "note": "你写的内容会留在输入框里并保存。另一份文字：",
+        "use": "使用这段文字",
+        "keepMine": "保留我的"
+      },
+      "changed": "你写完之后，这段文字已有改动。",
+      "left": "页面在保存之前就关闭了。",
+      "tooLong": "文字太长：最多 {n, number} 个字符。",
+      "tooMany": "这里已有 {n} 个，已达上限。",
+      "now": "现在",
+      "yours": "你的，未保存"
     },
     "chip": {
       "noCharacterTitle": "此镜头中没有角色，所以画面会在没有角色的情况下生成。打开镜头即可添加。",
@@ -2695,7 +2708,7 @@
       "methodNeedsAddon": "放大附加组件尚未安装，因此选择此项时导出无法开始。请安装它，或改选“标准拉伸”。",
       "methodOpenUpscale": "打开“放大”标签",
       "anyway": "仍然导出",
-      "whyLead": "负责人完成前，导出不可用。",
+      "whyLead": "“完成剩下的”结束前，导出不可用。",
       "shape": "画幅",
       "shapeLine": "{shape} · {width} × {height} px,按概览中的设置。",
       "changeShape": "以其他画幅导出",
@@ -3569,18 +3582,21 @@
       "offline": "应用的引擎响应前，无法开始。",
       "short": "请再多写几个字再开始。"
     },
-    "openHint": "以你写的内容作为简介，打开影片的概览。你要求之前不会渲染任何内容。"
+    "openHint": "以你写的内容作为简介，打开影片的概览。你要求之前不会渲染任何内容。",
+    "unnamed": "短片"
   },
   "lead": {
     "backToFilm": "返回 {film}",
     "notes": {
-      "title": "备注",
       "castWords": "{n, plural, other {# 张图片}}是在没有角色图片的情况下制作的：图像模型无法使用角色图片。",
       "castNotMade": "{n, plural, other {# 张图片}}是在角色图片之前制作的，因此角色只以文字形式加入。",
       "tries": "镜头 {shot} 尝试了 {tries} 次。",
       "failed": "{n, plural, other {镜头 {list} 失败}}，仍需查看。",
       "picks": "{step}：{n, plural, other {写作助手的选择 # 项}}",
-      "noMusicGet": "影片没有音乐：这台电脑上还没有能生成音乐的模型。请在“音乐”中获取音乐模型及其资源包。"
+      "noMusicGet": "影片没有音乐：这台电脑上还没有能生成音乐的模型。请在“音乐”中获取音乐模型及其资源包。",
+      "picksTitle": "写作助手的选择：",
+      "pickOn": "{step}（{n}）",
+      "count": "{n, plural, other {# 条备注}}"
     },
     "status": {
       "setup": "正在等你检查设置。",
@@ -3588,7 +3604,7 @@
       "renderingEta": "正在制作 {what} · 约剩 {minutes} 分钟。",
       "rendering": "正在制作 {what}。",
       "renderingPlain": "正在渲染。",
-      "resting": "负责人在休息。",
+      "resting": "写作助手在休息。",
       "thinking": "正在想下一步…",
       "question": "有一个问题要问你。",
       "finished": "影片已完成。",
@@ -3596,9 +3612,10 @@
       "export": "导出",
       "carrying": "自行继续 · 还剩 {hours} 小时 {minutes} 分钟。",
       "stop": "停止",
-      "lines": "画面中的人物在片段里说出 {inClip} 句台词，语音朗读 {voice} 句。"
+      "lines": "画面中的人物在片段里说出 {inClip} 句台词，语音朗读 {voice} 句。",
+      "finishing": "正在停止。会先完成正在制作的内容，之后不再开始新的。",
+      "drafts": "{n, plural, other {# 个片段是草稿尺寸。可以在“导出”中按完整尺寸重做。}}"
     },
-    "name": "负责人",
     "pause": {
       "short": {
         "other": "已暂停。",
@@ -3612,7 +3629,7 @@
         "declined": "已暂停：你拒绝了计划。",
         "unanswered": "已暂停：有计划没有得到回答。",
         "long": "已暂停：它已工作很长时间。",
-        "stuck": "已暂停：负责人卡住了。",
+        "stuck": "已暂停：写作助手卡住了。",
         "owner": "已暂停：需要你来决定。",
         "stalled": "已暂停：渲染停止了。",
         "failed": "已暂停：对话模型失败了。",
@@ -3628,11 +3645,11 @@
       }
     },
     "hold": {
-      "making": "负责人正在制作 {what}。",
-      "rendering": "负责人有一个渲染正在运行。",
-      "waiting": "负责人正在概览中等你同意。",
-      "working": "负责人正在工作。",
-      "note": "负责人工作期间，不能制作、导出和加载对话模型。你仍可编辑文字、顺序和角色。"
+      "making": "“完成剩下的”正在制作 {what}。",
+      "rendering": "“完成剩下的”有一个渲染正在运行。",
+      "waiting": "“完成剩下的”正在概览中等你同意。",
+      "working": "“完成剩下的”正在工作。",
+      "note": "“完成剩下的”工作期间，不能制作、导出和加载对话模型。你仍可编辑文字、顺序和角色。"
     },
     "what": {
       "pictures": "图片",
@@ -3935,7 +3952,7 @@
       "needBrief": "请先在概览中写几句关于影片的话。",
       "writingShots": "正在写镜头…",
       "add": "添加镜头",
-      "kept": "项目主导为这部影片写了 {n} 个镜头。",
+      "kept": "写作助手为这部影片写了 {n} 个镜头。",
       "keptUse": "使用",
       "keptDrop": "丢弃",
       "landedRedo": "新镜头：{n} 个，{seconds} 秒。可随意修改；撤销会恢复原来的镜头。",
@@ -3954,8 +3971,12 @@
       "uncastAdd": "{count, plural, other {加入角色}}",
       "clipMade": null,
       "whyBrief": null,
-      "whyLead": null,
-      "whyWriter": null
+      "whyLead": "“完成剩下的”正在运行",
+      "whyWriter": null,
+      "redoAsk": "重写所有镜头？",
+      "redoLoses": "为现有镜头制作的内容会随它们一起离开影片：{pictures} 张图片和 {clips} 个片段。撤销可全部恢复。",
+      "nowLocked": "镜头 {n} 已锁定。",
+      "nowUnlocked": "镜头 {n} 已解锁。"
     },
     "timeline": {
       "automatic": "自动",
@@ -4086,7 +4107,6 @@
         "draftClips": "草稿片段",
         "fullClips": "完整尺寸片段",
         "music": "音乐",
-        "noShots": "镜头写好后",
         "noModel": "未知：没有安装模型",
         "unknown": "暂时未知",
         "measured": "实测",
@@ -4099,10 +4119,13 @@
         "note": "实测：来自本项目在这台电脑上已生成的镜次。估算：推算得出，尚未在这里计时。",
         "musicNote": "音乐的时间来自模型自身的数据。",
         "noLength": "影片有时长后",
-        "waitLength": null,
+        "waitLength": "影片有了长度后，这里会显示所需时间。",
         "waitModel": null,
-        "waitShots": null,
-        "waitTimes": null
+        "waitTimes": null,
+        "pricing": "正在计算…",
+        "atLeast": "至少 {time}",
+        "songMusic": "使用附加的歌曲，无需生成",
+        "planned": "还没有写好的镜头：时间按计划的 {n, plural, other {# 个镜头}}计算。"
       },
       "glance": {
         "title": "影片目前的样子",
@@ -4128,7 +4151,10 @@
         "otherRange": "影片时长为 5 到 600 秒。",
         "size": "尺寸",
         "sizeNote": "这台电脑用片段模型能做的尺寸。{width} × {height}。",
-        "lengthUnset": null
+        "lengthUnset": null,
+        "titleWanted": "简介要求有标题卡。在这里给影片起标题，它就会出现在卡片上。",
+        "titleOnCard": "标题卡会显示这个名称。请在这里给影片起标题。",
+        "titleFromBrief": "片尾字幕卡会显示这个取自简介的名称。如果影片另有标题，请在这里修改。"
       },
       "template": {
         "title": "镜头列表",
@@ -4196,7 +4222,13 @@
         "uncast": "{names} 出现在 {n} 个镜头里，但不在角色里，所以不同镜头里的脸可能会变。",
         "castInNoShot": "{name} 不在任何镜头里。",
         "noPicture": "{n, plural, other {镜头 {shots} 的片段没有镜头图片，仅凭文字生成，}}因此没有用到角色和风格图片：面孔和地点可能变化。请先生成图片，再重新生成片段。",
-        "unheard": "镜头 {shots} 可能没有说出台词：片段已生成两次，台词仍未被正确听到。请在片段中改用语音朗读，或重新生成片段。"
+        "unheard": "镜头 {shots} 可能没有说出台词：片段已生成两次，台词仍未被正确听到。请在片段中改用语音朗读，或重新生成片段。",
+        "unsurePictures": "{n, plural, other {镜头 {shots} 的图片可能与文字或图片模型不符。}}请在“画面”步骤制作新图片，或保留现有的。",
+        "smaller": "{n, plural, other {# 个片段}}是在影片改为 {width} × {height} 之前以 {sizes} 制作的。可以按完整尺寸重做，也可以按原样导出。",
+        "lengthCards": "片头和片尾字幕卡另加 {length}。",
+        "silentLines": "{n, plural, other {# 句台词没有配音，在影片中不会有声音。}}",
+        "noTitle": "简介要求有标题卡，但影片还没有标题，因此没有加入卡片。请在概览中为影片命名。",
+        "noTitleOn": "标题卡显示“{text}”，这是对影片的描述，不是标题。请在概览中为影片命名。"
       },
       "level": {
         "stop": "会阻止导出：",
@@ -4230,7 +4262,9 @@
         "takes": "全部 {n} 个镜次",
         "retry": "重试",
         "words": "编辑文字",
-        "allTakes": "全部画面和片段（{n}）"
+        "allTakes": "全部画面和片段（{n}）",
+        "unsure": "这张图片可能与镜头的文字或图片模型不符：它们可能在图片生成之后改过。",
+        "keep": "保留这张图片"
       },
       "goShots": "前往镜头",
       "tile": {
@@ -4283,7 +4317,8 @@
       "goClips": "前往片段",
       "noWordsNote": "{n, plural, other {镜头 {shots} 还没有文字，所以制作时会跳过。}}",
       "lockedNote": "{n, plural, other {# 个已锁定的镜头没有图片，制作时会跳过。}}",
-      "writeWords": "写文字"
+      "writeWords": "写文字",
+      "referencesOnTop": "尚未制作的风格和角色图片另计时间。"
     },
     "clips": {
       "row": {
@@ -4349,7 +4384,7 @@
       "doingPlain": "正在完成剩下的",
       "stop": "停止",
       "nothingLeft": "导出之前的每个步骤都已完成。",
-      "leadAtWork": "负责人正在制作这部影片。",
+      "leadAtWork": "“完成剩下的”正在制作这部影片。",
       "title": "按顺序完成尚未完成的步骤，每一步选第一张图。在导出前停下。",
       "writerPick": "写作助手的选择",
       "writerPickTitle": "由“剩下的交给我”选定。选择另一个即可更改。",
@@ -4400,13 +4435,18 @@
         "voiceModel": "声音",
         "voicesPicked": "说台词时选择",
         "soundModel": "声音",
-        "inClip": "{n} 句台词由画面中的人物用自己的声音在片段里说出；只有旁白和画面外的台词由语音朗读。"
+        "inClip": "{n} 句台词由画面中的人物用自己的声音在片段里说出；只有旁白和画面外的台词由语音朗读。",
+        "reading": "正在读取还有哪些步骤要做…",
+        "musicWorkPlain": "生成音乐并放好",
+        "totalAtLeast": "至少 {time}",
+        "totalAtLeastPlus": "至少 {time}，另加写作时间",
+        "notCounted": "未计入（时间未知）：{steps}。"
       },
       "name": "完成剩下的",
       "needsBrief": "请先在概览中写简报:其余内容都由它生成。",
       "whyBrief": null,
       "whyDone": null,
-      "whyLead": null
+      "whyLead": "“完成剩下的”正在运行"
     },
     "run": {
       "makingPictures": "正在制作画面",
@@ -4424,7 +4464,10 @@
       "pausedBoth": "画面和片段已暂停",
       "pausedPicturesCount": "已完成 {done} / {total} 张画面，还要做 {left} 张",
       "pausedClipsCount": "已完成 {done} / {total} 个片段，还要做 {left} 个",
-      "toMake": "还要做 {n} 个"
+      "toMake": "还要做 {n} 个",
+      "lost": "找不到其镜头的文件，因此无法继续。请找回这些文件，或清除这次运行，再在每个镜头上重新制作。",
+      "clear": "清除",
+      "clearTitle": "移除这次运行。已做好的保留。"
     },
     "lines": {
       "failed": "无法说出台词。",
@@ -4457,7 +4500,8 @@
         "pastEnd": "{n} 句台词超出了影片结尾，{seconds} 秒语音会被截掉。请在镜头中缩短台词，或重新生成这些片段：重新生成的片段会随台词加长，最长 8 秒。",
         "pastShot": "{n} 个镜头的台词超出了镜头结尾，会压到下一个镜头上。请在镜头中缩短台词，或重新生成这些片段：重新生成的片段会随台词加长，最长 8 秒。"
       },
-      "inClip": "在片段中说出"
+      "inClip": "在片段中说出",
+      "said": "{who}：{words}"
     },
     "checks": {
       "label": "生成之前",
@@ -4532,8 +4576,18 @@
       "remake": null
     },
     "make": {
-      "whyLead": null,
+      "whyLead": "“完成剩下的”正在运行",
       "whyLocked": null
+    },
+    "missing": {
+      "badge": "文件缺失",
+      "find": "查找文件",
+      "picture": "此图片的文件缺失。",
+      "makePicture": "制作新图片",
+      "clip": "此片段的文件缺失。",
+      "makeClip": "制作新片段",
+      "both": "此片段及其图片的文件缺失。请先重新制作图片。",
+      "footage": "你的素材文件缺失。"
     }
   },
   "colourFinish": {
@@ -4618,11 +4672,23 @@
     "both": null,
     "one": null
   },
+  "memoryRefusal": {
+    "model": "此模型",
+    "modelTotal": "{name} 约需 {need} GB 可用内存，而这台电脑总共只有 {total} GB，因此无法在此运行。请选择更小的模型。",
+    "modelFree": "{name} 约需 {need} GB 可用内存，但目前只有 {free} GB 可用。请关闭其他应用、卸载其他模型，或选择更小的模型。",
+    "sizeTotal": "使用 {name} 生成 {width}x{height} 约需 {need} GB 可用内存，而这台电脑总共只有 {total} GB。请尝试 {fitWidth}x{fitHeight} 或更小的尺寸。",
+    "sizeFree": "使用 {name} 生成 {width}x{height} 约需 {need} GB 可用内存，但目前只有 {free} GB 可用。请尝试 {fitWidth}x{fitHeight} 或更小的尺寸，或关闭其他应用并卸载模型。",
+    "sizeCard": "使用 {name} 生成 {width}x{height} 约需 {need} GB 可用显存，但显卡上目前只有 {free} GB 可用。请尝试 {fitWidth}x{fitHeight} 或更小的尺寸，或关闭其他应用并卸载模型。",
+    "low": "目前只有 {free} GB 内存可用，至少需要 {need} GB。请卸载模型或关闭其他应用，然后重试。",
+    "pressure": "这台电脑的内存已使用 {percent}%，因此没有开始运行。请卸载模型或关闭其他应用，然后重试。"
+  },
   "memoryCheck": {
     "caution": "此次运行约需 {peak} GB，而此处模型可用内存为 {free} GB。可能会较慢；请先关闭其他应用。",
     "modelTooLarge": "此模型在推荐尺寸下约需 {need} GB，而此处模型可用内存约为 {free} GB。运行可能失败或非常慢；更小的模型效果会更好。",
     "runTooLarge": "这些设置约需 {peak} GB，而此处模型可用内存约为 {free} GB。运行很可能失败；此模型在推荐尺寸下约需 {need} GB。",
-    "overTotal": "此模型约需 {need} GB，超过了这台电脑的全部内存，因此无法在此运行。请选择更小的模型。"
+    "overTotal": "此模型约需 {need} GB，超过了这台电脑的全部内存，因此无法在此运行。请选择更小的模型。",
+    "systemMemory": "此模型送往显卡途中约需 {need} GB 系统 RAM，而此处模型可用的约为 {free} GB。运行可能失败或非常慢；更小的模型效果会更好。",
+    "systemMemoryTotal": "此模型送往显卡途中约需 {need} GB 系统 RAM，超过了这台电脑的容量，因此无法在此运行。请选择更小的模型。"
   },
   "engineMissing": {
     "named": "{name}：{reason}",

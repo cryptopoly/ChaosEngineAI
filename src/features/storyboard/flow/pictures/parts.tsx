@@ -14,7 +14,8 @@ import { OffReason } from "../../OffReason";
 import { PausedBatchBar, pausedCounts, pausedTitle } from "../../PausedBatchBar";
 import { ProjectImage, useProjectFileUrl } from "../../ProjectMedia";
 import type { TFn } from "../../qualityText";
-import { isBatchRunning } from "../../storyboardLogic";
+import { useRunKeepsBatch } from "../../lead/LeadHold";
+import { isBatchRunning, runLostFiles } from "../../storyboardLogic";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { motionAllowed } from "../../variations/VariationTile";
 import { VARIATION_CHOICES, type MakingSlot, type RefChip, type TimeFigure } from "./makingLogic";
@@ -88,8 +89,13 @@ export function RefStrip({ projectId, refs, label }: { projectId: string; refs: 
   );
 }
 
-function HoverClip({ projectId, take, playing }: { projectId: string; take: StoryboardTake; playing: boolean }) {
-  const url = useProjectFileUrl(projectId, take.clip, take.hashes.clip);
+/** `still` is the picture shown until the clip first plays; without one the clip's own first frame is, near the screen. */
+function HoverClip({ projectId, take, still, playing }: { projectId: string; take: StoryboardTake; still: string | null; playing: boolean }) {
+  const [asked, setAsked] = useState(false);
+  if (playing && !asked) setAsked(true);
+  const holder = useRef<HTMLSpanElement>(null);
+  const url = useProjectFileUrl(projectId, asked || !still ? take.clip : null, take.hashes.clip, still ? {} : { target: holder });
+  const picture = useProjectFileUrl(projectId, still, take.hashes.still, { thumb: 256, target: holder });
   const video = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const node = video.current;
@@ -100,17 +106,22 @@ function HoverClip({ projectId, take, playing }: { projectId: string; take: Stor
       node.currentTime = 0.1;
     }
   }, [playing, url]);
-  if (!url) return <span className="project-media-empty flow-tile__media" aria-hidden="true" />;
-  return <video ref={video} className="flow-tile__media" src={`${url}#t=0.1`} muted loop playsInline preload="metadata" aria-hidden="true" />;
+  if (!url && picture) return <img className="flow-tile__media" src={picture} alt="" />;
+  if (!url) return <span ref={holder} className="project-media-empty flow-tile__media" aria-hidden="true" />;
+  return <video ref={video} className="flow-tile__media" src={`${url}#t=0.1`} poster={picture ?? undefined} muted loop playsInline preload="metadata" aria-hidden="true" />;
 }
 
 export interface FlowTileProps {
   projectId: string;
   take: StoryboardTake;
   kind: "picture" | "clip";
+  /** A clip: the picture it was made from, shown until the clip first plays. None when the take holds another one now. */
+  still?: string | null;
   /** "Picture 2", "Clip 1 · from picture 2". */
   name: string;
   picked: boolean;
+  /** Its file is gone (ST-7): the tile says so where it would say In the film. */
+  lost?: boolean;
   badges?: ReactNode;
   disabled?: boolean;
   /** Why picking is off (the lead holds the project). */
@@ -123,20 +134,26 @@ export interface FlowTileProps {
   caption?: boolean;
 }
 
+export function FileMissing() {
+  const { t } = useTranslation("studio");
+  return <span className="badge warning">{t("flow.missing.badge", { defaultValue: "File missing" })}</span>;
+}
+
 /** A picture or a clip: a click picks it for the film; the corner opens it large. A clip plays muted on hover. */
-export function FlowTile({ projectId, take, kind, name, picked, badges, disabled, disabledTitle, onPick, onOpen, tools, caption = false }: FlowTileProps) {
+export function FlowTile({ projectId, take, kind, still = null, name, picked, lost = false, badges, disabled, disabledTitle, onPick, onOpen, tools, caption = false }: FlowTileProps) {
   const { t } = useTranslation("studio");
   const [playing, setPlaying] = useState(false);
+  const [gone, setGone] = useState(false); // the picture's own file, also when the film plays the clip made from it
   const play = (on: boolean) => setPlaying(on && kind === "clip" && motionAllowed());
   const marks = (
     <span className={caption ? "flow-tile__caption" : "flow-tile__badges"}>
-      {picked ? <span className="badge accent">{t("flow.pictures.tile.inFilm", { defaultValue: "In the film" })}</span> : null}
+      {lost || gone ? <FileMissing /> : picked ? <span className="badge accent">{t("flow.pictures.tile.inFilm", { defaultValue: "In the film" })}</span> : null}
       {badges}
     </span>
   );
   const frame = (
     <>
-      {kind === "clip" ? <HoverClip projectId={projectId} take={take} playing={playing} /> : <ProjectImage projectId={projectId} rel={take.still} version={take.hashes.still} className="flow-tile__media" thumb={256} />}
+      {kind === "clip" ? <HoverClip projectId={projectId} take={take} still={still} playing={playing} /> : <ProjectImage projectId={projectId} rel={take.still} version={take.hashes.still} className="flow-tile__media" thumb={256} onGone={setGone} />}
       <button
         type="button"
         className="flow-tile__hit"
@@ -233,26 +250,29 @@ export function MoreTile({
 /**
  * The running or paused run: where it is, Pause, Resume and Stop; nothing when no run is live. It shows in full only
  * on its own step (`batchStep`: Pictures while it has pictures to make, else Clips); on the other step it is one line
- * that names it and opens its step (review M2), unless a run of this step waits behind it.
+ * that names it and opens its step (review M2), unless a run of this step waits behind it. A paused run is that one
+ * line too while "Do the rest" holds the project (ST-3), or stopped and carries it on from its card (ST-24).
  */
 export function RunStrip({ story, hold, step, onTab }: { story: UseStoryboardResult; hold: string | null; step?: "pictures" | "clips"; onTab?: (tab: "pictures" | "clips") => void }) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
+  const kept = useRunKeepsBatch();
   const batch = story.batch;
   const live = batch && (isBatchRunning(batch) || (batch.state === "paused" && story.resumeBatch));
   if (!batch || !live) return null;
   const own = batchStep(batch);
   // A run of this step waiting behind it keeps the full bar here: its count and its Cancel are on it.
   const waitingHere = (story.waitingRuns ?? []).some((run) => run && batchStep(run) === step);
-  if (step && own !== step && !waitingHere) {
-    const paused = batch.state === "paused";
+  const paused = batch.state === "paused";
+  const lost = runLostFiles(batch, story.project?.shots ?? []);
+  if ((step && own !== step && !waitingHere) || (paused && (hold !== null || (kept && !lost)))) {
     const { left } = pausedCounts(batch, null);
     const text = paused ? `${pausedTitle(tf, batch)}: ${t("flow.run.toMake", { defaultValue: "{n} to make", n: left })}` : batchTitle(tf, batch);
     const names = { pictures: t("flow.step.pictures", { defaultValue: "Pictures" }), clips: t("flow.step.clips", { defaultValue: "Clips" }) };
     return (
       <p className={`flow-run-link${paused ? " flow-run-link--paused" : ""}`} role="status">
         <span>{text}</span>
-        {onTab ? (
+        {onTab && own !== step ? (
           <button type="button" className="flow-run-link__go" onClick={() => onTab(own)}>
             {t("flow.export.goTo", { defaultValue: "Go to {step}", step: names[own] })}
           </button>
@@ -271,7 +291,7 @@ export function RunStrip({ story, hold, step, onTab }: { story: UseStoryboardRes
   }
   return (
     <div className="run-bar run-bar--running">
-      <PausedBatchBar batch={batch} progress={story.batchProgress ?? null} busy={story.busy} hold={hold}
+      <PausedBatchBar batch={batch} progress={story.batchProgress ?? null} busy={story.busy} hold={hold} lost={lost}
         onResume={() => void story.resumeBatch?.()} onCancel={() => void story.cancelBatch()} />
     </div>
   );

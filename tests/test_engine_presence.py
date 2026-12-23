@@ -176,11 +176,13 @@ class AdviceTests(unittest.TestCase):
     def test_what_is_recommended_without_stable_diffusion_cpp(self):
         """Every one of these runs by the memory figure the Studio shows, so nobody swaps one dead end for another."""
         expected = {
-            "Mac 16 GB": "speridlabs/iris-3b-mflux", "Mac 24 GB": "speridlabs/iris-3b-mflux",
-            "Mac 36 GB": "black-forest-labs/FLUX.2-klein-4B-mflux", "Mac 64 GB": "Qwen/Qwen-Image-2.1-mflux-q8",
+            "Mac 16 GB": None, "Mac 24 GB": "speridlabs/iris-3b-mflux",
+            "Mac 36 GB": "black-forest-labs/flux-3-image-klein-mflux", "Mac 64 GB": "black-forest-labs/flux-3-image-klein-mflux",
+            "Mac 96 GB": "Qwen/Qwen-Image-2.1-mflux-q8",
             "NVIDIA 8 GB": None, "NVIDIA 10 GB": "stabilityai/stable-diffusion-xl-base-1.0",
-            "NVIDIA 12 GB": "black-forest-labs/FLUX.1-dev-gguf-q4ks", "NVIDIA 16 GB": "black-forest-labs/FLUX.1-dev-gguf-q4ks",
-            "NVIDIA 24 GB": "black-forest-labs/FLUX.2-klein-4B", "NVIDIA 32 GB": "black-forest-labs/flux-3-image-klein",
+            "NVIDIA 12 GB": "black-forest-labs/FLUX.2-klein-4B", "NVIDIA 16 GB": "black-forest-labs/FLUX.2-klein-4B",
+            "NVIDIA 24 GB": "black-forest-labs/FLUX.2-klein-4B", "NVIDIA 32 GB": "black-forest-labs/FLUX.2-klein-4B",
+            "NVIDIA 48 GB": "black-forest-labs/flux-3-image-klein",
         }
         for name, model in expected.items():
             with on(OLD_MAC):
@@ -192,7 +194,7 @@ class AdviceTests(unittest.TestCase):
         below 20 GB. Without a card FLUX.1's text encoder alone is 19 GB, so a 32 GB PC gets a model that holds. With
         nothing comfortable there, the best tight one is the pick and says that it is slow (D0305)."""
         for gb, model in ((6, None), (8, None), (10, "stabilityai/stable-diffusion-xl-base-1.0"),
-                          (12, "black-forest-labs/FLUX.1-dev-gguf-q4ks")):
+                          (12, "black-forest-labs/FLUX.2-klein-4B")):
             card = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": 64, "gpuVramTotalGb": gb})
             with cannot_install("sdcpp"):
                 best = picks_on(card, missing={"sdcpp"})["pictures"]["best"]
@@ -280,7 +282,7 @@ class PayloadTests(unittest.TestCase):
         from backend_service.helpers.images import _image_model_payloads
         from backend_service.helpers.video import _video_model_payloads
 
-        mac = MACHINES["Mac 64 GB"]
+        mac = MACHINES["Mac 96 GB"]
         with absent(*missing), mock.patch("backend_service.helpers.images.is_apple_silicon", return_value=True), \
                 mock.patch("backend_service.helpers.video.is_apple_silicon", return_value=True):
             families = _image_model_payloads([], mac, live=False) + _video_model_payloads([], mac, live=False)
@@ -359,7 +361,7 @@ class VulkanTests(unittest.TestCase):
                 self.assertNotIn("engineDevice", row)
         self.assertEqual(cpu[self.TURBO]["recommendedSettings"]["settings"]["width"], 512)
         card = self.rows(MACHINES["NVIDIA 24 GB"], WINDOWS)
-        self.assertEqual((card[self.TURBO]["estimatedGenerationSeconds"], card[self.TURBO]["runtimeFootprintCudaGb"]), (7.5, 14.5))
+        self.assertEqual((card[self.TURBO]["estimatedGenerationSeconds"], card[self.TURBO]["runtimeFootprintGb"]), (7.5, 14.5))
         self.assertEqual(card[self.TURBO]["fit"]["basis"], "measured")
         self.assertEqual(card["leejet/Qwen-Image-2.1-GGUF-q4k"]["estimatedGenerationSeconds"], 21.0)
 
@@ -527,6 +529,46 @@ class PicksForTheUserTests(unittest.TestCase):
                     again = bridge_models.recommend(object(), kind, limit=10)
                     self.assertNotIn(best[0] if best else None, [r["id"] for r in again["models"]])
                     self.assertEqual("installed already" in again.get("note", ""), bool(best))
+
+    def test_with_nothing_to_recommend_the_agent_hears_of_the_smallest_model_as_the_studios_name_it(self):
+        """It was told to call recommend_models, which gave nothing on a card of 6 or 8 GB."""
+        from backend_service.catalog import VIDEO_MODEL_FAMILIES
+        from backend_service.helpers.fit import annotate_fit
+
+        for card, kind, catalogue, name in ((6, "image", IMAGE_MODEL_FAMILIES, "Stable Diffusion XL Base 1.0"), (8, "image", IMAGE_MODEL_FAMILIES, "Stable Diffusion XL Base 1.0"),
+                                            (8, "video", VIDEO_MODEL_FAMILIES, "LTX-Video")):
+            here = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": 32, "gpuVramTotalGb": card})
+            with absent():
+                families = engine_presence.mark_missing_engines([copy.deepcopy(f) for f in catalogue])
+            annotate_fit(families, kind, here)
+            with self.subTest(card=card, kind=kind), mock.patch.object(bridge_models, "_families", return_value=families), \
+                    mock.patch("backend_service.helpers.hardware_class.host_hardware_class", return_value=here):
+                told = bridge_models.recommend(object(), kind)
+                self.assertEqual(told["models"], [])
+                self.assertIn(name, told["smallest"]["name"])
+                self.assertIn(f"{told['smallest']['name']} asks for the least memory", told["note"])
+                self.assertIn(f"a model can use about {card} GB here", told["note"])
+                self.assertIn(f"{kind.capitalize()} Studio, after ticking Run anyway", told["note"])
+                # One that more than all the memory holds is never named: its run would always be refused.
+                for family in families:
+                    for variant in family["variants"]:
+                        variant["fit"]["overTotal"] = True
+                nothing = bridge_models.recommend(object(), kind)
+                self.assertNotIn("smallest", nothing)
+                self.assertIn("can run on this computer: each needs more memory than it has", nothing["note"])
+
+    def test_a_song_model_above_all_the_memory_is_never_said_to_be_yours_to_choose(self):
+        from backend_service.helpers.music_fit import music_fit
+
+        song = {"id": "ace-xl", "name": "ACE-Step XL", "availableLocally": True, "platforms": ["apple-silicon"],
+                "estimates": {"peakGb": 29.0, "basis": "measured"}}
+        for ram, words, never in ((24, "more than all the memory of this computer", "choose it yourself"),
+                                  (36, "you can choose it yourself anyway", "more than all")):
+            song["fit"] = music_fit(song, hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": ram}))
+            with self.subTest(ram=ram), mock.patch.object(bridge_models, "_families", return_value=[{"name": "ACE", "variants": [song]}]):
+                said = bridge_models.nothing_automatic(object(), "music")
+                self.assertIn(words, said)
+                self.assertNotIn(never, said)
 
     def test_the_ready_check_names_the_engine(self):
         from backend_service.routes import storyboard

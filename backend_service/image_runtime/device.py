@@ -152,6 +152,21 @@ def cpu_load_refusal(needed_gb: float, available_gb: float, nvidia_present: bool
     )
 
 
+def cpu_load_say(needed_gb: float, available_gb: float) -> dict[str, Any]:
+    """The same for the app's own languages (``memory_gate.say``)."""
+    from backend_service.helpers.memory_gate import say
+
+    return say("modelFree", need=needed_gb / CPU_LOAD_SHARE, free=available_gb)
+
+
+class CpuLoadRefused(RuntimeError):
+    """``cpu_load_refusal`` stopped a picture's load; ``say`` is the same for the app's own languages."""
+
+    def __init__(self, message: str, say: dict[str, Any]) -> None:
+        super().__init__(message)
+        self.say = say
+
+
 def _windows_cuda_unavailable_message(torch: Any) -> str | None:
     if platform.system() != "Windows" or not _nvidia_gpu_present():
         return None

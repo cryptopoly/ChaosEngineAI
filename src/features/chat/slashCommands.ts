@@ -84,7 +84,7 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   {
     command: "/cancel",
     description: "Stop the current generation",
-    isAvailable: (ctx) => ctx.chatBusySessionId !== null,
+    isAvailable: (ctx) => ctx.chatBusySessionId !== null && ctx.chatBusySessionId === ctx.activeChat?.id,
     run: (ctx) => {
       ctx.onCancelGeneration();
       return true;

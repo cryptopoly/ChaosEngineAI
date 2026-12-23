@@ -1,4 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { memoryRefusalText } from "../utils/memoryRefusal";
 import { friendlyValidationDetail } from "./validationErrors";
 import type {
   AppSettings,
@@ -176,7 +177,10 @@ export async function readErrorDetail(response: Response, fallback: string): Pro
       && !Array.isArray(errorBody.detail)
     ) {
       const env = errorBody.detail as Record<string, unknown>;
-      if (typeof env.localized === "string" && env.localized) {
+      const refused = memoryRefusalText(env.say);
+      if (refused) {
+        detail = refused;
+      } else if (typeof env.localized === "string" && env.localized) {
         detail = env.localized;
       } else if (typeof env.message === "string" && env.message) {
         detail = env.message;

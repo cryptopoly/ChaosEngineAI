@@ -20,14 +20,16 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import ValidationError
 
+from backend_service.storyboard import deps
 from backend_service.storyboard.models import BatchRecord, BatchResult, Project
 from backend_service.storyboard.store import CANNOT_RESUME_NOTE, LIVE_BATCHES, ProjectBusy, ProjectStore, StoreError
 
 if TYPE_CHECKING:
     from backend_service.storyboard.batch import Batch
 
-NOTHING_TO_RESUME = "Nothing left to resume: every remaining step's shot is gone or locked. Cancel this batch."
+NOTHING_TO_RESUME = "Nothing left to resume: every remaining step's shot is gone, locked or made since. Cancel this batch."
 LOCKED_SINCE = "locked since the pause; unlock it and make it again"
+MADE_SINCE = "made or added since the pause"
 
 
 def step_seconds(project: Project, result: BatchResult) -> float | None:
@@ -67,7 +69,7 @@ def resume_record(batch: "Batch", batch_id: str, expected_revision: int | None) 
         for result in record.results:
             shot = p.shot(result.shotId)
             if result.state == "done" and result.kind == "still" and result.takeId and shot is not None \
-                    and shot.take(result.takeId) is not None:
+                    and (made := shot.take(result.takeId)) is not None and not _newer(shot, made):
                 batch._takes[result.shotId] = result.takeId  # the clip completes the take this still started
             if result.state in ("done", "failed"):
                 batch._prior[result.kind] += 1
@@ -80,6 +82,10 @@ def resume_record(batch: "Batch", batch_id: str, expected_revision: int | None) 
                 result.state, result.error = "cancelled", CANNOT_RESUME_NOTE
             elif shot.locked and not batch.force:
                 result.state, result.error = "skipped", LOCKED_SINCE
+            elif not batch.variation and shot.startFrom == "upload":
+                result.state, result.error = "skipped", "upload shot; import a clip"
+            elif not batch.variation and _made_since(p, record, result):
+                result.state, result.error = "skipped", MADE_SINCE
             else:
                 steps.append((result.shotId, result.kind))
         if not steps:
@@ -90,6 +96,7 @@ def resume_record(batch: "Batch", batch_id: str, expected_revision: int | None) 
             shot.status = "queued"  # type: ignore[union-attr]
             if batch.what in REDO and shot.active() is not None:  # type: ignore[union-attr]
                 batch._shot_pass[shot_id] = shot.active().renderPass  # type: ignore[union-attr]
+        record.runAnyway = list(batch.run_anyway)
         record.state, record.resumedAt, record.resumes = "running", time.time(), record.resumes + 1
 
     batch.id = batch_id
@@ -129,6 +136,33 @@ def cancel_paused(store: ProjectStore, project_id: str, batch_id: str) -> bool:
     return True
 
 
+def _newer(shot: Any, take: Any) -> bool:
+    """The film uses a take of the shot that came after ``take``: one the person brought in or made meanwhile."""
+    active = shot.active()
+    return active is not None and active.id != take.id and active.createdAt > take.createdAt
+
+
+def _made_since(project: Project, record: BatchRecord, step: BatchResult) -> bool:
+    """The shot got what this waiting step would make after the batch was recorded: a later batch made it, or the take
+    in the film came since and has it (the person's own clip needs no picture either). Not when that is to be made
+    again (the shot changed since), nor when it is only a draft of what the batch makes at full size."""
+    shot = project.shot(step.shotId)
+    if shot is None or shot.redo or shot.status in ("stale", "failed"):
+        return False
+    from backend_service.storyboard.variations import VARIATIONS
+
+    index = next((i for i, b in enumerate(project.batches) if b.id == record.id), len(project.batches))
+    if any(r.state == "done" and r.shotId == step.shotId and r.kind == step.kind
+           for b in project.batches[index + 1:] if b.what not in VARIATIONS and (record.draft or not b.draft)
+           for r in b.results):
+        return True
+    take = shot.active()
+    if take is None or take.createdAt <= record.createdAt or take.id in {r.takeId for r in record.results}:
+        return False
+    return (deps.brought_in(take, "clip")
+            or bool(getattr(take, step.kind)) and (record.draft or take.renderPass == "final"))
+
+
 def superseded(project: Project, record: BatchRecord) -> bool:
     """A paused record whose remaining steps need no one: each queued step's shot is gone, is an upload, or already
     has what the step would make (a later finished step of the same kind, or an active take with that half that is
@@ -140,8 +174,6 @@ def superseded(project: Project, record: BatchRecord) -> bool:
     an ordinary batch's step."""
     from backend_service.storyboard.variations import VARIATIONS, still_varies
 
-    index = next((i for i, b in enumerate(project.batches) if b.id == record.id), len(project.batches))
-    later = [b for b in project.batches[index + 1:] if b.what not in VARIATIONS]
     for step in (r for r in record.results if r.state == "queued"):
         shot = project.shot(step.shotId)
         if shot is None or shot.startFrom == "upload" or shot.status == "missing":
@@ -152,8 +184,7 @@ def superseded(project: Project, record: BatchRecord) -> bool:
             if still_varies(project, shot, record.what, step.fromTake) is not None:
                 continue  # the shot can no longer get it: resume would skip it (B1506)
             return False
-        if any(r.state == "done" and r.shotId == step.shotId and r.kind == step.kind
-               for b in later if record.draft or not b.draft for r in b.results):
+        if _made_since(project, record, step):
             continue
         take = shot.active()
         if (take is not None and bool(getattr(take, step.kind)) and (record.draft or take.renderPass == "final")

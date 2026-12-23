@@ -8,6 +8,7 @@ import {
   canMakeClip,
   clipChoices,
   hasPictureInFilm,
+  madeCounts,
   makingSlots,
   missingClipIds,
   missingPictureIds,
@@ -57,6 +58,13 @@ describe("pictures of a shot", () => {
   });
 });
 
+describe("what goes when every shot is written again (ST-8)", () => {
+  it("counts each picture once and every clip, over all the shots", () => {
+    expect(madeCounts([fourTakes(), shot([take("t9", 1, "q", null)], { id: "b" }), shot([], { id: "c" })])).toEqual({ pictures: 4, clips: 3 });
+    expect(madeCounts([shot([])])).toEqual({ pictures: 0, clips: 0 });
+  });
+});
+
 describe("clips of a shot", () => {
   it("names the picture each clip came from and its size", () => {
     const s = fourTakes({ activeTake: "t3" });
@@ -69,14 +77,13 @@ describe("clips of a shot", () => {
     ]);
   });
 
-  it("can make a clip from a picked picture, from text or the shot before; never for uploads, lost or locked shots", () => {
+  it("can make a clip from a picked picture, from text or the shot before; never for uploads or locked shots", () => {
     expect(canMakeClip(shot([take("t", 1, "p", null)], { activeTake: "t" }))).toBe(true);
     expect(canMakeClip(shot([]))).toBe(false);
     expect(canMakeClip(shot([], { startFrom: "text" }))).toBe(true);
     expect(canMakeClip(shot([], { startFrom: "previous-shot" }))).toBe(true);
     expect(canMakeClip(shot([], { startFrom: "upload" }))).toBe(false);
     expect(canMakeClip(shot([], { startFrom: "text", locked: true }))).toBe(false);
-    expect(canMakeClip(shot([], { startFrom: "text", status: "missing" }))).toBe(false);
   });
 
   it("splits the missing clips by each shot's size, and reads the size for every shot", () => {

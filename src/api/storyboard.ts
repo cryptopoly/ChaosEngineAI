@@ -13,6 +13,7 @@ import type {
   StoryboardColourOverview,
   StoryboardCandidateJob,
   StoryboardCandidateRequest,
+  StoryboardRunAnyway,
   StoryboardCutPlan,
   StoryboardSongAnalysis,
   StoryboardSongVocals,
@@ -256,15 +257,16 @@ export async function redoStoryboard(projectId: string, revision: number): Promi
 export async function startStoryboardBatch(
   projectId: string,
   options: {
-    revision: number; what?: StoryboardBatchWhat; shotIds?: string[]; force?: boolean;
+    /** Null starts it for the project as it is now, whatever its revision. */
+    revision: number | null; what?: StoryboardBatchWhat; shotIds?: string[]; force?: boolean;
     /** Variations: null or absent makes them at the size of what they vary; true / false asks for draft / full size. */
     draft?: boolean | null;
     /** Variations only: how many per shot. */
     count?: VariationCount;
     /** `more-clips` on one shot: the take whose picture the clips start from (default: the take in use). */
     takeId?: string;
-    /** The person's "Run anyway" for the film's too large picture or clip model, for this run only. */
-    runAnyway?: ("image" | "video")[];
+    /** For this run only. */
+    runAnyway?: StoryboardRunAnyway[];
   },
 ): Promise<StoryboardBatchStatus & { batchId: string }> {
   const { revision, what = "both", shotIds, force = false, draft = false, count, takeId, runAnyway } = options;
@@ -289,13 +291,17 @@ export async function pauseStoryboardBatch(projectId: string, batchId: string): 
   return await request("POST", `${base(projectId)}/batches/${encodeURIComponent(batchId)}/pause`);
 }
 
-/** Continue a paused batch from its remaining steps (S-M1). */
+/** Continue a paused batch from its remaining steps (S-M1), with the "Run anyway" it was started with. A new one goes with
+ * it when something the first named has changed since. */
 export async function resumeStoryboardBatch(
   projectId: string,
   batchId: string,
   revision: number,
+  runAnyway: StoryboardRunAnyway[] = [],
 ): Promise<StoryboardBatchStatus & { batchId: string }> {
-  return await request("POST", `${base(projectId)}/batches/${encodeURIComponent(batchId)}/resume`, { revision });
+  return await request("POST", `${base(projectId)}/batches/${encodeURIComponent(batchId)}/resume`, {
+    revision, ...(runAnyway.length ? { runAnyway } : {}),
+  });
 }
 
 // ---- song, cut plan and lyric captions (S-M1) ----
@@ -482,6 +488,8 @@ export async function estimateStoryboardBatch(
     what: StoryboardBatchWhat; shotIds?: string[]; draft?: boolean | null; count?: VariationCount; takeId?: string;
     /** Shots not written yet, priced in place of `shotIds`: `shots` of `seconds` each, `refs` reference pictures a picture. */
     planned?: { shots: number; seconds: number; refs?: number };
+    /** Price the pictures as made after the style and cast pictures still to make (the whole film's price). */
+    referencesMade?: boolean;
   },
 ): Promise<StoryboardEstimate> {
   return await request("POST", `${base(projectId)}/estimate`, body, 30000);

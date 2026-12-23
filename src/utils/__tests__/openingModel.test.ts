@@ -21,6 +21,12 @@ describe("a computer no model fits well", () => {
     expect(emptyPick([row("a", 9, "tight", { engineMissing: MFLUX_MISSING })], JOBS)).toMatchObject({ blocked: null, least: { id: "a" } });
   });
 
+  it("never names one that takes more than all the memory there is while another could run", () => {
+    const over = { id: "over", fit: { status: "wont-fit", needGb: 8, overTotal: true } }; // 8 GB of system memory; the others count the card's
+    expect(emptyPick([over, ...small.slice(0, 2)], JOBS)).toMatchObject({ least: { id: "sdxl" } });
+    expect(emptyPick([over], JOBS)).toMatchObject({ least: { id: "over" } });
+  });
+
   it("the Studio opens on the least demanding one, not on the first of the list", () => {
     expect(openingModel(small, JOBS, never)?.id).toBe("sdxl");
     expect(openingModel(small, JOBS, (r) => r.id === "schnell")?.id).toBe("sdxl"); // installed, but it will not fit

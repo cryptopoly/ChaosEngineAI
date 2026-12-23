@@ -47,7 +47,7 @@ test("Install button for stable-diffusion.cpp: cancel, failure, try again, remov
   await card.getByRole("button", { name: /^Install/ }).click();
   await expect(card.getByText(/^Downloading/)).toBeVisible();
   state = { ...nothing, job: { ...idle, phase: "error", errorCode: "network", error: "Could not download it (timed out)." } };
-  await expect(card.getByRole("alert")).toContainText("Check your internet connection");
+  await expect(card.getByRole("status").filter({ hasText: "Check your internet connection" })).toBeVisible();
 
   await card.getByRole("button", { name: /^Try again/ }).click();
   await expect(card.getByText(/^Downloading/)).toBeVisible();

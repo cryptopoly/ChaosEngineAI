@@ -11,16 +11,18 @@ import type {
   StoryboardGuideAction,
   StoryboardLegacyStageId,
   StoryboardProject,
+  StoryboardShot,
   StoryboardStage,
   StoryboardStageId,
   StoryboardStages,
 } from "../../../types";
 import type { ProjectTabId } from "../projectRoute";
+import { clipOutdated } from "../remakeLogic";
 import { finalPassShotIds, missingShotIds } from "../storyboardLogic";
-import { makesPicture, pickedPicture, shotSize } from "../flow/pictures/makingLogic";
+import { hasPictureInFilm, hasWords, lostFiles, makesPicture, ownFootage, pickedPicture, shotSize } from "../flow/pictures/makingLogic";
 
 /** The batches a step button can start: the same ones the Storyboard's run bar and shot cards start. */
-export type StageBatch = "drafts" | "pictures" | "missing" | "final" | "stale" | "failed";
+export type StageBatch = "drafts" | "pictures" | "missing" | "final" | "stale" | "failed" | "failed-pictures";
 
 /** What a stage's one button does. */
 export type StageDestination =
@@ -80,7 +82,7 @@ export function destinationOf(action: StoryboardGuideAction, stageId?: Storyboar
     case "resume-batch":
       return { kind: "resume", tab: making };
     case "retry-failed":
-      return { kind: "batch", batch: "failed", tab: making };
+      return { kind: "batch", batch: making === "clips" ? "failed" : "failed-pictures", tab: making };
     case "make-drafts":
       return { kind: "batch", batch: "drafts", tab: "pictures" };
     case "make-pictures":
@@ -136,12 +138,20 @@ export interface StageBatchArgs {
   draft: boolean;
 }
 
+/** `gone`: the shots that lost their clip and their picture too (`useLostPictures`). */
 export function batchArgs(
   batch: StageBatch,
   project: Pick<StoryboardProject, "shots">,
   guide: Pick<StoryboardGuide, "quality"> | null | undefined,
+  gone?: ReadonlySet<string>,
 ): StageBatchArgs | null {
   const shots = project.shots;
+  // The shots with nothing made yet, and those whose file is gone (ST-7), in film order.
+  const unmade = (lost: (s: StoryboardShot) => boolean) => {
+    const ids = new Set(missingShotIds(shots));
+    return shots.filter((s) => ids.has(s.id) || (!s.locked && !ownFootage(s) && hasWords(s) && lost(s))).map((s) => s.id);
+  };
+  const lostPicture = (s: StoryboardShot) => makesPicture(s) && lostFiles(s, gone).picture;
   const unlocked = (ids: Set<string>) => shots.filter((s) => ids.has(s.id) && !s.locked).map((s) => s.id);
   let out: StageBatchArgs;
   switch (batch) {
@@ -151,10 +161,10 @@ export function batchArgs(
       break;
     case "pictures":
       // The Pictures step: a picture for each shot that has none, with the film's picture model.
-      out = { what: "still", shotIds: missingShotIds(shots), force: false, draft: false };
+      out = { what: "still", shotIds: unmade(lostPicture), force: false, draft: false };
       break;
     case "missing":
-      out = { what: "both", shotIds: missingShotIds(shots), force: false, draft: false };
+      out = { what: "both", shotIds: unmade((s) => s.status === "missing"), force: false, draft: false };
       break;
     case "final": {
       // "Final pass on kept shots"; with nothing kept and nothing made yet, the shots at full size.
@@ -170,34 +180,46 @@ export function batchArgs(
       break;
     }
     case "failed":
-      // As the shot card's "Try again".
-      out = { what: "both", shotIds: unlocked(new Set(shots.filter((s) => s.status === "failed").map((s) => s.id))), force: false, draft: false };
+      // On Clips: a failed shot with its picture (or that needs none), as `stages._clips`. Only its clip is made again.
+      out = { what: "clip", shotIds: unlocked(new Set(shots.filter((s) => s.status === "failed" && hasPictureInFilm(s)).map((s) => s.id))), force: false, draft: false };
+      break;
+    case "failed-pictures":
+      // On Pictures: only the pictures, so each is seen before a clip is made from it.
+      out = { what: "still", shotIds: unlocked(new Set(shots.filter((s) => s.status === "failed" && !hasPictureInFilm(s)).map((s) => s.id))), force: false, draft: false };
       break;
   }
   return out.shotIds.length > 0 ? out : null;
 }
 
-/** The runs a stage batch starts, in order. "Make the clips" honours each shot's clip size (Draft or Full size, as
- *  on Clips): the shots at full size get one run of pictures and clips at full size; the draft-size shots get a run
- *  of the pictures they lack (always the film's picture model at full size), then a run of draft-size clips, which
- *  waits its turn and so starts from those pictures. Every other batch is one run, as `batchArgs`. */
+/** The runs a stage batch starts, in order. What makes clips honours each shot's clip size (Draft or Full size, as on
+ *  Clips). "Make the clips" and "Make them again": the shots at full size get one run of pictures and clips at full
+ *  size; the draft-size shots get a run of the pictures they lack, or whose picture is behind too (always the film's
+ *  picture model at full size), then a run of draft-size clips, which waits its turn and so starts from those
+ *  pictures. "Try them again" on Clips is a run of clips for each size. A shot whose file is gone gets its picture first
+ *  when that is gone, then its clip, at either size (ST-7). Every other batch is one run, as `batchArgs`. */
 export function batchRuns(
   batch: StageBatch,
   project: Pick<StoryboardProject, "shots">,
   guide: Pick<StoryboardGuide, "quality"> | null | undefined,
+  gone?: ReadonlySet<string>,
 ): StageBatchArgs[] {
-  const args = batchArgs(batch, project, guide);
+  const args = batchArgs(batch, project, guide, gone);
   if (!args) return [];
-  if (batch !== "missing") return [args];
+  if (batch !== "missing" && batch !== "stale" && batch !== "failed") return [args];
   const ids = new Set(args.shotIds);
   const shots = project.shots.filter((s) => ids.has(s.id));
   const draft = shots.filter((s) => shotSize(s) === "draft");
-  const full = shots.filter((s) => shotSize(s) === "full").map((s) => s.id);
-  const needPicture = draft.filter((s) => makesPicture(s) && !pickedPicture(s)).map((s) => s.id);
+  const full = shots.filter((s) => shotSize(s) === "full");
+  const lost = full.filter((s) => s.status === "missing").map((s) => s.id);
+  const whole = full.filter((s) => s.status !== "missing").map((s) => s.id);
+  const needPicture = batch === "failed" ? []
+    : shots.filter((s) => makesPicture(s) && (shotSize(s) === "draft" || s.status === "missing")
+      && (!pickedPicture(s, gone) || (batch === "stale" && !clipOutdated(s)))).map((s) => s.id);
   const runs: StageBatchArgs[] = [];
   if (needPicture.length > 0) runs.push({ what: "still", shotIds: needPicture, force: false, draft: false });
   if (draft.length > 0) runs.push({ what: "clip", shotIds: draft.map((s) => s.id), force: false, draft: true });
-  if (full.length > 0) runs.push({ what: "both", shotIds: full, force: false, draft: false });
+  if (whole.length > 0) runs.push({ what: batch === "failed" ? "clip" : "both", shotIds: whole, force: false, draft: false });
+  if (lost.length > 0) runs.push({ what: "clip", shotIds: lost, force: false, draft: false });
   return runs;
 }
 
@@ -216,15 +238,18 @@ export interface RailStage {
 export interface RailOptions {
   /** The project was started as a music video: the Song stage shows (and leads) before a song is attached. */
   musicVideo?: boolean;
+  /** The film's shot list is a music video's (ST-2): the Song stage shows, without leading. */
+  songStage?: boolean;
 }
 
 /**
  * The steps the bar shows. A step whose `applies` is false is hidden (no song: Song and Lip sync), so a film without
- * a song reads Overview, Style, Cast, Shots, Pictures, Clips, Timeline, Export. A music video start shows Song and Lip
- * sync before the song is attached.
+ * a song reads Overview, Style, Cast, Shots, Pictures, Clips, Timeline, Export. A music video (started as one, or by its
+ * shot list) shows Song and Lip sync before the song is attached.
  */
 export function visibleStages(stages: StoryboardStage[], options: RailOptions = {}): StoryboardStage[] {
-  return stages.filter((stage) => stage.applies || (options.musicVideo === true && (stage.id === "song" || stage.id === "lipsync")));
+  const song = options.musicVideo === true || options.songStage === true;
+  return stages.filter((stage) => stage.applies || (song && (stage.id === "song" || stage.id === "lipsync")));
 }
 
 /** The current stage: the backend's, except that a music video start leads with Song until a song is attached. */

@@ -82,8 +82,9 @@ class CatalogRowTests(unittest.TestCase):
     def test_sizes_come_from_the_hub_file_list(self):
         row = _row()
         self.assertAlmostEqual(row["sizeGb"], 12.7, places=1)
-        # 12.72 GB DiT + 18.22 GB encoder + 1.17 GB VAE, all held at once on a unified-memory Mac.
-        self.assertAlmostEqual(row["runtimeFootprintGb"], 32.1, places=1)
+        # 12.72 GB DiT + 18.22 GB encoder + 1.17 GB VAE, all held at once on a unified-memory Mac, and 2 GB to work in.
+        self.assertAlmostEqual(row["runtimeFootprintGb"], 34.1, places=1)
+        self.assertAlmostEqual(row["loadMemoryGb"], 32.1, places=1)
         self.assertEqual(row["runtimeFootprintCudaGb"], 20.0)
         self.assertEqual((row["maxSide"], row["maxPixels"], row["nativeSide"]), (6272, 4096 * 4096, 1024))
         self.assertEqual(row["recommendedResolution"], "1024x1024")

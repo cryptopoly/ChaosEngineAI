@@ -75,6 +75,12 @@ def clip_fit(variant: dict[str, Any] | None, width: int, height: int, fps: int, 
     return {"level": level, "needGb": round(need, 1)}
 
 
+def size_that_fits(fits: dict[str, dict[str, Any]]) -> str | None:
+    """The largest film size with memory to spare, else the largest that only just fits, from ``clip_fit`` per size."""
+    return next((size for level in ("safe", "tight") for size in reversed(RESOLUTIONS)
+                 if fits.get(size, {}).get("level") == level), None)
+
+
 def film_memory_gb(hardware: Any = None) -> float | None:
     """The one memory figure a film is planned and priced against: what a model can occupy on this computer
     (``fit.media_usable_gb``, the total the project estimate shows). The shot list's length cap
@@ -220,7 +226,7 @@ def check(app_request: Any, project: Any) -> dict[str, Any]:
         own = clip_fit(video, d.width, d.height, d.fps, room)
         aside = steps_aside(state, own["needGb"])
         level = {"safe": "ok", "tight": "warn", "wontfit": "stop", "unknown": "ok"}[own["level"]]
-        fallback = next((r for r in reversed(RESOLUTIONS) if fits.get(r, {}).get("level") == "safe"), None)
+        fallback = size_that_fits(fits)
         takes = picture_input(video, "video")
         words_only = takes["use"] != "start"  # a shot's clip cannot start from its picture
         large = bridge_models.too_large_model(state, "video", d.videoModel and video.get("id"))

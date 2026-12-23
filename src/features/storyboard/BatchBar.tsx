@@ -1,11 +1,14 @@
 /**
  * The sticky bar while a batch runs: where it is, Pause (stops after the step in progress and keeps the rest, S-M2)
  * and one Cancel for the whole batch. A variations run counts its pictures or clips ("Picture 2 of 4"), and runs
- * waiting their turn behind it are counted ("1 more run waiting"), with a button that cancels them.
+ * waiting their turn behind it are counted ("1 more run waiting"), with a button that cancels them. While "Do the
+ * rest" holds the project the bar has no buttons (ST-3): that run would start the work again, so its own Stop, on the
+ * run's card, is the one way to stop.
  */
 import { useTranslation } from "react-i18next";
 import { JobProgressLine } from "../../components/JobProgressLine";
 import type { JobProgress, StoryboardBatchRecord } from "../../types";
+import { useLeadHold, useRunKeepsBatch } from "./lead/LeadHold";
 import { batchProgress, isVariationBatch, type BatchProgress } from "./storyboardLogic";
 import { variationStepName } from "./variations/variationsLogic";
 import "./pause.css";
@@ -89,6 +92,8 @@ export function BatchBar({
   onCancelWaiting?: () => void;
 }) {
   const { t } = useTranslation("studio");
+  const kept = useRunKeepsBatch();
+  const held = useLeadHold() !== null || kept;
   const progress = batchProgress(batch);
   const total = progress?.total ?? 0;
   const done = progress?.done ?? 0;
@@ -130,35 +135,37 @@ export function BatchBar({
           })}
         </p>
       ) : null}
-      <div className="batch-bar__actions">
-        {onPause ? (
-          <button
-            type="button"
-            className="secondary-button"
-            disabled={pausing}
-            title={t("board.pause.pauseTitle", { defaultValue: "Stops after the step in progress. The rest waits, also across a restart, until you resume." })}
-            onClick={onPause}
-          >
-            {pausing ? t("board.pause.pausing", { defaultValue: "Pausing after this step…" }) : t("board.pause.pause", { defaultValue: "Pause" })}
+      {held ? null : (
+        <div className="batch-bar__actions">
+          {onPause ? (
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={pausing}
+              title={t("board.pause.pauseTitle", { defaultValue: "Stops after the step in progress. The rest waits, also across a restart, until you resume." })}
+              onClick={onPause}
+            >
+              {pausing ? t("board.pause.pausing", { defaultValue: "Pausing after this step…" }) : t("board.pause.pause", { defaultValue: "Pause" })}
+            </button>
+          ) : null}
+          <button type="button" className="secondary-button" title={t("flow.run.stopTitle", { defaultValue: "Stops the run. What is made stays; the rest is not made." })} onClick={onCancel}>
+            {t("flow.run.stop", { defaultValue: "Stop the rest" })}
           </button>
-        ) : null}
-        <button type="button" className="secondary-button" title={t("flow.run.stopTitle", { defaultValue: "Stops the run. What is made stays; the rest is not made." })} onClick={onCancel}>
-          {t("flow.run.stop", { defaultValue: "Stop the rest" })}
-        </button>
-        {waiting > 0 && onCancelWaiting ? (
-          <button
-            type="button"
-            className="secondary-button"
-            title={t("board.batch.cancelWaitingTitle", { defaultValue: "The run being made goes on. The runs waiting behind it are dropped." })}
-            onClick={onCancelWaiting}
-          >
-            {t("board.batch.cancelWaiting", {
-              defaultValue: "{n, plural, one {Cancel the waiting run} other {Cancel the # waiting runs}}",
-              n: waiting,
-            })}
-          </button>
-        ) : null}
-      </div>
+          {waiting > 0 && onCancelWaiting ? (
+            <button
+              type="button"
+              className="secondary-button"
+              title={t("board.batch.cancelWaitingTitle", { defaultValue: "The run being made goes on. The runs waiting behind it are dropped." })}
+              onClick={onCancelWaiting}
+            >
+              {t("board.batch.cancelWaiting", {
+                defaultValue: "{n, plural, one {Cancel the waiting run} other {Cancel the # waiting runs}}",
+                n: waiting,
+              })}
+            </button>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }

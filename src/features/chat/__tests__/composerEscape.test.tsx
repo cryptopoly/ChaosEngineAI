@@ -52,9 +52,20 @@ function composer(over: Partial<ChatComposerProps> = {}) {
   return renderToStaticMarkup(<ChatComposer {...props} />);
 }
 
+const chat = { id: "s1", title: "Tides", messages: [] } as unknown as ChatComposerProps["activeChat"];
+
 describe("the Stop button", () => {
   it("names the Esc key while a reply streams", () => {
-    expect(composer({ chatBusySessionId: "s1" })).toContain('title="Stop the reply (Esc)"');
+    expect(composer({ chatBusySessionId: "s1", activeChat: chat })).toContain('title="Stop the reply (Esc)"');
     expect(composer()).not.toContain("Stop the reply (Esc)");
+  });
+
+  it("is not offered for another chat's reply: one line says who is writing and leads there", () => {
+    const html = composer({ chatBusySessionId: "s2", activeChat: chat, otherChatTitle: "Boat hire", onOpenOtherChat: () => undefined });
+    expect(html).not.toContain(">Stop</button>");
+    expect(html).toContain("&quot;Boat hire&quot; is writing a reply. You can send here when it is done.</span>");
+    expect(html).toContain(">Go to that chat</button>");
+    expect(html).toMatch(/disabled="" title="&quot;Boat hire&quot; is writing a reply[^"]*">Send</);
+    expect(composer({ activeChat: chat })).not.toContain("is writing a reply");
   });
 });

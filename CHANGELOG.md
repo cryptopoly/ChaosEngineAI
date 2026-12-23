@@ -195,6 +195,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 
 ### Security
 
+- The PDF reader is pypdf 7.4.2: a crafted PDF could use up the memory in the earlier version (GHSA-vxwm-8m4v-3m2w). The app refuses an older one.
 - The WSL bridge runs bash with `--exec` (a command-injection fix); agent image, start-frame and audio inputs (lip sync and transcribe included) are held to upload handles and app outputs, so an agent cannot read another file on the machine; ffmpeg is given a protocol whitelist and zip members are checked by their stored name, refusing backslash paths and drive letters (security review 2026-11-20, FU-530 to FU-534).
 - Privacy: images and videos made from an input image carried the full local path, including the account name, in their embedded settings. They now carry the file name only.
 - Hugging Face library usage reporting is off by default (`HF_HUB_DISABLE_TELEMETRY=1`; set it to `0` to opt back in).
@@ -221,6 +222,9 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - Gemma 4 rows show the right release dates (April 2026; June 2026 for the 12B and the QAT GGUFs).
 - **Library and routing**: the text model library follows a moved Hugging Face cache, and a repo downloaded only for its drafter is no longer listed as a runnable model; a local model no longer takes another catalogue row's repo (a small Qwen was refused as "runs only on TensorFold"); automatic and agent picks skip stable-diffusion.cpp rows when no `sd` binary is installed (FU-610 to FU-613).
 - **Storyboard**: a shot lasts the seconds asked for (clips round up to the model's frame rule and the timeline cuts the take); lyric lines no longer overlap; renders work with ffmpeg 9; a bundle of a project with a non-ASCII name can be fetched; work a crash left queued or running is reset at start; touch targets are 44 px on a touch screen.
+- **Cloned voices on an NVIDIA GPU**: Chatterbox speaks with its built-in voice again after a cloned sentence, also after one that failed; it had kept the cloned voice.
+- **Voice runtime on a Mac**: a runtime installed or updated since 17 December came with PyTorch 2.16, which the English quick voices and cloned voices cannot use. Installs now keep to a version that works and check it, and a runtime that has it asks for the update in Voice setup.
+- **Voice**: VoxCPM2 on Linux works without a C compiler (slower, and it says what to install); Korean, Hindi, Arabic, Urdu and Hebrew replies are spoken sentence by sentence while they arrive; Korean transcripts keep their spaces; long VoxCPM2 texts on a Mac no longer take more memory with every sentence.
 - **Voice**: stopping the voice worker no longer leaves Orpheus's llama-server running; cloned voices work on the CUDA lane (m4a samples, NumPy 2); the Windows GPU view of Voice offers only rows that run here.
 - **Settings**: the chosen language and clock format now persist (the language pick never reached `settings.json`); the language banner no longer takes the sidebar's place on a non-English system.
 - Accessibility and layout: model dialogs trap focus and close on Escape; monochrome SVG icons replace the last emoji glyphs; panels no longer clip at the smallest window or at phone width.
@@ -232,11 +236,17 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - Galleries show saved images and clips as soon as they load, not after the model catalogue (they had said "nothing yet" for seconds on a cold start); a plain model-folder toggle no longer rescans the library (it took 20 s over a slow drive).
 - Music and Sounds panels scroll, so a long list of tracks no longer runs off the bottom; Escape closes the Server test-commands dialog.
 - A process psutil cannot read (macOS) no longer breaks the snapshot and app start; the Diagnostics snapshot takes 4 s instead of 61 s.
+- **Thinking on Apple Silicon**: models that run through mlx-vlm (Qwen 4, Gemma 4, LFM3-VL) obey the Thinking setting, and their reasoning is no longer shown as the answer.
+- **ACE Music** on a slower Mac finishes its song: a song of 3 to 4 minutes was stopped after about five minutes, also while it made progress. The time shown says that it comes from an M5 Max.
+- **Stable Audio 3** is asked for whole seconds, as it was trained, and the clip is cut to the length you set: lengths such as 1.5 s were reported to come out as loud noise.
+- **Qwen3.5 on Apple Silicon**: a next question no longer makes the model read the whole chat again, only what is new. The first question after a tool call still reads it all.
+- llama.cpp: a small model is ready up to a second sooner.
 
 ### Known limits
 
 - Run on one Windows 11 PC with one RTX 4090. The last full Windows E2E run was on `e40468cc` (2026-11-30: 30 phases pass, 0 fail, 1 skip); the last full WSL2 pytest run was on `cc80e308` (7039 tests, 0 failures, 80 skipped); work since then has tests, and was run on real hardware only where this entry gives a result. Linux x86_64 natively, Linux ARM64 with a GPU (DGX Spark), RTX 50-series, cards below 24 GB and AMD or Intel GPUs have not been run; Linux ARM64 stays experimental.
 - The macOS rows of the cross-platform tracker were not re-run on the merged tree (MLX, mflux, ltx-2-mlx, Music on MLX, the packaged DMG, notarisation, the microphone). Lip sync on the Mac (`ltx-2-mlx a2v`) has never run; Stable Audio 3 does not run on the Mac yet (FU-600). The upscaler and the new llama.cpp, TensorFold and stable-diffusion.cpp pins have not been run on a Mac.
+- MLX features on a Mac were not checked on macOS versions older than 26, and may not start there: the app carries the MLX library built for macOS 26. GGUF chat models do not use it.
 - Lip sync is a preview: sync scores are better than chance but no person has judged them, and sung shots often have no usable take.
 - Voices and music were checked by measurement and read-back, not by listening. The new features were run from the development tree, not the installed app.
 - Upscaler: on Linux only the quality tier has been run, under WSL2 on the same RTX 4090 (about 4.2 frames a second to 1280 x 1024 and 2.3 to 1080p); no native Linux run. The quality tier has not been run on a card below 24 GB (its size limits come from peak memory on the 4090). The fast tier's memory figures are estimates.

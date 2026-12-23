@@ -1,6 +1,6 @@
 """Per-session and per-workspace document storage for ``ChaosEngineState``.
 
-Eight helpers lifted out of ``backend_service/state/__init__.py``. They
+Nine helpers lifted out of ``backend_service/state/__init__.py``. They
 all touch the same pieces of state — ``state._lock``, the chat-session
 list, the workspace registry, the disk roots from ``app`` — so they
 take the state instance as the first argument and stay free functions.
@@ -16,6 +16,7 @@ Extracted as part of the v0.8.0 Phase 1a-4 refactor.
 from __future__ import annotations
 
 import json
+import shutil
 import threading
 import uuid
 from pathlib import Path
@@ -166,6 +167,30 @@ def delete_session_document(
         state.add_log("chat", "info", f"Document removed: {target.get('originalName')}")
         state._persist_sessions()
         return {"deleted": doc_id}
+
+
+def copy_session_documents(
+    state: ChaosEngineState, from_id: str, to_id: str, documents: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Copy the files of a chat's ``documents`` for another chat and return those it now has. One whose files cannot
+    be copied is left out, and the log says so."""
+    source, target = session_docs_dir(state, from_id), session_docs_dir(state, to_id)
+    copied = []
+    for doc in documents:
+        try:
+            files = list(source.glob(f"{doc['id']}*"))
+            if not files:
+                raise FileNotFoundError(f"no file of it is in {source}")
+            target.mkdir(mode=0o700, parents=True, exist_ok=True)
+            for file in files:
+                shutil.copy2(file, target / file.name)
+        except OSError as exc:
+            for file in target.glob(f"{doc['id']}*"):
+                file.unlink(missing_ok=True)
+            state.add_log("chat", "warning", f"The fork does not have the document {doc.get('originalName')}: {exc}")
+            continue
+        copied.append(doc)
+    return copied
 
 
 def upload_workspace_document(

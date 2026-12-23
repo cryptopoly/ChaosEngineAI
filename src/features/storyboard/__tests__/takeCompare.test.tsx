@@ -62,7 +62,7 @@ describe("TakeCompare", () => {
         target={{ width: 1280, height: 768 }}
       />,
     );
-    expect(sized).toMatch(/<span class="quality-tag quality-tag--inline"[^>]*>Draft 640 x 384<\/span>/);
+    expect(sized).toMatch(/<span class="quality-tag quality-tag--inline"[^>]*>Draft 640 × 384<\/span>/);
   });
 
   it("offers Use this one only on the take not in use", () => {

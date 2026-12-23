@@ -10,6 +10,7 @@ import type { StoryboardProject, StoryboardReference } from "../../../../types";
 import { IN_EVERY_SHOT } from "../../../../types/storyboard";
 import { isEmptyReference, isInEveryShot } from "../../castLock";
 import { ProjectImage } from "../../ProjectMedia";
+import { CandidateModelNote } from "../../WaitingModelHelp";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { describeReference } from "../style/candidatesApi";
 import { ImageIcon, UploadIcon, UserIcon, WarnIcon } from "../style/FlowIcons";
@@ -18,7 +19,7 @@ import { candidatesOf, DEFAULT_COUNT, inUseImage, pendingCount, pickedOf, roomFo
 import { useCandidateJob } from "../style/useCandidateJob";
 import { usePictureDrop } from "../style/usePictureDrop";
 import { useWriter } from "../style/useWriter";
-import { useRefWords } from "./useRefWords";
+import { useTypedText } from "../useTypedText";
 import { CharacterVoice } from "../../voices/CharacterVoice";
 import type { VoiceNoFit } from "../../voices/voicesApi";
 import type { FlowStepProps } from "../stepProps";
@@ -45,8 +46,9 @@ export interface RefCardProps {
 export function RefCard({ story, project, reference, kind, onOwnPicture, noWriter = null, primary = false, inNoShot = false, voiceNoFit = null, brief = false, onOpenAppTab }: RefCardProps) {
   const { t } = useTranslation("studio");
   const [count, setCount] = useState<number>(DEFAULT_COUNT);
-  const name = useRefWords(reference.name, reference.id);
-  const look = useRefWords(reference.description, reference.id);
+  // A name is saved when it is left: half of one would go in the writer's asks.
+  const name = useTypedText({ story, id: `refs:${reference.id}:name`, value: reference.name, onPause: false });
+  const look = useTypedText({ story, id: `refs:${reference.id}:description`, value: reference.description });
   const job = useCandidateJob(story, project.id, reference.id, count);
   const writer = useWriter();
   const candidates = candidatesOf(reference);
@@ -56,31 +58,22 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
   const style = stylePicture(project);
   const inUse = inUseImage(reference);
   const drop = usePictureDrop(roomFor(reference), (source) => story.op("add_own_candidate", { refId: reference.id, source }));
-  const shownName = name.value.trim() || (kind === "character"
+  const shownName = name.text.trim() || (kind === "character"
     ? t("flow.cast.unnamed", { defaultValue: "Unnamed character" })
     : t("flow.cast.unnamedPlace", { defaultValue: "Unnamed place" }));
   const character = kind === "character";
 
-  async function save(field: "name" | "description", text: string) {
-    const ok = await story.op("edit_reference", { refId: reference.id, [field]: text });
-    if (ok) (field === "name" ? name : look).saved(text);
-    return ok;
-  }
-
   async function describe() {
-    if (name.dirty) await save("name", name.value);
-    const answer = await writer.run(() => describeReference(project.id, reference.id, name.value));
-    if (answer) {
-      look.set(answer.text);
-      await save("description", answer.text);
-    }
+    await name.save();
+    const answer = await writer.run(() => describeReference(project.id, reference.id, name.text));
+    if (answer) look.put(answer.text);
   }
 
   async function make() {
-    const text = look.value.trim();
+    const text = look.text.trim();
     if (!text) return;
-    if (name.dirty) await save("name", name.value);
-    if (look.dirty) await save("description", look.value);
+    await name.save();
+    await look.save();
     await job.start(count, text);
   }
 
@@ -99,14 +92,11 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
             <span className="flow-refs__eyebrow">{t("flow.cast.name", { defaultValue: "Name" })}</span>
             <input
               className="text-input"
-              value={name.value}
+              {...name.field}
               placeholder={t("flow.cast.name", { defaultValue: "Name" })}
-              onChange={(event) => name.set(event.target.value)}
-              onBlur={() => {
-                if (name.dirty) void save("name", name.value);
-              }}
             />
           </label>
+          {name.notice}
           <label className="flow-refs__field">
             <span className="flow-refs__eyebrow">
               {character ? t("flow.cast.look", { defaultValue: "How they look" }) : t("flow.cast.placeLook", { defaultValue: "What it looks like" })}
@@ -114,16 +104,13 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
             <textarea
               className="text-area"
               rows={4}
-              value={look.value}
+              {...look.field}
               placeholder={character
                 ? t("flow.cast.lookPlaceholder", { defaultValue: "Face, age, eyes, hair, build, clothes." })
                 : t("flow.cast.placePlaceholder", { defaultValue: "What is there, materials, light." })}
-              onChange={(event) => look.set(event.target.value)}
-              onBlur={() => {
-                if (look.dirty) void save("description", look.value);
-              }}
             />
           </label>
+          {look.notice}
           <div className="flow-refs__actions">
             <WriterButton
               label={character ? t("flow.cast.describe", { defaultValue: "Describe this character" }) : t("flow.cast.describePlace", { defaultValue: "Describe this place" })}
@@ -156,7 +143,7 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
           <div className="flow-refs__actions">
             {/* The same How many control as Style's (review m13). */}
             <CountChips value={count} onChange={setCount} label={t("flow.style.howMany", { defaultValue: "How many" })} />
-            <button type="button" className={primary ? "primary-button" : "secondary-button"} disabled={!look.value.trim() || job.active || full || Boolean(job.price?.waiting)} onClick={() => void make()}>
+            <button type="button" className={primary ? "primary-button" : "secondary-button"} disabled={!look.text.trim() || job.active || full || Boolean(job.price?.waiting)} onClick={() => void make()}>
               <ImageIcon />
               {made
                 ? t("flow.style.makeMore", { defaultValue: "Make {count} more", count })
@@ -170,6 +157,7 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
           </div>
           <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} missing={job.price?.missing} waiting={job.price?.waiting} brief={brief} onOpenAppTab={onOpenAppTab} />
           {full ? <Callout tone="warn">{t("flow.style.full", { defaultValue: "This one keeps up to 40 pictures. Clear the others first." })}</Callout> : null}
+          <CandidateModelNote job={job} />
           {job.error && !job.price?.waiting ? <Callout tone="error">{job.error}</Callout> : null}
           {drop.problem ? <Callout tone="error">{drop.problem}</Callout> : null}
           {character ? (
@@ -228,7 +216,7 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
             <div className="flow-refs__empty">
               <UserIcon width={22} height={22} />
               <p>
-                {look.value.trim()
+                {look.text.trim()
                   ? t("flow.cast.emptyReady", { defaultValue: "Make {count} pictures of {name} and pick one.", count, name: shownName })
                   : character
                     ? t("flow.cast.emptyNoLook", { defaultValue: "Describe the character first, or let the writer do it." })

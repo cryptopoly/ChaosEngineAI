@@ -9,6 +9,7 @@ import { useImageUpscale, type ImageUpscaleDeps } from "../../../hooks/useImageU
 import { useFullSizeTime } from "../flow/export/useFullSizeTime";
 import { useFilmTimes } from "../flow/overview/useFilmTimes";
 import { useFlowEstimates } from "../flow/pictures/useFlowEstimates";
+import { useRestTimes } from "../flow/rest/RestDialog";
 import { useCandidateJob } from "../flow/style/useCandidateJob";
 import { useLeadReady } from "../lead/useLeadReady";
 import { useProjectEstimate } from "../useProjectEstimate";
@@ -41,7 +42,8 @@ const HOOKS: Record<string, () => unknown> = {
   useVariationEstimate: () => useVariationEstimate("p1", 1, { shotIds: ["s1"] } as never),
   useFlowEstimates: () => useFlowEstimates("p1", 1, { make: { what: "still" } as never }),
   useFullSizeTime: () => useFullSizeTime("p1", 1, ["s1"]),
-  useFilmTimes: () => useFilmTimes("p1", 1, ["s1"], null),
+  useFilmTimes: () => useFilmTimes("p1", 1, ["s1"], { shots: null, loading: false }, null),
+  useRestTimes: () => useRestTimes([{ step: "pictures", work: { kind: "pictures", shotIds: ["s1"] } }], { id: "p1", revision: 1 } as never, null, false, asked as never),
   useCandidateJob: () => useCandidateJob(story, "p1", "ref", 4),
 };
 

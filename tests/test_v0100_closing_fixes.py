@@ -40,6 +40,13 @@ class MlxReplyTimeoutTests(unittest.TestCase):
         self._generate(engine, 1_000_000)
         self.assertEqual(worker.request.call_args.kwargs["timeout"], 1800.0)
 
+    def test_a_reply_in_one_piece_carries_the_thinking_setting_too(self):
+        for mode in ("auto", "off", None):
+            engine, worker = self._engine(True)
+            worker.request.return_value = {"text": "ok"}
+            engine.generate(prompt="hi", history=[], system_prompt=None, max_tokens=8, temperature=0.0, thinking_mode=mode)
+            self.assertEqual(worker.request.call_args.args[0].get("thinkingMode"), mode)
+
     def test_a_dead_worker_after_a_failed_request_clears_the_loaded_model(self):
         engine, worker = self._engine(False)
         worker.request.side_effect = RuntimeError("Timed out waiting for the MLX worker after 120s.")

@@ -189,6 +189,7 @@ def generate_dflash(state: WorkerState, request: dict[str, Any]) -> dict[str, An
             if summary_payload.get("fallback_ar")
             else None
         ),
+        _temperature_note(request),
     )
 
     # Phase 3.1: build run-length-encoded accepted spans from the
@@ -232,6 +233,16 @@ def generate_dflash(state: WorkerState, request: dict[str, Any]) -> dict[str, An
         "acceptedTokenText": "".join(per_token_text) if per_token_text else None,
         **state._runtime_fields(prompt_cache=None, speculative_decoding=True, tree_budget=0),
     }
+
+
+def _temperature_note(request: dict[str, Any]) -> str | None:
+    """Both paths take the target's most likely token, whatever the temperature says."""
+    if float(request.get("temperature") or 0.0) <= 0.0:
+        return None
+    return (
+        "The temperature had no effect: with DFlash or DDTree on a Mac the reply is the one temperature 0 gives. "
+        "Load the model without speculative decoding for replies that vary."
+    )
 
 
 def generate_ddtree(state: WorkerState, request: dict[str, Any]) -> dict[str, Any]:
@@ -300,6 +311,7 @@ def generate_ddtree(state: WorkerState, request: dict[str, Any]) -> dict[str, An
         prompt_note,
         f"DDTree speculative decoding (budget={result['tree_budget']}). Acceptance rate: {acceptance_rate:.1f} avg tokens."
         if acceptance_rate else f"DDTree speculative decoding (budget={result['tree_budget']}).",
+        _temperature_note(request),
     )
 
     return {

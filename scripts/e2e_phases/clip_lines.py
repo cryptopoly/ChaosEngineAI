@@ -14,17 +14,19 @@ from __future__ import annotations
 
 from typing import Any
 
+from e2e_phases.clean_up import removes_projects
 from e2e_phases.rtx4090_pass import _repo_root_on_path
 from e2e_phases.studio_flow import _Api
-from e2e_phases.studio_flow_rest import _delete
 
 VOICE = "an elderly woman's voice, warm and low, a Scottish accent, slow"
 
 
-def check(suite: Any):
+@removes_projects
+def check(suite: Any, made: list[str]):
     api = _Api(suite)
     try:
         pid = api.create("e2e lines in the clip")
+        made.append(pid)
         base = f"/api/storyboard/projects/{pid}"
         api.op("add_reference", {"kind": "character", "name": "Iris", "description": "a woman in her seventies",
                                  "inEveryShot": True})
@@ -66,5 +68,3 @@ def check(suite: Any):
         return "pass", "", {"prompt": prompt[:200], "jonah": jonah}
     except RuntimeError as exc:
         return "fail", str(exc), {}
-    finally:
-        _delete(api)

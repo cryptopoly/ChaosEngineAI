@@ -28,7 +28,9 @@
     },
     "visionOff": "此模型只有開啟視覺時才能讀取圖片。它是在視覺關閉的狀態下載入的，所以圖片先留在這裡。",
     "reloadWithVision": "開啟視覺並重新載入",
-    "messageLabel": "訊息"
+    "messageLabel": "訊息",
+    "otherChatWriting": "「{title}」正在產生回覆。完成後即可在此傳送。",
+    "goToChat": "前往該對話"
   },
   "thinkingMode": {
     "label": "思考",
@@ -135,7 +137,8 @@
       }
     },
     "renameThread": null,
-    "openChatList": null
+    "openChatList": null,
+    "cancellingLoad": "正在取消..."
   },
   "sidebar": {
     "title": "對話",
@@ -158,8 +161,8 @@
     "unpinThread": null,
     "pinThread": null,
     "deleteThread": null,
-    "threadDeleted": null,
-    "undo": null
+    "threadDeleted": "已刪除「{title}」",
+    "undo": "復原"
   },
   "swapMenu": {
     "clearOverride": "清除覆寫",
@@ -233,13 +236,17 @@
       "treeBudget": "樹預算",
       "draftAcceptance": "草稿接受率",
       "avgTokens": "平均 {value} 個 token",
-      "draftModel": "草稿模型"
+      "draftModel": "草稿模型",
+      "note": "備註"
     },
     "cut": {
       "stopped": "已停止",
       "failed": "已中斷：模型停止回應",
       "runaway": "已中斷：回覆一直沒有結束"
-    }
+    },
+    "loadingModel": "正在載入 {name}...",
+    "messageDeleted": "訊息已刪除",
+    "messageNotRestored": "無法還原該訊息。"
   },
   "htmlChallenge": {
     "titlePlaceholder": "挑戰標題",
@@ -600,7 +607,7 @@
       "running": "此回覆仍在產生中。完成後會顯示於此。"
     },
     "moved": {
-      "text": "此對話使用過工作室工具。現在它們在專案中運作，由專案負責人製作影片。",
+      "text": "此對話使用過工作室工具。現在它們在專案中運作，由「剩下的交給我」製作影片。",
       "openProject": "開啟它的專案",
       "openProjects": "開啟專案"
     }

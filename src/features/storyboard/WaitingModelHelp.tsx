@@ -5,6 +5,7 @@
  * large model that was chosen for the film.
  */
 import i18next from "i18next";
+import { createContext, useContext, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import type { LeadReady } from "../../api/storyboardLead";
 import { HAS_OWN_BANNER, SdcppHelp } from "../../components/EngineMissingNotice";
@@ -13,7 +14,11 @@ import { useSdcppCheck, type SdcppCheck } from "../../hooks/useSdcppInstall";
 import type { StoryboardEstimate } from "../../api/storyboard";
 import type { EngineMissing, TooLarge, WaitingModel } from "../../types";
 import type { ProjectAppTab } from "./ProjectShell";
+import type { UseCandidateJob } from "./flow/style/useCandidateJob";
 import type { UseStoryboardResult } from "./useStoryboard";
+
+/** Opens the film's settings on Overview, where its models are chosen (`ProjectShell`). */
+export const OpenFilmSettings = createContext<(() => void) | null>(null);
 
 const named = (name: string, reason: string): string =>
   i18next.t("studio:engineMissing.named", { name, reason, defaultValue: "{name}: {reason}" });
@@ -78,7 +83,15 @@ export function WaitingModelHelp({ model, kind, onOpenAppTab }: { model: Waiting
     : picture
       ? ["image-models", t("flow.rest.dialog.getPictures", { defaultValue: "Get a picture model" })]
       : ["video-models", t("flow.rest.dialog.getClips", { defaultValue: "Get a clip model" })];
-  return <button type="button" className="secondary-button" onClick={() => onOpenAppTab(tab, search)}>{label}</button>;
+  const button = <button type="button" className="secondary-button" onClick={() => onOpenAppTab(tab, search)}>{label}</button>;
+  return model.absent === "not-offered" ? <ChooseOnOverview otherwise={button} /> : button;
+}
+
+/** A model that is no longer offered is changed on Overview, not got again. `otherwise`: what is shown outside a film. */
+function ChooseOnOverview({ otherwise }: { otherwise: ReactElement }) {
+  const { t } = useTranslation("studio");
+  const open = useContext(OpenFilmSettings);
+  return open ? <button type="button" className="secondary-button" onClick={open}>{t("flow.shots.toOverview", { defaultValue: "Go to Overview" })}</button> : otherwise;
 }
 
 /** What the model waits for, said at once, and after an install politely, with what helps beside it, which is not part of
@@ -125,10 +138,31 @@ export function tooLargeText({ needGb, usableGb }: TooLarge, name?: string | nul
   return name ? named(name, text) : text;
 }
 
+/** The Studios' "Run anyway" for one run with a model that is probably too large. */
+function RunAnywayTick({ checked, onChange }: { checked: boolean; onChange: (yes: boolean) => void }) {
+  const { t } = useTranslation("studio");
+  return (
+    <label className="check-row">
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      {t("estimate.dangerAck", { defaultValue: "Run anyway. I accept that the backend may crash." })}
+    </label>
+  );
+}
+
+/** The same warning on the Style and Cast steps, whose pictures are made with the film's own model. */
+export function CandidateModelNote({ job: { price, runAnyway } }: { job: Pick<UseCandidateJob, "price" | "runAnyway"> }) {
+  if (!price?.tooLarge) return null;
+  return (
+    <div className="callout warning" role="note">
+      <p>{tooLargeText(price.tooLarge, price.modelName)}</p>
+      <RunAnywayTick checked={runAnyway.accepted} onChange={runAnyway.accept} />
+    </div>
+  );
+}
+
 /** On a step's own card: why its Make is off (`reason`), with the button that helps, or that the chosen model is probably
  * too large, with the Studios' "Run anyway": without it the check before each run can still stop it. */
 export function StepModelNote({ estimate, kind, reason, onOpenAppTab, runAnyway }: { estimate: StoryboardEstimate | null | undefined; kind: "image" | "video"; reason: string | null; onOpenAppTab?: OpenAppTab; runAnyway?: UseStoryboardResult["runAnyway"] }) {
-  const { t } = useTranslation("studio");
   const waiting = estimate?.waiting?.[kind];
   const large = estimate?.tooLarge?.[kind];
   const since = sinceInstall(waiting, useSdcppCheck(waiting?.engineMissing, waiting?.id));
@@ -138,12 +172,7 @@ export function StepModelNote({ estimate, kind, reason, onOpenAppTab, runAnyway 
     <div className="callout warning" role="note">
       <p role="status">{text}</p>
       {waiting ? <div><WaitingModelHelp model={waiting} kind={kind} onOpenAppTab={onOpenAppTab} /></div> : null}
-      {runAnyway && !reason ? (
-        <label className="check-row">
-          <input type="checkbox" checked={runAnyway.accepted(kind)} onChange={(event) => runAnyway.accept(kind, event.target.checked)} />
-          {t("estimate.dangerAck", { defaultValue: "Run anyway. I accept that the backend may crash." })}
-        </label>
-      ) : null}
+      {runAnyway && !reason ? <RunAnywayTick checked={runAnyway.accepted(kind)} onChange={(yes) => runAnyway.accept(kind, yes)} /> : null}
     </div>
   );
 }

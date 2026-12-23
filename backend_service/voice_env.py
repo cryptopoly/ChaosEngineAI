@@ -26,6 +26,7 @@ from __future__ import annotations
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -66,11 +67,19 @@ DIARIZE_FILES = {
     ),
 }
 
+# PyTorch 2.16 (2026-12-17) removed ``torch.jit.script``: AudioSeal cannot be imported and spaCy cannot start its English
+# pipeline, so cloned voices and the English quick voices fail while the plain imports still pass. The upstream-pins
+# guide says when this can go. ``torch_too_new`` finds a pack that has it, ``packages_for`` puts it back.
+_TORCH_BELOW = (2, 16)
+_TORCH_CAP = "torch<{}.{}".format(*_TORCH_BELOW)
+
 # Hidden watermark for cloned-voice output (D-47): Meta's AudioSeal, code and weights MIT
 # (checked 2026-11-07: PyPI classifier and README "full MIT license (including the license for the
 # model weights)", Hub card licence mit, not gated). Installed into the voice venv on demand, the
 # first time a cloning model is downloaded; never part of the base pack.
-WATERMARK_PACKAGES = ["audioseal==0.2.1", "omegaconf>=2.3,<2.4", "einops>=0.8,<0.9"]
+WATERMARK_PACKAGES = ["audioseal==0.2.1", "omegaconf>=2.3,<2.4", "einops>=0.8,<0.9", _TORCH_CAP]
+# Both switches as in ``voice_worker_watermark``: they must be set before AudioSeal is imported.
+_WATERMARK_CHECK = "import os; os.environ.update(NO_TORCH_COMPILE='1', TORCHDYNAMO_DISABLE='1'); import audioseal.loader"
 WATERMARK_REPO = "facebook/audioseal"
 WATERMARK_REVISION = "3c19eba53390776cf2cc9ed5f6c9ac67ce72ecba"
 WATERMARK_FILES = {"generator": "generator_base.pth", "detector": "detector_base.pth"}
@@ -100,6 +109,8 @@ _MLX_PACKAGES = [
     "onnxruntime>=1.20",
     "sherpa-onnx>=2.0.1,<2.1",
     _EN_CORE_WEB_SM,
+    _TORCH_CAP,
+    "mlx<0.33",  # a precaution: mlx-audio allows 0.33 (2026-12-18), which nobody has run with this pack
 ]
 _PORTABLE_PACKAGES = [
     "faster-whisper>=1.2.1,<1.3",
@@ -241,6 +252,8 @@ _VERIFY_IMPORTS = {
     ],
     "portable": ["av", "numpy", "faster_whisper", "kokoro_onnx", "onnxruntime", "sherpa_onnx"],
 }
+# What only a call shows: the English front-end of the quick voices starts spaCy, which imports PyTorch then.
+_VERIFY_CALLS = {"mlx": "import spacy; spacy.blank('en'); "}
 
 
 def lane() -> str:
@@ -418,6 +431,28 @@ def missing_features() -> list[str]:
     return [name for name in FEATURES if name not in have and here in _LANE_FEATURES.get(name, (here,))]
 
 
+def torch_too_new() -> str | None:
+    """The version of the PyTorch in the pack when it is one the pack cannot use (``_TORCH_BELOW``), else None. Read
+    from the folder on disk. Macs only: elsewhere PyTorch comes with the GPU add-ons, which pin it."""
+    if lane() != "mlx" or not is_installed():
+        return None
+    for folder in VOICE_VENV_DIR.glob("lib/python3*/site-packages/torch-*.dist-info"):
+        version = folder.name.removeprefix("torch-").removesuffix(".dist-info")
+        numbers = re.match(r"(\d+)\.(\d+)", version)
+        if numbers and (int(numbers[1]), int(numbers[2])) >= _TORCH_BELOW:
+            return version
+    return None
+
+
+def pack_problem() -> str | None:
+    """What is wrong with the installed pack, in plain words, when an update puts it right; else None."""
+    version = torch_too_new()
+    if version is None:
+        return None
+    return (f"The voice runtime has PyTorch {version}, which the English quick voices and cloned voices cannot use. "
+            "A voice runtime update puts this right. Update it from Voice > Models.")
+
+
 def watermark_model_paths() -> dict[str, Path] | None:
     """The pinned AudioSeal generator and detector in the Hugging Face cache, if downloaded."""
     from backend_service.helpers.hf_cache_paths import _hf_repo_cache_dir
@@ -453,31 +488,53 @@ def install_watermark(cancel: Any = None) -> None:
 _WATERMARK_LOCK = threading.Lock()
 
 
+def _watermark_command(arguments: list[str], cancel: Any) -> None:
+    process = subprocess.Popen(
+        [str(venv_python()), *arguments],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
+        env=worker_env(),
+    )
+    # Wait in short steps so Cancel can stop it; the output is read after it exits (it is quiet).
+    while True:
+        try:
+            output, _ = process.communicate(timeout=0.5)
+            break
+        except subprocess.TimeoutExpired:
+            if cancel is not None and cancel.is_set():
+                process.terminate()
+                try:
+                    process.communicate(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.communicate()
+                raise InterruptedError("cancelled") from None
+    if process.returncode != 0:
+        raise RuntimeError(f"Installing the watermark component failed: {(output or '')[-800:]}")
+
+
+def _stop_worker_with_old_packages(cancel: threading.Event | None) -> None:
+    """A running speech worker keeps the packages it has imported: it would go on failing after an update. A request it
+    is answering is finished first, up to many minutes for a long transcript, so Cancel ends the wait (the worker is
+    still ended once it is free)."""
+    from backend_service import voice_client  # noqa: PLC0415 - it imports this module
+
+    stop = threading.Thread(target=voice_client.stop_speech_worker, daemon=True)
+    stop.start()
+    while stop.is_alive():
+        stop.join(0.5)
+        if cancel is not None and cancel.is_set():
+            raise InterruptedError("Install cancelled.")
+
+
 def _install_watermark(cancel: Any) -> None:
     if not is_installed():
         raise RuntimeError("The voice runtime is not installed. Install it from Voice > Models.")
-    if not _watermark_package_present():
-        process = subprocess.Popen(
-            [str(venv_python()), "-m", "pip", "install", "--quiet", *WATERMARK_PACKAGES],
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
-            env=worker_env(),
-        )
-        # Wait in short steps so Cancel can stop pip; the output is read after it exits (it is quiet).
-        while True:
-            try:
-                output, _ = process.communicate(timeout=0.5)
-                break
-            except subprocess.TimeoutExpired:
-                if cancel is not None and cancel.is_set():
-                    process.terminate()
-                    try:
-                        process.communicate(timeout=5)
-                    except subprocess.TimeoutExpired:
-                        process.kill()
-                        process.communicate()
-                    raise InterruptedError("cancelled") from None
-        if process.returncode != 0:
-            raise RuntimeError(f"Installing the watermark component failed: {(output or '')[-800:]}")
+    replaces_torch = torch_too_new() is not None  # the cap in WATERMARK_PACKAGES makes pip put an older one in
+    if replaces_torch or not _watermark_package_present():
+        _watermark_command(["-m", "pip", "install", "--quiet", *WATERMARK_PACKAGES], cancel)
+    _watermark_command(["-I", "-c", _WATERMARK_CHECK], cancel)
+    if replaces_torch:
+        _stop_worker_with_old_packages(cancel)
     from huggingface_hub import hf_hub_download
 
     for name in WATERMARK_FILES.values():
@@ -615,6 +672,8 @@ def _run_install(extras: list[str]) -> None:
             for command in voice_env_asr.stt_gpu_commands(str(venv_python())):
                 _run(command)
 
+        _stop_worker_with_old_packages(_JOB.cancel)
+
         _JOB.enter("downloading-voice")
         if "kokoro" in extras:
             download_kokoro(lane_name)
@@ -626,7 +685,8 @@ def _run_install(extras: list[str]) -> None:
 
         _JOB.enter("verifying")
         modules = ", ".join(_VERIFY_IMPORTS[lane_name])
-        _run([str(venv_python()), "-I", "-c", f"import {modules}; print('voice pack ok')"])
+        calls = _VERIFY_CALLS.get(lane_name, "")
+        _run([str(venv_python()), "-I", "-c", f"import {modules}; {calls}print('voice pack ok')"])
 
         _MARKER.write_text(
             json.dumps(

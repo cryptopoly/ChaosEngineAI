@@ -1,14 +1,15 @@
 /**
  * What a brief says about the film, read from its words: a name, a shape, a resolution and a length. The start card
  * uses it to name the new project and pick its format; nothing here asks a model. No React, so the rules are
- * unit-tested directly. `briefSeconds` mirrors `target_seconds` in `backend_service/keep_going/project_state.py`;
- * both are held to `tests/fixtures/brief_length_cases.json`.
+ * unit-tested directly. The name's rules are in `briefName.ts`, the length's in `briefLength.ts`.
  */
 import type { StoryboardExportPreset, StoryboardOpArgs, StoryboardResolution } from "../../types";
+import { MAX_PLAN_SECONDS, MIN_PLAN_SECONDS, briefSeconds } from "./briefLength";
+import { briefName } from "./briefName";
 import { DEFAULT_FPS, DEFAULT_RESOLUTION, newProjectDefaults } from "./formatLogic";
 
 export interface BriefHints {
-  /** The first text in quotes, else a short name from the brief's opening words. Empty for an empty brief. */
+  /** The title the brief gives, else a short name from what the film is about (`briefName`). Empty when it has no whole phrase for one. */
   name: string;
   /** Null when the brief names no shape. */
   aspect: StoryboardExportPreset | null;
@@ -18,78 +19,32 @@ export interface BriefHints {
   seconds: number | null;
 }
 
-/** A project name is one line of at most this many characters (`Line` in the backend's models). */
-export const NAME_MAX = 200;
 /** A brief is at most this long (`Prompt` in the backend's models). */
 export const BRIEF_MAX = 4000;
-/** Words of the brief that name the project when it has no quoted title. */
-const NAME_WORDS = 6;
 /** Start waits for this many words. */
 const MIN_WORDS = 3;
 
-function words(text: string): string[] {
-  return text.trim().split(/\s+/).filter(Boolean);
+// Chinese and Japanese put no spaces between words, so what stands between two spaces there is split by the browser's
+// own word rules (`Intl.Segmenter`, not in this TypeScript lib). Without them: a run of katakana is one word, other
+// characters go in pairs, and letters or digits in between are one word.
+interface WordSegmenter { segment(text: string): Iterable<{ isWordLike?: boolean }> }
+const Segmenter = (Intl as { Segmenter?: new (locales: undefined, options: { granularity: "word" }) => WordSegmenter }).Segmenter;
+const browserSegmenter = Segmenter ? new Segmenter(undefined, { granularity: "word" }) : null;
+const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const ROUGH_WORDS =
+  /[\p{Script=Katakana}ー]+|[\p{Script=Han}\p{Script=Hiragana}]{1,2}|(?:(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])[\p{L}\p{N}])+/gu;
+
+function wordCount(text: string, segmenter: WordSegmenter | null): number {
+  if (!/[\p{L}\p{N}]/u.test(text)) return 0;
+  return text.trim().split(/\s+/).reduce((count, part) => {
+    if (!UNSPACED.test(part)) return count + 1;
+    return count + (segmenter ? [...segmenter.segment(part)].filter((word) => word.isWordLike).length : (part.match(ROUGH_WORDS) ?? []).length);
+  }, 0);
 }
 
 /** Whether the brief says enough to start from. */
-export function canStart(brief: string): boolean {
-  return words(brief).length >= MIN_WORDS;
-}
-
-// Straight and curly double quotes and guillemets hold a title. Single quotes do too, but only around whole words,
-// so an apostrophe ("the 80's", "the hero's sword") never opens one, nor does a lone letter ("fish 'n' chips").
-const QUOTED = [
-  /"([^"\n]+)"/,
-  /“([^”\n]+)”/,
-  /«([^»\n]+)»/,
-  /(?:^|[\s(])‘([^’\n]{2,})’(?=$|[\s).,;:!?])/,
-  /(?:^|[\s(])'([^'\n]{2,})'(?=$|[\s).,;:!?])/,
-];
-
-function oneLine(text: string): string {
-  return text.replace(/\s+/g, " ").trim().slice(0, NAME_MAX).trim();
-}
-
-// Words that start the next part of a sentence: a longer opening is cut before one ("A square 4K advert for a small
-// bakery" is "A square 4K advert"). A name never ends on one of these or on an article.
-const LINKS = new Set([
-  "of", "for", "in", "on", "at", "by", "to", "from", "with", "without", "about", "and", "or", "but", "that", "which", "who", "where", "when",
-  "while", "as", "into", "over", "under", "after", "before",
-]);
-const ARTICLES = new Set(["a", "an", "the", "is", "are", "its", "his", "her", "my", "our", "their"]);
-const bare = (word: string) => word.toLowerCase().replace(/[^\p{L}\p{N}']/gu, "");
-/** A name is six words, or up to this many when that is what it takes to reach the end of a phrase. */
-const NAME_REACH = 9;
-
-/** The opening words as a name that does not stop in the middle of a phrase. */
-function openingName(said: string[]): string {
-  let kept: string[] | null = said.length <= NAME_REACH ? said : null;
-  for (let i = 0; i < Math.min(said.length, NAME_REACH); i += 1) {
-    // After two words or more, the end of a clause ends the name; after three, so does a linking word.
-    if (i >= 1 && /[.;:!?]$/.test(said[i])) { kept = said.slice(0, i + 1); break; }
-    if (i >= 3 && (LINKS.has(bare(said[i])) || /,$/.test(said[i - 1]))) { kept = said.slice(0, i); break; }
-  }
-  kept ??= said.slice(0, NAME_WORDS);
-  while (kept.length > 1 && (LINKS.has(bare(kept[kept.length - 1])) || ARTICLES.has(bare(kept[kept.length - 1])))) kept = kept.slice(0, -1);
-  return kept.join(" ");
-}
-
-/**
- * The project's name: the first text in quotes, else a short neutral name from the opening words, cut where a
- * clause ends or a linking word starts the next part, never ending on "a", "for" or the like.
- */
-export function briefName(brief: string): string {
-  let first: { at: number; text: string } | null = null;
-  for (const pattern of QUOTED) {
-    const match = pattern.exec(brief);
-    const text = match ? oneLine(match[1]) : "";
-    if (match && text && (first === null || match.index < first.at)) first = { at: match.index, text };
-  }
-  if (first) return first.text;
-  // Words with no letter or digit (an empty pair of quotes, a dash) are not part of a name.
-  const said = words(brief).filter((word) => bare(word));
-  const opening = oneLine(said.length ? openingName(said) : words(brief).slice(0, NAME_WORDS).join(" "));
-  return opening.replace(/[\s.,;:!?]+$/, "") || opening;
+export function canStart(brief: string, segmenter: WordSegmenter | null = browserSegmenter): boolean {
+  return wordCount(brief, segmenter) >= MIN_WORDS;
 }
 
 // "Portrait", "landscape" and "square" are also plain words ("a portrait of a king", "the town square"), so they
@@ -150,31 +105,9 @@ export function briefResolution(brief: string): StoryboardResolution | null {
   return firstNamed(brief, SIZES);
 }
 
-const WORD_NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
-const LENGTH = new RegExp(`\\b(\\d+(?:\\.\\d+)?|${Object.keys(WORD_NUMBERS).join("|")})\\s*-?\\s*(minutes?|mins?|seconds?|secs?|s)\\b`, "gi");
-// A decade is not a length: "in the 1980s", "the '70s", "late 90s", "a 90s-style advert".
-const DECADE = /\b\d{4}s\b|(?:\b(?:the|early|mid|late)[\s-]+|['’])\d0s\b|\b\d0s[\s-]*(?:style|styled|era|inspired|themed|look|feel|vibe|aesthetic|music|fashion|nostalgia)\b/gi;
-/** A shorter figure is a shot's length, not the film's. */
-const MIN_FILM_SECONDS = 15;
-
-/** The film length the brief asks for, in seconds: the largest figure of 15 s or more, or null when it names none. */
-export function briefSeconds(brief: string): number | null {
-  let best: number | null = null;
-  for (const match of brief.replace(DECADE, " ").matchAll(LENGTH)) {
-    const number = match[1].toLowerCase();
-    const value = number in WORD_NUMBERS ? WORD_NUMBERS[number] : Number(number);
-    const seconds = match[2].toLowerCase().startsWith("min") ? value * 60 : value;
-    if (seconds >= MIN_FILM_SECONDS && (best === null || seconds > best)) best = seconds;
-  }
-  return best;
-}
-
 export function briefHints(brief: string): BriefHints {
   return { name: briefName(brief), aspect: briefAspect(brief), resolution: briefResolution(brief), seconds: briefSeconds(brief) };
 }
-
-/** `set_plan` takes a length of 5 to 600 s; a longer one named in the brief is left for the person to set. */
-const MAX_PLAN_SECONDS = 600;
 
 /**
  * What Start makes from a brief: the project's name, its format (16:9, 720p and 24 fps unless the brief names a
@@ -186,6 +119,6 @@ export function startProject(brief: string): { name: string; defaults: Record<st
   return {
     name: hints.name,
     defaults: newProjectDefaults(hints.aspect ?? "16:9", hints.resolution ?? DEFAULT_RESOLUTION, DEFAULT_FPS),
-    plan: { brief: text, ...(hints.seconds !== null && hints.seconds <= MAX_PLAN_SECONDS ? { filmSeconds: hints.seconds } : {}) },
+    plan: { brief: text, ...(hints.seconds !== null && hints.seconds >= MIN_PLAN_SECONDS && hints.seconds <= MAX_PLAN_SECONDS ? { filmSeconds: hints.seconds } : {}) },
   };
 }

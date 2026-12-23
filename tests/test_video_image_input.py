@@ -167,9 +167,9 @@ class PlacementTests(unittest.TestCase):
         self.assertIsNone(_largest_component_gb(SimpleNamespace(components=None)))
 
     def test_the_ti2v_footprint_counts_the_text_encoder(self) -> None:
-        from backend_service.video_runtime.defaults import _VIDEO_MODEL_FOOTPRINT_BF16_GB
+        from backend_service.video_runtime.defaults import VIDEO_WEIGHTS_GB
 
-        self.assertGreaterEqual(_VIDEO_MODEL_FOOTPRINT_BF16_GB[TI2V], 20.0)
+        self.assertGreaterEqual(sum(VIDEO_WEIGHTS_GB[TI2V]), 20.0)
 
 
 class PipelineChoiceTests(unittest.TestCase):

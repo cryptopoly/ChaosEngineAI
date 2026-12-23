@@ -11,14 +11,16 @@ import { useTranslation } from "react-i18next";
 import { proposeStoryboardPlan } from "../../../api/storyboardPlan";
 import type { StoryboardProject } from "../../../types";
 import { plannedShotFromProposal } from "../castLock";
+import { ConfirmDialog } from "../ConfirmDialog";
 import { useLeadHold } from "../lead/LeadHold";
 import { filmLength, lengthsDiffer, shotMadeSeconds } from "../filmLength";
 import { OffReason } from "../OffReason";
 import { PlanModelBar } from "../PlanModelBar";
 import { planOf } from "../planLogic";
-import { isMusicVideo } from "../projectRoute";
+import { isMusicVideo, useIsMusicVideoList } from "../projectRoute";
 import { SongPanel } from "../song/SongPanel";
 import { failureOf, usePlanStatus } from "../usePlan";
+import { madeCounts } from "./pictures/makingLogic";
 import { notesByShot } from "./shots/checksLogic";
 import { LengthCard } from "./shots/LengthCard";
 import { ShotRow } from "./shots/ShotRow";
@@ -68,12 +70,15 @@ export function ShotsStep({ story, project, timeline, guide, deps, onTab, onOpen
   const noWriter = writerMissing(status !== null, chatModel !== null, (chat.chatModels ?? []).length > 0, t);
   const canAsk = noWriter === null && hold === null;
   const cap = shotCapOf(status?.shotCap);
-  const withSong = songShown(project, guide);
+  const songList = useIsMusicVideoList();
+  const withSong = songList || songShown(project, guide);
   const target = project.song ? null : plan.filmSeconds;
   const [writing, setWriting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [landed, setLanded] = useState<Landed | null>(null);
+  // ST-8: new shots in place of these take what was made for them out of the film, so that is asked first.
+  const [asking, setAsking] = useState<"redo" | "kept" | null>(null);
   const modelBar = useRef<HTMLDivElement>(null);
   const checks = useShotChecks(project.id, project.revision, project.shots.length > 0);
   const checksAt = notesByShot(checks);
@@ -132,6 +137,16 @@ export function ShotsStep({ story, project, timeline, guide, deps, onTab, onOpen
     }
   }
 
+  async function useKept() {
+    await story.op("apply_plan", { mode: "replace", shots: (project.proposal?.shots ?? []).map((shot) => plannedShotFromProposal(shot, project)) });
+  }
+
+  const made = madeCounts(project.shots);
+  const replace = (what: "redo" | "kept") => {
+    if (made.pictures + made.clips > 0) setAsking(what);
+    else void (what === "redo" ? write(true) : useKept());
+  };
+
   const uncast = uncastNames(project);
 
   async function addUncast() {
@@ -156,7 +171,7 @@ export function ShotsStep({ story, project, timeline, guide, deps, onTab, onOpen
   // Why the writer's buttons are off, said beside them in a few words (STUDIO-1); the tooltip keeps the sentence.
   const whyId = useId();
   const writerWhy = hold !== null
-    ? t("flow.shots.whyLead", { defaultValue: "The lead is at work" })
+    ? t("flow.shots.whyLead", { defaultValue: "Do the rest is running" })
     : noWriter !== null
       ? t("flow.shots.whyWriter", { defaultValue: "Needs a chat model" })
       : noBrief
@@ -174,7 +189,7 @@ export function ShotsStep({ story, project, timeline, guide, deps, onTab, onOpen
           disabled={off}
           aria-describedby={why ? id : undefined}
           title={hold ?? noWriter ?? (noBrief ? t("flow.shots.needBrief", { defaultValue: "Write a few words about the film on Overview first." }) : undefined)}
-          onClick={() => void write(redo)}>
+          onClick={() => (redo ? replace("redo") : void write(false))}>
           <PenIcon />
           {writing ? t("flow.shots.writingShots", { defaultValue: "Writing the shots…" }) : label}
         </button>
@@ -207,10 +222,10 @@ export function ShotsStep({ story, project, timeline, guide, deps, onTab, onOpen
 
         {kept && kept.shots.length > 0 ? (
           <div className="flow-shots__callout flow-shots__kept" role="status">
-            <p>{t("flow.shots.kept", { defaultValue: "The project lead wrote {n, plural, one {# shot} other {# shots}} for this film.", n: kept.shots.length })}</p>
+            <p>{t("flow.shots.kept", { defaultValue: "The writer wrote {n, plural, one {# shot} other {# shots}} for this film.", n: kept.shots.length })}</p>
             <div className="flow-shots__actions">
               <button type="button" className="primary-button small-button" disabled={story.busy}
-                onClick={() => void story.op("apply_plan", { mode: "replace", shots: kept.shots.map((shot) => plannedShotFromProposal(shot, project)) })}>
+                onClick={() => replace("kept")}>
                 {t("flow.shots.keptUse", { defaultValue: "Use them" })}
               </button>
               <button type="button" className="secondary-button small-button" disabled={story.busy} onClick={() => void story.op("drop_proposal", {})}>
@@ -308,6 +323,23 @@ export function ShotsStep({ story, project, timeline, guide, deps, onTab, onOpen
             <div className="flow-shots__actions">{addShot}</div>
           </>
         )}
+        {asking ? (
+          <ConfirmDialog
+            title={asking === "redo"
+              ? t("flow.shots.redoAsk", { defaultValue: "Write every shot again?" })
+              : t("board.plan.proposal.confirmTitle", { defaultValue: "Replace the shots?" })}
+            body={t("flow.shots.redoLoses", {
+              defaultValue: "What was made for the shots you have leaves the film with them: {pictures, plural, =0 {no picture} one {# picture} other {# pictures}} and {clips, plural, =0 {no clip} one {# clip} other {# clips}}. Undo brings everything back.",
+              ...made,
+            })}
+            confirmLabel={asking === "redo" ? t("flow.shots.redo", { defaultValue: "Redo all shots" }) : t("flow.shots.keptUse", { defaultValue: "Use them" })}
+            onConfirm={() => {
+              setAsking(null);
+              void (asking === "redo" ? write(true) : useKept());
+            }}
+            onCancel={() => setAsking(null)}
+          />
+        ) : null}
       </div>
     </div>
   );

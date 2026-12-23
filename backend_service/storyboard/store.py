@@ -21,6 +21,7 @@ import shutil
 import tempfile
 import threading
 import time
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Any, Callable
 
@@ -289,18 +290,22 @@ def _encode(project: Project) -> bytes:
     return json.dumps(dump(project), indent=1, ensure_ascii=False).encode("utf-8")
 
 
+def has_file(folder: Path, rel: str) -> bool:
+    try:
+        inside(folder, rel)
+    except MediaError:
+        return False
+    return True
+
+
 def check_media(project: Project, folder: Path) -> None:
-    """Mark shots and clips whose active files are gone ``missing``; bring them back when the files return."""
+    """Mark shots and clips whose active files are gone ``missing``; bring them back when the files return. A shot
+    plays its clip, so a lost picture beside a clip that is there takes nothing out of the film (ST-7)."""
     for shot in project.shots:
         take = shot.active()
-        rels = [r for r in ((take.still, take.clip) if take else ()) if r]
-        gone = False
-        for rel in rels:
-            try:
-                inside(folder, rel)
-            except MediaError:
-                gone = True
-        if gone:
+        shot._picture_gone = bool(take and take.still and not has_file(folder, take.still))  # noqa: SLF001
+        playing = (take.clip or take.still) if take else None
+        if playing and not has_file(folder, playing):
             shot.status = "missing"
         elif shot.status == "missing":
             shot.status = "done" if take else "idle"
@@ -348,6 +353,7 @@ def _merge_item(key: str, current: dict[str, Any], target: dict[str, Any], other
             continue  # changed since by work that is not undoable; keep it
         merged[field] = json.loads(json.dumps(value))
     if key == "shots":
+        _replay_notes(merged, target, other)
         known = {t["id"] for t in merged.get("takes", [])}
         merged["takes"] = merged.get("takes", []) + [json.loads(json.dumps(t)) for t in target.get("takes", []) if t["id"] not in known]
         ids = {t["id"] for t in merged["takes"]}
@@ -356,13 +362,40 @@ def _merge_item(key: str, current: dict[str, Any], target: dict[str, Any], other
     return merged
 
 
+def _replay_notes(merged: dict[str, Any], target: dict[str, Any], other: dict[str, Any] | None) -> None:
+    """A change that kept takes fresh wrote what they and their pictures were made from anew (``deps.kept_fresh``), and
+    a pick says that a picture is right (``deps.note_pick``): Undo or Redo puts that back too, or the shots would read
+    as changed. What was written since stays, except on a pick: only the app's own writes come after it there."""
+    was = {t["id"]: t for t in target.get("takes", [])}
+    left = {t["id"]: t for t in (other or {}).get("takes", [])}
+    for take in merged.get("takes", []):
+        then, now = was.get(take["id"]), left.get(take["id"])
+        if then is None or now is None:
+            continue
+        if then.get("basis") != now.get("basis") and take.get("basis") == now.get("basis"):
+            take["basis"] = then.get("basis")
+        then, now, notes = then.get("settings") or {}, now.get("settings") or {}, take.setdefault("settings", {})
+        for key in deps.TAKE_NOTES:
+            if then.get(key) != now.get(key) and (key == "stillPicked" or notes.get(key) == now.get(key)):
+                notes.pop(key, None)
+                notes.update({key: then[key]} if key in then else {})
+
+
 def _apply_side(data: dict[str, Any], side: dict[str, Any], other: dict[str, Any] | None = None,
                 stash: dict[str, Any] | None = None) -> None:
     """Replay one side of a history entry onto ``data``. ``stash`` holds shots an undo removed, as they were."""
     other = other or {}
     for key in _TOP_KEYS:
-        if key in side:
-            data[key] = _keep_candidates(data.get(key), side[key], other.get(key)) if key == "references" else side[key]
+        if key not in side:
+            continue
+        if key == "references":
+            data[key] = _keep_candidates(data.get(key), side[key], other.get(key))
+        elif key == "defaults" and isinstance(data.get(key), dict) and isinstance(other.get(key), dict):
+            # Setting by setting, as an item's fields: the models a start named since (ST-1) stay named.
+            left = other[key]
+            data[key] = {**data[key], **{k: v for k, v in side[key].items() if v != left.get(k) and data[key].get(k) == left.get(k)}}
+        else:
+            data[key] = side[key]
     for key in _LIST_KEYS:
         if key not in side:
             continue
@@ -524,9 +557,12 @@ class ProjectStore:
                 raise StoreError(f"Could not delete the project: project.json is in use ({exc.strerror or exc}). "
                                  "Close what is using it and try again.") from exc
             failed: list[str] = []
-            # Count files only: their folders then fail to go too (``rmdir`` of a non-empty folder).
-            shutil.rmtree(folder, onerror=lambda fn, path, info: None if getattr(fn, "__name__", "") == "rmdir"
-                          else failed.append(Path(path).name))
+            for _ in range(3):  # again when a file landed in it meanwhile (a preview copy, a waveform)
+                # Count files only: their folders then fail to go too (``rmdir`` of a non-empty folder).
+                shutil.rmtree(folder, onerror=lambda fn, path, info: None if getattr(fn, "__name__", "") == "rmdir"
+                              else failed.append(Path(path).name))
+                if failed or not folder.exists():
+                    break
         result: dict[str, Any] = {"deleted": project_id, "leftover": len(failed)}
         if failed:
             result["message"] = (f"The project was deleted, but {len(failed)} file(s) could not be removed "
@@ -547,14 +583,19 @@ class ProjectStore:
             project = self.load(project_id)
             if expected_revision is not None and project.revision != expected_revision:
                 raise RevisionConflict(project)
+            deps.note_older_stills(project)
             before = dump(project)
-            change(project, folder)
+            clips = {shot.id: deps.clip_in_film(shot) for shot in project.shots}
+            with deps.kept_fresh(project) if deps.filling_in(project_id) else nullcontext():
+                change(project, folder)
+            deps.note_clips_in_film(project, clips)
             for index, shot in enumerate(project.shots):
                 shot.order = index
+            # Re-validate the whole project: a change must not leave it in a state a load would refuse. Before the files
+            # are checked, since a rebuilt shot no longer knows that its picture is gone (ST-7).
+            project = Project.model_validate(dump(project))
             check_media(project, folder)
             deps.apply_stale(project)
-            # Re-validate the whole project: a change must not leave it in a state a load would refuse.
-            project = Project.model_validate(dump(project))
             return self._commit(project, folder, before, op, reversible)
 
     def _commit(self, project: Project, folder: Path, before: dict[str, Any], op: str, reversible: bool,
@@ -662,6 +703,7 @@ class ProjectStore:
                 raise StoreError("Nothing to undo." if undo else "Nothing to redo.")
             target = stack[-1]
             entry = self._history_entry(folder, target)
+            deps.note_older_stills(project)
             before = dump(project)
             data = dump(project)
             side, other = (entry["before"], entry["after"]) if undo else (entry["after"], entry["before"])

@@ -55,13 +55,70 @@ _REDACTIONS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\bsk-[A-Za-z0-9_-]{8,}"), "sk-***"),
     (re.compile(r"(?i)(--(?:api[-_]key|hf[-_]token|token|password|secret)(?:=|\s+))(\S+)"), r"\1***"),
     (re.compile(r"(?i)\b((?:[A-Z0-9_]*(?:token|api_key|apikey|password|secret))=)([^&\s\"']+)"), r"\1***"),
-    (
-        re.compile(
-            r"(?:~|/)[^\s\"':]*?(?:/huggingface/token|/\.netrc|/\.ssh/[^\s\"':]+|\.pem|/[^\s\"'/:]+\.key)(?=$|[\s\"':,)])"
-        ),
-        "<secret path>",
-    ),
+    (re.compile(r"\b(gh[pousr]_|github_pat_)[A-Za-z0-9_]{8,}"), r"\1***"),
+    (re.compile(r"(?i)(X-Amz-(?:Signature|Credential)=)([^&\s\"']+)"), r"\1***"),
+    # The password of an address with a user part (``http://me:secret@host``), never a port or a package's ``@``.
+    (re.compile(r"(://[^\s/?#:@\"']{0,256}:)[^\s/?#\"']+(?=@)"), r"\1***"),
+    # Keys that say themselves what they are: AWS, Google, Slack, GitLab, and a JSON web token.
+    (re.compile(r"\b(AKIA|ASIA)[A-Z0-9]{16}\b"), r"\1***"),
+    (re.compile(r"\b(AIza|ya29\.|GOCSPX-)[A-Za-z0-9_-]{20,}"), r"\1***"),
+    (re.compile(r"(?<![A-Za-z0-9-])(xox[abcdeprs]-|xapp-)[A-Za-z0-9-]{10,}"), r"\1***"),
+    (re.compile(r"(hooks\.slack\.com/(?:services|workflows|triggers)/)[^\s\"']+"), r"\1***"),
+    (re.compile(r"(?<![A-Za-z0-9_-])(gl(?:pat|dt|rt|cbt|ptt|ft|soat|imt|agent|oas)-)[A-Za-z0-9_-]{15,}"), r"\1***"),
+    (re.compile(r"(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}(?:\.[A-Za-z0-9_-]*)?"), "eyJ***"),
+    (re.compile(r"(?i)(authorization\\?[\"']?[ \t]{0,4}[:=][ \t]{0,4}\\?[\"']?(?:basic|token|api-?key|negotiate)[ \t]{1,4})[^\s\"'\\,]+"), r"\1***"),
+    (re.compile(r"(?i)([?&](?:key|sig|signature)=)[^&\s\"'#]+"), r"\1***"),
+    (re.compile(r"(?i)([\\/]{1,2}\.ssh\\{1,2})[^\s\"':]+"), r"\1***"),  # a Windows path; the others: ``_hide_paths``
 )
+# ``api_key: x``, ``"api_key": "x"``, ``api-key=x``, ``password: x``: in quotes up to the closing one, else one word.
+_VALUES = (
+    r"""(\\["'])((?:[^"'\\\n]|\\(?!["']))+)""",  # inside a quoted text: \"x\"
+    r'''(")((?:[^"\\\n]|\\.)+)''',
+    r"""(')((?:[^'\\\n]|\\.)+)""",
+    r"""()([^\s"'\\&]+)""",
+)
+
+
+def _named(names: str) -> tuple[re.Pattern[str], ...]:
+    return tuple(re.compile(rf"(?i)((?:{names})\\?[\"']?[ \t]{{0,4}}[:=][ \t]{{0,4}})" + value) for value in _VALUES)
+
+
+# Under these names any value is a secret. ``pwd`` is also the folder a shell is in, so not when it is a path.
+_NAMED_SECRETS = _named(
+    r"api[_-]?key|password|passwd|[_-]secret|clientSecret|(?<=[\"'])secret(?=\\?[\"'])|secret[_-]?(?:access[_-]?)?key"
+    r"|(?:access|refresh|auth|hf|hub|hugging_?face|github|gitlab|bot)[_-]?token"
+    r"|(?:\bpwd(?=[ \t]{0,4}=)|(?<=[\"'])pwd(?=\\?[\"']))(?!\\?[\"']?[ \t]{0,4}[:=][ \t]{0,4}\\?[\"']?(?:[~/.%$]|[A-Za-z]:[\\/]))")
+# These also stand in ordinary messages ("Unexpected token: <", a model's "token": "word"): only a value that looks
+# like a key is one.
+_MAYBE_SECRETS = _named(r"token|secret|authorization")
+_LIKE_A_KEY = re.compile(r"(?=[^\s\d]*\d)(?=[^\sA-Za-z]*[A-Za-z])[A-Za-z0-9._~+/=-]{8,}")
+# What a message says about such a value rather than the value itself: "password: required".
+_ABOUT_A_VALUE = frozenset(
+    "required missing invalid incorrect wrong empty expired needed unset not no none null true false must is was the str string set found".split())
+_PATH_START = re.compile(r"[~/]")
+_PATH = re.compile(r"[~/][^\s\"':]*")
+_SECRET_PATH_END = re.compile(
+    r"(?:/huggingface/token|/\.netrc|/\.ssh/[^\s\"':]+|\.pem|/[^\s\"'/:]+\.key)(?=$|[\s\"':,)])")
+
+
+def _hide_named(match: re.Match[str]) -> str:
+    name, quote, value = match.groups()
+    return match.group() if value.strip(" .,;:!)").lower() in _ABOUT_A_VALUE else f"{name}{quote}***"
+
+
+def _hide_likely(match: re.Match[str]) -> str:
+    name, quote, value = match.groups()
+    return f"{name}{quote}***" if _LIKE_A_KEY.fullmatch(value.rstrip(".,;:!)")) else match.group()
+
+
+def _hide_paths(match: re.Match[str]) -> str:
+    """One word that starts as a path, read once from the left (a search from each of its slashes took a minute on a
+    long line)."""
+    text, out, done = match.group(), "", 0
+    while (start := _PATH_START.search(text, done)) and (end := _SECRET_PATH_END.search(text, start.start() + 1)):
+        out += text[done:start.start()] + "<secret path>"
+        done = end.end()
+    return out + text[done:]
 
 
 def redact(text: str) -> str:
@@ -72,7 +129,11 @@ def redact(text: str) -> str:
         text = text.replace(_HOME, "~")
     for pattern, replacement in _REDACTIONS:
         text = pattern.sub(replacement, text)
-    return text
+    for pattern in _NAMED_SECRETS:
+        text = pattern.sub(_hide_named, text)
+    for pattern in _MAYBE_SECRETS:
+        text = pattern.sub(_hide_likely, text)
+    return _PATH.sub(_hide_paths, text)
 
 
 def _redact_value(value: Any) -> Any:

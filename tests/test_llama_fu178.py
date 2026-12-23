@@ -235,9 +235,9 @@ class DraftAcceptanceTests(unittest.TestCase):
             ))
         self.assertEqual(chunks[-1].dflash_acceptance_rate, 2.76)
 
-    def _streamed(self, engine, events):
+    def _streamed(self, engine, events, response=io.BytesIO):
         body = "".join(f"data: {json.dumps(e)}\n\n" for e in events) + "data: [DONE]\n\n"
-        with mock.patch("urllib.request.urlopen", return_value=io.BytesIO(body.encode())) as opened:
+        with mock.patch("urllib.request.urlopen", return_value=response(body.encode())) as opened:
             chunks = list(engine.stream_generate(
                 prompt="hi", history=[], system_prompt=None, max_tokens=16, temperature=0.0))
         return chunks, json.loads(opened.call_args.args[0].data)
@@ -262,15 +262,24 @@ class DraftAcceptanceTests(unittest.TestCase):
     def test_the_speed_counts_from_the_first_word_the_server_sends(self):
         """Not from the first one shown: a short reply is held back to the end (it could be the start of a tag), and
         thoughts come before the answer. Two tokens in no time made millions a second."""
-        clock = mock.Mock(wraps=time, perf_counter=lambda: next(now))
+        now = 100.0
+
+        class OneEachSecond(io.BytesIO):
+            def __next__(self):
+                nonlocal now
+                line = super().__next__()
+                now += line.startswith(b"data:")
+                return line
+
+        clock = mock.Mock(wraps=time, perf_counter=lambda: now)
         for pieces in (["ok"], ["<think>Well.", "</think>", "The answer is four."]):
-            now = iter([100.0, 102.0, 104.0])  # sent, the first piece, the end
-            with mock.patch("backend_service.inference.llama_cpp_engine.time", clock):
+            with self.subTest(pieces), mock.patch("backend_service.inference.llama_cpp_engine.time", clock):
                 chunks, _asked = self._streamed(self._engine(""), [
                     *({"choices": [{"delta": {"content": piece}}]} for piece in pieces),
                     {"choices": [{"delta": {}, "finish_reason": "stop"}]},
-                    {"choices": [], "usage": {"prompt_tokens": 9, "completion_tokens": 21}}])
-            self.assertEqual((chunks[-1].completion_tokens, chunks[-1].tok_s), (21, 10.0))
+                    {"choices": [], "usage": {"prompt_tokens": 9, "completion_tokens": 21}}], OneEachSecond)
+                # From the first piece: the other pieces, the end of the reply, the counts and [DONE].
+                self.assertEqual((chunks[-1].completion_tokens, chunks[-1].tok_s), (21, round(20 / (len(pieces) + 2), 1)))
 
     def test_a_server_that_sends_no_counts_still_gets_a_count(self):
         chunks, _asked = self._streamed(self._engine(""), [

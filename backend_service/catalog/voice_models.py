@@ -68,8 +68,6 @@ _QWEN_LICENCE: dict[str, Any] = {
     "commercial": "yes",
     "url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base",
 }
-# Kept for older imports: the licence of the Qwen3-TTS rows. Each row now carries its own ``licence``.
-CLONE_LICENCE = _QWEN_LICENCE
 
 _S3_TOKENIZER = {
     "repo": "mlx-community/S3TokenizerV2",

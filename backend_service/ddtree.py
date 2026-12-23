@@ -124,28 +124,6 @@ def build_ddtree_tree_from_topk(
     )
 
 
-def build_ddtree_tree(
-    draft_logits_np: np.ndarray,
-    budget: int,
-) -> tuple[np.ndarray, np.ndarray, list[int], list[dict[int, int]], np.ndarray]:
-    """Build a draft tree from raw ``(depth, vocab)`` draft logits (NumPy)."""
-    if budget <= 0 or draft_logits_np.shape[0] == 0:
-        return build_ddtree_tree_from_topk(
-            np.empty((0, 0), dtype=np.int64), np.empty((0, 0), dtype=np.float32), 0,
-        )
-    logits = draft_logits_np.astype(np.float32)
-    row_max = logits.max(axis=-1, keepdims=True)
-    log_z = np.log(np.sum(np.exp(logits - row_max), axis=-1, keepdims=True)) + row_max
-    topk = min(budget, logits.shape[-1])
-    top_indices = np.argpartition(logits, -topk, axis=-1)[:, -topk:]
-    row_idx = np.arange(logits.shape[0])[:, None]
-    top_vals = logits[row_idx, top_indices]
-    order = np.argsort(-top_vals, axis=-1, kind="stable")
-    top_indices = np.take_along_axis(top_indices, order, axis=-1)
-    top_log_probs = np.take_along_axis(top_vals, order, axis=-1) - log_z
-    return build_ddtree_tree_from_topk(top_indices, top_log_probs, budget)
-
-
 def follow_verified_tree(
     child_maps: list[dict[int, int]],
     posterior_tokens: list[int],

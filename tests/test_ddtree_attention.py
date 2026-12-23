@@ -394,14 +394,16 @@ class SupportProbeTests(unittest.TestCase):
 
 @unittest.skipUnless(_HAS_MLX, "mlx-lm is not installed")
 class TreeBuildTests(unittest.TestCase):
-    def test_top_k_builder_matches_the_logits_builder(self):
-        from backend_service.ddtree import build_ddtree_tree, build_ddtree_tree_from_topk, _draft_top_k
+    def test_the_tree_from_the_top_k_is_the_tree_from_all_logits(self):
+        from backend_service.ddtree import build_ddtree_tree_from_topk, _draft_top_k
         import mlx.core as mx
 
         rng = np.random.default_rng(3)
         logits = rng.normal(size=(6, 40)).astype(np.float32)
+        every = np.argsort(-logits, axis=-1)
+        log_probs_of_every = np.take_along_axis(logits, every, axis=-1) - np.log(np.exp(logits).sum(axis=-1, keepdims=True))
         for budget in (1, 5, 17, 40):
-            expected = build_ddtree_tree(logits, budget)
+            expected = build_ddtree_tree_from_topk(every, log_probs_of_every, budget)
             ids, log_probs = _draft_top_k(mx, mx.array(logits), min(budget, 40), None)
             got = build_ddtree_tree_from_topk(ids, log_probs, budget)
             np.testing.assert_array_equal(got[0], expected[0])

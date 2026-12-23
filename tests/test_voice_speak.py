@@ -104,7 +104,6 @@ class CatalogTests(unittest.TestCase):
             self.assertTrue(row["upstream"].startswith("Qwen/Qwen3-TTS-12Hz-"))
             self.assertEqual(row["lanes"], ["mlx"])
             self.assertGreater(row["sizeGb"], 1.0)
-        self.assertEqual(voice_models.CLONE_LICENCE["id"], "apache-2.0")
 
     def test_every_row_records_a_measured_run(self) -> None:
         for row in voice_models.listed_models():

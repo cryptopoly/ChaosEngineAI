@@ -19,8 +19,6 @@ from __future__ import annotations
 
 from typing import Any
 
-COMMERCIAL_VALUES = ("yes", "limited", "no")
-
 
 def licence(
     id: str, name: str, commercial: str, url: str, summary: str, *, gated: bool = False,

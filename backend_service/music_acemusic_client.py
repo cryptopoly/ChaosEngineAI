@@ -27,7 +27,6 @@ from backend_service.music_client import MusicCancelled, MusicWorkerError
 # The first start on a GPU compiles the language model's kernels: 2 minutes on an RTX 4090, the makers say 10 to 20.
 LOAD_TIMEOUT_S = 1800.0
 STALL_S = 300.0
-TEXT_MAX = 4096  # description and lyrics together
 TOKENS_PER_SECOND = 25.0
 _POLL_S = 0.25
 _STOP_SONG_S = 15.0

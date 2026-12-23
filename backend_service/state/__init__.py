@@ -230,7 +230,7 @@ class ChaosEngineState:
         self._chat_cancel: dict[str, bool] = {}
         self._download_processes: dict[str, subprocess.Popen[str]] = {}
         self._download_tokens: dict[str, str] = {}
-        self._bootstrap()
+        self._bootstrap(in_background=background_capability_probe)
 
     @property
     def image_runtime(self) -> "ImageRuntimeManager":
@@ -433,25 +433,23 @@ class ChaosEngineState:
         except TypeError:
             return self._system_snapshot_provider()
 
-    def _bootstrap(self) -> None:
+    def _bootstrap(self, *, in_background: bool) -> None:
         from backend_service.app import app_version
 
-        system = self._system_snapshot()
-        self.add_log("chaosengine", "info", f"Workspace booted in {system['backendLabel']} mode.")
         self.add_log("chaosengine", "info", f"ChaosEngine v{app_version} detected.")
-        # The hardware profile is logged with the readiness line, once the MLX probe has finished: from the boot
-        # snapshot an MLX Mac read as a GGUF machine ("Recommended target: 70B GGUF").
-        self._announce_backend_readiness_when_known(system)
+        self._announce_backend_readiness_when_known(None if in_background else self._system_snapshot())
         self._kick_library_scan()
 
-    def _announce_backend_readiness_when_known(self, system: dict[str, Any]) -> None:
-        """Log the "Backend readiness" activity once native backend detection has finished.
+    def _announce_backend_readiness_when_known(self, system: dict[str, Any] | None) -> None:
+        """Log the backend's mode, the hardware profile and the "Backend readiness" activity.
 
-        At boot the MLX probe is still running, so the first snapshot says MLX is missing on a
-        Mac that has it. A short daemon thread waits for the probe and logs the real answer.
+        Without ``system``, as the app starts, a short daemon thread takes the snapshot: that runs several helper
+        programs for about a second, and nothing should wait for it (PF-13). It waits for the MLX probe first, since
+        a snapshot from before its end says MLX is missing on a Mac that has it.
         """
 
         def announce(snapshot: dict[str, Any]) -> None:
+            self.add_log("chaosengine", "info", f"Workspace booted in {snapshot['backendLabel']} mode.")
             # The hardware class the fit verdicts are judged on ("NVIDIA GPU, 24 GB VRAM"). It used to name a
             # size-class target ("Recommended target: 14B GGUF") beside the Dashboard's best-fit row (FU-456).
             try:
@@ -493,7 +491,7 @@ class ChaosEngineState:
                 payload={"missing": ", ".join(missing)},
             )
 
-        if not getattr(self.runtime.capabilities, "probing", False):
+        if system is not None:
             announce(system)
             return
 

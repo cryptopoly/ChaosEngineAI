@@ -1,9 +1,9 @@
 """Decoded copies of a person's voice sample, for speech models that cannot read the sample's own format.
 
-A copy is a recording of somebody's voice, so it goes when the worker ends, and what a killed worker left goes when
-the next one loads a model. Each worker has a folder of its own and keeps the ``in-use`` file in it open: that tells a
-folder in use from one that was left behind, with no process ids to guess from. Standard library only: the voice
-worker imports this as a sibling module.
+A copy is a recording of somebody's voice, so it goes when the worker ends, and what a killed worker left (on Windows
+every worker that runs when the app is closed) goes at the next start of the app or of a worker. Each worker has a
+folder of its own and keeps the ``in-use`` file in it open: that tells a folder in use from one that was left behind,
+with no process ids to guess from. Standard library only: the voice worker imports this as a sibling module.
 """
 
 from __future__ import annotations
@@ -39,7 +39,9 @@ def own_folder() -> Path:
         folder = Path(tempfile.mkdtemp(prefix=PREFIX))
         try:
             handle = open(folder / _IN_USE, "w", encoding="utf-8")  # noqa: SIM115 - open for as long as the worker runs
-        except FileNotFoundError:
+        except OSError:
+            if os.path.isdir(folder):
+                raise
             continue  # another worker cleared the folder before it was marked
         try:
             if fcntl is not None:
@@ -69,8 +71,8 @@ atexit.register(remove_own_copies)
 
 def clear_left_copies() -> None:
     """Delete the copies of workers that were killed. What cannot be deleted now is tried again the next time."""
-    root = Path(tempfile.gettempdir())
     try:
+        root = Path(tempfile.gettempdir())
         names = [name for name in os.listdir(root) if name == _OLD_FOLDER or name.startswith(PREFIX)]
     except OSError:
         return
@@ -96,27 +98,31 @@ def _is_ours(root: Path, folder: Path) -> bool:
 
 def _empty_unless_in_use(folder: Path) -> None:
     mark = folder / _IN_USE
-    if fcntl is None:
-        try:
-            mark.unlink(missing_ok=True)
-        except OSError:
-            return  # its worker is running
-        _empty(folder)
-        return
+    handle = None
     try:
-        handle = os.open(mark, os.O_RDWR | os.O_NOFOLLOW)
+        if fcntl is None:
+            mark.unlink()
+        else:
+            handle = os.open(mark, os.O_RDWR | os.O_NOFOLLOW)
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        _empty(folder)
     except FileNotFoundError:
-        _empty(folder)
-        return
-    except OSError:
-        return
-    try:
-        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        _empty(folder)
+        _empty_unmarked(folder)
     except OSError:
         pass  # its worker is running
     finally:
-        os.close(handle)
+        if handle is not None:
+            os.close(handle)
+
+
+def _empty_unmarked(folder: Path) -> None:
+    """A folder with no in-use file was left half cleared, or a worker made it this moment and marks it next. That one
+    is still empty: when it goes, the worker makes another."""
+    try:
+        os.rmdir(folder)
+    except OSError:
+        if not (folder / _IN_USE).exists():
+            _empty(folder)
 
 
 def _empty(folder: Path, ours: re.Pattern[str] = _OURS) -> None:

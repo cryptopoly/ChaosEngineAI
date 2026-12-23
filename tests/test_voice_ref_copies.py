@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import os
 import subprocess
 import sys
@@ -138,6 +139,57 @@ class VoiceRefCopiesTests(unittest.TestCase):
             self.assertEqual([path.name for path in folder.iterdir()], ["memo-0123abcd.wav"])  # still being read
         copies.clear_left_copies()
         self.assertFalse(folder.exists())
+
+    def marked_just_now(self, *_args, **_kwargs) -> None:
+        """The clean-up finds no in-use file yet, and the worker marks its new folder and writes to it right then."""
+        new = self.temp / f"{copies.PREFIX}new"
+        (new / "in-use").write_text("")
+        (new / "memo-0123abcd.wav").write_bytes(b"RIFF")
+        raise FileNotFoundError(errno.ENOENT, "No such file or directory")
+
+    @unittest.skipIf(os.name == "nt", "Windows has no file locks here, see the next test")
+    def test_a_folder_another_worker_marks_this_moment_is_left_alone(self) -> None:
+        (self.temp / f"{copies.PREFIX}new").mkdir()
+        with mock.patch.object(copies.os, "open", self.marked_just_now):
+            copies.clear_left_copies()
+        self.assertEqual(len(list((self.temp / f"{copies.PREFIX}new").iterdir())), 2)
+
+    def test_a_folder_another_worker_marks_this_moment_is_left_alone_on_windows(self) -> None:
+        (self.temp / f"{copies.PREFIX}new").mkdir()
+        with mock.patch.object(copies, "fcntl", None), mock.patch.object(Path, "unlink", self.marked_just_now):
+            copies.clear_left_copies()
+        self.assertEqual(len(list((self.temp / f"{copies.PREFIX}new").iterdir())), 2)
+
+    def test_a_folder_without_its_in_use_file_goes(self) -> None:
+        (self.temp / f"{copies.PREFIX}empty").mkdir()
+        (self.left_behind() / "in-use").unlink()
+        copies.clear_left_copies()
+        self.assertEqual(list(self.temp.iterdir()), [])
+
+    def test_a_new_folder_that_disappears_at_once_is_made_again(self) -> None:
+        """macOS can answer "invalid argument" when the folder goes while the file in it is being made."""
+        gone: list[Path] = []
+
+        def open_once_gone(path, *args, **kwargs):
+            if gone:
+                return open(path, *args, **kwargs)
+            gone.append(Path(path).parent)
+            Path(path).parent.rmdir()
+            raise OSError(errno.EINVAL, "Invalid argument")
+
+        with mock.patch.object(copies, "open", open_once_gone, create=True):
+            folder = copies.own_folder()
+        self.assertTrue((folder / "in-use").is_file())
+        self.assertNotEqual(folder, gone[0])
+
+    def test_a_folder_that_cannot_be_written_to_says_so(self) -> None:
+        with mock.patch.object(copies, "open", mock.Mock(side_effect=OSError(errno.ENOSPC, "No space left")), create=True), \
+                self.assertRaises(OSError):
+            copies.own_folder()
+
+    def test_no_temp_folder_at_all_is_nothing_to_clear(self) -> None:
+        with mock.patch.object(tempfile, "gettempdir", side_effect=FileNotFoundError(errno.ENOENT, "No usable temporary directory")):
+            copies.clear_left_copies()
 
     def test_a_copy_is_made_again_after_the_temp_folder_was_emptied(self) -> None:
         first = self.own_copy()

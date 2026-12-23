@@ -207,7 +207,7 @@ async function play(seed: number) {
     await act(pages[i], i);
   }
   if (last) await settle(pages.filter((at) => at.name === last)); // before the other window's words take the text's place
-  const back = givenUp.has(server.text);
+  const back = last !== null && givenUp.has(server.text);
   await settle();
   pages.forEach((at, i) => { at.close(false); pages[i] = open(at.name, at.own); });
   await settle();

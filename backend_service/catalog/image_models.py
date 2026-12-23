@@ -1323,7 +1323,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
             },
             {
                 # The 4-bit file of the same repo, for computers the 8-bit one does not fit (D0310): same parts, same
-                # arguments. The two rows share one repo, so a download names its row's file (``routes.images``).
+                # arguments. The two rows share one repo, so a download or a delete names its row (``routes.images``).
                 "id": "leejet/flux-3-image-klein-GGUF-q4k",
                 "licence": licences.FLUX_KOMMUNITY,
                 "familyId": "flux-3",

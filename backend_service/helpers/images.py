@@ -128,15 +128,24 @@ def _snapshot_on_disk_bytes(snapshot_dir: Path | None) -> int | None:
     return total or None
 
 
+def _own_file(variant: dict[str, Any]) -> str | None:
+    """The file that is this row's alone in a repo with the files of several rows (the 8-bit and the 4-bit FLUX 3
+    Klein): it is downloaded, shown and deleted by itself. None for any other row, whose repo is one download."""
+    from backend_service.helpers.image_validation import _sdcpp_gguf_files
+
+    own = str(variant.get("ggufFile") or "")
+    files = _sdcpp_gguf_files(str(variant.get("repo") or "")) if variant.get("engine") == "sdcpp" else []
+    return own if len(files) > 1 and own in files else None
+
+
 def _own_file_on_disk(variant: dict[str, Any], snapshot_dir: Path | None) -> tuple[bool, int | None] | None:
-    """Whether this row has data on disk, and how much, judged by its own file: for a row whose repo also holds
-    another row's file (the 8-bit and the 4-bit FLUX 3 Klein). None for any other row, judged by its whole repo."""
+    """Whether this row has data on disk, and how much, judged by its own file (``_own_file``). None for a row that
+    is judged by its whole repo."""
     from backend_service.helpers import hub_selection
     from backend_service.helpers.image_validation import _sdcpp_gguf_files
 
-    repo, own = str(variant.get("repo") or ""), str(variant.get("ggufFile") or "")
-    files = _sdcpp_gguf_files(repo) if variant.get("engine") == "sdcpp" else []
-    if len(files) < 2 or own not in files:
+    repo, own = str(variant.get("repo") or ""), _own_file(variant)
+    if own is None:
         return None
     if snapshot_dir is None:
         return False, None
@@ -148,7 +157,7 @@ def _own_file_on_disk(variant: dict[str, Any], snapshot_dir: Path | None) -> tup
     note = hub_selection.read(repo)
     if note is not None:
         return note["file"] == own, None
-    return not any((snapshot_dir / name).is_file() for name in files), None
+    return not any((snapshot_dir / name).is_file() for name in _sdcpp_gguf_files(repo)), None
 
 
 def _image_variant_inputs(variant: dict[str, Any]) -> dict[str, Any]:
@@ -269,6 +278,7 @@ def _image_model_payloads(
                     **_image_variant_inputs(variant),
                     "stepPresets": step_presets(variant),
                     **size_limit_fields(variant),
+                    "ownFile": _own_file(variant),
                     "hasLocalData": has_data,
                     "localPath": str(snapshot_dir) if snapshot_dir and has_data else None,
                     "releaseDate": curated_release_date,
@@ -279,10 +289,13 @@ def _image_model_payloads(
             )
         # Variants that use the same download (FLUX.2 Klein 4B for diffusers
         # and mflux, the FLUX.1 Dev LoRA rows) are flagged, as in Video, so the
-        # Models tab says deleting one removes files the others use.
+        # Models tab says deleting one removes files the others use. A row with a file of its own shares nothing.
         from backend_service.helpers.video import _annotate_shared_repo_siblings
 
-        _annotate_shared_repo_siblings(variants)
+        _annotate_shared_repo_siblings([variant for variant in variants if variant["ownFile"] is None])
+        for variant in variants:
+            if variant["ownFile"] is not None:
+                _annotate_shared_repo_siblings([variant])
         families.append(
             {
                 **family,

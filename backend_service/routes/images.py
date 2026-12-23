@@ -296,7 +296,16 @@ def cancel_image_download(request: Request, body: DownloadModelRequest) -> dict[
 
 @router.post("/api/images/download/delete")
 def delete_image_download(request: Request, body: DownloadModelRequest) -> dict[str, Any]:
+    from backend_service.catalog import IMAGE_MODEL_FAMILIES
+
     state = request.app.state.chaosengine
+    # A repo with the file of more than one row: the named row's file alone. The repo by its name alone is all of it.
+    if body.modelId and len(_sdcpp_gguf_files(body.repo)) > 1:
+        file = next((row["ggufFile"] for family in IMAGE_MODEL_FAMILIES for row in family["variants"]
+                     if row["id"] == body.modelId and row["repo"] == body.repo), None)
+        if file is None:
+            raise HTTPException(status_code=404, detail=localized_detail(request, f"Unknown image model '{body.modelId}'."))
+        return {"result": state.delete_model_file(body.repo, file)}
     result = state.delete_download(body.repo)
     # Deleting a Nunchaku variant also removes the base-repo parts it brought, unless the base repo
     # holds its own transformer weights (an installed standard row) or is downloading for one.

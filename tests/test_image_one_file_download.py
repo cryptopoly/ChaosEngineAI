@@ -4,6 +4,7 @@ and what is on disk is told per model. Nothing is downloaded: the Hub listing an
 from __future__ import annotations
 
 import os
+import shutil
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -44,7 +45,7 @@ class OneFileCase(unittest.TestCase):
         return path
 
 
-class DownloadTests(OneFileCase):
+class DownloadCase(OneFileCase):
     def setUp(self) -> None:
         from tests.test_video_routes import make_client, restore_env
 
@@ -77,6 +78,8 @@ class DownloadTests(OneFileCase):
              mock.patch("backend_service.state.downloads.threading.Thread", side_effect=thread):
             return self.client.post("/api/images/download", json={"repo": REPO, **body})
 
+
+class DownloadTests(DownloadCase):
     def test_each_model_fetches_its_own_file_and_the_bar_is_sized_to_it(self) -> None:
         for model, file, size in ((Q4, Q4_FILE, 3514023104), (Q8, Q8_FILE, 6151716032)):
             with self.subTest(model=model):
@@ -116,18 +119,121 @@ class DownloadTests(OneFileCase):
     def test_deleting_one_that_failed_before_it_began_keeps_the_first(self) -> None:
         first = self.put(Q8_FILE)
         for note in (None, {"file": Q8_FILE, "files": [Q8_FILE], "before": []}):
-            with self.subTest(note=bool(note)):
-                if note:
-                    hub_selection.write(REPO, note)
-                self.ask(free=0, modelId=Q4)  # the disk is full
-                record = self.state._downloads[REPO]
-                self.assertEqual((record["state"], record["file"]), ("failed", Q4_FILE))
-                self.client.post("/api/images/download/delete", json={"repo": REPO})
-                self.assertTrue(first.is_file())
-                self.assertNotIn(REPO, self.state._downloads)
-        # With no failed download in the way the repo goes, as for any other model.
-        self.client.post("/api/images/download/delete", json={"repo": REPO})
-        self.assertFalse(first.exists())
+            for asked in ({}, {"modelId": Q4}):
+                with self.subTest(note=bool(note), **asked):
+                    if note:
+                        hub_selection.write(REPO, note)
+                    self.ask(free=0, modelId=Q4)  # the disk is full
+                    record = self.state._downloads[REPO]
+                    self.assertEqual((record["state"], record["file"]), ("failed", Q4_FILE))
+                    self.client.post("/api/images/download/delete", json={"repo": REPO, **asked})
+                    self.assertTrue(first.is_file())
+                    self.assertNotIn(REPO, self.state._downloads)
+
+
+class DeleteTests(DownloadCase):
+    """Delete takes the row's own file, its unfinished data and its download, and nothing of the other row's."""
+
+    PAIRS = ((Q4, Q4_FILE, Q8, Q8_FILE), (Q8, Q8_FILE, Q4, Q4_FILE))
+
+    def fetched(self, name: str) -> tuple[Path, Path]:
+        """A finished file as the Hub's client leaves it: a link in the snapshot to a blob (a copy without links)."""
+        blob = self.repo_dir / "blobs" / f"blob-{name}"
+        blob.parent.mkdir(parents=True, exist_ok=True)
+        blob.write_bytes(b"0" * 8)
+        path = self.put(name)
+        path.unlink()
+        try:
+            path.symlink_to(blob)
+        except OSError:  # Windows without the right to make links
+            blob.replace(path)
+        return path, blob
+
+    def begun(self, model: str, state: str = "downloading") -> tuple[Path, mock.Mock]:
+        """An unfinished download of ``model``: its record, note, partial file and process."""
+        self.ask(finish=False, modelId=model)
+        partial = self.repo_dir / "blobs" / f"part-{model.rsplit('-', 1)[1]}.incomplete"
+        partial.parent.mkdir(parents=True, exist_ok=True)
+        partial.write_bytes(b"0" * 4)
+        self.state._downloads[REPO]["state"] = state
+        process = mock.Mock(returncode=None)
+        process.poll.return_value = None if state == "downloading" else 1
+        if state == "downloading":
+            self.state._download_processes[REPO] = process
+        return partial, process
+
+    def delete(self, model: str) -> str:
+        answer = self.client.post("/api/images/download/delete", json={"repo": REPO, "modelId": model})
+        self.assertEqual(answer.status_code, 200, answer.text)
+        return answer.json()["result"]["state"]
+
+    def reset(self) -> None:
+        shutil.rmtree(self.repo_dir, ignore_errors=True)
+        for held in (self.state._downloads, self.state._download_processes, self.state._download_tokens,
+                     self.state._download_cancel):
+            held.clear()
+
+    def test_both_installed(self) -> None:
+        for model, file, other, other_file in self.PAIRS:
+            with self.subTest(delete=model):
+                self.reset()
+                (gone, gone_blob), (kept, _) = self.fetched(file), self.fetched(other_file)
+                self.assertEqual(self.delete(model), "deleted")
+                self.assertFalse(gone.is_symlink() or gone.exists() or gone_blob.exists())
+                self.assertEqual(kept.stat().st_size, 8)
+                self.assertEqual(self.delete(model), "not_found")
+                self.assertTrue(kept.is_file())
+                self.assertEqual(self.delete(other), "deleted")
+                self.assertFalse(self.repo_dir.exists())
+
+    def test_the_other_ones_download_goes_on(self) -> None:
+        for model, file, other, other_file in self.PAIRS:
+            for state in ("downloading", "cancelled", "failed"):
+                with self.subTest(delete=model, other=state):
+                    self.reset()
+                    installed, blob = self.fetched(file)
+                    partial, process = self.begun(other, state)
+                    before = dict(self.state._downloads[REPO])
+                    self.assertEqual(self.delete(model), "deleted")
+                    self.assertFalse(installed.is_symlink() or installed.exists() or blob.exists())
+                    process.terminate.assert_not_called()
+                    self.assertTrue(partial.is_file())
+                    self.assertEqual(self.state._downloads[REPO], before)
+                    self.assertFalse(self.state._download_cancel.get(REPO))
+                    self.assertEqual(hub_selection.read(REPO)["file"], other_file)
+                    # Given up as well, nothing of the repo is left.
+                    self.assertEqual(self.delete(other), "deleted")
+                    self.assertFalse(self.repo_dir.exists())
+                    self.assertNotIn(REPO, self.state._downloads)
+
+    def test_a_download_paused_before_a_restart_stays(self) -> None:
+        self.fetched(Q8_FILE)
+        partial, _ = self.begun(Q4, "cancelled")
+        self.state._downloads.clear()
+        self.assertEqual(self.delete(Q8), "deleted")
+        self.assertTrue(partial.is_file())
+        self.assertEqual(self.delete(Q4), "deleted")
+        self.assertFalse(self.repo_dir.exists())
+
+    def test_giving_up_an_unfinished_one_keeps_the_installed_one(self) -> None:
+        for model, _file, _other, other_file in self.PAIRS:
+            for state in ("downloading", "cancelled", "failed"):
+                with self.subTest(delete=model, state=state):
+                    self.reset()
+                    kept, _ = self.fetched(other_file)
+                    partial, process = self.begun(model, state)
+                    self.assertEqual(self.delete(model), "deleted")
+                    self.assertEqual(process.terminate.called, state == "downloading")
+                    self.assertFalse(partial.exists())
+                    self.assertTrue(kept.is_file())
+                    self.assertNotIn(REPO, self.state._downloads)
+                    self.assertIsNone(hub_selection.read(REPO))
+
+    def test_a_model_the_repo_does_not_have_deletes_nothing(self) -> None:
+        kept, _ = self.fetched(Q8_FILE)
+        answer = self.client.post("/api/images/download/delete", json={"repo": REPO, "modelId": f"{REPO}-q2"})
+        self.assertEqual(answer.status_code, 404)
+        self.assertTrue(kept.is_file())
 
 
 class OnDiskTests(OneFileCase):
@@ -144,6 +250,17 @@ class OnDiskTests(OneFileCase):
         self.assertEqual(self.rows(), {"q8": (True, True, 64), "q4": nothing})
         self.put(Q4_FILE, 32)
         self.assertEqual(self.rows(), {"q8": (True, True, 64), "q4": (True, True, 32)})
+
+    def test_neither_model_is_said_to_share_the_others_download(self) -> None:
+        for file in (Q8_FILE, Q4_FILE):
+            self.put(file)
+        rows = {v["id"]: v for family in _image_model_payloads([], live=False) for v in family["variants"]}
+        for model, file in ((Q8, Q8_FILE), (Q4, Q4_FILE)):
+            self.assertEqual((rows[model]["ownFile"], rows[model]["sharedRepoSiblings"], rows[model]["sharedRepoSiblingIds"]),
+                             (file, 0, []))
+        # Rows that do use one download still say so, and a repo that is one row's has no file to tell apart.
+        self.assertTrue(any(row["sharedRepoSiblings"] and row["ownFile"] is None for row in rows.values()))
+        self.assertIsNone(rows["leejet/Ideogram-4.6-dev-GGUF-q4km"]["ownFile"])
 
     def test_unfinished_data_belongs_to_the_file_last_asked_for(self) -> None:
         self.put("README.md")

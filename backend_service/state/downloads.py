@@ -12,6 +12,8 @@ Six helpers + one inner thread worker lifted out of
   process, refresh the byte count, mark the entry ``cancelled``.
 * ``delete_download`` — cancel + unload from runtimes + ``rmtree``
   the repo cache dir + clear bookkeeping.
+* ``delete_model_file`` — the same for one model's file of a repo
+  that holds the files of several; the others stay.
 * ``loaded_model_matches_repo_cache`` — predicate used by
   ``unload_repo_from_runtimes`` to decide whether the active or warm
   model should be evicted before deleting the cache.
@@ -794,3 +796,41 @@ def delete_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
             return {"repo": repo, "state": "deleted"}
 
         return {"repo": repo, "state": "not_found"}
+
+
+def delete_model_file(state: ChaosEngineState, repo: str, model_file: str) -> dict[str, Any]:
+    """Delete one model of a repo that holds the files of several (FLUX 3 Klein, 8-bit and 4-bit): its file, its
+    unfinished data and its download. The others stay, a running download of one too. With none left the repo goes."""
+
+    def _own(record: dict[str, Any] | None) -> bool:
+        # A download that names no file shows on every row of the repo, so it is this row's as well.
+        return record is not None and record.get("file") in (None, model_file)
+
+    repo_cache_dir = _hf_repo_cache_dir(repo)
+    process = None
+    with state._lock:
+        current = state._downloads.get(repo)
+        finished, unfinished = hub_selection.others_in(repo_cache_dir, model_file)
+        unfinished = unfinished or bool(current and not _own(current) and current.get("state") != "completed")
+        if _own(current) and (finished or unfinished):
+            state._download_cancel[repo] = True
+            process = state._download_processes.get(repo)
+    if not (finished or unfinished):
+        return delete_download(state, repo)
+    if process is not None:
+        _stop_process(process)
+
+    with state._lock:
+        try:
+            removed = hub_selection.discard_model_file(repo, model_file, partials=not unfinished)
+        except OSError as exc:
+            raise HTTPException(status_code=500, detail=f"Failed to delete {model_file} of {repo}: {exc}") from exc
+        own = _own(state._downloads.get(repo))
+        if own:
+            for held in (state._downloads, state._download_cancel, state._download_processes, state._download_tokens):
+                held.pop(repo, None)
+        state._library_cache = None
+        if not (removed or own):
+            return {"repo": repo, "state": "not_found"}
+        state.add_log("library", "info", f"Deleted {model_file} of {repo}")
+        return {"repo": repo, "state": "deleted"}

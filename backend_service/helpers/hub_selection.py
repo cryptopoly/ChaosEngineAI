@@ -203,19 +203,52 @@ def discard_selection_files(repo: str) -> bool:
     note = read_note(repo_dir)
     if note is None:
         return False
-    kept = {name for name in note.get("before") or [] if isinstance(name, str)}
+    kept = {name for name in note.get("before") or [] if isinstance(name, str)} & present_files(repo_dir)
     if not any(is_model_file(name) for name in kept):
         return False
-    added = [name for name in note["files"] if name not in kept]
+    _remove_files(repo_dir, [name for name in note["files"] if name not in kept])
+    _remove_partials(repo_dir)
+    forget(repo)
+    return True
+
+
+def others_in(repo_dir: Path, model_file: str) -> tuple[bool, bool]:
+    """What the repo holds besides ``model_file``: (another finished model, one that was begun and is not finished)."""
+    from backend_service.helpers.hub_quants import is_model_file
+
+    note, present = read_note(repo_dir), present_files(repo_dir)
+    return (
+        any(is_model_file(name) for name in present if name != model_file),
+        note is not None and note["file"] != model_file and note["file"] not in present,
+    )
+
+
+def discard_model_file(repo: str, model_file: str, *, partials: bool) -> bool:
+    """Remove one model of a repo that keeps another: its file and its note, and with ``partials`` the unfinished
+    data, which has no name on it: the caller knows that it is this model's. True when the file was there."""
+    repo_dir = _hf_repo_cache_dir(repo)
+    note = read_note(repo_dir)
+    removed = _remove_files(repo_dir, [model_file])
+    if partials:
+        _remove_partials(repo_dir)
+    if note is not None and note["file"] == model_file:
+        forget(repo)
+    return removed
+
+
+def _remove_files(repo_dir: Path, names: list[str]) -> bool:
+    """Remove these files from every snapshot, and their blobs when no other file uses them. True when one was there."""
     try:
         snapshots = [entry for entry in (repo_dir / "snapshots").iterdir() if entry.is_dir()]
     except OSError:
         snapshots = []
     doomed: list[Path] = []
+    removed = False
     for snapshot in snapshots:
-        for name in added:
+        for name in names:
             path = snapshot / name
             if path.is_symlink() or path.is_file():
+                removed = True
                 if path.is_symlink():
                     doomed.append(path.resolve())
                 path.unlink(missing_ok=True)
@@ -225,7 +258,9 @@ def discard_selection_files(repo: str) -> bool:
     for blob in doomed:
         if blob not in still_used and blob.parent == (repo_dir / "blobs").resolve():
             blob.unlink(missing_ok=True)
+    return removed
+
+
+def _remove_partials(repo_dir: Path) -> None:
     for partial in (repo_dir / "blobs").glob("*.incomplete"):
         partial.unlink(missing_ok=True)
-    forget(repo)
-    return True

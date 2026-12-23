@@ -126,10 +126,16 @@ class ThinkingThroughMlxVlmTests(unittest.TestCase):
             self.assertEqual((text, reasoning), ("Because of the air.", "Light scatters."))
         self.assertIn("<|think|>", prompt)  # Gemma 4 reasons only when it is asked to
 
+    def test_a_closing_tag_without_an_opening_one_ends_the_reasoning(self) -> None:
+        """A model that reasons although Thinking is off (LFM3). A stream has shown the words before the tag comes."""
+        _, text, reasoning = self._run(QWEN38, "I read the result.</think>It is 4.", stream=False, thinkingMode="off")
+        self.assertEqual((text, reasoning), ("It is 4.", "I read the result."))
+
     def test_an_effort_reaches_the_model_only_while_thinking_is_on(self) -> None:
         """Qwen4's template refuses an effort with Thinking off, and the reply then came from a plain transcript."""
         for mode, effort in (({"thinkingMode": "off"}, "off"), ({}, "off"), ({"thinkingMode": "auto"}, "low")):
-            prompt, _, _ = self._both(QWEN4, "</think>Yes.", reasoningEffort="low", **mode)
+            reply = "Yes." if effort == "off" else "</think>Yes."
+            prompt, _, _ = self._both(QWEN4, reply, reasoningEffort="low", **mode)
             self.assertIn(f"Reasoning effort is set to {effort}.", prompt)
 
 

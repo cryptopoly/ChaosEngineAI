@@ -214,11 +214,13 @@ def generate_multimodal(
         raw_text = clean_output(raw_text)
     thinking_mode = request.get("thinkingMode") or "off"
     open_tag, close_tag = reasoning_delimiters_for(loaded_model_ref)
+    # As on the text path: a closing tag with no opening one ends reasoning that the prompt did not ask for.
+    unopened = close_tag in raw_text and open_tag not in raw_text
     think_filter = ThinkingTokenFilter(
         detect_raw_reasoning=(thinking_mode != "off"),
         open_tag=open_tag,
         close_tag=close_tag,
-        starts_inside_reasoning=prompt_opens_reasoning(prompt_text, open_tag),
+        starts_inside_reasoning=unopened or prompt_opens_reasoning(prompt_text, open_tag),
     )
     filter_result = think_filter.feed(raw_text)
     flushed = think_filter.flush()

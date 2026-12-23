@@ -1830,7 +1830,8 @@
       "note": "同時會在此資料夾儲存一份以標題命名的副本。",
       "libraryOnly": null,
       "change": null
-    }
+    },
+    "aceMusicTime": "此時間由 ACE Music 的開發者在 M5 Max 上測得。其他 Mac 需要更長時間，有些要十倍以上。"
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"

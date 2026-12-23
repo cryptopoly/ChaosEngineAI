@@ -34,21 +34,29 @@ class MusicCancelled(WarmWorkerCancelled):
 
 SAFETY_FACTOR = 4.0  # the estimates come from an M4 Max; a slower Mac may take several times as long
 _BASE_S = 30.0
+# ACE Music's estimate is its makers' figure for an M5 Max; an M2 took 19 times that, 5 s per second of song. Its own
+# rule (``music_acemusic_client.STALL_S`` without an event) ends a song that hangs, so the total only has to be generous.
+ACEMUSIC_S_PER_AUDIO_S = 20.0
 STALL_DEFAULT_S = 180.0  # load, encode, diffusion steps and write all send events well inside this
 
 
 def _estimate(model: str | None, seconds: float, variations: int, steps: int | None = None) -> tuple[float, float, dict[str, Any]]:
-    """(warm wall seconds, cold-start seconds, the row's estimates) from the catalog row."""
+    """(warm wall seconds, cold-start seconds, the catalog row)."""
     from backend_service.music_runtime import estimate_run, resolve_variant
 
     run = estimate_run(model, seconds, variations, warm=False, steps=steps)
-    return run["seconds"] - run["coldStartSeconds"], run["coldStartSeconds"], resolve_variant(model)["estimates"]
+    return run["seconds"] - run["coldStartSeconds"], run["coldStartSeconds"], resolve_variant(model)
 
 
 def generate_timeout_s(seconds: float, variations: int, model: str | None = None, steps: int | None = None) -> float:
     """How long a ``generate`` may take in all before the worker is killed: estimate x safety + cold start."""
-    warm, cold, _ = _estimate(model, seconds, variations, steps)
-    return round(_BASE_S + SAFETY_FACTOR * warm + cold, 1)
+    from backend_service.helpers.music import is_acemusic
+
+    warm, cold, variant = _estimate(model, seconds, variations, steps)
+    work = SAFETY_FACTOR * warm
+    if is_acemusic(variant):
+        work = max(work, ACEMUSIC_S_PER_AUDIO_S * float(seconds) * max(1, int(variations)))
+    return round(_BASE_S + work + cold, 1)
 
 
 def stall_limits(seconds: float, variations: int, model: str | None = None, steps: int | None = None) -> dict[str, float]:
@@ -57,8 +65,8 @@ def stall_limits(seconds: float, variations: int, model: str | None = None, step
     ``load`` covers a model load inside the job (and the time before the first event); ``decode`` is the
     VAE decode, which sends no events and grows with the audio length; every other stage sends events.
     """
-    _, cold, est = _estimate(model, seconds, variations, steps)
-    decode = float(est.get("vaeSecondsPerAudioSecond") or 0.1) * float(seconds) * max(1, int(variations))
+    _, cold, variant = _estimate(model, seconds, variations, steps)
+    decode = float(variant["estimates"].get("vaeSecondsPerAudioSecond") or 0.1) * float(seconds) * max(1, int(variations))
     return {
         "load": round(max(STALL_DEFAULT_S, SAFETY_FACTOR * cold + 60.0), 1),
         "decode": round(max(STALL_DEFAULT_S, SAFETY_FACTOR * decode + 60.0), 1),

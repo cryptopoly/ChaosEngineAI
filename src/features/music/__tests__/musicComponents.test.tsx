@@ -357,6 +357,19 @@ describe("MusicStudioTab", () => {
     expect(html).toContain("Measured");
   });
 
+  it("says whose Mac an ACE Music time comes from, and says nothing beside a measured one", () => {
+    const show = (basis: string, pack?: string) => {
+      const estimate = {
+        estimate: { model: "m", seconds: 55, coldStartSeconds: 60, warm: false, peakGb: 25, idleGb: 20, writesMb: 40, modelDiskGb: 10, basis },
+        fit: null, totalGb: 64, queue: { running: null, waiting: [] },
+      };
+      return render(fakeMusic({ selectedVariant: variant({ pack }), runtime: { ...runtime(), acemusic: runtime() }, studio: { ...fakeMusic().studio, estimate } }));
+    };
+    expect(show("estimated", "acemusic")).toContain("timed this on an M5 Max. Other Macs take longer");
+    expect(show("measured", "acemusic")).not.toContain("M5 Max");
+    expect(show("estimated")).not.toContain("M5 Max");
+  });
+
   it("shows the progress with phases, Cancel and the queue line while running", () => {
     const v = variant();
     const form = { ...defaultForm(v), caption: "piano", mode: "instrumental" as const };

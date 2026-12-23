@@ -16,7 +16,7 @@ from unittest import mock
 
 from backend_service import music_acemusic_client as client
 from backend_service import music_acemusic_env as pack
-from backend_service import music_env, music_runtime
+from backend_service import music_client, music_env, music_runtime
 from backend_service.helpers import music as music_helpers
 from backend_service.music_client import MusicCancelled, MusicWorkerError
 from tests.fixtures.local_http import LocalHTTPServer
@@ -177,6 +177,23 @@ class _Stub(BaseHTTPRequestHandler):
         self._reply({"id": f"song-{len(state['calls'])}"})
 
 
+class _Clock:
+    """``time`` for the client under test: each wait of the test's own thread moves the clock by 100 s and runs the
+    next step of the script. Other threads (the idle watches) keep the real one."""
+
+    def __init__(self, script) -> None:
+        self.now, self._script, self._owner = 1000.0, script, threading.current_thread()
+
+    def monotonic(self) -> float:
+        return self.now if threading.current_thread() is self._owner else time.monotonic()
+
+    def sleep(self, seconds: float) -> None:
+        if threading.current_thread() is not self._owner:
+            return time.sleep(seconds)
+        self.now += 100.0
+        self._script()
+
+
 class ServiceClientTests(unittest.TestCase):
     def setUp(self) -> None:
         self.server = LocalHTTPServer(("127.0.0.1", 0), _Stub)
@@ -261,6 +278,34 @@ class ServiceClientTests(unittest.TestCase):
         self.state.update(refuse=None, status="failed", events=[{"seq": 1, "event": "error", "message": "Out of memory."}])
         with self.assertRaisesRegex(MusicWorkerError, "Out of memory"):
             self._generate()
+
+    def _long_song(self, clock: _Clock) -> None:
+        """A 220 s song on a Mac, with the time limit the app gives it."""
+        self.state.update(status="running", events=[])
+        with mock.patch.object(music_env, "lane", return_value="mlx"):
+            timeout = music_client.generate_timeout_s(220, 1, ROW)
+        with mock.patch.object(client, "time", clock):
+            self.service.request("generate", timeout, model="ace-music-v1-flash", caption="warm pop", seconds=220.0,
+                                 seed=7, out_dir=self.tmp.name)
+
+    def test_a_slow_mac_finishes_its_song_as_long_as_events_come(self) -> None:
+        def step() -> None:
+            count = len(self.state["events"]) + 1
+            self.state["events"].append({"seq": count, "event": "lm_progress", "stage": "music", "tokens": 500 * count})
+            if count == 11:  # 1,100 s: an M2 was timed at 1,039 to 1,127 s for this length
+                self.state["status"] = "complete"
+
+        clock = _Clock(step)
+        self._long_song(clock)
+        self.assertEqual(clock.now - 1000.0, 1100.0)
+        self.killed.assert_not_called()
+
+    def test_five_minutes_of_silence_still_stop_a_song(self) -> None:
+        clock = _Clock(lambda: None)
+        with self.assertRaisesRegex(MusicWorkerError, "stopped making progress"):
+            self._long_song(clock)
+        self.assertEqual(clock.now - 1000.0, 400.0)  # the first look after 300 s
+        self.killed.assert_called_once()
 
     def test_a_job_keeps_the_service_between_its_requests(self) -> None:
         with self.service.job():

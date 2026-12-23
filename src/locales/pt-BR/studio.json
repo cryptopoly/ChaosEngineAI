@@ -1830,7 +1830,8 @@
       "note": "Uma cópia com o nome do título também é salva nesta pasta.",
       "libraryOnly": null,
       "change": null
-    }
+    },
+    "aceMusicTime": "Os criadores do ACE Music mediram esse tempo em um M5 Max. Outros Macs demoram mais, alguns mais de dez vezes mais."
   },
   "audioPlayer": {
     "timeOf": "{current} de {total}"

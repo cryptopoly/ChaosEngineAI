@@ -1830,7 +1830,8 @@
       "note": "タイトル名のコピーもこのフォルダに保存されます。",
       "libraryOnly": null,
       "change": null
-    }
+    },
+    "aceMusicTime": "この時間は ACE Music の開発元が M5 Max で計測したものです。ほかの Mac ではもっと長くかかり、10 倍以上かかるものもあります。"
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"

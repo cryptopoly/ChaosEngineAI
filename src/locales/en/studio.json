@@ -1830,7 +1830,8 @@
       "note": "A copy named after the title is saved in this folder too.",
       "libraryOnly": "Music Library only",
       "change": "Change…"
-    }
+    },
+    "aceMusicTime": "The makers of ACE Music timed this on an M5 Max. Other Macs take longer, some more than ten times as long."
   },
   "audioPlayer": {
     "timeOf": "{current} of {total}"

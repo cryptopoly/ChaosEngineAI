@@ -406,6 +406,11 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
           </button>
         }
       />
+      {selectedVariant?.pack === "acemusic" && strip.seconds != null && strip.basis === "estimated" ? (
+        <p className="muted-text music-studio__hint">
+          {t("musicStudio.aceMusicTime", { defaultValue: "The makers of ACE Music timed this on an M5 Max. Other Macs take longer, some more than ten times as long." })}
+        </p>
+      ) : null}
       {hint && !running ? <p className="muted-text music-studio__hint">{hintText[hint]}</p> : null}
     </>
   );

@@ -5,6 +5,7 @@
  */
 import type { RestStepId } from "../../../api/storyboardLead";
 import type { StoryboardProject } from "../../../types";
+import { allLines, lineState } from "../voices/voicesLogic";
 
 export interface RunPicks {
   step: RestStepId;
@@ -31,6 +32,18 @@ export function writerPicksByStep(project: Pick<StoryboardProject, "flow" | "ref
   }
   count.timeline = (project.audio ?? []).filter((clip) => picks.has(clip.id)).length;
   return (Object.keys(count) as RestStepId[]).filter((step) => count[step] > 0).map((step) => ({ step, n: count[step] }));
+}
+
+/**
+ * The film's lines for the run's card (D0260): said in their clips, and spoken by a voice. While the run works, those a
+ * voice is to speak; once it has finished, only those that have their sound (ST-10: a line no voice fits stays silent).
+ */
+export function runLines(project: StoryboardProject, finished: boolean): { inClip: number; voice: number } {
+  const states = allLines(project).map(({ shot, line }) => lineState(project, line, shot));
+  return {
+    inClip: states.filter((state) => state === "inClip").length,
+    voice: states.filter((state) => state !== "inClip" && !(finished && state === "unspoken")).length,
+  };
 }
 
 const storeKey = (projectId: string) => `chaosengine.runCard.dismissed.${projectId}`;

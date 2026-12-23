@@ -2,7 +2,7 @@
  * Why the lead is paused, in the owner's terms (D0230), pure. One reason, one button that solves it: a smaller size
  * when the film's size does not fit, loading the chat model when it did not come back, a fresh thread when the
  * conversation is full, else Carry on. The run's own text (written for the log and the model) is never the
- * sentence: a raw error is kept for Details, and words meant for the model are left out.
+ * sentence: a raw error or the writer's question goes under it (ST-9), and words meant for the model are left out.
  */
 import type { LeadReady } from "../../../api/storyboardLead";
 import type { KeepGoingRun } from "../../../types";
@@ -15,7 +15,7 @@ export type PauseFix = "useSize" | "reload" | "fresh" | "carryOn" | "get";
 export interface LeadPause {
   kind: PauseKind;
   fix: PauseFix;
-  /** A raw error, shown only under Details. */
+  /** What went wrong as the app or the model's runtime said it, or the writer's question: the card's second line. */
   details: string | null;
   /** size: the clips model and the largest size that fits. */
   model?: string | null;
@@ -45,8 +45,8 @@ const KINDS: Record<string, PauseKind> = {
 };
 /** Stops that a size that does not fit can be behind: Carry on would only repeat them. */
 const SIZE_KINDS = new Set<PauseKind>(["owner", "stuck", "long"]);
-/** Stops whose detail is an error of the app or the model's runtime, not words for the model. */
-const RAW_DETAIL = new Set(["gpu_reload_failed", "model_unavailable", "turn_failed", "repeated_error", "calls_unreadable", "context_full", "job_stalled", "step_failed"]);
+/** Stops whose detail is an error of the app or the model's runtime, or a question, not words for the model. */
+const RAW_DETAIL = new Set(["asked_owner", "gpu_reload_failed", "model_unavailable", "turn_failed", "repeated_error", "calls_unreadable", "context_full", "job_stalled", "step_failed"]);
 
 export function leadPause(run: KeepGoingRun | null, ready: LeadReady | null, modelLoaded: boolean, chatInstalled = 1): LeadPause | null {
   if (!run || run.state !== "stopped") return null;

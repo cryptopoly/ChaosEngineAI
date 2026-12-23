@@ -10,6 +10,7 @@ vi.mock("../../../song/SongPanel", async () => {
 });
 
 import { LeadHoldProvider } from "../../../lead/LeadHold";
+import { MusicVideoListProvider } from "../../../projectRoute";
 import type { UseStoryboardResult } from "../../../useStoryboard";
 import { ShotsStep } from "../../ShotsStep";
 import type { FlowStepProps } from "../../stepProps";
@@ -62,7 +63,7 @@ function story(p: StoryboardProject): UseStoryboardResult {
   } as unknown as UseStoryboardResult;
 }
 
-function step(p: StoryboardProject, hold: string | null = null) {
+function step(p: StoryboardProject, hold: string | null = null, songList = false) {
   const props = {
     story: story(p), project: p, timeline: {} as FlowStepProps["timeline"], guide: null,
     deps: { imageGallery: [], videoGallery: [], imageModels: [], videoModels: [], chat: {} },
@@ -72,7 +73,7 @@ function step(p: StoryboardProject, hold: string | null = null) {
   } as FlowStepProps;
   return renderToStaticMarkup(
     <LeadHoldProvider value={hold}>
-      <ShotsStep {...props} />
+      <MusicVideoListProvider value={songList}><ShotsStep {...props} /></MusicVideoListProvider>
     </LeadHoldProvider>,
   );
 }
@@ -176,6 +177,10 @@ describe("Shots step screen", () => {
     expect(html).not.toContain("Use these shots");
   });
 
+  it("a film whose shot list is a music video's has the Song section before a song is attached (ST-2)", () => {
+    expect(step(project(), null, true)).toContain("data-song-panel");
+  });
+
   it("a film cut to a song keeps its Song section and no length target", () => {
     const html = step(project({ song: { path: "media/song.wav" } as StoryboardProject["song"], shots: [shot("a", { stillPrompt: "x", seconds: 4 })] }));
     expect(html).toContain("data-song-panel");
@@ -192,7 +197,7 @@ describe("Shots step screen", () => {
   it("a kept list from the project lead can be used or discarded", () => {
     const p = project({ proposal: { shots: [{ title: "A", stillPrompt: "a", motionPrompt: "", seconds: 5 }], note: "", model: "m", seconds: 1, sawPictures: false } });
     const html = step(p);
-    expect(html).toContain("The project lead wrote 1 shot for this film.");
+    expect(html).toContain("The writer wrote 1 shot for this film.");
     expect(html).toContain("Use them");
   });
 

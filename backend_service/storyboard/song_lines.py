@@ -96,7 +96,7 @@ def song_lines_out(p: Project, folder: Path, a: SongLinesOut) -> None:
         if not 0.5 <= value <= 60:
             raise OpError("A shot is 0.5 to 60 s long.")
         _shot(p, shot_id)
-    fresh = {s.id for s in p.shots if s.active() is not None and s.active().basis == deps.fingerprint(p, s)}  # type: ignore[union-attr]
+    fresh = {s.id: deps.models_in(p, s, t) for s in p.shots if (t := s.active()) is not None and deps.is_fresh(p, s, t)}
     lyric = lyric_lines(p)
     gone = set(beds(p))
     for shot in p.shots:
@@ -112,7 +112,7 @@ def song_lines_out(p: Project, folder: Path, a: SongLinesOut) -> None:
     for shot in p.shots:  # a clip still as long as its shot is only cut shorter: not made again
         take = shot.active()
         if shot.id in fresh and take is not None and (not take.clip or (take.measuredSeconds or 0) >= shot.seconds - SAME):
-            take.basis = deps.fingerprint(p, shot)
+            deps.stamp(p, shot, take, fresh[shot.id])
 
 
 def summary(project: Project) -> dict[str, int]:

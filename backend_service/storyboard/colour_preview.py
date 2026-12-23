@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.storyboard import colour, ffmpeg_bin
+from backend_service.storyboard.media import make_dir, writing
 from backend_service.storyboard.models import Project
 from backend_service.storyboard.render_plan import RenderPlan, ShotInput
 
@@ -44,8 +45,7 @@ def _plan(project: Project, folder: Path) -> RenderPlan:
     data = build_render_plan(project, preview=False, folder=folder)
     data.pop("sidecar_srt", None)
     data["captions_srt"] = data["captions_style"] = None
-    out_dir = folder / "cache" / "colour"
-    out_dir.mkdir(parents=True, exist_ok=True)
+    out_dir = make_dir(folder, "cache/colour")
     data["out_path"] = str(out_dir / "unused.mp4")  # nothing is rendered; the plan only resolves the shots
     return RenderPlan.from_dict(data)
 
@@ -72,13 +72,16 @@ def frame(project: Project, folder: Path, shot_id: str, which: str) -> Path:
     out = out_dir / f"{key}.jpg"
     if out.is_file():
         return out
-    out_dir.mkdir(parents=True, exist_ok=True)
+    make_dir(folder, "cache/colour")
     chain = [f"scale={FRAME_WIDTH}:-2:flags=lanczos"]
     mine = uuid.uuid4().hex[:12]  # two requests for one frame at once (a page's effect runs twice) write their own files
     lut = out_dir / f"{key}.{mine}.cube"
     if part:
-        finisher = colour.Finisher(plan, Path(plan.work_dir), exe)
-        lut.write_text(colour.cube_text(finisher.move_for(shot), plan.colour.look), encoding="utf-8")  # type: ignore[union-attr]
+        finisher = colour.Finisher(plan, make_dir(folder, "cache/render"), exe, folder)
+        with writing(folder):
+            cube = colour.cube_text(finisher.move_for(shot), plan.colour.look)  # type: ignore[union-attr]
+            make_dir(folder, "cache/colour")  # the clips' colours took a while: is the project still there?
+            lut.write_text(cube, encoding="utf-8")
         chain.insert(0, f"lut3d=file={lut.name}:interp=tetrahedral")
     if grain:
         chain.append(colour.grain_filter(grain).replace(":c0f=t", ""))  # one frame: still grain

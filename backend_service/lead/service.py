@@ -25,7 +25,7 @@ _ONE_LEAD = threading.Lock()
 _WATCHED: set[tuple[int, str]] = set()  # (app state, thread) with a thread waiting to send what was kept
 KEPT_POLL_SECONDS = 0.5
 NO_MODEL = "No chat model is loaded. Load one first: it is the writer."
-NOT_STARTED = "Start the lead on Overview first."
+NOT_STARTED = "Press Do the rest for me in this project first."
 
 
 class LeadError(Exception):
@@ -102,7 +102,17 @@ def snapshot(state: Any, project: Any, have: int | None = None) -> dict[str, Any
         "job": _running_job(),
         "notes": notes(project) if str((run or {}).get("stopCode") or "").startswith("complete") else [],
         "rest": _rest_plan(project, state),  # "Do the rest for me": the steps left, for the header
+        "finishing": _finishing(state, sid, project.id),
     }
+
+
+def _finishing(state: Any, sid: str, project_id: str) -> bool:
+    """The owner stopped the run and what it was making is not ready yet (ST-4)."""
+    from backend_service.keep_going.rest_stop import ending
+
+    run = _controller(state).get(sid)
+    return bool(run is not None and run.state == "stopped" and run.stop_code == "user_stopped"
+                and (run.dispatching or ending(project_id)))
 
 
 def _rest_plan(project: Any, state: Any = None) -> dict[str, Any] | None:
@@ -121,7 +131,7 @@ def _refuse_second_lead(controller: Any, sid: str) -> None:
 
     for other in (controller.working_lead(), *filter(lead.is_lead, running_turns())):
         if other is not None and other != sid:
-            raise LeadError("The lead of another project is working. Stop it there first: one lead works at a time.")
+            raise LeadError("Do the rest is working on another project. Stop it there first: it works on one film at a time.")
 
 
 def start(app_request: Any, project: Any, *, grant: str, hours: float, job: str = "lead") -> None:
@@ -132,7 +142,6 @@ def start(app_request: Any, project: Any, *, grant: str, hours: float, job: str 
 
 
 NOTHING_LEFT = "Every step before Export is done. Check the film and export it."
-APP_STEPS = ("style", "cast", "timeline")  # the rest's steps the app does by itself, with no writer
 FINISHED = ("complete", "complete_no_project", "complete_rest")
 
 
@@ -147,10 +156,10 @@ def _start(app_request: Any, project: Any, grant: str, hours: float, job: str = 
     rest = _rest_plan(project, state) if adapter == "rest" else None
     if rest is not None and rest["current"] is None:
         raise LeadError(NOTHING_LEFT)
-    # The rest's style and cast picks and its sound step (lines, ambience and music, all made by the app) need no chat
-    # model; the writing does. A run that will need the writer later is refused now, before it picks anything (design
-    # review B1). B1572: Carry on with only the sound step left ran nothing and said nothing for want of a writer.
-    own_steps = rest is not None and all(s["state"] != "todo" or s["id"] in APP_STEPS for s in rest["steps"])
+    # The app makes the rest's pictures, clips, lines, ambience and music itself; only a step with words to write
+    # (``writes``) needs the chat model. A run that will need the writer later is refused now, before it picks anything
+    # (design review B1). B1572: Carry on with only the sound step left ran nothing and said nothing for want of a writer.
+    own_steps = rest is not None and not any(s["state"] == "todo" and s.get("writes") for s in rest["steps"])
     if state.runtime.loaded_model is None and not chat_room.away(state) and not own_steps:
         raise LeadError(NO_MODEL)
     run = controller.get(sid)
@@ -159,7 +168,7 @@ def _start(app_request: Any, project: Any, grant: str, hours: float, job: str = 
         run = None
     ensure(state, project)
     if run is not None and run.state in ("running", "waiting", "armed") and run.adapter != adapter:
-        raise LeadError("The lead is at work on this film. Stop it first.")
+        raise LeadError("A run is already at work on this film. Stop it first.")
     if run is not None and run.state == "stopped" and run.adapter != adapter:
         controller.forget(sid)  # the other job's run: this one starts afresh on the same thread
         run = None
@@ -176,7 +185,8 @@ def _start(app_request: Any, project: Any, grant: str, hours: float, job: str = 
 
 
 def stop(state: Any, project_id: str) -> None:
-    """Stop: the run ends and the turn in progress is cancelled. A render that is running finishes."""
+    """Stop: the run ends and the turn in progress is cancelled. The picture, clip or sound being made is finished;
+    nothing after it starts (``keep_going/rest_stop.py``)."""
     sid = lead.session_id_for(project_id)
     controller = _controller(state)
     controller.stop(sid, "user_stopped")

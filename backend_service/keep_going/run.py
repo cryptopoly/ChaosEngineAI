@@ -33,7 +33,7 @@ STOP_CODES: dict[str, str] = {
     "complete": "The film looks finished: every shot has a clip, the audio is in and the final film is rendered.",
     "complete_no_project": "The model says it is finished and no job is running.",
     # "Do the rest for me" (WP9): every step before Export is done; or a step the app does itself could not be done.
-    "complete_rest": "Everything before Export is done. The picks the lead made are marked Writer's pick: check the film and export it.",
+    "complete_rest": "Everything before Export is done. The picks the writer made are marked Writer's pick: check the film and export it.",
     "step_failed": "A step could not be done: {detail}",
     "cap_reached": "Reached the limit of {cap} nudges.",
     "no_progress": "Nothing changed after {limit} nudges in a row (no project edit, finished job or new file).",
@@ -55,8 +55,8 @@ STOP_CODES: dict[str, str] = {
     "gpu_reload_failed": "The chat model could not be loaded again after a render: {detail}",
     "job_stalled": "A job has made no progress for {minutes} minutes: {detail}",
     # D0230, a project lead's run: it asked the owner something, or a call needed the owner's decision.
-    "asked_owner": "The lead has a question for you: {detail}",
-    "needs_owner": "The lead needs a decision from you: {detail}",
+    "asked_owner": "The writer has a question for you: {detail}",
+    "needs_owner": "The writer needs a decision from you: {detail}",
 }
 # Stops a Resume can pick up from (the others need a new brief or a new chat).
 RESUMABLE = frozenset(STOP_CODES) - {"complete", "complete_no_project", "complete_rest", "user_message", "context_full",
@@ -137,6 +137,7 @@ class Run:
     turn_pending: bool = False
     dispatching: bool = False
     waiting_thread: bool = False
+    halting: bool = False  # stopped by the owner in the middle of a turn: what its last call starts stops too
     nudge_why: str = "stopped"
     abort: threading.Event = field(default_factory=threading.Event)
     app_request: Any = None

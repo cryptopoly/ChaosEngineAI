@@ -80,7 +80,7 @@ def fake_png(src, name):
 
 
 class ModelAlignedSizeTests(Case):
-    def finished(self, width, height, **defaults):
+    def finished(self, width, height, fingerprint=True, **defaults):
         project = self.new(shots=2, **defaults)
 
         def still(shot, p):
@@ -93,7 +93,11 @@ class ModelAlignedSizeTests(Case):
         batch = Batch(self.store, project.id, "both", still, clip, lambda kind: None, lambda c: None)
         batch.start(project.revision)
         batch.run()
-        return self.store.load(project.id)
+        project = self.store.load(project.id)
+        if not fingerprint:  # an older take, judged by its size alone (one whose fingerprint matches is not, ST-1)
+            for take in (t for s in project.shots for t in s.takes):
+                take.basis = None
+        return project
 
     def test_a_clip_at_the_size_the_model_makes_is_not_stale(self):
         project = self.finished(1248, 704, videoModel=LTX)
@@ -107,13 +111,13 @@ class ModelAlignedSizeTests(Case):
         project = self.finished(1248, 704)
         self.assertEqual(quality.quality(project)["staleShots"], [])
 
-    def test_a_clip_at_another_size_is_still_stale(self):
-        project = self.finished(1920, 1080)
-        self.assertEqual(len(quality.quality(self.op(project, "edit_project", defaults={"videoModel": LTX}))["staleShots"]), 2)
-        self.assertEqual(len(quality.quality(project)["staleShots"]), 2)
-        project = self.finished(1024, 576)  # the model would not make this for 1280 x 720
-        project = self.op(project, "edit_project", defaults={"videoModel": LTX})
-        self.assertEqual(len(quality.quality(project)["staleShots"]), 2)
+    def test_a_clip_at_another_shape_is_stale_and_one_at_another_size_is_kept(self):
+        """D0306: the export fits a clip of the film's shape to the film."""
+        for size, stale in (((1920, 1080), 0), ((1024, 576), 0), ((1024, 1024), 2), ((720, 1280), 2)):
+            for fingerprint in (True, False):
+                project = self.finished(*size, fingerprint=fingerprint)
+                project = self.op(project, "edit_project", defaults={"videoModel": LTX})
+                self.assertEqual(len(quality.quality(project)["staleShots"]), stale, (size, fingerprint))
 
     def test_the_project_size_itself_is_still_right(self):
         project = self.finished(1280, 720)

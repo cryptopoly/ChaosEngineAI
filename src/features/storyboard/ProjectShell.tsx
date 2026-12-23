@@ -18,24 +18,24 @@ import { formatPatch, type VideoFitSource } from "./formatLogic";
 import { shotsFormatOutdates } from "./storyboardLogic";
 import { FLOW_STEP_SCREENS } from "./flow";
 import { DoTheRest, WriterChip } from "./flow/rest/DoTheRest";
+import { hasClipInFilm } from "./flow/pictures/makingLogic";
 import { restHours } from "./flow/rest/restLogic";
 import { navItemId, navItems, neighbours, selectedNavItem, VIEW_TABS, type NavItem } from "./guide/navLogic";
 import { StagePanel } from "./guide/StagePanel";
 import { useStageNames } from "./guide/StageRail";
 import { railStages, shownStage } from "./guide/stageLogic";
 import { useGuide } from "./guide/useGuide";
-import { leadHold } from "./lead/leadGate";
-import { holdReason, LeadHoldNote, LeadHoldProvider } from "./lead/LeadHold";
+import { leadHold, runKeepsBatch } from "./lead/leadGate";
+import { holdReason, LeadHoldNote, LeadHoldProvider, RunKeepsBatchProvider } from "./lead/LeadHold";
 import { leadPause } from "./lead/leadPause";
 import { useLeadReady } from "./lead/useLeadReady";
-import { allLines, linesInClip } from "./voices/voicesLogic";
 import { LeadStatusLine } from "./lead/LeadStatusLine";
-import { readDismissed, writeDismissed, writerPicksByStep } from "./lead/runNotes";
+import { readDismissed, runLines, writeDismissed, writerPicksByStep } from "./lead/runNotes";
 import { leadStatus } from "./lead/leadStatus";
 import { useLead } from "./lead/useLead";
 import type { PlanChatDeps } from "./planChatDeps";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
-import { isMusicVideo, normalizeProjectTab, setProjectName, shownTab, type ProjectTabId } from "./projectRoute";
+import { isMusicVideo, MusicVideoListProvider, normalizeProjectTab, setProjectName, shownTab, useMusicVideoList, type ProjectTabId } from "./projectRoute";
 import { ProjectSettingsPopover } from "./ProjectSettingsPopover";
 import { ProjectShellHeader } from "./ProjectShellHeader";
 import { useStoryboard } from "./useStoryboard";
@@ -109,6 +109,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   const editorProject = Boolean(project?.editor);
   const guide = useGuide(project, backendOnline, rawStory.guide);
   const musicVideo = isMusicVideo(projectId);
+  const songStage = useMusicVideoList(project);
   const [focusShotId, setFocusShotId] = useState<string | null>(null);
   // The stage picked on the navigation row: its sentence and button show while its tab is open.
   // B1576: a music video opened on Shots starts on its Song stage (both live on the Shots tab).
@@ -123,7 +124,9 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   // While the lead works or renders, nothing else heavy starts in this project (D0230): the buttons read the reason
   // and turn themselves off, and a start that slips through does nothing.
   const holdText = holdReason(t, leadHold(leadState));
-  const story = holdText ? { ...rawStory, startBatch: async () => false, resumeBatch: async () => false } : rawStory;
+  const story = holdText
+    ? { ...rawStory, startBatch: async () => false, resumeBatch: async () => false }
+    : leadState.finishing ? { ...rawStory, pausing: true } : rawStory;  // Stop pauses the run's batch after its step (ST-4)
   const render = holdText ? { ...rawRender, start: async () => false } : rawRender;
   // The ready check (the models and what fits), read again when the format, a model or the chat model changes.
   const d = project?.defaults;
@@ -241,7 +244,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   useEffect(() => {
     if (leave) onBack();
   }, [leave, onBack]);
-  const rail = state === "ready" && project && guide && !editorProject ? railStages(guide.stages, { musicVideo }) : null;
+  const rail = state === "ready" && project && guide && !editorProject ? railStages(guide.stages, { musicVideo, songStage }) : null;
   const items = navItems(rail, editorProject);
   const selected = selectedNavItem(items, tab, picked);
   const shown = rail ? shownStage(rail, selected?.kind === "stage" ? selected.rail.stage.id : null) : null;
@@ -262,17 +265,20 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   const runCard = project && !editorProject && leadState.state !== "idle" && leadState.state !== "setup" && runKey !== dismissed ? (
     <div className="project-shell__run-card">
       <LeadStatusLine status={leadState} run={lead.lead?.run ?? null} pause={pause} facts={pauseFacts} busy={lead.busy || story.busy}
+        step={lead.lead?.rest?.current ? stageNames[lead.lead.rest.current] : null}
         onStop={() => void lead.stop()} onCarryOn={() => void carryOn()}
         error={carryRefused ? lead.error : null} writerLoaded={Boolean(deps.chat?.loadedChatModel)}
-        onExport={() => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} onGet={() => deps.onOpenAppTab?.("chat-models")}
+        onExport={tab === "export" ? null : () => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} onGet={() => deps.onOpenAppTab?.("chat-models")}
         onDismiss={() => {
           setDismissed(runKey);
           if (runKey) writeDismissed(project.id, runKey);
         }}
         picks={writerPicksByStep(project)} notes={lead.lead?.notes ?? []} stepNames={stageNames} onStep={(step) => onTab(step)}
-        lines={{ inClip: linesInClip(project), voice: allLines(project).length - linesInClip(project) }} />
+        lines={runLines(project, leadState.state === "finished")}
+        draftClips={project.shots.filter((shot) => hasClipInFilm(shot) && guide?.quality.draftShots.includes(shot.id)).length} />
     </div>
   ) : null;
+  const cardActs = runCard !== null && (leadState.state === "finished" ? tab !== "export" : ["question", "paused", "blocked"].includes(leadState.state));
   // The step line: the stage's own sentence, its place (Step n of 8) and Back and Next.
   // Not on the Board or the Editor (STUDIO-18): the rail already marks the current step, and the line pushed the view down.
   const stepLine = shown && project && guide && !onView ? (
@@ -280,7 +286,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
       position={shownItem && !onView ? { number: stageItems.indexOf(shownItem) + 1, count: stageItems.length } : null}
       prev={around.prev && !onView ? { label: stepLabel(around.prev), onClick: () => around.prev && goTo(around.prev) } : null}
       next={around.next && !onView ? { label: stepLabel(around.next), onClick: () => around.next && goTo(around.next) } : null}
-      view={onView && shownItem ? { label: stepLabel(shownItem), onClick: () => goTo(shownItem) } : null} />
+      view={onView && shownItem ? { label: stepLabel(shownItem), onClick: () => goTo(shownItem) } : null} cardActs={cardActs} />
   ) : null;
   let body: React.ReactNode;
   if (state === "offline") {
@@ -330,6 +336,8 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   return (
     <UnsavedTextContext.Provider value={story.unsaved ?? null}>
       <LeadHoldProvider value={holdText}>
+      <RunKeepsBatchProvider value={runCard !== null && runKeepsBatch(leadState, lead.lead?.run, pause, story.batch)}>
+      <MusicVideoListProvider value={songStage}>
       <div className="content-grid storyboard-page">
         <section className="panel span-2 project-shell" ref={shellRoot}>
           <ProjectShellHeader
@@ -398,6 +406,8 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
           onCancel={() => setFormatAsk(null)}
         />
       ) : null}
+      </MusicVideoListProvider>
+      </RunKeepsBatchProvider>
       </LeadHoldProvider>
     </UnsavedTextContext.Provider>
   );

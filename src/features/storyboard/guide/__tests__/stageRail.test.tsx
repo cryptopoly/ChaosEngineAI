@@ -380,14 +380,22 @@ describe("step bar for a music video", () => {
 
 describe("one bright button a step, and a render you left (design review M2, M4)", () => {
   const story = { busy: false, batch: null, startBatch: vi.fn(), resumeBatch: vi.fn() };
-  function line(guide: StoryboardGuide, id: StoryboardStageId, extra: { currentTab?: ProjectTabId; view?: boolean } = {}) {
+  function line(guide: StoryboardGuide, id: StoryboardStageId, extra: { currentTab?: ProjectTabId; view?: boolean; cardActs?: boolean } = {}) {
     const shown = shownStage(railStages(guide.stages), id)!;
     return renderToStaticMarkup(
       <StagePanel shown={shown} guide={guide} project={project} story={story} onTab={vi.fn()} currentTab={extra.currentTab}
         prev={{ label: "Back", onClick: vi.fn() }} next={{ label: "On", onClick: vi.fn() }}
-        view={extra.view ? { label: "Clips", onClick: vi.fn() } : null} />,
+        view={extra.view ? { label: "Clips", onClick: vi.fn() } : null} cardActs={extra.cardActs} />,
     );
   }
+
+  it("has no bright button while the run's card has one (ST-24)", () => {
+    const done = guideWith(null, { shots: { status: "done", action: null } });
+    expect(line(done, "shots", { currentTab: "shots", cardActs: true })).toMatch(/class="secondary-button stage-rail__next"[^>]*>Next: On</);
+    const todo = line(guideWith("shots"), "shots", { currentTab: "overview", cardActs: true });
+    expect(todo).toMatch(/class="secondary-button stage-rail__button"[^>]*>Suggest shots</);
+    expect(todo).not.toContain("primary-button");
+  });
 
   it("makes Next the bright button once the step is done, and a quiet one before", () => {
     const done = line(guideWith(null, { shots: { status: "done", action: null } }), "shots", { currentTab: "shots" });

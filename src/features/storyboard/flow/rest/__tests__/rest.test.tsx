@@ -84,7 +84,7 @@ const readyOk: LeadReady = {
 };
 const chatLoaded = { chatModels: [{ key: "q", label: "Qwen" }], preferredChatModel: "q", loadedChatModel: "Qwen", onLoadChatModel: vi.fn() } as never;
 const shell = { stepNames: names, project: film, ready: readyOk, chat: chatLoaded };
-const allTodo: RestPlan = { current: "style", steps: (["style", "cast", "shots", "pictures", "clips", "timeline"] as const).map((id) => ({ id, state: "todo" as const })) };
+const allTodo: RestPlan = { current: "style", steps: (["style", "cast", "shots", "pictures", "clips", "timeline"] as const).map((id) => ({ id, state: "todo" as const, ...(id === "shots" ? { writes: true } : {}) })) };
 
 describe("restControl", () => {
   it("starts, runs at a step, has nothing left, or waits for the lead", () => {
@@ -178,11 +178,34 @@ describe("the confirm dialog", () => {
       .toEqual([{ step: "cast", work: { kind: "writeCast" } }]);
   });
 
-  it("needs the writer for everything but the picks, and says which model is missing", () => {
-    const picksOnly = restRows({ current: "style", steps: [{ id: "style", state: "todo" }] }, film, 40);
+  it("counts what the backend says is made again: a new picture for a shot that has one, a full-size clip again", () => {
+    const again: RestPlan = { current: "pictures", steps: [
+      { id: "pictures", state: "todo", shotIds: ["b"] }, { id: "clips", state: "todo", draftIds: [], fullIds: ["a", "b"] }] };
+    expect(restRows(again, film, 40).map((row) => row.work)).toEqual([
+      { kind: "pictures", shotIds: ["b"] }, { kind: "clips", draftIds: [], fullIds: ["a", "b"] }]);
+  });
+
+  it("does not say everything is done before the steps left are read", () => {
+    const html = renderToStaticMarkup(
+      <RestDialog project={film} rest={undefined} stepNames={names} ready={null} chat={chatLoaded} hours={2} onStart={vi.fn()} onCancel={vi.fn()} />,
+    );
+    expect(html).toContain("Reading what is left to do…");
+    expect(html).not.toContain("Every step before Export is done.");
+    expect(html).not.toContain(">Start<");
+  });
+
+  it("needs the writer only for words to write, and says which model is missing", () => {
+    const picks: RestPlan = { current: "style", steps: [{ id: "style", state: "todo" }] };
+    const picksOnly = restRows(picks, film, 40);
     expect(restNeeds(picksOnly)).toEqual({ writer: false, pictures: false, clips: false });
     const all = restRows(allTodo, film, 40);
     expect(restNeeds(all)).toEqual({ writer: true, pictures: true, clips: true });
+    // Pictures and clips made again from words that are there, and the music: no chat model.
+    const again: RestPlan = { current: "pictures", steps: [{ id: "shots", state: "done" }, { id: "pictures", state: "todo", shotIds: ["b"] },
+      { id: "clips", state: "todo", draftIds: [], fullIds: ["b"] }, { id: "timeline", state: "todo" }] };
+    const noChat = { chatLoaded: false, chatInstalled: 0, preferredChat: null, ready: readyOk };
+    expect(restNeeds(restRows(again, film, 40))).toEqual({ writer: false, pictures: true, clips: true });
+    expect(restProblems(restRows(again, film, 40), noChat)).toEqual([]);
     const none = { chatLoaded: false, chatInstalled: 0, preferredChat: null, ready: { ...readyOk, lines: [
       { id: "pictures", level: "stop", code: "not-installed" }, { id: "clips", level: "stop", code: "missing" }] } as LeadReady };
     expect(restProblems(all, none).map((p) => p.kind)).toEqual(["noWriter", "noPictures", "noClips"]);

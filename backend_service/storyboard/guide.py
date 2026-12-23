@@ -87,6 +87,7 @@ def film_key(project: Project) -> str:
 
 def build(project: Project, timeline: Any = None, folder: Path | None = None) -> dict[str, Any]:
     from backend_service.storyboard.coverage import coverage
+    from backend_service.storyboard.deps import picture_unsure
     from backend_service.storyboard.line_fit import late
     from backend_service.storyboard.quality import quality
     from backend_service.storyboard.readiness import readiness
@@ -111,5 +112,7 @@ def build(project: Project, timeline: Any = None, folder: Path | None = None) ->
             "lines": late(project, timeline),
             # B1525 fix D: shots whose clip came from words alone while the film has a look (Export warns)
             "noPicture": clips_without_picture(project),
+            # shots of an older film whose picture may not match the words or the picture model (Pictures and Export say so)
+            "unsurePictures": [shot.id for shot in sorted(project.shots, key=lambda s: s.order) if picture_unsure(project, shot)],
             # D0260: shots whose clip was heard not to say its lines, even after one remake (Clips and Export warn)
             "unheard": [shot.id for shot in sorted(project.shots, key=lambda s: s.order) if mismatched(shot)]}

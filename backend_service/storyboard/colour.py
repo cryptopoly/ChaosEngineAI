@@ -26,6 +26,8 @@ from typing import TYPE_CHECKING, Any, Sequence
 
 import numpy as np
 
+from backend_service.storyboard.media import check_there
+
 if TYPE_CHECKING:  # pragma: no cover
     from backend_service.storyboard.models import Project
     from backend_service.storyboard.render_plan import RenderPlan, ShotInput
@@ -258,8 +260,9 @@ class Finisher:
     """Per render: measures clips (cached on disk by content hash and trims) and writes each shot's LUT on demand,
     only for shots whose intermediate is not cached yet."""
 
-    def __init__(self, plan: "RenderPlan", work: Path, exe: str) -> None:
-        self.plan, self.work, self.exe = plan, work, exe
+    def __init__(self, plan: "RenderPlan", work: Path, exe: str, project: Path | None = None) -> None:
+        """``project``: its folder, when it may be deleted meanwhile (a preview; a render holds it)."""
+        self.plan, self.work, self.exe, self.project = plan, work, exe, project
         self.stats_dir = work / "colour-stats"
         self._stats: dict[str, Stats] = {}
 
@@ -275,7 +278,12 @@ class Finisher:
         except (OSError, ValueError, KeyError, TypeError):
             rgb = sample_rgb(self.exe, shot.video, still=shot.still, start=shot.trim_in, end=shot.trim_out)
             found = Stats.of(rgb)
-            self.stats_dir.mkdir(parents=True, exist_ok=True)
+            if self.project is not None:
+                check_there(self.project)
+            try:
+                self.stats_dir.mkdir(exist_ok=True)
+            except FileNotFoundError:
+                return found  # the project was deleted while its clip was read: nothing to keep
             part = cached.with_name(f"{key}.{uuid.uuid4().hex[:8]}.part")  # a reader never sees half a file
             part.write_text(json.dumps({"mean": found.mean, "std": found.std}), encoding="utf-8")
             try:

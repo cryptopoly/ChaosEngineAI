@@ -11,7 +11,7 @@ import type { StoryboardTooLong } from "../../../api/storyboard";
 import type { StoryboardShot, VariationCount } from "../../../types";
 import { useLeadHold } from "../lead/LeadHold";
 import type { TFn } from "../qualityText";
-import { isBatchRunning, modelsMissingReason } from "../storyboardLogic";
+import { isBatchRunning, modelsMissingReason, runLostFiles } from "../storyboardLogic";
 import { ClipRow } from "./clips/ClipRow";
 import { SizeSwitch } from "./clips/SizeSwitch";
 import {
@@ -34,6 +34,7 @@ import {
 import { basisText, ProgressLine, RunStrip, TimeLine } from "./pictures/parts";
 import { ShotOverlays, useShotRequests, type Overlay } from "./pictures/ShotOverlays";
 import { useFlowEstimates } from "./pictures/useFlowEstimates";
+import { useLostPictures } from "./pictures/useLostPictures";
 import type { FlowStepProps } from "./stepProps";
 
 /** The shots of a "does not fit" answer that are set to this size, by number, and the longest length that fits. */
@@ -60,7 +61,8 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
 
   const shots = project.shots;
   const quality = guide?.quality ?? null;
-  const able = shots.filter(canMakeClip);
+  const gone = useLostPictures(project);
+  const able = shots.filter((s) => canMakeClip(s, gone));
   const ids = able.map((s) => s.id);
   // Two requests price a clip of every shot at each size; each shot's share goes by its length.
   const estimates = useFlowEstimates(project.id, project.revision, {
@@ -70,16 +72,19 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
   const perDraft = perShotClip(estimates.draft, able);
   const perFull = perShotClip(estimates.full, able);
   const own = (shot: StoryboardShot): TimeFigure | null => (shotSize(shot) === "draft" ? perDraft : perFull).get(shot.id) ?? null;
-  const missing = missingClipIds(shots);
+  const missing = missingClipIds(shots, gone);
   const groups = bySize(shots, missing);
   const missingTime = sumTimes(missing.map((id) => own(shots.find((s) => s.id === id)!)));
   const small = smallClipIds(shots, quality).filter((id) => shots.some((s) => s.id === id && !s.locked && s.startFrom !== "upload"));
   const smallTime = sumTimes(small.map((id) => perFull.get(id)));
   const inFilm = shots.filter(hasClipInFilm).length;
-  const noPicture = shots.filter((s) => makesPicture(s) && s.startFrom !== "upload" && s.status !== "missing" && !pickedPicture(s)).length;
-  const runs = [story.batch, ...(story.waitingRuns ?? [])];
+  const noPicture = shots.filter((s) => makesPicture(s) && !pickedPicture(s, gone)).length;
+  // A paused run whose shots lost their files only waits to be cleared: nothing is on its way, and Make is free.
+  const batch = runLostFiles(story.batch, shots) ? null : story.batch;
+  const runs = [batch, ...(story.waitingRuns ?? [])];
   // A live run has the one clock: its bar's time left. The card and the rows show none while it is (review M3).
-  const clockInBar = isBatchRunning(story.batch) || story.batch?.state === "paused";
+  // Its bar carries it on too (Resume): a second Make beside it would make the same clips twice (ST-5).
+  const clockInBar = isBatchRunning(batch) || batch?.state === "paused";
   const target = quality?.target;
   const draftSize = quality?.draftClipSize ?? quality?.draftSize;
   const shape = (target ? { "--flow-ratio": `${target.width} / ${target.height}` } : {}) as CSSProperties;
@@ -89,7 +94,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
   const noModel = modelsMissingReason(estimates.draft ?? estimates.full);
   const off = hold ?? noModel;
   // Shots without a clip in the film that Make leaves out because they are locked.
-  const lockedOut = shots.filter((s) => s.locked && !hasClipInFilm(s) && s.startFrom !== "upload" && (!makesPicture(s) || pickedPicture(s))).length;
+  const lockedOut = shots.filter((s) => s.locked && !hasClipInFilm(s) && s.startFrom !== "upload" && (!makesPicture(s) || pickedPicture(s, gone))).length;
 
   async function makeMissing() {
     // One run per size; the second waits its turn behind the first.
@@ -176,8 +181,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
           </p>
         ) : null}
         <div className="flow-make__actions">
-          {/* A paused run is carried on from its own bar (Resume), never by a second Make. */}
-          {missing.length > 0 ? (story.batch?.state === "paused" ? null : (
+          {missing.length > 0 ? (clockInBar ? null : (
             <button type="button" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined} onClick={() => void makeMissing()}>
               {makeAll}
             </button>
@@ -199,10 +203,14 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
         {small.length > 0 ? (
           <div className="flow-make__notice">
             <span>{t("flow.clips.small", { defaultValue: "{n, plural, one {# shot is set to full size and has a draft in the film.} other {# shots are set to full size and have a draft in the film.}}", n: small.length })}</span>
-            <button type="button" className="secondary-button" disabled={off !== null || story.busy} title={off ?? undefined} onClick={() => void story.startBatch("clip", small, false, false)}>
-              {t("flow.clips.makeSmallFull", { defaultValue: "{n, plural, one {Make it at full size} other {Make them at full size}}", n: small.length })}
-            </button>
-            <TimeLine figure={smallTime} />
+            {clockInBar ? null : (
+              <>
+                <button type="button" className="secondary-button" disabled={off !== null || story.busy} title={off ?? undefined} onClick={() => void story.startBatch("clip", small, false, false)}>
+                  {t("flow.clips.makeSmallFull", { defaultValue: "{n, plural, one {Make it at full size} other {Make them at full size}}", n: small.length })}
+                </button>
+                <TimeLine figure={smallTime} />
+              </>
+            )}
           </div>
         ) : null}
         {overFull ? tooLongNote(overFull, "full") : null}
@@ -212,12 +220,12 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
         const failure = guide?.failures?.find((f) => f.shotId === shot.id && f.kind === "clip") ?? null;
         const notice = notices[shot.id];
         const size = shotSize(shot);
-        const source = pickedPicture(shot);
+        const source = pickedPicture(shot, gone);
         return (
           <ClipRow key={shot.id} project={project} shot={shot} number={index + 1} quality={quality}
             slots={makingSlots(runs, shot, "clip")} failure={failure}
             count={counts[shot.id] ?? 2} onCount={(n) => setCounts((c) => ({ ...c, [shot.id]: n }))}
-            perClip={own(shot)} perFullClip={perFull.get(shot.id) ?? null} hold={hold} makeOff={off} busy={story.busy} noClock={clockInBar}
+            perClip={own(shot)} perFullClip={perFull.get(shot.id) ?? null} hold={hold} makeOff={off} busy={story.busy} noClock={clockInBar} pictureLost={gone.has(shot.id)}
             notice={notice ? <p className="muted-text" role="status">{notice}</p> : null}
             onSize={(next) => void story.op("set_clip_size", { size: next, shotIds: [shot.id] })}
             onPick={(clip) => void pick(shot, clip)}
@@ -231,6 +239,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
             onOpen={(takeId) => setOverlay({ kind: "view", shotId: shot.id, takeId, prefer: "clip" })}
             onTakes={() => setOverlay({ kind: "takes", shotId: shot.id })}
             onGoPictures={() => onTab("pictures")}
+            onEdit={() => setOverlay({ kind: "edit", shotId: shot.id })}
             onKeepMusic={(keep) => void story.op("edit_shot", { shotId: shot.id, keepClipMusic: keep })}
             onLinesVoice={(lineIds) => void story.op("line_voice", { shotId: shot.id, lineIds })}
             onRemake={() => void story.startBatch("redo-clip", [shot.id], false, false)} />

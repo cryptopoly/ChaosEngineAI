@@ -170,6 +170,7 @@ class ProjectChoiceTests(unittest.TestCase):
         clip.parent.mkdir(parents=True)
         clip.write_bytes(b"x")
         png(self.folder / "media/brand/logo.png")
+        (self.folder / "project.json").write_text("{}", encoding="utf-8")
 
     def test_colours_follow_the_style_palette_and_keep_contrast(self):
         p = _project()

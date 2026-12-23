@@ -249,6 +249,21 @@ test.describe("shot variations", () => {
     await expect(row.getByRole("group", { name: /^Clip \d of 2$/ })).toHaveCount(0);
   });
 
+  test("8. A run started before the first start is answered shows as waiting too (FE-19)", async ({ page, request }) => {
+    const film = await sampleFilm(request, "Variations answered late");
+    const runs = await mockVariationRuns(page, film, 2_000);
+    await openProject(page, film.name, "Pictures");
+    await page.locator("[data-shot-row]").nth(1).getByRole("button", { name: "More pictures" }).click();
+    await expect.poll(() => runs.starts.length).toBe(1);
+    await openProjectTab(page, "Clips");
+    const row = page.locator("[data-shot-row]").first();
+    await row.getByRole("button", { name: "More clips" }).click();
+    await expect.poll(() => runs.starts.length).toBe(2);
+    // The bar follows the first run once both are answered; the second one's steps are still on the row then.
+    await expect(page.locator(".batch-bar")).toContainText("1 more run waiting");
+    await expect(row.getByRole("group", { name: "Clip 1 of 2" })).toContainText("Waiting");
+  });
+
   test.describe("at 375 px wide", () => {
     test.use({ viewport: { width: 375, height: 812 } });
 

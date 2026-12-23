@@ -10,14 +10,16 @@ measures 4.0417 s and not the rounded container duration.
 
 from __future__ import annotations
 
-import hashlib
 import os
 import re
 import shutil
 import subprocess
 import time
+from contextlib import contextmanager
 from pathlib import Path
+from typing import Iterator
 
+from backend_service.helpers.atomic_file import sha256_file
 from backend_service.storyboard.ffmpeg_bin import PROTOCOLS
 from backend_service.storyboard.models import check_rel_path
 
@@ -132,14 +134,6 @@ def read_file(path: Path) -> bytes:
     raise AssertionError("unreachable")
 
 
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
 def _link_or_copy(src: Path, dest: Path) -> None:
     tmp = dest.with_name(dest.name + ".part")
     if tmp.exists():
@@ -154,6 +148,48 @@ def _link_or_copy(src: Path, dest: Path) -> None:
     if not linked:
         shutil.copyfile(src, tmp)
     os.replace(tmp, dest)
+
+
+REFUSED = ("The system refused a new file in this project's folder. Close other programs that have its files open, "
+           "check that the folder is not read-only, then try again.")
+
+
+def check_there(folder: Path) -> None:
+    """``ProjectNotFound`` when the project was deleted. Its ``project.json`` goes first: on Windows a file that is open
+    keeps the rest of the folder, and work still going must not write there."""
+    if not (folder / "project.json").is_file():
+        from backend_service.storyboard.store import ProjectNotFound  # the store imports this module
+
+        raise ProjectNotFound(f"Unknown project '{folder.name}'.")
+
+
+@contextmanager
+def writing(folder: Path) -> Iterator[None]:
+    """Writes into a project's folder: one the system refuses is a plain ``MediaError``, not a raw PermissionError."""
+    try:
+        yield
+    except PermissionError as exc:
+        refused = str(exc.filename or folder)
+        if not refused.startswith((str(folder), str(folder.resolve()))):
+            raise  # another file, such as a program that may not run
+        check_there(folder)
+        raise MediaError(REFUSED) from exc
+
+
+def make_dir(folder: Path, sub: str) -> Path:
+    """``folder/sub`` in a project, made when it is not there. Never the project's own folder: work still going when its
+    project was deleted must not write it again, and gets ``ProjectNotFound``."""
+    check_there(folder)
+    path = folder
+    try:
+        with writing(folder):
+            for part in sub.split("/"):
+                path = path / part
+                path.mkdir(exist_ok=True)
+    except FileNotFoundError:
+        check_there(folder)
+        raise  # a path too long for Windows
+    return path
 
 
 def _media_dest(folder: Path, rel_dest: str) -> Path:
@@ -173,10 +209,9 @@ def ingest(folder: Path, src: Path, rel_dest: str) -> str:
 
 def stage(folder: Path, src: Path) -> Path:
     """Link or copy ``src`` into ``folder/cache/incoming`` (the slow part of an import, done without the lock)."""
-    incoming = folder / "cache" / "incoming"
-    incoming.mkdir(parents=True, exist_ok=True)
-    dest = incoming / f"{os.urandom(8).hex()}{src.suffix.lower()}"
-    _link_or_copy(src, dest)
+    dest = make_dir(folder, "cache/incoming") / f"{os.urandom(8).hex()}{src.suffix.lower()}"
+    with writing(folder):
+        _link_or_copy(src, dest)
     return dest
 
 
@@ -192,9 +227,7 @@ def fit_picture(folder: Path, src: Path, width: int, height: int) -> Path | None
             if img.width < width or img.height < height or (img.width, img.height) == (width, height):
                 return None
             small = ImageOps.fit(img, (width, height), Image.Resampling.LANCZOS)
-            incoming = folder / "cache" / "incoming"
-            incoming.mkdir(parents=True, exist_ok=True)
-            dest = incoming / f"{os.urandom(8).hex()}.png"
+            dest = make_dir(folder, "cache/incoming") / f"{os.urandom(8).hex()}.png"
             small.save(dest)
             return dest
     except (OSError, ValueError):

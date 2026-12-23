@@ -88,7 +88,7 @@ export const CLIP_SECONDS = 90;
  * Answer the estimate and the batch routes of project `film` (and add the finished stand-in batch to its record). A run
  * started while the first one runs waits its turn (`queued`), as the backend's turns make it, until it is cancelled.
  */
-export async function mockVariationRuns(page: Page, film: Film): Promise<VariationRuns> {
+export async function mockVariationRuns(page: Page, film: Film, firstAnswerMs = 0): Promise<VariationRuns> {
   type Run = Record<string, unknown> & { id: string; state: string; results: Array<Record<string, unknown>> };
   const runs: VariationRuns & { record: Run | null; waiting: Run[] } = {
     starts: [], cancels: [], estimates: [], record: null, waiting: [], finish: () => undefined,
@@ -137,6 +137,7 @@ export async function mockVariationRuns(page: Page, film: Film): Promise<Variati
       made = runs.record = record(body, "running", []);
     }
     const latest = await loadFilm(page.request, film.id);
+    if (runs.starts.length === 1 && firstAnswerMs > 0) await new Promise((done) => setTimeout(done, firstAnswerMs));
     await route.fulfill({ json: { batch: made, revision: latest.revision, batchId: made.id } });
   });
 

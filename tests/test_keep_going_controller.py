@@ -565,6 +565,26 @@ class PersistenceTests(Base):
         self.ctrl.resume(SID, app_request=object())
         self.assertEqual((self.state().state, self.hooks.turns), ("waiting", []))
 
+    def test_no_key_in_what_stopped_a_run(self):
+        """ST-9: the card shows the error as it came, so a token in it is hidden before it is saved, logged or shown."""
+        token, word = "hf" + "_" + "Zq7" * 6, "hunter" + "2"
+        self.begin()
+        self.finish(error=f"401 for {token}")  # one failed turn: tried again, and the error is kept with the run
+        self.assertEqual(self.state().last_error, ["chat", "401 for hf_***"])
+        self.assertNotIn(token[:12], self.path.read_text())
+        self.ctrl.stop(SID, "turn_failed", "x" * 593 + f" {token} and password: {word}")
+        status = self.ctrl.status(SID)
+        self.assertTrue(status["stopDetail"].endswith(" hf_***"))
+        for text in (self.path.read_text(), str(status), str(self.hooks.logs)):
+            self.assertNotIn(token[:12], text)
+            self.assertNotIn(word, text)
+        # A run an older version saved with one: hidden once it is read.
+        data = json.loads(self.path.read_text())
+        data["runs"][SID].update(stop_detail=f"bad {token}", stop_reason=f"The chat model failed: bad {token}")
+        self.path.write_text(json.dumps(data))
+        status = self.make().status(SID)
+        self.assertEqual((status["stopDetail"], status["stopReason"]), ("bad hf_***", "The chat model failed: bad hf_***"))
+
     def test_a_broken_file_is_ignored(self):
         self.path.write_text("{not json")
         self.assertIsNone(self.make().get(SID))

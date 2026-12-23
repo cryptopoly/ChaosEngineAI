@@ -39,6 +39,9 @@ export interface LeadSnapshot {
   notes: LeadNote[];
   /** "Do the rest for me": the steps it goes through, and the first one not done (null: all done or skipped). */
   rest?: RestPlan | null;
+  /** Stop was pressed and what was being made is not ready yet: it is kept, and nothing starts after it (ST-4).
+   *  Optional: older backends do not send it. */
+  finishing?: boolean;
 }
 
 export type RestStepId = "style" | "cast" | "shots" | "pictures" | "clips" | "timeline";
@@ -47,6 +50,12 @@ export interface RestPlan {
   steps: Array<{
     id: RestStepId;
     state: "done" | "skipped" | "todo";
+    /** Words are missing on this step, so it needs the chat model; every other step the app does alone. */
+    writes?: boolean;
+    /** The shots whose picture (`shotIds`) and clip (by size) the run makes, those made again among them. */
+    shotIds?: string[];
+    draftIds?: string[];
+    fullIds?: string[];
     /** The sound step (B1489): the spoken lines left, whether the music follows, why none can be spoken here. */
     lines?: number;
     music?: boolean;

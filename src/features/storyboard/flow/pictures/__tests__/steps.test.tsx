@@ -68,12 +68,12 @@ const quality = {
   takes: {},
 } as unknown as StoryboardQuality;
 
-function mount(Step: typeof PicturesStep, shots: StoryboardShot[], guide: Partial<StoryboardGuide> = {}) {
+function mount(Step: typeof PicturesStep, shots: StoryboardShot[], guide: Partial<StoryboardGuide> = {}, batch: unknown = null) {
   const p = { ...project(shots), references: { styles: [], characters: [], places: [] } } as unknown as FlowStepProps["project"];
   const story = {
     op: vi.fn(async () => true),
     startBatch: vi.fn(async () => true),
-    batch: null,
+    batch,
     waitingRuns: [],
     busy: false,
   } as unknown as FlowStepProps["story"];
@@ -105,6 +105,13 @@ describe("the Pictures step", () => {
     const time = all(m.tree(), (el) => typeof el.props.what === "string")[0].props as { what: string; figure: unknown };
     expect(time.what).toBe("1 picture with Picture model");
     expect(time.figure).toEqual({ seconds: 30, measured: true });
+  });
+
+  it("offers no second Make while a run works or waits to be resumed: it would make the same pictures twice (ST-5)", () => {
+    for (const state of ["queued", "running", "paused"]) {
+      const m = mount(PicturesStep, shots(), {}, { id: "b1", state, results: [{ shotId: "a", kind: "still", state: "queued" }] });
+      expect(button(m.tree(), "Make a picture for")).toBeUndefined();
+    }
   });
 
   it("Variations sends more-stills at full size with the count picked on the row", () => {
@@ -219,6 +226,14 @@ describe("the Clips step", () => {
     expect(m.story.startBatch.mock.calls).toEqual([["clip", ["a"], false, true], ["clip", ["b"], false, false]]);
   });
 
+  it("offers no second Make while a run works or waits to be resumed: it would make the same clips twice (ST-5)", () => {
+    for (const state of ["queued", "running", "paused"]) {
+      const m = mount(ClipsStep, shots(), {}, { id: "b1", state, results: [{ shotId: "a", kind: "clip", state: "queued" }] });
+      expect(button(m.tree(), "Make a clip for")).toBeUndefined();
+      expect(button(m.tree(), "Make it at full size")).toBeUndefined();
+    }
+  });
+
   it("switches every shot's size, or one shot's", () => {
     const m = mount(ClipsStep, shots());
     const all1 = all(m.tree(), (el) => el.type === SizeSwitch)[0].props as { value: unknown; onChange: (s: string) => void };
@@ -268,7 +283,7 @@ describe("the Clips step", () => {
     const props: ClipRowProps = {
       project: { id: "p" } as never, shot: s, number: 1, quality, slots: [], failure: null, count: 2, onCount: vi.fn(),
       perClip: { seconds: 40, measured: false }, perFullClip: { seconds: 90, measured: false }, hold: null, makeOff: null, busy: false,
-      onSize: vi.fn(), onPick: vi.fn(), onMore: vi.fn(), onFull: vi.fn(), onRetry: vi.fn(), onOpen: vi.fn(), onTakes: vi.fn(), onGoPictures: vi.fn(),
+      onSize: vi.fn(), onPick: vi.fn(), onMore: vi.fn(), onFull: vi.fn(), onRetry: vi.fn(), onOpen: vi.fn(), onTakes: vi.fn(), onGoPictures: vi.fn(), onEdit: vi.fn(),
     };
     const html = renderToStaticMarkup(<ClipRow {...props} />);
     expect(html).toContain("Starts from picture 1.");
@@ -286,11 +301,17 @@ describe("the Clips step", () => {
     const props = {
       project: { id: "p" } as never, shot: s, number: 2, quality, slots: [], failure: null, count: 2, onCount: vi.fn(),
       perClip: null, perFullClip: null, hold: null, makeOff: null, busy: false,
-      onSize: vi.fn(), onPick: vi.fn(), onMore: vi.fn(), onFull: vi.fn(), onRetry: vi.fn(), onOpen: vi.fn(), onTakes: vi.fn(), onGoPictures: vi.fn(),
+      onSize: vi.fn(), onPick: vi.fn(), onMore: vi.fn(), onFull: vi.fn(), onRetry: vi.fn(), onOpen: vi.fn(), onTakes: vi.fn(), onGoPictures: vi.fn(), onEdit: vi.fn(),
     } as ClipRowProps;
     const html = renderToStaticMarkup(<ClipRow {...props} />);
     expect(html).toContain(">New clips<");
     expect(html).toContain('aria-label="New clips of shot 2"');
     expect(html).toContain("Full size</span>"); // the clip's own tile says the size it is
+    // Made at the full size of a smaller film (D0306): its size, and the way to a full-size one.
+    const label = { pass: "final", draft: false, still: null, clip: { width: 1280, height: 720 }, stillStale: false, clipStale: false, clipSize: "full", smaller: true } as const;
+    const smaller = renderToStaticMarkup(<ClipRow {...props} quality={{ ...quality, takes: { [s.id]: { t1: label } } } as never} />);
+    expect(smaller).toContain("1280 × 720</span>");
+    expect(smaller).toContain("Make at full size");
+    expect(html).not.toContain("Make at full size");
   });
 });

@@ -10,14 +10,14 @@ import { useTranslation } from "react-i18next";
 import type { VariationCount } from "../../../types";
 import { useLeadHold } from "../lead/LeadHold";
 import type { TFn } from "../qualityText";
-import { isBatchRunning, modelsMissingReason } from "../storyboardLogic";
-import { canMoreStills } from "../variations/variationsLogic";
+import { isBatchRunning, modelsMissingReason, runLostFiles } from "../storyboardLogic";
 import {
   defaultPictureCount,
   hasAnyPicture,
   hasWords,
   hasClipInFilm,
   hasPictureInFilm,
+  lostFiles,
   makesPicture,
   makingSlots,
   missingPictureIds,
@@ -29,6 +29,7 @@ import { basisText, ProgressLine, RunStrip, TimeLine } from "./pictures/parts";
 import { PictureRow } from "./pictures/PictureRow";
 import { ShotOverlays, useShotRequests, type Overlay } from "./pictures/ShotOverlays";
 import { useFlowEstimates } from "./pictures/useFlowEstimates";
+import { useLostPictures } from "./pictures/useLostPictures";
 import type { FlowStepProps } from "./stepProps";
 
 export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpenShot }: FlowStepProps) {
@@ -43,24 +44,28 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
 
   const shots = project.shots;
   const quality = guide?.quality ?? null;
-  const missing = missingPictureIds(shots);
+  const gone = useLostPictures(project);
+  const missing = missingPictureIds(shots, gone);
   // Counted as the step bar counts (review m6): the shots that make a picture of their own.
   const own = shots.filter(makesPicture);
-  const done = own.filter(hasPictureInFilm).length;
-  const varied = shots.filter((s) => canMoreStills(s)).map((s) => s.id);
+  const done = own.filter((s) => hasPictureInFilm(s, gone)).length;
+  const varied = own.map((s) => s.id);
   // One request prices a picture: the film's picture model at the film's size, as every picture here is made.
   const estimates = useFlowEstimates(project.id, project.revision, {
     picture: varied.length > 0 ? { what: "more-stills", shotIds: varied, count: 1, draft: false } : null,
   });
   const each = perPicture(estimates.picture);
   const model = estimates.picture?.imageModel ?? null;
-  const runs = [story.batch, ...(story.waitingRuns ?? [])];
+  // A paused run whose shots lost their files only waits to be cleared: nothing is on its way, and Make is free.
+  const batch = runLostFiles(story.batch, shots) ? null : story.batch;
+  const runs = [batch, ...(story.waitingRuns ?? [])];
   // A live run has the one clock: its bar's time left. The card and the rows show none while it is (review M3).
-  const clockInBar = isBatchRunning(story.batch) || story.batch?.state === "paused";
+  // Its bar carries it on too (Resume): a second Make beside it would make the same pictures twice (ST-5).
+  const clockInBar = isBatchRunning(batch) || batch?.state === "paused";
   const noModel = modelsMissingReason(estimates.picture);
   const off = hold ?? noModel;
   // Shots that still need a picture but that Make leaves out: no words yet, or locked.
-  const needing = shots.filter((s) => s.startFrom === "generate" && s.status !== "missing" && !hasAnyPicture(s));
+  const needing = own.filter((s) => !hasAnyPicture(s) || lostFiles(s, gone).picture);
   const noWords = needing.filter((s) => !s.locked && !hasWords(s));
   const lockedOut = needing.filter((s) => s.locked).length;
   const numberOf = (id: string) => shots.findIndex((s) => s.id === id) + 1;
@@ -102,8 +107,7 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
       <RunStrip story={story} hold={hold} step="pictures" onTab={onTab} />
       <section className="flow-make__card" aria-label={t("flow.pictures.title", { defaultValue: "Pictures" })}>
         <ProgressLine text={t("flow.pictures.progress", { defaultValue: "{n} of {total} shots have a picked picture.", n: done, total: own.length })} done={done} total={own.length}>
-          {/* A paused run is carried on from its own bar (Resume), never by a second Make. */}
-          {missing.length > 0 && story.batch?.state !== "paused" ? (
+          {missing.length > 0 && !clockInBar ? (
             <button type="button" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined}
               onClick={() => void story.startBatch("still", missing, false, false)}>
               {makeAll}
@@ -149,7 +153,8 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
           <PictureRow key={shot.id} project={project} shot={shot} number={index + 1} quality={quality}
             slots={makingSlots(runs, shot, "still")} failure={failure}
             count={counts[shot.id] ?? defaultPictureCount(project, shot)} onCount={(n) => setCounts((c) => ({ ...c, [shot.id]: n }))}
-            perPicture={each} hold={hold} makeOff={off} busy={story.busy} noClock={clockInBar}
+            perPicture={each} hold={hold} makeOff={off} busy={story.busy} noClock={clockInBar} pictureLost={gone.has(shot.id)}
+            unsure={guide?.unsurePictures?.includes(shot.id)} onKeep={() => void story.op("pick_take", { shotId: shot.id, takeId: shot.activeTake ?? "" })}
             notice={notice ? (
               <div className="flow-make__notice" role="status">
                 <span className="muted-text">{notice.text}</span>

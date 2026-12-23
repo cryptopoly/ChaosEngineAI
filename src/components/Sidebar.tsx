@@ -222,11 +222,11 @@ export function Sidebar({
                           className="nav-dot"
                           role="img"
                           aria-label={t("sidebar.leadWaiting", {
-                            defaultValue: "{n, plural, one {A project lead is waiting for you} other {# project leads are waiting for you}}",
+                            defaultValue: "{n, plural, one {Do the rest is waiting for you} other {Do the rest is waiting for you in # projects}}",
                             n: leadsWaiting,
                           })}
                           title={t("sidebar.leadWaiting", {
-                            defaultValue: "{n, plural, one {A project lead is waiting for you} other {# project leads are waiting for you}}",
+                            defaultValue: "{n, plural, one {Do the rest is waiting for you} other {Do the rest is waiting for you in # projects}}",
                             n: leadsWaiting,
                           })}
                         />

@@ -47,7 +47,7 @@ class RevisionOnly(_Body):
 
 
 class BatchRequest(_Body):
-    revision: int
+    revision: int | None  # null: for the project as it is now (a start asked again after the run in front saved)
     what: Literal["still", "clip", "both", "final", "redo-clip", "redo-still", "more-stills", "more-clips"] = "both"
     shotIds: list[str] | None = Field(None, max_length=500)
     force: bool = False
@@ -568,7 +568,7 @@ def export_captions(project_id: str) -> dict[str, Any]:
             raise HTTPException(status_code=400, detail=(
                 f"The captions start after the film ends ({timeline.total:.1f} s). Make the clips under them first."))
         raise HTTPException(status_code=400, detail="There are no captions to export.")
-    path = captions.write_srt(project, store.folder(project_id), items)
+    path = _guard(captions.write_srt, project, store.folder(project_id), items)
     return {"file": f"exports/{path.name}", "cues": len(items)}
 
 

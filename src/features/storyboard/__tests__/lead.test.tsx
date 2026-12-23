@@ -5,7 +5,8 @@
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { LeadReady, LeadSnapshot } from "../../../api/storyboardLead";
+import type { LeadNote, LeadReady, LeadSnapshot } from "../../../api/storyboardLead";
+import studioWords from "../../../locales/en/studio.json";
 import type { ChatMessage, KeepGoingRun, StoryboardProject, StudioPlan } from "../../../types";
 import { leadPause } from "../lead/leadPause";
 import { pauseShort } from "../lead/leadPauseText";
@@ -13,7 +14,7 @@ import { jobWhat, jobWhatText } from "../lead/jobWhat";
 import { leadStatus, minutesLeft } from "../lead/leadStatus";
 import { restControl } from "../flow/rest/restLogic";
 import { LeadStatusLine } from "../lead/LeadStatusLine";
-import { readDismissed, writeDismissed, writerPicksByStep } from "../lead/runNotes";
+import { readDismissed, runLines, writeDismissed, writerPicksByStep } from "../lead/runNotes";
 import { leadIsBusy, restKey } from "../lead/useLead";
 import { cardStatus } from "../useStoryboardProjects";
 
@@ -88,6 +89,8 @@ describe("the lead's state, worked out by the app", () => {
     expect(leadIsBusy(snapshot({ run: run({ state: "stopped" }) }))).toBe(false);
     expect(leadIsBusy(snapshot({ turn: { running: true, plans: [], partial: null } }))).toBe(true);
     expect(leadIsBusy(snapshot({ kept: [answer] }))).toBe(true);
+    // ST-4: read at the working pace until what Stop left in progress is ready.
+    expect(leadIsBusy(snapshot({ run: run({ state: "stopped" }), finishing: true }))).toBe(true);
   });
 
   it("an answer kept while the model is away: the question is answered, the render is what goes on", () => {
@@ -108,12 +111,12 @@ describe("the run's status card", () => {
   }
   const rest = (over: Partial<KeepGoingRun> = {}) => run({ job: "rest", ...over } as Partial<KeepGoingRun>);
 
-  it("working: the sentence and Stop, named for Do the rest (an older lead run keeps its name)", () => {
+  it("working: the sentence and Stop, named for Do the rest (an older version's run too)", () => {
     const html = line(snapshot({ run: rest(), turn: { running: true, plans: [], partial: null } }));
     expect(html).toContain("<strong>Do the rest</strong>");
     expect(html).toContain("Working out the next step");
     expect(html).toContain(">Stop<");
-    expect(line(snapshot({ run: run(), turn: { running: true, plans: [], partial: null } }))).toContain("<strong>Lead</strong>");
+    expect(line(snapshot({ run: run(), turn: { running: true, plans: [], partial: null } }))).toContain("<strong>Do the rest</strong>");
   });
 
   it("rendering says the writer is resting, with the time left and how long it keeps going", () => {
@@ -121,7 +124,7 @@ describe("the run's status card", () => {
       run: rest({ phase: "gpu_swap", grant: { mode: "auto", until: 9, secondsLeft: 5 * 3600 + 40 * 60 } }), resting: true,
       job: { id: "j", label: "render", state: "running", progress: { phase: "clip 2 of 4", etaSeconds: 380 } } as never,
     }));
-    expect(html).toContain("Making clip 2 of 4 · about 6 min left. The lead is resting.");
+    expect(html).toContain("Making clip 2 of 4 · about 6 min left. The writer is resting.");
     expect(html).toContain("Keeps going by itself · 5 h 40 min left.");
     expect(html).toContain(">Stop<");
   });
@@ -132,7 +135,7 @@ describe("the run's status card", () => {
       job: { id: "j", label: "render", state: "running", progress: { phase: "clip 2 of 4", etaSeconds: 380 } } as never,
     }));
     const live = html.match(/<p class="sr-only" role="status" aria-live="polite">(.*?)<\/p>/)?.[1] ?? "";
-    expect(live).toBe("Do the rest · Making clip 2 of 4. The lead is resting.");
+    expect(live).toBe("Do the rest · Making clip 2 of 4. The writer is resting.");
     expect(html.match(/aria-live/g)).toHaveLength(1);
   });
 
@@ -167,7 +170,16 @@ describe("the run's status card", () => {
     expect(line(snapshot({ run: rest(), turn: { running: true, plans: [], partial: null } }), ready(), true, 1, vi.fn())).not.toContain('aria-label="Dismiss"');
   });
 
-  it("a pause has the one button that solves it, and no raw error on the card", () => {
+  it("after Stop it says what is still being finished, then that it is paused (ST-4)", () => {
+    const stopped = { run: rest({ state: "stopped", stopCode: "user_stopped" }) };
+    const html = line(snapshot({ ...stopped, finishing: true }));
+    expect(html).toContain("Stopping. What is being made now is finished first; nothing starts after it.");
+    expect(html).toContain(">Carry on<");
+    expect(html).not.toContain(">Stop<");
+    expect(line(snapshot(stopped))).toContain("Paused: you stopped it.");
+  });
+
+  it("a pause has the one button that solves it, and no words meant for the model on the card", () => {
     const stopped = (stopCode: string, stopDetail: string | null, r = ready(), loaded = true, installed = 1) =>
       line(snapshot({ run: rest({ state: "stopped", stopCode, stopDetail, turnRunning: false }) }), r, loaded, installed);
     const wontfit = ready({ lines: [{ id: "clips", level: "stop", code: "wontfit", model: "Wan", fitsAt: "720p" }] });
@@ -178,7 +190,7 @@ describe("the run's status card", () => {
     const reload = stopped("gpu_reload_failed", "RuntimeError: [metal] Command buffer execution failed", ready(), false);
     expect(reload).toContain("Paused: the chat model did not load again.");
     expect(reload).toContain(">Load the model again<");
-    expect(reload).not.toContain("RuntimeError");
+    expect(reload).toMatch(/data-testid="run-details"[^>]*>RuntimeError: \[metal\]/);
     // No render unloaded it (design review B1): never "after the render".
     const notLoaded = stopped("model_unavailable", "no model", ready(), false, 2);
     expect(notLoaded).toContain("Paused: the chat model is not loaded.");
@@ -191,6 +203,45 @@ describe("the run's status card", () => {
       expect(stopped(code, "x")).not.toMatch(/nudge|turns in a row|limit|\d+ of \d+/i);
     }
   });
+});
+
+describe("what stopped a run is on its card (ST-9)", () => {
+  const card = (stopCode: string, stopDetail: string | null, step: string | null) => {
+    const snap = snapshot({ run: run({ job: "rest", state: "stopped", stopCode, stopDetail, turnRunning: false } as Partial<KeepGoingRun>) });
+    return renderToStaticMarkup(
+      <LeadStatusLine status={leadStatus(snap, true)} run={snap.run} busy={false} pause={leadPause(snap.run, ready(), true, 1)} step={step}
+        facts={{ size: "720p" }} onStop={vi.fn()} onCarryOn={vi.fn()} onExport={vi.fn()} onUseSize={vi.fn()} onReload={vi.fn()} onGet={vi.fn()} />,
+    );
+  };
+
+  it("names the step and says what went wrong under the sentence", () => {
+    const step = card("step_failed", "Some clips could not be made. Check them on the Clips step.", "Clips");
+    expect(step).toContain("<strong>Do the rest</strong> · Clips · Paused: a step could not be done.");
+    expect(step).toMatch(/data-testid="run-details"[^>]*>Some clips could not be made\. Check them on the Clips step\.</);
+    expect(step).toContain('aria-live="polite">Do the rest · Clips · Paused: a step could not be done.</p>');
+    expect(card("turn_failed", "The model ran out of memory", "Shots")).toContain(">The model ran out of memory<");
+    expect(card("asked_owner", "Is the dragon red or green?", "Shots")).toContain(">Is the dragon red or green?<");
+    expect(card("no_progress", null, "Shots")).toContain("Do the rest</strong> · Shots · Paused: the writer is stuck.");
+  });
+
+  it("says nothing more when there is nothing to say, or once the run is done", () => {
+    expect(card("user_stopped", null, null)).not.toContain("run-details");
+    expect(card("needs_owner", "storyboard_project edit: you may not change them", "Shots")).not.toContain("you may not");
+    expect(card("complete_rest", null, "Clips")).toContain("<strong>Do the rest</strong> · Everything before Export is done.");
+  });
+});
+
+it("no word on the Studio screens speaks of a lead at work: it is Do the rest, or the writer (ST-9)", () => {
+  const found: string[] = [];
+  const walk = (node: unknown, at: string) => {
+    if (typeof node === "string") {
+      if (/\b(the|project) leads?\b/i.test(node)) found.push(`${at}: ${node}`);
+    } else if (node && typeof node === "object") {
+      for (const [key, value] of Object.entries(node)) walk(value, at ? `${at}.${key}` : key);
+    }
+  };
+  walk(studioWords, "");
+  expect(found).toEqual([]);
 });
 
 describe("why the lead is paused, in the owner's words", () => {
@@ -335,8 +386,12 @@ describe("a stopped run's notes in its card", () => {
         picks={writerPicksByStep(project)} stepNames={names} onStep={onStep}
         notes={[{ code: "cast-words", shots: 3, why: "model" }, { code: "cast-words", shots: 2, why: "not-made" }, { code: "tries", shot: 2, tries: 3 }, { code: "failed", shots: [4] }, { code: "no-music" }]} />,
     );
-    expect(html).toContain('<button type="button" class="lead-link">2 Writer&#x27;s picks on Cast</button>');
-    expect(html).toContain(">1 Writer&#x27;s pick on Style<");
+    // ST-17: the picks share one line, each a short link that says the rest in its tooltip; the notes are folded.
+    const picks = html.slice(html.indexOf('data-testid="run-picks"'), html.indexOf("</p>", html.indexOf('data-testid="run-picks"')));
+    expect(picks).toContain("Writer&#x27;s picks:");
+    expect(picks).toContain('title="2 Writer&#x27;s picks on Cast">Cast (2)</button>');
+    expect(picks).toContain(">Style (1)</button>");
+    expect(html).toContain("<summary>5 notes</summary>");
     expect(html).toContain("3 pictures were made without the cast picture: the pictures model cannot use one.");
     // Run 2 bug 4: a picture made before the cast picture existed is not blamed on the pictures model.
     expect(html).toContain("2 pictures were made before the cast picture, so the cast went in as words only.");
@@ -350,6 +405,53 @@ describe("a stopped run's notes in its card", () => {
         onStop={vi.fn()} onCarryOn={vi.fn()} onExport={vi.fn()} onUseSize={vi.fn()} onReload={vi.fn()} onGet={vi.fn()}
         picks={writerPicksByStep(project)} stepNames={names} onStep={onStep} />,
     )).not.toContain("run-notes");
+  });
+
+  it("keeps the notes open when a shot failed, and folded otherwise (ST-17)", () => {
+    const finished = snapshot({ run: run({ state: "stopped", stopCode: "complete_rest", turnRunning: false }) });
+    const notes = (list: LeadNote[]) => renderToStaticMarkup(
+      <LeadStatusLine status={leadStatus(finished, true)} run={finished.run} busy={false} pause={null} facts={{ size: "720p" }}
+        onStop={vi.fn()} onCarryOn={vi.fn()} onExport={vi.fn()} onUseSize={vi.fn()} onReload={vi.fn()} onGet={vi.fn()} notes={list} />,
+    ).match(/<details[^>]*>/)?.[0];
+    expect(notes([{ code: "tries", shot: 2, tries: 3 }])).not.toContain("open");
+    expect(notes([{ code: "tries", shot: 2, tries: 3 }, { code: "failed", shots: [4] }])).toContain("open");
+  });
+
+  it("has no Export button on the Export step, where it would do nothing (ST-16)", () => {
+    const finished = snapshot({ run: run({ state: "stopped", stopCode: "complete_rest", turnRunning: false }) });
+    const html = (onExport: (() => void) | null) => renderToStaticMarkup(
+      <LeadStatusLine status={leadStatus(finished, true)} run={finished.run} busy={false} pause={null} facts={{ size: "720p" }}
+        onStop={vi.fn()} onCarryOn={vi.fn()} onExport={onExport} onUseSize={vi.fn()} onReload={vi.fn()} onGet={vi.fn()} />,
+    );
+    expect(html(vi.fn())).toContain(">Export</button>");
+    expect(html(null)).not.toContain(">Export</button>");
+    expect(html(null)).toContain("Everything before Export is done.");
+  });
+
+  it("says how many clips are draft size, once finished (ST-18)", () => {
+    const html = (state: "running" | "stopped", draftClips: number) => {
+      const snap = snapshot({ run: run({ state, stopCode: state === "stopped" ? "complete_rest" : null, turnRunning: false }) });
+      return renderToStaticMarkup(
+        <LeadStatusLine status={leadStatus(snap, true)} run={snap.run} busy={false} pause={null} facts={{ size: "720p" }} draftClips={draftClips}
+          onStop={vi.fn()} onCarryOn={vi.fn()} onExport={vi.fn()} onUseSize={vi.fn()} onReload={vi.fn()} onGet={vi.fn()} />,
+      );
+    };
+    expect(html("stopped", 7)).toContain("7 clips are draft size. Export can make them again at full size.");
+    expect(html("stopped", 1)).toContain("1 clip is draft size. Export can make it again at full size.");
+    expect(html("stopped", 0)).not.toContain("draft size");
+    expect(html("running", 7)).not.toContain("draft size");
+  });
+
+  it("counts as spoken only the lines that have their sound, once finished (ST-10)", () => {
+    const line = (id: string, over = {}) => ({ id, text: "Hello.", speaker: null, clipId: null, voiceUsed: null, ...over });
+    const film = {
+      defaults: { voice: "v" }, references: { styles: [], characters: [], places: [] },
+      audio: [{ id: "a1", status: "ok" }, { id: "a2", status: "missing" }],
+      shots: [{ id: "s1", order: 0, takes: [], activeTake: null, referenceImages: [], startFrom: "generate", castOut: [],
+        lines: [line("l1", { clipId: "a1", voiceUsed: "v" }), line("l2", { clipId: "a2", voiceUsed: "v" }), line("l3"), line("l4", { clipId: "a1", voiceUsed: "old" })] }],
+    } as unknown as StoryboardProject;
+    expect(runLines(film, false)).toEqual({ inClip: 0, voice: 4 }); // what the run will speak
+    expect(runLines(film, true)).toEqual({ inClip: 0, voice: 2 });
   });
 
   it("remembers a put-away card per project, for that run", () => {

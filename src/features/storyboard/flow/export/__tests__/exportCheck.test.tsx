@@ -96,6 +96,20 @@ describe("Export's one check list", () => {
     expect(lines[2].fix).toEqual({ kind: "style", tab: "style", shotId: null });
   });
 
+  it("keeps clips made when the film was smaller, says their size, and makes them at full size on request (D0306)", () => {
+    const g = guide({ drafts: ["c"] });
+    g.quality.smallerClips = [{ shotId: "a", width: 1280, height: 720 }, { shotId: "b", width: 1280, height: 720 }];
+    const lines = checkList(g.readiness, flowLines(project, timeline, g), []);
+    expect(ids(lines)).toEqual(expect.arrayContaining(["warn:drafts", "warn:smaller"]));
+    expect(ids(lines)).not.toContain("ok:full-size");
+    const html = renderToStaticMarkup(
+      <ExportCheck project={project} lines={lines} fullTime={null} smallerTime={{ seconds: 360, measured: true }} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
+    expect(html).toContain("2 clips were made at 1280 × 720, before the film was set to 1920 × 1080. Make them at full size, or export as they are. Full size takes about");
+    expect(html).toMatch(/data-code="smaller"[^]*?Make 2 at full size/);
+    g.quality.draftShots = [];
+    expect(ids(checkList(g.readiness, flowLines(project, timeline, g), []))).not.toContain("ok:full-size");
+  });
+
   it("names the drafts at the size the clip model made them, not the draft picture size (real run 17 Dec)", () => {
     const g = guide({ readiness: { worthFixing: [item("drafts", "choose-final", ["a"])] }, drafts: ["a"] });
     const withClip = { ...g, quality: { ...g.quality, draftClipSize: { width: 576, height: 320 } } };
@@ -240,6 +254,19 @@ describe("spoken lines that run late (D0257)", () => {
     expect(shotHtml).toContain("The lines of 2 shots run on past their end and are heard over the next shot.");
     const fits = { ...guide(), lines: { pastShot: [], pastEnd: 0, cutSeconds: 0 } } as unknown as StoryboardGuide;
     expect(ids(checkList(fits.readiness, flowLines(project, timeline, fits), []))).not.toContain("warn:linesLate");
+  });
+});
+
+describe("pictures of an older film that may not match the words", () => {
+  it("names the shots, with the way to Pictures", () => {
+    const g = { ...guide(), unsurePictures: ["b"] } as unknown as StoryboardGuide;
+    const lines = checkList(g.readiness, flowLines(project, timeline, g), []);
+    expect(ids(lines)).toContain("warn:unsurePictures");
+    const html = renderToStaticMarkup(<ExportCheck project={project} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
+    expect(html).toContain("The picture of shot 2 may not match its words or the picture model. On Pictures, make a new one or keep it.");
+    expect(html).toMatch(/data-code="unsurePictures"[^]*?Go to Pictures/);
+    const sure = { ...guide(), unsurePictures: [] } as unknown as StoryboardGuide;
+    expect(ids(checkList(sure.readiness, flowLines(project, timeline, sure), []))).not.toContain("warn:unsurePictures");
   });
 });
 

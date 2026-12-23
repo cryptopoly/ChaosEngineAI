@@ -17,6 +17,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Iterator
 
+from backend_service.progress import GenerationCancelled
+
 if TYPE_CHECKING:
     from backend_service.storyboard.batch import Batch
     from backend_service.storyboard.models import Project, Shot
@@ -118,10 +120,13 @@ def slot_held() -> None:
 
 
 def job_label(project: "Project", shot: "Shot", kind: str) -> str:
-    """The job queue's line for one step: "Film name: shot 3, clip", or "... clip 2 of 4" for a variation."""
+    """The job queue's line for one step, asked for as it joins the queue: "Film name: shot 3, clip", or "... clip 2
+    of 4" for a variation."""
     from backend_service.storyboard.variations import number
 
     batch: Any = getattr(_STEP, "batch", None)
+    if batch is not None and batch.pausing:  # paused since the step began: it does not join the queue any more
+        raise GenerationCancelled("paused before its turn")
     numbering = getattr(batch, "numbering", None)
     what = kind
     if numbering is not None:

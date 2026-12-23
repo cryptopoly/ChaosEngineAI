@@ -69,7 +69,8 @@ _SETTING_KEYS = ("model", "seed", "steps", "width", "height", "frames", "fps", "
                  "stillModel", "clipModel", "stillSeed", "clipSeed", "style", "cast", "castNote",
                  "stillWidth", "stillHeight", "clipWidth", "clipHeight", "clipFps", "stillClock", "clipClock", "stillRefs")
 # What a clip-only take keeps of the still, the style and cast it went in with among them (B1512: deps.fingerprint).
-_STILL_KEYS = ("stillModel", "stillSeed", "stillWidth", "stillHeight", "stillRefs", "style", "cast", "castNote")
+_STILL_KEYS = ("stillModel", "stillSeed", "stillWidth", "stillHeight", "stillRefs", "style", "cast", "castNote",
+               *deps.STILL_NOTES)
 KEEP_BATCHES = 20
 _OPEN_STATES = ("queued", "running", "paused")  # a record still waiting, making or resumable: never pruned
 BATCHES: dict[str, "Batch"] = {}
@@ -481,11 +482,20 @@ class Batch:
         return resume_record(self, batch_id, expected_revision)
 
     def pause(self) -> bool:
-        """Stop after the step in progress; the record becomes ``paused`` with its remaining steps kept."""
+        """Stop after the step in progress; the record becomes ``paused`` with its remaining steps kept. A step that
+        only waits behind another job leaves the queue at once and is one of those kept."""
         if self.done.is_set():
             return False
         self.pause_event.set()
+        from backend_service.helpers.job_queue import HEAVY_JOBS
+
+        HEAVY_JOBS.cancel_waiting(batch=self.id)
         return True
+
+    @property
+    def pausing(self) -> bool:
+        """Paused, and not cancelled as well: a cancel ends the batch for good."""
+        return self.pause_event.is_set() and not self.cancel_event.is_set()
 
     def start_thread(self) -> None:
         threading.Thread(target=self.run, name=f"storyboard-{self.id}", daemon=True).start()
@@ -592,7 +602,7 @@ class Batch:
                 ok = self._step(shot_id, kind)
                 self._processed += 1
                 if not ok:
-                    state = "cancelled"
+                    state = "paused" if self.pausing and self._held is None else "cancelled"
                     break
             if any(r.state == "failed" for r in self.record().results) and state == "done":
                 state = "failed"
@@ -712,7 +722,8 @@ class Batch:
             return True
         except GenerationCancelled:
             self._current = None
-            self._update(lambda p, folder: self._mark(p, shot_id, kind, "cancelled", None))
+            if not (self.pausing and self._held is None):  # else it never began: a step left for the resume
+                self._update(lambda p, folder: self._mark(p, shot_id, kind, "cancelled", None))
             return False
         except Exception as exc:  # noqa: BLE001 - recorded on the shot, the batch goes on
             self._current = None
@@ -735,17 +746,29 @@ class Batch:
         import secrets
 
         asked = info["speech"]
-        heard = self.hear(path) if self.hear is not None else None
-        record = clip_lines.judge(asked, heard)
-        if record.ok is False and not self.cancel_event.is_set():
+        record = clip_lines.judge(asked, self._unless_paused(lambda: self.hear(path) if self.hear is not None else None))
+        if record.ok is False and not self.cancel_event.is_set() and not self.pause_event.is_set():
             again = shot.model_copy(update={"seed": secrets.randbelow(2**31 - 1)})
-            path2, info2 = _split(self.make_clip(again, self.run_project(project, kind, shot_id), start))
-            second = clip_lines.judge(info2.get("speech") or asked, self.hear(path2) if self.hear else None, tries=2)
+            made = self._unless_paused(lambda: self.make_clip(again, self.run_project(project, kind, shot_id), start))
+            if made is None:
+                return path, {**info, "speech": record}
+            path2, info2 = _split(made)
+            second = clip_lines.judge(info2.get("speech") or asked, self._unless_paused(
+                lambda: self.hear(path2) if self.hear else None), tries=2)
             if clip_lines.better(record, second):
                 path, info, record = path2, info2, second
             else:
                 record = record.model_copy(update={"tries": 2})
         return path, {**info, "speech": record}
+
+    def _unless_paused(self, work: Callable[[], Any]) -> Any:
+        """``work``'s result, or None when a pause took it out of the queue: the clip already made is kept."""
+        try:
+            return work()
+        except GenerationCancelled:
+            if not self.pausing:
+                raise
+            return None
 
     def _start_image(self, project: Project, shot: Shot) -> Path | None:
         folder = self.store.folder(self.project_id)
@@ -793,7 +816,7 @@ class Batch:
                 # clip made the take a draft gives a full take when its clip is made at the full size).
                 from backend_service.storyboard.quality import half_size
 
-                take.renderPass = "draft" if half_size(p, old, "still") == "draft" else "final"  # type: ignore[arg-type]
+                take.renderPass = "draft" if half_size(p, shot, old, "still") == "draft" else "final"  # type: ignore[arg-type]
                 take.still, take.hashes = old.still, {"still": old.hashes["still"]} if "still" in old.hashes else {}  # type: ignore[union-attr]
                 take.settings = {k: v for k, v in old.settings.items() if k in _STILL_KEYS}  # type: ignore[union-attr]
             elif kind == "still" and self.what == "redo-still" and active is not None and active.clip:
@@ -806,6 +829,8 @@ class Batch:
         if kind == "clip" and render_pass == "draft":
             take.renderPass = "draft"  # either half at the draft size makes the take a draft (as a variation's)
         put_media(folder, shot, take, kind, path, info)
+        if kind == "still":
+            deps.note_still(p, shot, take)
         if kind == "clip":
             other_takes(folder, shot, take, info)
         result = self._result(p, shot_id, kind)
@@ -813,7 +838,7 @@ class Batch:
             result.state, result.takeId = "done", take.id
         if self._last_step(shot_id, kind):
             shot.activeTake = take.id
-            take.basis = deps.fingerprint(p, shot)
+            deps.stamp(p, shot, take)
             shot.status, shot.redo = "done", False
         else:
             shot.status = "queued"

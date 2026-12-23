@@ -151,8 +151,9 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
     }),
   );
   const allowed = exportAllowed(readiness, canRender(timeline));
-  const drafts = lines.flatMap((line) => (line.source === "flow" && line.line.id === "drafts" ? line.line.shotIds : []));
-  const fullTime = useFullSizeTime(project.id, project.revision, drafts);
+  const shotsOf = (id: "drafts" | "smaller") => lines.flatMap((line) => (line.source === "flow" && line.line.id === id ? line.line.shotIds : []));
+  const fullTime = useFullSizeTime(project.id, project.revision, shotsOf("drafts"));
+  const smallerTime = useFullSizeTime(project.id, project.revision, shotsOf("smaller"));
   async function makeFull(shotIds: string[]) {
     // The shots' clip size becomes full (Undo puts it back), then their clips are made again at the film's size.
     await story.op("set_clip_size", { size: "full", shotIds });
@@ -193,6 +194,7 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
         lines={lines}
         videoToolsMissing={videoTools.status?.installed === false}
         fullTime={fullTime}
+        smallerTime={smallerTime}
         busy={story.busy || isBatchRunning(story.batch) || rendering}
         onFix={openFix}
         onMakeFull={(shotIds) => void makeFull(shotIds)}

@@ -14,6 +14,7 @@ import { useProjectEstimate } from "../useProjectEstimate";
 import type { UseStoryboardResult } from "../useStoryboard";
 import { batchArgs, batchRuns, destinationOf, focusSongSection, opensSongSection, type RailStage } from "./stageLogic";
 import { useStageNames } from "./StageRail";
+import { useLostPictures } from "../flow/pictures/useLostPictures";
 import "./guide.css";
 import { useLeadHold } from "../lead/LeadHold";
 import { ScoreAction } from "./ScoreAction";
@@ -37,14 +38,17 @@ export interface StagePanelProps {
   /** On a view (the Board, the Editor; review m19): the line names the current step with one button that opens it,
    * and has no Back, Next or the step's own button, which would act from a screen that is not the step. */
   view?: { label: string; onClick: () => void } | null;
+  /** The run's card under the line has a button of its own (Carry on, Export): the line has no bright one (ST-24). */
+  cardActs?: boolean;
 }
 
-export function StagePanel({ shown, guide, project, timeline, story, onTab, currentTab, position, prev, next, view }: StagePanelProps) {
+export function StagePanel({ shown, guide, project, timeline, story, onTab, currentTab, position, prev, next, view, cardActs = false }: StagePanelProps) {
   const { t } = useTranslation("studio");
   const { names } = useStageNames();
   const action = shown.stage.action ?? null;
   const destination = action ? destinationOf(action, shown.stage.id) : null;
-  const batch = destination?.kind === "batch" ? batchArgs(destination.batch, project, guide) : null;
+  const gone = useLostPictures(project);
+  const batch = destination?.kind === "batch" ? batchArgs(destination.batch, project, guide, gone) : null;
   const running = story.batch?.state === "queued" || story.batch?.state === "running" || story.batch?.state === "paused";
   // FU-474, as on the run bar: with no model installed for the work, Make stays off and says why.
   // Priced as the batch it starts (m1): Make the pictures names the picture model only, never the clip model.
@@ -88,7 +92,7 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
   function act() {
     if (!destination) return;
     if (destination.kind === "resume") void story.resumeBatch?.();
-    else if (destination.kind === "batch" && batch) void startRuns(batchRuns(destination.batch, project, guide));
+    else if (destination.kind === "batch" && batch) void startRuns(batchRuns(destination.batch, project, guide, gone));
     onTab(destination.tab);
     if (action && opensSongSection(action)) focusSongSection();
   }
@@ -154,7 +158,7 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
           ) : null}
           {next ? (
             // One bright button a step (review M4): Next once the step is done, else the step's own action.
-            <button type="button" className={`${shown.stage.status === "done" ? "primary-button" : "secondary-button"} stage-rail__next`} onClick={next.onClick}>
+            <button type="button" className={`${shown.stage.status === "done" && !cardActs ? "primary-button" : "secondary-button"} stage-rail__next`} onClick={next.onClick}>
               {t("flow.line.next", { defaultValue: "Next: {step}", step: next.label })}
             </button>
           ) : null}
@@ -163,7 +167,7 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
       {view ? null : action === "make-score" ? (
         <ScoreAction projectId={project.id} revision={project.revision} heldBy={hold ?? (running ? t("guide.score.batch", { defaultValue: "Wait for the shots being made." }) : null)} onMade={() => story.reload?.()} />
       ) : action && !opensOpenTab && !sameMake ? (
-        <button type="button" className="primary-button stage-rail__button" disabled={disabled} title={(startsWork ? hold : null) ?? noModel ?? undefined} onClick={act}>
+        <button type="button" className={`${cardActs ? "secondary-button" : "primary-button"} stage-rail__button`} disabled={disabled} title={(startsWork ? hold : null) ?? noModel ?? undefined} onClick={act}>
           {buttons[action] ?? names[shown.stage.id]}
         </button>
       ) : null}

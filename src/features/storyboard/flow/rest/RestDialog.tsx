@@ -269,7 +269,9 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
         </div>
         <div className="modal-body">
           {rows.length === 0 ? (
-            <p>{t("flow.rest.nothingLeft", { defaultValue: "Every step before Export is done." })}</p>
+            <p>{rest
+              ? t("flow.rest.nothingLeft", { defaultValue: "Every step before Export is done." })
+              : t("flow.rest.dialog.reading", { defaultValue: "Reading what is left to do…" })}</p>
           ) : (
             <>
               <p>{t("flow.rest.dialog.intro", { defaultValue: "These steps are not done yet. They run in order, with the models below:" })}</p>

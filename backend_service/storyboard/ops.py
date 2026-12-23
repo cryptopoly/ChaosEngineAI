@@ -18,7 +18,7 @@ from typing import Any, Callable, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from backend_service.storyboard import audio_level, media
+from backend_service.storyboard import audio_level, deps, media
 from backend_service.storyboard.models import (
     SONG_SHOT_NATIVE_SOUND_DB,
     Anchor,
@@ -475,6 +475,7 @@ def pick_take(p: Project, folder: Path, a: PickTake) -> None:
         raise OpError(f"Shot {a.shotId} has no take '{a.takeId}'." + (f" Its takes: {takes}." if takes else " It has no takes."))
     shot.activeTake = a.takeId
     shot.status = "done"
+    deps.note_pick(p, shot, shot.active())  # type: ignore[arg-type]
     owned = {t.id for t in shot.takes}  # the owner's own pick: the writer's mark on this shot goes
     if any(i in owned for i in p.flow.writerPicks):
         p.flow.writerPicks = [i for i in p.flow.writerPicks if i not in owned]

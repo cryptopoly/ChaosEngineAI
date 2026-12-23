@@ -2209,7 +2209,7 @@
         "pickLabel": "Chat model to load",
         "using": "The writer: {name}",
         "vision": "· reads your pictures",
-        "leadHas": "The lead has the chat model. It is free again when the lead is done."
+        "leadHas": "Do the rest is using the chat model. It is free again when the run is done."
       },
       "proposal": {
         "confirmTitle": "Replace the shots?",
@@ -2691,7 +2691,7 @@
       "methodNeedsAddon": "The Upscale add-on is not installed, so the export will not start with this choice. Install it, or pick Standard stretch.",
       "methodOpenUpscale": "Open the Upscale tab",
       "anyway": "Export anyway",
-      "whyLead": "Export is off until the lead is done.",
+      "whyLead": "Export is off until Do the rest is done.",
       "shape": "Shape",
       "shapeLine": "{shape} · {width} × {height} px, as set on Overview.",
       "changeShape": "Export in another shape",
@@ -3553,13 +3553,15 @@
   "lead": {
     "backToFilm": "Back to {film}",
     "notes": {
-      "title": "Notes",
       "castWords": "{n, plural, one {# picture was} other {# pictures were}} made without the cast picture: the pictures model cannot use one.",
       "castNotMade": "{n, plural, one {# picture was} other {# pictures were}} made before the cast picture, so the cast went in as words only.",
       "tries": "Shot {shot} took {tries} tries.",
       "failed": "{n, plural, one {Shot {list} failed} other {Shots {list} failed}} and still {n, plural, one {needs} other {need}} a look.",
       "picks": "{n, plural, one {# Writer's pick} other {# Writer's picks}} on {step}",
-      "noMusicGet": "The film has no music: nothing on this computer can make it yet. Get a music model and its pack in Music."
+      "noMusicGet": "The film has no music: nothing on this computer can make it yet. Get a music model and its pack in Music.",
+      "picksTitle": "Writer's picks:",
+      "pickOn": "{step} ({n})",
+      "count": "{n, plural, one {# note} other {# notes}}"
     },
     "status": {
       "setup": "Waiting for you to check the setup.",
@@ -3567,7 +3569,7 @@
       "renderingEta": "Making {what} · about {minutes} min left.",
       "rendering": "Making {what}.",
       "renderingPlain": "A render is running.",
-      "resting": "The lead is resting.",
+      "resting": "The writer is resting.",
       "thinking": "Working out the next step…",
       "question": "Has a question for you.",
       "finished": "The film is finished.",
@@ -3575,9 +3577,10 @@
       "export": "Export",
       "carrying": "Keeps going by itself · {hours} h {minutes} min left.",
       "stop": "Stop",
-      "lines": "{inClip, plural, one {# line is said in its clip} other {# lines are said in their clips}} by the people in the picture; {voice, plural, =0 {no line is spoken by a voice.} one {# is spoken by a voice.} other {# are spoken by a voice.}}"
+      "lines": "{inClip, plural, one {# line is said in its clip} other {# lines are said in their clips}} by the people in the picture; {voice, plural, =0 {no line is spoken by a voice.} one {# is spoken by a voice.} other {# are spoken by a voice.}}",
+      "finishing": "Stopping. What is being made now is finished first; nothing starts after it.",
+      "drafts": "{n, plural, one {# clip is draft size. Export can make it again at full size.} other {# clips are draft size. Export can make them again at full size.}}"
     },
-    "name": "Lead",
     "pause": {
       "short": {
         "other": "Paused.",
@@ -3591,7 +3594,7 @@
         "declined": "Paused: you declined the plan.",
         "unanswered": "Paused: a plan was not answered.",
         "long": "Paused: it has worked for a long while.",
-        "stuck": "Paused: the lead is stuck.",
+        "stuck": "Paused: the writer is stuck.",
         "owner": "Paused: it needs your decision.",
         "stalled": "Paused: a render stopped moving.",
         "failed": "Paused: the chat model failed.",
@@ -3607,11 +3610,11 @@
       }
     },
     "hold": {
-      "making": "The lead is making {what}.",
-      "rendering": "The lead has a render running.",
-      "waiting": "The lead is waiting for your OK on Overview.",
-      "working": "The lead is working.",
-      "note": "While the lead works, making, exporting and loading a chat model are off. You can still edit text, order and cast."
+      "making": "Do the rest is making {what}.",
+      "rendering": "Do the rest has a render running.",
+      "waiting": "Do the rest is waiting for your OK on Overview.",
+      "working": "Do the rest is working.",
+      "note": "While Do the rest works, making, exporting and loading a chat model are off. You can still edit text, order and cast."
     },
     "what": {
       "pictures": "the pictures",
@@ -3914,7 +3917,7 @@
       "needBrief": "Write a few words about the film on Overview first.",
       "writingShots": "Writing the shots…",
       "add": "Add a shot",
-      "kept": "The project lead wrote {n, plural, one {# shot} other {# shots}} for this film.",
+      "kept": "The writer wrote {n, plural, one {# shot} other {# shots}} for this film.",
       "keptUse": "Use them",
       "keptDrop": "Discard",
       "landedRedo": "New shots: {n, plural, one {# shot} other {# shots}}, {seconds} s. Change any of them; Undo brings the old ones back.",
@@ -3933,8 +3936,10 @@
       "uncastAdd": "{count, plural, one {Add {names} to the cast} other {Add them to the cast}}",
       "clipMade": "clip {n} s",
       "whyBrief": "Write the brief on Overview first",
-      "whyLead": "The lead is at work",
-      "whyWriter": "Needs a chat model"
+      "whyLead": "Do the rest is running",
+      "whyWriter": "Needs a chat model",
+      "redoAsk": "Write every shot again?",
+      "redoLoses": "What was made for the shots you have leaves the film with them: {pictures, plural, =0 {no picture} one {# picture} other {# pictures}} and {clips, plural, =0 {no clip} one {# clip} other {# clips}}. Undo brings everything back."
     },
     "timeline": {
       "automatic": "Automatic",
@@ -4174,7 +4179,9 @@
         "uncast": "{names} {count, plural, one {is named in {n, plural, one {# shot} other {# shots}} and is not in the cast} other {are named in {n, plural, one {# shot} other {# shots}} and are not in the cast}}, so a face can change from shot to shot.",
         "castInNoShot": "{name} is in none of the shots.",
         "noPicture": "{n, plural, one {Shot {shots} has a clip made from words alone, with no shot picture,} other {Shots {shots} have clips made from words alone, with no shot picture,}} so the cast and style pictures were not used there: faces and places can change. Make their pictures, then their clips again.",
-        "unheard": "{n, plural, one {Shot {shots} may not say its lines:} other {Shots {shots} may not say their lines:}} the clip was made twice and its words were still not heard right. On Clips, speak them with a voice instead or remake the clip."
+        "unheard": "{n, plural, one {Shot {shots} may not say its lines:} other {Shots {shots} may not say their lines:}} the clip was made twice and its words were still not heard right. On Clips, speak them with a voice instead or remake the clip.",
+        "unsurePictures": "{n, plural, one {The picture of shot {shots} may not match its words or the picture model.} other {The pictures of shots {shots} may not match their words or the picture model.}} On Pictures, make a new one or keep it.",
+        "smaller": "{n, plural, one {# clip was} other {# clips were}} made at {sizes}, before the film was set to {width} × {height}. Make them at full size, or export as they are."
       },
       "level": {
         "stop": "Stops the export:",
@@ -4208,7 +4215,9 @@
         "takes": "All {n} takes",
         "retry": "Try again",
         "words": "Edit the words",
-        "allTakes": "All pictures and clips ({n})"
+        "allTakes": "All pictures and clips ({n})",
+        "unsure": "This picture may not match the shot's words or the picture model: they may have changed after it was made.",
+        "keep": "Keep this picture"
       },
       "goShots": "Go to Shots",
       "tile": {
@@ -4327,7 +4336,7 @@
       "doingPlain": "Doing the rest",
       "stop": "Stop",
       "nothingLeft": "Every step before Export is done.",
-      "leadAtWork": "The lead is at work on this film.",
+      "leadAtWork": "Do the rest is at work on this film.",
       "title": "Runs the steps that are not done yet, in order, and takes the first picture of each. Stops before Export.",
       "writerPick": "Writer's pick",
       "writerPickTitle": "Picked by Do the rest for me. Pick another to change it.",
@@ -4378,13 +4387,14 @@
         "voiceModel": "Voices",
         "voicesPicked": "picked when the lines are spoken",
         "soundModel": "Sound",
-        "inClip": "{n, plural, one {# line is said} other {# lines are said}} in the clips by the people in the picture, in their own voices; only the Narrator's lines and lines said off screen are spoken by a voice."
+        "inClip": "{n, plural, one {# line is said} other {# lines are said}} in the clips by the people in the picture, in their own voices; only the Narrator's lines and lines said off screen are spoken by a voice.",
+        "reading": "Reading what is left to do…"
       },
       "name": "Do the rest",
       "needsBrief": "Write the brief on Overview first: the rest is made from it.",
       "whyBrief": "Write the brief first",
       "whyDone": "Nothing left before Export",
-      "whyLead": "The lead is at work"
+      "whyLead": "Do the rest is running"
     },
     "run": {
       "makingPictures": "Making pictures",
@@ -4402,7 +4412,10 @@
       "pausedBoth": "Pictures and clips paused",
       "pausedPicturesCount": "{done} of {total} pictures made, {left} to make",
       "pausedClipsCount": "{done} of {total} clips made, {left} to make",
-      "toMake": "{n} to make"
+      "toMake": "{n} to make",
+      "lost": "The files of its shots cannot be found, so it cannot go on. Bring the files back, or clear it and make them again on each shot.",
+      "clear": "Clear",
+      "clearTitle": "Removes this run. What is made stays."
     },
     "lines": {
       "failed": "The lines could not be spoken.",
@@ -4510,8 +4523,18 @@
       "remake": "Remake clip"
     },
     "make": {
-      "whyLead": "The lead is at work",
+      "whyLead": "Do the rest is running",
       "whyLocked": "The shot is locked"
+    },
+    "missing": {
+      "badge": "File missing",
+      "find": "Find the file",
+      "picture": "The file of this picture is missing.",
+      "makePicture": "Make a new picture",
+      "clip": "The file of this clip is missing.",
+      "makeClip": "Make a new clip",
+      "both": "The files of this clip and its picture are missing. Make the picture again first.",
+      "footage": "The file of your footage is missing."
     }
   },
   "colourFinish": {

@@ -3553,13 +3553,15 @@
   "lead": {
     "backToFilm": null,
     "notes": {
-      "title": null,
       "castWords": null,
       "castNotMade": null,
       "tries": null,
       "failed": null,
       "picks": null,
-      "noMusicGet": null
+      "noMusicGet": null,
+      "picksTitle": null,
+      "pickOn": null,
+      "count": null
     },
     "status": {
       "setup": null,
@@ -3575,9 +3577,10 @@
       "export": null,
       "carrying": null,
       "stop": null,
-      "lines": null
+      "lines": null,
+      "finishing": null,
+      "drafts": null
     },
-    "name": null,
     "pause": {
       "short": {
         "other": null,
@@ -3934,7 +3937,9 @@
       "clipMade": null,
       "whyBrief": null,
       "whyLead": null,
-      "whyWriter": null
+      "whyWriter": null,
+      "redoAsk": null,
+      "redoLoses": null
     },
     "timeline": {
       "automatic": null,
@@ -4174,7 +4179,9 @@
         "uncast": null,
         "castInNoShot": null,
         "noPicture": null,
-        "unheard": null
+        "unheard": null,
+        "unsurePictures": null,
+        "smaller": null
       },
       "level": {
         "stop": null,
@@ -4208,7 +4215,9 @@
         "takes": null,
         "retry": null,
         "words": null,
-        "allTakes": null
+        "allTakes": null,
+        "unsure": null,
+        "keep": null
       },
       "goShots": null,
       "tile": {
@@ -4378,7 +4387,8 @@
         "voiceModel": null,
         "voicesPicked": null,
         "soundModel": null,
-        "inClip": null
+        "inClip": null,
+        "reading": null
       },
       "name": null,
       "needsBrief": null,
@@ -4402,7 +4412,10 @@
       "pausedBoth": null,
       "pausedPicturesCount": null,
       "pausedClipsCount": null,
-      "toMake": null
+      "toMake": null,
+      "lost": null,
+      "clear": null,
+      "clearTitle": null
     },
     "lines": {
       "failed": null,
@@ -4512,6 +4525,16 @@
     "make": {
       "whyLead": null,
       "whyLocked": null
+    },
+    "missing": {
+      "badge": null,
+      "find": null,
+      "picture": null,
+      "makePicture": null,
+      "clip": null,
+      "makeClip": null,
+      "both": null,
+      "footage": null
     }
   },
   "colourFinish": {

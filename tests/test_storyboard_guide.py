@@ -236,7 +236,9 @@ class QualityTests(StoreCase):
                          ("draft", True, {"width": 640, "height": 384}, {"width": 640, "height": 384, "fps": 24}))
         self.assertEqual(q["staleShots"], [])
         project = self.op(project, "edit_project", defaults={"width": 1920, "height": 1080})
-        self.assertEqual(quality.quality(project)["staleShots"], [b])  # the final take is the old size; the draft's shape holds
+        q = quality.quality(project)
+        self.assertEqual((q["staleShots"], q["draftShots"]), ([], [a]))  # another size of the film's shape is no change (D0306)
+        self.assertEqual(q["smallerClips"], [{"shotId": b, "width": 1280, "height": 720}])
         project = self.op(project, "edit_project", defaults={"exportPreset": "9:16"})
         self.assertEqual(set(quality.quality(project)["staleShots"]), {a, b})
 
@@ -410,7 +412,7 @@ class GuideRouteTests(unittest.TestCase):
         response = self.client.post("/api/storyboard/projects", json={"name": "Night"}, headers=H)
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
-        self.assertEqual(set(body["guide"]), {"quality", "coverage", "failures", "readiness", "stages", "cast", "length", "lines", "noPicture", "unheard", "filmKey"})
+        self.assertEqual(set(body["guide"]), {"quality", "coverage", "failures", "readiness", "stages", "cast", "length", "lines", "noPicture", "unsurePictures", "unheard", "filmKey"})
         pid = body["project"]["id"]
         response = self.client.get(f"/api/storyboard/projects/{pid}/guide", headers=H)
         self.assertEqual(response.status_code, 200, response.text)

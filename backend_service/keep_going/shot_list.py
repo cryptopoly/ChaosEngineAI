@@ -58,11 +58,14 @@ def write_template(app_request: Any, store: Any, project_id: str, template: str,
 
 def checks_due(project: Any, can_write: Callable[[], bool] | None) -> bool:
     """The shot list checks have something to fix now: the shots are written, no shot has a picture yet, nothing is
-    being made, and they were not fixed for this project yet (``rest.checks_to_fix``)."""
+    being made, and they were not fixed for this project yet (``rest.checks_to_fix``). A film whose files are gone was
+    made: its shots are not written again (ST-7)."""
     from backend_service.keep_going.rest import checks_to_fix
     from backend_service.storyboard.stages import _shots, has_picture
 
-    if not project.shots or _shots(project)["status"] != "done" or any(has_picture(s) for s in project.shots):
+    if not project.shots or _shots(project)["status"] != "done":
+        return False
+    if any(has_picture(s) or s.status == "missing" for s in project.shots):
         return False
     if any(b.state in ("queued", "running") for b in project.batches):
         return False

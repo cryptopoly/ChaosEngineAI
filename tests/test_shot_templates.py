@@ -351,11 +351,11 @@ class RunTests(StoreCase):
         p = self.op(self.new(), "set_flow", styleSkipped=True, castSkipped=True)
         return self.op(p, "set_plan", brief="A trailer for a ghost story", filmSeconds=30)
 
-    def rest(self, writer=None):
+    def rest(self, writer=None, pictures=None):
         from backend_service.keep_going.rest import RestAdapter
 
         return RestAdapter(jobs=lambda pid: [], starter=lambda *a: None, can_make=lambda: None, store=self.store,
-                           can_write=lambda: True, template_writer=writer)
+                           can_write=lambda: True, template_writer=writer, picture_starter=pictures)
 
     def test_do_the_rest_writes_the_shots_from_the_template(self):
         p = self.trailer()
@@ -367,9 +367,9 @@ class RunTests(StoreCase):
         rows = shot_templates.skeleton("trailer", 30)
         self.assertEqual([s.seconds for s in p.shots], [r["seconds"] for r in rows])
         self.assertEqual(len(p.undoStack), undo_before + 1)  # one Undo for the whole list
-        view = self.rest().read(goal="", project_id=p.id)  # written once: on to the pictures
-        self.assertIsNone(view.act)
-        self.assertIn('what "still"', view.next_step)
+        pictures = []
+        self.rest(pictures=lambda req, store, pid: pictures.append(pid)).read(goal="", project_id=p.id).act(None)
+        self.assertEqual(pictures, [p.id])  # written once: on to the pictures
 
     def test_a_writer_that_cannot_answer_leaves_the_shots_to_the_lead(self):
         from backend_service.storyboard.planner import PlanError

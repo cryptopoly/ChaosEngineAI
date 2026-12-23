@@ -11,7 +11,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 import i18n from "i18next";
 import { BatchBar, batchProgressText } from "../../BatchBar";
 import { MediaViewer, shotViewerItems, viewerFooterActions, type ViewerTakeActions } from "../../MediaViewer";
-import { batchProgress, followedBatch, liveShotStates, variationSourcesGone, waitingBatchCount, waitingRuns } from "../../storyboardLogic";
+import { batchProgress, followedBatch, liveShotStates, runLostFiles, variationSourcesGone, waitingBatchCount, waitingRuns } from "../../storyboardLogic";
 import { TakeCompare } from "../../TakeCompare";
 import { batch, fourTakes } from "./fixtures";
 import type { StoryboardShot } from "../../../../types";
@@ -158,6 +158,10 @@ describe("a paused variations run whose source picture was discarded (B1505)", (
     const missing = [{ ...shots[0], status: "missing" }] as StoryboardShot[];
     expect(variationSourcesGone(paused("t1"), missing)).toBe(true);
     expect(variationSourcesGone(pictures, missing)).toBe(true);
-    expect(followedBatch([paused("t1")], null, missing)).toBeNull();
+    // Followed all the same (ST-7): its bar says so and offers to clear it, instead of leaving it on the record unseen.
+    expect(runLostFiles(paused("t1"), missing)).toBe(true);
+    expect(followedBatch([paused("t1")], null, missing)?.id).toBe("bp");
+    expect(runLostFiles(paused("t1"), shots)).toBe(false);
+    expect(runLostFiles(paused("gone"), shots)).toBe(false);
   });
 });

@@ -283,7 +283,7 @@ def _install_torch_walking_indexes(
             raise RuntimeError(
                 "Cannot overwrite existing torch files because they're locked by the running "
                 "backend (likely a previous partial install). Click Restart Backend, wait for "
-                "it to come back online, then click Install GPU runtime again. If the problem "
+                "it to come back online, then start the install again. If the problem "
                 "persists, quit ChaosEngineAI fully, delete "
                 f"{extras_dir / 'torch'}, and reopen."
             )
@@ -375,7 +375,7 @@ def _gpu_bundle_job_worker(python: str, extras_dir: Path) -> None:
                 raise RuntimeError(
                     "torch is loaded by the running backend (" + ", ".join(locked[:3]) + "), so its files cannot be "
                     "replaced and nothing was changed. Click Restart Backend, wait for it to come back online, "
-                    "then click Install GPU runtime again."
+                    "then start the install again."
                 )
             purged_torch = _purge_stale_torch_from_extras(extras_dir)
             if purged_torch:
@@ -430,7 +430,7 @@ def _gpu_bundle_job_worker(python: str, extras_dir: Path) -> None:
                     raise RuntimeError(
                         "torchvision is loaded by the running backend (" + ", ".join(locked[:3]) + "), so its "
                         "files cannot be replaced and nothing was changed. Click Restart Backend, wait for it "
-                        "to come back online, then click Install GPU runtime again."
+                        "to come back online, then start the install again."
                     )
                 state.message = f"torch {current_torch[0]} is already installed, adding torchvision"
                 state.attempts.append(install_torchvision(

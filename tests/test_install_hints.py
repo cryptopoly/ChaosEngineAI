@@ -3,24 +3,29 @@
 The Studios show Install GPU runtime only while a core package is missing and the engine cannot run at all, Install
 tokenizers while a tokenizer package is, and Install CUDA torch only for a CPU-only torch. Settings > Diagnostics always
 has Install CUDA torch. Any other package of the GPU runtime has no button: chaosengine-cli gpu-bundle-install brings it.
+No install puts that script on the path, so the text gives a whole line that can be pasted into a terminal.
 """
 
+import os
 import re
+import shlex
+import subprocess
 import sys
+import tempfile
 import types
 import unittest
 from importlib.machinery import SourceFileLoader
-from importlib.util import module_from_spec, spec_from_loader
+from importlib.util import module_from_spec, spec_from_file_location, spec_from_loader
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from backend_service.helpers import video_runtime_diagnostics as diagnostics
+from backend_service.helpers import torch_status, video_runtime_diagnostics as diagnostics
 from backend_service.helpers.hf_errors import _friendly_hf_download_error
-from backend_service.helpers.torch_status import GPU_RUNTIME_AGAIN
+from backend_service.helpers.torch_status import GPU_RUNTIME_AGAIN, cli_command
 from backend_service.image_runtime import device as image_device, transformer_loaders as image_loaders
 from backend_service.routes.setup.gpu_bundle import _GPU_BUNDLE_PACKAGES
-from backend_service.storyboard import ffmpeg_bin
+from backend_service.storyboard import ffmpeg_bin, media
 from backend_service.video_runtime import device as video_device, ltx25_loader, transformer_loaders as video_loaders
 from backend_service.video_runtime.defaults import _CORE_DEPS, _VIDEO_MODEL_DEPS
 
@@ -73,6 +78,14 @@ class NoButtonThatIsNotThere(unittest.TestCase):
             note = video_loaders.try_load_gguf_transformer("r", "r", "f.gguf", None)[1]
         self.assertIn(GPU_RUNTIME_AGAIN, diagnostics.diagnose_diffusers_lazy_import_error(note))
 
+    def test_the_error_of_a_film_keeps_no_folders_and_no_broken_command(self):
+        """A film stores its errors without folder names, which would leave half of the command."""
+        for note in self.notes():
+            stored = media.scrub(diagnostics.diagnose_diffusers_lazy_import_error(note) or note)
+            with self.subTest(stored=stored):
+                self.assertNotIn("chaosengine-cli", stored)
+                self.assertIn("in Image Studio or Video Studio: the message there has the command", stored)
+
     def missing(self, *names):
         with without(*names), mock.patch.object(diagnostics, "_probe_torch_device", return_value={"installed": True}), \
                 mock.patch.object(diagnostics, "_probe_module_import_error", return_value=None):
@@ -101,6 +114,12 @@ class NoButtonThatIsNotThere(unittest.TestCase):
             message = _friendly_hf_download_error("org/model", error)
             self.assertIn(GPU_RUNTIME_AGAIN, message)
             self.assertNotIn("Install GPU runtime", message)
+
+    def test_an_install_that_met_locked_files(self):
+        """The person may have started it with the command: then the page has no button for it."""
+        source = (ROOT / "backend_service/routes/setup/gpu_bundle.py").read_text(encoding="utf-8")
+        self.assertNotIn("Install GPU runtime again", source)
+        self.assertEqual(source.count("then start the install again."), 3)
 
     def test_a_torch_that_does_not_see_the_card(self):
         messages = [image_device.cpu_load_refusal(20, 10, True)]
@@ -132,12 +151,42 @@ class TheButtonsAreThere(unittest.TestCase):
         loader = SourceFileLoader("chaosengine_cli_hints", str(ROOT / "scripts" / "chaosengine-cli"))
         cli = module_from_spec(spec_from_loader("chaosengine_cli_hints", loader))
         loader.exec_module(cli)
-        command = re.search(r"chaosengine-cli (.+) in a terminal", GPU_RUNTIME_AGAIN).group(1)
-        args = cli.build_parser().parse_args(command.split())
+        line = re.search(r"run (.+) in (?:a terminal|Command Prompt), then", GPU_RUNTIME_AGAIN).group(1)
+        python, script, *words = shlex.split(line, posix=os.name != "nt")
+        self.assertTrue(Path(python.strip('"')).is_file() and Path(script.strip('"')).samefile(ROOT / "scripts" / "chaosengine-cli"))
+        args = cli.build_parser().parse_args(words)
         self.assertIs(args.func, cli.cmd_gpu_bundle_install)
         self.assertTrue(args.wait)  # else it returns at once, and Restart Backend would cut the install short
         bundle = {name for name, _spec in _GPU_BUNDLE_PACKAGES}
         self.assertLessEqual({"gguf", "bitsandbytes", "torchao", "diffusers", "transformers", "pyyaml", "huggingface-hub"}, bundle)
+
+    def test_the_line_runs_as_it_is_pasted(self):
+        """In a shell of another folder that knows no chaosengine-cli."""
+        with tempfile.TemporaryDirectory() as folder:
+            done = subprocess.run(cli_command("gpu-bundle-install --help"), shell=True, cwd=folder, capture_output=True,
+                                  text=True, timeout=240, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("--wait", done.stdout)
+
+    def test_the_line_asks_this_app(self):
+        with mock.patch.dict(os.environ, {"CHAOSENGINE_PORT": "9123"}):
+            self.assertIn('chaosengine-cli" --port 9123 ', cli_command("x"))
+        with mock.patch.dict(os.environ):
+            os.environ.pop("CHAOSENGINE_PORT", None)
+            self.assertIn('chaosengine-cli" --port 8876 ', cli_command("x"))
+
+    def test_the_line_on_each_system(self):
+        with mock.patch.dict(os.environ, {"CHAOSENGINE_EMBEDDED_RUNTIME": "1"}):
+            for system, start, where in (("darwin", '"', "a terminal"), ("win32", '"', "Command Prompt"),
+                                         ("linux", f'LD_LIBRARY_PATH="{Path(sys.prefix) / "lib"}" "', "a terminal")):
+                with self.subTest(system=system), mock.patch.object(sys, "platform", system):
+                    copy = module_from_spec(spec_from_file_location("torch_status_there", torch_status.__file__))
+                    copy.__spec__.loader.exec_module(copy)
+                    self.assertTrue(copy.cli_command("x").startswith(start + sys.executable), copy.cli_command("x"))
+                    self.assertIn(f"--wait in {where}, then click", copy.GPU_RUNTIME_AGAIN)
+        with mock.patch.dict(os.environ), mock.patch.object(sys, "platform", "linux"):
+            os.environ.pop("CHAOSENGINE_EMBEDDED_RUNTIME", None)
+            self.assertTrue(cli_command("x").startswith(f'"{sys.executable}"'))  # the source: Python finds its library
 
     def test_no_core_package_is_sent_to_the_command(self):
         """A core package that is missing leaves the Studios with Install GPU runtime."""

@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Iterator
 
 from backend_service.helpers.atomic_file import sha256_file, when_free
+from backend_service.helpers.torch_status import GPU_RUNTIME_AGAIN, GPU_RUNTIME_AGAIN_NO_FOLDERS
 from backend_service.storyboard.ffmpeg_bin import PROTOCOLS
 from backend_service.storyboard.models import check_rel_path
 
@@ -270,4 +271,5 @@ def probe_seconds(path: Path) -> float | None:
 
 def scrub(text: str) -> str:
     """Drop folder names from a message (a stored error must not carry the user's paths)."""
-    return re.sub(r"(?:[A-Za-z]:)?[\\/](?:[^\s\\/'\"]+[\\/])+([^\s\\/'\"]+)", r"\1", str(text))[:1000]
+    text = str(text).replace(GPU_RUNTIME_AGAIN, GPU_RUNTIME_AGAIN_NO_FOLDERS)  # a command without them does not run
+    return re.sub(r"(?:[A-Za-z]:)?[\\/](?:[^\s\\/'\"]+[\\/])+([^\s\\/'\"]+)", r"\1", text)[:1000]

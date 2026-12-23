@@ -17,10 +17,12 @@ from unittest import mock
 
 from backend_service.inference import capabilities as checks
 from backend_service.inference import controller as controller_module
+from backend_service.inference import engine_selection
 from backend_service.inference.base import BackendCapabilities, LoadedModelInfo
 from backend_service.inference.controller import RuntimeController
 from backend_service.inference.llama_cpp_engine import LlamaCppEngine
 from backend_service.inference.mlx_engine import MLXWorkerEngine
+from backend_service.inference.mtplx_engine import MtplxEngine
 from backend_service.inference.tensorfold_engine import TensorFoldEngine
 
 WAIT = 60  # a limit for a test that has gone wrong, never a time that is measured
@@ -60,6 +62,7 @@ class KeptAnswerTests(unittest.TestCase):
             mock.patch.object(checks, "_capability_cache", None),
             mock.patch.object(controller_module, "_MLX_PROBE_RETRY_DELAY_SECONDS", 0.0),
             mock.patch.object(controller_module, "_mlx_expected_on_this_host", lambda: True),
+            mock.patch.object(engine_selection, "_mlx_expected_on_this_host", lambda: True),
             mock.patch.object(MLXWorkerEngine, "load_model", self.loads),
             mock.patch.object(LlamaCppEngine, "load_model", self.loads),
         ):
@@ -320,7 +323,7 @@ class KeptAnswerTests(unittest.TestCase):
 
     def test_nor_does_one_where_mlx_does_not_exist(self) -> None:
         check = self.check(MLX, held=True)
-        with mock.patch.object(controller_module, "_mlx_expected_on_this_host", lambda: False):
+        with mock.patch.object(engine_selection, "_mlx_expected_on_this_host", lambda: False):
             self.assertEqual(self.load(self.controller(LLAMA), "auto").engine, "llama.cpp")
         self.assertEqual(check.times, 0)
 
@@ -335,10 +338,10 @@ class KeptAnswerTests(unittest.TestCase):
 
     def test_mtplx_is_chosen_too_once_mlx_answers(self) -> None:
         self.check(replace(MLX, mtplxAvailable=True))
-        with mock.patch.object(controller_module, "has_mtp_heads_strict", return_value=True), \
-                mock.patch.object(controller_module.MtplxEngine, "load_model", self.loads):
+        with mock.patch.object(engine_selection, "has_mtp_heads_strict", return_value=True), \
+                mock.patch.object(MtplxEngine, "load_model", self.loads):
             loaded = self.load(self.controller(replace(NO_ANSWER, mtplxAvailable=True)), speculative_decoding=True)
-        self.assertEqual(loaded.engine, controller_module.MtplxEngine.engine_name)
+        self.assertEqual(loaded.engine, MtplxEngine.engine_name)
 
 
 if __name__ == "__main__":

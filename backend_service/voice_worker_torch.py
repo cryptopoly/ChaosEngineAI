@@ -221,7 +221,8 @@ def readable_audio(path: str, decode: Callable[[str, str], None] = _decode_to_wa
 
 
 def chatterbox_call(model: Any, request: dict[str, Any]) -> tuple[Any, int]:
-    """Chatterbox-Turbo and V3 through chatterbox-tts; the reference clip goes in as a file path."""
+    """Chatterbox-Turbo and V3 through chatterbox-tts; the reference clip goes in as a file path. The library keeps a
+    clip's voice on the model and speaks the next request without a clip with it, so the built-in voice is put back."""
     kwargs: dict[str, Any] = {}
     if request.get("refAudioPath"):
         kwargs["audio_prompt_path"] = readable_audio(str(request["refAudioPath"]))
@@ -234,7 +235,11 @@ def chatterbox_call(model: Any, request: dict[str, Any]) -> tuple[Any, int]:
         })
     else:
         kwargs.update({"temperature": 0.8, "top_p": 0.95, "repetition_penalty": 1.2})
-    audio = model.generate(str(request["text"]), **kwargs)
+    built_in = getattr(model, "conds", None)
+    try:
+        audio = model.generate(str(request["text"]), **kwargs)
+    finally:
+        model.conds = built_in  # never the cloned person's voice for the next plain request
     return _numpy(audio), int(getattr(model, "sr", 24_000))
 
 

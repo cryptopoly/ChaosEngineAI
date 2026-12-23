@@ -398,6 +398,39 @@ class GpuWorkerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not clone"):
             wt.orpheus_call({"refAudioPath": "/c.wav", "text": "x"})
 
+    def test_the_built_in_voice_is_back_after_a_cloned_sentence_also_after_an_error(self) -> None:
+        # chatterbox-tts stores the sample's voice on the model (``prepare_conditionals`` sets ``conds``) and speaks a
+        # request without a sample with whatever is stored: a person's voice, with no permission step and no label.
+        class Model:
+            sr = 24_000
+
+            def __init__(self) -> None:
+                self.conds = "built-in"
+                self.spoke: list[str] = []
+                self.fails = False
+
+            def generate(self, _text: str, audio_prompt_path: str | None = None, **_kwargs: object) -> list[float]:
+                if audio_prompt_path:
+                    self.conds = audio_prompt_path
+                if self.fails:
+                    raise RuntimeError("CUDA out of memory")
+                self.spoke.append(self.conds)
+                return [0.0]
+
+        for family in ("chatterbox-turbo", "chatterbox"):
+            with self.subTest(family=family):
+                model = Model()
+                plain, clone = {"family": family, "text": "Hi."}, {"family": family, "text": "Hi.", "refAudioPath": "/a.wav"}
+                for request in (plain, clone, clone, plain):
+                    wt.chatterbox_call(model, request)
+                self.assertEqual(model.spoke, ["built-in", "/a.wav", "/a.wav", "built-in"])
+                model.fails = True
+                with self.assertRaises(RuntimeError):
+                    wt.chatterbox_call(model, clone)
+                model.fails = False
+                wt.chatterbox_call(model, plain)
+                self.assertEqual(model.spoke[-1], "built-in")
+
     def test_the_worker_sends_gpu_engines_to_the_gpu_module(self) -> None:
         from backend_service import voice_worker
 

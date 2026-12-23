@@ -428,6 +428,21 @@ class WorkerCallTests(unittest.TestCase):
         self.assertEqual(model.calls[1]["sample_rate"], 24_000)
         self.assertEqual(model._conds, "builtin")  # never the cloned voice for the next plain request
 
+    def test_the_builtin_voice_is_back_after_a_cloned_sentence_that_fails(self) -> None:
+        class Failing(FakeModel):
+            def generate(self, text, **kwargs):
+                super().generate(text, **kwargs)
+                raise RuntimeError("out of memory")
+
+        mx = types.ModuleType("mlx.core")
+        mx.array = lambda value: value
+        with mock.patch.dict(sys.modules, {"mlx": types.ModuleType("mlx"), "mlx.core": mx}):
+            for family in ("chatterbox-turbo", "chatterbox"):
+                model = Failing(conds="builtin")
+                with self.subTest(family=family), self.assertRaises(RuntimeError):
+                    wm.synthesize(model, {"family": family, "text": "Hi.", "refAudioPath": "/clip.wav"}, decode)
+                self.assertEqual(model._conds, "builtin")
+
     def test_chatterbox_sends_language_expression_guidance(self) -> None:
         mx = types.ModuleType("mlx.core")
         mx.array = lambda value: ("mx", value)

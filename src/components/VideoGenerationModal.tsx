@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDialogFocus } from "../hooks/useDialogFocus";
+import { useReducedMotion } from "../hooks/useReducedMotion";
+import { HiddenRunReady, useHideableRun } from "./HiddenRun";
 import { LiveProgress, type LiveProgressPhase } from "./LiveProgress";
 import { SoundBadge } from "./SoundBadge";
 import { fetchVideoOutputBlobUrl } from "../api";
@@ -15,6 +17,8 @@ export interface VideoGenerationRunInfo {
   fps: number;
   steps: number;
   needsPipelineLoad: boolean;
+  /** The same run again, with the settings it was started with. */
+  retry?: () => void;
 }
 
 export interface VideoGenerationModalProps {
@@ -49,7 +53,7 @@ export interface VideoGenerationModalProps {
  */
 export function VideoGenerationModal({
   showVideoGenerationModal,
-  videoBusy,
+  videoBusy: pageBusy,
   videoGenerationStartedAt,
   videoGenerationError,
   videoGenerationCancelled,
@@ -65,12 +69,15 @@ export function VideoGenerationModal({
   onCancelGeneration,
 }: VideoGenerationModalProps) {
   const { t } = useTranslation("studio");
+  // With the dialog hidden an install or an unload may run too: that is not this run.
+  const videoBusy = pageBusy && videoGenerationStartedAt !== null;
   // Hook ordering rule: invoke even when hidden so React's render order
   // stays consistent across mounts/unmounts.
-  const realProgress = useGenerationProgress("video", videoBusy && Boolean(videoGenerationStartedAt));
+  const realProgress = useGenerationProgress("video", videoBusy);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [videoLoadError, setVideoLoadError] = useState<string | null>(null);
   const activeUrlRef = useRef<string | null>(null);
+  const reducedMotion = useReducedMotion();
 
   // Fetch the mp4 blob whenever a fresh artifact lands. We can't point
   // <video src> directly at the auth-protected /file endpoint — the tag
@@ -116,13 +123,25 @@ export function VideoGenerationModal({
     };
   }, []);
 
-  // A dialog to assistive tech, with focus kept in it; Escape closes it once the run is over (B0251).
   const dialogRef = useRef<HTMLDivElement>(null);
-  const titleId = useId();
-  useDialogFocus(dialogRef, { active: showVideoGenerationModal, onEscape: videoBusy ? undefined : () => onShowVideoGenerationModalChange(false) });
+  const close = () => onShowVideoGenerationModalChange(false);
+  const { hidden, hide, open, render: renderHidden } = useHideableRun("video", {
+    show: showVideoGenerationModal,
+    busy: videoBusy,
+    startedAt: videoGenerationStartedAt,
+    ended: Boolean(videoGenerationError) || videoGenerationCancelled,
+    result: videoGenerationArtifact !== null,
+    onClose: close,
+    dialog: dialogRef,
+  });
 
+  // A dialog to assistive tech, with focus kept in it; Escape hides it while the run goes on and closes it after (B0251, M9).
+  const titleId = useId();
+  useDialogFocus(dialogRef, { active: showVideoGenerationModal && !hidden, onEscape: videoBusy ? hide : close });
+
+  const ready = <HiddenRunReady kind="video">{t("video.modal.ready", { defaultValue: "Video ready" })}</HiddenRunReady>;
   if (!showVideoGenerationModal) {
-    return null;
+    return ready;
   }
 
   const runInfo = videoGenerationRunInfo;
@@ -160,21 +179,101 @@ export function VideoGenerationModal({
     ? artifact.clipDurationSeconds || artifact.numFrames / Math.max(1, artifact.fps)
     : 0;
 
+  const runningTitle = videoGenerationCancelling
+    ? t("video.modal.cancelling", { defaultValue: "Cancelling..." })
+    : t("video.modal.generating", { defaultValue: "Generating video" });
+  const title = videoBusy
+    ? runningTitle
+    : videoGenerationCancelled
+      ? t("video.modal.cancelled", { defaultValue: "Video generation cancelled" })
+      : videoGenerationError
+        ? t("video.modal.failed", { defaultValue: "Video generation failed" })
+        : t("video.modal.ready", { defaultValue: "Video ready" });
+
+  // Everything but a finished clip is the same in the dialog and, while that is hidden, on the page.
+  const running = videoBusy ? (
+    <LiveProgress
+      title={runningTitle}
+      subtitle={runInfo?.modelName ?? selectedVideoVariant?.name ?? undefined}
+      startedAt={videoGenerationStartedAt}
+      accent="image"
+      phases={videoPhases}
+      realProgress={realProgress}
+    />
+  ) : videoGenerationCancelled ? (
+    <div className="callout">
+      <p>{t("video.modal.cancelledBody", { defaultValue: "You cancelled this generation. No clip was saved." })}</p>
+      {modelStillLoaded ? (
+        <p className="muted-text">
+          {t("video.modal.modelStillLoaded", {
+            defaultValue: "The model is still loaded — next Generate will start without the cold-start wait.",
+          })}
+        </p>
+      ) : null}
+    </div>
+  ) : videoGenerationError ? (
+    <div className="callout error" role="alert">
+      <p>{videoGenerationError}</p>
+      <p className="muted-text">
+        {t("video.modal.errorHint", {
+          defaultValue: "Adjust the prompt, resolution, or frame count, then try again. The gallery keeps any earlier successful clips.",
+        })}
+      </p>
+    </div>
+  ) : null;
+  const buttons = videoBusy ? (
+    <>
+      <button className="secondary-button" type="button" onClick={hidden ? open : hide}>
+        {hidden
+          ? t("video.modal.showProgress", { defaultValue: "Show progress" })
+          : t("video.modal.hide", { defaultValue: "Hide" })}
+      </button>
+      <button
+        className="secondary-button danger-button"
+        type="button"
+        onClick={onCancelGeneration}
+        disabled={videoGenerationCancelling}
+      >
+        {videoGenerationCancelling
+          ? t("video.modal.cancelling", { defaultValue: "Cancelling..." })
+          : t("video.modal.cancelGeneration", { defaultValue: "Cancel generation" })}
+      </button>
+    </>
+  ) : (
+    <>
+      {videoGenerationError && !videoGenerationCancelled && runInfo?.retry ? (
+        <button className="secondary-button" type="button" onClick={runInfo.retry} disabled={pageBusy}>
+          {t("video.modal.tryAgain", { defaultValue: "Try again" })}
+        </button>
+      ) : null}
+      <button className="primary-button" type="button" onClick={close}>
+        {videoGenerationError || videoGenerationCancelled
+          ? t("video.modal.close", { defaultValue: "Close" })
+          : t("video.modal.done", { defaultValue: "Done" })}
+      </button>
+    </>
+  );
+
+  if (hidden) {
+    return (
+      <>
+        {ready}
+        {running && renderHidden(
+          <>
+            {videoBusy ? null : <strong>{title}</strong>}
+            {running}
+            <div className="button-row">{buttons}</div>
+          </>,
+        )}
+      </>
+    );
+  }
+
   return (
     <div className="modal-overlay image-result-modal">
       <div ref={dialogRef} className="modal-content" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(event) => event.stopPropagation()}>
         <div className="modal-header">
-          <h3 id={titleId}>
-            {videoBusy
-              ? videoGenerationCancelling
-                ? t("video.modal.cancelling", { defaultValue: "Cancelling..." })
-                : t("video.modal.generating", { defaultValue: "Generating video" })
-              : videoGenerationCancelled
-                ? t("video.modal.cancelled", { defaultValue: "Video generation cancelled" })
-                : videoGenerationError
-                  ? t("video.modal.failed", { defaultValue: "Video generation failed" })
-                  : t("video.modal.ready", { defaultValue: "Video ready" })}
-          </h3>
+          <h3 id={titleId}>{title}</h3>
           {!videoBusy && !videoGenerationError && !videoGenerationCancelled && artifact ? (
             <p>
               {artifact.modelName} · {formatImageTimestamp(artifact.createdAt)}
@@ -182,39 +281,7 @@ export function VideoGenerationModal({
           ) : null}
         </div>
         <div className="modal-body">
-          {videoBusy && videoGenerationStartedAt ? (
-            <LiveProgress
-              title={videoGenerationCancelling
-                ? t("video.modal.cancelling", { defaultValue: "Cancelling..." })
-                : t("video.modal.generating", { defaultValue: "Generating video" })}
-              subtitle={runInfo?.modelName ?? selectedVideoVariant?.name ?? undefined}
-              startedAt={videoGenerationStartedAt}
-              accent="image"
-              phases={videoPhases}
-              realProgress={realProgress}
-            />
-          ) : videoGenerationCancelled ? (
-            <div className="callout">
-              <p>{t("video.modal.cancelledBody", { defaultValue: "You cancelled this generation. No clip was saved." })}</p>
-              {modelStillLoaded ? (
-                <p className="muted-text">
-                  {t("video.modal.modelStillLoaded", {
-                    defaultValue: "The model is still loaded — next Generate will start without the cold-start wait.",
-                  })}
-                </p>
-              ) : null}
-            </div>
-          ) : videoGenerationError ? (
-            <div className="callout error">
-              <h3>{t("video.modal.failed", { defaultValue: "Video generation failed" })}</h3>
-              <p>{videoGenerationError}</p>
-              <p className="muted-text">
-                {t("video.modal.errorHint", {
-                  defaultValue: "Adjust the prompt, resolution, or frame count, then try again. The gallery keeps any earlier successful clips.",
-                })}
-              </p>
-            </div>
-          ) : artifact ? (
+          {running ?? (artifact ? (
             <div className="image-generation-result">
               <div className="image-generation-preview-shell">
                 {videoUrl ? (
@@ -227,7 +294,7 @@ export function VideoGenerationModal({
                     // clips without sound stay muted so autoplay is never refused.
                     muted={!artifact.hasAudio}
                     playsInline
-                    autoPlay
+                    autoPlay={!reducedMotion}
                     preload="metadata"
                   />
                 ) : (
@@ -291,32 +358,9 @@ export function VideoGenerationModal({
                 </div>
               </div>
             </div>
-          ) : null}
+          ) : null)}
         </div>
-        <div className="modal-footer">
-          {videoBusy ? (
-            <button
-              className="secondary-button danger-button"
-              type="button"
-              onClick={onCancelGeneration}
-              disabled={videoGenerationCancelling}
-            >
-              {videoGenerationCancelling
-                ? t("video.modal.cancelling", { defaultValue: "Cancelling..." })
-                : t("video.modal.cancelGeneration", { defaultValue: "Cancel generation" })}
-            </button>
-          ) : (
-            <button
-              className="primary-button"
-              type="button"
-              onClick={() => onShowVideoGenerationModalChange(false)}
-            >
-              {videoGenerationError || videoGenerationCancelled
-                ? t("video.modal.close", { defaultValue: "Close" })
-                : t("video.modal.done", { defaultValue: "Done" })}
-            </button>
-          )}
-        </div>
+        <div className="modal-footer">{buttons}</div>
       </div>
     </div>
   );

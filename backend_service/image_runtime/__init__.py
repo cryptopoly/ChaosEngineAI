@@ -1193,6 +1193,11 @@ class ImageRuntimeManager:
                 self._mflux.release("unloaded")  # the warm mflux worker, when it idles
             return _MODEL_THREAD.run(self._diffusers.unload, repo).to_dict()
 
+    def _free_diffusers(self) -> None:
+        """Another engine is about to load its own weights: the memory check counted this pipeline's as given back."""
+        if self._diffusers.loaded_repo:
+            _MODEL_THREAD.run(self._diffusers.unload, None)
+
     def generate(self, config: ImageGenerationConfig) -> tuple[list[GeneratedImage], dict[str, Any]]:
         # mflux path: Apple Silicon native FLUX via MLX. Routed only
         # when the catalog variant declared runtime="mflux". Any
@@ -1203,6 +1208,7 @@ class ImageRuntimeManager:
             probe = self._mflux.probe()
             if probe.get("available"):
                 try:
+                    self._free_diffusers()
                     images = self._mflux.generate(config)
                     status = self._diffusers.probe().to_dict()
                     status["activeEngine"] = "mflux"
@@ -1243,6 +1249,7 @@ class ImageRuntimeManager:
             probe = self._sdcpp.probe()
             if probe.get("available"):
                 try:
+                    self._free_diffusers()
                     images = self._sdcpp.generate(config)
                     status = self._diffusers.probe().to_dict()
                     status["activeEngine"] = "sd.cpp"

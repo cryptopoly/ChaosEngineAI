@@ -55,7 +55,10 @@
       "delete": "삭제",
       "cancelGeneration": "생성 취소",
       "close": "닫기",
-      "done": "완료"
+      "done": "완료",
+      "hide": "숨기기",
+      "showProgress": "진행 상황 보기",
+      "tryAgain": "다시 시도"
     },
     "mflux": {
       "outdated": "여기에 설치된 mflux 엔진({installed})이 이 앱이 요구하는 버전({required})보다 오래되어 FLUX 3, Qwen-Image-2.1 Turbo 같은 최신 모델은 실행되지 않습니다. 업데이트하면 전용 환경에 다시 설치됩니다.",
@@ -109,7 +112,10 @@
       "delete": "삭제",
       "cancelGeneration": "생성 취소",
       "close": "닫기",
-      "done": "완료"
+      "done": "완료",
+      "hide": "숨기기",
+      "showProgress": "진행 상황 보기",
+      "tryAgain": "다시 시도"
     },
     "ltx2": {
       "install": "LTX-2.3 엔진 설치",
@@ -3231,7 +3237,9 @@
     "overTotal": "{name}은(는) 다운로드되어 있지만 이 컴퓨터에서 실행할 수 없습니다. 약 {need} GB가 필요해 전체 메모리를 넘습니다. 더 작은 모델을 선택하세요.",
     "notOffered": "이 영화가 사용하는 {name}은(는) 이 컴퓨터에서 더 이상 제공되지 않습니다. '개요'의 '모델'에서 영화에 쓸 다른 모델을 선택하세요.",
     "notInstalled": "이 영화가 사용하는 {name}이(가) 설치되어 있지 않습니다. 설치하거나 '개요'의 '모델'에서 영화에 쓸 다른 모델을 선택하세요.",
-    "notOfferedShort": "더 이상 제공되지 않음"
+    "notOfferedShort": "더 이상 제공되지 않음",
+    "noPictures": "설치된 그림 모델이 없습니다. 이미지 > 모델에서 하나를 받으세요.",
+    "noClips": "설치된 클립 모델이 없습니다. 비디오 > 모델에서 하나를 받으세요."
   },
   "emptyPick": {
     "pictures": "이 컴퓨터에 잘 맞는 이미지 모델이 없습니다.",
@@ -4281,7 +4289,7 @@
         "first": "이미지 만들기",
         "title": "변형",
         "howMany": "개수",
-        "whyModel": null
+        "whyModel": "그림 모델이 준비되지 않았습니다"
       },
       "refs": {
         "title": "참조",
@@ -4353,7 +4361,7 @@
       "more": {
         "again": "클립 더 만들기",
         "first": "클립 만들기",
-        "whyModel": null
+        "whyModel": "클립 모델이 준비되지 않았습니다"
       },
       "picked": {
         "plain": "{name}을(를) 영상에 사용합니다.",

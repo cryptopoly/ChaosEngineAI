@@ -51,6 +51,11 @@ export function waitingText(model: WaitingModel): string {
   });
 }
 
+/** No model of this kind is installed at all. */
+export const noModelText = (kind: "image" | "video"): string => kind === "image"
+  ? i18next.t("studio:waitingModel.noPictures", { defaultValue: "No picture model is installed. Get one under Images > Models." })
+  : i18next.t("studio:waitingModel.noClips", { defaultValue: "No clip model is installed. Get one under Video > Models." });
+
 /** The same for a picture and a clip model that wait for one program: said once where one sentence does, which one that is
  * also too large needs for itself. Null when they wait for different ones. */
 export function waitingBothText(pictures: WaitingModel, clips: WaitingModel): string | null {
@@ -160,9 +165,10 @@ export function CandidateModelNote({ job: { price, runAnyway } }: { job: Pick<Us
   );
 }
 
-/** On a step's own card: why its Make is off (`reason`), with the button that helps, or that the chosen model is probably
- * too large, with the Studios' "Run anyway": without it the check before each run can still stop it. */
-export function StepModelNote({ estimate, kind, reason, onOpenAppTab, runAnyway }: { estimate: StoryboardEstimate | null | undefined; kind: "image" | "video"; reason: string | null; onOpenAppTab?: OpenAppTab; runAnyway?: UseStoryboardResult["runAnyway"] }) {
+/** On a step's own card: why its Make is off (`reason`; the button points at it by `id`), with the button that helps, or
+ * that the chosen model is probably too large, with the Studios' "Run anyway": without it the check before each run can
+ * still stop it. */
+export function StepModelNote({ id, estimate, kind, reason, onOpenAppTab, runAnyway }: { id?: string; estimate: StoryboardEstimate | null | undefined; kind: "image" | "video"; reason: string | null; onOpenAppTab?: OpenAppTab; runAnyway?: UseStoryboardResult["runAnyway"] }) {
   const waiting = estimate?.waiting?.[kind];
   const large = estimate?.tooLarge?.[kind];
   const since = sinceInstall(waiting, useSdcppCheck(waiting?.engineMissing, waiting?.id));
@@ -170,7 +176,7 @@ export function StepModelNote({ estimate, kind, reason, onOpenAppTab, runAnyway 
   if (!text) return null;
   return (
     <div className="callout warning" role="note">
-      <p role="status">{text}</p>
+      <p id={id} role="status">{text}</p>
       {waiting ? <div><WaitingModelHelp model={waiting} kind={kind} onOpenAppTab={onOpenAppTab} /></div> : null}
       {runAnyway && !reason ? <RunAnywayTick checked={runAnyway.accepted(kind)} onChange={(yes) => runAnyway.accept(kind, yes)} /> : null}
     </div>
@@ -178,13 +184,13 @@ export function StepModelNote({ estimate, kind, reason, onOpenAppTab, runAnyway 
 }
 
 /** The same where the time of the next pictures would stand (Style, Cast). ``brief``: another card on the step says it
- * in full, with the button. */
-export function WaitingModelTime({ model, brief = false, onOpenAppTab }: { model: WaitingModel; brief?: boolean; onOpenAppTab?: OpenAppTab }) {
+ * in full, with the button. ``id``: what the Make button, which is off, points at. */
+export function WaitingModelTime({ id, model, brief = false, onOpenAppTab }: { id?: string; model: WaitingModel; brief?: boolean; onOpenAppTab?: OpenAppTab }) {
   const check = useSdcppCheck(model.engineMissing, model.id);
-  if (brief) return <>{waitingStatus(model, check)}</>;
+  if (brief) return <span id={id}>{waitingStatus(model, check)}</span>;
   return (
     <>
-      <span role="status">{sinceInstall(model, check) ?? waitingText(model)}</span>{" "}
+      <span id={id} role="status">{sinceInstall(model, check) ?? waitingText(model)}</span>{" "}
       <WaitingModelHelp model={model} kind="image" onOpenAppTab={onOpenAppTab} />
     </>
   );

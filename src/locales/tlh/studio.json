@@ -55,7 +55,10 @@
       "delete": "yIQaw'",
       "cancelGeneration": "chenmoHghach yIqIl",
       "close": "yISoQmoH",
-      "done": "pItlh"
+      "done": "pItlh",
+      "hide": "So'",
+      "showProgress": "Ser yI'ang",
+      "tryAgain": "yInIDqa'"
     },
     "mflux": {
       "outdated": "naDev jomlu'ta'bogh mflux jonta' ({installed}) ngo' law', poQbogh jonta' ({required}) ngo' puS, vaj Qapbe' yab chu' FLUX 3 Qwen-Image-2.1 Turbo je. chu'moHlu'DI' Daq le'Daj jomqa'lu'.",
@@ -109,7 +112,10 @@
       "delete": "yIQaw'",
       "cancelGeneration": "chenmoHghach yIqIl",
       "close": "yISoQmoH",
-      "done": "pItlh"
+      "done": "pItlh",
+      "hide": "So'",
+      "showProgress": "Ser yI'ang",
+      "tryAgain": "yInIDqa'"
     },
     "ltx2": {
       "install": "LTX-2.3 jonta' yIjom",
@@ -3231,7 +3237,9 @@
     "overTotal": null,
     "notOffered": null,
     "notInstalled": null,
-    "notOfferedShort": null
+    "notOfferedShort": null,
+    "noPictures": null,
+    "noClips": null
   },
   "emptyPick": {
     "pictures": null,

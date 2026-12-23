@@ -8,8 +8,10 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fetchVideoOutputBlobUrl, getVideoMissingPictures } from "../../api";
 import type { ActionMenuItem } from "../../components/ActionMenu";
+import { HiddenRunPlace } from "../../components/HiddenRun";
 import { StudioResultArea } from "../../components/studio/StudioResultArea";
 import { summaryLine } from "../../components/studioSummary";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 import type { VideoOutputArtifact } from "../../types";
 import { number } from "../../utils";
 import { savedPictures } from "../image/savedPictures";
@@ -75,6 +77,7 @@ function useClipUrl(artifactId: string | null): { url: string | null; failed: bo
 function Clip({ artifact, thumb = false }: { artifact: VideoOutputArtifact; thumb?: boolean }) {
   const { t } = useTranslation("studio");
   const { url, failed } = useClipUrl(artifact.artifactId);
+  const reducedMotion = useReducedMotion();
   if (!url) {
     return thumb ? (
       <span className="video-studio__thumb-wait" aria-hidden="true" />
@@ -89,7 +92,7 @@ function Clip({ artifact, thumb = false }: { artifact: VideoOutputArtifact; thum
   return thumb ? (
     <video src={url} muted playsInline preload="metadata" tabIndex={-1} />
   ) : (
-    <video src={url} controls loop muted playsInline autoPlay preload="metadata" data-testid="video-studio-latest" />
+    <video src={url} controls loop muted playsInline autoPlay={!reducedMotion} preload="metadata" data-testid="video-studio-latest" />
   );
 }
 
@@ -230,7 +233,10 @@ export function VideoStudioResult({ p, hasModels }: { p: VideoStudioTabProps; ha
       }
       menu={menu}
       status={
-        note ? <p className="muted-text video-studio__result-note" role="status">{note}</p> : undefined
+        <>
+          <HiddenRunPlace kind="video" />
+          {note ? <p className="muted-text video-studio__result-note" role="status">{note}</p> : null}
+        </>
       }
       recent={recent.map((artifact) => ({ id: artifact.artifactId, label: artifact.prompt, thumb: <Thumb artifact={artifact} /> }))}
       selectedId={shown?.artifactId ?? null}

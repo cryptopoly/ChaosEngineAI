@@ -649,7 +649,7 @@
       "repeated_error": "同一错误连续出现 3 次：{detail}",
       "calls_unreadable": "模型的工具调用连续 3 轮无法读取，因此从未执行：{detail}",
       "call_refused": "同一调用连续 3 轮被拒绝，因此没有任何变化：{detail}",
-      "context_full": "对话空间快用完了（{detail}）。请新建负责人对话串后继续，项目已保存。",
+      "context_full": "对话空间快用完了（{detail}）。请再次启动“完成其余部分”以继续，项目已保存。",
       "plan_declined": "你拒绝了规划。",
       "plan_edit": "你要求修改规划。",
       "plan_unanswered": "规划等待回答期间没有得到响应，因此未生成任何内容。",

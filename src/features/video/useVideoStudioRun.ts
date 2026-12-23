@@ -76,7 +76,9 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
   // Keeping the base chain readable here; see ``generateDisabledReason``
   // reassignment after ``generationSafety``.
   let generateDisabledReason: string | null = !model.hasAnyInstalled
-    ? t("videoStudio.disabled.noneInstalled", { defaultValue: "No video model installed." })
+    ? props.catalogLoading
+      ? t("videoStudio.noModelsCallout.loading", { defaultValue: "Loading the video models…" })
+      : t("videoStudio.disabled.noneInstalled", { defaultValue: "No video model installed." })
     : !selectedVideoVariant
     ? t("videoStudio.disabled.noModel", { defaultValue: "Choose a video model first." })
     : !isDownloaded
@@ -182,7 +184,8 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
       });
     }
   }
-  if (generateDisabledReason === null && generationSafety.cannotRun) generateDisabledReason = generationSafety.reason;
+  // The memory comes first: neither a download nor an engine helps a model that takes more than all of it.
+  if (selectedVideoVariant && model.hasAnyInstalled && !videoBusy && generationSafety.cannotRun && generationSafety.reason) generateDisabledReason = generationSafety.reason;
   if (generateDisabledReason === null && dangerBlocked(generationSafety.riskLevel, dangerOverrideAck)) {
     generateDisabledReason = t("videoStudio.disabled.dangerLevel", {
       defaultValue:

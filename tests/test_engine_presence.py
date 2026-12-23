@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from backend_service import sdcpp_release
+from backend_service.catalog.advice import ADVICE_JOBS
 from backend_service.catalog.image_models import IMAGE_MODEL_FAMILIES
 from backend_service.catalog.video_models import VIDEO_MODEL_FAMILIES
 from backend_service.helpers import engine_presence, model_advice
@@ -170,7 +171,11 @@ class AdviceTests(unittest.TestCase):
                 on_fixed = engine_presence.engine_of(ROWS.get(pick["id"]) or {}) in FIXED
                 changed += on_fixed
                 if key[1] == "best" and not on_fixed:  # a pick on another engine stays the pick
-                    self.assertEqual(after[key]["id"], pick["id"], (name, key))
+                    left = after[key]
+                    # A tight build is the pick only beside a build of its model that fits: without that one a model that
+                    # fits with ease comes first, and the tight one is named beside it.
+                    named = (left["better"] or {}).get("id") if pick["tight"] and not left["tight"] else None
+                    self.assertIn(pick["id"], (left["id"], named), (name, key))
         self.assertGreater(changed, 20)
 
     def test_what_is_recommended_without_stable_diffusion_cpp(self):
@@ -199,12 +204,13 @@ class AdviceTests(unittest.TestCase):
             with cannot_install("sdcpp"):
                 best = picks_on(card, missing={"sdcpp"})["pictures"]["best"]
             self.assertEqual(best and best["id"], model, f"NVIDIA {gb} GB")
-        sdxl, klein, ltx, wan = ("stabilityai/stable-diffusion-xl-base-1.0", "black-forest-labs/flux-3-image-klein",
-                                 "Lightricks/LTX-Video", "Wan-AI/Wan2.2-TI2V-5B-Diffusers")
+        sdxl, klein = "stabilityai/stable-diffusion-xl-base-1.0", "black-forest-labs/flux-3-image-klein"
+        wan_q8, wan, kandinsky = ("samuelchristlie/Wan2.1-T2V-1.3B-GGUF-q8", "Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
+                                  "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers")
         for gb, picture, clip, from_picture in (
             (16, None, None, None), (24, None, None, None), (32, (sdxl, "slow"), None, None),
-            (48, (klein, "slow"), (ltx, "slow"), None), (64, (klein, ""), (ltx, "slow"), None),
-            (96, (klein, ""), (ltx, ""), (wan, "slow")), (128, (klein, ""), (ltx, ""), (wan, "")),
+            (48, (klein, "slow"), (wan_q8, "slow"), None), (64, (klein, ""), (wan, "slow"), None),
+            (96, (klein, ""), (kandinsky, "slow"), (kandinsky, "slow")), (128, (klein, ""), (kandinsky, "slow"), (kandinsky, "slow")),
         ):
             pc = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": gb})
             with cannot_install("sdcpp"):
@@ -213,6 +219,45 @@ class AdviceTests(unittest.TestCase):
                 best = picks[job]["best"]
                 self.assertEqual(best and (best["id"], "slow" if best["slow"] else ""), expected, f"PC {gb} GB, {job}")
                 self.assertEqual(bool(best and best["slow"]), bool(best and best["tight"]))
+
+    def test_more_memory_never_gives_a_worse_pick(self):
+        """Every kind of computer in the sizes that are sold, with and without stable-diffusion.cpp: a computer with at least
+        as much of everything gets a model ranked at least as high, or as new where nothing ranked runs. Where nothing ranked
+        makes clips, words and a picture go to one model (the box beside them says "to use your pictures, choose ...")."""
+        def released(row):
+            return min(other["releaseDate"] for other in ROWS.values() if other["repo"] == row["repo"])
+
+        def place(job, pick):  # a higher rank first, then a newer model, then nothing at all
+            if pick is None:
+                return (2, 0)
+            ranks = [index for index, rank in enumerate(ADVICE_JOBS[job]["ranks"]) if pick["id"] in rank["models"]]
+            if ranks:
+                return (0, ranks[0])
+            return (1, -int(released(ROWS[pick["id"]]).replace("-", "")) if pick["id"] in ROWS else 0)
+
+        def mac(gb):
+            return {"platform": "darwin", "arch": "arm64", "totalMemoryGb": gb}
+
+        def pc(gb, **card):
+            return {"platform": "win32", "arch": "amd64", "totalMemoryGb": gb, **card}
+
+        kinds = {
+            "Mac": {(gb, 0): mac(gb) for gb in (8, *MACS)},
+            "NVIDIA": {(ram, gb): pc(ram, gpuVramTotalGb=gb) for ram in (16, 32, 64) for gb in (6, *CARDS, 80, 96)},
+            "AMD or Intel": {(gb, 0): pc(gb, vulkanGraphics=True) for gb in (8, 16, 24, 32, 48, 64, 96, 128)},
+            "no card": {(gb, 0): pc(gb) for gb in (8, 16, 24, 32, 48, 64, 96, 128)},
+        }
+        for missing in ((), ("sdcpp",)):
+            for kind, computers in kinds.items():
+                with cannot_install("sdcpp"), mock.patch("backend_service.helpers.hardware_class._is_this_machine", return_value=False):
+                    picks = {size: picks_on(hardware_class(facts), missing=missing) for size, facts in computers.items()}
+                for size, jobs in picks.items():
+                    for job, pick in ((job, both["best"]) for job, both in jobs.items()):
+                        for other, less in ((o, p[job]["best"]) for o, p in picks.items() if o != size and all(a <= b for a, b in zip(o, size))):
+                            self.assertLessEqual(place(job, pick), place(job, less), (kind, missing, job, other, less, size, pick))
+                    words, picture = jobs["clip-from-words"]["best"], jobs["clip-from-picture"]["best"]
+                    if picture and place("clip-from-picture", picture)[0] == 1:
+                        self.assertEqual(words["id"], picture["id"], (kind, missing, size))
 
     def test_a_model_whose_engine_the_app_installs_stays_the_pick_and_says_so(self):
         """The 18 computers get the picks they would get with every engine there, stable-diffusion.cpp's included."""
@@ -351,6 +396,37 @@ class VulkanTests(unittest.TestCase):
                     # The card's peak is still the best guess: 1.3 times the download would say 5.5 GB for it.
                     self.assertEqual((rows[self.TURBO]["runtimeFootprintGb"], rows[self.TURBO].get("runtimeFootprintCudaGb")), (14.5, None))
                     self.assertEqual(rows[self.TURBO]["fit"]["needGb"], 14.5)
+
+    def test_every_model_says_what_it_takes_whole(self):
+        """A Mac, a PC without an NVIDIA card and a Vulkan build have only the figure for the whole model to go by; without
+        one they would fall back to a guess from the download's size."""
+        sd = [row for row in ROWS.values() if engine_presence.engine_of(row) == "sdcpp"]
+        self.assertGreaterEqual(len(sd), 9)
+        for row in sd:
+            whole, card = row.get("runtimeFootprintGb"), row.get("runtimeFootprintCudaGb")
+            self.assertTrue(whole, f"{row['id']} has no runtimeFootprintGb (on a card: {card} GB)")
+            self.assertGreaterEqual(whole, card or 0, row["id"])
+
+    def test_a_vulkan_computer_is_never_judged_by_a_cards_figure(self):
+        """A figure measured on a card holds for its CUDA build alone (Ideogram: 10.5 GB there, 12 for the whole model)."""
+        from backend_service.helpers.fit import media_need_gb
+
+        linux = sdcpp_release.Host("linux", "x86_64", glibc=(2, 39), vulkan=True)
+        pc = {"platform": "win32", "arch": "amd64", "vulkanGraphics": True}
+        checked = set()
+        # The film and the agent ask with the catalogue's own row, card's figure and all, the hidden rows included.
+        for row in ROWS.values():
+            if engine_presence.engine_of(row) == "sdcpp":
+                self.assertEqual(media_need_gb(row, hardware_class({**pc, "totalMemoryGb": 64})), row["runtimeFootprintGb"], row["id"])
+        for machine, host in ((hardware_class({**pc, "totalMemoryGb": 32}), OTHER_CARD), (hardware_class({**pc, "totalMemoryGb": 64}), OTHER_CARD),
+                              (MACHINES["NVIDIA 12 GB"], linux), (MACHINES["NVIDIA 24 GB"], linux)):
+            for program in (None, "vulkan"):  # before and after the install
+                for row in self.rows(machine, host, program).values():
+                    if engine_presence.engine_of(row) == "sdcpp":
+                        with self.subTest(machine=machine.label, program=program, row=row["id"]):
+                            self.assertEqual(row["fit"]["needGb"], ROWS[row["id"]]["runtimeFootprintGb"])
+                            checked.add(bool(ROWS[row["id"]].get("runtimeFootprintCudaGb")))
+        self.assertEqual(checked, {True, False})  # some row has a card's figure of its own, or this test proves nothing
 
     def test_other_engines_and_other_computers_keep_their_figures(self):
         pc = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": 64})
@@ -543,7 +619,7 @@ class PicksForTheUserTests(unittest.TestCase):
         from backend_service.catalog import VIDEO_MODEL_FAMILIES
         from backend_service.helpers.fit import annotate_fit
 
-        for card, kind, catalogue, name in ((6, "image", IMAGE_MODEL_FAMILIES, "Stable Diffusion XL Base 1.0"), (8, "image", IMAGE_MODEL_FAMILIES, "Stable Diffusion XL Base 1.0"),
+        for card, kind, catalogue, name in ((6, "image", IMAGE_MODEL_FAMILIES, "FLUX 3 Image Klein · sd.cpp Q4_K"), (8, "image", IMAGE_MODEL_FAMILIES, "FLUX 3 Image Klein · sd.cpp Q4_K"),
                                             (8, "video", VIDEO_MODEL_FAMILIES, "LTX-Video")):
             here = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": 32, "gpuVramTotalGb": card})
             with absent():

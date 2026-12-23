@@ -55,7 +55,10 @@
       "delete": "删除",
       "cancelGeneration": "取消生成",
       "close": "关闭",
-      "done": "完成"
+      "done": "完成",
+      "hide": "隐藏",
+      "showProgress": "显示进度",
+      "tryAgain": "重试"
     },
     "mflux": {
       "outdated": "此处安装的 mflux 引擎（{installed}）比本应用所需的版本（{required}）更旧，因此 FLUX 3、Qwen-Image-2.1 Turbo 等较新的模型将无法运行。更新会在其独立环境中重新安装它。",
@@ -109,7 +112,10 @@
       "delete": "删除",
       "cancelGeneration": "取消生成",
       "close": "关闭",
-      "done": "完成"
+      "done": "完成",
+      "hide": "隐藏",
+      "showProgress": "显示进度",
+      "tryAgain": "重试"
     },
     "ltx2": {
       "install": "安装 LTX-2.3 引擎",
@@ -3231,7 +3237,9 @@
     "overTotal": "{name} 已下载，但无法在这台电脑上运行：它约需 {need} GB，超过了全部内存。请选择更小的模型。",
     "notOffered": "这部影片使用 {name}，但此电脑上已不再提供该模型。请在“概览”的“模型”中为影片选择其他模型。",
     "notInstalled": "这部影片使用 {name}，但该模型尚未安装。请安装它，或在“概览”的“模型”中为影片选择其他模型。",
-    "notOfferedShort": "不再提供"
+    "notOfferedShort": "不再提供",
+    "noPictures": "没有安装图片模型。请在“图像 > 模型”里获取一个。",
+    "noClips": "没有安装片段模型。请在“视频 > 模型”里获取一个。"
   },
   "emptyPick": {
     "pictures": "这里没有适合这台电脑的图片模型。",
@@ -4281,7 +4289,7 @@
         "first": "制作图片",
         "title": "变体",
         "howMany": "数量",
-        "whyModel": null
+        "whyModel": "图片模型尚未就绪"
       },
       "refs": {
         "title": "参考",
@@ -4353,7 +4361,7 @@
       "more": {
         "again": "更多片段",
         "first": "制作片段",
-        "whyModel": null
+        "whyModel": "片段模型尚未就绪"
       },
       "picked": {
         "plain": "{name}已用在影片中。",

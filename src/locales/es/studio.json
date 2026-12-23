@@ -55,7 +55,10 @@
       "delete": "Eliminar",
       "cancelGeneration": "Cancelar generación",
       "close": "Cerrar",
-      "done": "Listo"
+      "done": "Listo",
+      "hide": "Ocultar",
+      "showProgress": "Mostrar progreso",
+      "tryAgain": "Reintentar"
     },
     "mflux": {
       "outdated": "El motor mflux instalado aquí ({installed}) es más antiguo de lo que espera esta app ({required}), así que los modelos más recientes, como FLUX 3 y Qwen-Image-2.1 Turbo, no se ejecutarán. Al actualizar, se reinstala en su propio entorno.",
@@ -109,7 +112,10 @@
       "delete": "Eliminar",
       "cancelGeneration": "Cancelar generación",
       "close": "Cerrar",
-      "done": "Listo"
+      "done": "Listo",
+      "hide": "Ocultar",
+      "showProgress": "Mostrar progreso",
+      "tryAgain": "Reintentar"
     },
     "ltx2": {
       "install": "Instalar el motor LTX-2.3",
@@ -3231,7 +3237,9 @@
     "overTotal": "{name} está descargado, pero no puede ejecutarse en este equipo: necesita unos {need} GB, más que toda su memoria. Elige un modelo más pequeño.",
     "notOffered": "Esta película usa {name}, que ya no se ofrece en este ordenador. Elige otro modelo para la película, en Modelos, en Resumen.",
     "notInstalled": "Esta película usa {name}, que no está instalado. Instálalo o elige otro modelo para la película, en Modelos, en Resumen.",
-    "notOfferedShort": "Ya no se ofrece"
+    "notOfferedShort": "Ya no se ofrece",
+    "noPictures": "No hay ningún modelo de imagen instalado. Consigue uno en Imágenes > Modelos.",
+    "noClips": "No hay ningún modelo de clip instalado. Consigue uno en Video > Modelos."
   },
   "emptyPick": {
     "pictures": "Ningún modelo de imagen se ajusta bien a este equipo.",
@@ -4281,7 +4289,7 @@
         "first": "Crear imágenes",
         "title": "Variaciones",
         "howMany": "Cuántas",
-        "whyModel": null
+        "whyModel": "El modelo de imagen no está listo"
       },
       "refs": {
         "title": "Referencias",
@@ -4353,7 +4361,7 @@
       "more": {
         "again": "Más clips",
         "first": "Crear clips",
-        "whyModel": null
+        "whyModel": "El modelo de clip no está listo"
       },
       "picked": {
         "plain": "{name} está en la película.",

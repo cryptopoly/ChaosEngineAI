@@ -2,6 +2,7 @@ import { VideoModelsPage } from "../features/video/VideoModelsPage";
 import { VideoStudioTab } from "../features/video/VideoStudioTab";
 import { VideoGalleryTab } from "../features/video/VideoGalleryTab";
 import { VideoUpscaleTab } from "../features/videoupscale/VideoUpscaleTab";
+import { confirmRestart } from "../features/server/restartConfirm";
 import { useRefreshWhileOpen } from "../hooks/useRefreshWhileOpen";
 import type { AppTabContext } from "./context";
 
@@ -152,7 +153,7 @@ export function VideoStudioView({ ctx }: { ctx: AppTabContext }) {
       ltx2Install={videoState.ltx2Install}
       onGenerateVideo={(options) => void videoState.handleVideoGenerate(options)}
       onOpenExternalUrl={(url) => void handleOpenExternalUrl(url)}
-      onRestartServer={() => void handleRestartServer()}
+      onRestartServer={() => void confirmRestart().then((yes) => { if (yes) void handleRestartServer(); })}
       onInstallVideoOutputDeps={(packages) => videoState.handleInstallVideoOutputDeps(packages)}
       onInstallVideoGpuRuntime={() => videoState.handleInstallVideoGpuRuntime()}
       onInstallCudaTorch={() => void handleInstallCudaTorch()}

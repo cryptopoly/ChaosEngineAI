@@ -2,6 +2,7 @@ import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDialogFocus } from "../hooks/useDialogFocus";
 import { checkBackend } from "../api";
+import { confirmRestart } from "../features/server/restartConfirm";
 import { backdropDismiss } from "../utils/backdropDismiss";
 import { DataNoticesDialog } from "./DataNoticesDialog";
 import type { useSettings, useWorkspace } from "../hooks";
@@ -59,6 +60,7 @@ export function DataDirRestartModal({
         <div className="modal-footer">
           <button className="secondary-button" type="button" onClick={() => setDataDirRestartPrompt(null)}>{tCommon("dataDirRestart.notNow", { defaultValue: "Not now" })}</button>
           <button className="primary-button" type="button" onClick={async () => {
+            if (!(await confirmRestart())) return;
             setDataDirRestartPrompt(null);
             setBusyAction(tCommon("dataDirRestart.restarting", { defaultValue: "Restarting backend..." }));
             try {

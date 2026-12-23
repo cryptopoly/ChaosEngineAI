@@ -72,6 +72,7 @@ export function useImageUpscale(deps: ImageUpscaleDeps) {
     deps.setSelectedImageGenerationArtifactId(null);
     deps.setImageGenerationRunInfo({
       modelName: name, prompt: source.name, batchSize: 1, steps: 1, needsPipelineLoad: true, upscale: true,
+      retry: () => void startUpscale(scale),
     });
     deps.setImageBusyLabel(name);
     try {

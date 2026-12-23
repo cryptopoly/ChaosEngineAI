@@ -55,6 +55,9 @@ export function ImageStudioGenerateStrip({
           defaultValue: "{name} is not installed locally yet. Download it from Images > Models.",
           name: selectedImageVariant.name,
         })
+      // Before the engine: installing one does not help a model that takes more than all the memory.
+      : imageSafety.cannotRun && imageSafety.reason
+        ? imageSafety.reason
       : selectedImageVariant.engineMissing
         ? engineMissingText(selectedImageVariant.engineMissing, engineCheck)
       : variantEngine !== "mflux" && variantEngine !== "sdcpp" && !imageRuntimeStatus.realGenerationAvailable

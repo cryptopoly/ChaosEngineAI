@@ -5,6 +5,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 
 import type { StoryboardEstimate } from "../../../../../api/storyboard";
 import type { LeadReady } from "../../../../../api/storyboardLead";
+import { SDCPP_INSTALLABLE } from "../../../../../components/models/__tests__/fixtures";
 import type { MusicModelVariant, StoryboardProject, StoryboardShot, StoryboardTimeline } from "../../../../../types";
 import { FilmAdviceContext, type FilmAdvice } from "../../../FilmModelAdvice";
 import { LENGTH_CHOICES } from "../../../planLogic";
@@ -151,10 +152,16 @@ describe("the draft clip size (run 2 bug 7)", () => {
   it("is the clip model's own size, not the draft picture size", () => {
     const quality = { draftSize: { width: 640, height: 368 }, draftClipSize: { width: 640, height: 368 } } as never;
     const estimate = { passes: { draft: { width: 640, height: 368, clipWidth: 576, clipHeight: 320 } } } as unknown as StoryboardEstimate;
-    expect(draftClipSize(estimate, quality)).toEqual({ width: 576, height: 320 });
-    expect(draftClipSize(null, { draftSize: { width: 640, height: 368 }, draftClipSize: { width: 640, height: 352 } } as never)).toEqual({ width: 640, height: 352 });
-    expect(draftClipSize(null, { draftSize: { width: 640, height: 368 } } as never)).toEqual({ width: 640, height: 368 });
-    expect(draftClipSize(null, null)).toBeNull();
+    expect(draftClipSize(estimate, quality, null)).toEqual({ width: 576, height: 320 });
+    // Automatic: only the estimate knows which model that is, so no size is named before it answers.
+    expect(draftClipSize(null, quality, null)).toBeNull();
+    // A model chosen for the film: the guide knows its size at once, and it stays the same when the estimate answers.
+    const chosen = { draftSize: { width: 640, height: 368 }, draftClipSize: { width: 576, height: 320 } } as never;
+    const plain = { passes: { draft: { clipWidth: 640, clipHeight: 368 } } } as unknown as StoryboardEstimate; // it cannot run here
+    for (const answer of [null, estimate, plain]) expect(draftClipSize(answer, chosen, "ltx")).toEqual({ width: 576, height: 320 });
+    expect(draftClipSize(null, { draftSize: { width: 640, height: 368 } } as never, "ltx")).toEqual({ width: 640, height: 368 });
+    expect(draftClipSize(estimate, null, "ltx")).toEqual({ width: 576, height: 320 });
+    expect(draftClipSize(null, null, "ltx")).toBeNull();
   });
 });
 
@@ -237,6 +244,31 @@ describe("Models", () => {
     expect(html).toContain("Iris");
     expect(html).toMatch(/words alone|from words/);
     expect(html).toContain(">Load Qwen4-35B-A3B<");
+  });
+
+  it("a model that waits for stable-diffusion.cpp and is probably too large is named once: by the picker when chosen, by the ready check on Automatic", () => {
+    const fit = { status: "wont-fit", needGb: 60.2, usableGb: 48 };
+    const row = (id: string, name: string) => ({ id, name, availableLocally: true, engineMissing: SDCPP_INSTALLABLE, fit });
+    const films: FilmAdvice = { image: [row("klein", "Klein")], video: [row("ltx", "LTX-2.5")] };
+    const lines = ([["pictures", "klein", "Klein"], ["clips", "ltx", "LTX-2.5"]] as const).map(([id, model, name]) => ({
+      id, level: "stop", code: "engine-missing", waiting: { id: model, name, engineMissing: SDCPP_INSTALLABLE, tooLarge: { needGb: 60.2, usableGb: 48 } },
+    }));
+    const card = (defaults: object) => renderToStaticMarkup(
+      <FilmAdviceContext.Provider value={films}>
+        <ModelsCard story={story} project={{ ...project, defaults: { ...project.defaults, ...defaults } } as StoryboardProject} ready={{ lines } as unknown as LeadReady}
+          imageModels={[{ id: "klein", name: "Klein" }]} videoModels={[{ id: "ltx", name: "LTX-2.5" }]}
+          chat={{ chatModels: [], loadedChatModel: null, onLoadChatModel: vi.fn(async () => undefined) }} />
+      </FilmAdviceContext.Provider>,
+    );
+    const times = (html: string, name: string) => html.split(`${name}: This model runs on the stable-diffusion.cpp engine`).length - 1;
+    for (const [chosen, name, other, note] of [
+      [{ imageModel: "klein", videoModel: null }, "Klein", "LTX-2.5", "clips"],
+      [{ imageModel: null, videoModel: "ltx" }, "LTX-2.5", "Klein", "pictures"],
+    ] as const) {
+      const html = card(chosen);
+      expect([times(html, name), times(html, other)]).toEqual([1, 1]);
+      expect(html.match(/data-testid="waiting-\w+"/g)).toEqual([`data-testid="waiting-${note}"`]);
+    }
   });
 
   it("splits the music catalogue by kind and keeps a saved model that is not installed", () => {

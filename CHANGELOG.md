@@ -77,12 +77,14 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Nunchaku (SVDQuant INT4) FLUX.1** on NVIDIA: FLUX.1 schnell at 1024 px in about 6 s warm. Nunchaku is not on PyPI under that name, so its wheel is installed by the user; Nunchaku rows are CUDA-only (D-133, FU-399, FU-490).
 - **LTX-2.3 on diffusers for NVIDIA GPUs** (text, start-picture and start-plus-end-picture video with sound, 4-bit and bf16 rows; about 70 s for a 97-frame clip on an RTX 4090) and **LTX-2.5 4-bit** on NVIDIA (gated, 62 s for 768 x 512 x 97 on a 24 GB card). Model offload by free GPU memory, never on unified memory.
 - **FLUX 3 Image Klein** on CUDA (diffusers and a stable-diffusion.cpp Q8_0 row), **Qwen-Image-2.1 Turbo** on stable-diffusion.cpp, **MOSS-Image SFT** and **Kandinsky 6.0 Lite** distilled video with sound (FU-259).
+- **FLUX 3 Image Klein in 4-bit** on stable-diffusion.cpp (3.5 GB, about 7 GB of memory on a Mac): the first picture model recommended for Macs with 16 and 18 GB. Each build of it is downloaded and deleted alone, and of two builds of one model the better one stays the pick when it is also the quicker, even as a tight fit (Qwen-Image-2.1 in 8-bit on a 64 GB Mac).
 - FLUX on CUDA runs fully on the GPU when the card holds the pipeline and offloads to system memory only when it cannot (a large speed-up on 24 GB); diffusion cache strategies work on CUDA; a hardware low-precision format gate (fp8 / NVFP4) reads the card.
 - stable-diffusion.cpp pinned at `da1c031` (master-1203, from `95bb623` on 2026-12-07: the same two pictures pixel-identical again, same speed and memory; built without TLS, since the new opt-in model downloads are never used; before that `95bb623` (master-1173), from `b3319c0`; Qwen-Image 2.1 and FLUX 3 Klein pictures pixel-identical to the previous pin at the same speed and with less video memory on an RTX 4090; no flag the app passes was removed; a WebM with sound now needs FFmpeg, so the MiniMax H3 path hands `sd` the app's ffmpeg and refuses before rendering when there is none); builds with CUDA on Windows (`SD_CUDA`) and a Windows installer with that `sd.exe` carries NVIDIA's CUDA runtime DLLs (see `THIRD_PARTY_NOTICES.md`; release CI does not build `sd`).
 - **Upscale an image** 2x or 4x from the Gallery, a finished Studio image or a file on disk (Kandinsky ImageSR 2.0, MIT, 4.4 GB download), up to 67 megapixels, with tile progress and cancel: 1024² to 2048² in about 10 s on an RTX 4090.
 - **Ideogram 4.6 dev** image row (stable-diffusion.cpp): written text in images and edits from up to 4 pictures; 1024 px in about 8.5 s on an RTX 4090. Commercial use only below US$1 million of yearly revenue.
 - stable-diffusion.cpp moved to `999f489` (build 1243, 2026-12-14). Rebuild with the update-sdcpp script: Ideogram 4.6 needs build 1218 or newer.
 - **Calmer Image and Video Studios**: the default view holds what a first-time user needs; **Options** and **Expert** folds, a run estimate strip (time, memory, disk, Measured or Estimated) above Generate, one **Models** button and a **More actions** menu. Measured estimates for the M4 Max and the RTX 4090 (FU-165).
+- **A picture or clip run can be put away**: **Hide** or Escape closes its dialog while the run goes on, and its progress, Cancel, the finished result or the failure (with **Try again**) show in the Studio's result area. A clip no longer plays by itself when the system asks for less movement.
 - **Standard size buttons**: an aspect row and size row in Image Studio (0.5 to 8 MP) and an aspect row and named resolutions in Video Studio; buttons past a model's limit are greyed out with a reason.
 - The Studios show a card for a run started elsewhere (agent, Chat, Storyboard) with the denoise step (FU-180).
 - **Sidebar**: an accordion where only the active group stays open, with **Make** and **Run** section labels; a Settings switch keeps every group open.
@@ -175,6 +177,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 
 ### Changed
 
+- Recommendations: more memory no longer gives a lower-ranked model at the sizes computers are sold in, and where no ranked model runs, the newest one that can do the job is recommended (one you have installed still comes first).
+- Memory check for pictures and clips: another build of the loaded model (a GGUF file, a LoRA, another bit depth) is checked as a new load, and a loaded picture model makes room before another engine loads its own.
 - Loading a model no longer waits for the engine check: it goes by the last answer, which is renewed once the load is over (the first load after a start still waits). A cancel is heard at every point of a load.
 - `POST /api/chat/generate` answers 503 with the reason, and keeps no message, when less than 1 GB of memory is free, as the streamed route already did. Both say so when attached pictures were left out, and count a document's text in the context.
 - A Studio's Cancel stops only its own job. An agent's running or waiting job is left alone; an agent cancels its own with `cancel_job`.
@@ -252,6 +256,9 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Qwen3.5 on Apple Silicon**: a next question no longer makes the model read the whole chat again, only what is new. The first question after a tool call still reads it all.
 - llama.cpp: a small model is ready up to a second sooner.
 - **Small things on several screens**: the restart button for a new model folder is still there after leaving Settings; a voice install says when it waits for a transcript to finish; a film's music and effects models are read again after a read that failed, in place of being taken as not installed; upscaled films wait for Play when the system asks for less movement; galleries show a CFG figure only for pictures and clips made with one; the DFlash texts say that the reply is the same at temperature 0 only.
+- Image and Video Studio ask before a restart that would stop running work, also after an install, and offer no engine for a model larger than all of the computer's memory.
+- **Studio Projects open faster**: the list of films reads only the films that changed.
+- **Studio Projects say what stops them**: a time that did not come is asked for again, Make on Style and Cast is off while no picture model can run, with the reason, and Clips and Overview name the same clip size.
 
 ### Known limits
 

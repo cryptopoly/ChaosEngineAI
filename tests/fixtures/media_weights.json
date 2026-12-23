@@ -37,6 +37,7 @@
     "black-forest-labs/flux-3-image-klein-base-mflux": {"text_encoder": 8.88, "transformer": 11.08, "vae": 0.34},
     "black-forest-labs/flux-3-image-klein": {"text_encoder": 8.88, "transformer": 11.1, "vae": 0.17},
     "leejet/flux-3-image-klein-GGUF-q8": {"dit": 6.15, "vae": 0.34, "llm": 2.5},
+    "leejet/flux-3-image-klein-GGUF-q4k": {"dit": 3.51, "vae": 0.34, "llm": 2.5},
     "leejet/Ideogram-4.6-dev-GGUF-q4km": {"dit": 5.81, "vae": 0.17, "llm": 5.03},
     "unsloth/MiniMax-H3-Image-GGUF~pruned-q4km": {"dit": 12.72, "vae": 1.17, "llm": 18.22},
     "Lightricks/LTX-Video": {"text_encoder": 9.52, "transformer": 3.85, "vae": 0.84},

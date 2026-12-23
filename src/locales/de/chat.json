@@ -649,7 +649,7 @@
       "repeated_error": "derselbe Fehler kam 3-mal zurück: {detail}",
       "calls_unreadable": "die Werkzeugaufrufe des Modells konnten 3 Züge in Folge nicht gelesen werden, daher liefen sie nie: {detail}",
       "call_refused": "derselbe Aufruf wurde 3 Züge in Folge abgelehnt, daher hat sich nichts geändert: {detail}",
-      "context_full": "die Unterhaltung hat fast keinen Platz mehr ({detail}). Starte einen neuen Thread mit der Projektleitung, um weiterzumachen; das Projekt ist gespeichert.",
+      "context_full": "die Unterhaltung hat fast keinen Platz mehr ({detail}). Starte „Den Rest erledigen“ noch einmal, um weiterzumachen; das Projekt ist gespeichert.",
       "plan_declined": "du hast den Plan abgelehnt.",
       "plan_edit": "du hast eine Änderung am Plan verlangt.",
       "plan_unanswered": "ein Plan wartete ohne Antwort, daher wurde nichts erstellt.",

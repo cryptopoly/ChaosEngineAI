@@ -11,6 +11,7 @@ import { imageMenuItems } from "../imageMenu";
 import { ImageStudioSafetyCallout } from "../ImageStudioSafetyCallout";
 import { ImageStudioTab, type ImageStudioTabProps } from "../ImageStudioTab";
 import { assessImageGenerationSafety } from "../../../utils/images";
+import { imageRuntimeErrorStatus } from "../../../utils";
 import { installSdcpp } from "../../../hooks/useSdcppInstall";
 
 const noop = () => undefined;
@@ -154,6 +155,13 @@ describe("Image Studio loading feedback", () => {
     const html = render({ imageRuntimeStatus: runtime({ realGenerationAvailable: false, message: "Install the GPU image runtime packages." }) });
     expect(html).toContain("Install GPU runtime");
   });
+
+  it("offers a restart and the reason, no install, when the engine's status could not be read", () => {
+    const html = render({ imageRuntimeStatus: imageRuntimeErrorStatus(new Error("The status could not be read.")) });
+    expect(html).not.toContain("Install GPU runtime");
+    expect(html).toMatch(/image-runtime-actions"><p class="muted-text">The status could not be read\.</);
+    expect(html).toContain("Restart backend</button>");
+  });
 });
 
 describe("Image Studio danger gate", () => {
@@ -172,6 +180,17 @@ describe("Image Studio danger gate", () => {
     expect(html).not.toContain("Likely to crash");
     expect(generateButton(html)).toContain("disabled");
     expect(html).toContain("This model needs about 90 GB, more than all the memory of this computer, so it cannot run here. Choose a smaller model.");
+  });
+
+  it("offers no engine for such a model, and says the memory first: the engine would not help it (E)", () => {
+    const fit = { status: "wont-fit" as const, needGb: 90, usableGb: 48, headroomPct: -88, reason: "", basis: "estimated" as const };
+    expect(render({}, { fit, engineMissing: SDCPP_INSTALLABLE })).toContain('class="callout warning engine-missing"');
+    for (const gap of [MFLUX_MISSING, SDCPP_INSTALLABLE]) {
+      const html = render({}, { fit: { ...fit, overTotal: true }, engine: gap.engine as "mflux" | "sdcpp", engineMissing: gap });
+      expect(html, gap.engine).toContain("Generate disabled: This model needs about 90 GB, more than all the memory of this computer");
+      expect(html, gap.engine).not.toContain('class="callout warning engine-missing"');
+      expect(html, gap.engine).not.toMatch(/<button[^>]*>Install/);
+    }
   });
 
   it("keeps Generate off at danger level until the box is ticked", () => {

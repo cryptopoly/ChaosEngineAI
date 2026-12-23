@@ -55,7 +55,10 @@
       "delete": "Löschen",
       "cancelGeneration": "Generierung abbrechen",
       "close": "Schließen",
-      "done": "Fertig"
+      "done": "Fertig",
+      "hide": "Ausblenden",
+      "showProgress": "Fortschritt anzeigen",
+      "tryAgain": "Erneut versuchen"
     },
     "mflux": {
       "outdated": "Die hier installierte mflux-Engine ({installed}) ist älter, als diese App erwartet ({required}), daher laufen neuere Modelle wie FLUX 3 und Qwen-Image-2.1 Turbo nicht. Beim Aktualisieren wird sie in ihrer eigenen Umgebung neu installiert.",
@@ -109,7 +112,10 @@
       "delete": "Löschen",
       "cancelGeneration": "Generierung abbrechen",
       "close": "Schließen",
-      "done": "Fertig"
+      "done": "Fertig",
+      "hide": "Ausblenden",
+      "showProgress": "Fortschritt anzeigen",
+      "tryAgain": "Erneut versuchen"
     },
     "ltx2": {
       "install": "LTX-2.3-Engine installieren",
@@ -3231,7 +3237,9 @@
     "overTotal": "{name} ist heruntergeladen, kann auf diesem Computer aber nicht laufen: Es braucht etwa {need} GB, mehr als der gesamte Arbeitsspeicher. Wähle ein kleineres Modell.",
     "notOffered": "Dieser Film nutzt {name}. Dieses Modell wird auf diesem Computer nicht mehr angeboten. Wähle unter „Modelle“ in der Übersicht ein anderes für den Film.",
     "notInstalled": "Dieser Film nutzt {name}. Dieses Modell ist nicht installiert. Installiere es oder wähle unter „Modelle“ in der Übersicht ein anderes für den Film.",
-    "notOfferedShort": "Nicht mehr angeboten"
+    "notOfferedShort": "Nicht mehr angeboten",
+    "noPictures": "Kein Bildmodell ist installiert. Hol dir eines unter Bilder > Modelle.",
+    "noClips": "Kein Clipmodell ist installiert. Hol dir eines unter Video > Modelle."
   },
   "emptyPick": {
     "pictures": "Kein Bildmodell hier passt gut auf diesen Computer.",
@@ -4281,7 +4289,7 @@
         "first": "Bilder erzeugen",
         "title": "Varianten",
         "howMany": "Wie viele",
-        "whyModel": null
+        "whyModel": "Bildmodell nicht bereit"
       },
       "refs": {
         "title": "Referenzen",
@@ -4353,7 +4361,7 @@
       "more": {
         "again": "Mehr Clips",
         "first": "Clips erzeugen",
-        "whyModel": null
+        "whyModel": "Clipmodell nicht bereit"
       },
       "picked": {
         "plain": "{name} ist im Film.",

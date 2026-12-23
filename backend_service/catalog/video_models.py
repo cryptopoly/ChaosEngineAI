@@ -1114,8 +1114,8 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
             "or from a start picture. The distilled checkpoint samples in 10 steps without guidance. The 7B "
             "Qwen2.5-VL text encoder is most of the 27 GB download."
         ),
-        "updatedLabel": "Diffusers · NVIDIA",
-        "badges": ["Sound", "NVIDIA", "MIT"],
+        "updatedLabel": "Diffusers",
+        "badges": ["Sound", "MIT"],
         "defaultVariantId": KANDINSKY6_ID,
         "variants": [
             {
@@ -1151,7 +1151,8 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                     "Text-to-video or image-to-video (start frame) with sound. The distilled checkpoint is made for "
                     "10 steps at guidance 1 (the model card), the defaults here. Trained on 5-second clips at 24 fps "
                     "(121 frames). "
-                    "Components are moved to an NVIDIA card as they are needed. MIT licence."
+                    "Components are moved to an NVIDIA card as they are needed; on a computer without one it runs on the "
+                    "processor, slowly, in about 58 GB of memory (an estimate). MIT licence."
                 ),
                 # RTX 4090, three warm runs per case through /api/video/generate (median wall): 864x480 x 121 frames
                 # 109.8 s, 640x352 x 121 51.6 s, 864x480 x 49 39.6 s (each includes moving the 16.6 GB text encoder

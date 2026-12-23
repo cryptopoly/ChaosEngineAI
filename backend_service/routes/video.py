@@ -240,21 +240,17 @@ def _video_memory_gate(
             total_memory_gb,
         )
         from backend_service.helpers.render_need import video_render_size, video_terms
-        from backend_service.helpers.video import _find_video_variant_by_repo
+        from backend_service.helpers.resident_pipeline import clip_key, loaded_clip
 
-        try:
-            loaded_repo = str(state.video_runtime.capabilities().get("loadedModelRepo") or "")
-        except Exception:
-            loaded_repo = ""
         available_gb, pressure_percent = credited(*snapshot_memory_signals(), credit_gb)
         # A pipeline already held here is reused (same model) or unloaded before the swap (another one):
         # count it that way, not as memory the new request has to find elsewhere.
-        loaded_variant = _find_video_variant_by_repo(loaded_repo) if loaded_repo else None
+        loaded, loaded_variant = loaded_clip(state.video_runtime)
         resident = adjust_for_resident(
             available_gb,
             pressure_percent,
-            loaded_repo=loaded_repo or None,
-            requested_repo=str(variant.get("repo") or ""),
+            loaded=loaded,
+            requested=clip_key(variant, body),
             loaded_estimate_gb=model_memory_gb(loaded_variant) if loaded_variant else None,
             vram_free_gb=cuda_free_vram_gb(fresh=True),
         )

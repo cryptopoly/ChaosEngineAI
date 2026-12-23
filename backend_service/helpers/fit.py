@@ -90,6 +90,7 @@ MEASURED_FOOTPRINTS: dict[str, str] = {
     "Qwen/Qwen-Image-2.1-mflux": "runtimeFootprintMpsGb",     # 46-50 GB peak at 1024 px / 40 steps (28.7-29.9 was an early undercount)
     "speridlabs/iris-3b-mflux": "runtimeFootprintMpsGb",      # the peak a run reported
     "black-forest-labs/flux-3-image-klein-mflux": "runtimeFootprintMpsGb",
+    "leejet/flux-3-image-klein-GGUF-q4k": "runtimeFootprintMpsGb",  # the engine's own sums at 1024 px
     "prince-canuma/LTX-2.3-distilled": "runtimeFootprintGb",  # 37.2 GB mlx-video peak, 40.0 GB process
     "dgrauet/ltx-2.3-mlx-q4": "runtimeFootprintGb",           # 15-18 GB sampled, 4-10 s clips
     "Qwen/Qwen-Image-2.1-Turbo-mflux": "runtimeFootprintMpsGb",  # 46-50 GB peak, 1024 px / 8 steps

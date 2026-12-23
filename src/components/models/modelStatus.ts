@@ -17,6 +17,7 @@
  */
 
 import type { DownloadStatus } from "../../api";
+import { isOtherFile } from "../../utils/downloads";
 import type { ModelStatusKind } from "../ModelActionIcons";
 import type {
   ModelAvailabilityFilter,
@@ -78,9 +79,10 @@ function resolveState(
 }
 
 export function resolveModelStatus(
-  entry: Pick<ModelEntry, "availableLocally" | "hasLocalData" | "installedByRuntime" | "broken" | "loaded">,
-  ctx: ModelStatusContext = {},
+  entry: Pick<ModelEntry, "availableLocally" | "hasLocalData" | "installedByRuntime" | "broken" | "loaded" | "downloadFile">,
+  asked: ModelStatusContext = {},
 ): ResolvedModelStatus {
+  const ctx = isOtherFile(asked.download, entry.downloadFile) ? { ...asked, download: null } : asked;
   const state = resolveState(entry, ctx);
   const loaded = state === "installed" && Boolean(entry.loaded);
   return {

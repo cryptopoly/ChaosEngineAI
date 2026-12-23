@@ -27,9 +27,12 @@ import {
   getImageDownloadStatus,
 } from "../../api";
 import type { DownloadStatus } from "../../api";
+import type { ImageModelVariant } from "../../types";
 import {
   buildDownloadStatusMap,
   failedDownloadStatus,
+  imageDownloadFile,
+  isOtherFile,
   pendingDownloadStatus,
 } from "../../utils";
 
@@ -46,25 +49,30 @@ interface DownloadDeps {
   refreshImageData: () => Promise<void> | void;
 }
 
+/** ``model`` is the row asked for: a repo may hold the file of more than one, and only this row's is fetched. While
+ * another row's file is on its way the backend refuses, and that download keeps its place in the list. */
 export async function startImageDownload(
   repo: string,
   deps: DownloadDeps,
+  model?: ImageModelVariant | null,
 ): Promise<void> {
   const { setActiveImageDownloads, setError, refreshImageData } = deps;
+  const file = model ? imageDownloadFile(model) : null;
+  const put = (next: (before: DownloadStatus | undefined) => DownloadStatus) =>
+    setActiveImageDownloads((prev) => {
+      const before = prev[repo];
+      const other = isOtherFile(before, file);
+      if (other && before.state === "downloading") return prev;
+      return { ...prev, [repo]: { ...next(other ? undefined : before), ...(file ? { file } : {}) } };
+    });
   try {
-    setActiveImageDownloads((prev) => ({
-      ...prev,
-      [repo]: pendingDownloadStatus(repo, prev[repo]),
-    }));
-    const download = await downloadImageModel(repo);
+    put((before) => pendingDownloadStatus(repo, before));
+    const download = await downloadImageModel(repo, model?.id);
     setActiveImageDownloads((prev) => ({ ...prev, [repo]: download }));
     void refreshImageData();
   } catch (err) {
     setError(err instanceof Error ? err.message : "Image download failed");
-    setActiveImageDownloads((prev) => ({
-      ...prev,
-      [repo]: failedDownloadStatus(repo, String(err)),
-    }));
+    put(() => failedDownloadStatus(repo, String(err)));
   }
 }
 
@@ -81,13 +89,15 @@ export async function cancelImageDownloadById(
   }
 }
 
+/** ``modelId`` is the row asked for: of a repo with the files of several, only this row's goes. */
 export async function deleteImageDownloadById(
   repo: string,
   deps: DownloadDeps,
+  modelId?: string,
 ): Promise<void> {
   const { setActiveImageDownloads, setError, refreshImageData } = deps;
   try {
-    await deleteImageDownload(repo);
+    await deleteImageDownload(repo, modelId);
     const statuses = await getImageDownloadStatus();
     setActiveImageDownloads(buildDownloadStatusMap(statuses));
     await refreshImageData();

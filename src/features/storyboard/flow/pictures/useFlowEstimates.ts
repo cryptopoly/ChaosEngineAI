@@ -1,13 +1,13 @@
 /**
  * The estimates the Pictures and Clips steps show, asked from the estimate route by name, read again shortly after
  * the project changes (debounced, one request per name). A null request is not asked; its answer is null. Null
- * while loading or when the request failed.
+ * while loading or when the request failed; that one is made again (`askUntilAnswered`).
  */
 import { useEffect, useState } from "react";
 import { estimateStoryboardBatch } from "../../../../api";
 import type { StoryboardEstimate } from "../../../../api/storyboard";
 import { useSdcppChanges } from "../../../../hooks/useSdcppInstall";
-import { ESTIMATE_DEBOUNCE_MS } from "../../useProjectEstimate";
+import { askUntilAnswered } from "../../askUntilAnswered";
 
 export type EstimateBody = Parameters<typeof estimateStoryboardBatch>[1];
 
@@ -23,25 +23,26 @@ export function useFlowEstimates<K extends string>(
   useEffect(() => {
     if (!enabled) return;
     let live = true;
-    const timer = setTimeout(() => {
-      const names = Object.keys(requests) as K[];
-      void Promise.all(
-        names.map(async (name) => {
-          const body = requests[name];
-          if (!body || (body.shotIds && body.shotIds.length === 0)) return [name, null] as const;
-          try {
-            return [name, await estimateStoryboardBatch(projectId, body)] as const;
-          } catch {
-            return [name, null] as const;
-          }
-        }),
-      ).then((pairs) => {
-        if (live) setAnswers(Object.fromEntries(pairs) as Partial<Record<K, StoryboardEstimate | null>>);
-      });
-    }, ESTIMATE_DEBOUNCE_MS);
+    const known: Partial<Record<K, StoryboardEstimate | null>> = {};
+    const stop = askUntilAnswered(async () => {
+      let answered = true;
+      await Promise.all((Object.keys(requests) as K[]).map(async (name) => {
+        if (known[name]) return;
+        const body = requests[name];
+        known[name] = null;
+        if (!body || (body.shotIds && body.shotIds.length === 0)) return;
+        try {
+          known[name] = await estimateStoryboardBatch(projectId, body);
+        } catch {
+          answered = false;
+        }
+      }));
+      if (live) setAnswers({ ...known });
+      return answered;
+    });
     return () => {
       live = false;
-      clearTimeout(timer);
+      stop();
     };
   }, [projectId, revision, key, enabled, engineChanges]); // requests is read through key
   return answers;

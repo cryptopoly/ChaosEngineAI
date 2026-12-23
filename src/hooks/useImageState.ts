@@ -35,10 +35,14 @@ import {
 } from "../features/image/galleryActions";
 
 import { makerUnusableText } from "../components/studio/engineText";
+import { runOutOfSight } from "../components/HiddenRun";
+import type { ImageGenerationRunInfo } from "../components/ImageGenerationModal";
 import { useImageUpscale } from "./useImageUpscale";
+import { useLookAgain } from "./useLookAgain";
 import { useMfluxInstall } from "./useMfluxInstall";
 import { installSdcpp, useSdcppChanges } from "./useSdcppInstall";
 import { usePromptReminder } from "./usePromptReminder";
+import { plainRunFailure } from "../utils/runFailure";
 import { IMAGE_RATIO_PRESETS, IMAGE_QUALITY_PRESETS } from "../constants";
 import {
   flattenImageVariants,
@@ -159,7 +163,6 @@ export function useImageState(
     missingDependencies: [],
   });
   const [imageBusyLabel, setImageBusyLabel] = useState<string | null>(null);
-  const imageBusy = imageBusyLabel !== null;
   // Live state from the GPU bundle install job — exposed so ImageStudioTab
   // can render an InstallLogPanel under the install button with per-step
   // pip output. Null until the user clicks Install GPU Runtime; retained
@@ -168,6 +171,8 @@ export function useImageState(
   const [gpuBundleJob, setGpuBundleJob] = useState<GpuBundleJobState | null>(null);
   const [showImageGenerationModal, setShowImageGenerationModal] = useState(false);
   const [imageGenerationStartedAt, setImageGenerationStartedAt] = useState<number | null>(null);
+  // With its dialog hidden (M9) the page is in use during a run, and an install or an unload may end the label first.
+  const imageBusy = imageBusyLabel !== null || imageGenerationStartedAt !== null;
   const [imageGenerationError, setImageGenerationError] = useState<string | null>(null);
   // Distinguishes a user-requested cancel (409 "cancelled" response) from a
   // real failure. The modal hides the error callout and shows a calmer
@@ -176,13 +181,11 @@ export function useImageState(
   const [imageGenerationCancelling, setImageGenerationCancelling] = useState(false);
   const [imageGenerationArtifacts, setImageGenerationArtifacts] = useState<ImageOutputArtifact[]>([]);
   const [selectedImageGenerationArtifactId, setSelectedImageGenerationArtifactId] = useState<string | null>(null);
-  const [imageGenerationRunInfo, setImageGenerationRunInfo] = useState<{
-    modelName: string;
-    prompt: string;
-    batchSize: number;
-    steps: number;
-    needsPipelineLoad: boolean;
-  } | null>(null);
+  const [imageGenerationRunInfo, setImageGenerationRunInfo] = useState<ImageGenerationRunInfo | null>(null);
+  // The person is on a screen that does not show the hidden run: its failure is said at the top of the page.
+  useEffect(() => {
+    if (imageGenerationError && runOutOfSight("image")) setError(plainRunFailure(imageGenerationError));
+  }, [imageGenerationError]);
   const [activeImageDownloads, setActiveImageDownloads] = useState<Record<string, DownloadStatus>>({});
 
   // Computed values
@@ -391,6 +394,13 @@ export function useImageState(
     return () => window.clearInterval(interval);
   }, [hasActiveImageDownloads, backendOnline]);
 
+  // A status that could not be read is asked for again, as in Video Studio: one missed answer is not a missing engine.
+  useEffect(() => {
+    if (!backendOnline || imageRuntimeStatus.activeEngine !== "unavailable") return;
+    const interval = window.setInterval(() => void getImageRuntime().then(setImageRuntimeStatus).catch(() => undefined), 5000);
+    return () => window.clearInterval(interval);
+  }, [backendOnline, imageRuntimeStatus.activeEngine]);
+
   /** The outputs alone, for an open gallery (B1463): no catalogue, runtime or download requests. */
   const refreshImageOutputs = useCallback(async () => {
     setImageOutputsLoad(loadStarted);
@@ -455,6 +465,9 @@ export function useImageState(
 
   // One install job for the whole app: a download on the Models page starts it, the Studio's banner shows it.
   const mfluxInstall = useMfluxInstall(refreshImageData);
+  const { mfluxStatus } = mfluxInstall;
+  useLookAgain(Boolean(mfluxStatus?.supported && !mfluxStatus.installed && !mfluxInstall.installingMflux),
+    () => Promise.all([mfluxInstall.refreshMfluxStatus(), refreshImageData()]));
   const sdcppChanges = useSdcppChanges();
   useEffect(() => {
     if (!sdcppChanges) return;
@@ -465,21 +478,22 @@ export function useImageState(
 
   function handleImageDownload(repo: string, modelId?: string): Promise<void> {
     // The engine the row runs on comes with its download (M11).
-    const gap = modelId ? findImageVariantById(imageCatalog, modelId)?.engineMissing : null;
+    const variant = modelId ? findImageVariantById(imageCatalog, modelId) : null;
+    const gap = variant?.engineMissing;
     if (gap?.engine === "mflux" && !mfluxInstall.installingMflux) {
       mfluxInstall.handleInstallMflux().catch((err) => setError(err instanceof Error ? err.message : String(err)));
     } else if (gap?.engine === "sdcpp" && gap.installable) {
       installSdcpp().catch((err) => setError(err instanceof Error ? err.message : String(err)));
     }
-    return startImageDownload(repo, { setActiveImageDownloads, setError, refreshImageData });
+    return startImageDownload(repo, { setActiveImageDownloads, setError, refreshImageData }, variant);
   }
 
   function handleCancelImageDownload(repo: string): Promise<void> {
     return cancelImageDownloadById(repo, { setActiveImageDownloads, setError });
   }
 
-  function handleDeleteImageDownload(repo: string): Promise<void> {
-    return deleteImageDownloadById(repo, { setActiveImageDownloads, setError, refreshImageData });
+  function handleDeleteImageDownload(repo: string, modelId?: string): Promise<void> {
+    return deleteImageDownloadById(repo, { setActiveImageDownloads, setError, refreshImageData }, modelId);
   }
 
   function applyImageRatioPreset(presetId: (typeof IMAGE_RATIO_PRESETS)[number]["id"]) {
@@ -588,7 +602,14 @@ export function useImageState(
       batchSize: overrides?.batchSize ?? imageBatchSize,
       steps: imageRunSteps(selectedVariantForRequest, overrides?.steps ?? imageSteps, imageSampler),
       needsPipelineLoad: requestNeedsPipelineLoad,
+      // This call's own settings: the form may have changed meanwhile, with the dialog hidden.
+      retry: () => void submitImageGeneration(overrides, { runAnyway }),
     });
+    if (seed !== null && !imageUseRandomSeed && !overrides) {
+      // Not over one typed since: Try again starts with the settings of the run that failed.
+      setImageSeedInput((typed) => (typed === imageSeedInput ? String(seed) : typed));
+    }
+    setError(null);
     setImageBusyLabel(
       requestNeedsPipelineLoad
         ? `Loading ${selectedVariantForRequest?.name ?? "image model"} into memory...`
@@ -624,13 +645,8 @@ export function useImageState(
       if (response.runtime) setImageRuntimeStatus(response.runtime);
       setImageGenerationArtifacts(response.artifacts);
       setSelectedImageGenerationArtifactId(response.artifacts[0]?.artifactId ?? null);
-      if (seed !== null && !imageUseRandomSeed && !overrides) {
-        setImageSeedInput(String(seed));
-      }
       if (response.artifacts.length === 0) {
         setError("Generation completed but returned no image. Check the backend log for this run and try again.");
-      } else {
-        setError(null);
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : "Image generation failed.";
@@ -782,7 +798,8 @@ export function useImageState(
   function handleDeleteImageArtifact(artifactId: string): Promise<void> {
     return deleteArtifact(artifactId, {
       imageGenerationArtifacts,
-      showImageGenerationModal,
+      // Only a dialog with the run's pictures closes with the last of them, not one hidden with a failure in it.
+      showImageGenerationModal: showImageGenerationModal && imageGenerationArtifacts.length > 0,
       imageBusy,
       setImageOutputs,
       setImageGenerationArtifacts,
@@ -899,7 +916,7 @@ export function useImageState(
     showImageGenerationModal,
     setShowImageGenerationModal,
     imageGenerationStartedAt,
-    imageGenerationError,
+    imageGenerationError: imageGenerationError && plainRunFailure(imageGenerationError),
     imageGenerationCancelled,
     imageGenerationCancelling,
     imageGenerationArtifacts,

@@ -3,13 +3,18 @@
 The pick is the best-ranked model that fits comfortably (fit ``fits``, judged on the whole machine, so with the
 chat model unloaded). It depends on the machine only: never on what is open or free now, on a saved Hugging Face
 token, or on whether live Hub data arrived. When nothing ranked fits comfortably, the best-ranked model that is a tight fit is picked and
-marked ``tight``; when the pick fits but a better-ranked model is a tight fit, the pick names it (``better``).
+marked ``tight``; when the pick fits but a better-ranked model is a tight fit, the pick names it (``better``). A rank with
+no independent comparison (``thin``) never replaces a better-ranked model that is a tight fit (``_choose``).
+One rank is one model in several builds, best quality first. A build that is a tight fit gives way to a later one that
+fits comfortably, unless it is also the quicker of the two by times known for this kind of computer: then it is the
+pick, marked ``tight`` (``_quicker_build``). Giving up quality buys room or speed; here it would cost both quality and
+time (Qwen-Image-2.1 on a 64 GB Mac: 8-bit 340 s a picture, 4-bit 520 s). A time that is not known changes nothing.
 A ``faster`` pick is added when a lower-ranked model that fits takes a third of the time or
 less, by times known for this kind of computer only. A model limited to some territories is picked only once the user confirmed its licence statement (D0287), and a licence that limits or forbids commercial use is
 named with the pick. Nothing here names a model: the ranks are data.
 
-When no ranked model runs here, a model that can do the job and runs is picked instead, marked ``thin`` with a
-line that says there is no ranking for it (``_stand_in``): a job has no pick only when nothing can do it.
+When no ranked model runs here, the newest model that can do the job and runs is picked instead, marked ``thin`` with
+a line that says there is no ranking for it (``_stand_in``): a job has no pick only when nothing can do it.
 
 A model whose engine is missing and cannot be installed from the app is never picked; one whose engine the app
 installs is, and the pick carries what is missing (``engineMissing``, from ``helpers.engine_presence``).
@@ -22,7 +27,8 @@ from __future__ import annotations
 
 from typing import Any, Iterable
 
-from backend_service.catalog.advice import ADVICE_JOBS, UNRANKED
+from backend_service.catalog.advice import ADVICE_JOBS, UNRANKED, UNRANKED_ABLE, UNRANKED_NEWEST
+from backend_service.helpers.fit import _release_key
 
 FASTER_FACTOR = 3.0  # a faster pick must take at most a third of the best pick's time
 
@@ -122,6 +128,48 @@ def _usable(rows: dict[str, dict[str, Any]], rank: dict[str, Any], status: str, 
     return next((row for row in found if _installed(row)), found[0] if found else None)
 
 
+def _choose(spec: dict[str, Any], rows: dict[str, dict[str, Any]], installed_only: bool) -> tuple[int, dict[str, Any]] | None:
+    """The rank to pick and its pack: the first with a comfortable fit, else the first with a tight one.
+
+    A ``thin`` rank never takes the place of a better-ranked model that is a tight fit: comfort may cost a step in quality
+    only where votes say how large the step is, or where the job asks for comfort (``comfortFirst``). (A model that loads a larger setting on a larger card is tight there and
+    comfortable on a smaller one: without this the larger card got the model ranked below it.)"""
+    ranks = spec["ranks"]
+    order, statuses = range(len(ranks)), ("fits", "tight")
+    tries = [(i, s) for i in order for s in statuses] if spec.get("rankFirst") else [(i, s) for s in statuses for i in order]
+    for index, status in tries:
+        row = _usable(rows, ranks[index], status, installed_only)
+        if row is None:
+            continue
+        comfort_costs = status == "fits" and ranks[index].get("thin") and not spec.get("comfortFirst")
+        for ahead in range(index if comfort_costs else 0):
+            tight = _usable(rows, ranks[ahead], "tight", installed_only)
+            if tight is not None:
+                return ahead, tight
+        return index, row
+    return None
+
+
+def _quicker_build(fitting: dict[str, Any], rows: dict[str, dict[str, Any]], rank: dict[str, Any],
+                   installed_only: bool, hardware_kind: str | None) -> dict[str, Any]:
+    """The first build listed before ``fitting`` in its rank that is a tight fit and quicker here, else ``fitting``.
+    An installed build gives way to an installed one only. The builds of one rank are timed at one size."""
+    seconds = _seconds(fitting, hardware_kind)
+    if not seconds:
+        return fitting
+    for model in rank["models"]:
+        row = rows.get(model)
+        if row is fitting:
+            break
+        if row is None or _status(row) != "tight" or not _allowed(row):
+            continue
+        if (installed_only or _installed(fitting)) and not _installed(row):
+            continue
+        if (_seconds(row, hardware_kind) or seconds) < seconds:
+            return row
+    return fitting
+
+
 def _can(job: str, row: dict[str, Any]) -> bool:
     """Whether a catalogue row can do the job at all, read from what the row says it takes and makes."""
     takes = (row.get("pictureInput") or {}).get("use")
@@ -135,26 +183,37 @@ def _can(job: str, row: dict[str, Any]) -> bool:
     }.get(job, True)
 
 
+def _model(row: dict[str, Any]) -> Any:
+    """What the row is a build of: one repository is one model, whichever file of it or speed LoRA a row takes."""
+    return row.get("repo") or row.get("id")
+
+
 def _stand_in(job: str, rows: dict[str, dict[str, Any]], installed_only: bool, hardware_kind: str | None) -> dict[str, Any] | None:
     """The pick when no ranked model runs here: a row that can do the job and runs, in the order of the job's
-    ``fallback`` ranks first, then installed before not, a comfortable fit before a tight one, catalogue order."""
-    spec = ADVICE_JOBS[job]
-    able = [
-        row for row in rows.values()
-        if _can(job, row) and _status(row) in ("fits", "tight") and _allowed(row)
-        and (not installed_only or _installed(row))
-    ]
+    ``fallback`` ranks first, then an installed one, then the newest model. That comes before a comfortable fit, so more
+    memory never gives an older model, and clips from words and from a picture go to one model where it does both. Of one
+    model's builds: comfortable before tight, the first released before a later one, the larger file before a smaller."""
+    runs = [row for row in rows.values() if _can(job, row) and _status(row) in ("fits", "tight") and _allowed(row)]
+    able = [row for row in runs if not installed_only or _installed(row)]
     if not able:
         return None
-    fallback = spec.get("fallback")
+    fallback = ADVICE_JOBS[job].get("fallback")
     if fallback:
-        for status in ("fits", "tight"):
-            for rank in ADVICE_JOBS[fallback["job"]]["ranks"]:
-                row = _usable({str(r.get("id")): r for r in able}, rank, status, installed_only)
-                if row is not None:
-                    return _pick(row, {"reason": fallback["reason"], "thin": True}, job, "best", hardware_kind)
-    able.sort(key=lambda row: (not _installed(row), _status(row) != "fits"))  # stable: catalogue order within
-    return _pick(able[0], {"reason": UNRANKED, "thin": True}, job, "best", hardware_kind)
+        found = _choose(ADVICE_JOBS[fallback["job"]], {str(row.get("id")): row for row in able}, installed_only)
+        if found is not None:
+            return _pick(found[1], {"reason": fallback["reason"], "thin": True}, job, "best", hardware_kind)
+    # A model is as old as its first build: a later file of it makes it no newer.
+    released: dict[Any, tuple[int, int]] = {}
+    for row in rows.values():
+        released[_model(row)] = min(_release_key(row), released.get(_model(row), _release_key(row)))
+    pick = min(able, key=lambda row: (not _installed(row), *(-part for part in released[_model(row)]),
+                                      _status(row) != "fits", _release_key(row), -float(row.get("sizeGb") or 0)))
+    if len({_model(row) for row in runs}) == 1:
+        reason = UNRANKED
+    else:
+        newest = max(released[_model(row)] for row in runs)
+        reason = UNRANKED_NEWEST if released[_model(pick)] == newest > (0, 0) else UNRANKED_ABLE
+    return _pick(pick, {"reason": reason, "thin": True}, job, "best", hardware_kind)
 
 
 def recommend(job: str, variants: Iterable[dict[str, Any]], *, installed_only: bool = False,
@@ -164,21 +223,16 @@ def recommend(job: str, variants: Iterable[dict[str, Any]], *, installed_only: b
     ``installed_only`` keeps to what is on disk (a film's Automatic never downloads)."""
     rows = {str(row.get("id")): row for row in variants}
     ranks = ADVICE_JOBS[job]["ranks"]
-    best_index, best_row = None, None
-    if ADVICE_JOBS[job].get("rankFirst"):
-        tries = [(index, status) for index in range(len(ranks)) for status in ("fits", "tight")]
-    else:
-        tries = [(index, status) for status in ("fits", "tight") for index in range(len(ranks))]
-    for index, status in tries:
-        row = _usable(rows, ranks[index], status, installed_only)
-        if row is not None:
-            best_index, best_row = index, row
-            break
-    if best_row is None or best_index is None:
+    found = _choose(ADVICE_JOBS[job], rows, installed_only)
+    if found is None:
         stand_in = ADVICE_JOBS[job].get("standIn", True)
         return {"best": _stand_in(job, rows, installed_only, hardware_kind) if stand_in else None, "faster": None}
+    best_index, best_row = found
+    fits = _status(best_row) == "fits"
+    if fits:
+        best_row = _quicker_build(best_row, rows, ranks[best_index], installed_only, hardware_kind)
     best = _pick(best_row, ranks[best_index], job, "best", hardware_kind)
-    if not best["tight"]:
+    if fits:
         # "Fits" comes first, but a better-ranked model that is only a tight fit here is named beside the pick.
         tight = next((row for row in (_usable(rows, rank, "tight", installed_only) for rank in ranks[:best_index])
                       if row is not None), None)

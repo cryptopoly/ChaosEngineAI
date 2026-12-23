@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { estimateMusicRun, estimateStoryboardBatch } from "../../../../api";
 import type { StoryboardEstimate } from "../../../../api/storyboard";
 import { getStoryboardShotTemplates } from "../../../../api/storyboardPlan";
+import { useSdcppChanges } from "../../../../hooks/useSdcppInstall";
 import type { StoryboardProject } from "../../../../types";
 import { getScoreInfo } from "../timeline/timelineApi";
 import { musicSecondsFor } from "./overviewLogic";
@@ -69,6 +70,7 @@ export function filmMusicSeconds(project: StoryboardProject, planned: PlannedSho
 export function usePlannedShots(project: StoryboardProject): { planned: PlannedShots | null; loading: boolean } {
   const unwritten = project.shots.length === 0;
   const [slots, setSlots] = useState<ReadonlyArray<{ seconds: number }> | null>(null);
+  const engineChanges = useSdcppChanges(); // another clip model may run now, with other shot lengths
   useEffect(() => {
     if (!unwritten) return;
     let live = true;
@@ -76,7 +78,7 @@ export function usePlannedShots(project: StoryboardProject): { planned: PlannedS
     return () => {
       live = false;
     };
-  }, [project.id, project.revision, unwritten]);
+  }, [project.id, project.revision, unwritten, engineChanges]);
   return unwritten
     ? { planned: slots ? plannedShots(project, slots) : null, loading: slots === null }
     : { planned: null, loading: false };

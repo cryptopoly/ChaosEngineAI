@@ -107,6 +107,7 @@ export async function mockVariationRuns(page: Page, film: Film, firstAnswerMs = 
       json: {
         what: body.what ?? "both", shots, stills, clips, seconds, stillSeconds: stills * STILL_SECONDS, clipSeconds: clips * CLIP_SECONDS,
         peakGb: 21, totalGb: 64, diskMb: 10 * (stills + clips), basis: "estimated", missing: [], imageModel: "Img", videoModel: "Vid", room: "fits",
+        passes: { draft: { clipWidth: 640, clipHeight: 368 } }, // the draft size of the model Automatic uses
       },
     });
   });

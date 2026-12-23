@@ -67,15 +67,17 @@ export function EngineMissingBadge({ gap, installed }: { gap: EngineMissing | nu
   );
 }
 
-/** The same in full, in a row's details. The Install button is for a model on the disk: a download brings its engine. */
-export function EngineMissingDetail({ gap, installed }: { gap: EngineMissing | null | undefined; installed: boolean }) {
+/** The same in full, in a row's details. The Install button is for a model on the disk: a download brings its engine.
+ * ``tooLarge``: the model takes more than all the memory of this computer, so no engine is offered for it; the row says
+ * that it will not fit. */
+export function EngineMissingDetail({ gap, installed, tooLarge = false }: { gap: EngineMissing | null | undefined; installed: boolean; tooLarge?: boolean }) {
   useTranslation("studio");
   const check = useSdcppCheck(gap);
-  if (!gap) return null;
+  if (!gap || (tooLarge && installed)) return null;
   return (
     <>
       <p className="models-card__note" role="status">{(installed || check ? null : engineComesWithText(gap)) ?? engineMissingText(gap, check)}</p>
-      {gap.engine === "sdcpp" ? <SdcppHelp gap={gap} quiet={!installed} /> : null}
+      {gap.engine === "sdcpp" && !tooLarge ? <SdcppHelp gap={gap} quiet={!installed} /> : null}
     </>
   );
 }

@@ -119,6 +119,15 @@ test.describe("Models pages and libraries at 1400 x 920", () => {
     await expect(menu.getByRole("menuitem", { name: "Delete model" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(menu.getByRole("menuitem", { name: "Delete model" })).toBeHidden();
+
+    // Two rows can share a repository (one file each): the delete says which row it is for.
+    const id = await row.getAttribute("data-model-id");
+    const asked = page.waitForRequest((request) => request.url().endsWith("/api/images/download/delete"));
+    await page.route("**/api/images/download/delete", (route) => route.abort());
+    await menu.locator("summary").click();
+    await menu.getByRole("menuitem", { name: "Delete model" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete", exact: true }).click();
+    expect((await asked).postDataJSON().modelId).toBe(id);
   });
 
   test("Music Models: platform chips name only the lane this computer has (B1382)", async ({ page }) => {

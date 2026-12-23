@@ -143,7 +143,8 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
           <div className="flow-refs__actions">
             {/* The same How many control as Style's (review m13). */}
             <CountChips value={count} onChange={setCount} label={t("flow.style.howMany", { defaultValue: "How many" })} />
-            <button type="button" className={primary ? "primary-button" : "secondary-button"} disabled={!look.text.trim() || job.active || full || Boolean(job.price?.waiting)} onClick={() => void make()}>
+            <button type="button" className={primary ? "primary-button" : "secondary-button"} disabled={!look.text.trim() || job.active || full || job.noModel}
+              aria-describedby={job.noModel ? `${reference.id}-no-model` : undefined} onClick={() => void make()}>
               <ImageIcon />
               {made
                 ? t("flow.style.makeMore", { defaultValue: "Make {count} more", count })
@@ -155,10 +156,10 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
               </button>
             ) : null}
           </div>
-          <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} missing={job.price?.missing} waiting={job.price?.waiting} brief={brief} onOpenAppTab={onOpenAppTab} />
+          <TimeLine reasonId={`${reference.id}-no-model`} estimate={job.price?.estimate} count={count} model={job.price?.modelName} missing={job.price?.missing} waiting={job.price?.waiting} brief={brief} onOpenAppTab={onOpenAppTab} />
           {full ? <Callout tone="warn">{t("flow.style.full", { defaultValue: "This one keeps up to 40 pictures. Clear the others first." })}</Callout> : null}
           <CandidateModelNote job={job} />
-          {job.error && !job.price?.waiting ? <Callout tone="error">{job.error}</Callout> : null}
+          {job.error && !job.noModel ? <Callout tone="error">{job.error}</Callout> : null}
           {drop.problem ? <Callout tone="error">{drop.problem}</Callout> : null}
           {character ? (
             <label className="flow-refs__check">

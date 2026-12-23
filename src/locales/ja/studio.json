@@ -55,7 +55,10 @@
       "delete": "削除",
       "cancelGeneration": "生成をキャンセル",
       "close": "閉じる",
-      "done": "完了"
+      "done": "完了",
+      "hide": "隠す",
+      "showProgress": "進行状況を表示",
+      "tryAgain": "もう一度試す"
     },
     "mflux": {
       "outdated": "ここにインストールされている mflux エンジン（{installed}）は、このアプリが想定するバージョン（{required}）より古いため、FLUX 3 や Qwen-Image-2.1 Turbo などの新しいモデルは実行できません。アップデートすると、専用の環境に再インストールされます。",
@@ -109,7 +112,10 @@
       "delete": "削除",
       "cancelGeneration": "生成をキャンセル",
       "close": "閉じる",
-      "done": "完了"
+      "done": "完了",
+      "hide": "隠す",
+      "showProgress": "進行状況を表示",
+      "tryAgain": "もう一度試す"
     },
     "ltx2": {
       "install": "LTX-2.3 エンジンをインストール",
@@ -3231,7 +3237,9 @@
     "overTotal": "{name} はダウンロード済みですが、このコンピューターでは実行できません。約 {need} GB が必要で、全メモリを超えます。もっと小さいモデルを選んでください。",
     "notOffered": "この映画が使う {name} は、このコンピューターでは提供されなくなりました。「概要」の「モデル」で、映画に別のモデルを選んでください。",
     "notInstalled": "この映画が使う {name} はインストールされていません。インストールするか、「概要」の「モデル」で映画に別のモデルを選んでください。",
-    "notOfferedShort": "提供終了"
+    "notOfferedShort": "提供終了",
+    "noPictures": "画像モデルがインストールされていません。画像 > モデル で入手してください。",
+    "noClips": "クリップモデルがインストールされていません。動画 > モデル で入手してください。"
   },
   "emptyPick": {
     "pictures": "このコンピューターに十分収まる画像モデルはありません。",
@@ -4281,7 +4289,7 @@
         "first": "画像を作る",
         "title": "バリエーション",
         "howMany": "枚数",
-        "whyModel": null
+        "whyModel": "画像モデルの準備ができていません"
       },
       "refs": {
         "title": "参照",
@@ -4353,7 +4361,7 @@
       "more": {
         "again": "クリップをさらに作る",
         "first": "クリップを作る",
-        "whyModel": null
+        "whyModel": "クリップモデルの準備ができていません"
       },
       "picked": {
         "plain": "{name} を映画で使用します。",

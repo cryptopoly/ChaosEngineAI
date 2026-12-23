@@ -443,7 +443,9 @@ def _gate_memory(state: Any, kind: str, model_id: Any, item: dict[str, Any], fro
         variant = _find_image_variant(str(model_id))
         if variant is None:
             return {}
-        resident = variant.get("repo") == getattr(getattr(state, "image_runtime", None), "loaded_repo", None)
+        from backend_service.helpers.resident_pipeline import loaded_picture, picture_key
+
+        resident = loaded_picture(getattr(state, "image_runtime", None))[0] == picture_key(variant)
         return {"peakGb": round(render_need.image_need_gb(variant, width, height), 1),
                 "needGb": round(render_need.image_need_gb(variant, width, height, resident=resident), 1)}
     if kind == "video":

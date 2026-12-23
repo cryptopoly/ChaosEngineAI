@@ -1059,6 +1059,8 @@ export interface StoryboardCandidateJob {
   state: "queued" | "running" | "done" | "failed" | "cancelled";
   made: string[];
   error: string | null;
+  /** The same refusal for lack of memory as a key and figures, for `memoryRefusalText`. */
+  errorSay?: unknown;
   createdAt: number;
   finishedAt: number | null;
   /** WP2: the model's name, a note when the style went in as words only, the size, the price and the start. */

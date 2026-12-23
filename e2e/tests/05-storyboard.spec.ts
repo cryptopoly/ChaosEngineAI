@@ -242,11 +242,13 @@ test("new project at 1080p 9:16: the dialog sets the kind and format, the shots 
   await expect(rail(page)).toContainText("Step 1 of 8");
   await stage(page, "Pictures").click();
   await expect(rail(page)).toContainText("Step 5 of 8");
-  // On its own step the step line leaves both Make and the reason to the step's card, which says it once.
-  await expect(page.getByText(/No (image|video) model is installed\./)).toHaveCount(1);
+  // On its own step the step line leaves Make and the reason to the step's card (review m14), which points at it.
   await expect(rail(page).getByRole("button", { name: "Make the pictures" })).toHaveCount(0);
   await expect(rail(page).getByRole("note")).toHaveCount(0);
   await openProjectTab(page, "Pictures");
+  const make = page.getByRole("button", { name: "Make a picture for the 3 shots without one" });
+  await expect(make).toBeDisabled();
+  await expect(make).toHaveAccessibleDescription("No picture model is installed. Get one under Images > Models.");
   await expect(page.locator("[data-shot-row]").first()).toContainText("a lantern stall at night");
 });
 
@@ -470,10 +472,10 @@ test("no video model installed: Make is held and says why (FU-474)", async ({ pa
   const project = await seedProject(request, { name: "No Model Film", shots: 1, takes: 1, prompt: "a lighthouse at dawn" });
   await openProject(page, project.name, "Clips");
   const clips = page.locator("#project-panel-clips");
-  await expect(clips.getByRole("note").first()).toContainText("No video model is installed.");
+  await expect(clips.getByRole("note").first()).toContainText("No clip model is installed.");
   const make = clips.getByRole("button", { name: "Make a clip for the 1 shot without one" });
   await expect(make).toBeDisabled();
-  await expect(make).toHaveAttribute("title", /No video model is installed\./);
+  await expect(make).toHaveAttribute("title", /No clip model is installed\./);
   await expect(clips.getByRole("button", { name: "More clips" }).or(clips.getByRole("button", { name: "Make clips" }))).toBeDisabled();
 
   // The step line says what to do; on Clips the card holds the step's one Make (design review M4), held above.

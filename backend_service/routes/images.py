@@ -33,6 +33,7 @@ from backend_service.helpers.image_validation import (
     _nunchaku_download_validation_error,
     _nunchaku_generation_block,
     _nunchaku_variant_for_pack,
+    _sdcpp_gguf_files,
     _transformer_weights_present,
 )
 from backend_service.app import (
@@ -252,10 +253,11 @@ def download_image_model(request: Request, body: DownloadModelRequest) -> dict[s
     from backend_service.catalog import IMAGE_MODEL_FAMILIES
     from backend_service.helpers.engine_presence import download_refused
 
-    refused = download_refused([
+    rows = [
         row for family in IMAGE_MODEL_FAMILIES for row in family["variants"]
         if body.repo == (row.get("nunchakuRepo") or row["repo"])
-    ])
+    ]
+    refused = download_refused(rows)
     if refused:
         raise HTTPException(status_code=409, detail=refused)
     # A Nunchaku variant downloads under its pack repo; the base repo's text encoders and VAE come along.
@@ -265,6 +267,11 @@ def download_image_model(request: Request, body: DownloadModelRequest) -> dict[s
                 body.repo, validation_error_fn=_nunchaku_download_validation_error,
             )
         }
+    # A repo with the file of more than one row (FLUX 3 Klein, 8-bit and 4-bit): the asked row's file alone.
+    files = _sdcpp_gguf_files(body.repo)
+    if len(files) > 1:
+        asked = next((row["ggufFile"] for row in rows if row["id"] == body.modelId), files[0])
+        return {"download": state.start_download(body.repo, model_file=asked)}
     return {"download": state.start_download(body.repo)}
 
 
@@ -289,7 +296,16 @@ def cancel_image_download(request: Request, body: DownloadModelRequest) -> dict[
 
 @router.post("/api/images/download/delete")
 def delete_image_download(request: Request, body: DownloadModelRequest) -> dict[str, Any]:
+    from backend_service.catalog import IMAGE_MODEL_FAMILIES
+
     state = request.app.state.chaosengine
+    # A repo with the file of more than one row: the named row's file alone. The repo by its name alone is all of it.
+    if body.modelId and len(_sdcpp_gguf_files(body.repo)) > 1:
+        file = next((row["ggufFile"] for family in IMAGE_MODEL_FAMILIES for row in family["variants"]
+                     if row["id"] == body.modelId and row["repo"] == body.repo), None)
+        if file is None:
+            raise HTTPException(status_code=404, detail=localized_detail(request, f"Unknown image model '{body.modelId}'."))
+        return {"result": state.delete_model_file(body.repo, file)}
     result = state.delete_download(body.repo)
     # Deleting a Nunchaku variant also removes the base-repo parts it brought, unless the base repo
     # holds its own transformer weights (an installed standard row) or is downloading for one.
@@ -377,7 +393,6 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
     # blocks legitimate work; logged + skipped.
     def memory_refusal(credit_gb: float = 0.0, run_anyway: bool = False) -> tuple[dict[str, Any] | None, float, float]:
         """The gate now, or with ``credit_gb`` more counted as free (what the chat model would give back)."""
-        from backend_service.helpers.images import _find_image_variant_by_repo
         from backend_service.helpers.memory_gate import (
             adjust_for_resident,
             credited,
@@ -388,19 +403,20 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
             total_memory_gb,
         )
         from backend_service.helpers.render_need import image_terms
+        from backend_service.helpers.resident_pipeline import loaded_picture, picture_key
 
-        resident = variant.get("repo") == getattr(state.image_runtime, "loaded_repo", None)
         available_gb, pressure_percent = credited(*snapshot_memory_signals(), credit_gb)
         # Another resident pipeline is unloaded before the swap, so its memory counts as free.
-        loaded_repo = getattr(state.image_runtime, "loaded_repo", None)
-        loaded_variant = _find_image_variant_by_repo(loaded_repo) if loaded_repo else None
+        loaded, loaded_variant, worker_gb = loaded_picture(state.image_runtime)
+        requested = picture_key(variant, body)
         adjusted = adjust_for_resident(
             available_gb,
             pressure_percent,
-            loaded_repo=loaded_repo,
-            requested_repo=variant.get("repo"),
+            loaded=loaded,
+            requested=requested,
             loaded_estimate_gb=model_memory_gb(loaded_variant) if loaded_variant else None,
             vram_free_gb=cuda_free_vram_gb(fresh=True),
+            rss_gb=worker_gb if loaded != requested else None,
         )
         available_gb = adjusted["available_gb"]
         pressure_percent = adjusted["pressure_percent"]
@@ -410,7 +426,7 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
         refused = gate_image_generation(
             available_gb,
             pressure_percent,
-            **image_terms(variant, render_width, render_height, resident=resident),
+            **image_terms(variant, render_width, render_height, resident=adjusted["reuse"]),
             size_available_gb=adjusted["size_available_gb"],
             reuse_resident=adjusted["reuse"],
             total_gb=total_memory_gb(),

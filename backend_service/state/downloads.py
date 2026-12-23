@@ -12,6 +12,8 @@ Six helpers + one inner thread worker lifted out of
   process, refresh the byte count, mark the entry ``cancelled``.
 * ``delete_download`` — cancel + unload from runtimes + ``rmtree``
   the repo cache dir + clear bookkeeping.
+* ``delete_model_file`` — the same for one model's file of a repo
+  that holds the files of several; the others stay.
 * ``loaded_model_matches_repo_cache`` — predicate used by
   ``unload_repo_from_runtimes`` to decide whether the active or warm
   model should be evicted before deleting the cache.
@@ -217,6 +219,7 @@ def _start_reserved(
             "downloadedGb": downloaded_gb,
             "totalGb": total_gb,
             "error": friendly_error,
+            **({"file": model_file} if model_file else {}),
         }
         with state._lock:
             if _stopped():
@@ -282,7 +285,7 @@ def _start_reserved(
     # A caller that names its files (GPU dictation rows skip the .nemo archive and pictures) sizes the bar with
     # those files, not the whole repo. The Hub listing is top level only, so a pattern with a folder is left alone.
     if selection is not None:
-        total_gb = _bytes_to_gb(selection["bytes"])
+        total_gb, pinned_catalog_gb = _bytes_to_gb(selection["bytes"]), None
     elif allow_patterns and not pinned_catalog_gb and not any("/" in pattern for pattern in allow_patterns):
         try:
             named_bytes = matched_size_bytes(_hub_repo_files(repo).get("files") or [], allow_patterns)
@@ -686,10 +689,10 @@ def cancel_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
 
     note = hub_selection.read(repo)
     scope_patterns = (
-        _video_repo_allow_patterns(repo)
+        (hub_selection.patterns_for(note) if note else None)
+        or _video_repo_allow_patterns(repo)
         or _image_repo_allow_patterns(repo)
         or music_repo_allow_patterns(repo)
-        or (hub_selection.patterns_for(note) if note else None)
         or text_repo_allow_patterns(repo)
     )
     downloaded_gb = _bytes_to_gb(_hf_repo_downloaded_bytes(repo, scope_patterns) + _companion_downloaded_bytes(repo))
@@ -734,11 +737,16 @@ def delete_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
             only_pick = bool(note and hub_selection.missing_files(repo_cache_dir, note)) and (
                 hub_selection.discard_selection_files(repo)
             )
-            if only_pick:
+            # One that failed before it wrote anything (no connection, a full disk): nothing but its record goes.
+            failed = str(current.get("file") or "") if current and current.get("state") == "failed" else ""
+            only_record = bool(failed) and not only_pick and hub_selection.never_started(repo_cache_dir, failed)
+            if only_record:
+                pass
+            elif only_pick:
                 removed_local_data = True
             else:
                 unload_repo_from_runtimes(state, repo, repo_cache_dir)
-            if not only_pick and repo_cache_dir.exists():
+            if not (only_pick or only_record) and repo_cache_dir.exists():
                 import shutil as _shutil
 
                 _shutil.rmtree(repo_cache_dir)
@@ -762,3 +770,42 @@ def delete_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
             return {"repo": repo, "state": "deleted"}
 
         return {"repo": repo, "state": "not_found"}
+
+
+def delete_model_file(state: ChaosEngineState, repo: str, model_file: str) -> dict[str, Any]:
+    """Delete one model of a repo that holds the files of several (FLUX 3 Klein, 8-bit and 4-bit): its file, its
+    unfinished data and its download. The others stay, a running download of one too. With none left the repo goes.
+    Nothing is unloaded for it: such a file is read by a program that ends with each picture (stable-diffusion.cpp)."""
+
+    def _own(record: dict[str, Any] | None) -> bool:
+        # A download that names no file shows on every row of the repo, so it is this row's as well.
+        return record is not None and record.get("file") in (None, model_file)
+
+    repo_cache_dir = _hf_repo_cache_dir(repo)
+    process = None
+    with state._lock:
+        current = state._downloads.get(repo)
+        finished, unfinished = hub_selection.others_in(repo_cache_dir, model_file)
+        unfinished = unfinished or bool(current and not _own(current) and current.get("state") != "completed")
+        if _own(current) and (finished or unfinished):
+            state._download_cancel[repo] = True
+            process = state._download_processes.get(repo)
+    if not (finished or unfinished):
+        return delete_download(state, repo)
+    if process is not None:
+        stop_process(process, wait_s=KILL_AFTER_S)
+
+    with state._lock:
+        try:
+            removed = hub_selection.discard_model_file(repo, model_file, partials=not unfinished)
+        except OSError as exc:
+            raise HTTPException(status_code=500, detail=f"Failed to delete {model_file} of {repo}: {exc}") from exc
+        own = _own(state._downloads.get(repo))
+        if own:
+            for held in (state._downloads, state._download_cancel, state._download_processes, state._download_tokens):
+                held.pop(repo, None)
+        state._library_cache = None
+        if not (removed or own):
+            return {"repo": repo, "state": "not_found"}
+        state.add_log("library", "info", f"Deleted {model_file} of {repo}")
+        return {"repo": repo, "state": "deleted"}

@@ -118,6 +118,21 @@ describe("a film's model picker", () => {
     expect(render({ kind: "image", value: "klein" }, klein({ fit: { ...large, overTotal: true } }))).not.toContain("engine-missing");
   });
 
+  it("New project: a chosen model larger than all the memory says so, with or without its engine, and offers no Install", () => {
+    const said = "Klein is downloaded, but it cannot run on this computer: it takes about 90.2 GB, more than all of its memory. Choose a smaller model.";
+    const fit = { status: "wont-fit", needGb: 90.2, usableGb: 48, overTotal: true };
+    for (const engineMissing of [SDCPP_INSTALLABLE, MFLUX_MISSING, null]) {
+      const films = { ...advice, image: [advice.image[0], { ...advice.image[1], availableLocally: true, engineMissing, fit }] };
+      const html = render({ kind: "image", value: "klein", saysCannotRun: true }, films);
+      expect(html).toContain(said);
+      expect(html).not.toContain(">Install (");
+      expect(render({ kind: "image", value: "klein" }, films)).not.toContain(said); // Overview's own note says it there
+      expect(render({ kind: "image", value: "iris", saysCannotRun: true }, films)).not.toContain(said);
+    }
+    const away = { ...advice, image: [advice.image[0], { ...advice.image[1], availableLocally: false, fit }] };
+    expect(render({ kind: "image", value: "klein", saysCannotRun: true }, away)).not.toContain("is downloaded");
+  });
+
   describe("pictures and clips that wait for the same program (one dialog, one Install button)", () => {
     const gapped = (row: AdvisedModel, gap: EngineMissing): AdvisedModel => ({
       ...row, availableLocally: true, engineMissing: gap, advice: row.advice?.map((entry) => ({ ...entry, engineMissing: gap })),

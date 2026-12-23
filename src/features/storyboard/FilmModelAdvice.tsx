@@ -51,6 +51,8 @@ export interface FilmModelAdviceProps {
   notice?: boolean;
   /** False where the picker's own Automatic entry already says what it picks (Film setup). */
   automaticHint?: boolean;
+  /** True where nothing beside it says that the chosen model is larger than all the memory (New project). */
+  saysCannotRun?: boolean;
   onPick: (id: string) => void;
 }
 
@@ -75,7 +77,7 @@ function waitingFor(rows: AdvisedModel[], job: AdviceJob, value: string | null) 
   return other && waits(other.engineMissing) ? { id: other.id, name: other.name, engineMissing: other.engineMissing, as: "other" as const } : null;
 }
 
-export function FilmModelAdvice({ kind, value, other, cast = false, notice = true, automaticHint = true, onPick }: FilmModelAdviceProps) {
+export function FilmModelAdvice({ kind, value, other, cast = false, notice = true, automaticHint = true, saysCannotRun = false, onPick }: FilmModelAdviceProps) {
   const { t } = useTranslation("studio");
   const advice = useContext(FilmAdviceContext);
   const rows = advice[kind];
@@ -86,6 +88,9 @@ export function FilmModelAdvice({ kind, value, other, cast = false, notice = tru
   const otherKind = kind === "video" ? "image" : "video";
   const theirs = waitingFor(advice[otherKind], JOBS[otherKind], other);
   const both = mine && theirs ? (kind === "video" ? waitingBothText(theirs, mine) : waitingBothText(mine, theirs)) : null;
+  const cannotRun = saysCannotRun && chosen?.availableLocally && chosen.fit?.overTotal
+    ? <p className="callout warning" role="status">{waitingText({ id: chosen.id, name: chosen.name, tooLarge: { needGb: chosen.fit.needGb ?? null, usableGb: chosen.fit.usableGb ?? null, overTotal: true } })}</p>
+    : null;
   const engine = mine && !(both && kind === "image") ? (
     <EngineMissingNotice
       key={mine.id}
@@ -125,6 +130,7 @@ export function FilmModelAdvice({ kind, value, other, cast = false, notice = tru
     return (
       <>
         <ModelAdviceLine pictureInput={chosen.pictureInput} row={chosen} jobs={[job]} />
+        {cannotRun}
         {engine}
         <WordsOnlyNotice model={chosen.name} about={kind === "video" ? "shot" : cast ? "cast" : "film"} recommended={recommended} onSwitch={onPick} onGet={onGet} />
       </>
@@ -133,6 +139,7 @@ export function FilmModelAdvice({ kind, value, other, cast = false, notice = tru
   return (
     <>
       <ModelAdviceLine pictureInput={chosen.pictureInput} row={chosen} jobs={[job]} suggest={recommended} onGet={onGet} onSwitch={onPick} offerInstalled />
+      {cannotRun}
       {engine}
     </>
   );

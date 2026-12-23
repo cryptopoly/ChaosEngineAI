@@ -709,8 +709,8 @@ def adjust_for_resident(
     available_gb: float,
     pressure_percent: float,
     *,
-    loaded_repo: str | None,
-    requested_repo: str | None,
+    loaded: str | None,
+    requested: str | None,
     loaded_estimate_gb: float | None,
     total_gb: float | None = None,
     vram_free_gb: float | None = None,
@@ -720,19 +720,21 @@ def adjust_for_resident(
     """Account for a pipeline this backend already holds, as the swap will actually behave.
 
     The kernel's available figure counts the resident pipeline as used. A request for the same
-    pipeline reuses it (``reuse`` True: nothing to load, the caller drops the load term). Either way
-    the resident pipeline's memory counts as free: the smaller of this process's resident memory and
-    the loaded model's catalog footprint (never more than is really held; the backend's own baseline
+    pipeline reuses it (``reuse`` True: nothing to load, the caller drops the load term). ``loaded`` and
+    ``requested`` name the build (``resident_pipeline``), not only its repository: another file of the same
+    repository is loaded anew. Either way the resident pipeline's memory counts as free: the smaller of
+    this process's resident memory (``rss_gb``: that of the process which holds it, when it is another)
+    and the loaded model's catalog footprint (never more than is really held; the backend's own baseline
     stays counted), so the pipeline itself never reads as host pressure and only genuinely low
     headroom (other apps) refuses. A swap also adds the GPU memory this process reserved to the free
     VRAM; a reuse keeps it, since the pipeline stays on the card.
     Returns ``available_gb``, ``pressure_percent``, ``size_available_gb`` and ``reuse``.
     """
-    if not loaded_repo:
+    if not loaded:
         return {"available_gb": available_gb, "pressure_percent": pressure_percent,
                 "size_available_gb": vram_free_gb, "reuse": False}
     rss = process_rss_gb() if rss_gb is None else rss_gb
-    reuse = loaded_repo == requested_repo
+    reuse = loaded == requested
     if loaded_estimate_gb:
         reclaim = min(rss, loaded_estimate_gb)
     else:

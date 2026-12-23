@@ -55,7 +55,10 @@
       "delete": "Supprimer",
       "cancelGeneration": "Annuler la génération",
       "close": "Fermer",
-      "done": "Terminé"
+      "done": "Terminé",
+      "hide": "Masquer",
+      "showProgress": "Afficher la progression",
+      "tryAgain": "Réessayer"
     },
     "mflux": {
       "outdated": "Le moteur mflux installé ici ({installed}) est plus ancien que ce que l'application attend ({required}) ; les modèles plus récents comme FLUX 3 et Qwen-Image-2.1 Turbo ne fonctionneront donc pas. La mise à jour le réinstalle dans son propre environnement.",
@@ -109,7 +112,10 @@
       "delete": "Supprimer",
       "cancelGeneration": "Annuler la génération",
       "close": "Fermer",
-      "done": "Terminé"
+      "done": "Terminé",
+      "hide": "Masquer",
+      "showProgress": "Afficher la progression",
+      "tryAgain": "Réessayer"
     },
     "ltx2": {
       "install": "Installer le moteur LTX-2.3",
@@ -3231,7 +3237,9 @@
     "overTotal": "{name} est téléchargé, mais ne peut pas fonctionner sur cet ordinateur : il demande environ {need} Go, plus que toute sa mémoire. Choisissez un modèle plus petit.",
     "notOffered": "Ce film utilise {name}, qui n’est plus proposé sur cet ordinateur. Choisissez un autre modèle pour le film, sous Modèles dans la Vue d’ensemble.",
     "notInstalled": "Ce film utilise {name}, qui n’est pas installé. Installez-le ou choisissez un autre modèle pour le film, sous Modèles dans la Vue d’ensemble.",
-    "notOfferedShort": "N’est plus proposé"
+    "notOfferedShort": "N’est plus proposé",
+    "noPictures": "Aucun modèle d’image n’est installé. Obtenez-en un dans Images > Modèles.",
+    "noClips": "Aucun modèle de clip n’est installé. Obtenez-en un dans Vidéo > Modèles."
   },
   "emptyPick": {
     "pictures": "Aucun modèle d’image ne convient bien à cet ordinateur.",
@@ -4281,7 +4289,7 @@
         "first": "Créer des images",
         "title": "Variantes",
         "howMany": "Combien",
-        "whyModel": null
+        "whyModel": "Le modèle d’image n’est pas prêt"
       },
       "refs": {
         "title": "Références",
@@ -4353,7 +4361,7 @@
       "more": {
         "again": "Plus de clips",
         "first": "Créer des clips",
-        "whyModel": null
+        "whyModel": "Le modèle de clip n’est pas prêt"
       },
       "picked": {
         "plain": "{name} est dans le film.",

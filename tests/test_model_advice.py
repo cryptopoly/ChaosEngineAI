@@ -8,7 +8,7 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from backend_service.catalog.advice import ADVICE_JOBS, ranked_ids
+from backend_service.catalog.advice import ADVICE_JOBS, UNRANKED, UNRANKED_ABLE, UNRANKED_NEWEST, ranked_ids
 from backend_service.catalog.image_models import IMAGE_MODEL_FAMILIES
 from backend_service.catalog.image_upscale_models import UPSCALE_MODEL_ID
 from backend_service.catalog.music_models import MUSIC_MODEL_FAMILIES
@@ -30,6 +30,7 @@ QWEN = "Qwen/Qwen-Image-2.1-mflux-q8"
 QWEN_GGUF = "leejet/Qwen-Image-2.1-GGUF-q4k"
 KLEIN = "black-forest-labs/flux-3-image-klein-mflux"
 KLEIN_GGUF = "leejet/flux-3-image-klein-GGUF-q8"
+KLEIN_Q4 = "leejet/flux-3-image-klein-GGUF-q4k"
 IDEOGRAM = "leejet/Ideogram-4.6-dev-GGUF-q4km"
 IRIS = "speridlabs/iris-3b-mflux"
 
@@ -126,12 +127,10 @@ class RecommendTests(unittest.TestCase):
                          {"best": None, "faster": None})
 
     def test_with_no_ranked_model_that_runs_one_that_can_do_the_job_stands_in(self):
-        from backend_service.catalog.advice import UNRANKED
-
         rows = [row(QWEN, "wont-fit"), row(IRIS, "tight"), row("org/other"), row("org/installed", installed=True),
                 row("org/limited", installed=True, territoryGate={"key": "x"})]
         best = self.pick(rows)["best"]
-        self.assertEqual((best["id"], best["thin"], best["reason"]), ("org/installed", True, UNRANKED))
+        self.assertEqual((best["id"], best["thin"], best["reason"]), ("org/installed", True, UNRANKED_ABLE))
         self.assertIsNone(self.pick(rows)["faster"])
         self.assertEqual(self.pick([row(IRIS, "tight"), row("org/other")])["best"]["id"], "org/other")  # comfortable first
         # A ranked model that runs always comes before a stand-in.
@@ -142,6 +141,52 @@ class RecommendTests(unittest.TestCase):
         self.assertIsNone(model_advice.recommend("clip-from-picture", [row("org/words", **takes_none)])["best"])
         look = model_advice.recommend("pictures-look", [row(IRIS, **takes_none), row("org/look", pictureInput={"use": "look", "count": 4})])
         self.assertEqual(look["best"]["id"], "org/look")
+
+    def test_the_stand_in_is_the_newest_model_that_runs_and_the_line_says_what_is_true(self):
+        def made(model_id, status, released, **extra):
+            return row(model_id, status, releaseDate=released, **extra)
+
+        old, new = made("org/old", "fits", "2024-11"), made("org/new", "tight", "2025-07")
+        for rows in ([old, new], [new, old]):  # never the order of the catalogue
+            best = self.pick(rows)["best"]
+            self.assertEqual((best["id"], best["tight"], best["reason"]), ("org/new", True, UNRANKED_NEWEST))
+        # "The one that can do this" only where it is the only one: not beside a row that is left out for another reason.
+        self.assertEqual(self.pick([old, made("org/new", "wont-fit", "2025-07")])["best"]["reason"], UNRANKED)
+        for mine, others in ((made("org/old", "fits", "2024-11", installed=True), [new]),
+                             (made("org/new", "tight", "2025-07", installed=True), [old])):
+            expected = UNRANKED_ABLE if mine["id"] == "org/old" else UNRANKED_NEWEST
+            for only in (False, True):  # a film's Automatic looks at what is on disk, and says no more than is true
+                best = self.pick([mine, *others], installed_only=only)["best"]
+                self.assertEqual((best["id"], best["reason"]), (mine["id"], expected))
+
+    def test_a_later_build_does_not_make_a_stand_in_newer(self):
+        def build(model_id, status, released, size, repo="org/model"):
+            return row(model_id, status, releaseDate=released, repo=repo, sizeGb=size)
+
+        first, four, eight = (build("org/model", "tight", "2024-11", 9.0), build("org/model-q4", "tight", "2025-03", 2.0),
+                              build("org/model-q8", "tight", "2025-03", 4.0))
+        other = build("org/other", "tight", "2025-01", 1.0, repo="org/other")
+        self.assertEqual(self.pick([first, four, eight, other])["best"]["id"], "org/other")
+        # Of one model's builds: a comfortable one, then the one its makers released, then the larger file.
+        self.assertEqual(self.pick([eight, four, first])["best"]["id"], "org/model")
+        best = self.pick([four, eight])["best"]
+        self.assertEqual((best["id"], best["reason"]), ("org/model-q8", UNRANKED))  # two builds, one model
+        self.assertEqual(self.pick([first, {**four, "fit": {"status": "fits"}}, eight])["best"]["id"], "org/model-q4")
+
+    def test_a_rank_without_votes_never_replaces_a_better_ranked_model_that_just_fits(self):
+        self.assertTrue(next(rank for rank in ADVICE_JOBS["pictures"]["ranks"] if IDEOGRAM in rank["models"])["thin"])
+        for only in (False, True):
+            picks = self.pick([row(KLEIN_GGUF, "tight", installed=True), row(IDEOGRAM, installed=True)], installed_only=only)
+            self.assertEqual((picks["best"]["id"], picks["best"]["tight"]), (KLEIN_GGUF, True))
+            self.assertNotIn("better", picks["best"])
+        # The best of those that just fit, and nothing changes where votes say how large the step is or it does not run.
+        self.assertEqual(self.pick([row(QWEN, "tight"), row(KLEIN, "tight"), row(IDEOGRAM)])["best"]["id"], QWEN)
+        self.assertEqual(self.pick([row(QWEN, "tight"), row(KLEIN), row(IDEOGRAM)])["best"]["id"], KLEIN)
+        self.assertEqual(self.pick([row(KLEIN_GGUF, "wont-fit"), row(IDEOGRAM)])["best"]["id"], IDEOGRAM)
+        # Songs and music without vocals from a song model are the same choice.
+        ace, step, both = "ACE-Music/ACE-Music-V1-Flash", "ACE-Step/Ace-Step1.5", ["songs", "instrumental"]
+        rows = [row(step, makes=both), row(ace, "tight", makes=both)]
+        self.assertEqual([model_advice.recommend(job, rows)["best"]["id"] for job in ("song", "instrumental")], [ace, ace])
 
     def test_music_without_vocals_falls_back_to_a_song_model_that_makes_it(self):
         ace, step = "ACE-Music/ACE-Music-V1-Flash", "ACE-Step/Ace-Step1.5"
@@ -158,6 +203,37 @@ class RecommendTests(unittest.TestCase):
     def test_the_installed_pack_of_a_rank_is_preferred(self):
         rows = [row(KLEIN), row(KLEIN_GGUF, installed=True)]
         self.assertEqual(self.pick(rows)["best"]["id"], KLEIN_GGUF)
+
+    def test_a_tight_build_that_is_quicker_stays_the_pick_of_its_model(self):
+        def build(model_id, status, seconds, installed=False):
+            return row(model_id, status, seconds=seconds, installed=installed, engine="mflux")
+
+        for eight_bit, four_bit, expected in (
+            (340, 520, QWEN), (520, 340, QWEN_GGUF), (340, 340, QWEN_GGUF),
+            (None, 520, QWEN_GGUF), (340, None, QWEN_GGUF), (None, None, QWEN_GGUF),  # a time nobody knows changes nothing
+        ):
+            with self.subTest(eight_bit=eight_bit, four_bit=four_bit):
+                best = self.pick([build(QWEN, "tight", eight_bit), build(QWEN_GGUF, "fits", four_bit)])["best"]
+                self.assertEqual((best["id"], best["tight"]), (expected, expected == QWEN))
+        # Only a build of the same model, only one listed before the one that fits, and never one that does not run here.
+        self.assertEqual(self.pick([build(QWEN, "tight", 5), build(KLEIN, "fits", 500)])["best"]["id"], KLEIN)
+        self.assertEqual(self.pick([build(QWEN, "fits", 500), build(QWEN_GGUF, "tight", 5)])["best"]["id"], QWEN)
+        self.assertEqual(self.pick([build(QWEN, "wont-fit", 5), build(QWEN_GGUF, "fits", 500)])["best"]["id"], QWEN_GGUF)
+        # A better-ranked model that is tight is still named beside it.
+        best = self.pick([build(QWEN, "tight", 900), build(KLEIN, "tight", 30), build(KLEIN_GGUF, "fits", 90)])["best"]
+        self.assertEqual((best["id"], best["tight"], best["better"]["id"]), (KLEIN, True, QWEN))
+
+    def test_an_installed_build_gives_way_only_to_an_installed_one(self):
+        def picked(eight_bit, four_bit, **kwargs):
+            rows = [row(QWEN, "tight", seconds=340, installed=eight_bit, engine="mflux"),
+                    row(QWEN_GGUF, "fits", seconds=520, installed=four_bit, engine="mflux")]
+            return (self.pick(rows, **kwargs)["best"] or {}).get("id")
+
+        self.assertEqual(picked(False, True), QWEN_GGUF)
+        self.assertEqual((picked(True, True), picked(True, False)), (QWEN, QWEN))
+        # A film's Automatic takes what is on disk and nothing else.
+        self.assertEqual([picked(*here, installed_only=True) for here in ((False, True), (True, True), (True, False), (False, False))],
+                         [QWEN_GGUF, QWEN, QWEN, None])
 
     def test_a_faster_pick_needs_a_third_of_the_time_or_less(self):
         def timed(model_id, status="fits", seconds=None):
@@ -277,6 +353,13 @@ class VoiceAdviceTests(unittest.TestCase):
         self.assertEqual(marks["qwen3-tts-1.7b"], [("voice-clone", "best", True)])
         self.assertEqual([marks[k] for k in ("qwen3-tts-0.6b", "qwen3-tts-custom-0.6b", "chatterbox-turbo")], [[], [], []])
 
+    def test_a_voice_that_fits_with_room_goes_before_a_better_one_that_just_fits(self):
+        rows = [self.voice("qwen3-tts-custom-1.7b", "tight"), self.voice("qwen3-tts-custom-0.6b"),
+                self.voice("voxcpm2", "tight"), self.voice("qwen3-tts-1.7b")]
+        marks = self.marks(model_advice.annotate_keyed(rows, "voice"))
+        self.assertEqual((marks["qwen3-tts-custom-0.6b"], marks["qwen3-tts-1.7b"]),
+                         ([("speech", "best", True)], [("voice-clone", "best", True)]))
+
     def test_a_model_that_does_not_run_here_gives_way_and_no_unranked_model_stands_in(self):
         rows = [self.voice("qwen3-tts-custom-1.7b", "unknown"), self.voice("qwen3-tts-custom-0.6b"), self.voice("orpheus-3b")]
         self.assertEqual(self.marks(model_advice.annotate_keyed(rows, "voice"))["qwen3-tts-custom-0.6b"],
@@ -359,9 +442,11 @@ class ReferenceMachineTests(unittest.TestCase):
 
     def test_a_64_gb_mac(self):
         picks = self.ids(MAC_64)
-        # The 8-bit build of the same model needs 43 GB of the 48 (its text encoder stays in half precision), so it is only
-        # a tight fit here; from 96 GB on it is the pick.
-        self.assertEqual(picks["pictures"], (QWEN_GGUF, KLEIN))
+        # The 8-bit build needs 43 GB of the 48 (its text encoder stays in half precision), a tight fit. It is still the
+        # pick: the 4-bit build fits with ease and is slower here (520 s against 340).
+        self.assertEqual(picks["pictures"], (QWEN, KLEIN))
+        best = model_advice.picks_for_hardware(MAC_64)["pictures"]["best"]
+        self.assertEqual((best["tight"], best["seconds"], best["engineMissing"]), (True, 340.0, None))
         mac_96 = hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": 96})
         self.assertEqual(self.ids(mac_96)["pictures"], (QWEN, KLEIN))
         self.assertEqual(picks["pictures-look"], (KLEIN, None))
@@ -374,10 +459,15 @@ class ReferenceMachineTests(unittest.TestCase):
         self.assertEqual(picks["sound"], ("stabilityai/stable-audio-open-small", None))
 
     def test_a_16_gb_mac(self):
-        """No picture model either: the smallest one ranked takes 11.5 GB with its text encoder (9 GB of files), and such a
-        Mac gives 10.7 GB. Its figure counted the model file alone, 8.1 GB."""
+        """Such a Mac gives 10.7 GB. The 8-bit FLUX 3 Klein takes 11.5 with its text encoder; its 4-bit build was measured
+        at 7.1, so it is the picture model of a small Mac (D0310)."""
+        for gb in (16, 18):
+            full = model_advice.picks_for_hardware(hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": gb}))
+            for job in ("pictures", "pictures-look"):
+                best = full[job]["best"]
+                self.assertEqual((best["id"], best["tight"], best["seconds"], full[job]["faster"]), (KLEIN_Q4, False, 63.0, None), (gb, job))
         full = model_advice.picks_for_hardware(MAC_16)
-        for job in ("pictures", "pictures-look", "clip-from-picture", "clip-from-words", "song", "instrumental"):
+        for job in ("clip-from-picture", "clip-from-words", "song", "instrumental"):
             self.assertIsNone(full[job]["best"], job)
         self.assertEqual(full["sound"]["best"]["id"], "stabilityai/stable-audio-open-small")
 

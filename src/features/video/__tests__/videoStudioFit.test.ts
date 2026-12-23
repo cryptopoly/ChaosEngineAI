@@ -89,7 +89,7 @@ describe("why sizes are left out", () => {
 });
 
 describe("what stops an installed model", () => {
-  const fine = { ltx2Missing: false, restartRequired: false, engineAvailable: true, mlxVideoMissing: false, gpuInactive: false };
+  const fine = { ltx2Missing: false, restartRequired: false, engineAvailable: true, engineUnknown: false, mlxVideoMissing: false, gpuInactive: false };
 
   it("is nothing when the engine is there", () => {
     expect(videoEngineProblem(fine)).toBeNull();
@@ -99,6 +99,7 @@ describe("what stops an installed model", () => {
     expect(videoEngineProblem({ ...fine, ltx2Missing: true })).toBe("ltx2");
     expect(videoEngineProblem({ ...fine, restartRequired: true, engineAvailable: false })).toBe("restart");
     expect(videoEngineProblem({ ...fine, engineAvailable: false })).toBe("runtime");
+    expect(videoEngineProblem({ ...fine, engineAvailable: false, engineUnknown: true })).toBe("unknown");
     expect(videoEngineProblem({ ...fine, mlxVideoMissing: true })).toBe("mlxVideo");
     expect(videoEngineProblem({ ...fine, gpuInactive: true })).toBe("gpuInactive");
   });

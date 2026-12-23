@@ -85,8 +85,9 @@ export async function getImageGenerationProgress(): Promise<GenerationProgressSn
 // Downloads
 // ---------------------------------------------------------------------------
 
-export async function downloadImageModel(repo: string): Promise<DownloadStatus> {
-  const result = await postJson<{ download: DownloadStatus }>("/api/images/download", { repo });
+/** ``modelId`` says whose file to fetch when a repo holds the file of more than one row. */
+export async function downloadImageModel(repo: string, modelId?: string): Promise<DownloadStatus> {
+  const result = await postJson<{ download: DownloadStatus }>("/api/images/download", modelId ? { repo, modelId } : { repo });
   return result.download;
 }
 
@@ -100,8 +101,9 @@ export async function cancelImageDownload(repo: string): Promise<DownloadStatus>
   return result.download;
 }
 
-export async function deleteImageDownload(repo: string): Promise<DeleteDownloadResult> {
-  const result = await postJson<{ result: DeleteDownloadResult }>("/api/images/download/delete", { repo });
+/** ``modelId`` says whose file to delete when a repo holds the file of more than one row; without it all of them go. */
+export async function deleteImageDownload(repo: string, modelId?: string): Promise<DeleteDownloadResult> {
+  const result = await postJson<{ result: DeleteDownloadResult }>("/api/images/download/delete", modelId ? { repo, modelId } : { repo });
   return result.result;
 }
 

@@ -24,6 +24,7 @@ def _variant(families: list[dict], variant_id: str) -> dict:
 
 FLUX3 = "black-forest-labs/flux-3-image-klein"
 FLUX3_SDCPP = "leejet/flux-3-image-klein-GGUF-q8"
+FLUX3_SDCPP_Q4 = "leejet/flux-3-image-klein-GGUF-q4k"
 IDEOGRAM = "leejet/Ideogram-4.6-dev-GGUF-q4km"
 QWEN_TURBO = "unsloth/Qwen-Image-2.1-Turbo-GGUF-q4km"
 KANDINSKY = "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers"
@@ -50,6 +51,35 @@ class CatalogRowTests(unittest.TestCase):
         self.assertEqual(row["sdcppAux"]["--llm"]["repo"], "Qwen/Qwen3-VL-4B-Instruct-GGUF")
         self.assertEqual(row["sdcppAux"]["--vae"], {"repo": FLUX3, "file": "ae.safetensors"})
         self.assertIn("FLUX Kommunity", row["note"])
+
+    def test_flux3_four_bit_row_is_the_eight_bit_one_with_another_file(self) -> None:
+        """D0310. Its memory was measured on a Mac; elsewhere it is worked out from the 8-bit row, which ran on a card."""
+        eight, four = _variant(IMAGE_MODEL_FAMILIES, FLUX3_SDCPP), _variant(IMAGE_MODEL_FAMILIES, FLUX3_SDCPP_Q4)
+        self.assertEqual(four["ggufFile"], "flux3-image-klein-Q4_K.gguf")
+        own = {"id", "name", "styleTags", "ggufFile", "sizeGb", "loadMemoryGb", "runtimeFootprintGb", "footprintBasis", "note",
+               "footprintMeasuredOn", "runtimeFootprintMpsGb", "estimatedGenerationSeconds", "estimatedGenerationSecondsCuda",
+               "estimateRef"}
+        self.assertEqual({k: v for k, v in four.items() if k not in own}, {k: v for k, v in eight.items() if k not in own})
+        self.assertEqual(set(eight) - set(four), {"footprintMeasuredOn"})
+        self.assertAlmostEqual(four["runtimeFootprintGb"], eight["runtimeFootprintGb"] - (6.15 - 3.51), delta=0.05)
+        self.assertEqual(four["footprintBasis"], "estimated")
+        self.assertEqual(four["estimatedGenerationSecondsCuda"], eight["estimatedGenerationSeconds"])
+        self.assertEqual(four["styleTags"], eight["styleTags"])
+        for words in ("Fine detail is a little weaker than in the 8-bit build", "US$5M"):
+            self.assertIn(words, four["note"])
+
+    def test_a_model_nobody_timed_gives_no_time_anywhere(self) -> None:
+        """The Studio strip, the film's price and the picks have no time for it, on any kind of computer."""
+        from backend_service.helpers.time_estimate import curve_seconds, variant_seconds
+        from backend_service.storyboard import candidates
+        from backend_service.storyboard.models import Project
+
+        times = {"estimatedGenerationSeconds", "estimatedGenerationSecondsCuda", "estimateRef"}
+        four = {k: v for k, v in _variant(IMAGE_MODEL_FAMILIES, FLUX3_SDCPP_Q4).items() if k not in times}
+        for kind in ("apple", "cuda", "cpu"):
+            self.assertIsNone(variant_seconds(four, "image", 1024, 1024, hardware_kind=kind), kind)
+        self.assertIsNone(curve_seconds(four, "image", 1024, 1024))
+        self.assertIsNone(candidates.estimate(Project(id="0" * 16, name="x"), four, 4, 1024, 1024))
 
     def test_ideogram_row(self) -> None:
         row = _variant(IMAGE_MODEL_FAMILIES, IDEOGRAM)

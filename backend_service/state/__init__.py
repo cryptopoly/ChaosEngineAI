@@ -1108,6 +1108,9 @@ class ChaosEngineState:
     def delete_download(self, repo: str) -> dict[str, Any]:
         return _downloads.delete_download(self, repo)
 
+    def delete_model_file(self, repo: str, model_file: str) -> dict[str, Any]:
+        return _downloads.delete_model_file(self, repo, model_file)
+
     def server_status(self) -> dict[str, Any]:
         return _payloads.server_status(self)
 

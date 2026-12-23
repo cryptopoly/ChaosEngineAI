@@ -128,6 +128,38 @@ def _snapshot_on_disk_bytes(snapshot_dir: Path | None) -> int | None:
     return total or None
 
 
+def _own_file(variant: dict[str, Any]) -> str | None:
+    """The file that is this row's alone in a repo with the files of several rows (the 8-bit and the 4-bit FLUX 3
+    Klein): it is downloaded, shown and deleted by itself. None for any other row, whose repo is one download."""
+    from backend_service.helpers.image_validation import _sdcpp_gguf_files
+
+    own = str(variant.get("ggufFile") or "")
+    files = _sdcpp_gguf_files(str(variant.get("repo") or "")) if variant.get("engine") == "sdcpp" else []
+    return own if len(files) > 1 and own in files else None
+
+
+def _own_file_on_disk(variant: dict[str, Any], snapshot_dir: Path | None) -> tuple[bool, int | None] | None:
+    """Whether this row has data on disk, and how much, judged by its own file (``_own_file``). None for a row that
+    is judged by its whole repo."""
+    from backend_service.helpers import hub_selection
+    from backend_service.helpers.image_validation import _sdcpp_gguf_files
+
+    repo, own = str(variant.get("repo") or ""), _own_file(variant)
+    if own is None:
+        return None
+    if snapshot_dir is None:
+        return False, None
+    try:
+        return True, (snapshot_dir / own).stat().st_size
+    except OSError:
+        pass
+    # Not there: unfinished when it is the file last asked for, or when nothing says whose the unfinished data is.
+    note = hub_selection.read(repo)
+    if note is not None:
+        return note["file"] == own, None
+    return not any((snapshot_dir / name).is_file() for name in _sdcpp_gguf_files(repo)), None
+
+
 def _image_variant_inputs(variant: dict[str, Any]) -> dict[str, Any]:
     """Which Studio inputs the variant's engine reads; the Studio hides the others.
 
@@ -233,7 +265,8 @@ def _image_model_payloads(
             curated_release_date = str(variant.get("releaseDate") or "").strip() or None
             curated_release_label = _format_release_label(curated_release_date)
             release_label = curated_release_label or live_metadata.get("releaseLabel")
-            on_disk_bytes = _snapshot_on_disk_bytes(snapshot_dir)
+            own_file = _own_file_on_disk(variant, snapshot_dir)
+            has_data, on_disk_bytes = own_file or (snapshot_dir is not None, _snapshot_on_disk_bytes(snapshot_dir))
             variants.append(
                 {
                     **variant,
@@ -245,8 +278,9 @@ def _image_model_payloads(
                     **_image_variant_inputs(variant),
                     "stepPresets": step_presets(variant),
                     **size_limit_fields(variant),
-                    "hasLocalData": snapshot_dir is not None,
-                    "localPath": str(snapshot_dir) if snapshot_dir else None,
+                    "ownFile": _own_file(variant),
+                    "hasLocalData": has_data,
+                    "localPath": str(snapshot_dir) if snapshot_dir and has_data else None,
                     "releaseDate": curated_release_date,
                     "releaseLabel": release_label,
                     "onDiskBytes": on_disk_bytes,
@@ -255,10 +289,13 @@ def _image_model_payloads(
             )
         # Variants that use the same download (FLUX.2 Klein 4B for diffusers
         # and mflux, the FLUX.1 Dev LoRA rows) are flagged, as in Video, so the
-        # Models tab says deleting one removes files the others use.
+        # Models tab says deleting one removes files the others use. A row with a file of its own shares nothing.
         from backend_service.helpers.video import _annotate_shared_repo_siblings
 
-        _annotate_shared_repo_siblings(variants)
+        _annotate_shared_repo_siblings([variant for variant in variants if variant["ownFile"] is None])
+        for variant in variants:
+            if variant["ownFile"] is not None:
+                _annotate_shared_repo_siblings([variant])
         families.append(
             {
                 **family,
@@ -886,7 +923,8 @@ def _image_repo_allow_patterns(repo_id: str) -> list[str] | None:
 
     gguf_files = _sdcpp_gguf_files(repo_id)
     if gguf_files:
-        return [*gguf_files, "*.md", "LICENSE*"]
+        # One file, never each row's: a repo with the file of several rows is asked for by file (``routes.images``).
+        return [gguf_files[0], "*.md", "LICENSE*"]
     pinned = _pinned_download_files(repo_id)
     if pinned:
         return [*pinned, "*.md", "LICENSE*"]

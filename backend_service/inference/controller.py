@@ -1534,12 +1534,14 @@ class RuntimeController:
                         f"{fallback_from} startup failed ({_startup_exc}); using "
                         f"{'llama.cpp' if fallback_from == 'Splash' else 'standard MLX'}.",
                     )
-                except Exception:
+                except Exception as fallback_exc:
                     self.loaded_model = None
                     self.runtime_note = None
                     self._loading_progress = None
                     self._loading_log_tail = []
                     self.prune_stale_backend_children()
+                    if self._load_aborted.is_set():
+                        raise RuntimeError("Model load cancelled.") from fallback_exc
                     raise
             else:
                 self.loaded_model = None

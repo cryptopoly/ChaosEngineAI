@@ -7,7 +7,7 @@
 import { useEffect, useMemo } from "react";
 import { DEFAULT_MAX_SIDE, DEFAULT_MIN_SIDE, fitStudioSize } from "../../components/recommendedSettings";
 import { IMAGE_QUALITY_PRESETS, imageCacheStrategiesForRepo, isFlowMatchingRepo, isUnetImageRepo } from "../../constants";
-import { imageDownloadRepo } from "../../utils";
+import { imageDownloadFile, imageDownloadRepo, isOtherFile } from "../../utils";
 import { imageStepPresets } from "../image/studioPresets";
 import { assessImageGenerationSafety, defaultImageVariantFor, imageVariantSizeForMemoryEstimate } from "../../utils/images";
 import { hasNvidiaGpu, imageOrVideoVariantPlatformGate, isVariantCompatibleWithHost } from "../../utils/platform";
@@ -118,7 +118,9 @@ export function useImageStudioModel({
   const fixedSteps = Boolean(selectedImageVariant?.fixedSteps);
   // CUDA-only controls need an NVIDIA GPU: hidden on a Mac and on a PC without one.
   const showCudaControls = hostSystem ? hasNvidiaGpu(hostSystem) : !isAppleSiliconHost;
-  const selectedImageDownload = selectedImageVariant ? activeImageDownloads[imageDownloadRepo(selectedImageVariant)] : undefined;
+  const repoDownload = selectedImageVariant ? activeImageDownloads[imageDownloadRepo(selectedImageVariant)] : undefined;
+  // A download of another model's file in the same repo is not this one's (FLUX 3 Klein, 8-bit and 4-bit).
+  const selectedImageDownload = selectedImageVariant && isOtherFile(repoDownload, imageDownloadFile(selectedImageVariant)) ? undefined : repoDownload;
   const selectedImageDownloadComplete = selectedImageDownload?.state === "completed";
 
   // Safety estimate for the chosen model × resolution against the active

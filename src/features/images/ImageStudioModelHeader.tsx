@@ -66,6 +66,8 @@ export function ImageStudioModelHeader({
   const tf = t as unknown as (key: string, options: Record<string, unknown>) => string;
   const onDisk = Boolean(selectedImageVariant?.availableLocally) || selectedImageDownloadComplete;
   const engineGap = selectedImageVariant?.engineMissing ?? null;
+  // The engine would not help a model that takes more than all the memory: the memory warning below says so instead.
+  const tooLarge = Boolean(selectedImageVariant?.fit?.overTotal);
   const engineCheck = useSdcppCheck(engineGap, selectedImageVariant?.id);
   const statusLabel = imageBusy && selectedImageWillLoadOnGenerate
     ? t("imageStudio.badges.loadingIntoMemory", { defaultValue: "Loading into memory" })
@@ -150,10 +152,10 @@ export function ImageStudioModelHeader({
       {/* With nothing installed the callout below has the button. */}
       <EmptyPickNote kind="image" rows={rows} jobs={["pictures", "pictures-look"]} said={engineGap} onOpenModels={hasInstalledImageModels ? onGetModel : undefined} />
       <MfluxEngineBanner
-        modelNeedsMflux={Boolean(selectedImageVariant?.runtime?.toLowerCase().includes("mflux"))}
+        modelNeedsMflux={!tooLarge && Boolean(selectedImageVariant?.runtime?.toLowerCase().includes("mflux"))}
         install={mfluxInstall}
       />
-      <EngineMissingNotice key={selectedImageVariant?.id} gap={engineGap} />
+      <EngineMissingNotice key={selectedImageVariant?.id} gap={tooLarge ? null : engineGap} />
       {runtimeNeedsAttention || !selectedImageVariant ? runtimeBanner : null}
     </div>
   );

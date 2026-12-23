@@ -126,7 +126,7 @@ export interface ImageStudioTabProps {
   /** The mflux engine's install, started here or by a download on the Models page. */
   mfluxInstall: UseMfluxInstallReturn;
   onCancelImageDownload: (repo: string) => void;
-  onDeleteImageDownload: (repo: string) => void;
+  onDeleteImageDownload: (repo: string, modelId?: string) => void;
   onOpenExternalUrl: (url: string) => void;
   onRestartServer: () => void;
   onUseSameImageSettings: (artifact: ImageOutputArtifact, closeModal?: boolean) => void;

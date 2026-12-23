@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ProjectFilter, ProjectHeader } from "../../components/ProjectFilter";
 import { ALL_PROJECTS, filterByProject, projectOptions, untaggedCount, type ProjectTagged } from "../../utils/galleryProject";
 import { openProjectAt } from "../storyboard/projectRoute";
+import { HiddenRunPlace } from "../../components/HiddenRun";
 import { Panel } from "../../components/Panel";
 import { ImageOutputCard } from "../../components/ImageOutputCard";
 import { PageHeaderActions } from "../../components/PageHeaderActions";
@@ -179,6 +180,7 @@ export function ImageGalleryTab({
             })}
         className="span-2 image-gallery-page-panel gallery-page"
       >
+        <HiddenRunPlace kind="image" />
         {imageOutputs.length > 0 ? (
           <GalleryToolbar
             search={{

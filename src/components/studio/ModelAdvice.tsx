@@ -73,12 +73,12 @@ export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jo
             {t("advice.forPictures", { model: pointer.name, defaultValue: "To use your pictures, choose {model}." })}
             {pointerBefore ? ` ${pointerBefore}` : ""}
           </span>
-          {pointer.installed && onSwitch ? (
+          {pointer.installed && onSwitch && other?.id !== pointer.id ? (
             <button type="button" className="secondary-button model-advice__get" onClick={() => onSwitch(pointer.id)}>
               {t("advice.switchTo", { model: pointer.name, defaultValue: "Switch to {model}" })}
             </button>
           ) : null}
-          {!pointer.installed && onGet ? (
+          {!pointer.installed && onGet && other?.id !== pointer.id ? (
             <button type="button" className="secondary-button model-advice__get" onClick={() => onGet(pointer)}>
               <GetLabel pick={pointer} />
             </button>

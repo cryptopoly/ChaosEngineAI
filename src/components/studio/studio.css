@@ -222,6 +222,10 @@
   min-height: 0;
   height: 100%;
 }
+/* Focused by script when a hidden run ends; the area around it cuts off an outer ring. */
+.studio-result:focus-visible {
+  outline-offset: -2px;
+}
 .studio-result__latest {
   position: relative;
   display: flex;

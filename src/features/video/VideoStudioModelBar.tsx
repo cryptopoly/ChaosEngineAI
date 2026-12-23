@@ -19,7 +19,7 @@ import { isGpuBundleActive } from "./installActions";
 import type { VideoStudioModel } from "./useVideoStudioModel";
 import { VideoStudioRuntimeBanner } from "./VideoStudioRuntimeBanner";
 import type { VideoStudioTabProps } from "./videoStudioProps";
-import { videoEngineProblem } from "./videoStudioStatus";
+import { VIDEO_RUNTIME_UNKNOWN, videoEngineProblem } from "./videoStudioStatus";
 
 /**
  * " — {family}" after a variant's name, left out when the name already starts with the family's name
@@ -34,6 +34,9 @@ interface SectionProps {
   p: VideoStudioTabProps;
   m: VideoStudioModel;
 }
+
+/** The model takes more than all the memory of this computer: no engine is offered for it, the memory warning says why. */
+const tooLarge = (p: VideoStudioTabProps): boolean => Boolean(p.selectedVideoVariant?.fit?.overTotal);
 
 function RuntimeBanner({ p, m, section }: SectionProps & { section: "facts" | "actions" }) {
   return (
@@ -55,7 +58,7 @@ function RuntimeBanner({ p, m, section }: SectionProps & { section: "facts" | "a
       isWanRepo={m.isWanRepo}
       selectedRepo={m.selectedRepo}
       mp4EncoderMissing={m.mp4EncoderMissing}
-      mlxVideoMissing={m.mlxVideoMissing}
+      mlxVideoMissing={m.mlxVideoMissing && !(section === "actions" && tooLarge(p))}
       mlxVideoInstalledScaffold={m.mlxVideoInstalledScaffold}
       missingTokenizerDeps={p.selectedVideoVariant?.engine === "sdcpp" ? [] : m.missingTokenizerDeps}
       otherMissingDependencies={m.otherMissingDependencies}
@@ -78,8 +81,8 @@ function RuntimeBanner({ p, m, section }: SectionProps & { section: "facts" | "a
 export function VideoStudioAttention({ p, m, onLtx2MissingChange }: SectionProps & { onLtx2MissingChange?: (missing: boolean) => void }) {
   return (
     <>
-      <Ltx2EngineBanner modelNeedsLtx2={m.ltx2MlxEngine} install={p.ltx2Install} onMissingChange={onLtx2MissingChange} />
-      <EngineMissingNotice key={p.selectedVideoVariant?.id} gap={p.selectedVideoVariant?.engineMissing} />
+      <Ltx2EngineBanner modelNeedsLtx2={m.ltx2MlxEngine && !tooLarge(p)} install={p.ltx2Install} onMissingChange={onLtx2MissingChange} />
+      <EngineMissingNotice key={p.selectedVideoVariant?.id} gap={tooLarge(p) ? null : p.selectedVideoVariant?.engineMissing} />
       <RuntimeBanner p={p} m={m} section="actions" />
     </>
   );
@@ -98,12 +101,14 @@ export function VideoStudioModelBar({
     ltx2Missing: m.ltx2MlxEngine && ltx2Missing,
     restartRequired: m.gpuBundleRestartRequired,
     engineAvailable: m.selectedVideoRuntimeStatus.realGenerationAvailable,
+    engineUnknown: m.selectedVideoRuntimeStatus.activeEngine === VIDEO_RUNTIME_UNKNOWN,
     mlxVideoMissing: m.isMlxVideoVariant && m.mlxVideoMissing,
     gpuInactive: Boolean(m.selectedVideoRuntimeStatus.torchInstallWarning),
   });
   const problemLabel: Record<NonNullable<typeof problem>, string> = {
     ltx2: t("videoStudio.status.ltx2Missing", { defaultValue: "LTX-2.3 engine not installed" }),
     restart: t("videoStudio.status.restartNeeded", { defaultValue: "Restart the backend to finish the install" }),
+    unknown: t("runtimeBanner.runtimeUnavailable", { defaultValue: "Runtime unavailable" }),
     runtime: t("videoStudio.status.engineNotReady", { defaultValue: "Video engine not installed" }),
     mlxVideo: t("videoStudio.status.mlxVideoMissing", { defaultValue: "mlx-video engine not installed" }),
     gpuInactive: t("videoStudio.status.gpuInactive", { defaultValue: "GPU acceleration not active" }),
@@ -179,17 +184,6 @@ export function VideoStudioModelBar({
         onOpenModels={m.hasAnyInstalled ? () => p.onActiveTabChange(modelsPageRequest("video", "available")) : undefined} />
 
       {variant && m.hasAnyInstalled ? (
-        <ModelAdviceLine
-          pictureInput={variant.pictureInput}
-          row={variant}
-          jobs={jobs}
-          suggest={recommendedFor(p.videoCatalog.flatMap((family) => family.variants), jobs[0])}
-          onGet={() => p.onActiveTabChange(modelsPageRequest("video", "available"))}
-          forPictures={recommendedFor(p.videoCatalog.flatMap((family) => family.variants), "clip-from-picture")}
-          onSwitch={p.onSelectedVideoModelIdChange}
-        />
-      ) : null}
-      {variant && m.hasAnyInstalled ? (
         <StudioStatusLine
           state={state}
           label={label}
@@ -245,6 +239,20 @@ export function VideoStudioModelBar({
               </div>
             </div>
           }
+        />
+      ) : null}
+
+      {/* After the status line, one quiet line that opens the better options, as in Image Studio (M13). */}
+      {variant && m.hasAnyInstalled ? (
+        <ModelAdviceLine
+          pictureInput={variant.pictureInput}
+          row={variant}
+          jobs={jobs}
+          suggest={recommendedFor(rows, jobs[0])}
+          onGet={() => p.onActiveTabChange(modelsPageRequest("video", "available"))}
+          forPictures={recommendedFor(rows, "clip-from-picture")}
+          onSwitch={p.onSelectedVideoModelIdChange}
+          quiet
         />
       ) : null}
 

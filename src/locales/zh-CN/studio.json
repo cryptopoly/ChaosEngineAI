@@ -55,7 +55,10 @@
       "delete": "删除",
       "cancelGeneration": "取消生成",
       "close": "关闭",
-      "done": "完成"
+      "done": "完成",
+      "hide": "隐藏",
+      "showProgress": "显示进度",
+      "tryAgain": "重试"
     },
     "mflux": {
       "outdated": "此处安装的 mflux 引擎（{installed}）比本应用所需的版本（{required}）更旧，因此 FLUX 3、Qwen-Image-2.1 Turbo 等较新的模型将无法运行。更新会在其独立环境中重新安装它。",
@@ -109,7 +112,10 @@
       "delete": "删除",
       "cancelGeneration": "取消生成",
       "close": "关闭",
-      "done": "完成"
+      "done": "完成",
+      "hide": "隐藏",
+      "showProgress": "显示进度",
+      "tryAgain": "重试"
     },
     "ltx2": {
       "install": "安装 LTX-2.3 引擎",

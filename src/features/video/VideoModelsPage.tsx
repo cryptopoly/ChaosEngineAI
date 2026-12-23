@@ -348,6 +348,7 @@ export function VideoModelsPage({
     const needsGatedAccess = isGatedImageAccessError(download?.error);
     // Its engine is missing (M1). A row this computer cannot run anyway says that instead.
     const engineGap = entry.hostCompatible ? variant.engineMissing ?? null : null;
+    const tooLarge = Boolean(variant.fit?.overTotal);
 
     const slow = slowRowInfo(variant, hostSystem);
     const slowAlternativeName = slowAlternativeNameFor(slow, catalogVariants, hostSystem);
@@ -373,7 +374,7 @@ export function VideoModelsPage({
     const notices =
       entry.trackedOnly || variant.licence?.territoryRestricted || engineGap ? (
         <>
-          <EngineMissingBadge gap={engineGap} installed={installed} />
+          <EngineMissingBadge gap={tooLarge && installed ? null : engineGap} installed={installed} />
           <TerritoryChip licence={variant.licence} />
           {entry.trackedOnly ? (
             <span className="badge muted" title={trackedOnlyTitle}>
@@ -452,7 +453,7 @@ export function VideoModelsPage({
 
     const detail = () => (
       <>
-        <EngineMissingDetail gap={engineGap} installed={installed} />
+        <EngineMissingDetail gap={engineGap} installed={installed} tooLarge={tooLarge} />
         {entry.note ? <p className="models-card__note">{entry.note}</p> : null}
         {slow ? <SlowRowNote info={slow} alternativeName={slowAlternativeName} /> : null}
         <ModelDetailList

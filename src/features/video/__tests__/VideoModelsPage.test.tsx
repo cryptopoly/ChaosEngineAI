@@ -11,7 +11,7 @@ import {
   makeVideoVariant,
   wan14bRows,
 } from "../../../components/models/__tests__/videoFixtures";
-import { LTX2_MISSING, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
+import { LTX2_MISSING, SDCPP_INSTALLABLE, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
 import { VideoModelsPage, type VideoModelsPageProps } from "../VideoModelsPage";
 
 function render(overrides: Partial<VideoModelsPageProps> = {}): string {
@@ -312,6 +312,16 @@ describe("VideoModelsPage while a model's engine is missing (M1, M11)", () => {
     const row = rowMarkup(render({ catalog: [makeVideoFamily({}, [gguf])] }), "gguf");
     expect(button(row, "Generate")).toContain('disabled=""');
     expect(button(row, "Delete model")).not.toContain("disabled");
+  });
+
+  it("offers no engine for a downloaded one that takes more than all the memory: it would not run with it either", () => {
+    const row = (overTotal: boolean) => {
+      const fit = { status: "wont-fit" as const, needGb: 90, usableGb: 48, headroomPct: -88, reason: "", basis: "estimated" as const, overTotal };
+      const large = makeVideoVariant({ id: "gguf", availableLocally: true, hasLocalData: true, localPath: "/m/gguf", engineMissing: SDCPP_INSTALLABLE, fit });
+      return rowMarkup(render({ catalog: [makeVideoFamily({}, [large])] }), "gguf");
+    };
+    expect(row(false)).toContain("Needs stable-diffusion.cpp");
+    expect(row(true)).not.toContain("stable-diffusion.cpp");
   });
 
   it("says that a download brings an engine the app can install, and leaves Download on", () => {

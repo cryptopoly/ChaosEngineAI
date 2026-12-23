@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { HiddenRunPlace } from "../../components/HiddenRun";
 import { upscaledFrom } from "../../components/ImageOutputCard";
 import { OutputImage } from "../../components/OutputImage";
 import { StudioResultArea } from "../../components/studio/StudioResultArea";
@@ -55,6 +56,7 @@ export function ImageStudioResults({
     <StudioResultArea
       label={t("image.recentOutputsTitle", { defaultValue: "Recent outputs" })}
       media={shown ? <OutputImage src={shown.previewUrl} alt={shown.prompt} large /> : null}
+      status={<HiddenRunPlace kind="image" />}
       caption={
         shown
           ? summaryLine([

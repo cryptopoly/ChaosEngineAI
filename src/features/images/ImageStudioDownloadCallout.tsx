@@ -14,7 +14,7 @@ export interface ImageStudioDownloadCalloutProps {
   selectedImageDownload: DownloadStatus | undefined;
   onImageDownload: (repo: string, modelId?: string) => void;
   onCancelImageDownload: (repo: string) => void;
-  onDeleteImageDownload: (repo: string) => void;
+  onDeleteImageDownload: (repo: string, modelId?: string) => void;
   onOpenExternalUrl: (url: string) => void;
   onOpenSettings: () => void;
 }
@@ -94,7 +94,7 @@ export function ImageStudioDownloadCallout({
                     <button className="secondary-button" type="button" onClick={() => onCancelImageDownload(imageDownloadRepo(selectedImageVariant))}>
                       {t("imageStudio.download.pause", { defaultValue: "Pause" })}
                     </button>
-                    <button className="secondary-button danger-button" type="button" onClick={() => onDeleteImageDownload(imageDownloadRepo(selectedImageVariant))}>
+                    <button className="secondary-button danger-button" type="button" onClick={() => onDeleteImageDownload(imageDownloadRepo(selectedImageVariant), selectedImageVariant.id)}>
                       {t("imageStudio.download.cancel", { defaultValue: "Cancel" })}
                     </button>
                   </>
@@ -104,7 +104,7 @@ export function ImageStudioDownloadCallout({
                     <button className="secondary-button" type="button" disabled={Boolean(blocked)} title={blocked ?? undefined} onClick={startDownload}>
                       {t("imageStudio.download.resume", { defaultValue: "Resume" })}
                     </button>
-                    <button className="secondary-button danger-button" type="button" onClick={() => onDeleteImageDownload(imageDownloadRepo(selectedImageVariant))}>
+                    <button className="secondary-button danger-button" type="button" onClick={() => onDeleteImageDownload(imageDownloadRepo(selectedImageVariant), selectedImageVariant.id)}>
                       {t("imageStudio.download.delete", { defaultValue: "Delete" })}
                     </button>
                   </>
@@ -113,7 +113,7 @@ export function ImageStudioDownloadCallout({
                     <button className="secondary-button" type="button" disabled={Boolean(blocked)} title={blocked ?? undefined} onClick={startDownload}>
                       {t("imageStudio.download.retry", { defaultValue: "Retry download" })}
                     </button>
-                    <button className="secondary-button danger-button" type="button" onClick={() => onDeleteImageDownload(imageDownloadRepo(selectedImageVariant))}>
+                    <button className="secondary-button danger-button" type="button" onClick={() => onDeleteImageDownload(imageDownloadRepo(selectedImageVariant), selectedImageVariant.id)}>
                       {t("imageStudio.download.delete", { defaultValue: "Delete" })}
                     </button>
                   </>
@@ -125,7 +125,7 @@ export function ImageStudioDownloadCallout({
                       {t("imageStudio.download.downloadModel", { defaultValue: "Download model" })}
                     </button>
                     {selectedImageVariant.hasLocalData ? (
-                      <button className="secondary-button danger-button" type="button" onClick={() => onDeleteImageDownload(imageDownloadRepo(selectedImageVariant))}>
+                      <button className="secondary-button danger-button" type="button" onClick={() => onDeleteImageDownload(imageDownloadRepo(selectedImageVariant), selectedImageVariant.id)}>
                         {t("imageStudio.download.delete", { defaultValue: "Delete" })}
                       </button>
                     ) : null}

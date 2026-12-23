@@ -1,5 +1,7 @@
 import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import { EMPTY_LIP_SYNC, lipSyncPayloadFields, type LipSyncInput } from "../features/video/lipSyncLogic";
+import { VIDEO_RUNTIME_UNREAD } from "../features/video/videoStudioStatus";
+import { useLookAgain } from "./useLookAgain";
 import { useLtx2Install } from "./useLtx2Install";
 import { installSdcpp, useSdcppChanges } from "./useSdcppInstall";
 import { usePromptReminder } from "./usePromptReminder";
@@ -63,6 +65,9 @@ import type { VideoDiscoverTaskFilter } from "../types/video";
 import type { DiscoverSort } from "../types/image";
 import { compareDiscoverVariants } from "../utils";
 import type { InputImage } from "../components/InputImagePicker";
+import { runOutOfSight } from "../components/HiddenRun";
+import type { VideoGenerationRunInfo } from "../components/VideoGenerationModal";
+import { plainRunFailure } from "../utils/runFailure";
 import { loadFailed, loadStarted, type OutputsLoad } from "../utils/outputsLoad";
 import {
   DEFAULT_VIDEO_FPS,
@@ -162,7 +167,7 @@ export function useVideoState(
   // is hidden for variants without a sibling mapping.
   const [videoFastPreview, setVideoFastPreview] = useState<boolean>(false);
   const [videoRuntimeStatus, setVideoRuntimeStatus] = useState<VideoRuntimeStatus>({
-    activeEngine: "placeholder",
+    activeEngine: VIDEO_RUNTIME_UNREAD,
     realGenerationAvailable: false,
     message: "Video runtime not initialised yet.",
     missingDependencies: [],
@@ -175,7 +180,6 @@ export function useVideoState(
   const [mlxVideoStatus, setMlxVideoStatus] = useState<VideoRuntimeStatus | null>(null);
   const [installingMlxVideo, setInstallingMlxVideo] = useState(false);
   const [videoBusyLabel, setVideoBusyLabel] = useState<string | null>(null);
-  const videoBusy = videoBusyLabel !== null;
   // Live GPU bundle install job state — mirrors useImageState. Exposed so
   // VideoStudioTab can render an InstallLogPanel under the install button.
   // Either Studio clicking Install GPU Runtime updates the SAME backend
@@ -192,6 +196,8 @@ export function useVideoState(
   // wondering whether anything is happening for 60-300s.
   const [showVideoGenerationModal, setShowVideoGenerationModal] = useState(false);
   const [videoGenerationStartedAt, setVideoGenerationStartedAt] = useState<number | null>(null);
+  // With its dialog hidden (M9) the page is in use during a run, and an install or an unload may end the label first.
+  const videoBusy = videoBusyLabel !== null || videoGenerationStartedAt !== null;
   const [videoGenerationError, setVideoGenerationError] = useState<string | null>(null);
   // Mirrors useImageState — 409 "cancelled" response sets cancelled=true
   // so the modal shows a calm "Cancelled" state. ``cancelling`` shows while
@@ -199,14 +205,7 @@ export function useVideoState(
   const [videoGenerationCancelled, setVideoGenerationCancelled] = useState(false);
   const [videoGenerationCancelling, setVideoGenerationCancelling] = useState(false);
   const [videoGenerationArtifact, setVideoGenerationArtifact] = useState<VideoOutputArtifact | null>(null);
-  const [videoGenerationRunInfo, setVideoGenerationRunInfo] = useState<{
-    modelName: string;
-    prompt: string;
-    numFrames: number;
-    fps: number;
-    steps: number;
-    needsPipelineLoad: boolean;
-  } | null>(null);
+  const [videoGenerationRunInfo, setVideoGenerationRunInfo] = useState<VideoGenerationRunInfo | null>(null);
 
   // ── Computed values ─────────────────────────────────────────
   const videoVariants = flattenVideoVariants(videoCatalog);
@@ -536,6 +535,9 @@ export function useVideoState(
   // ── Download handlers ───────────────────────────────────────
   // One install job for the whole app: a download on the Models page starts it, the Studio's banner shows it.
   const ltx2Install = useLtx2Install(refreshVideoData);
+  const { ltx2Status } = ltx2Install;
+  useLookAgain(Boolean(ltx2Status?.supported && !ltx2Status.installed && !ltx2Install.installingLtx2),
+    () => Promise.all([ltx2Install.refreshLtx2Status(), refreshVideoData()]));
   const sdcppChanges = useSdcppChanges();
   useEffect(() => {
     if (!sdcppChanges) return;
@@ -713,6 +715,8 @@ export function useVideoState(
       fps: safeFps,
       steps: videoRunSteps(findVideoVariantById(videoCatalog, fastPreviewTarget) ?? selectedVideoVariant, safeSteps),
       needsPipelineLoad: willLoadPipeline,
+      // This call's own settings: the form may have changed meanwhile, with the dialog hidden.
+      retry: () => void handleVideoGenerate({ runAnyway }),
     });
     setVideoBusyLabel(
       willLoadPipeline
@@ -738,8 +742,9 @@ export function useVideoState(
         void getVideoRuntime().then(setVideoRuntimeStatus).catch(() => undefined);
       } else {
         // The Logs tab became Server > Activity (D-88); a backend sentence already ends in a full stop.
-        const detail = `${message.replace(/[.\s]+$/, "")}. Server > Activity has the backend details.`;
-        setError(detail);
+        const detail = `${plainRunFailure(message).replace(/[.\s]+$/, "")}. Server > Activity has the backend details.`;
+        // The dialog, or its place on the page while it is hidden, says it; on another screen the top of the page does.
+        if (runOutOfSight("video")) setError(detail);
         setVideoGenerationError(detail);
         // Resync catalog + runtime in the background. A sidecar crash (e.g. the
         // Wan 2.1 MPS assertion) can leave ``videoRuntimeStatus`` stale, which

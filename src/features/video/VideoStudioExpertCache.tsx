@@ -46,6 +46,7 @@ export function VideoStudioExpertCache({ p, m }: { p: VideoStudioTabProps; m: Vi
           </span>
           <select
             className="text-input"
+            aria-label={t("videoStudio.diffusionCache.label", { defaultValue: "Diffusion cache" })}
             value={videoCacheStrategy}
             onChange={(event) =>
               onVideoCacheStrategyChange(event.target.value as VideoCacheStrategyId)
@@ -149,6 +150,7 @@ export function VideoStudioExpertCache({ p, m }: { p: VideoStudioTabProps; m: Vi
               min={0}
               max={3}
               step={0.1}
+              aria-label={t("videoStudio.stgScale.label", { defaultValue: "STG scale" })}
               value={displayNumber(videoStgScale)}
               onChange={(event) => {
                 const parsed = Number(event.target.value);

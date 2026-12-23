@@ -1,6 +1,7 @@
 import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDialogFocus } from "../hooks/useDialogFocus";
+import { HiddenRunReady, useHideableRun } from "./HiddenRun";
 import { LiveProgress, type LiveProgressPhase } from "./LiveProgress";
 import { OutputImage } from "./OutputImage";
 import { number, findImageVariantById, formatImageTimestamp, formatImageAccessError, isGatedImageAccessError } from "../utils";
@@ -15,6 +16,8 @@ export interface ImageGenerationRunInfo {
   needsPipelineLoad: boolean;
   /** An upscale of an existing picture, not a generation: other words, and tiles instead of steps. */
   upscale?: boolean;
+  /** The same run again, with the settings it was started with; without it a failure has no Try again. */
+  retry?: () => void;
 }
 
 export interface ImageGenerationModalProps {
@@ -45,7 +48,7 @@ export interface ImageGenerationModalProps {
 
 export function ImageGenerationModal({
   showImageGenerationModal,
-  imageBusy,
+  imageBusy: pageBusy,
   imageGenerationStartedAt,
   imageGenerationError,
   imageGenerationCancelled,
@@ -68,18 +71,32 @@ export function ImageGenerationModal({
   onCancelGeneration,
 }: ImageGenerationModalProps) {
   const { t } = useTranslation("studio");
+  // With the dialog hidden an install or an unload may run too: that is not this run.
+  const imageBusy = pageBusy && imageGenerationStartedAt !== null;
   // Hook ordering rule: react requires hooks to run in the same order on every
   // render, so we always invoke ``useGenerationProgress`` even when the modal
   // is hidden. The hook itself short-circuits when ``active`` is false.
-  const realProgress = useGenerationProgress("image", imageBusy && Boolean(imageGenerationStartedAt));
+  const realProgress = useGenerationProgress("image", imageBusy);
 
-  // A dialog to assistive tech, with focus kept in it; Escape closes it once the run is over (B0251).
   const dialogRef = useRef<HTMLDivElement>(null);
-  const titleId = useId();
-  useDialogFocus(dialogRef, { active: showImageGenerationModal, onEscape: imageBusy ? undefined : () => onShowImageGenerationModalChange(false) });
+  const close = () => onShowImageGenerationModalChange(false);
+  const { hidden, hide, open, render: renderHidden } = useHideableRun("image", {
+    show: showImageGenerationModal,
+    busy: imageBusy,
+    startedAt: imageGenerationStartedAt,
+    ended: Boolean(imageGenerationError) || imageGenerationCancelled,
+    result: imageGenerationArtifacts.length > 0,
+    onClose: close,
+    dialog: dialogRef,
+  });
 
+  // A dialog to assistive tech, with focus kept in it; Escape hides it while the run goes on and closes it after (B0251, M9).
+  const titleId = useId();
+  useDialogFocus(dialogRef, { active: showImageGenerationModal && !hidden, onEscape: imageBusy ? hide : close });
+
+  const ready = <HiddenRunReady kind="image">{t("image.modal.imageReady", { defaultValue: "Image ready" })}</HiddenRunReady>;
   if (!showImageGenerationModal) {
-    return null;
+    return ready;
   }
 
   const activeArtifact = selectedImageGenerationArtifact;
@@ -124,25 +141,107 @@ export function ImageGenerationModal({
     { id: "saving", label: t("image.modal.phaseSaving", { defaultValue: "Saving to output gallery" }), estimatedSeconds: 3 },
   ];
 
+  const title = imageBusy
+    ? runningTitle
+    : imageGenerationCancelled
+      ? upscaling
+        ? t("imageUpscale.cancelled", { defaultValue: "Upscale cancelled" })
+        : t("image.modal.cancelled", { defaultValue: "Image generation cancelled" })
+      : imageGenerationError
+        ? upscaling
+          ? t("imageUpscale.failed", { defaultValue: "Upscale failed" })
+          : t("image.modal.failed", { defaultValue: "Image generation failed" })
+        : imageGenerationArtifacts.length > 1
+          ? t("image.modal.imagesReady", { defaultValue: "Images ready" })
+          : t("image.modal.imageReady", { defaultValue: "Image ready" });
+
+  // Everything but a finished result is the same in the dialog and, while that is hidden, on the page.
+  const running = imageBusy ? (
+    <LiveProgress
+      title={runningTitle}
+      subtitle={runInfo?.modelName ?? selectedImageVariant?.name ?? undefined}
+      startedAt={imageGenerationStartedAt}
+      accent="image"
+      phases={imagePhases}
+      realProgress={realProgress}
+    />
+  ) : imageGenerationCancelled ? (
+    <div className="callout">
+      <p>
+        {upscaling
+          ? t("imageUpscale.cancelledBody", { defaultValue: "You cancelled this upscale. No image was saved." })
+          : t("image.modal.cancelledBody", { defaultValue: "You cancelled this generation. No image was saved." })}
+      </p>
+      {modelStillLoaded ? (
+        <p className="muted-text">
+          {t("image.modal.modelStillLoaded", {
+            defaultValue: "The model is still loaded — next Generate will start without the cold-start wait.",
+          })}
+        </p>
+      ) : null}
+    </div>
+  ) : imageGenerationError ? (
+    // FU-478: the header already says "Image generation failed", and the backend sentence names the cause
+    // and the way out (download, install, a smaller size); a generic "adjust the prompt" hint misled.
+    <div className="callout error" role="alert">
+      <p>{imageGenerationError}</p>
+    </div>
+  ) : null;
+  const buttons = imageBusy ? (
+    <>
+      <button className="secondary-button" type="button" onClick={hidden ? open : hide}>
+        {hidden
+          ? t("image.modal.showProgress", { defaultValue: "Show progress" })
+          : t("image.modal.hide", { defaultValue: "Hide" })}
+      </button>
+      <button
+        className="secondary-button danger-button"
+        type="button"
+        onClick={onCancelGeneration}
+        disabled={imageGenerationCancelling}
+      >
+        {imageGenerationCancelling
+          ? t("image.modal.cancelling", { defaultValue: "Cancelling..." })
+          : upscaling
+            ? t("imageUpscale.cancel", { defaultValue: "Cancel upscale" })
+            : t("image.modal.cancelGeneration", { defaultValue: "Cancel generation" })}
+      </button>
+    </>
+  ) : (
+    <>
+      {imageGenerationError && !imageGenerationCancelled && runInfo?.retry ? (
+        <button className="secondary-button" type="button" onClick={runInfo.retry} disabled={pageBusy}>
+          {t("image.modal.tryAgain", { defaultValue: "Try again" })}
+        </button>
+      ) : null}
+      <button className="primary-button" type="button" onClick={close}>
+        {imageGenerationError || imageGenerationCancelled
+          ? t("image.modal.close", { defaultValue: "Close" })
+          : t("image.modal.done", { defaultValue: "Done" })}
+      </button>
+    </>
+  );
+
+  if (hidden) {
+    return (
+      <>
+        {ready}
+        {running && renderHidden(
+          <>
+            {imageBusy ? null : <strong>{title}</strong>}
+            {running}
+            <div className="button-row">{buttons}</div>
+          </>,
+        )}
+      </>
+    );
+  }
+
   return (
     <div className="modal-overlay image-result-modal">
       <div ref={dialogRef} className="modal-content" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(event) => event.stopPropagation()}>
         <div className="modal-header">
-          <h3 id={titleId}>
-            {imageBusy
-              ? runningTitle
-              : imageGenerationCancelled
-                ? upscaling
-                  ? t("imageUpscale.cancelled", { defaultValue: "Upscale cancelled" })
-                  : t("image.modal.cancelled", { defaultValue: "Image generation cancelled" })
-                : imageGenerationError
-                  ? upscaling
-                    ? t("imageUpscale.failed", { defaultValue: "Upscale failed" })
-                    : t("image.modal.failed", { defaultValue: "Image generation failed" })
-                  : imageGenerationArtifacts.length > 1
-                    ? t("image.modal.imagesReady", { defaultValue: "Images ready" })
-                    : t("image.modal.imageReady", { defaultValue: "Image ready" })}
-          </h3>
+          <h3 id={titleId}>{title}</h3>
           {!imageBusy && !imageGenerationError && !imageGenerationCancelled && activeArtifact ? (
             <p>
               {activeArtifact.modelName} · {formatImageTimestamp(activeArtifact.createdAt)}
@@ -150,37 +249,7 @@ export function ImageGenerationModal({
           ) : null}
         </div>
         <div className="modal-body">
-          {imageBusy && imageGenerationStartedAt ? (
-            <LiveProgress
-              title={runningTitle}
-              subtitle={runInfo?.modelName ?? selectedImageVariant?.name ?? undefined}
-              startedAt={imageGenerationStartedAt}
-              accent="image"
-              phases={imagePhases}
-              realProgress={realProgress}
-            />
-          ) : imageGenerationCancelled ? (
-            <div className="callout">
-              <p>
-                {upscaling
-                  ? t("imageUpscale.cancelledBody", { defaultValue: "You cancelled this upscale. No image was saved." })
-                  : t("image.modal.cancelledBody", { defaultValue: "You cancelled this generation. No image was saved." })}
-              </p>
-              {modelStillLoaded ? (
-                <p className="muted-text">
-                  {t("image.modal.modelStillLoaded", {
-                    defaultValue: "The model is still loaded — next Generate will start without the cold-start wait.",
-                  })}
-                </p>
-              ) : null}
-            </div>
-          ) : imageGenerationError ? (
-            // FU-478: the header already says "Image generation failed", and the backend sentence names the cause
-            // and the way out (download, install, a smaller size); a generic "adjust the prompt" hint misled.
-            <div className="callout error">
-              <p>{imageGenerationError}</p>
-            </div>
-          ) : activeArtifact ? (
+          {running ?? (activeArtifact ? (
             <div className="image-generation-result">
               <div className="image-generation-preview-shell">
                 <OutputImage src={activeArtifact.previewUrl} alt={activeArtifact.prompt} className="image-generation-preview" large />
@@ -305,34 +374,9 @@ export function ImageGenerationModal({
                 </div>
               </div>
             </div>
-          ) : null}
+          ) : null)}
         </div>
-        <div className="modal-footer">
-          {imageBusy ? (
-            <button
-              className="secondary-button danger-button"
-              type="button"
-              onClick={onCancelGeneration}
-              disabled={imageGenerationCancelling}
-            >
-              {imageGenerationCancelling
-                ? t("image.modal.cancelling", { defaultValue: "Cancelling..." })
-                : upscaling
-                  ? t("imageUpscale.cancel", { defaultValue: "Cancel upscale" })
-                  : t("image.modal.cancelGeneration", { defaultValue: "Cancel generation" })}
-            </button>
-          ) : (
-            <button
-              className="primary-button"
-              type="button"
-              onClick={() => onShowImageGenerationModalChange(false)}
-            >
-              {imageGenerationError || imageGenerationCancelled
-                ? t("image.modal.close", { defaultValue: "Close" })
-                : t("image.modal.done", { defaultValue: "Done" })}
-            </button>
-          )}
-        </div>
+        <div className="modal-footer">{buttons}</div>
       </div>
     </div>
   );

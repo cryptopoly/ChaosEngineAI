@@ -114,6 +114,15 @@ describe("the Install button where a model's engine is missing (D0297)", () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(buttons(detail(false))).toEqual(["Try again (48.8 MB)"]);
   });
+
+  it("a row larger than all the memory has no button for its engine: that would not make it run", async () => {
+    const { store, EngineMissingDetail } = await fresh();
+    api.startSdcppInstall.mockResolvedValueOnce(answer());
+    await store.installSdcpp();
+    const detail = (installed: boolean) => renderToStaticMarkup(<EngineMissingDetail gap={SDCPP_INSTALLABLE} installed={installed} tooLarge />);
+    expect(detail(true)).toBe("");
+    expect(buttons(detail(false))).toEqual([]);
+  });
 });
 
 describe("what a screen reader is told", () => {

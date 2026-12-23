@@ -2926,10 +2926,13 @@ input[type="checkbox"]:disabled {
 }
 
 /* ".control-stack label" and ".field-grid label" stack a label over its field and are more specific than
-   .check-row, so a tick box inside them sat centred above its own text (Settings > General, Integrations). */
+   .check-row, so a tick box inside them sat centred above its own text (Settings > General, Integrations, and
+   Image Studio's Expert group). */
 .control-stack label.check-row,
 .field-grid label.check-row,
-.server-settings-row label.check-row {
+.server-settings-row label.check-row,
+.control-stack label.checkbox-row,
+.field-grid label.checkbox-row {
   flex-direction: row;
   align-items: center;
 }
@@ -3016,6 +3019,23 @@ input[type="checkbox"]:disabled {
 
 .image-result-modal .modal-content {
   width: min(900px, 94vw);
+}
+
+/* The same run on the page while its dialog is hidden (M9): the bar and the step it is on, without the moving pattern,
+   the preview and the other phases. The place is empty while no run is hidden. */
+.hidden-run {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hidden-run .callout {
+  margin: 0;
+}
+.hidden-run :is(.live-progress__mosaic, .live-progress__thumbnail, .live-progress__phase:not(.live-progress__phase--active)) {
+  display: none;
+}
+.studio-result__status:empty {
+  display: none;
 }
 
 .modal-header {

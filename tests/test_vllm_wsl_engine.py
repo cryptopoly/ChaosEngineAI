@@ -56,7 +56,7 @@ class WindowsPathToWslTests(unittest.TestCase):
 
     def test_translates_forward_slash_drive_letter_path(self):
         self.assertEqual(
-            windows_path_to_wsl("C:/Users/Dan/AI_Models/Qwen3-7B"),
+            windows_path_to_wsl("C:/Users/me/AI_Models/Qwen3-7B"),
             "/mnt/c/Users/me/AI_Models/Qwen3-7B",
         )
 

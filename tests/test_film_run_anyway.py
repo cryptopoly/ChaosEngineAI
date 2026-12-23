@@ -23,9 +23,11 @@ class YesReachesTheCheckTests(StoryboardRouteCase):
     def setUp(self):
         super().setUp()
         for patch in (mock.patch("backend_service.storyboard.generators.studio_generators", fake_wiring(FakeGenerators(self.src))),
-                      mock.patch.object(batch_module.Batch, "start_thread")):
+                      mock.patch.object(batch_module.Batch, "start_thread"),
+                      mock.patch.dict(batch_module.BATCHES)):  # a run that never starts is running work for every later test
             patch.start()
             self.addCleanup(patch.stop)
+        self.addCleanup(batch_module.LIVE_BATCHES.intersection_update, set(batch_module.LIVE_BATCHES))
 
     def started(self, **body):
         """The film's id and its record after a start with ``body``."""
@@ -53,7 +55,6 @@ class YesReachesTheCheckTests(StoryboardRouteCase):
 
         revision = store.mutate(pid, None, pause, "batch", reversible=False).revision
         self.post(f"/projects/{pid}/batches/{record['id']}/resume", {"revision": revision, **body})
-        self.addCleanup(batch_module.LIVE_BATCHES.discard, record["id"])
         kept = self.get(f"/projects/{pid}")["project"]["batches"][-1]["runAnyway"]
         self.assertEqual([yes.model_dump() for yes in batch_module.BATCHES[record["id"]].run_anyway], kept)
         return kept

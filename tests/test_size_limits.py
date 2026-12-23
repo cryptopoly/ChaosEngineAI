@@ -543,7 +543,8 @@ class VideoGateRouteHelperTests(unittest.TestCase):
         with mock.patch(
             "backend_service.helpers.memory_gate.snapshot_memory_signals", return_value=(available_gb, 20.0)
         ), mock.patch("backend_service.helpers.memory_gate.cuda_free_vram_gb", return_value=None), \
-                mock.patch("psutil.virtual_memory", return_value=total):
+                mock.patch("backend_service.helpers.memory_gate.process_rss_gb", return_value=0.5), \
+                mock.patch("psutil.virtual_memory", return_value=total):  # the test process itself grows in a long run
             video_routes._video_memory_gate(request, variant, "video generation", body)
         # A gate that could not read its request is skipped, which looks like a pass.
         self.assertFalse([call.args for call in state.add_log.call_args_list if "skipped" in call.args[-1]])

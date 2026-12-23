@@ -242,6 +242,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Stable Audio 3** is asked for whole seconds, as it was trained, and the clip is cut to the length you set: lengths such as 1.5 s were reported to come out as loud noise.
 - **Qwen3.5 on Apple Silicon**: a next question no longer makes the model read the whole chat again, only what is new. The first question after a tool call still reads it all.
 - llama.cpp: a small model is ready up to a second sooner.
+- **Studio Projects open faster**: the list of films reads only the films that changed.
+- **Studio Projects say what stops them**: a time that did not come is asked for again, Make on Style and Cast is off while no picture model can run, with the reason, and Clips and Overview name the same clip size.
 
 ### Known limits
 

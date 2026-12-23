@@ -1,74 +1,42 @@
 # HTML Challenge
 
-HTML Challenge is a structured Compare mode for HTML / web-page generation.
-You pick 2 to 4 model slots, each with its own thinking-mode, reasoning
-effort, and seed, then issue one prompt — every slot streams its HTML reply
-in parallel with a sandboxed live preview rendered below the raw text.
+**Chat > HTML Challenge** gives two to four models the same task, "build this web page", and shows what each one made
+in a live preview.
 
-## Use cases
+## Setup
 
-- "Does this 27B model handle a 'build me a calculator app in a single
-  file' prompt better than this 14B?"
-- "Does flipping `reasoning_effort: high` on Qwen3.6 produce cleaner
-  Tailwind than `low`?"
-- "Does this MTPLX-optimized variant produce *identical* HTML to the base
-  model, just faster?"
+Press **Select** on a slot and pick a model. For each slot you can set:
 
-## Configuring slots
+- **Thinking**: Off, Low, Med or High
+- **Temp** (temperature)
+- **Seed**, with **Randomize**. The same seed makes a run repeatable.
 
-Each slot is an independent runtime profile:
+**Add model** adds a third and a fourth slot. Give the challenge a title and write the prompt, or pick one from the
+**Prompt library** (games, simulations, tech demos, creative tools). **Layout** puts the slots in a row or in a grid.
 
-- Model ref (anything in your library)
-- Thinking mode (`off` / `auto`)
-- Reasoning effort (`low` / `medium` / `high`)
-- Seed (per-slot; lets you re-run a slot deterministically)
+Press **Run challenge**. The models run **one after another**: your chat model is unloaded first, then each model
+loads, writes its page and unloads.
 
-The shared prompt panel sits above. Hit Run and every slot streams in
-parallel.
+## Live preview
 
-## Live preview + validation
+Each slot shows the page as it is written, in a closed-off frame that cannot reach your files. **View HTML code** and
+**View render** switch between the two. **Open in default browser** shows the page full size.
 
-Each slot has two views:
+When a model is done, the page is checked: whether it is complete, throws a script error, renders empty, or holds no
+HTML at all.
 
-- **Code view** — the raw HTML stream as the model emits it.
-- **Preview view** — a sandboxed `<iframe>` that renders the partial HTML
-  as it arrives. Script errors, blank renders, and CSS issues surface
-  inside the preview pane.
+## Retry and repair
 
-When the stream finishes, the validator classifies the result:
+- **Retry** runs the slot again.
+- **Continue HTML** asks the model to go on where it stopped.
+- **Repair HTML** sends the page back and asks the model to fix it.
+- **Change model** puts another model in the slot.
 
-| Status | Meaning |
-|---|---|
-| `valid` | Parses cleanly + renders without console errors. |
-| `partial` | Cuts off mid-document (the model stopped before closing tags). |
-| `script-error` | Renders, but the sandbox console reported a JS exception. |
-| `blank-render` | HTML present but the body renders empty (broken layout). |
-| `no-html` | The model didn't emit HTML — usually a refusal or wrong format. |
+## History
 
-The validator fires both from the iframe sandbox (post-render) and from a
-server-side HTML parse, so script crashes and blank-renders surface
-immediately, not just structural issues.
-
-## Per-slot retry + repair
-
-Failed slots get two recovery actions:
-
-- **Retry** — re-runs the slot with the same settings (good for transient
-  failures or to roll a different seed).
-- **Continue / Repair** — sends the partial output back to the model with a
-  "continue from where you left off" or "fix the broken HTML you produced"
-  prompt, depending on the validator's verdict. The repair pass uses the
-  same slot's runtime profile.
-
-## Persistent history
-
-Every run is saved with a title, the prompt, every slot's manifest, every
-slot's HTML on disk, and the validator's verdict. Re-open earlier runs from
-the history rail, delete runs you don't want, or open a slot's HTML in your
-file manager / system editor with one click.
-
-The full history is served from `GET /api/chat/html-challenges` — see
-[API reference](../reference/api.md) for the endpoints.
+Every challenge is saved with its title, prompt and pages. Search the list, open an earlier one, or use **Use prompt in
+new challenge**. **Open folder** shows the files. **Move to trash** moves a challenge to a `.trash` folder, where you
+can still get it back.
 
 ## CLI
 
@@ -79,16 +47,11 @@ The full history is served from `GET /api/chat/html-challenges` — see
 # Inspect a specific run
 ./scripts/chaosengine-cli challenges-get <challenge_id>
 
-# Fetch a slot's HTML
-./scripts/chaosengine-cli challenges-file <challenge_id> <slot_id>
+# Save a slot's page
+./scripts/chaosengine-cli challenges-file <challenge_id> <slot_id> --out page.html
 
-# Retry a failed slot
+# Retry a slot
 ./scripts/chaosengine-cli challenges-retry <challenge_id> <slot_id>
-
-# Re-validate a slot
-./scripts/chaosengine-cli challenges-validate <challenge_id> <slot_id> \
-    --status valid
 ```
 
-A `--smoke` E2E pass against HTML Challenge runs in Phase 3 of the suite — see
-[E2E testing](../testing/e2e-testing.md) for the contract.
+The routes start with `/api/chat/html-challenges`; see the [API reference](../reference/api.md).

@@ -228,6 +228,27 @@ class LlamaCppCommandTests(unittest.TestCase):
         self.assertEqual(command[idx + 1], "ngram-mod")
         self.assertNotIn("--model-draft", command)
 
+    def test_the_file_and_not_the_name_says_whether_a_folder_has_mtp_heads(self):
+        """B1614: a model loaded by its folder drafted with n-gram lookup although its GGUF has the heads, and one
+        with MTP only in its name would have been asked for heads it does not have."""
+        from backend_service.inference.llama_cpp_engine import _speculative_args
+        from tests.test_chat_memory_cuda import write_gguf
+
+        plain, head = ("blk.0.attn_q.weight", [8, 8], 64), ("blk.1.nextn.eh_proj.weight", [8, 8], 64)
+        with tempfile.TemporaryDirectory() as folder, mock.patch(
+                "backend_service.inference.llama_cpp_engine._llama_server_supports", return_value=True):
+            def drafts(name: str, repo: str) -> str:
+                args, _note = _speculative_args(None, resolved_gguf=str(Path(folder) / name), path=folder, repo=repo)
+                return args[args.index("--spec-type") + 1]
+
+            write_gguf(Path(folder) / "with.gguf", [plain, head], {})
+            write_gguf(Path(folder) / "without.gguf", [plain], {})
+            write_gguf(Path(folder) / "split-00001-of-00002.gguf", [plain], {})
+            write_gguf(Path(folder) / "split-00002-of-00002.gguf", [head], {})
+            self.assertEqual(drafts("with.gguf", "someone/Plain-Name-GGUF"), "draft-mtp")
+            self.assertEqual(drafts("without.gguf", "ggml-org/Qwen3.6-27B-MTP-GGUF"), "ngram-mod")
+            self.assertEqual(drafts("split-00001-of-00002.gguf", "someone/Plain-Name-GGUF"), "draft-mtp")
+
     # ----- FU-089: drafter sidecars (DFlash / DFlash 2 / EAGLE-3 / MTP) -----
 
     def _build_with_dir(self, files: list[str], main: str, supports=lambda _b, _o: True):

@@ -280,12 +280,13 @@ def _gguf_has_nextn_tensors(path: _Path) -> bool:
 
     A model with a long vocabulary writes ``nextn_predict_layers`` after the token list, past the 2 MB the quick
     look reads (Qwen4-35B-A3B). The key alone is not enough there: a model whose MTP layer is published as a
-    sidecar may keep it, so the tensors decide.
+    sidecar may keep it, so the tensors decide. It is the model's last layer, so a split model has it in its last file.
     """
     from backend_service.helpers.gguf_header import read_gguf_header
+    from backend_service.helpers.gguf_layout import _shards
 
-    header = read_gguf_header(path)
-    return header is not None and any(".nextn." in name for name, _dims, _size in header.tensors)
+    headers = (read_gguf_header(shard) for shard in _shards(path))
+    return any(".nextn." in name for header in headers if header is not None for name, _dims, _size in header.tensors)
 
 
 def model_has_mtp_tensors(path: str | None) -> bool | None:

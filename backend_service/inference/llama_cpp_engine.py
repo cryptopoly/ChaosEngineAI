@@ -472,9 +472,9 @@ def _speculative_args(
     if sidecar is not None and sidecar[0] in BLOCK_DRAFT_TYPES:
         return drafter_args(*sidecar)
 
-    # 2. Baked-in MTP heads. Authoritative check peeks the GGUF tensors
-    # when a local path is supplied; repo-name aliases otherwise.
-    tensor_probe = model_has_mtp_tensors(path)
+    # 2. Baked-in MTP heads. The file that will be loaded decides (``path`` may be the model's folder); the
+    # repo's name only when there is no file to read.
+    tensor_probe = model_has_mtp_tensors(resolved_gguf or path)
     has_mtp_tensors = tensor_probe if tensor_probe is not None else is_mtp_gguf_repo(repo)
     if has_mtp_tensors and supports("draft-mtp"):
         n_max = get_mtp_draft_n(repo) or 2

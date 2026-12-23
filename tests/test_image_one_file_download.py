@@ -206,6 +206,32 @@ class DeleteTests(DownloadCase):
                     self.assertFalse(self.repo_dir.exists())
                     self.assertNotIn(REPO, self.state._downloads)
 
+    def test_a_download_that_was_only_just_asked_for_goes_on(self) -> None:
+        """Before its first file is named there is no note of it on disk, only the app's own record."""
+        for model, file, _other, other_file in self.PAIRS:
+            with self.subTest(delete=model):
+                self.reset()
+                installed, _ = self.fetched(file)
+                process = mock.Mock()
+                self.state._downloads[REPO] = {"repo": REPO, "state": "downloading", "file": other_file}
+                self.state._download_processes[REPO] = process
+                self.assertEqual(self.delete(model), "deleted")
+                self.assertFalse(installed.exists())
+                process.terminate.assert_not_called()
+                self.assertEqual(self.state._downloads[REPO]["file"], other_file)
+                self.assertFalse(self.state._download_cancel.get(REPO))
+
+    def test_nothing_is_left_when_the_other_one_never_began(self) -> None:
+        """No room for the 8-bit one, so the 4-bit one is deleted: a README alone would show both as unfinished."""
+        self.put("README.md")
+        self.fetched(Q4_FILE)
+        self.ask(free=0, modelId=Q8)
+        self.assertEqual(self.state._downloads[REPO]["state"], "failed")
+        self.assertEqual(self.delete(Q4), "deleted")
+        self.assertFalse(self.repo_dir.exists())
+        rows = {v["id"]: v for f in _image_model_payloads([], live=False) for v in f["variants"]}
+        self.assertEqual([rows[model]["hasLocalData"] for model in (Q4, Q8)], [False, False])
+
     def test_a_download_paused_before_a_restart_stays(self) -> None:
         self.fetched(Q8_FILE)
         partial, _ = self.begun(Q4, "cancelled")

@@ -255,6 +255,8 @@ def discard_model_file(repo: str, model_file: str, *, partials: bool) -> bool:
         _remove_partials(repo_dir)
     if note is not None and note["file"] == model_file:
         forget(repo)
+    if read_note(repo_dir) is None and not any(others_in(repo_dir, model_file)) and not any((repo_dir / "blobs").glob("*.incomplete")):
+        shutil.rmtree(repo_dir, ignore_errors=True)  # only a README is left: the other model's download never began
     return removed
 
 

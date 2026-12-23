@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import i18next from "i18next";
 
+import { errorText } from "../utils/errorText";
 import { followStatus } from "../utils/statusPolling";
 
 const POLL_INTERVAL_MS = 1500;
@@ -41,8 +42,7 @@ const isRunning = (job: InstallJob) => !job.done && job.phase !== "idle";
 
 /** `fetch` reports a backend that is not there as a TypeError, with a text of the browser's own. */
 function startErrorText(err: unknown): string {
-  if (err instanceof TypeError) return notAnsweringText();
-  return err instanceof Error ? err.message : String(err);
+  return err instanceof TypeError ? notAnsweringText() : errorText(err);
 }
 
 /** A job for panels that show a failure only from the job, when the install never started. */

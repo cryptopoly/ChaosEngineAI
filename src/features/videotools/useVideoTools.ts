@@ -16,12 +16,9 @@ import {
   type FfmpegStatus,
 } from "../../api";
 import { lastLine } from "./videoToolsLogic";
+import { errorText } from "../../utils/errorText";
 
 const POLL_MS = 800;
-
-function message(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
-}
 
 export interface UseVideoToolsResult {
   status: FfmpegStatus | null;
@@ -99,7 +96,7 @@ export function useVideoTools(enabled: boolean, onChange?: () => void): UseVideo
       try {
         return await work();
       } catch (err) {
-        setError(message(err));
+        setError(errorText(err));
         return false;
       } finally {
         if (alive.current) {
@@ -152,7 +149,7 @@ export function useVideoTools(enabled: boolean, onChange?: () => void): UseVideo
       const next = await removeFfmpegDownload();
       if (alive.current) setStatus(next);
     } catch (err) {
-      setError(message(err));
+      setError(errorText(err));
     }
   }, []);
 

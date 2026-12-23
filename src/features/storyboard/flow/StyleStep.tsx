@@ -14,7 +14,8 @@ import { ReferenceImagePicker } from "../ReferenceImagePicker";
 import { StyleUseField } from "../StyleUseField";
 import { useTypedText } from "./useTypedText";
 import type { FlowStepProps } from "./stepProps";
-import { describeError, useWriter, useWriterOff } from "./style/useWriter";
+import { errorText } from "../../../utils/errorText";
+import { useWriter, useWriterOff } from "./style/useWriter";
 import { writeStyleWords } from "./style/candidatesApi";
 import { ImageIcon, UploadIcon } from "./style/FlowIcons";
 import { Callout, CandidateTiles, CountChips, TimeLine, WriterButton } from "./style/FlowParts";
@@ -59,7 +60,7 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
       });
       return ok ? id : null;
     } catch (err) {
-      setProblem(describeError(err));
+      setProblem(errorText(err));
       return null;
     }
   }

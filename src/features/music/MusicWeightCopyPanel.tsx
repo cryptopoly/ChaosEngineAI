@@ -9,12 +9,9 @@ import { useTranslation } from "react-i18next";
 import { cancelMusicWeightCopy, getMusicWeightCopyStatus, startMusicWeightCopy } from "../../api";
 import type { MusicWeightCopyInfo, MusicWeightCopyStatus } from "../../types";
 import { copyMinutes, formatCopyGb } from "./musicLogic";
+import { errorText } from "../../utils/errorText";
 
 const POLL_MS = 1000;
-
-function fallbackError(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
-}
 
 export function MusicWeightCopyPanel({ info, onDone }: { info: MusicWeightCopyInfo; onDone: () => void }) {
   const [status, setStatus] = useState<MusicWeightCopyStatus | null>(null);
@@ -53,7 +50,7 @@ export function MusicWeightCopyPanel({ info, onDone }: { info: MusicWeightCopyIn
       setStarted(true);
       setStatus(next);
     } catch (err) {
-      setRefusal(fallbackError(err));
+      setRefusal(errorText(err));
     }
   }
 
@@ -61,7 +58,7 @@ export function MusicWeightCopyPanel({ info, onDone }: { info: MusicWeightCopyIn
     try {
       setStatus(await cancelMusicWeightCopy());
     } catch (err) {
-      setRefusal(fallbackError(err));
+      setRefusal(errorText(err));
     }
   }
 

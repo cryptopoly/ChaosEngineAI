@@ -4,6 +4,7 @@
  * tagged "detected"), how much memory it has, and how big the model and this run are.
  */
 import type { VideoEffectiveDevice } from "../../utils";
+import { formatGb } from "../../utils/format";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
 
@@ -18,10 +19,6 @@ export interface CapacityFacts {
   memoryReported: boolean;
   modelFootprintGb: number;
   estimatedPeakGb: number;
-}
-
-export function formatCapacityGb(gb: number): string {
-  return gb >= 10 ? `${gb.toFixed(0)} GB` : `${gb.toFixed(1)} GB`;
 }
 
 export function deviceLabel(t: TFn, facts: Pick<CapacityFacts, "device" | "activeEngine" | "effectiveDevice">): string {
@@ -41,23 +38,23 @@ export function deviceLabel(t: TFn, facts: Pick<CapacityFacts, "device" | "activ
 
 export function capacityLine(t: TFn, facts: CapacityFacts): string {
   const memory = facts.memoryReported
-    ? formatCapacityGb(facts.deviceMemoryGb)
+    ? formatGb(facts.deviceMemoryGb)
     : t("videoStudio.memory.defaultFallback", {
         defaultValue: "~{value} (default — restart backend for real detection)",
-        value: formatCapacityGb(facts.deviceMemoryGb),
+        value: formatGb(facts.deviceMemoryGb),
       });
   return facts.modelFootprintGb > 0
     ? t("videoStudio.capacityLine.withModel", {
         defaultValue: "{device} · {memory} total · model ≈ {model}, this run peak ≈ {peak}",
         device: deviceLabel(t, facts),
         memory,
-        model: formatCapacityGb(facts.modelFootprintGb),
-        peak: formatCapacityGb(facts.estimatedPeakGb),
+        model: formatGb(facts.modelFootprintGb),
+        peak: formatGb(facts.estimatedPeakGb),
       })
     : t("videoStudio.capacityLine.short", {
         defaultValue: "{device} · {memory} total · this run peak ≈ {peak}",
         device: deviceLabel(t, facts),
         memory,
-        peak: formatCapacityGb(facts.estimatedPeakGb),
+        peak: formatGb(facts.estimatedPeakGb),
       });
 }

@@ -6,7 +6,7 @@
 import type { TFunction } from "i18next";
 import type { ChatPick, ModelFamily } from "../../types";
 import type { ModelAdvicePick } from "../../types/advice";
-import { number, sizeLabel } from "../../utils";
+import { gbFigure, number, sizeLabel } from "../../utils";
 
 /** "about 120 tok/s (estimate)" or "233 tok/s, measured on this computer"; ``null`` without a figure. */
 export function pickSpeedText(pick: ChatPick, t: TFunction<"dashboard">): string | null {
@@ -26,7 +26,7 @@ export function pickMemoryText(pick: ChatPick, gpu: boolean, t: TFunction<"dashb
   const need = pick.fit?.needGb;
   const usable = pick.fit?.usableGb;
   if (need == null || !usable) return null;
-  const values = { need: number(need, need >= 10 ? 0 : 1), usable: number(usable, usable >= 10 ? 0 : 1) };
+  const values = { need: gbFigure(need), usable: gbFigure(usable) };
   return gpu
     ? t("bestFit.needsGpu", { defaultValue: "needs about {need} GB of {usable} GB GPU memory", ...values })
     : t("bestFit.needsMemory", { defaultValue: "needs about {need} GB of {usable} GB usable memory", ...values });

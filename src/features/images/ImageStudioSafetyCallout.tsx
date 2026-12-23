@@ -4,6 +4,7 @@
  * run estimate. Moved out of ImageStudioTab unchanged.
  */
 import { useTranslation } from "react-i18next";
+import { formatGb } from "../../utils/format";
 import type { assessImageGenerationSafety } from "../../utils/images";
 
 export interface ImageStudioSafetyCalloutProps {
@@ -12,8 +13,6 @@ export interface ImageStudioSafetyCalloutProps {
   onApplySafe: () => void;
   onBrowseSmaller: () => void;
 }
-
-const formatImageGb = (gb: number): string => (gb >= 10 ? `${gb.toFixed(0)} GB` : `${gb.toFixed(1)} GB`);
 
 export function ImageStudioSafetyCallout({ imageSafety, imageBusy, onApplySafe, onBrowseSmaller }: ImageStudioSafetyCalloutProps) {
   const { t } = useTranslation("studio");
@@ -37,9 +36,9 @@ export function ImageStudioSafetyCallout({ imageSafety, imageBusy, onApplySafe, 
                 <p className="muted-text">
                   {t("imageStudio.safety.resourceEstimate", {
                     defaultValue: "Model ≈ {model} · this run peak ≈ {peak} of ~{total} total.",
-                    model: formatImageGb(imageSafety.modelFootprintGb),
-                    peak: formatImageGb(imageSafety.estimatedPeakGb),
-                    total: formatImageGb(imageSafety.deviceMemoryGb),
+                    model: formatGb(imageSafety.modelFootprintGb),
+                    peak: formatGb(imageSafety.estimatedPeakGb),
+                    total: formatGb(imageSafety.deviceMemoryGb),
                   })}
                 </p>
               ) : null}

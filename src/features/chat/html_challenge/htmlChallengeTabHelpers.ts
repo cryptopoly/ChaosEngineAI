@@ -10,7 +10,7 @@
 import i18next from "i18next";
 import { number } from "../../../utils";
 import type { ChatModelOption } from "../../../types/chat";
-import { sizeLabel } from "../../../utils";
+import { formatBytes, sizeLabel } from "../../../utils";
 import {
   buildComparePayload,
   type CompareTarget,
@@ -24,7 +24,6 @@ import {
   type HtmlChallengeStreamEvent,
   type HtmlChallengeThinkingMode,
   emptySlotState,
-  formatBytes,
   formatCount,
   htmlChallengeGameKeys,
   htmlValidationForState,

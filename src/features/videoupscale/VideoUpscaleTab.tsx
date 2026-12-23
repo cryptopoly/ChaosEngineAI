@@ -28,7 +28,8 @@ import { UpscaleSizeRow, sizeOffered } from "./UpscaleSizeRow";
 import { UpscaleSourceField } from "./UpscaleSourceField";
 import { UpscaleTiles } from "./UpscaleTiles";
 import { useUpscaleMedia } from "./useUpscaleMedia";
-import { UPSCALE_POLL_MS, errorText, useUpscaleInstalls } from "./useUpscaleInstalls";
+import { errorText } from "../../utils/errorText";
+import { UPSCALE_POLL_MS, useUpscaleInstalls } from "./useUpscaleInstalls";
 import {
   SIZE_CHOICES,
   deinterlaceDefault,

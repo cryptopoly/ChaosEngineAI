@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { ChevronDownIcon } from "../../components/icons/ActionIcons";
-import { eventSummary, eventsToJson, formatBytes, formatSeconds, type ModelEvent } from "./modelEvents";
+import { formatBytes } from "../../utils/format";
+import { eventSummary, eventsToJson, formatSeconds, memoryText, type ModelEvent } from "./modelEvents";
 
 export interface EventListProps {
   /** Newest first. */
@@ -12,11 +13,11 @@ export interface EventListProps {
   onCopy: (text: string) => void;
 }
 
-const BYTE_FIELDS = new Set(["bytes", "memoryBytes"]);
 const SECOND_FIELDS = new Set(["seconds", "totalSeconds", "prefillSeconds"]);
 
 function fieldValue(key: string, value: unknown): string {
-  if (typeof value === "number" && BYTE_FIELDS.has(key)) return formatBytes(value);
+  if (typeof value === "number" && key === "bytes") return formatBytes(value);
+  if (typeof value === "number" && key === "memoryBytes") return memoryText(value);
   if (typeof value === "number" && SECOND_FIELDS.has(key)) return formatSeconds(value);
   if (value == null) return "";
   return typeof value === "object" ? JSON.stringify(value) : String(value);

@@ -10,6 +10,7 @@
  * an older backend sends nothing, and a malformed object is ignored rather
  * than rendered.
  */
+import { formatGb } from "../../utils/format";
 
 export type FitStatus = "fits" | "tight" | "wont-fit" | "unknown";
 
@@ -90,11 +91,11 @@ export function memoryAgreeingWithFit<T extends { label: string | null; title?: 
   fit: Fit | null,
 ): T | null {
   if (!memory || !memory.label || !fit || fit.status === "unknown" || fit.needGb === null || !(fit.needGb > 0)) return memory;
-  const figure = fit.needGb >= 10 ? fit.needGb.toFixed(0) : fit.needGb.toFixed(1);
+  const figure = formatGb(fit.needGb);
   const [, resolution] = memory.label.split(" @ ");
   return {
     ...memory,
-    label: resolution ? `~${figure} GB @ ${resolution}` : `~${figure} GB`,
+    label: resolution ? `~${figure} @ ${resolution}` : `~${figure}`,
     title: fit.reason || memory.title,
     peakGb: fit.needGb,
   };

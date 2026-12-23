@@ -27,12 +27,9 @@ import type { DownloadStatus } from "../api";
 import type { MusicInstallJob, MusicModelFamily, MusicRuntimeStatus } from "../types";
 import { MAX_POLL_FAILURES, flattenVariants, pickDefaultVariant, pollDelay } from "../features/music/musicLogic";
 import type { MusicMode } from "../features/music/musicLogic";
+import { errorText } from "../utils/errorText";
 
 const INSTALL_POLL_MS = 1500;
-
-function message(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
-}
 
 export function useMusicRuntime(
   backendOnline: boolean,
@@ -63,7 +60,7 @@ export function useMusicRuntime(
       if (next.sound) setSoundInstallJob((previous) => (previous?.running ? previous : next.sound?.install ?? null));
       if (next.acemusic) setAceMusicInstallJob((previous) => (previous?.running ? previous : next.acemusic?.install ?? null));
     } catch (err) {
-      setError(message(err));
+      setError(errorText(err));
     }
   }, [setError]);
 
@@ -73,7 +70,7 @@ export function useMusicRuntime(
       setFamilies(next.families);
       setCatalogLoaded(true);
     } catch (err) {
-      setError(message(err));
+      setError(errorText(err));
     }
   }, [setError]);
 
@@ -94,7 +91,7 @@ export function useMusicRuntime(
       setDownloads(Object.fromEntries(rows.map((row) => [row.repo, row])));
       return null;
     } catch (err) {
-      return message(err);
+      return errorText(err);
     }
   }, []);
 
@@ -213,7 +210,7 @@ export function useMusicRuntime(
     try {
       setAceMusicInstallJob(await startAceMusicInstall());
     } catch (err) {
-      setError(message(err));
+      setError(errorText(err));
     }
   }, [setError]);
 
@@ -221,7 +218,7 @@ export function useMusicRuntime(
     try {
       setAceMusicInstallJob(await cancelAceMusicInstall());
     } catch (err) {
-      setError(message(err));
+      setError(errorText(err));
     }
   }, [setError]);
 
@@ -229,7 +226,7 @@ export function useMusicRuntime(
     try {
       setSoundInstallJob(await startSoundInstall());
     } catch (err) {
-      setError(message(err));
+      setError(errorText(err));
     }
   }, [setError]);
 
@@ -237,7 +234,7 @@ export function useMusicRuntime(
     try {
       setSoundInstallJob(await cancelSoundInstall());
     } catch (err) {
-      setError(message(err));
+      setError(errorText(err));
     }
   }, [setError]);
 
@@ -245,7 +242,7 @@ export function useMusicRuntime(
     try {
       setInstallJob(await startMusicInstall());
     } catch (err) {
-      setError(message(err));
+      setError(errorText(err));
     }
   }, [setError]);
 
@@ -253,7 +250,7 @@ export function useMusicRuntime(
     try {
       setInstallJob(await cancelMusicInstall());
     } catch (err) {
-      setError(message(err));
+      setError(errorText(err));
     }
   }, [setError]);
 
@@ -264,7 +261,7 @@ export function useMusicRuntime(
         await saveMusicEmbedTag(on);
         await refreshRuntime();
       } catch (err) {
-        setError(message(err));
+        setError(errorText(err));
       }
     },
     [setError, refreshRuntime],
@@ -277,7 +274,7 @@ export function useMusicRuntime(
         await saveMusicSettings({ outputDirectory: path });
         await refreshRuntime();
       } catch (err) {
-        setError(message(err));
+        setError(errorText(err));
       }
     },
     [setError, refreshRuntime],
@@ -289,7 +286,7 @@ export function useMusicRuntime(
         await saveMusicSettings({ idleUnloadMinutes: minutes });
         await refreshRuntime();
       } catch (err) {
-        setError(message(err));
+        setError(errorText(err));
       }
     },
     [setError, refreshRuntime],
@@ -301,7 +298,7 @@ export function useMusicRuntime(
         const row = await downloadMusicModel(repo);
         setDownloads((previous) => ({ ...previous, [row.repo]: row }));
       } catch (err) {
-        setError(message(err));
+        setError(errorText(err));
       }
     },
     [setError],
@@ -313,7 +310,7 @@ export function useMusicRuntime(
         const row = await cancelMusicDownload(repo);
         setDownloads((previous) => ({ ...previous, [row.repo]: row }));
       } catch (err) {
-        setError(message(err));
+        setError(errorText(err));
       }
     },
     [setError],
@@ -330,7 +327,7 @@ export function useMusicRuntime(
         });
         await Promise.all([refreshCatalog(), refreshRuntime()]);
       } catch (err) {
-        setError(message(err));
+        setError(errorText(err));
       }
     },
     [setError, refreshCatalog, refreshRuntime],

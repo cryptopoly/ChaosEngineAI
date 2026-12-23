@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { cancelModelMove, getModelMoveStatus, type ModelMoveJobState } from "../../api/admin";
-import { fmtBytes } from "./storageBytes";
+import { formatBytes } from "../../utils/format";
 
 const CANCELLABLE: ModelMoveJobState["phase"][] = ["preflight", "copying", "verifying"];
 
@@ -129,7 +129,7 @@ export function ModelMoveStatus({ job, onJob, onRestartServer, busyAction }: {
             <div className="progress-bar-fill" style={{ width: `${Math.max(1, Math.min(100, job.percent))}%` }} />
           </div>
           <p className="muted-text" style={{ fontSize: 12 }}>
-            {fmtBytes(job.bytesCopied)} / {fmtBytes(job.bytesTotal)} ·
+            {formatBytes(job.bytesCopied)} / {formatBytes(job.bytesTotal)} ·
             {" "}{t("modelStoragePanel.filesProgress", {
               copied: job.filesCopied.toLocaleString(),
               total: job.filesTotal.toLocaleString(),
@@ -151,7 +151,7 @@ export function ModelMoveStatus({ job, onJob, onRestartServer, busyAction }: {
       {job.phase === "done" ? (
         <>
           <p>{t("modelStoragePanel.moveDone", {
-            size: fmtBytes(job.bytesTotal),
+            size: formatBytes(job.bytesTotal),
             path: job.destinationPath ?? "",
             defaultValue: "{size} of models are in {path}. Restart the backend to use them there; downloads wait until then.",
           })}</p>

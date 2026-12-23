@@ -312,7 +312,7 @@ describe("AiLabelNotice and ExportPanel", () => {
   it("shows the result card with size, length and the file actions", () => {
     const done: StoryboardRenderJob = { renderId: "r", projectId: "abc", preview: false, state: "done", progress: 1, message: "mix", file: "exports/Lighthouse-1.mp4" };
     const html = panel({ result: { job: done, bytes: 49_283_072 } });
-    expect(html).toContain("Exported · 47 MB · 00:08");
+    expect(html).toContain("Exported · 49.3 MB · 00:08");
     expect(html).toContain("Lighthouse-1.mp4");
     expect(html).toContain("Download");
     expect(html).toContain("Copy path");

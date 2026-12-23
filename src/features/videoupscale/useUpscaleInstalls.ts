@@ -18,12 +18,9 @@ import {
 } from "../../api";
 import { followStatus } from "../../utils/statusPolling";
 import { defaultModelId } from "./upscaleLogic";
+import { errorText } from "../../utils/errorText";
 
 export const UPSCALE_POLL_MS = 1500;
-
-export function errorText(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
-}
 
 export function useUpscaleInstalls() {
   const [addon, setAddon] = useState<VideoUpscaleAddonStatus | null>(null);

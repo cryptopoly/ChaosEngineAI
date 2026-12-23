@@ -19,13 +19,13 @@ import type {
 import {
   RENDER_PHASES,
   fileNameOf,
-  formatBytes,
   renderPercent,
   renderPhase,
   resumeProgress,
   type CaptionsExportChange,
   type RenderPhaseId,
 } from "./mixerLogic";
+import { formatBytes } from "../../../utils/format";
 import { formatTimecode } from "./timelineGeometry";
 import { FilmList } from "../FilmList";
 import type { UpscaleMethod } from "./upscaleMethod";

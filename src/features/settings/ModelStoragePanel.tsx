@@ -6,7 +6,7 @@ import { startModelMove } from "../../api/admin";
 import { appConfirmAction } from "../../utils/appConfirm";
 import { folderExample } from "./folderExample";
 import { ModelMoveStatus, isMoveActive, useMoveJobPoll } from "./ModelMoveStatus";
-import { fmtBytes } from "./storageBytes";
+import { formatBytes } from "../../utils/format";
 import { SaveNote, useSaveNotes } from "./saveNote";
 
 export interface ModelStoragePanelProps {
@@ -141,7 +141,7 @@ export function ModelStoragePanel({
       setError(t("modelStoragePanel.destinationRequired", { defaultValue: "Set a destination path first (type or Browse above)." }));
       return;
     }
-    const values = { size: fmtBytes(snapshot.currentHubSizeBytes), from: snapshot.effectiveHubPath, to: target };
+    const values = { size: formatBytes(snapshot.currentHubSizeBytes), from: snapshot.effectiveHubPath, to: target };
     // The folder every Hugging Face program uses, or the one HF_HOME names for all of them. Not one chosen in this app.
     const shared = !snapshot.configuredPath || snapshot.effectivePath === snapshot.defaultPath;
     const others = deleteOld && shared
@@ -222,8 +222,8 @@ export function ModelStoragePanel({
               aria-label={t("modelStoragePanel.currentLocation", { defaultValue: "Current cache location" })}
               value={snapshot.effectiveHubPath}
             />
-            <span className="badge muted">{t("modelStoragePanel.inCache", { size: fmtBytes(snapshot.currentHubSizeBytes), defaultValue: "{size} in cache" })}</span>
-            <span className="badge muted">{t("modelStoragePanel.free", { size: fmtBytes(snapshot.currentFreeBytes), defaultValue: "{size} free" })}</span>
+            <span className="badge muted">{t("modelStoragePanel.inCache", { size: formatBytes(snapshot.currentHubSizeBytes), defaultValue: "{size} in cache" })}</span>
+            <span className="badge muted">{t("modelStoragePanel.free", { size: formatBytes(snapshot.currentFreeBytes), defaultValue: "{size} free" })}</span>
           </div>
 
           <div className="field-label-row" style={{ marginTop: 14 }}>
@@ -290,7 +290,7 @@ export function ModelStoragePanel({
             <div style={{ marginTop: 14 }}>
               <p className="help-text" style={{ margin: "0 0 6px" }}>
                 {t("modelStoragePanel.moveHint", {
-                  size: fmtBytes(snapshot.currentHubSizeBytes),
+                  size: formatBytes(snapshot.currentHubSizeBytes),
                   defaultValue: "You have {size} of models at the old location. Move them so they keep working from the new path. On a spinning HDD, budget ~1 minute per 6 GB.",
                 })}
               </p>

@@ -4,6 +4,7 @@ import type { LibraryItem } from "../types";
 import { fetchJson } from "../api";
 import { useDialogFocus } from "../hooks/useDialogFocus";
 import { backdropDismiss } from "../utils/backdropDismiss";
+import { formatBytes } from "../utils/format";
 
 export interface WeightFile {
   name: string;
@@ -34,12 +35,6 @@ export async function fetchWeightList(path: string): Promise<ListWeightsResponse
   return await fetchJson<ListWeightsResponse>(
     `/api/models/list-weights?path=${encodeURIComponent(path)}`,
   );
-}
-
-function formatSize(gb: number): string {
-  if (!gb) return "";
-  if (gb >= 1) return `${gb.toFixed(1)} GB`;
-  return `${(gb * 1024).toFixed(0)} MB`;
 }
 
 export function ModelPicker({ open, title, library, filter, selectedPath, onSelect, onClose }: ModelPickerProps) {
@@ -153,7 +148,7 @@ export function ModelPicker({ open, title, library, filter, selectedPath, onSele
                       <div className="model-select-item-info">
                         <strong>{file.name}</strong>
                         <div className="model-select-item-meta">
-                          <span>{formatSize(file.sizeGb)}</span>
+                          <span>{file.sizeGb ? formatBytes(file.sizeGb * 1e9) : ""}</span>
                           {file.role === "mmproj" ? (
                             <span className="badge muted">
                               {t("modelPicker.visionProjectorBadge", { defaultValue: "vision projector" })}

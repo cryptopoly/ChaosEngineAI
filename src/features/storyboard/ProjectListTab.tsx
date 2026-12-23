@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type DragEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { createStoryboardProject, deleteStoryboardProject, importStoryboardBundle, installStoryboardSample, runStoryboardOp } from "../../api";
 import { Panel } from "../../components/Panel";
+import { formatBytes } from "../../utils/format";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { ProjectCard } from "./ProjectCard";
 import type { ChatModelChoice } from "./PlanModelBar";
@@ -17,7 +18,7 @@ import { StartFilmCard } from "./StartFilmCard";
 import { startProject } from "./briefHints";
 import { newProjectDefaults, type VideoFitSource } from "./formatLogic";
 import { forgetWords } from "./typedWords";
-import { downloadProjectBundle, formatBundleBytes } from "./projectFiles";
+import { downloadProjectBundle } from "./projectFiles";
 import { markMusicVideo, type ProjectTabId } from "./projectRoute";
 import { LIST_SORTS, filterAndSort, groupVariants, isBundleName, readListSort, writeListSort, type ListSort } from "./projectShellLogic";
 import { SHOW_SAMPLE_PROJECT, templateById } from "./projectTemplates";
@@ -169,7 +170,7 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
     setProblem(null);
     try {
       const done = await downloadProjectBundle(card.id);
-      setStatus(t("storyProjects.exported", { defaultValue: "Exported {name} · {size}", name: done.name, size: formatBundleBytes(done.bytes) }));
+      setStatus(t("storyProjects.exported", { defaultValue: "Exported {name} · {size}", name: done.name, size: formatBytes(done.bytes) }));
     } catch (err) {
       setProblem({
         headline: t("storyProjects.exportFailed", { defaultValue: "The bundle could not be exported." }),

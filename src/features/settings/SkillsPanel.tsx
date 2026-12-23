@@ -10,12 +10,9 @@ import { deleteSkill, importSkill, listSkills, setSkillEnabled } from "../../api
 import type { Skill } from "../../api/skills";
 import { Disclosure } from "../../components/Disclosure";
 import { Panel } from "../../components/Panel";
+import { formatBytes } from "../../utils/format";
 import { notifySkillsChanged } from "../chat/skillsChat";
 import { SkillScanReport } from "./SkillScanReport";
-
-export function formatBytes(bytes: number): string {
-  return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
-}
 
 async function pickPath(directory: boolean, title: string): Promise<string | null> {
   const { open } = await import("@tauri-apps/plugin-dialog");

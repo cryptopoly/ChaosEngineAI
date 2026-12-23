@@ -1,10 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
+import { gbFigure } from "../../utils/format";
 import type { Fit } from "./fit";
-
-function gb(value: number): string {
-  return value >= 10 ? value.toFixed(0) : value.toFixed(1);
-}
 
 export function fitLabel(fit: Fit, t: TFunction<"library">): string {
   switch (fit.status) {
@@ -33,8 +30,8 @@ export function fitTooltip(fit: Fit, t: TFunction<"library">): string {
     parts.push(
       t("models.fit.numbers", {
         defaultValue: "Needs about {need} GB of {usable} GB usable on this machine.",
-        need: gb(fit.needGb),
-        usable: gb(fit.usableGb),
+        need: gbFigure(fit.needGb),
+        usable: gbFigure(fit.usableGb),
       }),
     );
   }

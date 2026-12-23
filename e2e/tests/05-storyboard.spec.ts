@@ -597,7 +597,7 @@ test("Export tab: forced AI tag for a cloned voice, estimate strip, Film list an
   const films = panel.locator(".film-list");
   await expect(films.getByRole("heading", { name: "Film" })).toBeVisible();
   await expect(films).toContainText("cloned-film.mp4");
-  await expect(films).toContainText("3.3 MB");
+  await expect(films).toContainText("3.5 MB");
   await expect(films.getByRole("button")).toHaveCount(1);
 });
 

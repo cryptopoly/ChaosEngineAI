@@ -8,6 +8,7 @@
  */
 
 import type { MusicModelFamily, MusicModelVariant } from "../../../types";
+import { formatGb } from "../../../utils/format";
 import { audioPerSecond, isInstalled } from "../../../features/music/musicLogic";
 import { readBestFitVariantId, readVariantFit } from "../fit";
 import type { ModelEntry } from "../modelEntry";
@@ -56,7 +57,7 @@ export function musicVariantToEntry(variant: MusicModelVariant, ctx: MusicEntryC
     sizeTitle: variant.sizeNote ?? null,
     memory:
       peak != null
-        ? { label: `~${peak >= 10 ? peak.toFixed(0) : peak.toFixed(1)} GB peak`, title: variant.fit?.reason ?? null, peakGb: peak }
+        ? { label: `~${formatGb(peak)} peak`, title: variant.fit?.reason ?? null, peakGb: peak }
         : null,
     releaseSortKey: "",
     fit: readVariantFit(variant),

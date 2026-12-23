@@ -30,23 +30,33 @@ export function formatImageTimestamp(value: string, locale?: string) {
 }
 
 /**
- * FU-042 — locale-aware byte formatter.  Uses the ``Intl.NumberFormat``
- * "unit" style with ``gigabyte`` / ``megabyte`` / ``kilobyte`` so the
- * unit symbol + decimal separator + thousands grouping all flip with
- * the active locale (e.g. ``1,8 GB`` in de vs ``1.8 GB`` in en).
+ * A file size in the app's language: "35 GB", "4.3 MB" ("4,3 Mo" in French), "—" when it is not known. Counts in
+ * thousands, as the Hub, the catalogue and the system's file windows on a Mac do.
  */
-export function formatBytes(bytes: number, locale?: string): string {
+export function formatBytes(bytes: number | null | undefined, locale: string = i18next.language): string {
+  if (bytes == null) return "—";
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
-  const formatter = (unit: "gigabyte" | "megabyte" | "kilobyte" | "byte", value: number) =>
-    new Intl.NumberFormat(locale ?? [], {
-      style: "unit",
-      unit,
-      maximumFractionDigits: value >= 100 ? 0 : 1,
-    }).format(value);
-  if (bytes >= 1e9) return formatter("gigabyte", bytes / 1e9);
-  if (bytes >= 1e6) return formatter("megabyte", bytes / 1e6);
-  if (bytes >= 1e3) return formatter("kilobyte", bytes / 1e3);
-  return formatter("byte", bytes);
+  if (bytes < 1e3) return `${Math.round(bytes)} B`; // the formatter writes "12 byte"
+  const [unit, value] = bytes >= 1e9 ? ["gigabyte", bytes / 1e9] as const
+    : bytes >= 1e6 ? ["megabyte", bytes / 1e6] as const
+      : ["kilobyte", bytes / 1e3] as const;
+  return new Intl.NumberFormat(locale, { style: "unit", unit, maximumFractionDigits: value >= 100 ? 0 : 1 }).format(value);
+}
+
+/** Memory figures are estimates: one decimal, none from 10 GB up. */
+function gbDigits(gb: number) {
+  const digits = gb >= 10 ? 0 : 1;
+  return { minimumFractionDigits: digits, maximumFractionDigits: digits };
+}
+
+/** An amount of memory in the app's language: "4.3 GB", "35 GB". */
+export function formatGb(gb: number, locale: string = i18next.language): string {
+  return new Intl.NumberFormat(locale, { style: "unit", unit: "gigabyte", ...gbDigits(gb) }).format(gb);
+}
+
+/** The same figure for a sentence that carries the unit itself ("about {need} GB"). */
+export function gbFigure(gb: number, locale: string = i18next.language): string {
+  return new Intl.NumberFormat(locale, gbDigits(gb)).format(gb);
 }
 
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

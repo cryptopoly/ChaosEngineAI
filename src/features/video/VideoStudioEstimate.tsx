@@ -5,11 +5,11 @@
 import { useTranslation } from "react-i18next";
 import { RunEstimateStrip } from "../../components/RunEstimateStrip";
 import { SlowRowNote } from "../../components/SlowRowNote";
+import { formatGb } from "../../utils/format";
 import { variantSeconds } from "../../utils/timeEstimate";
 import { videoRunSteps } from "../../utils/videos";
 import type { VideoStudioModel } from "./useVideoStudioModel";
 import type { VideoStudioRun } from "./useVideoStudioRun";
-import { formatCapacityGb } from "./videoCapacity";
 import type { VideoStudioTabProps } from "./videoStudioProps";
 
 export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: VideoStudioModel; run: VideoStudioRun }) {
@@ -62,7 +62,7 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
         <p className="muted-text">
           {t("videoStudio.memory.defaultFallback", {
             defaultValue: "~{value} (default — restart backend for real detection)",
-            value: formatCapacityGb(generationSafety.deviceMemoryGb),
+            value: formatGb(generationSafety.deviceMemoryGb),
           })}
         </p>
       ) : null}

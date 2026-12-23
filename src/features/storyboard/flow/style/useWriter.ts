@@ -3,10 +3,7 @@ import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PlanChatDeps } from "../../planChatDeps";
 import { usePlanStatus } from "../../usePlan";
-
-export function describeError(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
-}
+import { errorText } from "../../../../utils/errorText";
 
 export interface UseWriter {
   busy: boolean;
@@ -23,7 +20,7 @@ export function useWriter(): UseWriter {
     try {
       return await ask();
     } catch (err) {
-      setError(describeError(err));
+      setError(errorText(err));
       return null;
     } finally {
       setBusy(false);

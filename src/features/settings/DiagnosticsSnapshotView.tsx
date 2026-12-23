@@ -2,6 +2,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { DiagnosticsSnapshot } from "../../api";
 import { Disclosure } from "../../components/Disclosure";
+import { formatBytes } from "../../utils/format";
 
 // The read-only part of Settings > Diagnostics: the one-line health summary,
 // and, folded under Details, the header, the key/value sections and the
@@ -22,18 +23,6 @@ const DASH = "—";
 
 function fmtGb(value: number | null | undefined): string {
   return value != null ? `${value} GB` : DASH;
-}
-
-function fmtBytes(value: number): string {
-  if (!Number.isFinite(value) || value <= 0) return DASH;
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  let size = value;
-  let unit = 0;
-  while (size >= 1024 && unit < units.length - 1) {
-    size /= 1024;
-    unit += 1;
-  }
-  return `${size.toFixed(unit === 0 ? 0 : 2)} ${units[unit]}`;
 }
 
 /** The sections the panel shows, with labels in the language of ``t``. */
@@ -133,8 +122,8 @@ export function diagnosticsSections(snapshot: DiagnosticsSnapshot, t: TFunction)
           t("panel.rows.exists", { defaultValue: "Exists" }),
           extras.exists ? t("panel.values.yes", { defaultValue: "yes" }) : t("panel.values.no", { defaultValue: "no" }),
         ],
-        [t("panel.rows.size", { defaultValue: "Size" }), extras.sizeBytes != null ? fmtBytes(extras.sizeBytes) : DASH],
-        [t("panel.rows.freeOnVolume", { defaultValue: "Free on volume" }), extras.freeBytes != null ? fmtBytes(extras.freeBytes) : DASH],
+        [t("panel.rows.size", { defaultValue: "Size" }), formatBytes(extras.sizeBytes)],
+        [t("panel.rows.freeOnVolume", { defaultValue: "Free on volume" }), formatBytes(extras.freeBytes)],
         [
           t("panel.rows.topLevelEntries", { defaultValue: "Top-level entries" }),
           extras.topLevelEntries.length

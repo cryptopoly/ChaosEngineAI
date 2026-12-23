@@ -5,7 +5,7 @@
 import { useState, type ClipboardEvent, type DragEvent } from "react";
 import { uploadStoryboardPicture } from "../../../../api";
 import { picturesFrom } from "../../pickerLogic";
-import { describeError } from "./useWriter";
+import { errorText } from "../../../../utils/errorText";
 
 export interface PictureDrop {
   over: boolean;
@@ -31,7 +31,7 @@ export function usePictureDrop(room: number, add: (source: string) => Promise<bo
         if (!(await add(handle))) return;
       }
     } catch (err) {
-      setProblem(describeError(err));
+      setProblem(errorText(err));
     }
   }
 

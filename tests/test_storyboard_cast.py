@@ -214,6 +214,7 @@ class ThumbnailRaceTests(unittest.TestCase):
         self.pic = self.folder / "media" / "a.png"
         self.pic.parent.mkdir(parents=True)
         Image.new("RGB", (800, 450), (40, 80, 120)).save(self.pic)
+        (self.folder / "project.json").write_text("{}", encoding="utf-8")
 
     def tearDown(self):
         import shutil

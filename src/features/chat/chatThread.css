@@ -1,0 +1,45 @@
+/* A message button that cannot be used now stays in the Tab order (aria-disabled), and says why: on hover by its title,
+   on keyboard focus by the same words under the buttons (in the message, which would cut off a floating one). */
+.message-action-btn[aria-disabled="true"] {
+  background: none;
+  color: var(--muted);
+  cursor: default;
+}
+
+.message-action-btn[aria-disabled="true"] svg {
+  opacity: 0.4;
+}
+
+.message-action-reason {
+  display: none;
+  flex-basis: 100%;
+  color: var(--muted-strong);
+  text-align: right;
+}
+
+.message-action-btn[aria-disabled="true"]:focus-visible ~ .message-action-reason {
+  display: block;
+}
+
+.message-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.message-detail-grid > .message-detail-grid__wide {
+  grid-column: 1 / -1;
+}
+
+.message-details > .message-runtime-strip {
+  margin-top: 10px;
+}
+
+/* Opened, the strip has the same chip. */
+.message-details[open] > summary .perf-chip {
+  display: none;
+}
+
+/* Two notices at once (a deleted message, a deleted thread): the second one goes under the first. */
+.chat-undo-toast + .chat-undo-toast {
+  top: 124px;
+}

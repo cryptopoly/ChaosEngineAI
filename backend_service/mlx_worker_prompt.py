@@ -162,7 +162,8 @@ def chat_template_switches(tokenizer: Any, request: dict[str, Any]) -> dict[str,
     effort the user picked; the composer sends it only while Thinking is on. A
     template that also defines a ``none`` level (Kolibri 1) gets it while
     Thinking is off. Without it such a model reasons at its default, high, effort
-    whatever the toggle says.
+    whatever the toggle says. A template that reads both gets no effort while
+    Thinking is off: Qwen4 refuses the pair, and the switch alone says enough.
     """
     template = getattr(tokenizer, "chat_template", None)
     if not isinstance(template, str):
@@ -175,7 +176,7 @@ def chat_template_switches(tokenizer: Any, request: dict[str, Any]) -> dict[str,
         switches["enable_thinking"] = not thinking_off
     if "reasoning_effort" in template:
         effort = request.get("reasoningEffort")
-        if effort in {"low", "medium", "high"}:
+        if effort in {"low", "medium", "high"} and switches.get("enable_thinking") is not False:
             levels = template_effort_levels(template)
             switches["reasoning_effort"] = nearest_effort_level(effort, levels) if levels else effort
         elif thinking_off and _NONE_LEVEL_RE.search(template):

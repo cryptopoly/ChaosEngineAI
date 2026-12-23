@@ -13,8 +13,13 @@ attention mask. The longest verified path is accepted — higher acceptance
 rates than linear DFlash at the cost of additional memory for the
 attention mask.
 
-Both produce 1.8 - 5× speedup with **zero quality loss** (the verifier
-guarantees output is identical to standard generation).
+Both produce 1.8 - 5× speedup. At **temperature 0** the output is identical to
+standard generation, because the target model checks every token.
+
+Above temperature 0 that no longer holds. On Apple Silicon, DFlash and DDTree
+always take the target's most likely token and ignore the temperature, so a
+reply is the one temperature 0 gives. For replies that vary, load the model
+with speculative decoding off.
 
 ## Backends
 

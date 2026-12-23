@@ -52,8 +52,13 @@ describe("matchSlashCommands", () => {
   });
 
   it("shows /cancel when generating", () => {
-    const result = matchSlashCommands("/cancel", makeContext({ chatBusySessionId: "s1" }));
+    const result = matchSlashCommands("/cancel", makeContext({ chatBusySessionId: "s1", activeChat: makeChat() }));
     expect(result.map((c) => c.command)).toContain("/cancel");
+  });
+
+  it("hides /cancel while only another chat's reply is written", () => {
+    const result = matchSlashCommands("/cancel", makeContext({ chatBusySessionId: "s2", activeChat: makeChat() }));
+    expect(result.map((c) => c.command)).not.toContain("/cancel");
   });
 
   it("hides /export when no messages", () => {

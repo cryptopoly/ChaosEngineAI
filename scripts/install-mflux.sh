@@ -117,8 +117,9 @@ log "Installing mflux ${MFLUX_VERSION} (pulls mlx, torch and transformers; about
 # mflux 0.24 requires Pillow 13 (it fixes a critical FlashPix heap overflow) and
 # no longer fails at import on older Python 3.12 patch releases that lack
 # numbers._IntegralLike, so Pillow is left to mflux's own requirement.
+# mflux takes any torch 2.x; 2.16 removed torch.jit.script and has not been run with it.
 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_INPUT=1 \
-    "${VENV_DIR}/bin/pip" install --upgrade "${MFLUX_SOURCE}"
+    "${VENV_DIR}/bin/pip" install --upgrade "${MFLUX_SOURCE}" "torch<2.16"
 
 phase "verifying"
 

@@ -101,18 +101,23 @@ def has_no_words(shot: Any) -> bool:
 def has_picture(shot: Any) -> bool:
     """The Pictures step counts a shot done when it has a picture, or needs none (it starts from text or from the
     shot before). A clip made here is not a picture (B1525 fix D): a clip made from words alone left the shot with
-    none. The owner's own clip is their footage, so it counts."""
+    none. The owner's own clip is their footage, so it counts. A picture whose file is gone does not (ST-7), unless the
+    clip made from it is there: the film plays that."""
     if shot.startFrom in ("text", "previous-shot"):
         return True
     take = shot.active()
-    return take is not None and bool(take.still or (take.clip and take.origin == "upload"))
+    if take is None:
+        return False
+    lost = shot.status == "missing" and shot._picture_gone  # noqa: SLF001
+    return bool((take.still and not lost) or (take.clip and take.origin == "upload"))
 
 
 def clip_needs_picture(project: Project, shot: Any) -> bool:
     """A clip of this shot made now would come from words alone and ignore the film's look (B1525 fix D): the shot
     makes its own picture and has none yet, and a cast member is in it or the film has a picked style or cast
-    picture. The lead and Do the rest make its picture first."""
-    if not makes_picture(shot) or has_picture(shot):
+    picture. The lead and Do the rest make its picture first; a shot that lost its files is the person's to decide
+    (ST-7), so it is not one of them."""
+    if not makes_picture(shot) or has_picture(shot) or shot.status == "missing":
         return False
     from backend_service.storyboard.cast import effective_references
 

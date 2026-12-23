@@ -129,7 +129,7 @@
     "sectionMake": "创作",
     "sectionRun": "运行",
     "menuButton": "菜单",
-    "leadWaiting": "{n, plural, other {# 位项目负责人正在等你}}",
+    "leadWaiting": "{n, plural, other {“完成剩下的”在 # 个项目中等你}}",
     "engineIdle": null,
     "openServer": null,
     "openDiagnostics": null

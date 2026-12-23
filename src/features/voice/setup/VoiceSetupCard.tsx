@@ -46,6 +46,7 @@ export function setupInput(runtime: VoiceRuntime, catalog: Pick<SetupCatalog, "m
     lane: runtime.lane,
     installed: runtime.installed,
     needsUpdate: runtime.installed && (runtime.updateAvailable || !runtime.vadAvailable),
+    voicesBroken: Boolean(runtime.problem),
     extras: runtime.extras,
     ttsModelInstalled: runtime.ttsModelInstalled,
     models: catalog.models,

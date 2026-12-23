@@ -63,7 +63,6 @@ export function ProjectShellHeader({
           <ChevronLeft />
           {t("projectShell.back", { defaultValue: "Projects" })}
         </button>
-        <StageRail items={nav.items} selected={nav.selected} onSelect={nav.onSelect} castCount={castCount} staleCount={stale} panel={stagePanel} />
         <div className="project-shell__actions">
           {conflict ? (
             <span className="badge warning conflict-chip" role="status">
@@ -90,6 +89,8 @@ export function ProjectShellHeader({
             <RedoIcon /> {t("board.redo", { defaultValue: "Redo" })}
           </button>
         </div>
+        {/* After the buttons, for Tab: they are drawn above the steps; the grid in projectNav.css places both (ST-26). */}
+        <StageRail items={nav.items} selected={nav.selected} onSelect={nav.onSelect} castCount={castCount} staleCount={stale} panel={stagePanel} />
       </div>
     </header>
   );

@@ -219,6 +219,8 @@ export interface MusicRunEstimate {
   basisNote?: string | null;
   steps?: number | null;
   measuredOn?: string | null;
+  /** ``mlx`` or ``cuda``: the computer the time is for. */
+  lane?: string;
 }
 
 export interface MusicQueueTicket {

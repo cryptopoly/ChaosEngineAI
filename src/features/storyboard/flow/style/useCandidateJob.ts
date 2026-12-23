@@ -17,7 +17,8 @@ export interface UseCandidateJob {
   active: boolean;
   error: string | null;
   price: CandidatePrice | null;
-  start: (count: number, prompt: string) => Promise<boolean>;
+  /** `ref`: the reference, when it was made just now. */
+  start: (count: number, prompt: string, ref?: string) => Promise<boolean>;
   cancel: () => Promise<void>;
   /** The person's "Run anyway" for the priced model at the priced size, when it is probably too large; another needs its own. */
   runAnyway: { accepted: boolean; accept: (yes: boolean) => void };
@@ -32,6 +33,7 @@ export function useCandidateJob(story: UseStoryboardResult, projectId: string, r
   const [error, setError] = useState<string | null>(null);
   const [price, setPrice] = useState<CandidatePrice | null>(null);
   const made = useRef(0);
+  const asking = useRef(false); // a double click asks once
   const reload = useRef(story.reload);
   reload.current = story.reload;
 
@@ -97,19 +99,22 @@ export function useCandidateJob(story: UseStoryboardResult, projectId: string, r
   const accept = useCallback((on: boolean) => setYes(on ? named : null), [named]);
 
   const start = useCallback(
-    async (n: number, prompt: string) => {
-      if (!refId) return false;
+    async (n: number, prompt: string, ref = refId) => {
+      if (!ref || asking.current) return false;
+      asking.current = true;
       setError(null);
       try {
-        const answer = await requestStoryboardCandidates(projectId, { refId, count: n, prompt, ...(accepted ? { runAnyway: JSON.parse(named!) } : {}) });
+        const answer = await requestStoryboardCandidates(projectId, { refId: ref, count: n, prompt, ...(accepted ? { runAnyway: JSON.parse(named!) } : {}) });
         made.current = 0;
         setJob(answer.job);
         return true;
       } catch (err) {
         setError(message(err));
         // Refused for its model: the price says which one and why, in the app's language.
-        if (refId) priceCandidates(projectId, refId, n).then(setPrice, () => undefined);
+        priceCandidates(projectId, ref, n).then(setPrice, () => undefined);
         return false;
+      } finally {
+        asking.current = false;
       }
     },
     [projectId, refId, accepted, named],

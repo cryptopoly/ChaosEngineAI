@@ -49,9 +49,9 @@ describe("what a take was made at", () => {
 describe("the draft tag", () => {
   it("names the size and explains it, with the film's size", () => {
     const tag = draftTag(t, draftQuality(), { width: 1280, height: 720 });
-    expect(tag?.label).toBe("Draft 640 x 384");
-    expect(tag?.title).toContain("made at 640 x 384");
-    expect(tag?.title).toContain("The film is 1280 x 720");
+    expect(tag?.label).toBe("Draft 640 × 384");
+    expect(tag?.title).toContain("made at 640 × 384");
+    expect(tag?.title).toContain("The film is 1280 × 720");
     expect(tag?.title).toContain("choose this shot for final");
   });
 
@@ -59,7 +59,7 @@ describe("the draft tag", () => {
     const tag = draftTag(t, draftQuality({ still: null }));
     expect(tag?.label).toBe("Draft");
     expect(tag?.title).toContain("smaller than the film");
-    expect(draftTag(t, draftQuality(), null)?.title).toContain("made at 640 x 384, smaller than the film");
+    expect(draftTag(t, draftQuality(), null)?.title).toContain("made at 640 × 384, smaller than the film");
   });
 
   it("gives a final take no tag", () => {
@@ -84,9 +84,9 @@ describe("the draft-or-final choice in sizes", () => {
   it("states both options in sizes and time", () => {
     const choice = startChoice(quality, estimate);
     expect(draftChoiceText(t, choice!.draft!)).toBe(
-      "Drafts first: 640 x 384 · about 4 min · half size, to choose the shots you like. You then make those full size.",
+      "Drafts first: 640 × 384 · about 4 min · half size, to choose the shots you like. You then make those full size.",
     );
-    expect(finalChoiceText(t, choice!.final!)).toBe("Straight to final: 1280 x 720 · about 38 min · peak 21 GB of 24 GB");
+    expect(finalChoiceText(t, choice!.final!)).toBe("Straight to final: 1280 × 720 · about 38 min · peak 21 GB of 24 GB");
   });
 
   it("adds the clips to the draft time when asked", () => {
@@ -96,7 +96,7 @@ describe("the draft-or-final choice in sizes", () => {
   it("works from the guide alone, and says nothing without either", () => {
     const sizes = startChoice(quality, null);
     expect(sizes?.draft).toEqual({ size: { width: 640, height: 384 }, seconds: null });
-    expect(draftChoiceText(t, sizes!.draft!)).toContain("Drafts first: 640 x 384 · half size");
+    expect(draftChoiceText(t, sizes!.draft!)).toContain("Drafts first: 640 × 384 · half size");
     expect(startChoice(null, null)).toBeNull();
   });
 });

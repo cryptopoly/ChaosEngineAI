@@ -24,7 +24,7 @@ import type {
 import { useLeadHold } from "../lead/LeadHold";
 import { MediaViewer, shotViewerItems, type ViewerTakeActions } from "../MediaViewer";
 import type { TFn } from "../qualityText";
-import { isVariationBatch } from "../storyboardLogic";
+import { isVariationBatch, runLostFiles } from "../storyboardLogic";
 import { TakeCompare } from "../TakeCompare";
 import type { UseStoryboardResult } from "../useStoryboard";
 import { MorePopover } from "./MorePopover";
@@ -109,7 +109,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
   const fresh = newTakeIds(project, shot, seenTakes(projectId));
   const rows = variationRows(shot, fresh);
   // The running run's steps, then those of runs waiting their turn behind it.
-  const runs = [story.batch, ...(story.waitingRuns ?? [])].filter((run): run is StoryboardBatchRecord => Boolean(run) && isVariationBatch(run!));
+  const runs = [runLostFiles(story.batch, project.shots) ? null : story.batch, ...(story.waitingRuns ?? [])].filter((run): run is StoryboardBatchRecord => Boolean(run) && isVariationBatch(run!));
   const placeholders = runs.flatMap((run) => variationPlaceholders(run, shot));
   const startedFrom = rememberedClipSource(projectId, shot.id);
   const rowKeyOf = (placeholder: VariationPlaceholder) => placeholderRowKey(shot, placeholder.batch, startedFrom);

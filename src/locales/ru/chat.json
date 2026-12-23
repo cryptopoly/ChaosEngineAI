@@ -28,7 +28,9 @@
     },
     "visionOff": "Эта модель читает изображения только при включённой функции Vision. Она загружена с выключенной Vision, поэтому изображение ждёт здесь.",
     "reloadWithVision": "Перезагрузить с Vision",
-    "messageLabel": "Сообщение"
+    "messageLabel": "Сообщение",
+    "otherChatWriting": "В чате «{title}» пишется ответ. Когда он закончится, можно будет отправить сообщение здесь.",
+    "goToChat": "Перейти в этот чат"
   },
   "thinkingMode": {
     "label": "Размышление",
@@ -135,7 +137,8 @@
       }
     },
     "renameThread": null,
-    "openChatList": null
+    "openChatList": null,
+    "cancellingLoad": "Отмена..."
   },
   "sidebar": {
     "title": "Чаты",
@@ -158,8 +161,8 @@
     "unpinThread": null,
     "pinThread": null,
     "deleteThread": null,
-    "threadDeleted": null,
-    "undo": null
+    "threadDeleted": "Удалено: «{title}»",
+    "undo": "Отменить"
   },
   "swapMenu": {
     "clearOverride": "Сбросить переопределение",
@@ -233,13 +236,17 @@
       "treeBudget": "Бюджет дерева",
       "draftAcceptance": "Принятие черновика",
       "avgTokens": "{value} в среднем токенов",
-      "draftModel": "Черновая модель"
+      "draftModel": "Черновая модель",
+      "note": "Примечание"
     },
     "cut": {
       "stopped": "Остановлено",
       "failed": "Прервано: модель перестала отвечать",
       "runaway": "Прервано: ответ не заканчивался"
-    }
+    },
+    "loadingModel": "Загрузка {name}...",
+    "messageDeleted": "Сообщение удалено",
+    "messageNotRestored": "Не удалось вернуть сообщение."
   },
   "htmlChallenge": {
     "titlePlaceholder": "Название челленджа",
@@ -600,7 +607,7 @@
       "running": "Этот ответ всё ещё готовится. Он появится здесь, когда будет готов."
     },
     "moved": {
-      "text": "Этот чат использовал инструменты Studio. Теперь они работают внутри проекта, где фильм делает руководитель проекта.",
+      "text": "Этот чат использовал инструменты Studio. Теперь они работают внутри проекта, где фильм делает «Сделай остальное за меня».",
       "openProject": "Открыть его проект",
       "openProjects": "Открыть «Проекты»"
     }

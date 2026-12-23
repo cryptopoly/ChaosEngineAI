@@ -168,8 +168,9 @@ class HeavyJobQueue:
                 self._waiting.remove(ticket)
             self._cond.notify_all()
 
-    def cancel_waiting(self, kind: str | None = None, ticket_id: int | None = None, source: str | None = None) -> int:
-        """Cancel waiting jobs (all of a kind, one id, or one source). A running job is not touched."""
+    def cancel_waiting(self, kind: str | None = None, ticket_id: int | None = None, source: str | None = None,
+                       batch: str | None = None) -> int:
+        """Cancel waiting jobs (all of a kind, one id, one source, or one batch). A running job is not touched."""
         count = 0
         with self._cond:
             for ticket in list(self._waiting):
@@ -178,6 +179,8 @@ class HeavyJobQueue:
                 if kind is not None and ticket.kind != kind:
                     continue
                 if source is not None and ticket.source != source:
+                    continue
+                if batch is not None and ticket.batch != batch:
                     continue
                 ticket.cancelled = True
                 self._waiting.remove(ticket)

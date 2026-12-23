@@ -116,6 +116,10 @@ class StoryboardAdapter:
                         next_step="Create the storyboard project with storyboard_project create, then add the "
                                   "shots from the brief.",
                         complete=done, project_id=project_id)
+        gone = None if film.batch_running or film.batch_paused else film.files_gone()
+        if gone:  # as "Do the rest" does: the run stops and says which files (ST-7)
+            return View(signature=film.snapshot(), project_id=film.project_id, before_nudge=("step_failed", gone),
+                        extra={"film": film})
         step = self._shot_list_step(film.project_id)
         if step is not None:
             return View(signature=film.snapshot(), project_id=film.project_id, act=step, extra={"film": film})

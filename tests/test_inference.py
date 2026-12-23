@@ -1,6 +1,7 @@
 import json
 import os
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -1898,6 +1899,22 @@ class LlamaServerApiKeyTests(unittest.TestCase):
             )
         self.assertIn("--api-key", engine.last_command)
         self.assertNotIn(engine.api_key, engine.last_command)
+
+    def test_a_server_that_gets_ready_between_two_looks_is_seen_at_once(self):
+        engine = LlamaCppEngine(_review_capabilities())
+        engine.port = 1
+        engine.process = mock.Mock(poll=mock.Mock(return_value=None))
+        clock = types.SimpleNamespace(now=0.0, time=lambda: clock.now, sleep=lambda s: setattr(clock, "now", clock.now + s))
+
+        def answer(_url, **_kwargs):
+            if clock.now < 0.3:
+                raise OSError("HTTP 503: loading model")
+            return {}
+
+        with mock.patch("backend_service.inference.llama_cpp_engine.time", clock), \
+                mock.patch("backend_service.inference.llama_cpp_engine._http_json", side_effect=answer):
+            engine._wait_for_server()
+        self.assertLess(clock.now, 0.6)
 
     def test_every_request_sends_the_key(self):
         engine = LlamaCppEngine(_review_capabilities())

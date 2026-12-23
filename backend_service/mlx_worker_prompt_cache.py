@@ -23,9 +23,11 @@ Nemotron-H, Mamba — mix attention layers (``KVCache``, trimmable) with
 recurrent GDN / SSM layers (``ArraysCache``, not trimmable: the state
 after N tokens can't be rewound to N-k). mlx-lm's ``can_trim_prompt_cache``
 is False for them, so every turn used to re-prefill the whole history.
-For these caches we prefill all but the last prompt token ourselves,
-snapshot the recurrent layers' state at that boundary, then let
-``stream_generate`` process the final token. Next turn, when the common
+For these caches we prefill the prompt up to the opening of the reply
+ourselves (the last token, or the think tag the template ends with: the
+Qwen3.5 template leaves that tag out of the history, so a boundary behind it
+never matched the next turn), snapshot the recurrent layers' state at that
+boundary, then let ``stream_generate`` process the rest. Next turn, when the common
 prefix covers the boundary (the previous prompt is a prefix of the new
 one — the normal chat case), attention layers trim back to it, recurrent
 layers restore the snapshot, and only the new suffix is prefilled. The
@@ -34,6 +36,7 @@ snapshot is a handful of small per-layer arrays, not a second KV cache.
 
 from __future__ import annotations
 
+import re
 from collections import namedtuple
 from typing import Any
 
@@ -66,7 +69,7 @@ def _common_prefix_len(a: list[int], b: list[int]) -> int:
 def _native_result(state: Any, cache: Any | None, full_tokens: list[int], prompt_text: str, note: str | None) -> Acquired:
     """Wrap a fresh-native-cache outcome (or a give-up fallback)."""
     if cache is not None:
-        return _checkpointed(state, cache, full_tokens, full_tokens, note)
+        return _checkpointed(state, cache, full_tokens, full_tokens, note, _opening_len(state, prompt_text, full_tokens))
     # Couldn't build a managed cache → behave exactly like before.
     return Acquired(None, prompt_text, note, None, None, False)
 
@@ -151,15 +154,34 @@ def _prefill(model: Any, cache: list[Any], tokens: list[int]) -> None:
     mx.clear_cache()
 
 
-def _checkpointed(state: Any, cache: Any, full_tokens: list[int], feed: list[int], note: str | None) -> Acquired:
-    """For hybrid caches: prefill ``feed[:-1]`` here, checkpoint the
-    recurrent state at ``len(full_tokens) - 1``, hand the last token to
+_REPLY_OPENING = re.compile(r"<think>\s*(?:</think>\s*)?\Z")
+
+
+def _opening_len(state: Any, prompt_text: str, full_tokens: list[int]) -> int:
+    """How many tokens at the end of the prompt open the reply: the think tag (open or
+    empty), else the last token. Only the hit rate depends on it: a checkpoint is used
+    when every token before it is the same again, wherever it lies."""
+    opening = _REPLY_OPENING.search(prompt_text)
+    if opening:
+        tokens = list(state.tokenizer.encode(opening.group()))
+        if tokens and full_tokens[-len(tokens):] == tokens:
+            return len(tokens)
+    return 1
+
+
+def _checkpointed(
+    state: Any, cache: Any, full_tokens: list[int], feed: list[int], note: str | None, opening: int,
+) -> Acquired:
+    """For hybrid caches: prefill ``feed`` up to the last ``opening`` tokens
+    here, checkpoint the recurrent state there, hand the rest to
     stream_generate. Pure-attention caches pass straight through."""
     state._persist_snapshot_pending = None
-    if len(feed) > 1 and _snapshot_capable(cache):
-        _prefill(state.model, cache, feed[:-1])
-        state._persist_snapshot_pending = (len(full_tokens) - 1, _snapshot(cache))
-        feed = feed[-1:]
+    boundary = len(full_tokens) - opening
+    if boundary > 0 and len(feed) >= opening and _snapshot_capable(cache):
+        # Nothing left to prefill on a Retry: the cache stands at the boundary already.
+        _prefill(state.model, cache, feed[:-opening])
+        state._persist_snapshot_pending = (boundary, _snapshot(cache))
+        feed = feed[-opening:]
     return Acquired(cache, feed, note, full_tokens, None, True)
 
 
@@ -223,7 +245,7 @@ def _acquire(state: Any, prompt_text: str) -> Acquired:
                 return _native_result(state, _fresh(), full_tokens, prompt_text, note)
             if not _restore(persist, snap, boundary, len(persist_tokens)):
                 return _native_result(state, _fresh(), full_tokens, prompt_text, note)
-            return _checkpointed(state, persist, full_tokens, full_tokens[boundary:], note)
+            return _checkpointed(state, persist, full_tokens, full_tokens[boundary:], note, _opening_len(state, prompt_text, full_tokens))
         num_to_trim = len(persist_tokens) - common
         if num_to_trim > 0:
             trimmed = trim_prompt_cache(persist, num_to_trim)
@@ -231,7 +253,7 @@ def _acquire(state: Any, prompt_text: str) -> Acquired:
                 # Couldn't roll back cleanly — don't risk a spliced mismatch.
                 return _native_result(state, _fresh(), full_tokens, prompt_text, note)
         # Reuse hit: cache now holds exactly the common prefix; prefill suffix.
-        return _checkpointed(state, persist, full_tokens, full_tokens[common:], note)
+        return _checkpointed(state, persist, full_tokens, full_tokens[common:], note, _opening_len(state, prompt_text, full_tokens))
     except Exception:  # noqa: BLE001
         return _native_result(state, _fresh(), full_tokens, prompt_text, note)
 

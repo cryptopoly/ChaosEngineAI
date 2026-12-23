@@ -219,6 +219,11 @@ class BatchRenderBundleRouteTests(StoryboardRouteCase):
         self.post(f"/projects/{pid}/batches/{bid}/cancel", code=200)  # finished: cancelled false
         self.post(f"/projects/{pid}/batches/b_00000000/cancel", code=404)
         self.post(f"/projects/{pid}/batches", {"revision": 1}, code=409)
+        self.post(f"/projects/{pid}/batches", {"what": "still"}, code=422)
+        shot = project["shots"][0]["id"]  # asked again after the run in front saved: for the project as it is now
+        with mock.patch("backend_service.storyboard.generators.studio_generators", fake_wiring(gens)):
+            again = self.post(f"/projects/{pid}/batches", {"revision": None, "what": "still", "shotIds": [shot]})
+            self.wait(lambda: self.get(f"/projects/{pid}/batches/{again['batchId']}")["batch"]["state"] == "done")
 
     def test_render_runs_in_the_background_one_at_a_time(self):
         pid, data = self.create(shots=1)

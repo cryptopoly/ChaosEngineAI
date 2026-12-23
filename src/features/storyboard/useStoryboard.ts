@@ -3,7 +3,7 @@
  * server returns (no optimistic updates), undo / redo, and batch polling. A 409 from a stale revision
  * adopts the project the server sent and raises a short notice instead of an error.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   StoryboardApiError,
   cancelStoryboardBatch,
@@ -34,6 +34,7 @@ import type {
 import { runAnywayFor } from "./runAnyway";
 import { createBusyGate, type BusyGate } from "./busyGate";
 import { classifyFailure, followedBatch, isBatchPaused, isBatchRunning, waitingRuns } from "./storyboardLogic";
+import { saverOf, type SavesBy, type TypedWords } from "./typedWords";
 import { createUnsavedTextStore, type UnsavedTextStore } from "./unsavedText";
 
 export const BATCH_POLL_MS = 1500;
@@ -107,6 +108,8 @@ export interface UseStoryboardResult {
   call?: (run: (projectId: string, revision: number) => Promise<StoryboardProjectPayload>) => Promise<boolean>;
   /** Typed text whose save did not land, per field, for this project (S-O, `useUnsavedText`). */
   unsaved?: UnsavedTextStore;
+  /** What is typed in the fields that save themselves, until it is in the project (`useTypedText`). */
+  typed?: TypedWords;
 }
 
 function message(err: unknown): string {
@@ -139,10 +142,11 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
   batchRef.current = batch;
   const [batchProgress, setBatchProgress] = useState<JobProgress | StoryboardPausedProgress | null>(null);
   const [pausing, setPausing] = useState(false);
-  const [unsaved] = useState(createUnsavedTextStore);
+  const [unsaved] = useState(() => createUnsavedTextStore(projectId));
 
   const projectRef = useRef<StoryboardProject | null>(null);
   const idRef = useRef<string | null>(projectId);
+  const readFailed = useRef(false); // the error shown is a read's: the next read that works clears it
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   idRef.current = projectId;
 
@@ -184,7 +188,9 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
       const payload = await getStoryboardProject(id);
       if (idRef.current !== id) return;
       adopt(payload);
-      setError(null);
+      // Only a read's own error: a start that was refused still says so while the run in front of it is read.
+      if (readFailed.current) setError(null);
+      readFailed.current = false;
       setNotFound(false);
     } catch (err) {
       if (idRef.current !== id) return;
@@ -195,6 +201,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
         setTimeline(null);
         setGuide(null);
       } else {
+        readFailed.current = true;
         setError(message(err));
       }
     }
@@ -212,17 +219,18 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     };
   }, [enabled, projectId, reload]);
 
-  /** A stale revision adopts the server's project and raises the notice; any other failure is an error. */
+  /** A stale revision adopts the server's project and raises the notice (not when `quiet`); any other failure is an error. */
   const handleFailure = useCallback(
-    async (err: unknown) => {
+    async (err: unknown, quiet = false) => {
       const outcome = classifyFailure(err);
       if (outcome.kind === "conflict") {
         projectRef.current = outcome.project;
         setProject(outcome.project);
         setStackOps(null);
-        setNotice("conflict");
+        if (!quiet) setNotice("conflict");
         await reload();
       } else {
+        readFailed.current = false;
         setError(outcome.message);
       }
     },
@@ -234,6 +242,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     (
       run: (id: string, revision: number, project: StoryboardProject) => Promise<StoryboardProjectPayload> | null,
       rethrow = false,
+      quiet = false,
     ): Promise<boolean> => {
       const task = queue.current.then(async () => {
         const id = idRef.current;
@@ -254,7 +263,8 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
           if (rethrow && kind !== "conflict") throw err;
           // Read by a field whose save this was, right after the change resolves false (useUnsavedText).
           unsaved.lastFailure = kind === "conflict" ? "conflict" : "failed";
-          await handleFailure(err);
+          unsaved.lastReason = err instanceof StoryboardApiError && err.status > 0 ? err.message : null;
+          await handleFailure(err, quiet);
           return false;
         } finally {
           if (gate) gate.end();
@@ -282,31 +292,77 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     [mutate],
   );
 
+  // Typed words: a stale revision is no news to the person here, since `typed` reads the project and sends again.
+  const [saves] = useState<SavesBy>(() => ({
+    async send(build) {
+      const landed = await mutate((id, revision, current) => {
+        const edit = build(current);
+        return edit ? runStoryboardOp(id, revision, edit[0], edit[1]) : null;
+      }, false, true);
+      return landed ? projectRef.current : null;
+    },
+    failure: () => ({ kind: unsaved.lastFailure, reason: unsaved.lastReason }),
+    async read() {
+      try {
+        adopt(await getStoryboardProject(projectId ?? ""));
+        return projectRef.current;
+      } catch {
+        return null;
+      }
+    },
+  }));
+  const [typed] = useState(() => saverOf(projectId ?? "", saves));
+  // With the drawing, not after it: a key pressed in between would be typed over a text `typed` does not know.
+  useLayoutEffect(() => {
+    if (project) typed.see(project, saves);
+  }, [project, typed, saves]);
+  useEffect(() => {
+    if (notFound) typed.forget();
+  }, [notFound, typed]);
+  useEffect(() => {
+    if (enabled) typed.retry(); // the backend is back
+  }, [enabled, typed]);
+
   const undo = useCallback(() => mutate((id, rev) => undoStoryboard(id, rev)), [mutate]);
   const redo = useCallback(async () => void (await mutate((id, rev) => redoStoryboard(id, rev))), [mutate]);
 
+  // In the same queue as the changes (FE-19): a start sent before the one ahead of it was answered went out at an old
+  // revision, which the backend refuses, and its late answer could take the run waiting behind it off the screen.
+  // The run in front saves what it makes, which raises the revision too: a start refused only for that is asked again
+  // for the project as it is then, whatever its revision. The start names its shots, and the backend says what of them
+  // cannot be made, so it lands or says why; with a revision each time, slow answers lost it (QA 2 E).
   const startBatch = useCallback(
-    async (what: StoryboardBatchWhat, shotIds?: string[], force = false, draft: boolean | null = false, extra?: { count?: VariationCount; takeId?: string }) => {
-      const id = idRef.current;
-      const current = projectRef.current;
-      if (!id || !current) return false;
-      try {
-        const started = await startStoryboardBatch(id, {
-          revision: current.revision, what, shotIds, force, draft, ...extra, runAnyway: yesFor(what),
-        });
-        // A run started while another runs waits its turn (`queued`): the bar keeps following the running one, and
-        // the project is read again so it counts the run waiting.
-        const shown = batchRef.current;
-        const behind = isBatchRunning(shown) && shown?.id !== started.batch.id && started.batch.state === "queued";
-        if (!behind) setBatch(started.batch);
-        projectRef.current = { ...current, revision: started.revision };
-        setError(null);
-        if (behind) void reload();
-        return true;
-      } catch (err) {
-        await handleFailure(err);
-        return false;
-      }
+    (what: StoryboardBatchWhat, shotIds?: string[], force = false, draft: boolean | null = false, extra?: { count?: VariationCount; takeId?: string }) => {
+      setError(null);
+      const task = queue.current.then(async () => {
+        const id = idRef.current;
+        for (let again = false; ; again = true) {
+          const current = projectRef.current;
+          if (!id || !current || idRef.current !== id) return false;
+          try {
+            const started = await startStoryboardBatch(id, {
+              revision: again ? null : current.revision, what, shotIds, force, draft, ...extra, runAnyway: yesFor(what),
+            });
+            // A run started while another runs waits its turn (`queued`): the bar keeps following the running one, and
+            // the project is read again, whatever is shown, so it follows the running one and counts the run waiting.
+            const waits = started.batch.state === "queued";
+            if (!waits || !isBatchRunning(batchRef.current)) setBatch(started.batch);
+            const shown = projectRef.current;
+            if (shown && shown.revision < started.revision) projectRef.current = { ...shown, revision: started.revision };
+            if (waits || again) void reload();
+            return true;
+          } catch (err) {
+            const failure = classifyFailure(err);
+            if (failure.kind !== "conflict" || again) {
+              await handleFailure(err);
+              return false;
+            }
+            projectRef.current = failure.project;
+          }
+        }
+      });
+      queue.current = task.catch(() => false);
+      return task;
     },
     [yesFor, handleFailure, reload],
   );
@@ -394,6 +450,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
         if (!stopped && isBatchRunning(status.batch)) timer = setTimeout(() => void tick(), BATCH_POLL_MS);
       } catch (err) {
         if (!stopped) {
+          readFailed.current = true;
           setError(message(err));
           timer = setTimeout(() => void tick(), BATCH_POLL_MS * 2);
         }
@@ -451,5 +508,6 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     resumeBatch,
     call,
     unsaved,
+    typed,
   };
 }

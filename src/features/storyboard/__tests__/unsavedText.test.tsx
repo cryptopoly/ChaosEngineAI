@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StoryboardProject, StoryboardShot } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
@@ -8,7 +8,9 @@ import { CaptionsPanel } from "../mixer/CaptionsPanel";
 import { PlanShotRow } from "../PlanShotRow";
 import { SongRuler } from "../song/SongRuler";
 import { createUnsavedTextStore, trackSave, UnsavedTextContext, type UnsavedTextStore } from "../unsavedText";
-import { UnsavedTextNotice } from "../useUnsavedText";
+import { UnsavedTextNotice, useUnsavedText } from "../useUnsavedText";
+import { mountHook } from "./hookRunner";
+import { forgetKept } from "../keptText";
 import type { UseStoryboardResult } from "../useStoryboard";
 
 const noop = () => undefined;
@@ -65,7 +67,7 @@ describe("unsaved text store (S-O)", () => {
     trackSave(store, "plan:brief", "My words", Promise.resolve(true));
     await flush();
     expect(store.get("plan:brief")).toBeNull();
-    expect(seen.length).toBe(3);
+    expect(seen.length).toBe(6); // each save on its way, and its end
   });
 
   it("takes a rejected save as not answered, and a caller without a promise as saved", async () => {
@@ -88,6 +90,70 @@ describe("unsaved text store (S-O)", () => {
   });
 });
 
+describe("a reload", () => {
+  let storage: Map<string, string>;
+  let page: EventTarget;
+  beforeEach(() => {
+    storage = new Map();
+    page = new EventTarget();
+    vi.stubGlobal("window", page);
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, text: string) => storage.set(key, text),
+      removeItem: (key: string) => storage.delete(key),
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const field = (store: UnsavedTextStore, saved: string, text = saved) => mountHook(() =>
+    useUnsavedText("card:s1:title", { text, saved, dirty: text !== saved, send: () => Promise.resolve(true), restore: noop, store }));
+
+  it("keeps what was typed and not saved, per project, until it is saved or given up", () => {
+    field(createUnsavedTextStore("p1"), "Door", "The red door");
+    page.dispatchEvent(new Event("pagehide"));
+    expect(field(createUnsavedTextStore("p2"), "Door").now.entry).toBeNull(); // another film's
+    const after = field(createUnsavedTextStore("p1"), "Door");
+    expect(after.now.entry).toEqual({ text: "The red door", kind: "left", base: "Door" });
+    expect(renderToStaticMarkup(after.now.notice as never)).toContain("The page closed before it was saved.");
+
+    // It was on its way and arrived after all: nothing to put back.
+    expect(field(createUnsavedTextStore("p1"), "The red door").now.entry).toBeNull();
+    expect(storage.size).toBe(0);
+  });
+
+  it("keeps a save that is still on its way, whoever sent it", async () => {
+    const store = createUnsavedTextStore("p1");
+    let land: (ok: boolean) => void = noop;
+    trackSave(store, "card:s1:title", "The red door", new Promise((resolve) => { land = resolve; }), "Door");
+    expect(field(store, "Door").now.entry).toBeNull(); // nothing to say yet
+    expect(field(createUnsavedTextStore("p1"), "Door").now.entry).toMatchObject({ text: "The red door", kind: "left" });
+    land(true);
+    await flush();
+    expect(storage.size).toBe(0);
+  });
+
+  it("says that the text has changed since, and shows both", () => {
+    field(createUnsavedTextStore("p1"), "Door", "The red door");
+    page.dispatchEvent(new Event("pagehide"));
+    const after = field(createUnsavedTextStore("p1"), "The blue door");
+    expect(after.now.entry).toMatchObject({ text: "The red door", kind: "changed" });
+    const html = renderToStaticMarkup(after.now.notice as never);
+    expect(html).not.toContain("did not answer");
+    expect(html).toMatch(/has changed since.*Now<.*The blue door.*Yours, not saved<.*The red door/);
+    expect(html).toContain(">Put it back</button>");
+    expect(html).toContain(">Keep the latest</button>");
+  });
+
+  it("two windows of a project keep their own words", () => {
+    const [one, two] = [createUnsavedTextStore("p1"), createUnsavedTextStore("p1")];
+    one.set("a", { text: "one", kind: "left" });
+    two.set("b", { text: "two", kind: "left" });
+    const after = createUnsavedTextStore("p1");
+    expect([after.get("a")?.text, after.get("b")?.text]).toEqual(["one", "two"]);
+    forgetKept("p1");
+    expect(storage.size).toBe(0);
+  });
+});
+
 describe("Your text was not saved", () => {
   it("offers Put it back after a conflict and Retry when the backend did not answer, with the text", () => {
     const conflict = renderToStaticMarkup(<UnsavedTextNotice entry={{ text: "A calm tea shop", kind: "conflict" }} onPutBack={noop} onDismiss={noop} />);
@@ -101,6 +167,11 @@ describe("Your text was not saved", () => {
     expect(failed).toContain(">Retry</button>");
     expect(failed).toContain(">Discard my text</button>");
     expect(failed).not.toContain("Put it back");
+    const refused = (reason: string) => renderToStaticMarkup(<UnsavedTextNotice entry={{ text: "x", kind: "failed", reason }} onPutBack={noop} onDismiss={noop} />);
+    expect(refused("edit_reference: description: String should have at most 4000 characters")).toContain("It is too long: at most 4,000 characters fit.");
+    expect(refused("set_lines: lines: List should have at most 6 items after validation, not 7")).toContain("There are already 6 here, the most there can be.");
+    expect(refused("The disk is full.")).toContain("The disk is full.");
+    expect(refused("The disk is full.")).not.toContain("did not answer");
   });
 
   it("shows under the shot row's fields, a cast card, a caption and a section label when the project kept text", () => {

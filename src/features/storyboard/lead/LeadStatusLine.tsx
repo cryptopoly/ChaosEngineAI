@@ -1,8 +1,8 @@
 /**
  * The run's status card (D0230, design review M6): under the step line on every project tab while "Do the rest" (or
  * an older lead run) works or has stopped. Written by the app from the run and the job queue; one button. Once the run
- * has stopped or finished it lists its notes: the Writer's picks per step, each a link to its step, and what the run
- * noticed.
+ * has stopped or finished it lists the Writer's picks per step on one line, each a link to its step, and folds what the
+ * run noticed (ST-17).
  */
 import { useTranslation } from "react-i18next";
 import type { LeadNote, RestStepId } from "../../../api/storyboardLead";
@@ -13,12 +13,13 @@ import type { LeadPause } from "./leadPause";
 import { jobWhatText } from "./jobWhat";
 import { pauseShort, sizeName, type PauseFacts } from "./leadPauseText";
 import { minutesLeft, type LeadStatus } from "./leadStatus";
+import { RunDetails } from "./RunDetails";
 import type { RunPicks } from "./runNotes";
 import "./lead.css";
 
 type T = ReturnType<typeof useTranslation>["t"];
 
-/** The sentence after "Lead ·". */
+/** The sentence after "Do the rest ·". */
 export function leadSentence(t: T, status: LeadStatus, pause: LeadPause | null, facts: PauseFacts): string {
   switch (status.state) {
     case "setup":
@@ -36,7 +37,7 @@ export function leadSentence(t: T, status: LeadStatus, pause: LeadPause | null, 
           ? t("lead.status.renderingEta", { defaultValue: "Making {what} · about {minutes} min left.", what: making, minutes })
           : t("lead.status.rendering", { defaultValue: "Making {what}.", what: making })
         : t("lead.status.renderingPlain", { defaultValue: "A render is running." });
-      return status.resting ? `${what} ${t("lead.status.resting", { defaultValue: "The lead is resting." })}` : what;
+      return status.resting ? `${what} ${t("lead.status.resting", { defaultValue: "The writer is resting." })}` : what;
     }
     case "thinking":
       return t("lead.status.thinking", { defaultValue: "Working out the next step…" });
@@ -48,6 +49,9 @@ export function leadSentence(t: T, status: LeadStatus, pause: LeadPause | null, 
         : t("lead.status.finished", { defaultValue: "The film is finished." });
     case "paused":
     case "blocked":
+      if (status.finishing) {
+        return t("lead.status.finishing", { defaultValue: "Stopping. What is being made now is finished first; nothing starts after it." });
+      }
       return pause ? pauseShort(t, pause, facts) : t("lead.pause.short.other", { defaultValue: "Paused." });
     default:
       return "";
@@ -59,12 +63,15 @@ export interface LeadStatusLineProps {
   run: KeepGoingRun | null;
   /** Why the run is paused and what solves it. */
   pause: LeadPause | null;
+  /** The name of the step a stopped run stopped on. */
+  step?: string | null;
   facts: PauseFacts;
   busy: boolean;
   onStop: () => void;
   /** Carry on where the run stopped. */
   onCarryOn: () => void;
-  onExport: () => void;
+  /** Opens Export; null on the Export step, where it would do nothing (ST-16). */
+  onExport: (() => void) | null;
   /** A pause's own fix, done from the card: the size that fits, the chat model loaded, a chat model to get. */
   onUseSize: (resolution: string) => void;
   onReload: () => void;
@@ -78,6 +85,8 @@ export interface LeadStatusLineProps {
   onStep?: (step: RestStepId) => void;
   /** D0260: the film's lines said in their clips and spoken by a voice, said while a run goes and once it ends. */
   lines?: { inClip: number; voice: number };
+  /** The clips in the film that are draft size, said once the run has finished (ST-18). */
+  draftClips?: number;
   /** B1572: why the last Carry on was refused (the backend's sentence), shown on the card instead of nowhere. */
   error?: string | null;
   /** Whether the writer (the chat model) is loaded: a refused Carry on then offers to load it. */
@@ -115,15 +124,15 @@ export function noteText(t: T, note: LeadNote): string {
  * step, and this says what "Do the rest" (or an older lead run) is doing, with one button that solves a pause.
  */
 export function LeadStatusLine({
-  status, run, pause, facts, busy, onStop, onCarryOn, onExport, onUseSize, onReload, onGet, onDismiss,
-  picks = [], notes = [], stepNames, onStep, lines, error = null, writerLoaded = true,
+  status, run, pause, step = null, facts, busy, onStop, onCarryOn, onExport, onUseSize, onReload, onGet, onDismiss,
+  picks = [], notes = [], stepNames, onStep, lines, draftClips = 0, error = null, writerLoaded = true,
 }: LeadStatusLineProps) {
   const { t } = useTranslation("studio");
   const left = run?.grant?.mode === "auto" ? formatTimeLeft(run.grant.secondsLeft) : null;
-  const stoppable = status.active || status.state === "thinking" || status.state === "rendering";
-  const name = run?.job === "rest" || !run
-    ? t("flow.rest.name", { defaultValue: "Do the rest" })
-    : t("lead.name", { defaultValue: "Lead" });
+  const stoppable = status.active || status.state === "thinking" || status.state === "rendering" || status.state === "approval";
+  const halted = status.state === "paused" || status.state === "blocked" || status.state === "question";
+  const name = t("flow.rest.name", { defaultValue: "Do the rest" });
+  const where = halted && step ? ` · ${step}` : "";
   // What a screen reader is told when the state changes: the sentence, without the minutes left. The time and the
   // buttons are outside the live region, so a minute passing is not read out again.
   const said = leadSentence(t, { ...status, etaSeconds: null }, pause, facts);
@@ -139,20 +148,20 @@ export function LeadStatusLine({
         : pause?.fix === "reload"
           ? { label: pause.kind === "notLoaded" ? t("lead.pause.fix.load", { defaultValue: "Load the chat model" }) : t("lead.pause.fix.reload", { defaultValue: "Load the model again" }), onClick: onReload }
           : { label: t("lead.status.carryOn", { defaultValue: "Carry on" }), onClick: onCarryOn };
-  } else if (status.state === "finished") {
+  } else if (status.state === "finished" && onExport) {
     button = { label: t("lead.status.export", { defaultValue: "Export" }), onClick: onExport };
   }
   // B1572: a Carry on refused for want of a writer offers to load it; Carry on comes back once it is loaded.
   if (error && !writerLoaded && button?.onClick === onCarryOn) {
     button = { label: t("lead.pause.fix.load", { defaultValue: "Load the chat model" }), onClick: onReload };
   }
-  const stopped = status.state === "paused" || status.state === "blocked" || status.state === "finished" || status.state === "question";
+  const stopped = halted || status.state === "finished";
   return (
     <div className={`stage-rail__panel lead-status lead-status--${status.state}`} data-testid="lead-status">
-      <p className="sr-only" role="status" aria-live="polite">{`${name} · ${said}`}</p>
+      <p className="sr-only" role="status" aria-live="polite">{`${name}${where} · ${said}`}</p>
       <p className="stage-rail__message">
         <strong>{name}</strong>
-        {" · "}
+        {`${where} · `}
         {leadSentence(t, status, pause, facts)}
         {left && status.active ? (
           <span className="lead-status__grant">
@@ -174,6 +183,14 @@ export function LeadStatusLine({
           })}
         </p>
       ) : null}
+      {status.state === "finished" && draftClips > 0 ? (
+        <p className="muted-text lead-status__lines" data-testid="run-drafts">
+          {t("lead.status.drafts", {
+            defaultValue: "{n, plural, one {# clip is draft size. Export can make it again at full size.} other {# clips are draft size. Export can make them again at full size.}}",
+            n: draftClips,
+          })}
+        </p>
+      ) : null}
       <span className="lead-status__buttons">
         {button ? (
           <button type="button" className="primary-button stage-rail__button" disabled={busy} onClick={button.onClick}>{button.label}</button>
@@ -189,22 +206,31 @@ export function LeadStatusLine({
           </button>
         ) : null}
       </span>
-      {stopped && (picks.length > 0 || notes.length > 0) ? (
-        <ul className="lead-status__notes" aria-label={t("lead.notes.title", { defaultValue: "Notes" })} data-testid="run-notes">
+      {halted && pause?.details ? <RunDetails key={pause.details} text={pause.details} /> : null}
+      {stopped && picks.length > 0 ? (
+        <p className="lead-status__picks" data-testid="run-picks">
+          {t("lead.notes.picksTitle", { defaultValue: "Writer's picks:" })}
           {picks.map((pick) => {
             const step = stepNames?.[pick.step] ?? pick.step;
-            const text = t("lead.notes.picks", {
+            const text = t("lead.notes.pickOn", { defaultValue: "{step} ({n})", step, n: pick.n });
+            const title = t("lead.notes.picks", {
               defaultValue: "{n, plural, one {# Writer's pick} other {# Writer's picks}} on {step}",
               n: pick.n, step,
             });
-            return (
-              <li key={pick.step}>
-                {onStep ? <button type="button" className="lead-link" onClick={() => onStep(pick.step)}>{text}</button> : text}
-              </li>
-            );
+            return onStep
+              ? <button key={pick.step} type="button" className="lead-link" onClick={() => onStep(pick.step)} title={title}>{text}</button>
+              : <span key={pick.step} title={title}>{text}</span>;
           })}
-          {notes.map((note, index) => <li key={`note-${index}`}>{noteText(t, note)}</li>)}
-        </ul>
+        </p>
+      ) : null}
+      {stopped && notes.length > 0 ? (
+        // Folded, so the card stays small on every step; open when a shot failed, which needs the owner.
+        <details className="lead-status__notes" data-testid="run-notes" open={notes.some((note) => note.code === "failed")}>
+          <summary>{t("lead.notes.count", { defaultValue: "{n, plural, one {# note} other {# notes}}", n: notes.length })}</summary>
+          <ul>
+            {notes.map((note, index) => <li key={`note-${index}`}>{noteText(t, note)}</li>)}
+          </ul>
+        </details>
       ) : null}
     </div>
   );

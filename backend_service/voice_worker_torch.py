@@ -19,14 +19,17 @@ from __future__ import annotations
 import atexit
 import json
 import os
+import platform
 import secrets
+import shutil
 import socket
 import subprocess
+import sysconfig
 import time
 import urllib.request
 from typing import Any, Callable
 
-_model: dict[str, Any] = {"key": None, "model": None}
+_model: dict[str, Any] = {"key": None, "model": None, "note": None}
 _server: dict[str, Any] = {"gguf": None, "process": None, "port": None, "key": None}
 
 # Orpheus prompt framing and audio-code tokens (canopyai/Orpheus-TTS): start of human turn, end of text, end of
@@ -39,7 +42,7 @@ CODEBOOK = 4096
 
 
 def unload() -> None:
-    _model["key"], _model["model"] = None, None
+    _model["key"], _model["model"], _model["note"] = None, None, None
     try:
         _qwen_fast().clear_prompts()
     except ImportError:
@@ -123,11 +126,34 @@ def speed_up_qwen(model: Any) -> None:
         print(f"Qwen3-TTS: the fast code predictor is off: {exc}", file=sys.stderr)
 
 
+def voxcpm_compiler_note(system: str | None = None, environ: dict[str, str] | None = None,
+                         which: Callable[[str], str | None] = shutil.which, include_dir: str | None = None) -> str | None:
+    """Linux only: why VoxCPM2 cannot be compiled here, or None. Its speed-up (``torch.compile``) builds a small C file
+    against ``Python.h`` with ``$CC``, else gcc, else clang, and without them the model does not load at all. Windows
+    needs none: PyTorch leaves the speed-up out by itself."""
+    if (system or platform.system()) != "Linux":
+        return None
+    if not (os.environ if environ is None else environ).get("CC") and not (which("gcc") or which("clang")):
+        missing, install = "a C compiler", "Ubuntu or Debian: sudo apt install build-essential; Fedora: sudo dnf install gcc"
+    elif not os.path.isfile(os.path.join(include_dir or sysconfig.get_paths()["include"], "Python.h")):
+        missing, install = "the Python development package", "Ubuntu or Debian: sudo apt install python3-dev; Fedora: sudo dnf install python3-devel"
+    else:
+        return None
+    return (f"VoxCPM2 runs without its speed-up because this computer lacks {missing}. To get it, install that "
+            f"({install}) and restart the app.")
+
+
+def load_note() -> str | None:
+    """What the person should know about how the current model was loaded."""
+    return _model["note"]
+
+
 def _load(family: str, source: str, device: str) -> Any:
     key = (family, source, device)
     if _model["key"] == key:
         return _model["model"]
     unload()
+    note = None
     if family == "chatterbox-turbo":
         from chatterbox.tts_turbo import ChatterboxTurboTTS  # type: ignore[import-not-found]
 
@@ -148,10 +174,12 @@ def _load(family: str, source: str, device: str) -> Any:
     elif family == "voxcpm2":
         from voxcpm import VoxCPM  # type: ignore[import-not-found]
 
-        model = VoxCPM(voxcpm_model_path=source, zipenhancer_model_path=None, enable_denoiser=False, device=device)
+        note = voxcpm_compiler_note()
+        model = VoxCPM(voxcpm_model_path=source, zipenhancer_model_path=None, enable_denoiser=False, device=device,
+                       **({"optimize": False} if note else {}))
     else:
         raise ValueError(f"No GPU engine for {family!r}.")
-    _model["key"], _model["model"] = key, model
+    _model["key"], _model["model"], _model["note"] = key, model, note
     return model
 
 
@@ -221,7 +249,8 @@ def readable_audio(path: str, decode: Callable[[str, str], None] = _decode_to_wa
 
 
 def chatterbox_call(model: Any, request: dict[str, Any]) -> tuple[Any, int]:
-    """Chatterbox-Turbo and V3 through chatterbox-tts; the reference clip goes in as a file path."""
+    """Chatterbox-Turbo and V3 through chatterbox-tts; the reference clip goes in as a file path. The library keeps a
+    clip's voice on the model and speaks the next request without a clip with it, so the built-in voice is put back."""
     kwargs: dict[str, Any] = {}
     if request.get("refAudioPath"):
         kwargs["audio_prompt_path"] = readable_audio(str(request["refAudioPath"]))
@@ -234,7 +263,11 @@ def chatterbox_call(model: Any, request: dict[str, Any]) -> tuple[Any, int]:
         })
     else:
         kwargs.update({"temperature": 0.8, "top_p": 0.95, "repetition_penalty": 1.2})
-    audio = model.generate(str(request["text"]), **kwargs)
+    built_in = getattr(model, "conds", None)
+    try:
+        audio = model.generate(str(request["text"]), **kwargs)
+    finally:
+        model.conds = built_in  # never the cloned person's voice for the next plain request
     return _numpy(audio), int(getattr(model, "sr", 24_000))
 
 

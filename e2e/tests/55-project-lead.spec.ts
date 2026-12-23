@@ -202,13 +202,13 @@ for (const size of SIZES) {
       const posts: string[] = [];
       await mockLead(page, project.id, current, posts);
       await openProject(page, project.name, "Pictures");
-      await expect(statusLine(page)).toContainText("Making clip 2 of 3 · about 6 min left. The lead is resting.");
+      await expect(statusLine(page)).toContainText("Making clip 2 of 3 · about 6 min left. The writer is resting.");
       await expect(statusLine(page)).toContainText("Keeps going by itself · 5 h 40 min left.");
       await expect(header(page)).toContainText("Doing the rest · Clips");
       // A screen reader is told the sentence alone: the minutes left and the buttons are outside the live region.
       const said = statusLine(page).locator("[aria-live]");
       await expect(said).toHaveCount(1);
-      await expect(said).toHaveText("Do the rest · Making clip 2 of 3. The lead is resting.");
+      await expect(said).toHaveText("Do the rest · Making clip 2 of 3. The writer is resting.");
       await stepLineKept(page);
       await noLead(page);
       expect(await sideways(page)).toBeLessThanOrEqual(0);
@@ -262,7 +262,7 @@ for (const size of SIZES) {
       current.state = "reloadFailed";
       await expect(statusLine(page)).toContainText("Paused: the chat model did not load again.", { timeout: 15_000 });
       await expect(card(page).getByRole("button", { name: "Load the model again" })).toBeVisible();
-      await expect(statusLine(page)).not.toContainText("RuntimeError");
+      await expect(statusLine(page)).toContainText("Command buffer execution failed: Insufficient Memory"); // why (ST-9)
 
       // No model and no render behind it: never "after the render" (design review B1), and the fix is to get one.
       current.state = "noModel";
@@ -290,14 +290,16 @@ for (const size of SIZES) {
       await expect(statusLine(page)).toContainText("Everything before Export is done.");
       await expect(doTheRest(page)).toBeDisabled();
       const notes = card(page).getByTestId("run-notes");
+      await notes.getByText("2 notes").click(); // folded (ST-17)
       await expect(notes).toContainText("2 pictures were made without the cast picture: the pictures model cannot use one.");
       await expect(notes).toContainText("Shot 1 took 3 tries.");
       expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-card-finished`);
-      await notes.getByRole("button", { name: "1 Writer's pick on Pictures" }).click();
+      await card(page).getByTestId("run-picks").getByRole("button", { name: "Pictures (1)" }).click();
       await expect(page.locator("#project-panel-pictures")).toBeVisible();
       await card(page).getByRole("button", { name: "Export" }).click();
       await expect(page.locator("#project-panel-export")).toBeVisible();
+      await expect(card(page).getByRole("button", { name: "Export" })).toHaveCount(0); // it is open (ST-16)
       // Put away: it stays away for this run after a reload.
       await card(page).getByRole("button", { name: "Dismiss" }).click();
       await expect(card(page)).toHaveCount(0);
@@ -312,12 +314,12 @@ for (const size of SIZES) {
       await mockLead(page, project.id, current);
       await openProject(page, project.name, "Pictures");
       const note = page.locator(".lead-hold-note");
-      await expect(note).toContainText("While the lead works, making, exporting and loading a chat model are off.");
+      await expect(note).toContainText("While Do the rest works, making, exporting and loading a chat model are off.");
       const pictures = page.locator("#project-panel-pictures");
       // Making is off, with the lead's reason as the title; a shot's editor still opens, so editing stays possible.
       const more = pictures.getByRole("button", { name: "More pictures" }).first();
       await expect(more).toBeDisabled();
-      await expect(more).toHaveAttribute("title", "The lead is making clip 2 of 3.");
+      await expect(more).toHaveAttribute("title", "Do the rest is making clip 2 of 3.");
       await expect(pictures.getByRole("button", { name: "More settings" }).first()).toBeEnabled();
       await expect(pictures.getByRole("button", { name: "Write the words" })).toBeEnabled();
       await shoot(page, `${size.name}-hold-drafts`);
@@ -326,7 +328,7 @@ for (const size of SIZES) {
       // The chat model is only put down for the render: no amber notice, no Load.
       await openProjectTab(page, "Shots");
       await expect(page.getByText("No chat model is loaded.")).toHaveCount(0);
-      await expect(page.locator(".plan-model")).toContainText("The lead has the chat model.");
+      await expect(page.locator(".plan-model")).toContainText("Do the rest is using the chat model.");
       await expect(page.getByRole("button", { name: "Redo all shots" })).toBeDisabled();
       expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-hold-shots`);
@@ -385,7 +387,7 @@ for (const size of SIZES) {
       await openApp(page);
       await openTab(page, "Chat", "Chat");
       const banner = page.locator(".chat-studio-banner");
-      await expect(banner).toContainText("This chat used the Studio tools. They now work inside a project, where the project lead makes the film.");
+      await expect(banner).toContainText("This chat used the Studio tools. They now work inside a project, where Do the rest for me makes the film.");
       await expect(page.locator(".message-bubble--keep-going")).toContainText("Next step: render the clips.");
       expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-old-studio-thread`);

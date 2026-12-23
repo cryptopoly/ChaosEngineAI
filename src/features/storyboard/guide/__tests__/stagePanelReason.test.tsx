@@ -10,16 +10,18 @@ import type { ProjectTabId } from "../../projectRoute";
 import type { RailStage } from "../stageLogic";
 import { StagePanel } from "../StagePanel";
 
-const project = {
+const pictured = { takes: [{ id: "t1", still: "media/a/t1/still.png", clip: null }], activeTake: "t1" };
+/** A film with one failed shot: a clip can only be made again for one that has its picture. */
+const film = (id: "pictures" | "clips") => ({
   id: "p1", revision: 1, defaults: {},
-  shots: [{ id: "a", status: "failed", startFrom: "generate", stillPrompt: "a harbour", takes: [], locked: false }],
-} as unknown as StoryboardProject;
+  shots: [{ id: "a", status: "failed", startFrom: "generate", stillPrompt: "a harbour", takes: [], locked: false, ...(id === "clips" ? pictured : {}) }],
+}) as unknown as StoryboardProject;
 
 function line(id: "pictures" | "clips", action: StoryboardGuideAction, currentTab: ProjectTabId): string {
   const shown = { stage: { id, status: "needs-attention", message: "1 did not render.", action }, look: "attention" } as unknown as RailStage;
   const guide = { stages: [shown.stage], readiness: { stops: [] }, failures: [{ shotId: "a", kind: id === "clips" ? "clip" : "still" }] } as unknown as StoryboardGuide;
   const story = { busy: false, batch: null, startBatch: vi.fn(), resumeBatch: vi.fn() };
-  return renderToStaticMarkup(<StagePanel shown={shown} guide={guide} project={project} story={story} onTab={vi.fn()} currentTab={currentTab} />);
+  return renderToStaticMarkup(<StagePanel shown={shown} guide={guide} project={film(id)} story={story} onTab={vi.fn()} currentTab={currentTab} />);
 }
 
 describe("why nothing can be made", () => {

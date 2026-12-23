@@ -7,7 +7,8 @@ import { useTranslation } from "react-i18next";
 import type { StoryboardFailure, StoryboardProject, StoryboardQuality, StoryboardShot, VariationCount } from "../../../../types";
 import { failureSentence } from "../../failureText";
 import type { TFn } from "../../qualityText";
-import { hasWords, makesPicture, pictureChoices, shotReferences, timesN, type MakingSlot, type PictureChoice, type TimeFigure } from "./makingLogic";
+import { hasWords, lostFiles, makesPicture, pictureChoices, shotReferences, timesN, type MakingSlot, type PictureChoice, type TimeFigure } from "./makingLogic";
+import { LostNote } from "./LostNote";
 import { FlowTile, MakingTile, MoreTile, RefStrip, timeText } from "./parts";
 import { WriterPick } from "../rest/DoTheRest";
 import { isWriterPick } from "../rest/restLogic";
@@ -42,6 +43,12 @@ export interface PictureRowProps {
   onGoShots: () => void;
   /** A run is live: its bar has the one clock, so the row shows no time of its own (review M3). */
   noClock?: boolean;
+  /** The shot lost its clip, and its picture's file is gone too (ST-7, `useLostPictures`). */
+  pictureLost?: boolean;
+  /** The picture may not match the words or the picture model (`guide.unsurePictures`, a film from before they were noted). */
+  unsure?: boolean;
+  /** The person says that the picture is right as it is. */
+  onKeep?: () => void;
 }
 
 export function PictureRow(props: PictureRowProps) {
@@ -54,12 +61,13 @@ export function PictureRow(props: PictureRowProps) {
   const off = makeOff ?? locked;
   // Why Variations is off, in a few words on the row (STUDIO-11).
   const moreWhy = makeOff !== null
-    ? makeOff === hold ? t("flow.make.whyLead", { defaultValue: "The lead is at work" }) : t("flow.pictures.more.whyModel", { defaultValue: "Needs a picture model" })
+    ? makeOff === hold ? t("flow.make.whyLead", { defaultValue: "Do the rest is running" }) : t("flow.pictures.more.whyModel", { defaultValue: "Needs a picture model" })
     : locked ? t("flow.make.whyLocked", { defaultValue: "The shot is locked" }) : null;
   const ownPicture = makesPicture(shot);
   const words = hasWords(shot);
   const made = choices.length > 0;
   const refs = shotReferences(project, shot);
+  const lost = ownPicture && (lostFiles(shot).picture || props.pictureLost === true);
 
   let body: React.ReactNode;
   if (shot.startFrom === "upload") {
@@ -85,7 +93,7 @@ export function PictureRow(props: PictureRowProps) {
         {choices.map((choice) => {
           const name = t("flow.pictures.tile.name", { defaultValue: "Picture {n}", n: choice.number });
           return (
-            <FlowTile key={choice.key} projectId={project.id} take={choice.take} kind="picture" name={name} picked={choice.picked}
+            <FlowTile key={choice.key} projectId={project.id} take={choice.take} kind="picture" name={name} picked={choice.picked} lost={lost && choice.picked}
               disabled={busy || hold !== null} disabledTitle={hold ?? undefined}
               badges={<>
                 {choice.draft ? <span className="badge warning">{t("flow.pictures.tile.draft", { defaultValue: "Small draft" })}</span> : null}
@@ -134,6 +142,24 @@ export function PictureRow(props: PictureRowProps) {
       </div>
       <div className="flow-make__meta">
         {body}
+        {lost ? (
+          <LostNote text={t("flow.missing.picture", { defaultValue: "The file of this picture is missing." })} onFind={props.onEdit}>
+            <button type="button" className="secondary-button" disabled={off !== null || busy || !words} title={off ?? undefined} onClick={props.onRetry}>
+              {t("flow.missing.makePicture", { defaultValue: "Make a new picture" })}
+            </button>
+          </LostNote>
+        ) : null}
+        {props.unsure && !lost && slots.length === 0 ? (
+          <div className="callout warning flow-make__notice" role="note">
+            <span>{t("flow.pictures.row.unsure", { defaultValue: "This picture may not match the shot's words or the picture model: they may have changed after it was made." })}</span>
+            <button type="button" className="secondary-button" disabled={off !== null || busy || !words} title={off ?? undefined} onClick={props.onRetry}>
+              {t("flow.missing.makePicture", { defaultValue: "Make a new picture" })}
+            </button>
+            <button type="button" className="secondary-button" disabled={hold !== null || busy} title={hold ?? undefined} onClick={props.onKeep}>
+              {t("flow.pictures.row.keep", { defaultValue: "Keep this picture" })}
+            </button>
+          </div>
+        ) : null}
         {failure ? (
           <div className="callout warning flow-make__notice" role="note">
             <span>{failureSentence(tf, failure)}</span>

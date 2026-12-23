@@ -257,7 +257,8 @@ export async function redoStoryboard(projectId: string, revision: number): Promi
 export async function startStoryboardBatch(
   projectId: string,
   options: {
-    revision: number; what?: StoryboardBatchWhat; shotIds?: string[]; force?: boolean;
+    /** Null starts it for the project as it is now, whatever its revision. */
+    revision: number | null; what?: StoryboardBatchWhat; shotIds?: string[]; force?: boolean;
     /** Variations: null or absent makes them at the size of what they vary; true / false asks for draft / full size. */
     draft?: boolean | null;
     /** Variations only: how many per shot. */
@@ -487,6 +488,8 @@ export async function estimateStoryboardBatch(
     what: StoryboardBatchWhat; shotIds?: string[]; draft?: boolean | null; count?: VariationCount; takeId?: string;
     /** Shots not written yet, priced in place of `shotIds`: `shots` of `seconds` each, `refs` reference pictures a picture. */
     planned?: { shots: number; seconds: number; refs?: number };
+    /** Price the pictures as made after the style and cast pictures still to make (the whole film's price). */
+    referencesMade?: boolean;
   },
 ): Promise<StoryboardEstimate> {
   return await request("POST", `${base(projectId)}/estimate`, body, 30000);

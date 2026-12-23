@@ -136,7 +136,7 @@ describe("the How many popover", () => {
     expect(html).toContain("More clips from this picture");
     expect(html).toContain("From Picture 2");
     expect(html).toMatch(/checked="" value="2"/);
-    expect(html).toMatch(/<input type="radio" name="variations-s1-more-size" checked=""\/>Draft 640 x 360/);
+    expect(html).toMatch(/<input type="radio" name="variations-s1-more-size" checked=""\/>Draft 640 × 360/);
     expect(html).toContain("A draft is a sketch.");
     expect(html).toContain("About 2 min for 2.");
   });

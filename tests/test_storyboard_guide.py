@@ -236,7 +236,9 @@ class QualityTests(StoreCase):
                          ("draft", True, {"width": 640, "height": 384}, {"width": 640, "height": 384, "fps": 24}))
         self.assertEqual(q["staleShots"], [])
         project = self.op(project, "edit_project", defaults={"width": 1920, "height": 1080})
-        self.assertEqual(quality.quality(project)["staleShots"], [b])  # the final take is the old size; the draft's shape holds
+        q = quality.quality(project)
+        self.assertEqual((q["staleShots"], q["draftShots"]), ([], [a]))  # another size of the film's shape is no change (D0306)
+        self.assertEqual(q["smallerClips"], [{"shotId": b, "width": 1280, "height": 720}])
         project = self.op(project, "edit_project", defaults={"exportPreset": "9:16"})
         self.assertEqual(set(quality.quality(project)["staleShots"]), {a, b})
 
@@ -382,19 +384,19 @@ class FilmLengthTests(unittest.TestCase):
 
     def test_made_counts_only_the_shots_the_export_writes(self):
         length = guide.film_length(self.project())
-        self.assertEqual(length, {"made": 10.0, "planned": 26.0, "asked": 60, "leftOut": ["b", "d"]})
+        self.assertEqual(length, {"made": 10.0, "cards": 0.0, "planned": 26.0, "asked": 60, "leftOut": ["b", "d"]})
         self.assertEqual(compute_timeline(self.project()).total, 26.0)  # the timeline still counts every shot
 
     def test_the_title_and_end_cards_are_part_of_the_film(self):
         length = guide.film_length(self.project(titleCard=True, endCard=True, cardSeconds=2.0))
-        self.assertEqual(length["made"], 14.0)
+        self.assertEqual((length["made"], length["cards"]), (14.0, 4.0))  # ST-14: Export compares without the cards
 
     def test_with_no_clip_nothing_is_made_and_no_card_is_counted(self):
         from backend_service.storyboard.models import Project, Shot
 
         project = Project(id="0123456789abcdef", name="Film", shots=[Shot(id="a", seconds=5.0)])
         project = project.model_copy(update={"export": project.export.model_copy(update={"endCard": True})})
-        self.assertEqual(guide.film_length(project), {"made": 0.0, "planned": 5.0, "asked": None, "leftOut": ["a"]})
+        self.assertEqual(guide.film_length(project), {"made": 0.0, "cards": 0.0, "planned": 5.0, "asked": None, "leftOut": ["a"]})
 
 
 class GuideRouteTests(unittest.TestCase):
@@ -410,7 +412,7 @@ class GuideRouteTests(unittest.TestCase):
         response = self.client.post("/api/storyboard/projects", json={"name": "Night"}, headers=H)
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
-        self.assertEqual(set(body["guide"]), {"quality", "coverage", "failures", "readiness", "stages", "cast", "length", "lines", "noPicture", "unheard", "filmKey"})
+        self.assertEqual(set(body["guide"]), {"quality", "coverage", "failures", "readiness", "stages", "cast", "length", "lines", "noPicture", "unsurePictures", "unheard", "filmKey", "titleAsk"})
         pid = body["project"]["id"]
         response = self.client.get(f"/api/storyboard/projects/{pid}/guide", headers=H)
         self.assertEqual(response.status_code, 200, response.text)

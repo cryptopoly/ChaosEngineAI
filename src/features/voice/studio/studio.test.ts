@@ -82,6 +82,9 @@ describe("transcript helpers", () => {
       { start: 1, end: 2, text: "再见" },
     ];
     expect([joinedText(parts, "zh"), joinedText(parts, "en")]).toEqual(["你好再见", "你好 再见"]);
+    // Korean has spaces between its sentences.
+    const korean = ["오늘 날씨가 좋아요.", "산책하러 갈까요?"].map((text, n) => ({ start: n, end: n + 1, text }));
+    expect(joinedText(korean, "ko")).toBe("오늘 날씨가 좋아요. 산책하러 갈까요?");
   });
 
   it("rounds timestamps to whole milliseconds without overflowing", () => {
@@ -105,6 +108,13 @@ describe("speech parts", () => {
     const parts = splitSpeech(sentence.repeat(12));
     expect(parts.length).toBeGreaterThan(1);
     expect(parts.every((p) => p.text.length <= MAX_PART_CHARS && p.text.endsWith("."))).toBe(true);
+    for (const [word, end] of [["शब्द ", "।"], ["لفظ ", "۔"], ["كلمة ", "؟"]]) {
+      const text = `${word.repeat(150).trim()}${end} `.repeat(12);
+      const cut = splitSpeech(text);
+      expect(cut.length).toBeGreaterThan(1);
+      expect(cut.every((p) => p.text.length <= MAX_PART_CHARS && p.text.endsWith(end))).toBe(true);
+      expect(cut.map((p) => p.text).join(" ")).toBe(text.trim());
+    }
     const huge = splitSpeech("x".repeat(MAX_PART_CHARS * 2 + 5));
     expect(huge.map((p) => p.text.length)).toEqual([MAX_PART_CHARS, MAX_PART_CHARS, 5]);
   });

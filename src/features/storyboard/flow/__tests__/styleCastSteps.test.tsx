@@ -48,6 +48,7 @@ vi.mock("../style/candidatesApi", () => ({
 }));
 
 import { mountHook } from "../../__tests__/hookRunner";
+import { createTypedWords } from "../../typedWords";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { CastStep } from "../CastStep";
 import { RefCard } from "../cast/RefCard";
@@ -99,9 +100,21 @@ function project(extra: Partial<StoryboardProject["references"]> = {}, flow: Sto
   } as unknown as StoryboardProject;
 }
 
-function story() {
+/** The project's changes; typed words go through the same `op`, and a style they make is there after it. */
+function story(p: StoryboardProject = project()) {
+  const op = vi.fn(async (..._edit: unknown[]) => true);
+  const typed = createTypedWords({
+    projectId: "", failure: () => ({ kind: null, reason: null }), read: async () => p,
+    send: async (build) => {
+      const edit = build(p);
+      if (!edit || !(await op(...edit))) return null;
+      return edit[0] === "add_reference" ? { ...p, revision: p.revision + 1, references: { ...p.references, styles: [ref("r_style", { description: edit[1].description })] } } : p;
+    },
+  });
+  typed.see(p);
   return {
-    op: vi.fn(async () => true),
+    op,
+    typed,
     reload: vi.fn(async () => undefined),
     call: vi.fn(async (run: (id: string, revision: number) => Promise<unknown>) => {
       await run("0123456789abcdef", 3);
@@ -118,7 +131,7 @@ function job(extra: Partial<StoryboardCandidateJob> = {}): StoryboardCandidateJo
   };
 }
 
-function mountStep(Step: (props: FlowStepProps) => ReactNode, p: StoryboardProject, s = story()) {
+function mountStep(Step: (props: FlowStepProps) => ReactNode, p: StoryboardProject, s = story(p)) {
   const onTab = vi.fn();
   const props = { story: s as unknown as UseStoryboardResult, project: p, deps: { imageGallery: [] }, onTab } as unknown as FlowStepProps;
   const mounted = mountHook(() => Step(props) as El);
@@ -127,6 +140,7 @@ function mountStep(Step: (props: FlowStepProps) => ReactNode, p: StoryboardProje
     story: s,
     onTab,
     rerender: () => mounted.rerender(),
+    root: () => tree().props,
     button: (label: string) =>
       all(tree(), (el) => el.type === "button" && text(el.props.children as ReactNode).trim() === label)[0]?.props as
         { onClick: () => void; disabled?: boolean } | undefined,
@@ -137,6 +151,8 @@ function mountStep(Step: (props: FlowStepProps) => ReactNode, p: StoryboardProje
 }
 
 beforeEach(() => {
+  vi.stubGlobal("document", new EventTarget());
+  vi.stubGlobal("window", new EventTarget());
   for (const fn of [api.request, api.list, api.get, api.cancel, api.price, api.style, api.suggest, api.describe, api.addReference, api.upload]) fn.mockReset();
   api.list.mockResolvedValue([]);
   api.price.mockResolvedValue({ count: 4, model: "klein", modelName: "FLUX 3 Klein", width: 1024, height: 576, references: [], note: null,
@@ -148,7 +164,6 @@ beforeEach(() => {
 describe("the Style step", () => {
   it("starts with no style: Make waits for words, and the writer writes them into a new style", async () => {
     api.style.mockResolvedValue({ text: "Carved wood puppets, amber light.", model: "Qwen", seconds: 3 });
-    api.addReference.mockResolvedValue({ project: project({ styles: [ref("r_style", { description: "Carved wood puppets, amber light." })] }) });
     const step = mountStep(StyleStep, project());
     expect(step.button("Make 4 pictures")!.disabled).toBe(true);
     expect(step.text()).toContain("No style pictures yet. Write the style in words, then make 4.");
@@ -156,8 +171,53 @@ describe("the Style step", () => {
     await flush();
     await flush();
     expect(api.style).toHaveBeenCalledWith("0123456789abcdef");
-    expect(api.addReference).toHaveBeenCalledWith("0123456789abcdef", 3, { kind: "style", name: "", description: "Carved wood puppets, amber light." });
+    expect(step.story.op).toHaveBeenCalledWith("add_reference", { kind: "style", name: "", description: "Carved wood puppets, amber light." });
     expect(step.textarea().value).toBe("Carved wood puppets, amber light.");
+  });
+
+  it("Make right after typing makes one style with the words, then its pictures", async () => {
+    const step = mountStep(StyleStep, project());
+    step.textarea().onChange({ target: { value: "wood and moss" } });
+    await flush();
+    step.textarea().onBlur();
+    step.button("Make 4 pictures")!.onClick();
+    await flush();
+    await flush();
+    expect(step.story.op.mock.calls).toEqual([["add_reference", { kind: "style", name: "", description: "wood and moss" }]]);
+    expect(api.addReference).not.toHaveBeenCalled();
+    expect(api.request).toHaveBeenCalledWith("0123456789abcdef", { refId: "r_style", count: 4, prompt: "wood and moss" });
+  });
+
+  it("a double click on Make asks for the pictures once", async () => {
+    const step = mountStep(StyleStep, project());
+    step.textarea().onChange({ target: { value: "wood and moss" } });
+    await flush();
+    step.textarea().onBlur();
+    const make = step.button("Make 4 pictures")!;
+    make.onClick();
+    make.onClick();
+    await flush();
+    await flush();
+    expect(step.story.op).toHaveBeenCalledTimes(1);
+    expect(api.request).toHaveBeenCalledTimes(1);
+  });
+
+  it("two pictures dropped one after the other make one style, before there is one", async () => {
+    let answer: (value: unknown) => void = () => undefined;
+    api.upload.mockResolvedValueOnce({ handle: "upload:one.png" }).mockResolvedValueOnce({ handle: "upload:two.png" });
+    api.addReference.mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+    const step = mountStep(StyleStep, project());
+    const drop = () => (step.root().onDrop as (event: unknown) => void)({
+      preventDefault: vi.fn(), stopPropagation: vi.fn(), dataTransfer: { files: [new File(["x"], "own.png", { type: "image/png" })] },
+    });
+    drop();
+    drop();
+    await flush();
+    answer({ project: project({ styles: [ref("r_new")] }) });
+    await flush();
+    await flush();
+    expect(api.addReference).toHaveBeenCalledTimes(1);
+    expect(step.story.op.mock.calls).toEqual(["one", "two"].map((name) => ["add_own_candidate", { refId: "r_new", source: `upload:${name}.png` }]));
   });
 
   it("makes N pictures from the words, then N more; the count chips change N", async () => {
@@ -248,11 +308,12 @@ describe("the Cast step", () => {
   });
 
   it("a card in no shot says so beside Remove; a card that is not the first keeps a quiet Make", () => {
+    const s = story() as unknown as UseStoryboardResult;
     const skipper = ref("r_c", { name: "Skipper", description: "an old sailor" });
-    const html = renderToStaticMarkup(mountHook(() => RefCard({ story: story() as unknown as UseStoryboardResult, project: project({ characters: [skipper] }), reference: skipper, kind: "character", onOwnPicture: vi.fn(), inNoShot: true }) as El).now);
+    const html = renderToStaticMarkup(mountHook(() => RefCard({ story: s, project: project({ characters: [skipper] }), reference: skipper, kind: "character", onOwnPicture: vi.fn(), inNoShot: true }) as El).now);
     expect(html).toContain("Skipper is in none of the shots, so the film does not wait for this picture.");
     expect(html).toMatch(/class="secondary-button"[^>]*><svg[^]*?Make 4 pictures/);
-    const first = renderToStaticMarkup(mountHook(() => RefCard({ story: story() as unknown as UseStoryboardResult, project: project({ characters: [skipper] }), reference: skipper, kind: "character", onOwnPicture: vi.fn(), primary: true }) as El).now);
+    const first = renderToStaticMarkup(mountHook(() => RefCard({ story: s, project: project({ characters: [skipper] }), reference: skipper, kind: "character", onOwnPicture: vi.fn(), primary: true }) as El).now);
     expect(first).toMatch(/class="primary-button"[^>]*><svg/);
     expect(first).not.toContain("in none of the shots");
   });
@@ -264,7 +325,7 @@ describe("the Cast step", () => {
 });
 
 describe("a character card", () => {
-  function mountCard(p: StoryboardProject, reference: StoryboardReference, s = story()) {
+  function mountCard(p: StoryboardProject, reference: StoryboardReference, s = story(p)) {
     const mounted = mountHook(() => RefCard({ story: s as unknown as UseStoryboardResult, project: p, reference, kind: "character", onOwnPicture: vi.fn() }) as El);
     return {
       story: s,
@@ -288,6 +349,17 @@ describe("a character card", () => {
     await flush();
     await flush();
     expect(api.request).toHaveBeenCalledWith("0123456789abcdef", { refId: "r_e", count: 4, prompt: "young elf, green eyes" });
+  });
+
+  it("a double click on Make asks for the pictures once", async () => {
+    const elara = ref("r_e", { name: "Elara", description: "young elf, green eyes" });
+    const card = mountCard(project({ characters: [elara] }), elara);
+    const make = card.button("Make 4 pictures");
+    make.onClick();
+    make.onClick();
+    await flush();
+    await flush();
+    expect(api.request).toHaveBeenCalledTimes(1);
   });
 
   it("warns when no style is picked, and Describe writes the look", async () => {
@@ -394,9 +466,18 @@ describe("a picture model that is on the disk and not used", () => {
     missing: ["Klein is downloaded."], waiting };
   const style = ref("r_style", { description: "wood" });
   const elara = ref("r_e", { name: "Elara", description: "young elf" });
+  // One story per mount: a new one on every drawing has new typed words, which draw the step again without end.
   const steps = {
-    Style: () => mountHook(() => StyleStep({ story: story() as unknown as UseStoryboardResult, project: project({ styles: [style] }), deps: { imageGallery: [] }, onTab: vi.fn() } as unknown as FlowStepProps) as El),
-    Cast: () => mountHook(() => RefCard({ story: story() as unknown as UseStoryboardResult, project: project({ characters: [elara] }), reference: elara, kind: "character", onOwnPicture: vi.fn() }) as El),
+    Style: () => {
+      const film = project({ styles: [style] });
+      const s = story(film) as unknown as UseStoryboardResult;
+      return mountHook(() => StyleStep({ story: s, project: film, deps: { imageGallery: [] }, onTab: vi.fn() } as unknown as FlowStepProps) as El);
+    },
+    Cast: () => {
+      const film = project({ characters: [elara] });
+      const s = story(film) as unknown as UseStoryboardResult;
+      return mountHook(() => RefCard({ story: s, project: film, reference: elara, kind: "character", onOwnPicture: vi.fn() }) as El);
+    },
   };
   const make = (step: { now: El }) =>
     all(step.now, (el) => el.type === "button" && text(el.props.children as ReactNode).trim() === "Make 4 pictures")[0].props as { onClick: () => void; disabled: boolean };

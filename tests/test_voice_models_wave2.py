@@ -428,9 +428,36 @@ class WorkerCallTests(unittest.TestCase):
         self.assertEqual(model.calls[1]["sample_rate"], 24_000)
         self.assertEqual(model._conds, "builtin")  # never the cloned voice for the next plain request
 
+    def test_the_memory_a_sentence_used_is_given_back_once_its_audio_is_copied(self) -> None:
+        import numpy as np
+
+        buffers = np.array([0.1, 0.2], dtype=np.float32)  # what MLX hands out; its cache is emptied after the copy
+        mx = types.ModuleType("mlx.core")
+        mx.clear_cache = mock.Mock(side_effect=lambda: buffers.fill(0))
+        with mock.patch.dict(sys.modules, {"mlx.core": mx}):
+            samples = wm._collect(types.SimpleNamespace(audio=part) for part in (buffers[:1], buffers[1:]))
+        mx.clear_cache.assert_called_once()
+        np.testing.assert_allclose(samples, [0.1, 0.2], rtol=1e-6)
+
+    def test_the_builtin_voice_is_back_after_a_cloned_sentence_that_fails(self) -> None:
+        class Failing(FakeModel):
+            def generate(self, text, **kwargs):
+                super().generate(text, **kwargs)
+                raise RuntimeError("out of memory")
+
+        mx = types.ModuleType("mlx.core")
+        mx.array = lambda value: value
+        with mock.patch.dict(sys.modules, {"mlx": types.ModuleType("mlx"), "mlx.core": mx}):
+            for family in ("chatterbox-turbo", "chatterbox"):
+                model = Failing(conds="builtin")
+                with self.subTest(family=family), self.assertRaises(RuntimeError):
+                    wm.synthesize(model, {"family": family, "text": "Hi.", "refAudioPath": "/clip.wav"}, decode)
+                self.assertEqual(model._conds, "builtin")
+
     def test_chatterbox_sends_language_expression_guidance(self) -> None:
         mx = types.ModuleType("mlx.core")
         mx.array = lambda value: ("mx", value)
+        mx.clear_cache = lambda: None
         with mock.patch.dict(sys.modules, {"mlx": types.ModuleType("mlx"), "mlx.core": mx}):
             model = FakeModel(conds=None)
             with self.assertRaisesRegex(ValueError, "voice sample"):

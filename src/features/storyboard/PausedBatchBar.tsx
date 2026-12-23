@@ -58,6 +58,7 @@ export function PausedBatchBar({
   progress: raw = null,
   busy = false,
   hold = null,
+  lost = false,
   onResume,
   onCancel,
 }: {
@@ -66,6 +67,8 @@ export function PausedBatchBar({
   busy?: boolean;
   /** Why Resume is off: the lead holds the project. */
   hold?: string | null;
+  /** The files of the shots it has left are gone (`runLostFiles`): there is nothing to resume, only a run to clear. */
+  lost?: boolean;
   onResume: () => void;
   onCancel: () => void;
 }) {
@@ -79,15 +82,26 @@ export function PausedBatchBar({
     <div className="batch-bar batch-bar--paused" role="status" aria-live="polite">
       <div className="batch-bar__text">
         <strong>{pausedTitle(tf, batch)}</strong>
-        <span>{pausedReasonText(tf, reason)}</span>
+        <span>
+          {lost
+            ? t("flow.run.lost", { defaultValue: "The files of its shots cannot be found, so it cannot go on. Bring the files back, or clear it and make them again on each shot." })
+            : pausedReasonText(tf, reason)}
+        </span>
         <span className="batch-bar__count">
           {pausedCountText(tf, batch, { done, left, total })}
-          {eta != null
+          {eta != null && !lost
             ? ` · ${t("board.pause.timeLeft", { defaultValue: "about {time} left", time: formatDuration(tf, eta) })}`
             : ""}
         </span>
       </div>
       <progress className="batch-bar__meter" max={Math.max(1, total)} value={done} aria-hidden="true" />
+      {lost ? (
+        <div className="batch-bar__actions">
+          <button type="button" className="secondary-button" disabled={busy} title={t("flow.run.clearTitle", { defaultValue: "Removes this run. What is made stays." })} onClick={onCancel}>
+            {t("flow.run.clear", { defaultValue: "Clear" })}
+          </button>
+        </div>
+      ) : (
       <div className="batch-bar__actions">
         <button type="button" className="primary-button" disabled={busy || left === 0 || hold !== null} title={hold ?? undefined} onClick={onResume}>
           {t("board.pause.resume", { defaultValue: "Resume" })}
@@ -96,6 +110,7 @@ export function PausedBatchBar({
           {t("flow.run.stop", { defaultValue: "Stop the rest" })}
         </button>
       </div>
+      )}
     </div>
   );
 }

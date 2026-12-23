@@ -1274,7 +1274,8 @@
       "troubleshootBody": "Reinstalar vuelve a ejecutar toda la instalación. Quitar libera espacio en disco; el dictado, la lectura en voz alta, las llamadas y el Estudio de voz se detienen hasta que se vuelva a instalar.",
       "updateFeatures": "Actualiza el entorno de voz para las llamadas de voz en el Chat y las etiquetas de hablante en las transcripciones (añade unos 40 MB de modelos; uno o dos minutos).",
       "workerOnly": "el proceso de voz, aún sin modelo",
-      "removeConfirmSetup": "¿Quitar el entorno de voz{size}? El dictado, la lectura en voz alta, las llamadas de voz y el Estudio de voz dejan de funcionar hasta que se instale de nuevo. Los modelos de voz a texto y de habla descargados, las voces clonadas y la Biblioteca se conservan."
+      "removeConfirmSetup": "¿Quitar el entorno de voz{size}? El dictado, la lectura en voz alta, las llamadas de voz y el Estudio de voz dejan de funcionar hasta que se instale de nuevo. Los modelos de voz a texto y de habla descargados, las voces clonadas y la Biblioteca se conservan.",
+      "updateTorch": "Este entorno de voz tiene PyTorch {version}, que las voces rápidas en inglés y las voces clonadas no pueden usar. La actualización vuelve a poner una versión que funciona."
     },
     "chatVoices": {
       "chooseRead": "Elige la voz que lee las respuestas de Chat",
@@ -1828,7 +1829,8 @@
       "note": "También se guarda en esta carpeta una copia con el nombre del título.",
       "libraryOnly": null,
       "change": null
-    }
+    },
+    "aceMusicTime": "Los creadores de ACE Music midieron este tiempo en un M5 Max. Otros Mac tardan más, algunos más de diez veces más."
   },
   "audioPlayer": {
     "timeOf": "{current} de {total}"
@@ -1872,7 +1874,7 @@
       "automaticFast": "Automático: el más rápido ({name})",
       "automaticLook": "Automático: mantiene el aspecto de un personaje ({name})",
       "automaticQuality": "Automático: la mejor calidad ({name})",
-      "stillTime": "{name}: unos {time} por imagen fija a {width} x {height}"
+      "stillTime": "{name}: unos {time} por imagen fija a {width} × {height}"
     },
     "editor": {
       "discard": "Descartar cambios",
@@ -2054,10 +2056,10 @@
       "draftTimed": "Generar borradores · unos {time}",
       "withClips": "Borradores con clips",
       "draftPer": "Unos {time} por borrador.",
-      "draftTitleChoose": "Imágenes fijas rápidas con {model} a {width} x {height}. Elige para el final los planos que te gusten y luego ejecuta la pasada final.",
+      "draftTitleChoose": "Imágenes fijas rápidas con {model} a {width} × {height}. Elige para el final los planos que te gusten y luego ejecuta la pasada final.",
       "finalChosenTimed": "Pasada final de {n, plural, one {# plano elegido} other {# planos elegidos}} · unos {time}",
       "finalChosen": "Pasada final de {n, plural, one {# plano elegido} other {# planos elegidos}}",
-      "finalChosenTitle": "Vuelve a generar cada plano elegido con {model} a {width} x {height} y luego su clip a partir de la nueva imagen fija.",
+      "finalChosenTitle": "Vuelve a generar cada plano elegido con {model} a {width} × {height} y luego su clip a partir de la nueva imagen fija.",
       "chooseHint": "Usa «Elegir para el final» en un plano para incluirlo en la pasada final."
     },
     "preview": {
@@ -2205,7 +2207,7 @@
         "pickLabel": "Modelo de chat que cargar",
         "using": "El guionista: {name}",
         "vision": "· lee tus imágenes",
-        "leadHas": "El líder tiene el modelo de chat. Queda libre otra vez cuando el líder termina."
+        "leadHas": "«Hacer el resto» está usando el modelo de chat. Queda libre otra vez cuando termine."
       },
       "proposal": {
         "confirmTitle": "¿Reemplazar los planos?",
@@ -2444,7 +2446,6 @@
         "review": "Primero revisas el corte; todavía no se crea nada.",
         "cutAgain": "Volver a cortar la canción"
       },
-      "cutSongIntoShots": "Cortar la canción en planos",
       "lipSyncRange": "Un plano de {min} s o más puede tener sincronía labial. Su clip dura de {clipMin} a {clipMax} s: a un plano de menos de {clipMin} s se le añade silencio para completarlo.",
       "noteRough": "El tempo, los beats y las secciones se estiman a partir de los ataques y el volumen; revísalos al oído y edita las secciones si hace falta.",
       "noteHint": "El tempo es el del tema de la biblioteca de música con el que se creó; los beats se colocan sobre él.",
@@ -2460,7 +2461,19 @@
       "putBack": "Restaurarlo",
       "retry": "Reintentar",
       "keepLatest": "Conservar la última versión",
-      "discard": "Descartar mi texto"
+      "discard": "Descartar mi texto",
+      "other": {
+        "title": "Este texto también cambió en otro lugar",
+        "note": "Tus palabras se quedan en el campo y se guardan. El otro texto:",
+        "use": "Usar este texto",
+        "keepMine": "Conservar el mío"
+      },
+      "changed": "El texto ha cambiado desde que escribiste el tuyo.",
+      "left": "La página se cerró antes de guardarlo.",
+      "tooLong": "Es demasiado largo: caben {n, number} caracteres como máximo.",
+      "tooMany": "Ya hay {n} aquí, el máximo posible.",
+      "now": "Ahora",
+      "yours": "El tuyo, sin guardar"
     },
     "chip": {
       "noCharacterTitle": "No hay ningún personaje en este plano, así que su imagen se crea sin ninguno. Abre el plano para añadir uno.",
@@ -2689,7 +2702,7 @@
       "methodNeedsAddon": "El complemento Escalar no está instalado, así que la exportación no se iniciará con esta opción. Instálalo, o elige Estiramiento estándar.",
       "methodOpenUpscale": "Abrir la pestaña Escalar",
       "anyway": "Exportar de todos modos",
-      "whyLead": "Exportar está desactivado hasta que el líder termine.",
+      "whyLead": "Exportar está desactivado hasta que «Hacer el resto» termine.",
       "shape": "Formato",
       "shapeLine": "{shape} · {width} × {height} px, según lo fijado en Resumen.",
       "changeShape": "Exportar en otro formato",
@@ -3562,18 +3575,21 @@
       "offline": "Empezar está desactivado hasta que responda el motor de la app.",
       "short": "Escribe unas palabras más para empezar."
     },
-    "openHint": "Abre la Vista general de la película con tus palabras como brief. No se renderiza nada hasta que lo pidas."
+    "openHint": "Abre la Vista general de la película con tus palabras como brief. No se renderiza nada hasta que lo pidas.",
+    "unnamed": "Una película"
   },
   "lead": {
     "backToFilm": "Volver a {film}",
     "notes": {
-      "title": "Notas",
       "castWords": "{n, plural, one {# imagen se hizo} other {# imágenes se hicieron}} sin la imagen del reparto: el modelo de imágenes no puede usar una.",
       "castNotMade": "{n, plural, one {# imagen se hizo} other {# imágenes se hicieron}} antes de la imagen del reparto, así que el reparto entró solo como palabras.",
       "tries": "El plano {shot} necesitó {tries} intentos.",
       "failed": "{n, plural, one {El plano {list} falló y aún necesita revisión.} other {Los planos {list} fallaron y aún necesitan revisión.}}",
       "picks": "{n, plural, one {# elección del escritor} other {# elecciones del escritor}} en {step}",
-      "noMusicGet": "La película no tiene música: nada en este equipo puede hacerla todavía. Consigue un modelo de música y su paquete en Música."
+      "noMusicGet": "La película no tiene música: nada en este equipo puede hacerla todavía. Consigue un modelo de música y su paquete en Música.",
+      "picksTitle": "Elecciones del escritor:",
+      "pickOn": "{step} ({n})",
+      "count": "{n, plural, one {# nota} other {# notas}}"
     },
     "status": {
       "setup": "Esperando a que revises los ajustes.",
@@ -3581,7 +3597,7 @@
       "renderingEta": "Haciendo {what} · quedan unos {minutes} min.",
       "rendering": "Haciendo {what}.",
       "renderingPlain": "Hay un render en marcha.",
-      "resting": "El líder está descansando.",
+      "resting": "El escritor está descansando.",
       "thinking": "Pensando el siguiente paso…",
       "question": "Tiene una pregunta para ti.",
       "finished": "La película está terminada.",
@@ -3589,9 +3605,10 @@
       "export": "Exportar",
       "carrying": "Sigue solo · quedan {hours} h {minutes} min.",
       "stop": "Detener",
-      "lines": "{inClip, plural, one {# línea se dice en su clip} other {# líneas se dicen en sus clips}} por las personas de la imagen; {voice, plural, =0 {ninguna la lee una voz.} one {# la lee una voz.} other {# las lee una voz.}}"
+      "lines": "{inClip, plural, one {# línea se dice en su clip} other {# líneas se dicen en sus clips}} por las personas de la imagen; {voice, plural, =0 {ninguna la lee una voz.} one {# la lee una voz.} other {# las lee una voz.}}",
+      "finishing": "Deteniendo. Primero se termina lo que se está haciendo; después no empieza nada más.",
+      "drafts": "{n, plural, one {# clip tiene tamaño de borrador. En Exportar puedes volver a hacerlo a tamaño completo.} other {# clips tienen tamaño de borrador. En Exportar puedes volver a hacerlos a tamaño completo.}}"
     },
-    "name": "Líder",
     "pause": {
       "short": {
         "other": "En pausa.",
@@ -3605,7 +3622,7 @@
         "declined": "En pausa: rechazaste el plan.",
         "unanswered": "En pausa: un plan quedó sin respuesta.",
         "long": "En pausa: lleva trabajando mucho tiempo.",
-        "stuck": "En pausa: el líder está atascado.",
+        "stuck": "En pausa: el escritor está atascado.",
         "owner": "En pausa: necesita tu decisión.",
         "stalled": "En pausa: un render dejó de avanzar.",
         "failed": "En pausa: falló el modelo de chat.",
@@ -3621,11 +3638,11 @@
       }
     },
     "hold": {
-      "making": "El líder está haciendo {what}.",
-      "rendering": "El líder tiene un render en marcha.",
-      "waiting": "El líder espera tu visto bueno en Resumen.",
-      "working": "El líder está trabajando.",
-      "note": "Mientras el líder trabaja, no se puede hacer, exportar ni cargar un modelo de chat. Aún puedes editar el texto, el orden y el reparto."
+      "making": "«Hacer el resto» está haciendo {what}.",
+      "rendering": "«Hacer el resto» tiene un render en marcha.",
+      "waiting": "«Hacer el resto» espera tu visto bueno en Resumen.",
+      "working": "«Hacer el resto» está trabajando.",
+      "note": "Mientras «Hacer el resto» trabaja, no se puede hacer, exportar ni cargar un modelo de chat. Aún puedes editar el texto, el orden y el reparto."
     },
     "what": {
       "pictures": "las imágenes",
@@ -3928,7 +3945,7 @@
       "needBrief": "Primero escribe unas palabras sobre la película en Resumen.",
       "writingShots": "Escribiendo los planos…",
       "add": "Añadir un plano",
-      "kept": "El director del proyecto escribió {n, plural, one {# plano} other {# planos}} para esta película.",
+      "kept": "El escritor escribió {n, plural, one {# plano} other {# planos}} para esta película.",
       "keptUse": "Usarlos",
       "keptDrop": "Descartar",
       "landedRedo": "Planos nuevos: {n, plural, one {# plano} other {# planos}}, {seconds} s. Cambia los que quieras; Deshacer recupera los anteriores.",
@@ -3947,8 +3964,12 @@
       "uncastAdd": "{count, plural, one {Añadir a {names} al reparto} other {Añadirlos al reparto}}",
       "clipMade": null,
       "whyBrief": null,
-      "whyLead": null,
-      "whyWriter": null
+      "whyLead": "«Hacer el resto» está en marcha",
+      "whyWriter": null,
+      "redoAsk": "¿Escribir de nuevo todos los planos?",
+      "redoLoses": "Lo que se hizo para los planos actuales sale de la película con ellos: {pictures, plural, =0 {ninguna imagen} one {# imagen} other {# imágenes}} y {clips, plural, =0 {ningún clip} one {# clip} other {# clips}}. Deshacer lo recupera todo.",
+      "nowLocked": "El plano {n} está bloqueado.",
+      "nowUnlocked": "El plano {n} está desbloqueado."
     },
     "timeline": {
       "automatic": "Automático",
@@ -4079,7 +4100,6 @@
         "draftClips": "Clips borrador",
         "fullClips": "Clips a tamaño completo",
         "music": "Música",
-        "noShots": "Cuando estén escritos los planos",
         "noModel": "Desconocido: no hay modelo instalado",
         "unknown": "Aún no se sabe",
         "measured": "Medido",
@@ -4092,10 +4112,13 @@
         "note": "Medido: de las tomas que este proyecto ya hizo en este ordenador. Estimado: calculado, aún no cronometrado aquí.",
         "musicNote": "Los tiempos de la música vienen de las cifras del propio modelo.",
         "noLength": "Cuando la película tenga duración",
-        "waitLength": null,
+        "waitLength": "Los tiempos aparecen aquí cuando la película tenga una duración.",
         "waitModel": null,
-        "waitShots": null,
-        "waitTimes": null
+        "waitTimes": null,
+        "pricing": "Calculando…",
+        "atLeast": "al menos {time}",
+        "songMusic": "La canción adjunta: nada que crear",
+        "planned": "Aún no hay ningún plano escrito: los tiempos son para {n, plural, one {# plano previsto} other {# planos previstos}}."
       },
       "glance": {
         "title": "La película hasta ahora",
@@ -4121,7 +4144,10 @@
         "otherRange": "Una película dura de 5 a 600 segundos.",
         "size": "Tamaño",
         "sizeNote": "Lo que este ordenador puede hacer con el modelo de clips. {width} × {height}.",
-        "lengthUnset": null
+        "lengthUnset": null,
+        "titleWanted": "El guion pide una tarjeta de título. Ponle aquí el título a la película y aparecerá en la tarjeta.",
+        "titleOnCard": "Una tarjeta de título muestra este nombre. Ponle aquí el título a la película.",
+        "titleFromBrief": "La tarjeta final muestra este nombre, tomado de tu guion. Cámbialo aquí si la película tiene otro título."
       },
       "template": {
         "title": "Lista de planos",
@@ -4189,7 +4215,13 @@
         "uncast": "{names} {count, plural, one {aparece en {n, plural, one {# plano} other {# planos}} y no está en el reparto} other {aparecen en {n, plural, one {# plano} other {# planos}} y no están en el reparto}}, así que una cara puede cambiar de un plano a otro.",
         "castInNoShot": "{name} no está en ningún plano.",
         "noPicture": "{n, plural, one {El plano {shots} tiene un clip hecho solo con palabras, sin imagen del plano,} other {Los planos {shots} tienen clips hechos solo con palabras, sin imagen del plano,}} así que ahí no se usaron las imágenes del reparto ni del estilo: caras y lugares pueden cambiar. Haz sus imágenes y luego vuelve a hacer sus clips.",
-        "unheard": "{n, plural, one {Puede que el plano {shots} no diga sus líneas:} other {Puede que los planos {shots} no digan sus líneas:}} el clip se hizo dos veces y sus palabras seguían sin oírse bien. En Clips, haz que las lea una voz o rehaz el clip."
+        "unheard": "{n, plural, one {Puede que el plano {shots} no diga sus líneas:} other {Puede que los planos {shots} no digan sus líneas:}} el clip se hizo dos veces y sus palabras seguían sin oírse bien. En Clips, haz que las lea una voz o rehaz el clip.",
+        "unsurePictures": "{n, plural, one {Puede que la imagen del plano {shots} no coincida con sus palabras o con el modelo de imagen.} other {Puede que las imágenes de los planos {shots} no coincidan con sus palabras o con el modelo de imagen.}} En Imágenes, haz una nueva o consérvala.",
+        "smaller": "{n, plural, one {# clip se hizo} other {# clips se hicieron}} a {sizes}, antes de que la película pasara a {width} × {height}. Hazlos a tamaño completo o expórtalos tal como están.",
+        "lengthCards": "Las tarjetas de título y final suman {length}.",
+        "silentLines": "{n, plural, one {# línea no tiene voz, así que queda muda en la película.} other {# líneas no tienen voz, así que quedan mudas en la película.}}",
+        "noTitle": "El guion pide una tarjeta de título y la película aún no tiene título, así que la tarjeta queda fuera. Ponle nombre en el resumen.",
+        "noTitleOn": "Una tarjeta de título muestra «{text}», que describe la película pero no es su título. Ponle nombre en el resumen."
       },
       "level": {
         "stop": "Impide la exportación:",
@@ -4223,7 +4255,9 @@
         "takes": "Las {n} tomas",
         "retry": "Reintentar",
         "words": "Editar las palabras",
-        "allTakes": "Todas las imágenes y clips ({n})"
+        "allTakes": "Todas las imágenes y clips ({n})",
+        "unsure": "Puede que esta imagen no coincida con las palabras del plano o con el modelo de imagen: quizá cambiaron después de hacerla.",
+        "keep": "Conservar esta imagen"
       },
       "goShots": "Ir a Planos",
       "tile": {
@@ -4276,7 +4310,8 @@
       "goClips": "Ir a Clips",
       "noWordsNote": "{n, plural, one {El plano {shots} aún no tiene texto, así que Crear lo omite.} other {Los planos {shots} aún no tienen texto, así que Crear los omite.}}",
       "lockedNote": "{n, plural, one {# plano bloqueado no tiene imagen: Crear lo omite.} other {# planos bloqueados no tienen imagen: Crear los omite.}}",
-      "writeWords": "Escribir el texto"
+      "writeWords": "Escribir el texto",
+      "referencesOnTop": "Las imágenes de estilo y reparto que faltan se suman a esto."
     },
     "clips": {
       "row": {
@@ -4342,7 +4377,7 @@
       "doingPlain": "Haciendo el resto",
       "stop": "Detener",
       "nothingLeft": "Todos los pasos antes de Exportar están hechos.",
-      "leadAtWork": "El líder está trabajando en esta película.",
+      "leadAtWork": "«Hacer el resto» está trabajando en esta película.",
       "title": "Hace los pasos que faltan, en orden, y toma la primera imagen de cada uno. Se detiene antes de Exportar.",
       "writerPick": "Elección del escritor",
       "writerPickTitle": "Elegido por «Haz el resto por mí». Elige otro para cambiarlo.",
@@ -4393,13 +4428,18 @@
         "voiceModel": "Voces",
         "voicesPicked": "se eligen cuando se dicen las frases",
         "soundModel": "Sonido",
-        "inClip": "{n, plural, one {# línea la dicen} other {# líneas las dicen}} en los clips las personas de la imagen, con su propia voz; solo las líneas del narrador y las dichas fuera de plano las lee una voz."
+        "inClip": "{n, plural, one {# línea la dicen} other {# líneas las dicen}} en los clips las personas de la imagen, con su propia voz; solo las líneas del narrador y las dichas fuera de plano las lee una voz.",
+        "reading": "Leyendo lo que queda por hacer…",
+        "musicWorkPlain": "hace la música y la coloca",
+        "totalAtLeast": "al menos {time}",
+        "totalAtLeastPlus": "al menos {time}, más la escritura",
+        "notCounted": "Sin contar, porque no se sabe el tiempo: {steps}."
       },
       "name": "Hacer el resto",
       "needsBrief": "Escribe primero el briefing en Resumen: el resto se crea a partir de él.",
       "whyBrief": null,
       "whyDone": null,
-      "whyLead": null
+      "whyLead": "«Hacer el resto» está en marcha"
     },
     "run": {
       "makingPictures": "Generando imágenes",
@@ -4417,7 +4457,10 @@
       "pausedBoth": "Imágenes y clips en pausa",
       "pausedPicturesCount": "{done} de {total} imágenes hechas, faltan {left}",
       "pausedClipsCount": "{done} de {total} clips hechos, faltan {left}",
-      "toMake": "faltan {n}"
+      "toMake": "faltan {n}",
+      "lost": "Faltan los archivos de los planos, así que la tanda no puede seguir. Recupera los archivos, o quita la tanda y vuelve a hacerlos en cada plano.",
+      "clear": "Quitar",
+      "clearTitle": "Quita esta tanda. Lo hecho se queda."
     },
     "lines": {
       "failed": "No se pudieron decir las frases.",
@@ -4450,7 +4493,8 @@
         "pastEnd": "{n, plural, one {# línea hablada pasa} other {# líneas habladas pasan}} del final de la película, así que se cortan {seconds} s de voz. Acorta las líneas en Planos o vuelve a hacer esos clips: un clip rehecho se alarga para sus líneas, hasta 8 s.",
         "pastShot": "Las líneas {n, plural, one {de # plano pasan de su final} other {de # planos pasan de su final}} y se oyen sobre el plano siguiente. Acorta las líneas en Planos o vuelve a hacer esos clips: un clip rehecho se alarga para sus líneas, hasta 8 s."
       },
-      "inClip": "Dicha en el clip"
+      "inClip": "Dicha en el clip",
+      "said": "{who}: {words}"
     },
     "checks": {
       "label": "Antes de crearlo",
@@ -4525,8 +4569,18 @@
       "remake": null
     },
     "make": {
-      "whyLead": null,
+      "whyLead": "«Hacer el resto» está en marcha",
       "whyLocked": null
+    },
+    "missing": {
+      "badge": "Falta el archivo",
+      "find": "Buscar el archivo",
+      "picture": "Falta el archivo de esta imagen.",
+      "makePicture": "Crear una imagen nueva",
+      "clip": "Falta el archivo de este clip.",
+      "makeClip": "Crear un clip nuevo",
+      "both": "Faltan los archivos de este clip y de su imagen. Vuelve a crear primero la imagen.",
+      "footage": "Falta el archivo de tu metraje."
     }
   },
   "colourFinish": {

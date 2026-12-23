@@ -41,6 +41,7 @@ function NameField({ name, disabled, onRename }: { name: string; disabled: boole
   const [editing, setEditing] = useState(false);
   const unsaved = useUnsavedText("project:name", {
     text: value,
+    saved: name,
     dirty: editing && value.trim() !== name,
     send: (text) => onRename(text),
     restore: setValue,

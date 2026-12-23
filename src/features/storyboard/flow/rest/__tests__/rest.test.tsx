@@ -24,7 +24,8 @@ import { leadSentence } from "../../../lead/LeadStatusLine";
 import { leadStatus } from "../../../lead/leadStatus";
 import type { UseLeadResult } from "../../../lead/useLead";
 import { DoTheRest, WriterChip } from "../DoTheRest";
-import { GUESSED_CAST, LINE_SECONDS, plannedShots, priceRow, RestDialog, restTotal } from "../RestDialog";
+import { GUESSED_CAST, plannedShots } from "../../overview/filmPrice";
+import { LINE_SECONDS, priceRow, RestDialog, restTotal } from "../RestDialog";
 import { isWriterPick, linesSecondsPer, restControl, restHours, restNeeds, restProblems, restRows, restVoiceNames } from "../restLogic";
 
 const t = ((key: string, options: Record<string, unknown> = {}) =>
@@ -84,7 +85,7 @@ const readyOk: LeadReady = {
 };
 const chatLoaded = { chatModels: [{ key: "q", label: "Qwen" }], preferredChatModel: "q", loadedChatModel: "Qwen", onLoadChatModel: vi.fn() } as never;
 const shell = { stepNames: names, project: film, ready: readyOk, chat: chatLoaded };
-const allTodo: RestPlan = { current: "style", steps: (["style", "cast", "shots", "pictures", "clips", "timeline"] as const).map((id) => ({ id, state: "todo" as const })) };
+const allTodo: RestPlan = { current: "style", steps: (["style", "cast", "shots", "pictures", "clips", "timeline"] as const).map((id) => ({ id, state: "todo" as const, ...(id === "shots" ? { writes: true } : {}) })) };
 
 describe("restControl", () => {
   it("starts, runs at a step, has nothing left, or waits for the lead", () => {
@@ -178,11 +179,34 @@ describe("the confirm dialog", () => {
       .toEqual([{ step: "cast", work: { kind: "writeCast" } }]);
   });
 
-  it("needs the writer for everything but the picks, and says which model is missing", () => {
-    const picksOnly = restRows({ current: "style", steps: [{ id: "style", state: "todo" }] }, film, 40);
+  it("counts what the backend says is made again: a new picture for a shot that has one, a full-size clip again", () => {
+    const again: RestPlan = { current: "pictures", steps: [
+      { id: "pictures", state: "todo", shotIds: ["b"] }, { id: "clips", state: "todo", draftIds: [], fullIds: ["a", "b"] }] };
+    expect(restRows(again, film, 40).map((row) => row.work)).toEqual([
+      { kind: "pictures", shotIds: ["b"] }, { kind: "clips", draftIds: [], fullIds: ["a", "b"] }]);
+  });
+
+  it("does not say everything is done before the steps left are read", () => {
+    const html = renderToStaticMarkup(
+      <RestDialog project={film} rest={undefined} stepNames={names} ready={null} chat={chatLoaded} hours={2} onStart={vi.fn()} onCancel={vi.fn()} />,
+    );
+    expect(html).toContain("Reading what is left to do…");
+    expect(html).not.toContain("Every step before Export is done.");
+    expect(html).not.toContain(">Start<");
+  });
+
+  it("needs the writer only for words to write, and says which model is missing", () => {
+    const picks: RestPlan = { current: "style", steps: [{ id: "style", state: "todo" }] };
+    const picksOnly = restRows(picks, film, 40);
     expect(restNeeds(picksOnly)).toEqual({ writer: false, pictures: false, clips: false });
     const all = restRows(allTodo, film, 40);
     expect(restNeeds(all)).toEqual({ writer: true, pictures: true, clips: true });
+    // Pictures and clips made again from words that are there, and the music: no chat model.
+    const again: RestPlan = { current: "pictures", steps: [{ id: "shots", state: "done" }, { id: "pictures", state: "todo", shotIds: ["b"] },
+      { id: "clips", state: "todo", draftIds: [], fullIds: ["b"] }, { id: "timeline", state: "todo" }] };
+    const noChat = { chatLoaded: false, chatInstalled: 0, preferredChat: null, ready: readyOk };
+    expect(restNeeds(restRows(again, film, 40))).toEqual({ writer: false, pictures: true, clips: true });
+    expect(restProblems(restRows(again, film, 40), noChat)).toEqual([]);
     const none = { chatLoaded: false, chatInstalled: 0, preferredChat: null, ready: { ...readyOk, lines: [
       { id: "pictures", level: "stop", code: "not-installed" }, { id: "clips", level: "stop", code: "missing" }] } as LeadReady };
     expect(restProblems(all, none).map((p) => p.kind)).toEqual(["noWriter", "noPictures", "noClips"]);
@@ -248,27 +272,28 @@ describe("the confirm dialog", () => {
       ...film, plan: { brief: "Ada and Felix take a swarm.", filmSeconds: 10 }, shots: [],
       references: { styles: [], characters: [], places: [] },
     } as unknown as StoryboardProject;
-    expect(plannedShots(bare)).toEqual({ shots: 2, seconds: 5, refs: 1 + GUESSED_CAST });
+    expect(plannedShots(bare)).toEqual({ shots: 2, seconds: 5, refs: GUESSED_CAST });
     const rows = restRows(allTodo, bare, 20);
     expect(rows.map((row) => row.work.kind)).toEqual(["describeStyle", "writeCast", "writeShots", "pictures", "clips", "music"]);
     const times = await Promise.all(rows.map((row) => priceRow(row, bare)));
     expect(times.map((time) => time?.seconds ?? null)).toEqual([40, 80, null, 80, 150, 72]);
-    expect(batch).toHaveBeenCalledWith("p1", { what: "still", planned: { shots: 2, seconds: 5, refs: 3 } });
-    expect(batch).toHaveBeenCalledWith("p1", { what: "clip", draft: true, planned: { shots: 2, seconds: 5 } });
+    expect(batch).toHaveBeenCalledWith("p1", { what: "still", draft: false, planned: { shots: 2, seconds: 5, refs: 2 } });
+    expect(batch).toHaveBeenCalledWith("p1", { what: "clip", draft: true, planned: { shots: 2, seconds: 5, refs: 2 } });
     expect(music).toHaveBeenCalledWith("ace", 20, 1, undefined, null, true);
-    expect(restTotal(rows, times)).toEqual({ seconds: 422, plus: true });
+    expect(restTotal(rows, times)).toEqual({ seconds: 422, writing: true, unknown: [] });
     vi.restoreAllMocks();
   });
 
-  it("adds the writing to the total only when the writer has work or a step has no price", () => {
+  it("adds the writing to the total only when the writer has work, and names the steps with no price (ST-12)", () => {
     const renders = [
       { step: "style", work: { kind: "pick", step: "style", n: 1 } },
       { step: "pictures", work: { kind: "pictures", shotIds: ["a"] } },
     ] as never;
-    expect(restTotal(renders, [null, { seconds: 50, measured: true }])).toEqual({ seconds: 50, plus: false });
+    expect(restTotal(renders, [null, { seconds: 50, measured: true }])).toEqual({ seconds: 50, writing: false, unknown: [] });
     expect(restTotal(renders, [null, null])).toBeNull();
-    const unknownClips = [...(renders as unknown[]), { step: "clips", work: { kind: "clips", draftIds: ["a"], fullIds: [] } }] as never;
-    expect(restTotal(unknownClips, [null, { seconds: 50, measured: true }, null])).toEqual({ seconds: 50, plus: true });
+    const clips = { step: "clips", work: { kind: "clips", draftIds: ["a"], fullIds: [] } };
+    const unknownClips = [...(renders as unknown[]), clips] as never;
+    expect(restTotal(unknownClips, [null, { seconds: 50, measured: true }, null])).toEqual({ seconds: 50, writing: false, unknown: [clips] });
   });
 });
 
@@ -288,7 +313,7 @@ describe("the dialog's lines and voices (polish review M8)", () => {
     const silent = { step: "timeline", work: { kind: "lines", n: 3, speech: "No voice is ready." } } as never;
     expect(await priceRow(silent, film)).toBeNull();
     expect(restTotal([silent, { step: "pictures", work: { kind: "pictures", shotIds: ["a"] } }] as never, [null, { seconds: 50, measured: true }]))
-      .toEqual({ seconds: 50, plus: false });
+      .toEqual({ seconds: 50, writing: false, unknown: [] });
     expect(state).toHaveBeenCalledTimes(1);
     vi.restoreAllMocks();
   });

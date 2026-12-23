@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.storyboard import ffmpeg_bin
-from backend_service.storyboard.media import MediaError, inside
+from backend_service.storyboard.media import MediaError, check_there, inside, make_dir
 from backend_service.storyboard.models import Project
 
 PROXY_DIR = "cache/proxies"
@@ -77,13 +77,16 @@ def proxy_args(src: Path, out: Path) -> list[str]:
 
 def _make(src: Path, out: Path) -> None:
     tmp = out.with_name(f".{out.stem}.part.mp4")
+    folder = out.parents[PROXY_DIR.count("/") + 1]
     try:
+        check_there(folder)  # deleted while it waited its turn
         result = subprocess.run([ffmpeg_bin.ffmpeg_exe(), *proxy_args(src, tmp)], capture_output=True, timeout=4 * 3600)
         if result.returncode != 0 or not tmp.is_file() or tmp.stat().st_size == 0:
             raise RuntimeError("ffmpeg failed")
+        check_there(folder)
         os.replace(tmp, out)
         state = None
-    except (OSError, subprocess.SubprocessError, RuntimeError):
+    except (OSError, ValueError, subprocess.SubprocessError, RuntimeError):
         state = "failed"
     finally:
         tmp.unlink(missing_ok=True)
@@ -148,7 +151,7 @@ def proxies(project: Project, folder: Path, make: bool = True) -> dict[str, dict
             out[take.clip] = {"state": "ready", "proxy": f"{PROXY_DIR}/{path.name}"}
             continue
         if make:
-            target.mkdir(parents=True, exist_ok=True)
+            make_dir(folder, PROXY_DIR)
             _queue(src, path)
         with _lock:
             state = _state.get(str(path), "pending" if make else "none")

@@ -148,7 +148,11 @@ def _collect(results: Any) -> Any:
     parts = [np.asarray(result.audio, dtype=np.float32).reshape(-1) for result in results]
     if not parts:
         raise RuntimeError("The speech model produced no audio.")
-    return np.concatenate(parts)
+    audio = np.concatenate(parts)
+    # MLX keeps the memory of a finished sentence for itself; VoxCPM2 never gives it back, so it grew with the text.
+    if (mx := sys.modules.get("mlx.core")) is not None:
+        mx.clear_cache()
+    return audio
 
 
 def _rate(model: Any) -> int:

@@ -41,6 +41,8 @@ export interface SetupInput {
   installed: boolean;
   /** The installed runtime lacks something this version provides (an update, or no turn detection for calls). */
   needsUpdate: boolean;
+  /** The installed runtime has a part the quick and cloned voices cannot use; its update puts that right. */
+  voicesBroken?: boolean;
   /** The add-ons the backend offers here; it lists the GPU ones only where this GPU can install them. */
   extras: Array<{ id: string; installed: boolean }>;
   /** Kokoro's files are on disk (an older backend lists no Kokoro add-on). */
@@ -123,7 +125,8 @@ function speechModelTask(task: "natural" | "clone", input: SetupInput): SetupTas
   if (input.lane === "portable" && !offered(input, "speech-gpu")) return { task, state: "unavailable", reason: { kind: "needs-gpu" } };
   const pick = task === "natural" ? naturalModelPick(input) : cloneModelPick(input);
   if ("reason" in pick) return { task, state: "unavailable", reason: pick.reason };
-  const parts = [...basePart(input).filter((p) => p.id === "runtime"), ...addonPart(input, "speech-gpu")];
+  const base = basePart(input).filter((p) => p.id === "runtime" || (task === "clone" && input.voicesBroken));
+  const parts = [...base, ...addonPart(input, "speech-gpu")];
   if ("download" in pick) parts.push(modelPart(task === "natural" ? "natural-model" : "clone-model", pick.download));
   // Size unknown until the list arrives: the model still counts as missing.
   if ("unknown" in pick) parts.push({ id: task === "natural" ? "natural-model" : "clone-model", gb: null });
@@ -134,7 +137,7 @@ function speechModelTask(task: "natural" | "clone", input: SetupInput): SetupTas
 export function setupTasks(input: SetupInput): SetupTaskState[] {
   const runtimeOnly = basePart(input).filter((p) => p.id === "runtime");
   const kokoroExtra = offered(input, "kokoro");
-  const quickParts = [...runtimeOnly, ...(kokoroExtra ? addonPart(input, "kokoro") : [])];
+  const quickParts = [...(input.voicesBroken ? basePart(input) : runtimeOnly), ...(kokoroExtra ? addonPart(input, "kokoro") : [])];
   // An older backend without the Kokoro add-on: the quick voices came with the runtime.
   if (!kokoroExtra && input.installed && !input.ttsModelInstalled) quickParts.push({ id: "kokoro", gb: ADDON_GB.kokoro });
 

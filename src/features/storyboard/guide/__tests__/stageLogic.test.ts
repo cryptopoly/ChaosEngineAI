@@ -8,7 +8,8 @@ import type {
   StoryboardStageStatus,
   StoryboardStages,
 } from "../../../../types";
-import { isMusicVideo, isProjectTab, markMusicVideo, MUSIC_VIDEO_KEY, PROJECT_TABS } from "../../projectRoute";
+import { mountHook } from "../../__tests__/hookRunner";
+import { isMusicVideo, isProjectTab, markMusicVideo, MUSIC_VIDEO_KEY, PROJECT_TABS, useMusicVideoList } from "../../projectRoute";
 import { PROJECT_TEMPLATES, templateById } from "../../projectTemplates";
 import { scoreLine } from "../ScoreAction";
 import { batchArgs, batchRuns, currentStage, destinationOf, focusSongSection, normalizeStageId, opensSongSection, railStages, shownStage, STAGE_IDS, visibleStages } from "../stageLogic";
@@ -94,7 +95,7 @@ describe("action code to destination", () => {
     expect(destinationOf("make-clips")).toEqual({ kind: "batch", batch: "missing", tab: "clips" });
     expect(destinationOf("make-final")).toEqual({ kind: "batch", batch: "final", tab: "clips" });
     expect(destinationOf("remake-stale")).toEqual({ kind: "batch", batch: "stale", tab: "clips" });
-    expect(destinationOf("retry-failed")).toEqual({ kind: "batch", batch: "failed", tab: "pictures" });
+    expect(destinationOf("retry-failed")).toEqual({ kind: "batch", batch: "failed-pictures", tab: "pictures" });
     expect(destinationOf("retry-failed", "clips")).toEqual({ kind: "batch", batch: "failed", tab: "clips" });
   });
 });
@@ -152,9 +153,43 @@ describe("batch arguments", () => {
     expect(batchArgs("stale", project(shots), quality(["b"]))).toEqual({ what: "both", shotIds: ["a", "b"], force: false, draft: false });
   });
 
-  it("tries the failed shots again, like the card's Try again", () => {
-    expect(batchArgs("failed", project([shot("a", { status: "failed" }), shot("b")]), null)?.shotIds).toEqual(["a"]);
+  const pictured = (id: string, over: Partial<StoryboardShot> = {}) =>
+    made(id, "final", { takes: [{ id: `${id}-t`, still: "s.png", clip: null, hashes: {}, settings: {}, measuredSeconds: 4, createdAt: 0, origin: "generate", basis: null, renderPass: "final" }] as unknown as StoryboardShot["takes"], ...over });
+
+  it("Try them again on Pictures makes pictures only, and on Clips the clips at each shot's size (ST-6)", () => {
+    const shots = [
+      shot("a", { status: "failed" }), // its picture failed
+      pictured("b", { status: "failed", clipSize: "draft" }), // its clip failed
+      pictured("c", { status: "failed", clipSize: "full" }),
+      shot("d", { status: "failed", startFrom: "text", clipSize: "draft" }), // needs no picture: its clip failed
+      pictured("e", { status: "failed", locked: true }),
+      shot("f"),
+    ];
+    expect(destinationOf("retry-failed", "pictures")).toEqual({ kind: "batch", batch: "failed-pictures", tab: "pictures" });
+    expect(destinationOf("retry-failed", "clips")).toEqual({ kind: "batch", batch: "failed", tab: "clips" });
+    expect(batchRuns("failed-pictures", project(shots), null)).toEqual([{ what: "still", shotIds: ["a"], force: false, draft: false }]);
+    expect(batchRuns("failed", project(shots), null)).toEqual([
+      { what: "clip", shotIds: ["b", "d"], force: false, draft: true },
+      { what: "clip", shotIds: ["c"], force: false, draft: false },
+    ]);
     expect(batchArgs("failed", project([shot("b")]), null)).toBeNull();
+    expect(batchArgs("failed-pictures", project([shot("b")]), null)).toBeNull();
+  });
+
+  it("Make them again makes each changed shot at its own size, its picture first when that is behind too (ST-6)", () => {
+    const redone = made("b", "final", { status: "stale", clipSize: "draft" }); // only its clip is behind its picture
+    redone.takes[0] = { ...redone.takes[0], still: "s.png", clip: "c.mp4", hashes: { still: "new", clip: "c" }, settings: { clipStill: "old" } } as never;
+    const shots = [
+      made("a", "final", { status: "stale", clipSize: "draft" }),
+      redone,
+      made("c", "final", { status: "stale", clipSize: "full" }),
+      made("d", "final", { status: "stale", clipSize: "draft", startFrom: "previous-shot" }),
+    ];
+    expect(batchRuns("stale", project(shots), null)).toEqual([
+      { what: "still", shotIds: ["a"], force: false, draft: false },
+      { what: "clip", shotIds: ["a", "b", "d"], force: false, draft: true },
+      { what: "both", shotIds: ["c"], force: false, draft: false },
+    ]);
   });
 });
 
@@ -176,6 +211,41 @@ describe("which stages show", () => {
     expect(currentStage(block)).toBe("pictures");
     const attached = filmStages("pictures", { song: { applies: true, status: "done" } });
     expect(currentStage(attached, { musicVideo: true })).toBe("pictures");
+  });
+});
+
+describe("a music video by its shot list (ST-2)", () => {
+  it("shows Song and Lip sync without leading with Song", () => {
+    const block = filmStages("pictures");
+    expect(visibleStages(block.stages, { songStage: true }).map((s) => s.id)).toEqual(expect.arrayContaining(["song", "lipsync"]));
+    expect(currentStage(block, { songStage: true })).toBe("pictures");
+  });
+
+  it("is the pick on Overview, else what the backend reads from the brief, asked once per brief", async () => {
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (String(url).endsWith("/api/storyboard/projects/p1/shot-templates")) asked.push(String(url));
+      return new Response(JSON.stringify({ used: "music-video" }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }));
+    const film = (plan: Record<string, unknown>, song: unknown = null) => ({ id: "p1", plan, song }) as unknown as StoryboardProject;
+    let project: StoryboardProject | null = null;
+    const hook = mountHook(() => useMusicVideoList(project));
+    expect(hook.now).toBe(false);
+    project = film({ template: "music-video", brief: "" });
+    hook.rerender();
+    expect(hook.now).toBe(true);
+    project = film({ template: "none", brief: "A music video for my song" });
+    hook.rerender();
+    expect(hook.now).toBe(false);
+    expect(asked).toEqual([]);
+    project = film({ template: "auto", brief: "A music video for my song" });
+    hook.rerender();
+    await vi.waitFor(() => expect(hook.now).toBe(true));
+    project = film({ template: "auto", brief: "A music video for my song" });
+    hook.rerender();
+    expect(asked).toHaveLength(1);
+    hook.unmount();
+    vi.unstubAllGlobals();
   });
 });
 

@@ -1274,7 +1274,8 @@
       "troubleshootBody": null,
       "updateFeatures": null,
       "workerOnly": null,
-      "removeConfirmSetup": null
+      "removeConfirmSetup": null,
+      "updateTorch": null
     },
     "chatVoices": {
       "chooseRead": null,
@@ -1828,7 +1829,8 @@
       "note": null,
       "libraryOnly": null,
       "change": null
-    }
+    },
+    "aceMusicTime": null
   },
   "audioPlayer": {
     "timeOf": "{total}vo' {current}"
@@ -2444,7 +2446,6 @@
         "review": null,
         "cutAgain": null
       },
-      "cutSongIntoShots": null,
       "lipSyncRange": null,
       "noteRough": null,
       "noteHint": null,
@@ -2460,7 +2461,19 @@
       "putBack": null,
       "retry": null,
       "keepLatest": null,
-      "discard": null
+      "discard": null,
+      "other": {
+        "title": null,
+        "note": null,
+        "use": null,
+        "keepMine": null
+      },
+      "changed": null,
+      "left": null,
+      "tooLong": null,
+      "tooMany": null,
+      "now": null,
+      "yours": null
     },
     "chip": {
       "noCharacterTitle": null,
@@ -3562,18 +3575,21 @@
       "offline": null,
       "short": null
     },
-    "openHint": null
+    "openHint": null,
+    "unnamed": null
   },
   "lead": {
     "backToFilm": null,
     "notes": {
-      "title": null,
       "castWords": null,
       "castNotMade": null,
       "tries": null,
       "failed": null,
       "picks": null,
-      "noMusicGet": null
+      "noMusicGet": null,
+      "picksTitle": null,
+      "pickOn": null,
+      "count": null
     },
     "status": {
       "setup": null,
@@ -3589,9 +3605,10 @@
       "export": null,
       "carrying": null,
       "stop": null,
-      "lines": null
+      "lines": null,
+      "finishing": null,
+      "drafts": null
     },
-    "name": null,
     "pause": {
       "short": {
         "other": null,
@@ -3948,7 +3965,11 @@
       "clipMade": null,
       "whyBrief": null,
       "whyLead": null,
-      "whyWriter": null
+      "whyWriter": null,
+      "redoAsk": null,
+      "redoLoses": null,
+      "nowLocked": null,
+      "nowUnlocked": null
     },
     "timeline": {
       "automatic": null,
@@ -4079,7 +4100,6 @@
         "draftClips": null,
         "fullClips": null,
         "music": null,
-        "noShots": null,
         "noModel": null,
         "unknown": null,
         "measured": null,
@@ -4094,8 +4114,11 @@
         "noLength": null,
         "waitLength": null,
         "waitModel": null,
-        "waitShots": null,
-        "waitTimes": null
+        "waitTimes": null,
+        "atLeast": null,
+        "planned": null,
+        "pricing": null,
+        "songMusic": null
       },
       "glance": {
         "title": null,
@@ -4121,7 +4144,10 @@
         "otherRange": null,
         "size": null,
         "sizeNote": null,
-        "lengthUnset": null
+        "lengthUnset": null,
+        "titleWanted": null,
+        "titleOnCard": null,
+        "titleFromBrief": null
       },
       "template": {
         "title": null,
@@ -4189,7 +4215,13 @@
         "uncast": null,
         "castInNoShot": null,
         "noPicture": null,
-        "unheard": null
+        "unheard": null,
+        "unsurePictures": null,
+        "smaller": null,
+        "lengthCards": null,
+        "silentLines": null,
+        "noTitle": null,
+        "noTitleOn": null
       },
       "level": {
         "stop": null,
@@ -4223,7 +4255,9 @@
         "takes": null,
         "retry": null,
         "words": null,
-        "allTakes": null
+        "allTakes": null,
+        "unsure": null,
+        "keep": null
       },
       "goShots": null,
       "tile": {
@@ -4276,7 +4310,8 @@
       "goClips": null,
       "noWordsNote": null,
       "lockedNote": null,
-      "writeWords": null
+      "writeWords": null,
+      "referencesOnTop": null
     },
     "clips": {
       "row": {
@@ -4393,7 +4428,12 @@
         "voiceModel": null,
         "voicesPicked": null,
         "soundModel": null,
-        "inClip": null
+        "inClip": null,
+        "reading": null,
+        "musicWorkPlain": null,
+        "notCounted": null,
+        "totalAtLeast": null,
+        "totalAtLeastPlus": null
       },
       "name": null,
       "needsBrief": null,
@@ -4417,7 +4457,10 @@
       "pausedBoth": null,
       "pausedPicturesCount": null,
       "pausedClipsCount": null,
-      "toMake": null
+      "toMake": null,
+      "lost": null,
+      "clear": null,
+      "clearTitle": null
     },
     "lines": {
       "failed": null,
@@ -4450,7 +4493,8 @@
         "pastEnd": null,
         "pastShot": null
       },
-      "inClip": null
+      "inClip": null,
+      "said": null
     },
     "checks": {
       "label": null,
@@ -4527,6 +4571,16 @@
     "make": {
       "whyLead": null,
       "whyLocked": null
+    },
+    "missing": {
+      "badge": null,
+      "find": null,
+      "picture": null,
+      "makePicture": null,
+      "clip": null,
+      "makeClip": null,
+      "both": null,
+      "footage": null
     }
   },
   "colourFinish": {

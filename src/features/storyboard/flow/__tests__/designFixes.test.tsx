@@ -32,6 +32,7 @@ import { cardStatus, renderOf } from "../../useStoryboardProjects";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { batch, shot, take } from "../../variations/__tests__/fixtures";
 import { defaultPictureCount, makingSlots } from "../pictures/makingLogic";
+import { RunKeepsBatchProvider } from "../../lead/LeadHold";
 import { FlowTile, MakingTile, RunStrip } from "../pictures/parts";
 import { FilmSoFar } from "../overview/FilmSoFar";
 import { ShotRow } from "../shots/ShotRow";
@@ -148,6 +149,37 @@ describe("the run bar and the rows while a run is live (review M2, M3)", () => {
     expect(other).toContain("Clips paused: 2 to make");
     expect(other).toContain(">Go to Clips</button>");
     expect(other).not.toContain(">Resume</button>");
+  });
+
+  it("says a paused run in one line with no buttons while Do the rest holds the project: that run carries it on (ST-3)", () => {
+    const html = renderToStaticMarkup(<RunStrip story={story()} hold="A run is on." step="clips" onTab={vi.fn()} />);
+    expect(html).toContain("Clips paused: 2 to make");
+    expect(html).not.toContain("<button");
+  });
+
+  it("says it in one line with no buttons while the stopped run's card carries it on (ST-24)", () => {
+    const html = renderToStaticMarkup(<RunKeepsBatchProvider value><RunStrip story={story()} hold={null} step="clips" onTab={vi.fn()} /></RunKeepsBatchProvider>);
+    expect(html).toContain("Clips paused: 2 to make");
+    expect(html).not.toContain("<button");
+    const live = batch("clip", [{ kind: "clip", state: "running", shotId: "s1" }], { state: "running" });
+    const ending = renderToStaticMarkup(<RunKeepsBatchProvider value><RunStrip story={story(live)} hold={null} step="clips" onTab={vi.fn()} /></RunKeepsBatchProvider>);
+    expect(ending).toContain("Making clips");
+    expect(ending).not.toContain("<button");
+  });
+
+  it("offers to clear a paused run whose shots lost their files, never to resume it, also beside a run's card (ST-7)", () => {
+    const shots = (s2: string, s3: string) => [{ id: "s1", takes: [], status: "ready" }, { id: "s2", takes: [], status: s2 }, { id: "s3", takes: [], status: s3 }];
+    const strip = (s2: string, s3: string, kept = false) => renderToStaticMarkup(
+      <RunKeepsBatchProvider value={kept}>
+        <RunStrip story={{ ...story(), project: { shots: shots(s2, s3) } } as unknown as UseStoryboardResult} hold={null} step="clips" onTab={vi.fn()} />
+      </RunKeepsBatchProvider>);
+    for (const html of [strip("missing", "missing"), strip("missing", "missing", true)]) {
+      expect(html).toContain("The files of its shots cannot be found, so it cannot go on.");
+      expect(html).toContain(">Clear</button>");
+      expect(html).not.toMatch(/>Resume<|>Stop the rest</);
+    }
+    expect(strip("missing", "ready")).toContain(">Resume</button>"); // one of its shots can still be made
+    expect(strip("missing", "ready")).not.toContain(">Clear</button>");
   });
 
   it("keeps the full bar on the other step while a run of that step waits behind it, with its Cancel", () => {

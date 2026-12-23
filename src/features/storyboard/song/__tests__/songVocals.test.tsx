@@ -215,8 +215,9 @@ describe("Song panel: one flow instead of two cut buttons", () => {
     const html = renderToStaticMarkup(<SongPanel story={story(p)} project={p} onOpenShot={noop} />);
     expect(html).toContain("Does someone sing on screen?");
     expect(html).not.toContain("Cut for singing");
-    // One button in the question and, as the song is longer than the empty film, one beside "Time the lyrics".
-    expect((html.match(/>Cut the song into shots</g) ?? []).length).toBe(2);
+    // One button, in the question; with no shots yet there is no film for the song to be longer than (ST-22).
+    expect((html.match(/>Cut the song into shots</g) ?? []).length).toBe(1);
+    expect(html).not.toContain("the shots add up to");
     expect(html).not.toContain("Lip-sync the song"); // not asked yet, never used
   });
 

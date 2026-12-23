@@ -31,6 +31,8 @@ export interface ExportCheckProps {
   videoToolsMissing?: boolean;
   /** The time to make the draft-size clips again at full size; null while not known. */
   fullTime: { seconds: number; measured: boolean } | null;
+  /** The same for the clips made when the film was smaller. */
+  smallerTime?: { seconds: number; measured: boolean } | null;
   busy: boolean;
   onFix: (fix: ReadinessFix) => void;
   /** B1581: takes the song's words out of the spoken lines (their voices and the ambience too) and puts the song's
@@ -128,7 +130,16 @@ function LocalText({ line }: { line: LocalLine }) {
   }
 }
 
-function FlowText({ line, fullTime }: { line: FlowLine; fullTime: ExportCheckProps["fullTime"] }) {
+/** "Full size takes about 6 min (measured)." after a line, once it is known. */
+function fullSizeTime(t: TFn, time: ExportCheckProps["fullTime"]): string {
+  if (!time) return "";
+  const words = { time: formatDuration(t, time.seconds) };
+  return ` ${time.measured
+    ? t("flow.export.line.fullTimeMeasured", { defaultValue: "Full size takes about {time} (measured).", ...words })
+    : t("flow.export.line.fullTimeEstimated", { defaultValue: "Full size takes about {time} (estimated).", ...words })}`;
+}
+
+function FlowText({ line, fullTime, smallerTime }: { line: FlowLine } & Required<Pick<ExportCheckProps, "fullTime" | "smallerTime">>) {
   const { t, i18n } = useTranslation("studio");
   const tf = t as unknown as TFn;
   switch (line.id) {
@@ -145,21 +156,36 @@ function FlowText({ line, fullTime }: { line: FlowLine; fullTime: ExportCheckPro
             width: line.width,
             height: line.height,
           })}
-          {fullTime ? ` ${fullTime.measured
-            ? t("flow.export.line.fullTimeMeasured", { defaultValue: "Full size takes about {time} (measured).", time: formatDuration(tf, fullTime.seconds) })
-            : t("flow.export.line.fullTimeEstimated", { defaultValue: "Full size takes about {time} (estimated).", time: formatDuration(tf, fullTime.seconds) })}` : ""}
+          {fullSizeTime(tf, fullTime)}
         </>
       );
-    case "length":
+    case "smaller":
+      return (
+        <>
+          {t("flow.export.line.smaller", {
+            defaultValue: "{n, plural, one {# clip was} other {# clips were}} made at {sizes}, before the film was set to {width} × {height}. Make them at full size, or export as they are.",
+            n: line.shotIds.length,
+            sizes: line.sizes.join(", "),
+            width: line.width,
+            height: line.height,
+          })}
+          {fullSizeTime(tf, smallerTime)}
+        </>
+      );
+    case "length": {
+      const cards = line.cards > 0
+        ? ` ${t("flow.export.line.lengthCards", { defaultValue: "Title and end cards add {length}.", length: lengthText(tf, line.cards) })}`
+        : "";
       if (line.leftOut > 0) {
         return <>{t("flow.export.line.lengthPart", {
           defaultValue: "The film runs {length} of the {planned} planned; {target} was asked. {n, plural, one {# shot has no clip yet and is left out.} other {# shots have no clip yet and are left out.}}",
           length: lengthText(tf, line.seconds), planned: lengthText(tf, line.planned), target: lengthText(tf, line.target), n: line.leftOut,
-        })}</>;
+        })}{cards}</>;
       }
       return Math.abs(line.seconds - line.target) <= 1
-        ? <>{t("flow.export.line.lengthOk", { defaultValue: "The film runs {length}, as asked.", length: lengthText(tf, line.seconds) })}</>
-        : <>{t("flow.export.line.lengthOff", { defaultValue: "The film runs {length}; {target} was asked.", length: lengthText(tf, line.seconds), target: lengthText(tf, line.target) })}</>;
+        ? <>{t("flow.export.line.lengthOk", { defaultValue: "The film runs {length}, as asked.", length: lengthText(tf, line.seconds) })}{cards}</>
+        : <>{t("flow.export.line.lengthOff", { defaultValue: "The film runs {length}; {target} was asked.", length: lengthText(tf, line.seconds), target: lengthText(tf, line.target) })}{cards}</>;
+    }
     case "style":
       return (
         <>
@@ -197,13 +223,36 @@ function FlowText({ line, fullTime }: { line: FlowLine; fullTime: ExportCheckPro
       return line.text
         ? <>{t("flow.export.line.endTitle", { defaultValue: "The title shows at the end: {text}.", text: line.text })}</>
         : <>{t("flow.export.line.noEndTitle", { defaultValue: "No title at the end." })}</>;
+    case "noTitle":
+      return line.text !== null
+        ? <>{t("flow.export.line.noTitleOn", { defaultValue: "A title card shows \"{text}\", which says what the film is, not its title. Name the film on Overview.", text: line.text })}</>
+        : <>{t("flow.export.line.noTitle", { defaultValue: "The brief asks for a title card, and the film has no title yet, so the card is left out. Name the film on Overview." })}</>;
     case "linesLate":
       return <>{linesLateText(tf, line)}</>;
+    case "silentLines":
+      return (
+        <>
+          {t("flow.export.line.silentLines", {
+            defaultValue: "{n, plural, one {# line has no voice, so it is silent in the film.} other {# lines have no voice, so they are silent in the film.}}",
+            n: line.n,
+          })}
+        </>
+      );
     case "noPicture":
       return (
         <>
           {t("flow.export.line.noPicture", {
             defaultValue: "{n, plural, one {Shot {shots} has a clip made from words alone, with no shot picture,} other {Shots {shots} have clips made from words alone, with no shot picture,}} so the cast and style pictures were not used there: faces and places can change. Make their pictures, then their clips again.",
+            n: line.numbers.length,
+            shots: line.numbers.join(", "),
+          })}
+        </>
+      );
+    case "unsurePictures":
+      return (
+        <>
+          {t("flow.export.line.unsurePictures", {
+            defaultValue: "{n, plural, one {The picture of shot {shots} may not match its words or the picture model.} other {The pictures of shots {shots} may not match their words or the picture model.}} On Pictures, make a new one or keep it.",
             n: line.numbers.length,
             shots: line.numbers.join(", "),
           })}
@@ -238,7 +287,7 @@ function FlowText({ line, fullTime }: { line: FlowLine; fullTime: ExportCheckPro
   }
 }
 
-export function ExportCheck({ project, lines, actions, videoToolsMissing = false, fullTime, busy, onFix, onMakeFull, onSongLinesOut }: ExportCheckProps) {
+export function ExportCheck({ project, lines, actions, videoToolsMissing = false, fullTime, smallerTime = null, busy, onFix, onMakeFull, onSongLinesOut }: ExportCheckProps) {
   const { t } = useTranslation("studio");
   const { names } = useStageNames();
   const stops = lines.some((line) => line.level === "stop");
@@ -265,6 +314,7 @@ export function ExportCheck({ project, lines, actions, videoToolsMissing = false
   const notes = rest.length - fine;
 
   const row = (line: CheckLine, index: number) => {
+    const small = line.source === "flow" && (line.line.id === "drafts" || line.line.id === "smaller") ? line.line.shotIds : null;
     const key = line.source === "guide" ? `g-${line.code}-${index}` : line.source === "flow" ? `f-${line.line.id}-${index}` : `l-${line.local.id}`;
     const code = line.source === "guide" ? line.code : line.source === "flow" ? line.line.id : line.local.id;
     return (
@@ -272,12 +322,12 @@ export function ExportCheck({ project, lines, actions, videoToolsMissing = false
         <Icon name={MARK[line.level]} />
         <span className="flow-check__text">
           <span className="sr-only">{levelWord[line.level]} </span>
-          {line.source === "guide" ? line.message : line.source === "flow" ? <FlowText line={line.line} fullTime={fullTime} /> : <LocalText line={line.local} />}
+          {line.source === "guide" ? line.message : line.source === "flow" ? <FlowText line={line.line} fullTime={fullTime} smallerTime={smallerTime} /> : <LocalText line={line.local} />}
         </span>
         <span className="flow-check__fix">
-          {line.source === "flow" && line.line.id === "drafts" ? (
-            <button type="button" className="secondary-button" disabled={busy} onClick={() => line.line.id === "drafts" && onMakeFull(line.line.shotIds)}>
-              {t("flow.export.makeFull", { defaultValue: "Make {n} at full size", n: line.line.shotIds.length })}
+          {small ? (
+            <button type="button" className="secondary-button" disabled={busy} onClick={() => onMakeFull(small)}>
+              {t("flow.export.makeFull", { defaultValue: "Make {n} at full size", n: small.length })}
             </button>
           ) : line.source === "guide" && line.code === "song-lines" && onSongLinesOut ? (
             <button type="button" className="secondary-button" disabled={busy} onClick={onSongLinesOut}>

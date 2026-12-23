@@ -12,11 +12,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from e2e_phases.clean_up import removes_projects
 from e2e_phases.studio_flow import _Api
-from e2e_phases.studio_flow_rest import _delete
 
 
-def check(suite: Any):
+@removes_projects
+def check(suite: Any, made: list[str]):
     api = _Api(suite)
     code, access = api.call("GET", "/api/agent/access")
     if code == 404:
@@ -24,6 +25,7 @@ def check(suite: Any):
     was_on = bool(isinstance(access, dict) and access.get("enabled"))
     try:
         pid = api.create("e2e clips need pictures")
+        made.append(pid)
         api.op("set_flow", {"styleSkipped": True})
         api.op("add_reference", {"kind": "character", "name": "Iris", "description": "a woman in her seventies",
                                  "inEveryShot": True})
@@ -59,4 +61,3 @@ def check(suite: Any):
         return "pass", "", {"refusal": text[:120], "restStep": current, "offPlan": (off_plan or "")[:120]}
     finally:
         api.call("POST", "/api/agent/access", {"enabled": was_on})
-        _delete(api)

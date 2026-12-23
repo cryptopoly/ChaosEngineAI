@@ -542,6 +542,8 @@ export interface StoryboardTakeQuality {
   /** Schema 4 (WP5): each half called a draft or full size by the size it recorded; null for a half the take lacks. */
   stillSize?: StoryboardClipSize | null;
   clipSize?: StoryboardClipSize | null;
+  /** Its clip was made at the full size of the film when that was smaller (D0306). */
+  smaller?: boolean;
 }
 
 export interface StoryboardQuality {
@@ -561,6 +563,8 @@ export interface StoryboardQuality {
   clipSizes?: Record<string, StoryboardClipSize | null>;
   /** Schema 4 (WP5): shots set to Full size whose clip in the film is a draft. */
   smallClips?: string[];
+  /** Shots whose clip in the film was made at the full size of a smaller film, with the clip's size (D0306). */
+  smallerClips?: ({ shotId: string } & StoryboardSize)[];
 }
 
 export type StoryboardReadinessCode =
@@ -705,10 +709,14 @@ export interface StoryboardGuide {
   lines?: StoryboardLinesLate;
   /** Shots whose clip was made from words alone while the film has cast or style pictures (B1525 fix D). */
   noPicture?: string[];
+  /** Shots of an older film whose picture may not match the words or the picture model any more (`deps.picture_unsure`). */
+  unsurePictures?: string[];
   /** D0260: shots whose clip was heard not to say its lines, even after one remake. */
   unheard?: string[];
   /** B1548: what an export of the film now would write, to compare with the key an export recorded. */
   filmKey?: string;
+  /** ST-15: title cards with no title to show; null or missing when none. */
+  titleAsk?: StoryboardTitleAsk | null;
 }
 
 /** `pastShot`: shots whose lines run on past the shot; `pastEnd`: lines that run past the film's end, cut off there. */
@@ -718,9 +726,18 @@ export interface StoryboardLinesLate {
   cutSeconds: number;
 }
 
+/** The film's name only says what is being made ("A 20 second trailer"): the cards that would show it, and whether one
+ * does now (`on`) or the brief asks for them and they wait for a title. */
+export interface StoryboardTitleAsk {
+  cards: Array<"titleCard" | "endCard">;
+  on: boolean;
+}
+
 /** What an export writes now (ready shots plus the title and end cards), the shots' own seconds, and the length asked. */
 export interface StoryboardFilmLength {
   made: number;
+  /** The title and end cards' part of `made` (ST-14); optional for older fixtures. */
+  cards?: number;
   planned: number;
   asked: number | null;
   /** The shots the export leaves out: no playable clip yet. */

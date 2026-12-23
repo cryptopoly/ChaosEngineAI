@@ -53,7 +53,8 @@ export type RestWork =
   | { kind: "writeShots"; filmSeconds: number | null; shots: number }
   | { kind: "pictures"; shotIds: string[] | null }
   | { kind: "clips"; draftIds: string[] | null; fullIds: string[] | null }
-  | { kind: "music"; seconds: number }
+  /** `seconds`: null while the film has no length. */
+  | { kind: "music"; seconds: number | null }
   /** B1489: the app speaks the lines left, each with its speaker's voice; `speech` says why it cannot here. */
   | { kind: "lines"; n: number; speech: string | null }
   /** B1491: the app makes one ambience bed per scene, with the sound model or cut from the scenes' own clip sound. */
@@ -62,6 +63,8 @@ export type RestWork =
 export interface RestRow {
   step: RestStepId;
   work: RestWork;
+  /** Words are missing on the step: it needs the writer. */
+  writes?: boolean;
 }
 
 type RefLike = Pick<StoryboardReference, "id" | "name" | "description" | "images" | "candidates">;
@@ -69,7 +72,7 @@ type RefLike = Pick<StoryboardReference, "id" | "name" | "description" | "images
 const filled = (ref: RefLike) => Boolean(ref.name.trim() || ref.description.trim() || ref.images.length);
 
 /** The steps left, in order, with what each makes (`keep_going/rest.py` does the same reading). */
-export function restRows(rest: RestPlan | null | undefined, project: StoryboardProject, musicSeconds: number): RestRow[] {
+export function restRows(rest: RestPlan | null | undefined, project: StoryboardProject, musicSeconds: number | null): RestRow[] {
   const rows: RestRow[] = [];
   // The backend counts a shot's clip as left only once the shot has its picture: while the shots or the pictures are
   // still to make, the clips after them are listed too.
@@ -95,12 +98,16 @@ export function restRows(rest: RestPlan | null | undefined, project: StoryboardP
     } else if (id === "shots") {
       rows.push({ step: id, work: { kind: "writeShots", filmSeconds: project.plan?.filmSeconds ?? null, shots: project.shots.length } });
     } else if (id === "pictures") {
-      const ids = project.shots.filter((shot) => makesPicture(shot) && !pickedPicture(shot)).map((shot) => shot.id);
+      const ids = step.shotIds ?? project.shots.filter((shot) => makesPicture(shot) && !pickedPicture(shot)).map((shot) => shot.id);
       rows.push({ step: id, work: { kind: "pictures", shotIds: project.shots.length ? ids : null } });
     } else if (id === "clips") {
       // Every shot that can have a clip and has none (its picture may be made first by this run).
       const left = project.shots.filter((shot) => shot.startFrom !== "upload" && shot.status !== "missing" && !shot.locked && !hasClipInFilm(shot));
       if (step.state !== "todo" && project.shots.length && !left.length) continue;
+      if (step.draftIds && step.fullIds && project.shots.length) {
+        rows.push({ step: id, work: { kind: "clips", draftIds: step.draftIds, fullIds: step.fullIds } });
+        continue;
+      }
       rows.push({ step: id, work: project.shots.length
         ? { kind: "clips", draftIds: left.filter((s) => shotSize(s) === "draft").map((s) => s.id), fullIds: left.filter((s) => shotSize(s) === "full").map((s) => s.id) }
         : { kind: "clips", draftIds: null, fullIds: null } });
@@ -114,14 +121,15 @@ export function restRows(rest: RestPlan | null | undefined, project: StoryboardP
       rows.push({ step: id, work: { kind: "music", seconds: musicSeconds } });
     }
   }
-  return rows;
+  const writing = new Set((rest?.steps ?? []).filter((step) => step.writes).map((step) => step.id));
+  return rows.map((row) => (writing.has(row.step) ? { ...row, writes: true } : row));
 }
 
-/** The kinds of model the steps left need: the writer for everything the app does not do itself. */
+/** The kinds of model the steps left need: the writer only for a step with words to write. */
 export function restNeeds(rows: readonly RestRow[]): { writer: boolean; pictures: boolean; clips: boolean } {
   const kinds = rows.map((row) => row.work.kind);
   return {
-    writer: kinds.some((kind) => kind !== "pick" && kind !== "make" && kind !== "lines" && kind !== "ambience"),
+    writer: rows.some((row) => row.writes),
     pictures: kinds.some((kind) => kind === "make" || kind === "describeStyle" || kind === "writeCast" || kind === "pictures"),
     clips: kinds.includes("clips"),
   };

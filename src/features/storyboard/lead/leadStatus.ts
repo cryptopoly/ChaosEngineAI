@@ -26,6 +26,8 @@ export interface LeadStatus {
   /** approval: how many things the plan would make. */
   planItems?: number;
   stopCode?: string | null;
+  /** paused: Stop was pressed and what was being made is still being finished (ST-4). */
+  finishing?: boolean;
   /** The lead has a run going (Stop applies). */
   active: boolean;
 }
@@ -57,7 +59,7 @@ export function leadStatus(lead: LeadSnapshot | null, hasShots: boolean): LeadSt
     const code = run.stopCode;
     if (code === "complete" || code === "complete_no_project" || code === "complete_rest") return { state: "finished", resting: false, active: false, stopCode: code };
     if (code === "asked_owner") return { state: "question", resting: false, active: false, stopCode: code };
-    return { state: NOT_RESUMABLE.has(code ?? "") ? "blocked" : "paused", resting: false, active: false, stopCode: code };
+    return { state: NOT_RESUMABLE.has(code ?? "") ? "blocked" : "paused", resting: false, active: false, stopCode: code, finishing: lead.finishing === true };
   }
   if (!run && lead.messageCount === 0 && !hasShots) return { state: "setup", resting: false, active: false };
   return { state: "idle", resting: false, active: false };

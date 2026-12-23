@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
-import { CHAT_MODEL, loadedModel, mockChat, savedThread, type ChatWorld } from "./chatMocks";
+import { CHAT_MODEL, loadedModel, mockChat, push, savedThread, scriptStream, sentBodies, type ChatWorld } from "./chatMocks";
 import { goTo } from "./helpers";
 
 // SC-5, BC-01 to BC-03: a reply that is stopped, cut off or refused. No model runs: the chat stream is a scripted one
@@ -9,39 +9,6 @@ import { goTo } from "./helpers";
 const QUESTION = "And where do we park?";
 const SAVED = savedThread("pc").messages;
 
-/** Script the chat stream; each sent message opens a new one. ``refuse``: at once, or when ``__refuse`` is called. */
-async function scriptStream(page: Page, refuse: boolean | "later" = false) {
-  await page.addInitScript((refused) => {
-    const original = window.fetch.bind(window);
-    const encoder = new TextEncoder();
-    const w = window as unknown as Record<string, unknown>;
-    w.__sent = [];
-    const streams: Array<(events: unknown[], close: boolean) => void> = [];
-    w.__push = (events: unknown[], close: boolean, stream: number) => streams.at(stream)?.(events, close);
-    window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-      if (!url.includes("/api/chat/generate/stream")) return original(input, init);
-      (w.__sent as unknown[]).push(JSON.parse(String(init?.body)));
-      const refusal = () => new Response(JSON.stringify({ detail: "A render is using the graphics memory." }), { status: 409 });
-      if (refused === "later") return new Promise((resolve) => { w.__refuse = () => resolve(refusal()); });
-      if (refused) return Promise.resolve(refusal());
-      let controller: ReadableStreamDefaultController<Uint8Array>;
-      const body = new ReadableStream<Uint8Array>({ start: (c) => { controller = c; } });
-      init?.signal?.addEventListener("abort", () => controller.error(new DOMException("aborted", "AbortError")));
-      streams.push((events, close) => {
-        for (const event of events) controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
-        if (close) controller.close();
-      });
-      return Promise.resolve(new Response(body, { status: 200, headers: { "Content-Type": "text/event-stream" } }));
-    };
-  }, refuse);
-}
-
-/** ``stream``: which reply, the newest one by default. */
-const push = (page: Page, events: unknown[], close = false, stream = -1) =>
-  page.evaluate(([list, end, n]) => (window as unknown as { __push: (e: unknown[], c: boolean, n: number) => void })
-    .__push(list as unknown[], end as boolean, n as number), [events, close, stream] as const);
-const sentBodies = (page: Page) => page.evaluate(() => (window as unknown as { __sent: Array<{ prompt: string; replaces?: string[]; messageId?: string }> }).__sent);
 const sent = async (page: Page) => (await sentBodies(page)).map((body) => body.prompt);
 
 /** Open Chat with a loaded model and a saved thread. Returns the message lists the page saved, oldest first. */

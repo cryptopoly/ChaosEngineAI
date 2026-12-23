@@ -61,10 +61,37 @@ it("a reply whose question was deleted has no Retry, and says why", () => {
     return html.slice(0, html.lastIndexOf(RETRY)).split("<button").pop() ?? "";
   };
   const reply = { ...answered(), id: "q2-reply" };
-  expect(button([{ ...asked, id: "q2" }, reply])).not.toContain("disabled");
+  expect(button([{ ...asked, id: "q2" }, reply])).toContain('aria-disabled="false"');
   for (const before of [[], [{ ...asked, id: "q1" }]]) {
-    expect(button([...before, reply])).toMatch(/disabled="" title="The question for this reply was deleted/);
+    // aria-disabled, not disabled: with the keyboard one can still reach the reason.
+    expect(button([...before, reply])).toMatch(/ aria-disabled="true" title="The question for this reply was deleted/);
+    expect(button([...before, reply])).not.toContain('disabled=""');
   }
+});
+
+describe("the technical chips of a reply (SC-20)", () => {
+  const note = "GGUF generation is running through the local llama.cpp server, which fell back to native f16 cache.";
+  const reply = (promptTokens: number): ChatMessage => ({
+    ...answered(),
+    metrics: {
+      finishReason: "stop", promptTokens, completionTokens: 192, totalTokens: promptTokens + 192, tokS: 40, contextTokens: 8192,
+      engineLabel: "llama.cpp", cacheLabel: "Native f16", runtimeNote: note, perfTelemetry: { cpuPercent: 31 },
+    } as unknown as ChatMessage["metrics"],
+  });
+
+  it("are inside Model details, and the note is there in full", () => {
+    const [outside, details] = thread([asked, reply(1000)]).split('<details class="message-details">');
+    expect(outside).not.toMatch(/substrate-chip|perf-chip/);
+    expect(details.split("</summary>")[0]).not.toContain("perf-chip");
+    expect(details).toContain("CPU 31%");
+    expect(details).toContain(`<p>${note}</p>`);
+    expect(details).not.toContain("…");
+  });
+
+  it("only a context that is nearly full shows without opening them", () => {
+    const summary = thread([asked, reply(7000)]).split('<details class="message-details">')[1].split("</summary>")[0];
+    expect(summary).toMatch(/perf-chip--warn"[^>]*>Context 88%/);
+  });
 });
 
 it("the notice of a stopped model is one sentence with Load again", () => {

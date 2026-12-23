@@ -7,19 +7,37 @@ import { fetchStoryboardFileBlobUrl } from "../../api";
 import type { StoryboardThumbSize } from "../../api/storyboard";
 
 /**
+ * A project file's object URL, or null when the server says the file is not there (404). No other failure says so (the
+ * backend may be restarting): the file is asked for again after 2 s, then less and less often, while `live()`.
+ */
+export async function projectFileOrGone(projectId: string, rel: string, thumb: StoryboardThumbSize | undefined, live: () => boolean): Promise<string | null> {
+  for (let wait = 2_000; live(); wait = Math.min(wait * 2, 30_000)) {
+    try {
+      return await fetchStoryboardFileBlobUrl(projectId, rel, thumb);
+    } catch (error) {
+      if ((error as { status?: number }).status === 404) return null;
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
+  return null;
+}
+
+/**
  * The object URL of a project file, or null while it loads or when it cannot be read. With `thumb` a picture
  * comes as a small JPEG. With `lazy`, the fetch waits until `target` is near the screen, so a long grid does
- * not pull every file at once.
+ * not pull every file at once. With `onGone`, it says whether the file is gone (`projectFileOrGone`).
  */
 export function useProjectFileUrl(
   projectId: string,
   rel: string | null,
   version?: string | null,
-  options: { thumb?: StoryboardThumbSize; target?: RefObject<Element | null> } = {},
+  options: { thumb?: StoryboardThumbSize; target?: RefObject<Element | null>; onGone?: (gone: boolean) => void } = {},
 ): string | null {
   const [url, setUrl] = useState<string | null>(null);
   const [near, setNear] = useState(!options.target);
   const { thumb, target } = options;
+  const onGone = useRef(options.onGone);
+  onGone.current = options.onGone;
   useEffect(() => {
     const el = target?.current;
     if (!el || near || typeof IntersectionObserver === "undefined") {
@@ -43,12 +61,15 @@ export function useProjectFileUrl(
     let cancelled = false;
     let made: string | null = null;
     setUrl(null);
-    fetchStoryboardFileBlobUrl(projectId, rel, thumb)
+    onGone.current?.(false);
+    (onGone.current ? projectFileOrGone(projectId, rel, thumb, () => !cancelled) : fetchStoryboardFileBlobUrl(projectId, rel, thumb))
       .then((next) => {
-        if (cancelled) URL.revokeObjectURL(next);
-        else {
+        if (cancelled) {
+          if (next) URL.revokeObjectURL(next);
+        } else {
           made = next;
           setUrl(next);
+          if (next === null) onGone.current?.(true);
         }
       })
       .catch(() => {
@@ -72,9 +93,10 @@ export interface ProjectMediaProps {
   thumb?: StoryboardThumbSize;
 }
 
-export function ProjectImage({ projectId, rel, version, className, alt = "", thumb }: ProjectMediaProps) {
+/** `onGone`: told whether the picture's file is gone, for a tile that says so (ST-7). */
+export function ProjectImage({ projectId, rel, version, className, alt = "", thumb, onGone }: ProjectMediaProps & { onGone?: (gone: boolean) => void }) {
   const holder = useRef<HTMLSpanElement>(null);
-  const url = useProjectFileUrl(projectId, rel, version, thumb ? { thumb, target: holder } : {});
+  const url = useProjectFileUrl(projectId, rel, version, thumb ? { thumb, target: holder, onGone } : { onGone });
   if (!url) return <span ref={holder} className={`project-media-empty ${className ?? ""}`.trim()} aria-hidden="true" />;
   return <img className={className} src={url} alt={alt} loading="lazy" />;
 }

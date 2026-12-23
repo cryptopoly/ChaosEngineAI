@@ -357,6 +357,21 @@ describe("MusicStudioTab", () => {
     expect(html).toContain("Measured");
   });
 
+  it("says whose Mac an ACE Music time comes from, but not beside a measured time or on an NVIDIA computer", () => {
+    const show = (basis: string, pack?: "acemusic", lane = "mlx") => {
+      const estimate = {
+        estimate: { model: "m", seconds: 55, coldStartSeconds: 60, warm: false, peakGb: 25, idleGb: 20, writesMb: 40, modelDiskGb: 10, basis, lane },
+        fit: null, totalGb: 64, queue: { running: null, waiting: [] },
+      };
+      return render(fakeMusic({ selectedVariant: variant({ pack }), runtime: { ...runtime(), acemusic: runtime() }, studio: { ...fakeMusic().studio, estimate } }));
+    };
+    expect(show("estimated", "acemusic")).toContain("timed this on an M5 Max. Other Macs take longer");
+    expect(show("measured", "acemusic")).not.toContain("M5 Max");
+    expect(show("estimated")).not.toContain("M5 Max");
+    // A card below 21 GB: its time is estimated too, from a run on an NVIDIA card.
+    expect(show("estimated", "acemusic", "cuda")).not.toContain("M5 Max");
+  });
+
   it("shows the progress with phases, Cancel and the queue line while running", () => {
     const v = variant();
     const form = { ...defaultForm(v), caption: "piano", mode: "instrumental" as const };

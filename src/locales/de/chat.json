@@ -28,7 +28,9 @@
     },
     "visionOff": "Dieses Modell liest Bilder nur mit eingeschaltetem Vision. Es wurde ohne Vision geladen, darum wartet das Bild hier.",
     "reloadWithVision": "Mit Vision neu laden",
-    "messageLabel": "Nachricht"
+    "messageLabel": "Nachricht",
+    "otherChatWriting": "„{title}“ schreibt gerade eine Antwort. Sobald sie fertig ist, kannst du hier senden.",
+    "goToChat": "Zu diesem Chat"
   },
   "thinkingMode": {
     "label": "Denken",
@@ -135,7 +137,8 @@
       }
     },
     "renameThread": null,
-    "openChatList": null
+    "openChatList": null,
+    "cancellingLoad": "Wird abgebrochen..."
   },
   "sidebar": {
     "title": "Chats",
@@ -158,8 +161,8 @@
     "unpinThread": null,
     "pinThread": null,
     "deleteThread": null,
-    "threadDeleted": null,
-    "undo": null
+    "threadDeleted": "„{title}“ gelöscht",
+    "undo": "Rückgängig"
   },
   "swapMenu": {
     "clearOverride": "Override löschen",
@@ -233,13 +236,17 @@
       "treeBudget": "Tree-Budget",
       "draftAcceptance": "Draft-Akzeptanz",
       "avgTokens": "{value} Ø Tokens",
-      "draftModel": "Draft-Modell"
+      "draftModel": "Draft-Modell",
+      "note": "Hinweis"
     },
     "cut": {
       "stopped": "Gestoppt",
       "failed": "Abgebrochen: Das Modell antwortet nicht mehr",
       "runaway": "Abgebrochen: Die Antwort nahm kein Ende"
-    }
+    },
+    "loadingModel": "{name} wird geladen...",
+    "messageDeleted": "Nachricht gelöscht",
+    "messageNotRestored": "Die Nachricht konnte nicht wiederhergestellt werden."
   },
   "htmlChallenge": {
     "titlePlaceholder": "Challenge-Titel",
@@ -600,7 +607,7 @@
       "running": "Diese Antwort wird noch erstellt. Sie erscheint hier, wenn sie fertig ist."
     },
     "moved": {
-      "text": "Dieser Chat hat die Studio-Werkzeuge benutzt. Sie arbeiten jetzt in einem Projekt, in dem die Projektleitung den Film macht.",
+      "text": "Dieser Chat hat die Studio-Werkzeuge benutzt. Sie arbeiten jetzt in einem Projekt, in dem „Mach den Rest für mich“ den Film macht.",
       "openProject": "Projekt dazu öffnen",
       "openProjects": "Projekte öffnen"
     }

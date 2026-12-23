@@ -11,6 +11,8 @@ from __future__ import annotations
 import time
 from typing import Any
 
+from backend_service.model_events import redact
+
 FINISHED = ("done", "failed", "cancelled", "interrupted")
 
 
@@ -47,6 +49,7 @@ def run_swap(ctrl: Any, session_id: str) -> None:
                 job_ids.append(job_id)
             if error:
                 errors.append(f"{name}: {error}")
+        ctrl._halt_stopped(run)  # stopped while a render started
         while job_ids and _active(ctrl, run):
             states = {str(getattr(j, "id", "")): getattr(j, "state", "") for j in ctrl.hooks.chat_jobs()}
             if all(states.get(j) in FINISHED or j not in states for j in job_ids):
@@ -72,7 +75,7 @@ def run_swap(ctrl: Any, session_id: str) -> None:
                 ctrl._save()
             else:
                 if errors:
-                    run.last_error = ["render", errors[-1]]
+                    run.last_error = ["render", redact(errors[-1])]
                 run.state = "running"
                 run.nudge_why = "swap_done"
                 ctrl._save()

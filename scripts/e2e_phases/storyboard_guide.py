@@ -91,7 +91,7 @@ def run(cap: Any, suite: Any):
 
     def _guide_on_payloads():
         body = create("E2E guide")
-        keys = {"quality", "coverage", "failures", "readiness", "stages", "cast", "length", "lines", "noPicture", "unheard", "filmKey"}
+        keys = {"quality", "coverage", "failures", "readiness", "stages", "cast", "length", "lines", "noPicture", "unsurePictures", "unheard", "filmKey", "titleAsk"}
         if set(body.get("guide") or {}) != keys:
             return "fail", f"payload guide keys {sorted(body.get('guide') or {})}", {}
         code, got = api("GET", f"/api/storyboard/projects/{body['project']['id']}/guide")

@@ -101,6 +101,7 @@ const showWindow = (page: Page, state: "hidden" | "visible") =>
 /** Asked of the backend by a hidden window all the same. Take a line out when its poll learns to rest. */
 const ASKED_WHILE_HIDDEN = [
   /^GET \/api\/system\/gpu-status$/, // useGpuStatus: every 10 s after the start until torch is there, 30 times at most
+  /^GET \/api\/hf-stats$/, // useHubStatsItems: 15 s apart while the Hub has not answered the backend (no internet), 3 times more at most
   /^GET \/api\/storyboard\/projects\/[^/]+\/lead$/, // useLead: every 10 s while a film is open, every 2 s while its lead works
 ];
 

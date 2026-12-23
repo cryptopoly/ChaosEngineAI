@@ -106,8 +106,9 @@ class WorkspacePollTests(unittest.TestCase):
             _, size = poll(second["known"])
         # 20 KB. The chats (50 KB), the 60 models (48 KB) or the model list sent again would each pass this.
         self.assertLess(size, 40_000)
-        # Two on a Mac (vm_stat and pmset), none elsewhere. It was five.
-        self.assertLessEqual(len(watch.programs), 2, watch.programs)
+        # vm_stat and pmset on a Mac, none elsewhere. It was five: sysctl too. A program that is started only every few
+        # seconds, as top once was, does not show here: test_system.py holds that.
+        self.assertLessEqual(len(watch.programs), 2 if sys.platform == "darwin" else 0, watch.programs)
         self.assertEqual(watch.threads, [])  # nor work that this test would not see
         # 13, all about which engines are installed. One file for each model or chat would be 60 or 200 more.
         self.assertLessEqual(len(watch.files), 40, watch.files)

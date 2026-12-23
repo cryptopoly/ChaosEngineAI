@@ -42,13 +42,13 @@ the commit.
 |------|-----|-------|-------|
 | `/api/workspace` with 200 chats, first answer | 329 KB | 500 KB | `tests/test_budgets.py` |
 | The same, each later poll of the window | 20 KB | 40 KB | `tests/test_budgets.py` |
-| Programs started, threads started, files read per later poll | 2, 0, 13 (macOS) | 2, 0, 40 | `tests/test_budgets.py` |
+| Programs started, threads started, files read per later poll | 2, 0, 13 (macOS) | 2 on macOS and 0 elsewhere, 0, 40 | `tests/test_budgets.py` |
 | Pictures list and clips list, per entry of 100 | 950 and 990 bytes | 1,500 bytes | `tests/test_budgets.py` |
 | Components rendered per key press, 200 messages and 200 chats | 8 | 14 | `e2e/tests/82-budgets.spec.ts` |
 | Components rendered per new word of a reply, same chat | 61 | 100 | `e2e/tests/82-budgets.spec.ts` |
-| Requests of a hidden window, on every tab and film step | 0, two named exceptions | 0 | `e2e/tests/82-budgets.spec.ts` |
+| Requests of a hidden window, on every tab and film step | 0, three named exceptions | 0 | `e2e/tests/82-budgets.spec.ts` |
 | Clips playing out of view; clips held in memory (300 clips) | 0; 24 at most | 0; 24 | `e2e/tests/78-large-galleries.spec.ts` |
-| First script and stylesheet of the built page | 4.05 MB, 416 KB | 4.3 MB, 440 KB | `scripts/check-page-size.mjs`, in the desktop build |
+| First script and stylesheet of the built page | 4.05 MB, 416 KB | 4.3 MB, 470 KB | `scripts/check-page-size.mjs`, in the desktop build |
 
 The Playwright specs do not run in CI: run them when you touch the chat page or a poll.
 

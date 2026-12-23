@@ -367,7 +367,19 @@ def _brand_args(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def storyboard_project(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
+    from backend_service.mcp_bridge.jobs import CURRENT_OWNER
+    from backend_service.tools.studio import CHAT_OWNER
+    from backend_service.voice_clone_safety import film_edits_for
+
+    # The lock on cloned voices is told who edits (B1649). Chat and a film's lead call this inside the app with the
+    # person's own request, so they are told apart by the owner their tools set.
+    with film_edits_for(getattr(ctx, "request", None), by_writer=CURRENT_OWNER.get() == CHAT_OWNER):
+        return _project_action(ctx, args)
+
+
+def _project_action(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     from backend_service.mcp_bridge.files import download_info
+    from backend_service.routes.storyboard import import_film
     from backend_service.storyboard import bundle
     from backend_service.storyboard.models import dump
     from backend_service.storyboard.timeline import compute_timeline
@@ -397,7 +409,7 @@ def storyboard_project(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
             if str(args["path"]).startswith("upload:"):
                 raise ToolError("A .chaosfilm bundle cannot be uploaded; import one from a storyboard exports folder.")
             src = Path(_agent_source(args["path"]))
-        return _summary(_run(lambda: bundle.import_bundle(store, src)))
+        return _summary(_run(lambda: import_film(store, src)))
     _need(args, "project_id")
     pid = str(args["project_id"])
     if action == "get":

@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
 from backend_service.helpers.homebrew_path import with_homebrew_path
+from backend_service.helpers.torch_status import cli_command
 from backend_service.i18n import localized_detail
 
 from backend_service.routes.setup import system_install
@@ -178,7 +179,7 @@ _MANUAL_INSTALL_MESSAGES: dict[str, str] = {
     "mflux": (
         "mflux installs into its own environment because it needs a newer mlx "
         "and torch than the app. Use Install in the Image Studio, or run "
-        "'chaosengine-cli mflux-install'."
+        "{command} in a terminal."
     ),
     "dflash": (
         "DFlash on CUDA runs inside vLLM 0.28 or newer — there is nothing "
@@ -295,7 +296,8 @@ def install_pip_package(request: Request, body: InstallPackageRequest) -> dict[s
                 status_code=400,
                 detail=localized_detail(
                     request,
-                    manual_message.format(python=state.runtime.capabilities.pythonExecutable),
+                    manual_message.format(python=state.runtime.capabilities.pythonExecutable,
+                                          command=cli_command("mflux-install")),
                 ),
             )
         raise HTTPException(

@@ -4,6 +4,7 @@
   Agent access token) may only when the person ticked "Allow voice cloning" in Settings > Integrations >
   Agent access (the ``clone`` scope, off by default), and on another computer "Also allow cloning from
   other computers" too (D0311; ``tests/test_agent_cloning_lock.py`` has the table).
+* ``film_edits_for`` and ``check_film_voices``: the same rule for the voices a film keeps (B1649).
 * ``tag_wav``: a RIFF ``LIST/INFO`` chunk with ``ICMT=chaosengine:{json}`` (``machine_generated`` and
   ``clonedVoice`` always true) and ``ISFT``. Cloned output always gets it; there is no switch.
 * ``apply_watermark(path)``: Meta's AudioSeal (MIT code and weights) adds an inaudible watermark in the
@@ -20,6 +21,9 @@ import json
 import struct
 import threading
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Any
 
@@ -128,6 +132,70 @@ REFUSED_MESSAGE = (
     '"Allow voice cloning" in Settings > Integrations > Agent access > Permissions. An agent on another computer '
     'also needs "Also allow cloning from other computers" there.'
 )
+
+
+class CloneRefused(ValueError):
+    """The caller may not use a cloned voice; the message says why. 403 on the routes, a tool error over MCP."""
+
+
+def is_clone(voice: Any) -> bool:
+    return str(voice or "").strip().startswith("clone:")
+
+
+def require_clone_allowed(request: Any, began_as: str | None = None) -> None:
+    """``CloneRefused``, with a line in the audit log, unless ``request`` may clone. No request: refused.
+    ``began_as``: the origin when a long job began. An agent whose token was replaced since is no longer known as one
+    and would pass for the window."""
+    origin = request_origin(request) if request is not None else "agent"
+    if request is not None and clone_allowed(request) and origin == (began_as or origin):
+        return
+    _refuse(request, began_as or origin, REFUSED_MESSAGE)
+
+
+def _refuse(request: Any, origin: str, message: str) -> None:
+    audit("refused", origin=origin, path=str(getattr(getattr(request, "url", None), "path", "") or ""))
+    raise CloneRefused(message)
+
+
+# ---------------------------------------------------------------------------
+# The voices a film keeps (B1649)
+# ---------------------------------------------------------------------------
+
+WRITER_REFUSED_MESSAGE = (
+    "Only the person gives a film a cloned voice, on the Cast step. Leave the voice as it is, or use one from list_voices."
+)
+# Who edits a film: the call, and whether the app's own chat model or lead makes the edit for the person behind it.
+# Nobody by default, so a way in that does not say who asks cannot give a film a cloned voice.
+_FILM_EDITOR: ContextVar[tuple[Any, bool]] = ContextVar("film_editor", default=(None, False))
+
+
+@contextmanager
+def film_edits_for(request: Any, by_writer: bool = False) -> Iterator[None]:
+    token = _FILM_EDITOR.set((request, by_writer))
+    try:
+        yield
+    finally:
+        _FILM_EDITOR.reset(token)
+
+
+def film_clones(film: dict[str, Any]) -> dict[str, str]:
+    """The cloned voices of a dumped project, by who speaks with them: a character's id, "" for the narrator."""
+    voices = {"": (film.get("defaults") or {}).get("voice")}
+    for group in (film.get("references") or {}).values():
+        voices.update({ref["id"]: ref.get("voice") for ref in group or []})
+    return {who: str(voice).strip() for who, voice in voices.items() if is_clone(voice)}
+
+
+def check_film_voices(before: dict[str, Any], after: dict[str, Any]) -> None:
+    """``CloneRefused`` when an edit (dumped projects) gives a film a cloned voice and its editor may not. A cloned
+    voice that stays where the person put it is no new one."""
+    had = film_clones(before)
+    if all(had.get(who) == voice for who, voice in film_clones(after).items()):
+        return
+    request, by_writer = _FILM_EDITOR.get()
+    if by_writer:
+        _refuse(request, "lead", WRITER_REFUSED_MESSAGE)
+    require_clone_allowed(request)
 
 
 # ---------------------------------------------------------------------------

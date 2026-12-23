@@ -36,15 +36,25 @@ _CUDA_WHEEL_HINT = (
 )
 
 
-def cli_command(arguments: str) -> str:
-    """``chaosengine-cli`` as a line to paste into a terminal. No install puts the script on the path, so this names the
-    running Python and the script with their folders, and the port of this app."""
-    script = Path(__file__).resolve().parents[2] / "scripts" / "chaosengine-cli"
-    line = f'"{sys.executable}" "{script}" --port {os.environ.get("CHAOSENGINE_PORT") or 8876} {arguments}'
+CLI_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "chaosengine-cli"
+
+
+def cli_argv() -> list[str]:
+    """What starts ``chaosengine-cli`` outside the app, with or without a shell. No install puts the script on the path,
+    so this names the running Python and the script with their folders."""
+    argv = [sys.executable, str(CLI_SCRIPT)]
     if sys.platform == "linux" and os.environ.get("CHAOSENGINE_EMBEDDED_RUNTIME"):
-        # The Python inside the Linux app finds its own library by this alone; the app sets it for the backend too.
-        line = f'LD_LIBRARY_PATH="{Path(sys.prefix) / "lib"}" {line}'
-    return line
+        # The Python inside the Linux app finds its own library by this alone; the shell sets it for the backend too. In
+        # the macOS and Windows apps the library lies where that Python looks, and every Python finds its home from where
+        # it is. The script needs nothing but the standard library, so no PYTHONPATH either.
+        argv = ["/usr/bin/env", f"LD_LIBRARY_PATH={Path(sys.prefix) / 'lib'}", *argv]
+    return argv
+
+
+def cli_command(arguments: str) -> str:
+    """``chaosengine-cli`` as a line to paste into a terminal, with the port of this app."""
+    program = " ".join(f'"{word}"' for word in cli_argv())
+    return f'{program} --port {os.environ.get("CHAOSENGINE_PORT") or 8876} {arguments}'
 
 
 # What to do about a missing or broken package of an engine that does run. The Studios show Install GPU runtime only while

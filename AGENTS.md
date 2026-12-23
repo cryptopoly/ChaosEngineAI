@@ -40,7 +40,7 @@ A token carries scopes and `tools/list` only shows what the token may use.
 | `read` | status, model and voice lists, job status, `storyboard_project` list and get, `music_library` list and get, `storyboard_batch` status, `storyboard_song` get and cut_plan (without apply) |
 | `generate` | every make tool, film edits, `cancel_job` |
 | `files` | `upload_file`, `/api/agent/uploads`, `/api/agent/files`, film export and SRT and OTIO downloads |
-| `clone` | `list_cloned_voices`, `speak_cloned` (never in a token unless the person ticks it) |
+| `clone` | `list_cloned_voices`, `speak_cloned`, and a cloned voice in `storyboard_project` (never in a token unless the person ticks it) |
 
 A second, read-only token exists for dashboards. A refused call names the missing scope: tell the person to change the
 token's permissions in the same Settings card.
@@ -238,6 +238,9 @@ tick it), and the voice has a stored permission record. A caller on another comp
 there. `speak_cloned` requires `permission_confirmed: true` on every call; set it only when the voice is the person's own or its recorded
 permission covers this use. The call is written to the audit log and the output is tagged and watermarked as AI-made. If refused, tell the
 person what the error says. Never try to create a voice.
+
+Without the tick you cannot give a film's character or narrator a cloned voice either, by an edit, an import, Undo or Redo. One the
+person gave stays, and you may change everything else in that film.
 
 ## Prompts that work
 

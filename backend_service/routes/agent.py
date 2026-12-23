@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import secrets
-import sys
-from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
+from backend_service.helpers import torch_status
 from backend_service.mcp_bridge import access
 from backend_service.mcp_bridge.protocol import handle_message
 from backend_service.mcp_bridge.scopes import scope_error
@@ -158,10 +157,9 @@ def agent_guide(request: Request) -> Response:
 
 def _stdio_command(port: int) -> list[str] | None:
     """Command for MCP clients that only start local programs: this Python running the CLI relay."""
-    cli = Path(__file__).resolve().parents[2] / "scripts" / "chaosengine-cli"
-    if not cli.is_file():
+    if not torch_status.CLI_SCRIPT.is_file():
         return None
-    return [sys.executable, str(cli), "--port", str(port), "mcp"]
+    return [*torch_status.cli_argv(), "--port", str(port), "mcp"]
 
 
 @router.get("/api/agent/access")

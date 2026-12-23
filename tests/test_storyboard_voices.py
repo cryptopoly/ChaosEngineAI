@@ -321,7 +321,7 @@ class RestTests(VoiceCase):
         p = self.op(p, "set_lines", shotId=p.shots[0].id, lines=[{"text": "Once."}])
         started = []
         adapter = rest.RestAdapter(jobs=lambda pid: [], can_make=lambda: "no music model", store=self.store,
-                                   can_speak=lambda: None, speaker=lambda store, pid: started.append(pid))
+                                   can_speak=lambda: None, speaker=lambda _request, store, pid: started.append(pid))
         project, film = self.store.load(p.id), film_state(p, self.folder(p))
         steps = rest.plan(project, film, lambda: "no music model", None, lambda: None)
         own = adapter._lines_step(project, steps)  # noqa: SLF001

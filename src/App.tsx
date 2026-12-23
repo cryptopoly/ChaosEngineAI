@@ -466,7 +466,7 @@ export default function App() {
         const online = shellReportsBackendDown(shell) ? false : await checkBackend();
         if (shell) setTauriBackend((current) => (JSON.stringify(current) === JSON.stringify(shell) ? current : shell));
         setBackendOnline(online);
-        if (online) void refreshWorkspace(activeChatId || undefined);
+        if (online) void refreshWorkspace(activeChatId || undefined, true);
       })();
     }, pollInterval);
   }, [activeChatId, apiBaseOverride, backendOnline, backendRestartComing, busy, isModelLoading, chatBusySessionId, refreshWorkspace, setBackendOnline, setTauriBackend]);

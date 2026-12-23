@@ -4,11 +4,13 @@ import type { ChatSession } from "../../types";
  * Case-insensitive substring search across session title and all message bodies
  * (including reasoning traces). Returns sessions whose title OR any message
  * matches the query. An empty query passes everything through unchanged.
+ * `found`: the ids of those the backend finds, which has the messages of the
+ * chats that were not opened in this window.
  */
-export function filterSessions(sessions: ChatSession[], query: string): ChatSession[] {
+export function filterSessions(sessions: ChatSession[], query: string, found?: ReadonlySet<string> | null): ChatSession[] {
   const trimmed = query.trim().toLowerCase();
   if (!trimmed) return sessions;
-  return sessions.filter((session) => sessionMatchesQuery(session, trimmed));
+  return sessions.filter((session) => found?.has(session.id) || sessionMatchesQuery(session, trimmed));
 }
 
 function sessionMatchesQuery(session: ChatSession, lowerQuery: string): boolean {

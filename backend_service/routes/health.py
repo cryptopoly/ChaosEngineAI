@@ -6,6 +6,7 @@ from fastapi import APIRouter, Request
 
 from backend_service.helpers.gpu import gpu_status_snapshot
 from backend_service.helpers.system import _runtime_label
+from backend_service.state.page_answer import known_to_page
 
 router = APIRouter()
 
@@ -40,7 +41,8 @@ def jobs_finished() -> dict[str, int]:
 @router.get("/api/workspace")
 def workspace(request: Request) -> dict[str, Any]:
     state = request.app.state.chaosengine
-    return state.workspace()
+    known = known_to_page(request.headers.get("accept"))
+    return state.workspace() if known is None else state.page_workspace(known)
 
 
 @router.get("/api/runtime")

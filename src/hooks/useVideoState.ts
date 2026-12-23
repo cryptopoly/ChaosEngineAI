@@ -430,19 +430,15 @@ export function useVideoState(
   // Generate button disabled even after the user picks a smaller model
   // (e.g. LTX-Video) that would have run fine.
   //
-  // Fix: whenever ``backendOnline`` transitions from false to true, fire
-  // a one-shot ``refreshVideoData()`` so the runtime status reflects the
-  // fresh sidecar's actual capabilities. Using a ref to track the previous
-  // value avoids a refresh on first mount (where ``backendOnline`` starts
-  // at whatever the backend poll reports — already handled by the initial
-  // data-load effect in ``App.tsx``).
-  const previousBackendOnlineRef = useRef(backendOnline);
+  // Fix: whenever ``backendOnline`` comes back to true, fire a one-shot
+  // ``refreshVideoData()`` so the runtime status reflects the fresh
+  // sidecar's actual capabilities. Not the first time it is true: the
+  // initial data-load effect in ``App.tsx`` reads all of it then (PF-12).
+  const wasOnlineRef = useRef(false);
   useEffect(() => {
-    const wasOffline = !previousBackendOnlineRef.current;
-    previousBackendOnlineRef.current = backendOnline;
-    if (backendOnline && wasOffline) {
-      void refreshVideoData();
-    }
+    if (!backendOnline) return;
+    if (wasOnlineRef.current) void refreshVideoData();
+    wasOnlineRef.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [backendOnline]);
 

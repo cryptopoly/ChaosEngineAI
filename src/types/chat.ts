@@ -297,6 +297,13 @@ export interface ChatSession {
   /** Phase 2.4: index of the last message copied from the parent. */
   forkedAtMessageIndex?: number | null;
   messages: ChatMessage[];
+  /** How many messages the backend has. It lists a chat without them (PF-5); this and the next two are not saved. */
+  messageCount?: number;
+  /** Another value after each change of the chat. `shownRev`: the one that `messages` was read at. */
+  rev?: string;
+  shownRev?: string;
+  /** The saved messages were not read yet: `messages` has only what this window added since. */
+  unread?: boolean;
 }
 
 export interface CreateSessionResponse {

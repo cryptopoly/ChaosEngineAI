@@ -34,6 +34,7 @@ if env -u CHAOSENGINE_PORT node scripts/pre-build-check.mjs; then
 else
   fail "pre-build-check.mjs — see its summary above"
 fi
+if [[ ! -d e2e/node_modules ]]; then warn "browser test types skipped — run npm --prefix e2e ci"; elif node node_modules/typescript/bin/tsc --noEmit -p e2e; then pass "browser test types"; else fail "browser test types — see above"; fi
 echo
 
 # ------------------------------------------------------------------

@@ -1435,6 +1435,8 @@ class LlamaCppEngine(BaseInferenceEngine):
             "temperature": temperature,
             "max_tokens": max_tokens,
             "stream": True,
+            # Without it the stream carries no token counts: the reply showed 0 prompt tokens.
+            "stream_options": {"include_usage": True},
             # Reuse the slot's cached prompt prefix across turns (pairs with
             # the server's --cache-reuse) so unchanged history isn't reprocessed.
             "cache_prompt": True,
@@ -1482,10 +1484,13 @@ class LlamaCppEngine(BaseInferenceEngine):
         stream = ReplyStream(resp, "llama.cpp")
         try:
             for chunk in stream:
+                # The counts and the timings come last, in a chunk without choices.
                 choice = (chunk.get("choices") or [{}])[0]
                 delta = choice.get("delta") or {}
                 content = delta.get("content")
                 reasoning_content = delta.get("reasoning_content")
+                if first_token_time is None and (content or reasoning_content or delta.get("tool_calls")):
+                    first_token_time = time.perf_counter()
                 for piece in delta.get("tool_calls") or []:
                     if not isinstance(piece, dict):
                         continue
@@ -1498,8 +1503,6 @@ class LlamaCppEngine(BaseInferenceEngine):
                     if function.get("arguments"):
                         part["function"]["arguments"] += str(function["arguments"])
                 if reasoning_content:
-                    if first_token_time is None:
-                        first_token_time = time.perf_counter()
                     completion_tokens += 1
                     server_reasoning_open = True
                     yield StreamChunk(reasoning=str(reasoning_content))
@@ -1536,8 +1539,6 @@ class LlamaCppEngine(BaseInferenceEngine):
                         yield StreamChunk(reasoning_done=True)
                     if split.text:
                         runaway_guard.feed(split.text)
-                        if first_token_time is None:
-                            first_token_time = time.perf_counter()
                         completion_tokens += 1
                         yield StreamChunk(text=split.text, token_logprobs=logprob_entries)
                 fr = choice.get("finish_reason")
@@ -1558,8 +1559,6 @@ class LlamaCppEngine(BaseInferenceEngine):
                 yield StreamChunk(reasoning_done=True)
             if flushed.text:
                 runaway_guard.feed(flushed.text)
-                if first_token_time is None:
-                    first_token_time = time.perf_counter()
                 yield StreamChunk(text=flushed.text)
             runaway_guard.flush()
         except RuntimeError as exc:
@@ -1569,10 +1568,10 @@ class LlamaCppEngine(BaseInferenceEngine):
             resp.close()
         stream.check()
 
-        # Measure generation speed from first token to completion
+        # Measure generation speed from first token to completion: the time the tokens after the first one took
         end_time = time.perf_counter()
         gen_elapsed = max(end_time - (first_token_time or stream_start), 1e-6)
-        tok_s = round(completion_tokens / gen_elapsed, 1) if completion_tokens > 0 else 0.0
+        tok_s = round((completion_tokens - 1) / gen_elapsed, 1) if completion_tokens > 1 else 0.0
 
         yield StreamChunk(
             done=True,

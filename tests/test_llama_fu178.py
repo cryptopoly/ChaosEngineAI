@@ -9,6 +9,7 @@ from __future__ import annotations
 import io
 import json
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -233,6 +234,49 @@ class DraftAcceptanceTests(unittest.TestCase):
                 prompt="hi", history=[], system_prompt=None, max_tokens=16, temperature=0.0,
             ))
         self.assertEqual(chunks[-1].dflash_acceptance_rate, 2.76)
+
+    def _streamed(self, engine, events):
+        body = "".join(f"data: {json.dumps(e)}\n\n" for e in events) + "data: [DONE]\n\n"
+        with mock.patch("urllib.request.urlopen", return_value=io.BytesIO(body.encode())) as opened:
+            chunks = list(engine.stream_generate(
+                prompt="hi", history=[], system_prompt=None, max_tokens=16, temperature=0.0))
+        return chunks, json.loads(opened.call_args.args[0].data)
+
+    def test_a_stream_asks_for_the_counts_and_reads_them_from_the_last_chunk(self):
+        """That chunk has no choices, and the timings are in it too (captured from llama-server b12977)."""
+        chunks, asked = self._streamed(self._engine(CAPTURED_LOG), [
+            {"choices": [{"finish_reason": None, "index": 0, "delta": {"role": "assistant", "content": None}}]},
+            {"choices": [{"finish_reason": None, "index": 0, "delta": {"content": "ok"}}]},
+            {"choices": [{"finish_reason": "stop", "index": 0, "delta": {}}]},
+            {"choices": [], "usage": {"completion_tokens": 2, "prompt_tokens": 16, "total_tokens": 18},
+             "timings": {"predicted_n": 2, "draft_n": 316, "draft_n_accepted": 293}},
+        ])
+        self.assertEqual(asked["stream_options"], {"include_usage": True})
+        done = chunks[-1]
+        self.assertEqual("".join(c.text or "" for c in chunks), "ok")
+        self.assertEqual((done.prompt_tokens, done.completion_tokens, done.total_tokens, done.finish_reason),
+                         (16, 2, 18, "stop"))
+        self.assertGreater(done.tok_s, 0)
+        self.assertEqual(done.dflash_acceptance_rate, 2.76)
+
+    def test_the_speed_counts_from_the_first_word_the_server_sends(self):
+        """Not from the first one shown: a short reply is held back to the end (it could be the start of a tag), and
+        thoughts come before the answer. Two tokens in no time made millions a second."""
+        clock = mock.Mock(wraps=time, perf_counter=lambda: next(now))
+        for pieces in (["ok"], ["<think>Well.", "</think>", "The answer is four."]):
+            now = iter([100.0, 102.0, 104.0])  # sent, the first piece, the end
+            with mock.patch("backend_service.inference.llama_cpp_engine.time", clock):
+                chunks, _asked = self._streamed(self._engine(""), [
+                    *({"choices": [{"delta": {"content": piece}}]} for piece in pieces),
+                    {"choices": [{"delta": {}, "finish_reason": "stop"}]},
+                    {"choices": [], "usage": {"prompt_tokens": 9, "completion_tokens": 21}}])
+            self.assertEqual((chunks[-1].completion_tokens, chunks[-1].tok_s), (21, 10.0))
+
+    def test_a_server_that_sends_no_counts_still_gets_a_count(self):
+        chunks, _asked = self._streamed(self._engine(""), [
+            *({"choices": [{"delta": {"content": f"word{n} and more "}}]} for n in range(5)),
+            {"choices": [{"delta": {}, "finish_reason": "stop"}]}])
+        self.assertEqual((chunks[-1].prompt_tokens, chunks[-1].completion_tokens), (0, 5))
 
     def test_generate_reports_acceptance(self):
         engine = self._engine(CAPTURED_LOG)

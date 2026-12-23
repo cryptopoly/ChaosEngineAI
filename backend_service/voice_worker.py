@@ -456,7 +456,8 @@ def synthesize(request: dict[str, Any]) -> dict[str, Any]:
         _free_tts()  # one speech model in memory at a time
         module = _torch_module()
         samples, sample_rate = module.synthesize(request, decode_audio)
-        return {**_wav_reply(samples, sample_rate), "note": module.load_note()}
+        # The note is about the PyTorch model, which stays loaded while Orpheus speaks through llama-server.
+        return {**_wav_reply(samples, sample_rate), "note": module.load_note() if engine == "torch" else None}
     family = str(request.get("family") or "")
     wave2 = family in ("chatterbox-turbo", "chatterbox", "voxcpm2", "orpheus")
     if wave2:

@@ -469,6 +469,10 @@ class GpuWorkerTests(unittest.TestCase):
                 with mock.patch.object(wt, "voxcpm_compiler_note", return_value=missing):
                     replies = [voice_worker.synthesize(request) for _ in range(2)]
                 self.assertEqual([reply.get("note") for reply in replies], [missing, missing])
+                # Orpheus runs in llama-server and leaves VoxCPM2 loaded: the note is not about its sentence.
+                with mock.patch.object(wt, "orpheus_call", return_value=([0.0], 24_000)):
+                    reply = voice_worker.synthesize({"engine": "llama-gguf", "family": "orpheus", "source": "/o", "text": "Hi."})
+                self.assertIsNone(reply.get("note"))
             wt.unload()
         self.assertEqual([options.get("optimize", True) for options in loaded], [False, True])
         # Another model on the same worker does not carry the note on.

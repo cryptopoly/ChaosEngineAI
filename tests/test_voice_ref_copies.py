@@ -40,6 +40,7 @@ class VoiceRefCopiesTests(unittest.TestCase):
         patched = mock.patch.object(tempfile, "tempdir", str(self.temp))
         patched.start()
         self.addCleanup(patched.stop)
+        copies.remove_own_copies()  # an earlier test file of this run may have made some
         self.addCleanup(copies.remove_own_copies)
         wt._ref_wavs.clear()
         self.sample = self.base / "memo.m4a"

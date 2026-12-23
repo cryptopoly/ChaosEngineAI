@@ -43,11 +43,14 @@ import {
   rollbackOptimisticTurn,
 } from "../features/chat/optimisticTurns";
 import { readReasoningEffort } from "../features/chat/reasoningEffort";
-import { readSamplerOverrides, samplerPayload } from "../features/chat/samplerOverrides";
+import { readSamplerOverrides } from "../features/chat/samplerOverrides";
 import { readTemperatureOverride } from "../features/chat/temperatureOverride";
 import { upsertPlan, applyToolProgress, upsertToolCall } from "../features/chat/studioChat";
 import { readChatSkillsEnabled } from "../features/chat/skillsChat";
 import { useDetachedTurn } from "../features/chat/detachedTurn";
+import {
+  isLoaded, loadRequest, streamPayload, turnModel, type ChatOverrides, type LoadModelRequest,
+} from "../features/chat/turnPayload";
 import type {
   ChatMessage,
   ChatSession,
@@ -55,14 +58,19 @@ import type {
   LaunchPreferences,
   LoadModelActionResult,
   ModelVariant,
-  TabId,
   UpdateSessionPayload,
   WarmModel,
   WorkspaceData,
 } from "../types";
 
-function readSamplerPayload(sessionId: string | null | undefined): Record<string, unknown> {
-  return samplerPayload(readSamplerOverrides(sessionId));
+function readOverrides(sessionId: string): ChatOverrides {
+  return {
+    temperature: readTemperatureOverride(sessionId),
+    reasoningEffort: readReasoningEffort(sessionId),
+    samplers: readSamplerOverrides(sessionId),
+    kvStrategy: readKvStrategyOverride(sessionId),
+    skills: readChatSkillsEnabled(sessionId),
+  };
 }
 
 export interface SendMessageOptions {
@@ -74,11 +82,6 @@ export interface SendMessageOptions {
 
 type RestoreMessagePayload = UpdateSessionPayload & { restoreMessage: { message: ChatMessage; before: string[] } };
 
-export const VOICE_CALL_PROMPT =
-  "You are talking with the user by voice and your reply will be read aloud. " +
-  "Answer in short, natural spoken sentences. Do not use markdown, lists, tables, code blocks or emoji " +
-  "unless the user asks for them.";
-
 export function useChat(
   workspace: WorkspaceData,
   setWorkspace: React.Dispatch<React.SetStateAction<WorkspaceData>>,
@@ -86,25 +89,7 @@ export function useChat(
   setBackendOnline: (online: boolean) => void,
   setError: (msg: string | null) => void,
   launchSettings: LaunchPreferences,
-  handleLoadModel: (payload: {
-    modelRef: string;
-    modelName?: string;
-    canonicalRepo?: string | null;
-    source?: string;
-    backend?: string;
-    path?: string;
-    nextTab?: TabId;
-    busyLabel?: string;
-    cacheBits?: number;
-    fp16Layers?: number;
-    fusedAttention?: boolean;
-    cacheStrategy?: string;
-    fitModelInMemory?: boolean;
-    contextTokens?: number;
-    speculativeDecoding?: boolean;
-    treeBudget?: number;
-    vision?: boolean;
-  }) => Promise<LoadModelActionResult>,
+  handleLoadModel: (payload: LoadModelRequest) => Promise<LoadModelActionResult>,
   defaultChatVariant: ModelVariant | null,
   launchCacheLabel: string,
   loadedModelCacheLabel: string,
@@ -185,38 +170,7 @@ export function useChat(
     setThreadTitleDraft((draft) => followTitle(draft, previous.title, activeTitle));
   }, [activeChatId, activeTitle]);
 
-  function sessionModelPayload(session?: ChatSession | null) {
-    if (session?.modelRef) {
-      return {
-        modelRef: session.modelRef,
-        modelName: session.model,
-        canonicalRepo: session.canonicalRepo ?? undefined,
-        source: session.modelSource ?? "catalog",
-        path: session.modelPath ?? undefined,
-        backend: session.modelBackend ?? "auto",
-      };
-    }
-    if (workspace.runtime.loadedModel) {
-      return {
-        modelRef: workspace.runtime.loadedModel.ref,
-        modelName: workspace.runtime.loadedModel.name,
-        canonicalRepo: workspace.runtime.loadedModel.canonicalRepo ?? undefined,
-        source: workspace.runtime.loadedModel.source,
-        path: workspace.runtime.loadedModel.path ?? undefined,
-        backend: workspace.runtime.loadedModel.backend,
-      };
-    }
-    if (defaultChatVariant) {
-      return {
-        modelRef: defaultChatVariant.id,
-        modelName: defaultChatVariant.name,
-        canonicalRepo: defaultChatVariant.repo,
-        source: "catalog",
-        backend: defaultChatVariant.backend,
-      };
-    }
-    return null;
-  }
+  const modelOf = (session: ChatSession | null | undefined) => turnModel(session, workspace.runtime.loadedModel, defaultChatVariant);
 
   function showMessages(sessionId: string, messages: ChatMessage[]) {
     setWorkspace((current) => ({
@@ -271,7 +225,7 @@ export function useChat(
   async function handleCreateSession() {
     const loaded = workspace.runtime.loadedModel;
     // The loaded model before the open thread's: with another one, the first message would swap models (SC-16).
-    const fallbackModel = sessionModelPayload(loaded ? null : activeChat);
+    const fallbackModel = modelOf(loaded ? null : activeChat);
     const localSession: ChatSession = {
       id: `draft-${Date.now()}`,
       title: "New chat",
@@ -397,29 +351,12 @@ export function useChat(
   }
 
   async function loadThreadModel(session: ChatSession | undefined, profile: typeof activeRuntimeProfile) {
-    const modelSelection = sessionModelPayload(session);
+    const modelSelection = modelOf(session);
     if (!modelSelection) {
       setError("Choose a model for this thread before loading it.");
       return;
     }
-    await handleLoadModel({
-      modelRef: modelSelection.modelRef,
-      modelName: modelSelection.modelName,
-      canonicalRepo: modelSelection.canonicalRepo,
-      source: modelSelection.source,
-      backend: modelSelection.backend,
-      path: modelSelection.path,
-      cacheBits: profile.cacheBits,
-      fp16Layers: profile.fp16Layers,
-      fusedAttention: profile.fusedAttention,
-      cacheStrategy: profile.cacheStrategy,
-      fitModelInMemory: profile.fitModelInMemory,
-      contextTokens: profile.contextTokens,
-      speculativeDecoding: profile.speculativeDecoding,
-      treeBudget: profile.treeBudget,
-      vision: profile.vision,
-      nextTab: "chat",
-    });
+    await handleLoadModel({ ...loadRequest(modelSelection, profile), nextTab: "chat" });
   }
 
   function handleCopyMessage(text: string) {
@@ -604,7 +541,7 @@ export function useChat(
   }
 
   /** Load the model a message needs. Stop ends the load, which then counts as not loaded, without an error. */
-  async function loadForTurn(turn: ChatTurn, payload: Parameters<typeof handleLoadModel>[0]) {
+  async function loadForTurn(turn: ChatTurn, payload: LoadModelRequest) {
     const load = handleLoadModel(payload);
     turn.loading = load;
     const result = await load;
@@ -620,27 +557,13 @@ export function useChat(
     if (!trimmed) return;
 
     const sendingSessionId = activeChat?.id ?? null;
-    const threadModel = sessionModelPayload(activeChat);
+    const threadModel = modelOf(activeChat);
     const { retry } = options;
     const fromComposer = !retry && !options.voice; // typed there, or dictated into it
     const messageId = newMessageId();
     // What waits in the composer goes with the message written there, not with one sent again.
     const pendingImagesSnapshot = retry ? [] : [...pendingImages];
-    const loadedIdentifiers = [
-      workspace.runtime.loadedModel?.ref,
-      workspace.runtime.loadedModel?.canonicalRepo,
-      workspace.runtime.loadedModel?.runtimeTarget,
-      workspace.runtime.loadedModel?.path,
-    ].filter(Boolean);
-    const threadIdentifiers = [threadModel?.modelRef, threadModel?.canonicalRepo, threadModel?.path].filter(Boolean);
-    const threadModelAlreadyLoaded =
-      threadIdentifiers.length > 0 &&
-      threadIdentifiers.some((identifier) => loadedIdentifiers.includes(identifier));
-    const shouldLoadThreadModel =
-      threadModel &&
-      (!workspace.runtime.loadedModel ||
-        !threadModelAlreadyLoaded ||
-        !activeRuntimeProfileMatchesLaunchSettings);
+    const threadModelLoaded = isLoaded(threadModel, workspace.runtime.loadedModel);
     // Always show the user message immediately — even when a model
     // preload is needed.  The assistant placeholder is added later
     // when streaming actually begins.
@@ -733,38 +656,11 @@ export function useChat(
 
     try {
       let sessionId = activeChat?.id;
-      const needsProfileReload = threadModelAlreadyLoaded && !activeRuntimeProfileMatchesLaunchSettings;
 
-      if (shouldLoadThreadModel && threadModel) {
+      if (threadModel && !(threadModelLoaded && activeRuntimeProfileMatchesLaunchSettings)) {
         const loadResult = await loadForTurn(turn, {
-          modelRef: threadModel.modelRef,
-          modelName: threadModel.modelName,
-          canonicalRepo: threadModel.canonicalRepo,
-          source: threadModel.source,
-          backend: threadModel.backend,
-          path: threadModel.path,
-          cacheBits: activeRuntimeProfile.cacheBits,
-          fp16Layers: activeRuntimeProfile.fp16Layers,
-          fusedAttention: activeRuntimeProfile.fusedAttention,
-          cacheStrategy: activeRuntimeProfile.cacheStrategy,
-          fitModelInMemory: activeRuntimeProfile.fitModelInMemory,
-          contextTokens: activeRuntimeProfile.contextTokens,
-          speculativeDecoding: activeRuntimeProfile.speculativeDecoding,
-          treeBudget: activeRuntimeProfile.treeBudget,
-          vision: activeRuntimeProfile.vision,
-          busyLabel: needsProfileReload ? "Reloading model for updated launch settings..." : undefined,
-        });
-        if (!loadResult.ok) {
-          takeBackTurn();
-          return;
-        }
-      } else if (!workspace.runtime.loadedModel && defaultChatVariant) {
-        const loadResult = await loadForTurn(turn, {
-          modelRef: defaultChatVariant.id,
-          modelName: defaultChatVariant.name,
-          canonicalRepo: defaultChatVariant.repo,
-          source: "catalog",
-          backend: defaultChatVariant.backend,
+          ...loadRequest(threadModel, activeRuntimeProfile),
+          busyLabel: threadModelLoaded ? "Reloading model for updated launch settings..." : undefined,
         });
         if (!loadResult.ok) {
           takeBackTurn();
@@ -779,65 +675,23 @@ export function useChat(
         turns.setSession(turn, session.id);
       }
 
-      // Phase 2.12: when a warm-model override is selected for the next
-      // turn, take its identity instead of the session default. The
-      // `oneTurnOverride: true` flag tells the backend not to persist
-      // the override onto the session, so the thread reverts to its
-      // default model on the next plain message.
-      const overrideWarm = oneTurnOverride;
-      const useOverride = Boolean(overrideWarm && overrideWarm.ref !== threadModel?.modelRef);
-      const streamPayload = {
+      const payload = streamPayload({
         sessionId,
         title: threadTitleDraft.trim() || activeChat?.title,
         prompt: trimmed,
         messageId,
-        replaces: retry?.thread.slice(retry.index).flatMap((message) => message.id ?? []),
-        images: pendingImagesSnapshot.length > 0 ? pendingImagesSnapshot : undefined,
-        modelRef: useOverride ? overrideWarm!.ref : threadModel?.modelRef,
-        modelName: useOverride ? overrideWarm!.name : threadModel?.modelName,
-        canonicalRepo: useOverride ? undefined : threadModel?.canonicalRepo,
-        source: useOverride ? undefined : threadModel?.source,
-        path: useOverride ? undefined : threadModel?.path,
-        backend: useOverride ? overrideWarm!.engine : threadModel?.backend,
-        oneTurnOverride: useOverride || undefined,
-        // Voice calls answer without a thinking pass so speech starts quickly.
-        thinkingMode: options.voice ? "off" : activeThinkingMode,
-        voiceTurn: options.voice || undefined,
-        reasoningEffort: activeThinkingMode === "auto" && !options.voice ? readReasoningEffort(sessionId) : undefined,
-        temperature: readTemperatureOverride(sessionId) ?? launchSettings.temperature,
-        maxTokens: launchSettings.maxTokens,
-        // Phase 2.2: per-thread sampler overrides. Backend ignores fields
-        // it doesn't recognise so this is forward-compatible.
-        ...readSamplerPayload(sessionId),
-        // Phase 3.3: when advanced-mode logprobs is on, ask llama-server
-        // for top-5 alternatives per token. Default off.
-        ...(workspace.settings?.advancedLogprobs ? { logprobs: 5 } : {}),
-        systemPrompt: options.voice ? VOICE_CALL_PROMPT : undefined,
-        // Phase 3.2: per-thread KV strategy override. Falls through to
-        // the session's runtime profile when no override is set.
-        ...(() => {
-          const kvOverride = readKvStrategyOverride(sessionId);
-          if (!kvOverride) {
-            return {
-              cacheBits: activeRuntimeProfile.cacheBits,
-              cacheStrategy: activeRuntimeProfile.cacheStrategy,
-            };
-          }
-          return {
-            cacheBits: kvOverride.bits,
-            cacheStrategy: kvOverride.strategy,
-          };
-        })(),
-        fp16Layers: activeRuntimeProfile.fp16Layers,
-        fusedAttention: activeRuntimeProfile.fusedAttention,
-        fitModelInMemory: activeRuntimeProfile.fitModelInMemory,
-        contextTokens: activeRuntimeProfile.contextTokens,
-        speculativeDecoding: activeRuntimeProfile.speculativeDecoding,
-        treeBudget: activeRuntimeProfile.treeBudget,
-        vision: activeRuntimeProfile.vision,
-        enableTools: enableTools || undefined,
-        skills: readChatSkillsEnabled(sessionId ?? sendingSessionId) || undefined,
-      };
+        replaces: retry?.thread.slice(retry.index),
+        images: pendingImagesSnapshot,
+        voice: Boolean(options.voice),
+        model: threadModel,
+        oneTurnModel: oneTurnOverride,
+        thinkingMode: activeThinkingMode,
+        profile: activeRuntimeProfile,
+        launch: launchSettings,
+        overrides: readOverrides(sessionId),
+        logprobs: Boolean(workspace.settings?.advancedLogprobs),
+        tools: enableTools,
+      });
 
       const streamingChatId = sessionId ?? sendingSessionId;
       if (streamingChatId && (!optimisticTurnAdded || streamingChatId !== sendingSessionId)) {
@@ -887,7 +741,7 @@ export function useChat(
           }),
         }));
       };
-      await generateChatStream(streamPayload, {
+      await generateChatStream(payload, {
         onToolCallStart: (toolCall) => {
           patchStreamingAssistant((m) => ({ ...m, toolCalls: upsertToolCall(m.toolCalls, toolCall) }));
         },

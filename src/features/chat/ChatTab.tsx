@@ -30,6 +30,7 @@ import { replyEnded } from "./chatTurns";
 import { placeOf } from "./messageUndo";
 import { useChatThreadOverrides } from "./useChatThreadOverrides";
 import type { SlashCommandContext } from "./slashCommands";
+import type { LoadModelRequest } from "./turnPayload";
 
 /**
  * Phase 2.1: ChatTab is now a thin composition root that owns the
@@ -107,23 +108,7 @@ export interface ChatTabProps {
   onDeleteSession: (sessionId: string) => void;
   onRenameActiveThread: () => void;
   onOpenModelSelector: (action: "chat" | "server" | "thread", preselectedKey?: string) => void;
-  onLoadModel: (payload: {
-    modelRef: string;
-    modelName?: string;
-    canonicalRepo?: string | null;
-    source?: string;
-    backend?: string;
-    path?: string;
-    busyLabel?: string;
-    cacheStrategy?: string;
-    cacheBits?: number;
-    fp16Layers?: number;
-    fusedAttention?: boolean;
-    fitModelInMemory?: boolean;
-    contextTokens?: number;
-    speculativeDecoding?: boolean;
-    treeBudget?: number;
-  }) => void;
+  onLoadModel: (payload: LoadModelRequest) => void;
   onChatFileDrop: (files: FileList) => void;
   /** The loaded GGUF was loaded with Vision off although it has a projector: reload it with Vision on. */
   onReloadWithVision?: () => void;

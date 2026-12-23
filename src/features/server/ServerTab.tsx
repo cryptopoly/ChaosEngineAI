@@ -8,6 +8,7 @@ import { PageHeaderActions } from "../../components/PageHeaderActions";
 import { Panel } from "../../components/Panel";
 import type { ActiveGeneration, LogEntry, ModelLoadingState, OrphanedWorker, WarmModel } from "../../types";
 import type { SettingsDraft } from "../../types/chat";
+import type { LoadModelRequest } from "../chat/turnPayload";
 import { useModelEvents } from "../../hooks/useModelEvents";
 import { ServerActivity } from "./ServerActivity";
 import { ServerOverview } from "./ServerOverview";
@@ -48,14 +49,7 @@ export interface ServerTabProps {
   onOpenModelSelector: (action: "chat" | "server" | "thread", preselectedKey?: string) => void;
   onRestartServer: () => void;
   onStopServer: () => void;
-  onLoadModel: (payload: {
-    modelRef: string;
-    modelName?: string;
-    source?: string;
-    backend?: string;
-    path?: string;
-    busyLabel?: string;
-  }) => void;
+  onLoadModel: (payload: LoadModelRequest) => void;
   onUnloadWarmModel: (ref: string) => void;
   onSaveSettings: () => void;
   onSettingsDraftChange: React.Dispatch<React.SetStateAction<SettingsDraft>>;

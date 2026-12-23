@@ -2081,10 +2081,9 @@ class RuntimeController:
 
         # Resolve the output path to an ABSOLUTE location. A bare name like
         # "TESTCONVERSION-foo" would otherwise be relative to the backend's
-        # cwd, which is the embedded-runtime extraction dir under $TMPDIR
-        # — that gets purged on reboot. Bare names land under ~/Models so
-        # they survive, ~ gets expanded, and any explicit absolute path
-        # is left alone.
+        # cwd: the app's unpacked runtime, which an update removes. Bare
+        # names land under ~/Models so they survive, ~ gets expanded, and
+        # any explicit absolute path is left alone.
         if output_path:
             candidate = Path(output_path).expanduser()
             if not candidate.is_absolute():

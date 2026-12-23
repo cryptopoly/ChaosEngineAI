@@ -331,6 +331,12 @@ class MediaFootprintTests(unittest.TestCase):
         self.assertEqual(variant_fit(chat_variant(sizeGb=27.0), "chat", pc)["status"], "wont-fit")
         self.assertEqual(variant_fit(chat_variant(sizeGb=27.0), "chat", pc)["usableGb"], 28.8)
 
+    def test_a_row_without_a_figure_counts_in_the_precision_of_its_engine(self) -> None:
+        """Without a card diffusers loads a half precision download in full precision; stable-diffusion.cpp keeps the file's."""
+        pc = hardware_class({"platform": "linux", "arch": "x86_64", "totalMemoryGb": 48})
+        self.assertEqual(variant_fit(media_variant(), "image", pc)["needGb"], 23.0)
+        self.assertEqual(variant_fit(media_variant(engine="sdcpp"), "image", pc)["needGb"], 13.0)
+
     def test_a_film_is_planned_against_the_same_memory(self) -> None:
         from backend_service.lead.ready import film_memory_gb
 

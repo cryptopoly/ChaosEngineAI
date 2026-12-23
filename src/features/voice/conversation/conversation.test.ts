@@ -66,6 +66,35 @@ describe("SpeechTextTracker", () => {
     expect(t.next("<think>Plan. Then</think")).toEqual([]);
     expect(t.next("<think>Plan. Then</think>你好。再见")).toEqual(["<think>Plan. Then</think>你好。"]);
   });
+
+  // Each text is three sentences and arrives one character at a time, as a reply does.
+  it.each([
+    ["English", "It is sunny today, e.g. in Rome. Shall we go out? Yes!"],
+    ["Russian", "Сегодня солнечно, т.е. тепло. Пойдём гулять? Да!"],
+    ["Japanese", "今日は晴れです。散歩に行きますか？はい！"],
+    ["Chinese", "今天天气很好。我们去散步吗？好的！"],
+    ["Korean", "오늘은 날씨가 좋아요. 산책하러 갈까요? 네!"],
+    ["Hindi", "आज धूप निकली है। क्या हम बाहर चलें? हाँ!"],
+    ["Arabic", "الطقس مشمس اليوم. هل نخرج للمشي؟ نعم!"],
+    ["Urdu", "آج دھوپ نکلی ہے۔ کیا ہم باہر چلیں؟ جی ہاں!"],
+    ["Hebrew", "היום יש שמש. נצא לטייל? כן!"],
+  ])("speaks %s sentence by sentence", (_language, text) => {
+    const t = new SpeechTextTracker();
+    const pieces = Array.from(text).flatMap((_, i) => t.next(text.slice(0, i + 1)));
+    pieces.push(...t.next(text, true));
+    expect(pieces).toHaveLength(3);
+    expect(pieces.join("")).toBe(text);
+  });
+
+  // Chinese and Japanese end a sentence with their own marks: a Latin full stop in one belongs to an abbreviation.
+  it.each([
+    ["Japanese", ["Mr. 田中と Dr. すずきが来ます。", "カメラ、e.g. ライカです。"]],
+    ["Chinese", ["Dr. 王和 Mr. 李会来，e.g. 明天。", "好的。"]],
+  ])("does not end a %s sentence at an abbreviation", (_language, sentences) => {
+    const t = new SpeechTextTracker();
+    const text = sentences.join("");
+    expect(Array.from(text).flatMap((_, i) => t.next(text.slice(0, i + 1)))).toEqual(sentences);
+  });
 });
 
 describe("StreamResampler", () => {

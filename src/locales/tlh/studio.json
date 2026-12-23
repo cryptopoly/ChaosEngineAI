@@ -1279,7 +1279,8 @@
       "troubleshootBody": null,
       "updateFeatures": null,
       "workerOnly": null,
-      "removeConfirmSetup": null
+      "removeConfirmSetup": null,
+      "updateTorch": null
     },
     "chatVoices": {
       "chooseRead": null,

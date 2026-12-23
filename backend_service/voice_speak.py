@@ -585,6 +585,8 @@ def _speak_chunk(plan: Plan, sentence: str, speed: float, seed: int | None,
         "synthesize", timeout=WORKER_TIMEOUT_S, engine=plan.engine, source=plan.source, text=sentence,
         seed=seed, **(plan.extra if extra is None else extra),
     )
+    if (note := reply.get("note")) and note not in plan.notes:
+        plan.notes.append(note)
     return base64.b64decode(reply["wavB64"]), float(reply.get("seconds") or 0.0)
 
 

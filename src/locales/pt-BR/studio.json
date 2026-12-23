@@ -1279,7 +1279,8 @@
       "troubleshootBody": "Reinstalar executa toda a instalação de novo. Remover libera o espaço em disco; ditado, leitura em voz alta, chamadas e o Estúdio de Voz param até ser instalado de novo.",
       "updateFeatures": "Atualize o runtime de voz para chamadas de voz no Chat e rótulos de falante nas transcrições (adiciona cerca de 40 MB de modelos; um ou dois minutos).",
       "workerOnly": "o worker de voz, ainda sem modelo",
-      "removeConfirmSetup": "Remover o runtime de voz{size}? Ditar, leitura em voz alta, chamadas de voz e o Estúdio de Voz deixam de funcionar até ele ser instalado de novo. Os modelos de fala para texto e de fala já baixados, as vozes clonadas e a Biblioteca permanecem."
+      "removeConfirmSetup": "Remover o runtime de voz{size}? Ditar, leitura em voz alta, chamadas de voz e o Estúdio de Voz deixam de funcionar até ele ser instalado de novo. Os modelos de fala para texto e de fala já baixados, as vozes clonadas e a Biblioteca permanecem.",
+      "updateTorch": "Este runtime de voz tem o PyTorch {version}, que as vozes rápidas em inglês e as vozes clonadas não conseguem usar. A atualização coloca de volta uma versão que funciona."
     },
     "chatVoices": {
       "chooseRead": "Escolha a voz que lê as respostas do Chat",

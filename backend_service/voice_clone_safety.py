@@ -207,6 +207,8 @@ def detect_watermark(path: Path) -> dict[str, Any]:
     models = voice_env.watermark_model_paths()
     if models is None or not voice_env.watermark_installed():
         raise RuntimeError(WATERMARK_MISSING)
+    if (problem := voice_env.pack_problem()):
+        raise RuntimeError(problem)
     reply = get_worker().request("detectWatermark", timeout=600.0, path=str(path), detector=str(models["detector"]))
     return {k: reply.get(k) for k in ("probability", "message", "matches")}
 

@@ -27,9 +27,10 @@ _EMPHASIS_RE = re.compile(r"(\*\*|__|\*|_|~~)(?=\S)(.+?)(?<=\S)\1")
 _TABLE_RULE_RE = re.compile(r"^\s*\|?\s*:?-{3,}.*$", re.MULTILINE)
 _SPACES_RE = re.compile(r"[ \t]+")
 
-# A sentence ends at . ! ? (or their CJK forms) followed by space, or at a
-# paragraph break. Abbreviations like "e.g." stay attached to their sentence.
-_SENTENCE_END_RE = re.compile(r"(?<=[.!?])[\"')\]]*\s+|(?<=[。！？])\s*|\n{2,}")
+# A sentence ends at . ! ? (or the Hindi, Arabic and Urdu marks) followed by
+# space, at the CJK forms, or at a paragraph break. Abbreviations like "e.g."
+# stay attached to their sentence.
+_SENTENCE_END_RE = re.compile(r"(?<=[.!?।॥؟۔])[\"')\]]*\s+|(?<=[。！？])\s*|\n{2,}")
 _ABBREVIATIONS = ("e.g.", "i.e.", "etc.", "vs.", "Mr.", "Mrs.", "Ms.", "Dr.", "St.", "No.")
 
 
@@ -54,7 +55,7 @@ def clean_for_speech(text: str) -> str:
     lines = []
     for line in text.split("\n"):
         stripped = _SPACES_RE.sub(" ", line).strip()
-        if stripped and stripped[-1] not in ".!?:;,。！？":
+        if stripped and stripped[-1] not in ".!?:;,。！？।॥؟۔":
             stripped += "."
         lines.append(stripped)
     return "\n".join(lines).strip()

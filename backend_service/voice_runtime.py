@@ -460,6 +460,7 @@ def get_voice_capabilities() -> dict[str, Any]:
     tts_data = voice_env.tts_data_installed() if installed else False
     marker = voice_env.read_marker() or {}
     lane = voice_env.lane()
+    problem = voice_env.pack_problem()
     return {
         "platform": _platform(),
         "lane": lane,
@@ -470,7 +471,9 @@ def get_voice_capabilities() -> dict[str, Any]:
         "ttsModelInstalled": tts_data,
         "vadAvailable": voice_env.vad_installed() if installed else False,
         "speakersAvailable": voice_env.diarize_installed() if installed else False,
-        "updateAvailable": bool(voice_env.missing_features()),
+        "updateAvailable": problem is not None or bool(voice_env.missing_features()),
+        # What is wrong with the installed runtime, when the update puts it right; else None.
+        "problem": {"code": "torch-too-new", "version": voice_env.torch_too_new(), "message": problem} if problem else None,
         "sttBackend": " + ".join(_lane_backends()) if installed else None,
         "ttsBackend": voice_env.tts_source()[0] if installed else None,
         "cuda": bool(marker.get("cuda")),
@@ -669,7 +672,7 @@ def synthesize(text: str, voice: str, speed: float) -> tuple[bytes, float]:
     """WAV bytes and audio length for one piece of text."""
     import base64
 
-    from backend_service.voice_client import get_worker  # noqa: PLC0415
+    from backend_service.voice_client import VoiceWorkerError, get_worker  # noqa: PLC0415
 
     known = {v["id"]: v for v in list_tts_voices()}
     if voice not in known:
@@ -682,8 +685,14 @@ def synthesize(text: str, voice: str, speed: float) -> tuple[bytes, float]:
     # repo id (resolved from the local cache), not the snapshot folder.
     engine, source = voice_env.tts_source()
     extra = {"companions": folders} if (folders := voice_env.tts_library_folders()) else {}
-    reply = get_worker().request("synthesize", timeout=300.0, engine=engine, source=source, text=text, voice=voice,
-                                 speed=speed, **extra)
+    try:
+        reply = get_worker().request("synthesize", timeout=300.0, engine=engine, source=source, text=text, voice=voice,
+                                     speed=speed, **extra)
+    except VoiceWorkerError as exc:
+        # Only the English voices need PyTorch: their front-end is spaCy (American "a", British "b").
+        if voice[:1] in ("a", "b") and (problem := voice_env.pack_problem()):
+            raise VoiceWorkerError(f"{problem} ({exc})") from exc
+        raise
     return base64.b64decode(reply["wavB64"]), float(reply.get("durationS") or 0.0)
 
 

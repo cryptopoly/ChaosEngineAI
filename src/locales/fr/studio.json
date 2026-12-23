@@ -1279,7 +1279,8 @@
       "troubleshootBody": "Réinstaller relance toute l'installation. Supprimer libère l'espace disque ; la dictée, la lecture à voix haute, les appels et Studio vocal s'arrêtent jusqu'à la réinstallation.",
       "updateFeatures": "Mettez à jour le runtime vocal pour les appels vocaux dans la discussion et les étiquettes des locuteurs sur les transcriptions (ajoute environ 40 Mo de modèles ; une à deux minutes).",
       "workerOnly": "le worker vocal, pas encore de modèle",
-      "removeConfirmSetup": "Supprimer le runtime vocal{size} ? Dicter, la lecture à voix haute, les appels vocaux et le Studio vocal s'arrêtent jusqu'à sa réinstallation. Les modèles de reconnaissance vocale et de parole téléchargés, les voix clonées et la Bibliothèque sont conservés."
+      "removeConfirmSetup": "Supprimer le runtime vocal{size} ? Dicter, la lecture à voix haute, les appels vocaux et le Studio vocal s'arrêtent jusqu'à sa réinstallation. Les modèles de reconnaissance vocale et de parole téléchargés, les voix clonées et la Bibliothèque sont conservés.",
+      "updateTorch": "Ce runtime vocal contient PyTorch {version}, que les voix rapides anglaises et les voix clonées ne peuvent pas utiliser. La mise à jour remet une version qui fonctionne."
     },
     "chatVoices": {
       "chooseRead": "Choisir la voix qui lit les réponses de la discussion",

@@ -1279,7 +1279,8 @@
       "troubleshootBody": "Neu installieren führt die ganze Installation erneut aus. Entfernen gibt den Speicherplatz frei; Diktieren, Vorlesen, Anrufe und Voice Studio stehen still, bis sie erneut installiert ist.",
       "updateFeatures": "Aktualisiere die Stimm-Laufzeit für Sprachanrufe im Chat und Sprecherkennzeichnungen in Transkripten (ergänzt etwa 40 MB Modelle; ein bis zwei Minuten).",
       "workerOnly": "der Voice-Worker, noch kein Modell",
-      "removeConfirmSetup": "Die Stimm-Laufzeit{size} entfernen? Diktieren, Vorlesen, Sprachanrufe und Voice Studio stehen still, bis sie erneut installiert wird. Heruntergeladene Modelle für Sprache-zu-Text und Sprache, geklonte Stimmen und die Bibliothek bleiben erhalten."
+      "removeConfirmSetup": "Die Stimm-Laufzeit{size} entfernen? Diktieren, Vorlesen, Sprachanrufe und Voice Studio stehen still, bis sie erneut installiert wird. Heruntergeladene Modelle für Sprache-zu-Text und Sprache, geklonte Stimmen und die Bibliothek bleiben erhalten.",
+      "updateTorch": "Diese Stimm-Laufzeit hat PyTorch {version}. Damit funktionieren die englischen Schnellstimmen und geklonte Stimmen nicht. Das Update setzt wieder eine passende Version ein."
     },
     "chatVoices": {
       "chooseRead": "Stimme wählen, die Chat-Antworten vorliest",

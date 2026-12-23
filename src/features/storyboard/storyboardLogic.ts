@@ -1,23 +1,13 @@
 /**
- * Pure helpers for the Storyboard Projects and Board screens: shot card state and class names, the
- * takes strip keyboard model, batch progress, reorder, which shots a batch should make, and project
- * summaries. No React here so the rules are unit-tested directly.
- *
- * Which pass button is primary in the run bar (`primaryPass`, FU-188 item 3), one primary at a time:
- * - nothing is missing: no primary (only the deliberate "Make all unlocked" remains);
- * - a fresh planned film (shots, and no shot has a take yet) whose still model is slow, at least
- *   `SLOW_STILL_SECONDS` per still by the estimate for Make missing: "Make drafts" is primary, "Make N missing"
- *   steps back, so the first look at the film costs minutes, not hours;
- * - otherwise (a fast still model, an unknown time, or a film that already has takes): "Make N missing".
+ * Pure helpers for the Storyboard Projects and Board screens: a shot's take in use, batch progress, which shots
+ * a batch should make, and project summaries. No React here so the rules are unit-tested directly.
  */
 import { StoryboardRevisionConflict, type StoryboardEstimate, type StoryboardStillModel } from "../../api/storyboard";
 import type {
   StoryboardBatchRecord,
   StoryboardProject,
   StoryboardShot,
-  StoryboardShotStatus,
   StoryboardTake,
-  StoryboardTimeline,
 } from "../../types";
 import { CAST_OUT } from "../../types/storyboard";
 import { castOutOf } from "./castLock";
@@ -41,49 +31,11 @@ export function classifyFailure(err: unknown): FailureOutcome {
   return { kind: "error", message: err instanceof Error ? err.message : String(err) };
 }
 
-// ---- shot card state ----
-export type ShotLiveState = "queued" | "running";
+// ---- shots and their takes ----
 
 /** A run that makes more pictures or more clips of shots: its takes never replace the ones the film uses. */
 export function isVariationBatch(batch: Pick<StoryboardBatchRecord, "what"> | null | undefined): boolean {
   return batch?.what === "more-stills" || batch?.what === "more-clips";
-}
-
-/**
- * Live batch state per shot id: the furthest-along unfinished result wins ("running" over "queued"). A variations
- * run leaves the shots' own status alone (their take in use does not change): its progress is `liveVariations`.
- */
-export function liveShotStates(batch: StoryboardBatchRecord | null): Map<string, ShotLiveState> {
-  const live = new Map<string, ShotLiveState>();
-  if (!batch || (batch.state !== "queued" && batch.state !== "running") || isVariationBatch(batch)) return live;
-  for (const result of batch.results) {
-    if (result.state === "running") live.set(result.shotId, "running");
-    else if (result.state === "queued" && live.get(result.shotId) !== "running") live.set(result.shotId, "queued");
-  }
-  return live;
-}
-
-/**
- * What the card shows: the batch's live state wins over the stored status. A shot with no prompt and no clip
- * (a picture imported into an empty shot) is not done: its clip cannot be made until the prompt is written.
- */
-export function effectiveShotStatus(shot: StoryboardShot, live: ShotLiveState | undefined): StoryboardShotStatus {
-  if (live) return live;
-  if (shot.status === "done" && !activeTakeOf(shot)?.clip && hasNoPrompt(shot)) return "idle";
-  return shot.status;
-}
-
-/** `shot-card shot-card--<status>` plus `shot-card--locked` for a locked shot. */
-export function shotCardClassName(status: StoryboardShotStatus, locked: boolean): string {
-  return `shot-card shot-card--${status}${locked ? " shot-card--locked" : ""}`;
-}
-
-/** Zero-based position of the shot a stale shot continues from, or null. */
-export function staleAfterShot(shots: StoryboardShot[], index: number): number | null {
-  const shot = shots[index];
-  if (!shot || shot.status !== "stale") return null;
-  if (shot.startFrom === "previous-shot" && index > 0) return index - 1;
-  return null;
 }
 
 export function activeTakeOf(shot: StoryboardShot) {
@@ -103,35 +55,6 @@ export function thumbnailOf(shot: StoryboardShot): { kind: "still" | "clip"; pat
   if (take.still) return { kind: "still", path: take.still };
   if (take.clip) return { kind: "clip", path: take.clip };
   return null;
-}
-
-// ---- takes strip keyboard model (roving tabindex) ----
-export type TakesKey = "ArrowLeft" | "ArrowRight" | "ArrowUp" | "ArrowDown" | "Home" | "End";
-
-/** The index to focus after a key, or null when the key is not handled. */
-export function nextTakeIndex(current: number, count: number, key: string): number | null {
-  if (count <= 0) return null;
-  switch (key) {
-    case "ArrowRight":
-    case "ArrowDown":
-      return Math.min(count - 1, current + 1);
-    case "ArrowLeft":
-    case "ArrowUp":
-      return Math.max(0, current - 1);
-    case "Home":
-      return 0;
-    case "End":
-      return count - 1;
-    default:
-      return null;
-  }
-}
-
-/** Which take is tabbable: the focused one, else the active one, else the first. */
-export function rovingTakeIndex(takeIds: string[], activeId: string | null, focused: number | null): number {
-  if (focused != null && focused >= 0 && focused < takeIds.length) return focused;
-  const active = activeId ? takeIds.indexOf(activeId) : -1;
-  return active >= 0 ? active : 0;
 }
 
 // ---- batches ----
@@ -226,11 +149,6 @@ export function runLostFiles(
     && (variationSourcesGone(batch, shots) || left.every((s) => !s || s.startFrom === "upload" || s.status === "missing"));
 }
 
-/** Live runs of the project other than the one followed: they wait their turn ("1 more run waiting"). */
-export function waitingBatchCount(batches: readonly StoryboardBatchRecord[] | null | undefined, followedId: string | null | undefined): number {
-  return (batches ?? []).filter((b) => isBatchRunning(b) && b.id !== followedId).length;
-}
-
 /** The runs waiting behind the followed one, less those already asked to cancel (`dropped`). */
 export function waitingRuns(
   batches: readonly StoryboardBatchRecord[] | null | undefined,
@@ -269,12 +187,6 @@ export function isStillOnly(shot: StoryboardShot): boolean {
   return Boolean(take && take.still && !take.clip);
 }
 
-/** A shot a batch would work on if the user did not name it. Mirrors `needs_work` in batch.py. */
-export function shotNeedsWork(shot: StoryboardShot): boolean {
-  if (shot.startFrom === "upload" || shot.status === "missing") return false;
-  return isStillOnly(shot) || shot.redo || activeTakeOf(shot) === null || ["idle", "stale", "failed"].includes(shot.status);
-}
-
 /**
  * The shot has nothing to make what it still needs from: no words at all, or a new still to make and no still
  * prompt or title. Mirrors the "has no still prompt" / "has no motion prompt" checks in generators.py.
@@ -297,25 +209,10 @@ export function missingShotIds(shots: StoryboardShot[]): string[] {
   return shots.filter((s) => needsTake(s) && !hasNoPrompt(s)).map((s) => s.id);
 }
 
-/** Shots Make missing leaves out because they have no prompt yet: the run bar names them. */
-export function unwrittenShotIds(shots: StoryboardShot[]): string[] {
-  return shots.filter((s) => needsTake(s) && hasNoPrompt(s)).map((s) => s.id);
-}
-
-/** "Make all unlocked": every unlocked shot a batch can work on (one with no prompt could only fail). */
-export function unlockedShotIds(shots: StoryboardShot[]): string[] {
-  return shots.filter((s) => !s.locked && s.startFrom !== "upload" && s.status !== "missing" && !hasNoPrompt(s)).map((s) => s.id);
-}
-
 // ---- draft and final passes (S6) ----
 /** A take made by Make drafts. A take with no pass (an older project) is final. */
 export function isDraftTake(take: StoryboardTake | null | undefined): boolean {
   return take?.renderPass === "draft";
-}
-
-/** Shots whose active take is a draft: Export warns before such a film goes out. */
-export function draftShotIds(shots: StoryboardShot[]): string[] {
-  return shots.filter((s) => isDraftTake(activeTakeOf(s))).map((s) => s.id);
 }
 
 /** Shots chosen for the final pass. */
@@ -333,17 +230,6 @@ export function finalPassShotIds(shots: StoryboardShot[]): string[] {
       return !finished || s.redo || s.status === "stale" || s.status === "failed";
     })
     .map((s) => s.id);
-}
-
-/** A still model at or above this many seconds per still is slow: a fresh film starts with drafts. */
-export const SLOW_STILL_SECONDS = 60;
-
-export type PrimaryPass = "make" | "drafts" | null;
-
-/** Seconds per still the Make missing estimate gives, or null when it does not know. */
-export function secondsPerStill(estimate: { stills: number; stillSeconds?: number | null } | null | undefined): number | null {
-  if (!estimate || estimate.stills <= 0 || estimate.stillSeconds == null) return null;
-  return estimate.stillSeconds / estimate.stills;
 }
 
 /** The estimate's ``missing`` sentences. One about a model that is on the disk (``waiting``) or a kind with no model at all
@@ -371,18 +257,6 @@ export function modelsMissingReason(estimate: Parameters<typeof missingLines>[0]
   return lines.length > 0 ? lines.join(" ") : null;
 }
 
-/** The one primary pass button (see the rule in the file header). */
-export function primaryPass(
-  shots: readonly StoryboardShot[],
-  missing: number,
-  estimate: { stills: number; stillSeconds?: number | null } | null | undefined,
-): PrimaryPass {
-  if (missing <= 0) return null;
-  const fresh = shots.length > 0 && shots.every((shot) => shot.takes.length === 0);
-  const perStill = secondsPerStill(estimate);
-  return fresh && perStill != null && perStill >= SLOW_STILL_SECONDS ? "drafts" : "make";
-}
-
 export interface StillModelPick {
   id: string | null;
   name: string | null;
@@ -400,49 +274,6 @@ export function stillModelPick(
   const id = saved || autoId;
   const row = id ? models.find((m) => m.id === id) : undefined;
   return { id: id ?? null, name: row?.name ?? id ?? null, seconds: row?.secondsPerStill ?? null, automatic: !saved };
-}
-
-// ---- reorder ----
-/** Move the item at `from` to position `to` (both clamped); returns a new array. */
-export function moveItem<T>(items: T[], from: number, to: number): T[] {
-  if (from < 0 || from >= items.length) return items;
-  const target = Math.max(0, Math.min(items.length - 1, to));
-  if (target === from) return items;
-  const next = items.slice();
-  const [item] = next.splice(from, 1);
-  next.splice(target, 0, item);
-  return next;
-}
-
-/** New shot id order after moving `shotId` one step; null when it cannot move that way. */
-export function reorderByStep(ids: string[], shotId: string, step: -1 | 1): string[] | null {
-  const from = ids.indexOf(shotId);
-  const to = from + step;
-  if (from < 0 || to < 0 || to >= ids.length) return null;
-  return moveItem(ids, from, to);
-}
-
-/** New order after dropping the dragged shot on the shot at `overId`; null when nothing changes. */
-export function reorderByDrop(ids: string[], dragId: string, overId: string): string[] | null {
-  const from = ids.indexOf(dragId);
-  const to = ids.indexOf(overId);
-  if (from < 0 || to < 0 || from === to) return null;
-  return moveItem(ids, from, to);
-}
-
-// ---- transitions ----
-export const DEFAULT_CROSSFADE_SECONDS = 0.5;
-
-/** The transition after the user changes its type or its seconds. A cut has no length; a crossfade has 0.1 to 5 s. */
-export function transitionWith(
-  current: { type: "cut" | "crossfade"; seconds: number },
-  patch: { type?: "cut" | "crossfade"; seconds?: number },
-): { type: "cut" | "crossfade"; seconds: number } {
-  const type = patch.type ?? current.type;
-  if (type === "cut") return { type: "cut", seconds: 0 };
-  const raw = patch.seconds ?? (current.seconds > 0 ? current.seconds : DEFAULT_CROSSFADE_SECONDS);
-  const clamped = Math.min(5, Math.max(0.1, Number.isFinite(raw) ? raw : DEFAULT_CROSSFADE_SECONDS));
-  return { type: "crossfade", seconds: Math.round(clamped * 10) / 10 };
 }
 
 // ---- shot editor draft ----
@@ -533,10 +364,6 @@ export function staleCount(project: StoryboardProject): number {
   return project.shots.filter((s) => s.status === "stale").length;
 }
 
-export function filmSeconds(timeline: StoryboardTimeline | null | undefined): number {
-  return timeline ? Math.round(timeline.total * 10) / 10 : 0;
-}
-
 /** The newest sign of activity in a project (epoch seconds): its creation, a take or a finished batch. */
 export function projectRecency(project: StoryboardProject): number {
   let latest = project.createdAt;
@@ -561,11 +388,6 @@ export function relativeTime(epochSeconds: number, nowMs: number, locale?: strin
 }
 
 // ---- keys and focus in the Board's drawers and cards ----
-
-/** Plain keys only: a shortcut with Cmd, Ctrl or Alt held belongs to the app or the browser (Cmd+R reloads). */
-export function isBareKey(event: { metaKey: boolean; ctrlKey: boolean; altKey: boolean }): boolean {
-  return !event.metaKey && !event.ctrlKey && !event.altKey;
-}
 
 export type DrawerEscape = "close" | "ask" | "none";
 

@@ -1,11 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { StoryboardEstimate, StoryboardPassEstimate } from "../../../api/storyboard";
 import type { StoryboardProject, StoryboardShot, StoryboardSong } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
-import { RunBar, draftPassTitle, type TFn } from "../RunBar";
 import { SongPanel } from "../song/SongPanel";
 import { songLength, songLonger } from "../song/songLogic";
 import type { UseStoryboardResult } from "../useStoryboard";
@@ -69,35 +67,5 @@ describe("Length and an attached song (S-O item 4)", () => {
   it("a song's length is offered only within the film's limits", () => {
     expect(songLength(900)).toBe(600);
     expect(songLength(3)).toBeNull();
-  });
-});
-
-describe("Make drafts tooltip (S-O item 5)", () => {
-  const draft: StoryboardPassEstimate = {
-    shots: 3, stills: 3, clips: 3, seconds: 45, stillSeconds: 45, clipSeconds: 150, basis: "estimated",
-    imageModel: "Iris-3B Turbo", videoModel: "Vid", width: 640, height: 360,
-  };
-  const t: TFn = (_key, options) =>
-    String(options.defaultValue).replace(/\{(\w+)\}/g, (_m, name: string) => String(options[name] ?? ""));
-
-  it("names the draft model, its size and the time per draft", () => {
-    expect(draftPassTitle(t, draft)).toBe(
-      "Quick stills with Iris-3B Turbo at 640 × 360. Choose the shots you like for final, then run the final pass. About 15 s per draft.",
-    );
-    expect(draftPassTitle(t, { ...draft, stillSeconds: null })).not.toContain("per draft");
-    expect(draftPassTitle(t, { ...draft, imageModel: null })).toBeUndefined();
-  });
-
-  it("gives the run bar the same words", () => {
-    const estimate = {
-      what: "both", shots: 3, stills: 3, clips: 3, seconds: 200, peakGb: null, totalGb: null, diskMb: null, basis: "estimated",
-      missing: [], imageModel: "Qwen", videoModel: "Vid",
-      passes: { draft, final: { ...draft, imageModel: "Qwen", width: 1280, height: 720 } },
-    } as StoryboardEstimate;
-    const html = renderToStaticMarkup(
-      <RunBar missing={3} stills={0} stale={0} unlocked={3} estimate={estimate} batch={null} running={false} busy={false}
-        primary="drafts" onMakeMissing={noop} onMakeAll={noop} onCancel={noop} onMakeDrafts={noop} onFinalPass={noop} />,
-    );
-    expect(html).toContain("About 15 s per draft.");
   });
 });

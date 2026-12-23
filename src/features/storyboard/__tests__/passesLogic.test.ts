@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StoryboardShot, StoryboardTake } from "../../../types";
-import { draftShotIds, finalPassShotIds, isDraftTake, keptShotIds, stillModelPick } from "../storyboardLogic";
+import { finalPassShotIds, isDraftTake, keptShotIds, stillModelPick } from "../storyboardLogic";
 
 function take(id: string, extra: Partial<StoryboardTake> = {}): StoryboardTake {
   return { id, still: "media/s.png", clip: "media/c.mp4", hashes: {}, settings: {}, measuredSeconds: 4, createdAt: 0, origin: "batch", basis: null, ...extra };
@@ -24,15 +24,6 @@ describe("draft and final passes", () => {
     expect(isDraftTake(take("t1", { renderPass: "final" }))).toBe(false);
     expect(isDraftTake(take("t1", { renderPass: "draft" }))).toBe(true);
     expect(isDraftTake(null)).toBe(false);
-  });
-
-  it("lists the shots whose active take is a draft, for the export warning", () => {
-    const shots = [
-      withTake("a", take("t1", { renderPass: "draft" })),
-      withTake("b", take("t2")),
-      shot("c"),
-    ];
-    expect(draftShotIds(shots)).toEqual(["a"]);
   });
 
   it("mirrors needs_final: kept, unlocked, not an upload, and without a finished final take", () => {

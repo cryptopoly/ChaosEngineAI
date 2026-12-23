@@ -5,10 +5,7 @@ import type { StoryboardBatchRecord, StoryboardProject, StoryboardShot, Storyboa
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
 import { BatchBar, batchProgressText } from "../BatchBar";
-import { ShotCard, type ShotCardProps } from "../ShotCard";
 import { ShotEditorDrawer } from "../ShotEditorDrawer";
-import { TakesStrip } from "../TakesStrip";
-import { fourTakes } from "../variations/__tests__/fixtures";
 
 function take(id: string): StoryboardTake {
   return { id, still: null, clip: null, hashes: {}, settings: {}, measuredSeconds: 4.04, createdAt: 0, origin: "upload", basis: null };
@@ -24,133 +21,6 @@ function shot(extra: Partial<StoryboardShot> = {}): StoryboardShot {
 }
 
 const noop = () => undefined;
-function card(overrides: Partial<ShotCardProps> = {}) {
-  const props: ShotCardProps = {
-    projectId: "abc", shot: shot(), index: 1, count: 3, status: "idle", staleAfter: null, kept: false, failure: null,
-    tabbable: true, dragOver: false, disabled: false,
-    onRename: noop, onPickTake: noop, onToggleLock: noop, onToggleRedo: noop, onTransition: noop, onMove: noop,
-    onEdit: noop, onKeep: noop, onRerun: noop, onRetry: noop, onRemove: noop, onDragStart: noop, onDragEnd: noop,
-    onDropOn: noop, onDragOverCard: noop,
-    ...overrides,
-  };
-  return renderToStaticMarkup(<ShotCard {...props} />);
-}
-
-describe("ShotCard", () => {
-  it("marks a draft take and toggles Choose for final", () => {
-    const draft = { ...take("t1"), clip: "media/c.mp4", renderPass: "draft" as const };
-    const html = card({ status: "done", shot: shot({ takes: [draft], activeTake: "t1", kept: true }), onToggleKept: noop });
-    expect(html).toContain(">Draft</span>");
-    expect(html).toMatch(/aria-pressed="true"[^>]*>Choose for final/);
-    const plain = card({ status: "done", shot: shot({ takes: [{ ...take("t1"), clip: "media/c.mp4" }], activeTake: "t1" }), onToggleKept: noop });
-    expect(plain).not.toContain(">Draft</span>");
-    // A take that is already final has nothing to choose, unless the shot is marked (so the mark can come off).
-    expect(plain).not.toContain("Choose for final");
-    const markedFinal = card({ status: "done", shot: shot({ takes: [{ ...take("t1"), clip: "media/c.mp4" }], activeTake: "t1", kept: true }), onToggleKept: noop });
-    expect(markedFinal).toMatch(/aria-pressed="true"[^>]*>Choose for final/);
-    const unmarkedDraft = card({ status: "done", shot: shot({ takes: [draft], activeTake: "t1" }), onToggleKept: noop });
-    expect(unmarkedDraft).toMatch(/aria-pressed="false"[^>]*>Choose for final/);
-    // Nothing to keep before the first take.
-    expect(card({ shot: shot(), onToggleKept: noop })).not.toContain("Choose for final");
-  });
-
-  it("carries the state class and the status sentence for each state", () => {
-    expect(card({ status: "idle" })).toContain("shot-card--idle");
-    expect(card({ status: "idle" })).toContain("Not made yet");
-    expect(card({ status: "queued", queuePosition: 3 })).toContain("Queued · 3");
-    expect(card({ status: "running" })).toContain("Making…");
-    expect(card({ status: "missing" })).toContain("Take file missing");
-    expect(card({ status: "missing" })).toContain("Relink");
-  });
-
-  it("shows the measured length of the active take, not the planned one", () => {
-    const clip = { ...take("t1"), clip: "media/shots/s_1/t1/clip.mp4" };
-    const html = card({ status: "done", shot: shot({ status: "done", takes: [clip], activeTake: "t1" }) });
-    expect(html).toContain("shot-card--done");
-    expect(html).toContain("Done · 4.0 s");
-  });
-
-  it("says Still only for a take with no clip, shows the prompt line and the cast chips", () => {
-    const still = { ...take("t1"), still: "media/shots/s_1/t1/still.png" };
-    const html = card({ status: "done", castNames: ["Mara"], shot: shot({ status: "done", takes: [still], activeTake: "t1", stillPrompt: "A lighthouse at dusk" }) });
-    expect(html).toContain("Still only");
-    expect(html).not.toContain("Done");
-    expect(html).toContain("A lighthouse at dusk");
-    expect(html).toContain("Mara");
-    expect(card()).toContain("No prompt yet.");
-    // Making a new take lives in the menu with the other remakes; the card row keeps Choose for final.
-    expect(card()).not.toContain(">New take<");
-  });
-
-  it("offers Re-run and Keep on a stale shot until Keep is chosen", () => {
-    const stale = shot({ status: "stale", startFrom: "previous-shot" });
-    const html = card({ status: "stale", shot: stale, staleAfter: 0 });
-    expect(html).toContain("Stale · after shot 1");
-    expect(html).toContain("Re-run");
-    expect(html).toContain("Hide this warning");
-    expect(card({ status: "stale", shot: stale, staleAfter: 0, kept: true })).not.toContain("Re-run");
-  });
-
-  it("names the card by its number and title, also with no title", () => {
-    expect(card()).toContain('aria-label="Shot 2 · Arrival"');
-    expect(card({ shot: shot({ title: "" }) })).toContain('aria-label="Shot 2"');
-  });
-
-  it("marks a locked shot with aria-pressed and a Locked badge", () => {
-    const html = card({ shot: shot({ locked: true }) });
-    expect(html).toContain("shot-card--locked");
-    expect(html).toContain('aria-pressed="true"');
-    expect(html).toContain("Unlock this shot");
-  });
-
-  it("shows technical details and Retry on a failed shot", () => {
-    const html = card({ status: "failed", failure: "out of memory" });
-    expect(html).toContain("shot-card--failed");
-    expect(html).toContain("Details");
-    expect(html).toContain("out of memory");
-    expect(html).toContain("Retry");
-  });
-
-  it("has no transition picker on the first shot and disables Move up there", () => {
-    const first = card({ index: 0 });
-    expect(first).not.toContain("transition-picker");
-    expect(first).toMatch(/disabled=""[^>]*aria-label="Move up"|aria-label="Move up"[^>]*disabled=""/);
-    expect(card({ index: 1 })).toContain("transition-picker");
-  });
-
-  it("keeps only one card in the tab order", () => {
-    expect(card({ tabbable: true })).toContain('tabindex="0"');
-    expect(card({ tabbable: false })).toContain('tabindex="-1"');
-  });
-});
-
-describe("TakesStrip", () => {
-  it("is a radio group with the active take checked and only it tabbable", () => {
-    const html = renderToStaticMarkup(
-      <TakesStrip projectId="abc" takes={[take("t1"), take("t2"), take("t3")]} activeId="t2" onPick={noop} />,
-    );
-    expect(html).toContain('role="radiogroup"');
-    expect(html.match(/role="radio"/g)).toHaveLength(3);
-    expect(html.match(/aria-checked="true"/g)).toHaveLength(1);
-    expect(html.match(/tabindex="0"/g)).toHaveLength(1);
-    expect(html.match(/tabindex="-1"/g)).toHaveLength(2);
-    expect(html).toContain("takes-strip__take--active");
-  });
-
-  it("renders nothing without takes", () => {
-    expect(renderToStaticMarkup(<TakesStrip projectId="abc" takes={[]} activeId={null} onPick={noop} />)).toBe("");
-  });
-
-  it("names each take as the Variations panel does, with its short mark on the thumbnail", () => {
-    const html = renderToStaticMarkup(<TakesStrip projectId="abc" takes={fourTakes().takes} activeId="t1" onPick={noop} />);
-    expect(html).toContain('aria-label="Picture 1, clip 1 · Active take"');
-    expect(html).toContain('aria-label="Picture 2, clip 1"');
-    expect(html).toContain('aria-label="Picture 1, clip 2"');
-    expect(html).toContain('aria-label="Picture 3"');
-    expect(html).not.toContain("Take ");
-    expect([...html.matchAll(/takes-strip__index">([^<]+)</g)].map((m) => m[1])).toEqual(["1·1", "2·1", "1·2", "3"]);
-  });
-});
 
 describe("BatchBar", () => {
   const record = (results: StoryboardBatchRecord["results"]): StoryboardBatchRecord => ({
@@ -189,6 +59,15 @@ describe("BatchBar", () => {
     expect(
       batchProgressText(t, { kind: "clips", done: 1, total: 2, shotNumber: 2, shotCount: 2, thenClips: true }),
     ).toBe("Shot 2 of 2 · clips");
+  });
+
+  it("says how many shots did not render while the run goes on, and nothing when none failed", () => {
+    const failed = (shotId: string, kind: "still" | "clip") => ({ ...r(shotId, kind, "failed"), error: "x" });
+    const html = renderToStaticMarkup(
+      <BatchBar batch={record([failed("a", "still"), failed("a", "clip"), r("b", "still", "running")])} onCancel={noop} />,
+    );
+    expect(html).toContain("1 shot did not render. Its card says why and what to do.");
+    expect(renderToStaticMarkup(<BatchBar batch={record([r("a", "still", "running")])} onCancel={noop} />)).not.toContain("did not render");
   });
 });
 

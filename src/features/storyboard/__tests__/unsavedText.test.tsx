@@ -1,29 +1,18 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { StoryboardProject, StoryboardShot } from "../../../types";
+import type { StoryboardProject } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
 import { CaptionsPanel } from "../mixer/CaptionsPanel";
-import { PlanShotRow } from "../PlanShotRow";
 import { SongRuler } from "../song/SongRuler";
 import { createUnsavedTextStore, trackSave, UnsavedTextContext, type UnsavedTextStore } from "../unsavedText";
 import { UnsavedTextNotice, useUnsavedText } from "../useUnsavedText";
 import { mountHook } from "./hookRunner";
 import { forgetKept } from "../keptText";
-import type { UseStoryboardResult } from "../useStoryboard";
 
 const noop = () => undefined;
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
-
-function shot(id: string, extra: Partial<StoryboardShot> = {}): StoryboardShot {
-  return {
-    id, order: 0, title: "Steam", status: "idle", stillPrompt: "A teapot", motionPrompt: "", referenceImages: [],
-    startFrom: "generate", endImage: null, seconds: 4, seed: null, locked: false, trimIn: 0, trimOut: null,
-    speed: 1, takes: [], activeTake: null, transition: { type: "cut", seconds: 0 }, nativeSoundDb: 0, redo: false,
-    ...extra,
-  };
-}
 
 function project(extra: Partial<StoryboardProject> = {}): StoryboardProject {
   return {
@@ -33,15 +22,6 @@ function project(extra: Partial<StoryboardProject> = {}): StoryboardProject {
     export: { aiLabel: { embedTag: true }, loudnessLufs: -16, captionsSrt: false, captionsBurn: false, stems: false, upscale: "none" },
     captions: [], batches: [], undoStack: [], redoStack: [], ...extra,
   } as StoryboardProject;
-}
-
-function story(p: StoryboardProject): UseStoryboardResult {
-  return {
-    projectId: p.id, project: p, timeline: null, loading: false, error: null, notFound: false, notice: null,
-    dismissNotice: noop, busy: false, batch: null, reload: async () => undefined, op: vi.fn(async () => true),
-    opFrom: vi.fn(async () => true), undo: async () => undefined, redo: async () => undefined,
-    startBatch: async () => true, cancelBatch: async () => undefined,
-  } as unknown as UseStoryboardResult;
 }
 
 function within(store: UnsavedTextStore, node: React.ReactNode) {
@@ -174,18 +154,10 @@ describe("Your text was not saved", () => {
     expect(refused("The disk is full.")).not.toContain("did not answer");
   });
 
-  it("shows under the shot row's fields, a cast card, a caption and a section label when the project kept text", () => {
+  it("shows under a caption and a section label when the project kept text", () => {
     const store = createUnsavedTextStore();
-    const p = project({ shots: [shot("s1")] });
-    store.set("plan:brief", { text: "My own brief", kind: "conflict" });
-    store.set("plan:s1:stillPrompt", { text: "My picture prompt", kind: "failed" });
     store.set("caption:cap1", { text: "Hello there", kind: "failed" });
     store.set("song:section:1", { text: "Chorus", kind: "conflict" });
-
-    const row = within(store, <PlanShotRow story={story(p)} projectId={p.id} shot={p.shots[0]} number={1} canAsk={false} onModelMissing={noop} />);
-    expect(row).toContain("My picture prompt");
-    expect(row).toContain(">Retry</button>");
-
 
     const ruler = within(store, (
       <SongRuler seconds={60} sections={[{ start: 0, end: 30, label: "A", energy: 0.4 }, { start: 30, end: 60, label: "B", energy: 0.8 }] as never} onRename={() => Promise.resolve(true)} />
@@ -213,8 +185,7 @@ describe("Your text was not saved", () => {
   });
 
   it("shows nothing when every save landed", () => {
-    const p = project({ shots: [shot("s1")] });
-    const html = within(createUnsavedTextStore(), <PlanShotRow story={story(p)} projectId={p.id} shot={p.shots[0]} number={1} canAsk={false} onModelMissing={noop} />);
+    const html = within(createUnsavedTextStore(), <SongRuler seconds={60} sections={[{ start: 0, end: 60, label: "A", energy: 0.4 }] as never} onRename={() => Promise.resolve(true)} />);
     expect(html).not.toContain("unsaved-text");
   });
 });

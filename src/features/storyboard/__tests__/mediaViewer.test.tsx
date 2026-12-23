@@ -2,8 +2,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { StoryboardShot, StoryboardTake } from "../../../types";
 import { MediaViewer, shotViewerItems, viewerStep, type ViewerItem } from "../MediaViewer";
-import shotCard from "../ShotCard.tsx?raw";
-import takesStrip from "../TakesStrip.tsx?raw";
 import candidateTiles from "../flow/style/FlowParts.tsx?raw";
 import boardTab from "../board/BoardTab.tsx?raw";
 import boardCard from "../board/BoardCard.tsx?raw";
@@ -76,15 +74,7 @@ describe("the project media viewer", () => {
     expect(shotViewerItems(shot, (n) => `Take ${n}`, "t2", "still").items[1]).toMatchObject({ rel: "b.png", kind: "still" });
   });
 
-  it("opens from the shot card's picture, a take, a cast picture and a board card without taking over their own clicks and keys", () => {
-    // the shot card: its own button over the picture; Enter on it must not also open the shot editor
-    // the whole picture or poster opens large, for a clip too (D0230): no corner-only button
-    expect(shotCard).toContain('className="shot-card__open"');
-    expect(shotCard).not.toContain("shot-card__open--corner");
-    expect(shotCard).toContain("onClick={() => setPlaying(true)}"); // Play in the middle of a clip is unchanged
-    expect(shotCard).toContain("onKeyDown={(event) => event.stopPropagation()}");
-    // a take: a click still picks another take; on the take in use it opens it large
-    expect(takesStrip).toContain("if (!active) onPick(take.id);\n              else onOpen?.(take.id);");
+  it("opens from a cast picture and a board card without taking over their own clicks and keys", () => {
     // a style or cast picture: its own Open large button beside the tile that picks it
     expect(candidateTiles).toContain('className="flow-tile__open"');
     expect(candidateTiles).toContain("<MediaViewer");

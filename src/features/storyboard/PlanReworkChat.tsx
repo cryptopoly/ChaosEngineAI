@@ -1,9 +1,8 @@
 /**
  * The body of a shot's "Rework with the model" chat (S8): the turns, each suggestion with the fields it would change
- * and "Use this", the typing line, and the ask box. The state comes from `useRework`, so the Plan tab's shot row and
- * the freestyle board's card chat (S-M2) show the same conversation the same way.
+ * and "Use this", the typing line, and the ask box. The state comes from `useRework`; the freestyle board's card chat
+ * (S-M2) shows it.
  */
-import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { SendIcon } from "../../components/icons/ActionIcons";
 import type { StoryboardShot } from "../../types";
@@ -16,18 +15,10 @@ export interface PlanReworkChatProps {
   number: number;
   rework: ReworkState;
   busy: boolean;
-  /** Escape in the ask box. */
-  onClose?: () => void;
-  /** Focus the ask box when it appears (default true). */
-  autoFocus?: boolean;
 }
 
-export function PlanReworkChat({ id, shot, number, rework, busy, onClose, autoFocus = true }: PlanReworkChatProps) {
+export function PlanReworkChat({ id, shot, number, rework, busy }: PlanReworkChatProps) {
   const { t } = useTranslation("studio");
-  const askField = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    if (autoFocus) askField.current?.focus();
-  }, [autoFocus]);
   const { turns, ask, setAsk, pending, error, elapsed, send, use } = rework;
 
   const fieldLabel: Record<ShotField, string> = {
@@ -91,7 +82,6 @@ export function PlanReworkChat({ id, shot, number, rework, busy, onClose, autoFo
         }}
       >
         <textarea
-          ref={askField}
           className="text-area"
           rows={1}
           maxLength={2000}
@@ -103,10 +93,6 @@ export function PlanReworkChat({ id, shot, number, rework, busy, onClose, autoFo
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault();
               void send();
-            }
-            if (event.key === "Escape" && onClose) {
-              event.stopPropagation();
-              onClose();
             }
           }}
         />

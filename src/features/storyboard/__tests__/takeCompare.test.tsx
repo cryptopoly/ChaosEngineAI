@@ -4,9 +4,7 @@ import type { StoryboardShot, StoryboardTake } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
-import { ShotCard, type ShotCardProps } from "../ShotCard";
 import { TakeCompare } from "../TakeCompare";
-import { TakesStrip } from "../TakesStrip";
 import { PROJECT_TEMPLATES, templateById } from "../projectTemplates";
 
 const S1 = "a".repeat(64);
@@ -101,43 +99,6 @@ describe("TakeCompare with a still-only draft", () => {
     );
     expect(out).toContain("No clip");
     expect(out).not.toContain("Not recorded");
-  });
-});
-
-describe("TakesStrip compare button", () => {
-  it("shows Compare from two takes up when asked for", () => {
-    const two = renderToStaticMarkup(<TakesStrip projectId="p" takes={[take("t1"), take("t2")]} activeId="t1" onPick={noop} onCompare={noop} />);
-    expect(two).toContain(">Compare</button>");
-    const one = renderToStaticMarkup(<TakesStrip projectId="p" takes={[take("t1")]} activeId="t1" onPick={noop} onCompare={noop} />);
-    expect(one).not.toContain("Compare");
-  });
-});
-
-describe("ShotCard after Redo still only", () => {
-  function card(overrides: Partial<ShotCardProps> = {}) {
-    const props: ShotCardProps = {
-      projectId: "abc", shot: shot(), index: 0, count: 1, status: "done", staleAfter: null, kept: false, failure: null,
-      tabbable: true, dragOver: false, disabled: false,
-      onRename: noop, onPickTake: noop, onToggleLock: noop, onToggleRedo: noop, onTransition: noop, onMove: noop,
-      onEdit: noop, onKeep: noop, onRerun: noop, onRetry: noop, onRemove: noop, onDragStart: noop, onDragEnd: noop,
-      onDropOn: noop, onDragOverCard: noop, onRedoClip: noop, onRedoStill: noop,
-      ...overrides,
-    };
-    return renderToStaticMarkup(<ShotCard {...props} />);
-  }
-
-  it("says the clip is behind the new still and offers Redo clip instead of Re-run", () => {
-    const outdated = take("t2", { hashes: { still: S2, clip: C1 }, settings: { clipStill: S1 } });
-    const html = card({ status: "stale", shot: shot({ status: "stale", takes: [take("t1"), outdated], activeTake: "t2" }) });
-    expect(html).toContain("New still · clip not remade yet");
-    expect(html).toContain(">Redo clip</button>");
-    expect(html).not.toContain("Re-run");
-  });
-
-  it("keeps Re-run for a shot that is stale for another reason", () => {
-    const html = card({ status: "stale", shot: shot({ status: "stale", takes: [take("t1")], activeTake: "t1" }) });
-    expect(html).toContain("Re-run");
-    expect(html).not.toContain(">Redo clip</button>");
   });
 });
 

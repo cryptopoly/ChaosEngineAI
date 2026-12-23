@@ -16,7 +16,6 @@ vi.mock("../../variations", async () => {
         "data-quality": JSON.stringify(props.quality ?? null),
         "data-target": JSON.stringify(props.target ?? null),
       }),
-    VariationsButton: () => null,
     MoreVariationsDialog: () => null,
     takeGroups: () => [],
   };

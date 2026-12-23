@@ -4,9 +4,7 @@
  * guide does not know (an older payload, a card rendered without it) they are read from the take's own settings the
  * same way `backend_service/storyboard/quality.py` reads them.
  */
-import type { StoryboardEstimate } from "../../api/storyboard";
-import type { StoryboardQuality, StoryboardSize, StoryboardTake, StoryboardTakeQuality } from "../../types";
-import { formatDuration, formatGb } from "../../components/RunEstimateStrip";
+import type { StoryboardSize, StoryboardTake, StoryboardTakeQuality } from "../../types";
 
 export type TFn = (key: string, options: Record<string, unknown>) => string;
 
@@ -83,48 +81,4 @@ export function draftTag(t: TFn, quality: StoryboardTakeQuality | null | undefin
     });
   }
   return { label, title, size };
-}
-
-export interface StartChoice {
-  draft: { size: StoryboardSize; seconds: number | null } | null;
-  final: { size: StoryboardSize; seconds: number | null; peakGb: number | null; totalGb: number | null } | null;
-}
-
-/**
- * The draft-or-final choice in sizes and time. The draft size is the one the estimate names (the model's real
- * size), else the guide's; the final size is the film's. Null when there is nothing to say.
- */
-export function startChoice(
-  quality: StoryboardQuality | null | undefined,
-  estimate: StoryboardEstimate | null | undefined,
-  withClips = false,
-): StartChoice | null {
-  const pass = estimate?.passes?.draft;
-  const draftSize = pass && pass.width > 0 && pass.height > 0 ? { width: pass.width, height: pass.height } : (quality?.draftSize ?? null);
-  const finalSize = quality?.target ? { width: quality.target.width, height: quality.target.height } : null;
-  if (!draftSize && !finalSize) return null;
-  const draftSeconds = pass?.seconds != null ? pass.seconds + (withClips ? (pass.clipSeconds ?? 0) : 0) : null;
-  return {
-    draft: draftSize ? { size: draftSize, seconds: draftSeconds } : null,
-    final: finalSize
-      ? { size: finalSize, seconds: estimate?.seconds ?? null, peakGb: estimate?.peakGb ?? null, totalGb: estimate?.totalGb ?? null }
-      : null,
-  };
-}
-
-export function draftChoiceText(t: TFn, choice: NonNullable<StartChoice["draft"]>): string {
-  const head = t("runBar.choice.draft", { defaultValue: "Drafts first: {size}", size: sizeText(choice.size) });
-  const time = choice.seconds != null ? ` · ${t("runBar.choice.about", { defaultValue: "about {time}", time: formatDuration(t, choice.seconds) })}` : "";
-  const why = t("runBar.choice.draftWhy", { defaultValue: "half size, to choose the shots you like. You then make those full size." });
-  return `${head}${time} · ${why}`;
-}
-
-export function finalChoiceText(t: TFn, choice: NonNullable<StartChoice["final"]>): string {
-  const head = t("runBar.choice.final", { defaultValue: "Straight to final: {size}", size: sizeText(choice.size) });
-  const time = choice.seconds != null ? ` · ${t("runBar.choice.about", { defaultValue: "about {time}", time: formatDuration(t, choice.seconds) })}` : "";
-  const memory =
-    choice.peakGb != null && choice.totalGb != null
-      ? ` · ${t("runBar.choice.peak", { defaultValue: "peak {peak} of {total}", peak: formatGb(t, choice.peakGb), total: formatGb(t, choice.totalGb) })}`
-      : "";
-  return `${head}${time}${memory}`;
 }

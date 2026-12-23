@@ -5,16 +5,8 @@
  *
  * A code a newer backend sends that this list lacks reads as "unknown" with the backend's own sentence.
  */
-import type { StoryboardFailure, StoryboardFailureAction, StoryboardFailureCode, StoryboardSize } from "../../types";
-import { sizeText, type TFn } from "./qualityText";
-
-export const FAILURE_CODES: readonly StoryboardFailureCode[] = [
-  "out-of-memory", "model-missing", "engine-missing", "model-too-large", "lipsync-model", "download-blocked", "video-tools-missing", "size-over-cap",
-  "references-unsupported", "no-prompt", "disk-full", "cancelled", "unknown",
-];
-export const FAILURE_ACTIONS: readonly StoryboardFailureAction[] = [
-  "smaller-size", "open-models", "install-video-tools", "edit-shot", "free-disk", "retry",
-];
+import type { StoryboardFailure, StoryboardFailureAction } from "../../types";
+import type { TFn } from "./qualityText";
 
 type FailureLike = Pick<StoryboardFailure, "code" | "kind" | "engine"> & { message?: string; action?: StoryboardFailureAction | string };
 
@@ -53,56 +45,5 @@ export function failureSentence(t: TFn, failure: FailureLike | null | undefined)
     default:
       // A code from a newer backend: its own sentence is better than a guess.
       return (failure as FailureLike).message?.trim() || t("board.failure.unknown", { defaultValue: "The shot did not render." });
-  }
-}
-
-/** The action the button carries: the backend's, or Retry for one this list lacks. */
-export function failureActionOf(failure: FailureLike | null | undefined): StoryboardFailureAction {
-  const action = failure?.action;
-  return action && (FAILURE_ACTIONS as readonly string[]).includes(action) ? (action as StoryboardFailureAction) : "retry";
-}
-
-export interface FailureButton {
-  /** What the card does when it is pressed: the card maps `retry` and `edit-shot` itself and hands the rest on. */
-  action: StoryboardFailureAction;
-  label: string;
-  title?: string;
-}
-
-export interface FailureButtonOptions {
-  /** The size a draft is made at (`guide.quality.draftSize`), named on the "smaller size" button. */
-  draftSize?: StoryboardSize | null;
-  /** Whether the screen can do the action. One it cannot do falls back to Retry, so the button always works. */
-  canHandle?: (action: StoryboardFailureAction) => boolean;
-}
-
-/** The one button that helps. `free-disk` has no button of its own: the sentence says what to free, Retry follows. */
-export function failureButton(t: TFn, failure: FailureLike | null | undefined, options: FailureButtonOptions = {}): FailureButton {
-  const retry: FailureButton = { action: "retry", label: t("error.retry", { defaultValue: "Retry" }) };
-  const wanted = failureActionOf(failure);
-  if (wanted === "retry" || wanted === "free-disk") return retry;
-  if (wanted === "edit-shot") {
-    return { action: "edit-shot", label: t("board.failure.actionEdit", { defaultValue: "Edit the prompts" }) };
-  }
-  if (!options.canHandle?.(wanted)) return retry;
-  switch (wanted) {
-    case "smaller-size":
-      return {
-        action: wanted,
-        label: options.draftSize
-          ? t("board.failure.actionSmallerSized", { defaultValue: "Make it at draft size ({size})", size: sizeText(options.draftSize) })
-          : t("board.failure.actionSmaller", { defaultValue: "Make it at draft size" }),
-        title: t("board.failure.actionSmallerTitle", { defaultValue: "Makes this shot again at a smaller size that needs less memory. It becomes a draft; choose it for final later." }),
-      };
-    case "open-models":
-      return {
-        action: wanted,
-        label:
-          failure?.kind === "clip"
-            ? t("board.failure.actionVideoModels", { defaultValue: "Open Video Models" })
-            : t("board.failure.actionImageModels", { defaultValue: "Open Image Models" }),
-      };
-    default:
-      return { action: wanted, label: t("board.failure.actionVideoTools", { defaultValue: "Install video tools" }) };
   }
 }

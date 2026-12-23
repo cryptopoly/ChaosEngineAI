@@ -26,6 +26,7 @@ from backend_service.state import generation as _generation
 from backend_service.state import lifecycle as _lifecycle
 from backend_service.state import metrics as _metrics
 from backend_service.state import openai_compat as _openai
+from backend_service.state.page_answer import PageAnswers
 from backend_service.state import payloads as _payloads
 from backend_service.state import sessions as _sessions
 from backend_service.state.turns import give_message_ids as _give_message_ids
@@ -228,6 +229,7 @@ class ChaosEngineState:
         # Cleared at the start of each new generation so a stale flag from a
         # prior turn never aborts a fresh request.
         self._chat_cancel: dict[str, bool] = {}
+        self._page_answers = PageAnswers()
         self._download_processes: dict[str, subprocess.Popen[str]] = {}
         self._download_tokens: dict[str, str] = {}
         self._bootstrap(in_background=background_capability_probe)
@@ -893,6 +895,12 @@ class ChaosEngineState:
     def create_session(self, title: str | None = None) -> dict[str, Any]:
         return _sessions.create_session(self, title)
 
+    def chat_session(self, session_id: str) -> dict[str, Any]:
+        return _sessions.chat_session(self, session_id)
+
+    def search_chats(self, words: str) -> list[str]:
+        return _sessions.search_chats(self, words)
+
     def add_message_variant(
         self,
         session_id: str,
@@ -1108,6 +1116,10 @@ class ChaosEngineState:
 
     def workspace(self) -> dict[str, Any]:
         return _payloads.workspace(self)
+
+    def page_workspace(self, known: str) -> dict[str, Any]:
+        """``workspace`` for the app's own window, which has ``known`` already."""
+        return self._page_answers.trim(_payloads.workspace(self), known)
 
     def openai_models(self) -> dict[str, Any]:
         return _openai.openai_models(self)

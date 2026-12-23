@@ -1,6 +1,6 @@
 """Chat session lifecycle for ``ChaosEngineState``.
 
-Thirteen helpers lifted out of ``state/__init__.py`` covering the
+Helpers lifted out of ``state/__init__.py`` covering the
 full session-and-message lifecycle:
 
 * ``default_session_model`` — populate a new session's runtime profile
@@ -15,6 +15,8 @@ full session-and-message lifecycle:
 * ``ensure_session`` — fetch existing session or create a new one
   with the default runtime profile.
 * ``create_session`` — public CRUD entrypoint for the API.
+* ``chat_session`` and ``search_chats`` — one chat with its messages, and
+  a search in all of them, for a window that lists chats without theirs.
 * ``add_message_variant`` (Phase 2.5) — generate a sibling variant
   of an assistant message against a different (already loaded) model.
 * ``delve_message`` (Phase 3.6) — re-process an assistant message
@@ -293,6 +295,35 @@ def ensure_session(
 def create_session(state: ChaosEngineState, title: str | None = None) -> dict[str, Any]:
     with state._lock:
         return ensure_session(state, title=title)
+
+
+def chat_session(state: ChaosEngineState, session_id: str) -> dict[str, Any]:
+    """A chat with its messages, for a window that has only its row of the list."""
+    from backend_service.lead import visible
+
+    with state._lock:
+        session = next((s for s in visible(state.chat_sessions) if s.get("id") == session_id), None)
+        if session is None:
+            raise HTTPException(status_code=404, detail="Session not found.")
+        return state._page_answers.chat(session)
+
+
+def search_chats(state: ChaosEngineState, words: str) -> list[str]:
+    """The ids of the chats with ``words`` in the title, a message or its reasoning, whatever the case."""
+    from backend_service.lead import visible
+
+    wanted = words.strip().lower()
+
+    def has_it(session: dict[str, Any]) -> bool:
+        if wanted in str(session.get("title") or "").lower():
+            return True
+        return any(
+            wanted in str(message.get(field) or "").lower()
+            for message in list(session.get("messages") or [])
+            for field in ("text", "reasoning")
+        )
+
+    return [s["id"] for s in visible(list(state.chat_sessions)) if has_it(s)] if wanted else []
 
 
 def _reply_and_its_prompt(

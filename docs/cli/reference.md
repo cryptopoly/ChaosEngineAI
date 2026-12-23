@@ -77,8 +77,10 @@ Chat sessions, generate, compare, HTML challenges
 | POST | `/api/chat/html-challenges/{challenge_id}/slots/{slot_id}/repair` | Repair Html Challenge Slot |
 | POST | `/api/chat/html-challenges/{challenge_id}/slots/{slot_id}/retry` | Retry Html Challenge Slot |
 | PATCH | `/api/chat/html-challenges/{challenge_id}/slots/{slot_id}/validation` | Update Html Challenge Slot Validation |
+| POST | `/api/chat/search` | Search Chats |
 | POST | `/api/chat/sessions` | Create Session |
 | DELETE | `/api/chat/sessions/{session_id}` | Delete Session |
+| GET | `/api/chat/sessions/{session_id}` | Get Session |
 | PATCH | `/api/chat/sessions/{session_id}` | Update Session |
 | POST | `/api/chat/sessions/{session_id}/delve/{message_index}` | Delve Message |
 | GET | `/api/chat/sessions/{session_id}/documents` | List Session Documents |

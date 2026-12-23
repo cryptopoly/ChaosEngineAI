@@ -22,7 +22,6 @@ import { STILL_SECONDS, addVariations, loadFilm, mockVariationRuns, sampleFilm }
 // "Use this", "Discard the others", "New", "In the film") are the plan's words (section 2.4 and 2.5).
 
 const viewer = (page: Page) => page.locator(".media-viewer[role='dialog']");
-const shell = (page: Page) => page.locator(".project-shell");
 
 /** The Variations panel of shot `n`. */
 function panel(page: Page, n: number): Locator {

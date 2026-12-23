@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
-import { goTo, openChatSettings, openTab } from "./helpers";
+import { goTo, openTab } from "./helpers";
 
 // UI/UX review of 2026-11-20 (docs/review/ui-ux-v0100-a, FU-450, FU-453, FU-455): small defects found on the Chat
 // and Chat Models pages. No model runs: where one is needed the workspace answer says it is loaded.

@@ -48,9 +48,15 @@ export function TabLoading({ tab, onLoaded }: { tab: TabId; onLoaded: () => void
             : t("tabLoad.failed", { defaultValue: "This page could not be loaded." })}
         </p>
         <div className="button-row">
-          <button className="secondary-button" type="button" onClick={() => (state === "reload" ? window.location.reload() : setAttempt((n) => n + 1))}>
-            {state === "reload" ? t("tabLoad.reloadWindow", { defaultValue: "Load the window again" }) : t("actions.tryAgain", { defaultValue: "Try again" })}
+          {/* Try again keeps its place: the second click of a double click must not load the window again. */}
+          <button className="secondary-button" type="button" onClick={() => setAttempt((n) => n + 1)}>
+            {t("actions.tryAgain", { defaultValue: "Try again" })}
           </button>
+          {state === "reload" ? (
+            <button className="secondary-button" type="button" onClick={() => window.location.reload()}>
+              {t("tabLoad.reloadWindow", { defaultValue: "Load the window again" })}
+            </button>
+          ) : null}
         </div>
       </div>
     </div>

@@ -105,7 +105,7 @@ Concrete steps for landing a new model family:
 2. **DFlash / MTPLX registry.** Add the canonical repo to
    `DRAFT_MODEL_MAP` (with drafter ref) or `MTP_MODEL_MAP` (with
    draft-n) if applicable. Add community aliases.
-3. **Tests.** Update `tests/test_dflash.py` / `tests/test_mtp.py` with
+3. **Tests.** Update `tests/test_dflash.py` / `tests/test_mtplx_detect.py` with
    pinned-mapping assertions. Add a happy-path test under the relevant
    E2E phase.
 4. **Docs.** Cross-reference the new entry from

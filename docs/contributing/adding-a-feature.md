@@ -16,7 +16,7 @@ so. If something is unclear, stop and ask before writing code.
 For multi-step work, write a brief plan and verify each step:
 
 ```
-1. Add Pydantic model field        → verify: tests/test_payloads pass
+1. Add Pydantic model field        → verify: its test file passes
 2. Wire field through controller   → verify: pytest tests/test_inference passes
 3. Add CLI flag                    → verify: scripts/chaosengine-cli call ... returns 200
 4. Add E2E check                   → verify: e2e_test_suite --phases <N> green

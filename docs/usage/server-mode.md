@@ -54,8 +54,8 @@ event is stored. Read them with `GET /api/server/events` (filters `model`,
 `level`, `kind`, `requestId`, `since`, `limit`), the stream
 `GET /api/server/events/stream`, or `chaosengine-cli server-events`.
 
-Headless install? `./scripts/chaosengine-cli serve` runs the same backend
-without the Tauri shell.
+A [headless install](../getting-started/headless-install.md) runs the same backend
+without the Tauri shell: `.venv/bin/python scripts/chaosengine-cli serve`.
 
 ## Sampler parity
 

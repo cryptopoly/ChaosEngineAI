@@ -37,10 +37,12 @@ add helpful surfacing:
 
 ## Headless backend
 
-For CI, run the backend without the app:
+For CI, run the backend without the app. Start it with the Python of its
+[install](../getting-started/headless-install.md): the backend runs with the Python
+that starts it.
 
 ```bash
-nohup ./scripts/chaosengine-cli serve > /var/log/chaosengine.log 2>&1 &
+nohup .venv/bin/python scripts/chaosengine-cli serve > /var/log/chaosengine.log 2>&1 &
 echo $! > /var/run/chaosengine.pid
 
 # Wait for readiness
@@ -63,7 +65,7 @@ After=network.target
 Type=simple
 User=chaosengine
 WorkingDirectory=/opt/ChaosEngineAI
-ExecStart=/opt/ChaosEngineAI/scripts/chaosengine-cli serve
+ExecStart=/opt/ChaosEngineAI/.venv/bin/python /opt/ChaosEngineAI/scripts/chaosengine-cli serve
 Restart=on-failure
 Environment=CHAOSENGINE_HOST=127.0.0.1
 Environment=CHAOSENGINE_PORT=8876
@@ -80,11 +82,11 @@ WantedBy=multi-user.target
 - name: Install
   run: |
       python3 -m venv .venv
-      .venv/bin/pip install -e .
+      .venv/bin/pip install -e ".[desktop]"
 
 - name: Start backend
   run: |
-      nohup ./scripts/chaosengine-cli serve > backend.log 2>&1 &
+      nohup .venv/bin/python scripts/chaosengine-cli serve > backend.log 2>&1 &
       for _ in $(seq 1 60); do
           ./scripts/chaosengine-cli health 2>/dev/null && break
           sleep 1

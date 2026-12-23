@@ -11,7 +11,8 @@ cd ChaosEngineAI
 
 # Python backend
 python3 -m venv .venv
-.venv/bin/pip install -e .
+# On a Mac with Apple silicon add mlx-lm,mlx-vlm inside the brackets to get MLX too
+.venv/bin/pip install -e ".[desktop,dev,images,ffmpeg]" scipy soundfile
 
 # JS dependencies
 npm install
@@ -20,6 +21,7 @@ npm install
 npm run stage:runtime
 ```
 
+`desktop` is what the backend needs to run; the rest is what the Python tests use.
 You also want the [optional extras](../getting-started/installation.md#optional-extras)
 for whichever features you'll touch.
 
@@ -42,7 +44,7 @@ Vite. Changes to:
 For backend-only work, skip the Tauri shell:
 
 ```bash
-./scripts/chaosengine-cli serve
+.venv/bin/python scripts/chaosengine-cli serve
 ```
 
 Then drive the backend with the CLI. This is the fastest loop for
@@ -54,9 +56,9 @@ For frontend-only work, use Vite standalone:
 npm run dev
 ```
 
-This runs Vite at `http://localhost:5173/` against an already-running
+This runs Vite at `http://127.0.0.1:5174/` against an already-running
 backend on 8876. Start that backend with `CHAOSENGINE_DEV=1` (for example
-`CHAOSENGINE_DEV=1 ./scripts/chaosengine-cli serve`): the backend allows the
+`CHAOSENGINE_DEV=1 .venv/bin/python scripts/chaosengine-cli serve`): the backend allows the
 Vite dev server's origins only in a dev run. `npm run tauri:dev` sets it for you.
 
 ## Running tests
@@ -67,7 +69,7 @@ Vite dev server's origins only in a dev run. `npm run tauri:dev` sets it for you
 
 # Single file / class / test
 .venv/bin/python -m pytest tests/test_cache_strategies.py -v
-.venv/bin/python -m pytest tests/test_dflash.py::TestDraftMap::test_qwen3_canonical
+.venv/bin/python -m pytest tests/test_dflash.py::DraftModelLookupTests
 
 # TypeScript tests
 npm test
@@ -106,23 +108,18 @@ watch -n1 './scripts/chaosengine-cli metrics-gpu | jq "."'
 ## Linting
 
 ```bash
-# Python — ruff
-.venv/bin/ruff check backend_service/ tests/ scripts/
-
 # TypeScript
 npx tsc --noEmit
 ```
 
-Pre-commit hooks (`.pre-commit-config.yaml`) run a subset of these
-automatically — install them with `pre-commit install` once after
-cloning.
+The Python code has no linter set up. The pre-commit hooks
+(`.pre-commit-config.yaml`) check for large files, merge markers, private keys
+and stray whitespace: install them with `pre-commit install` once after cloning.
 
 ## Editor setup
 
 We don't enforce a specific editor. The repo includes:
 
-- A `pyproject.toml` configured for `ruff` (line length 100, target
-  Python 3.11+).
 - A `tsconfig.json` configured for `tsc --noEmit` strict mode.
 - A `vite.config.ts` for the React build.
 - A `vitest.config.ts` for the TypeScript test suite.

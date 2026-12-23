@@ -1,7 +1,10 @@
 # CLI recipes
 
-Whole workflows to copy. Each one needs a running backend on `127.0.0.1:8876`: the open app, or
-`./scripts/chaosengine-cli serve`.
+Whole workflows to copy. Each one needs a running backend on `127.0.0.1:8876`: the open app, or `serve` from a
+[headless install](../getting-started/headless-install.md).
+
+The examples with `Qwen/Qwen3-4B` and `Qwen/Qwen3-8B` need MLX (a Mac) or vLLM (Linux with an NVIDIA card). Elsewhere
+use a GGUF repository.
 
 ## Check a new install
 
@@ -31,7 +34,11 @@ Whole workflows to copy. Each one needs a running backend on `127.0.0.1:8876`: t
 ./scripts/chaosengine-cli download-status | jq '.downloads[] | {repo, state, progress}'
 ```
 
-For a GGUF model, `--file` picks one quantisation.
+For a GGUF model, `--file` picks one quantisation:
+
+```bash
+./scripts/chaosengine-cli download LiquidAI/LFM3-1.7B-GGUF --file LFM3-1.7B-Q4_K_M.gguf --wait
+```
 
 ## Load and chat
 

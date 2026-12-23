@@ -14,7 +14,7 @@ The fastest path is the release page:
 |---|---|---|
 | **macOS** (Apple Silicon) | `ChaosEngineAI_*_aarch64.dmg` | Signed + notarized |
 | **Linux** x86_64 (portable) | `ChaosEngineAI_*_amd64.AppImage` | In-app updates supported |
-| **Linux** x86_64 (Debian / Ubuntu) | `ChaosEngineAI_*_amd64.deb` | Install with `dpkg`; download the next version from the release page |
+| **Linux** x86_64 (Debian / Ubuntu) | `ChaosEngineAI_*_amd64.deb` | Install with `sudo apt install ./<file>`; download the next version from the release page |
 | **Linux** ARM64 | `ChaosEngineAI_*_aarch64.AppImage`, `ChaosEngineAI_*_arm64.deb` | Experimental |
 | **Windows** | `ChaosEngineAI_*_x64-setup.exe` | Unsigned for now — SmartScreen will warn on first run |
 
@@ -43,7 +43,8 @@ cd ChaosEngineAI
 
 # 1. Python backend
 python3 -m venv .venv
-.venv/bin/pip install -e .
+#    On a Mac with Apple silicon write ".[desktop,mlx-lm,mlx-vlm]" to get MLX too
+.venv/bin/pip install -e ".[desktop]"
 
 # 2. JS dependencies
 npm install
@@ -54,6 +55,8 @@ npm run stage:runtime
 # 4. Launch the desktop app in dev mode (Tauri shell + Vite HMR)
 npm run tauri:dev
 ```
+
+On Windows, write `.venv\Scripts\pip` for `.venv/bin/pip`.
 
 The Python backend is spawned by the Tauri shell, the React UI hot-reloads,
 and the Dashboard fills in within a few seconds.
@@ -66,7 +69,7 @@ or in the launch settings.
 
 | Capability | How to install | Notes |
 |---|---|---|
-| MLX inference on Apple Silicon | Already included via `pip install -e .` | Bundled by default; nothing extra to do. |
+| MLX inference on Apple Silicon | `.venv/bin/pip install -e ".[desktop,mlx-lm,mlx-vlm]"` | The app from the release page has it already. `mlx-vlm` is for models that see pictures. |
 | TurboQuant MLX cache | `.venv/bin/pip install turboquant-mlx-full` | Apple Silicon only. |
 | TurboQuant llama.cpp cache | `scripts/build-llama-turbo.sh` | Builds the `llama-server-turbo` fork into `~/.chaosengine/bin/`. |
 | vLLM | Settings > Accelerators → **Install vLLM** | Linux with an NVIDIA card. Its own environment at `~/.chaosengine/vllm-venv/`; never `pip install vllm` into the app's environment, where it replaces the GPU runtime's PyTorch. On Windows the same tab installs it in WSL. |

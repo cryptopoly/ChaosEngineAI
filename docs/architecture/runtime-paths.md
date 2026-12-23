@@ -66,7 +66,7 @@ Development runs (`npm run tauri:dev`) use the `.venv` of the source folder.
 - A backend you start yourself writes to the terminal:
 
 ```bash
-./scripts/chaosengine-cli serve > chaosengine.log 2>&1
+.venv/bin/python scripts/chaosengine-cli serve > chaosengine.log 2>&1
 ```
 
 ## See also

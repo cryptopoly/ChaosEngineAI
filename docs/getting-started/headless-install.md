@@ -11,6 +11,12 @@ This is the recommended setup for servers, CI, and remote development boxes.
 - Python 3.11 or newer
 - `git`
 - ~5 GB free disk (more if you plan to download models)
+- An engine for chat models. A Mac with Apple silicon gets MLX with the install
+  below. Every other computer needs `llama-server` from
+  [llama.cpp](https://github.com/ggml-org/llama.cpp) on its `PATH`:
+  `brew install llama.cpp`, a release from its GitHub page, or your own build
+  (`CHAOSENGINE_LLAMA_SERVER` can name it instead). With an NVIDIA card the
+  backend can also [install an engine](#engines-for-an-nvidia-card) for you.
 
 You do **not** need `rustc`, `node`, `npm`, or `cargo` for headless mode.
 
@@ -20,12 +26,20 @@ You do **not** need `rustc`, `node`, `npm`, or `cargo` for headless mode.
 git clone https://github.com/cryptopoly/ChaosEngineAI.git
 cd ChaosEngineAI
 python3 -m venv .venv
-.venv/bin/pip install -e .
+source .venv/bin/activate
+
+# On a Mac with Apple silicon write ".[desktop,mlx-lm,mlx-vlm]" to get MLX too
+pip install -e ".[desktop]"
 ```
 
-The `-e .` editable install pulls every direct dependency listed in
-`pyproject.toml`. Optional extras (MTPLX, DFlash, turboquant-mlx-full, etc.)
-are installed separately on demand.
+`desktop` is the part the backend cannot start without; a plain
+`pip install -e .` installs no packages at all. Other engines (MTPLX, vLLM,
+TensorFold and so on) are installed later, when you want them.
+
+Activate the environment again in every new terminal: `serve` runs the backend
+with the Python that starts it. On Windows the command is
+`.venv\Scripts\activate`, and `python scripts\chaosengine-cli` takes the place
+of `./scripts/chaosengine-cli`.
 
 ## Run the backend
 
@@ -68,19 +82,40 @@ export CHAOSENGINE_API_TOKEN=choose-a-long-random-value
 A healthy install reports `"ok"`, several hundred routes, and a runtime
 state of `"idle"`.
 
+## Engines for an NVIDIA card
+
+Both installs run in the background; the second command of each pair shows how
+far it is, until `done` is true.
+
+```bash
+# llama.cpp with CUDA, for GGUF models (Linux and Windows)
+./scripts/chaosengine-cli call POST /api/setup/install-llama-cuda
+./scripts/chaosengine-cli call GET /api/setup/install-llama-cuda/status | jq '{phase, percent, done, error}'
+
+# vLLM, for safetensors models (Linux)
+./scripts/chaosengine-cli call POST /api/setup/install-vllm
+./scripts/chaosengine-cli call GET /api/setup/install-vllm/status | jq '{phase, percent, done, error}'
+```
+
 ## Add a model
+
+A small GGUF model (about 1.1 GB) runs on every computer that has
+`llama-server`:
 
 ```bash
 # Catalog search
-./scripts/chaosengine-cli search "qwen3"
+./scripts/chaosengine-cli search "lfm3"
 
-# Direct Hugging Face download
-./scripts/chaosengine-cli download Qwen/Qwen3-4B
+# Download one file of the repository, and wait for it
+./scripts/chaosengine-cli download LiquidAI/LFM3-1.7B-GGUF --file LFM3-1.7B-Q4_K_M.gguf --wait
 
 # Load + prompt
-./scripts/chaosengine-cli load Qwen/Qwen3-4B
+./scripts/chaosengine-cli load LiquidAI/LFM3-1.7B-GGUF
 ./scripts/chaosengine-cli prompt "Write a Rust quicksort." --max-tokens 256 --stream
 ```
+
+A repository with `.safetensors` files, such as `Qwen/Qwen3-4B`, needs MLX on a
+Mac, or vLLM on Linux with an NVIDIA card (`load Qwen/Qwen3-4B --backend vllm`).
 
 ## OpenAI-compatible endpoint
 

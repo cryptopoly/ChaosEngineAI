@@ -10,16 +10,17 @@ with `jq` and in scripts.
 ## Quick start
 
 ```bash
-# The backend runs while the app is open. Without the app:
-./scripts/chaosengine-cli serve &
+# The backend runs while the app is open. Without the app, from a headless install:
+.venv/bin/python scripts/chaosengine-cli serve &
 
 # Is it there?
 ./scripts/chaosengine-cli health
 ./scripts/chaosengine-cli status | jq '.runtime.state'
 
 # Find and load a model
-./scripts/chaosengine-cli search "qwen3"
-./scripts/chaosengine-cli load Qwen/Qwen3-4B --spec
+./scripts/chaosengine-cli search "lfm3"
+./scripts/chaosengine-cli download LiquidAI/LFM3-1.7B-GGUF --file LFM3-1.7B-Q4_K_M.gguf --wait
+./scripts/chaosengine-cli load LiquidAI/LFM3-1.7B-GGUF
 
 # Write
 ./scripts/chaosengine-cli prompt "Write a Rust quicksort" \
@@ -31,6 +32,9 @@ To call it from anywhere, add a link:
 ```bash
 ln -s /path/to/ChaosEngineAI/scripts/chaosengine-cli ~/.local/bin/chaosengine-cli
 ```
+
+`serve` needs a [headless install](../getting-started/headless-install.md): it runs the backend with the Python that
+starts it. Every other command works with any Python 3.
 
 The installed app carries the same script. Its full path is in **Settings > Integrations > Agent access**, under
 **Clients that only start local programs (stdio)**.

@@ -18,6 +18,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.stop_on_cancel import stop_process
 from backend_service.inference._constants import (
     DEFAULT_LLAMA_TIMEOUT_SECONDS,
     STREAM_READ_TIMEOUT_SECONDS,
@@ -25,6 +26,7 @@ from backend_service.inference._constants import (
 )
 from backend_service.inference._ended_engine import EngineLost
 from backend_service.inference._server_reply import CONNECTION_ERRORS, ReplyStream, connection_failure
+from backend_service.inference._server_start import ended_while_starting
 from backend_service.inference._utils import (
     _http_json,
     _normalize_message_content,
@@ -274,25 +276,8 @@ class VllmServerEngine(BaseInferenceEngine):
         return f"http://127.0.0.1:{self.port}{path}"
 
     def _cleanup_process(self) -> None:
-        if self.process is not None and self.process.poll() is None:
-            try:
-                self.process.terminate()
-            except (ProcessLookupError, OSError):
-                pass
-            try:
-                self.process.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                # vLLM loads big models — the graceful terminate can
-                # take a few seconds while it tears down CUDA tensors.
-                # If it's still alive after 10 s, SIGKILL.
-                try:
-                    self.process.kill()
-                except (ProcessLookupError, OSError):
-                    pass
-                try:
-                    self.process.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    pass
+        # Tearing down a big model's CUDA tensors can take a few seconds.
+        stop_process(self.process, wait_s=10)
         self.process = None
         self.port = None
         if self.log_handle is not None:
@@ -324,7 +309,7 @@ class VllmServerEngine(BaseInferenceEngine):
         deadline = time.time() + self.load_timeout_seconds
         last_error = f"{self.server_label} did not become ready."
         while time.time() < deadline:
-            if self.process is not None and self.process.poll() is not None:
+            if ended_while_starting(self):
                 logs = _read_log_with_root_cause(self.log_path)
                 raise RuntimeError(logs or f"{self.server_label} exited during startup.")
             try:

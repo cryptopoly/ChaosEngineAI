@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
-from backend_service.helpers.stop_on_cancel import _stop as end_with_children
+from backend_service.helpers.stop_on_cancel import KILL_AFTER_S, children_of, stop_process
 
 _ENDED = ("idle", "done", "error", "cancelled")
 
@@ -68,7 +68,7 @@ class PackInstallJob:
         self.cancel.set()
         process = self.process
         if process is not None and process.poll() is None:
-            end_with_children(process)
+            stop_process(process, wait_s=KILL_AFTER_S, children=children_of(process))
         return self.to_dict()
 
     def check_cancel(self) -> None:

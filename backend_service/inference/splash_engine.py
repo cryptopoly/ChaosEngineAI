@@ -27,7 +27,9 @@ from typing import Any
 
 import psutil
 
+from backend_service.helpers.stop_on_cancel import children_of
 from backend_service.inference import _splash
+from backend_service.inference._server_start import ended_while_starting
 from backend_service.inference._utils import _append_runtime_note, _find_open_port, _isolated_child_env, _now_label
 from backend_service.inference.base import BackendCapabilities, LoadedModelInfo
 from backend_service.inference.tensorfold_engine import (
@@ -41,16 +43,6 @@ from backend_service.inference.tensorfold_engine import (
 )
 
 _NOT_INSTALLED = "Splash is not installed. Install it from the launch settings or the Setup tab."
-
-
-def _descendants(process: Any) -> list[psutil.Process]:
-    """The processes a running server started, read before it is told to stop."""
-    if process is None:
-        return []
-    try:
-        return psutil.Process(process.pid).children(recursive=True)
-    except psutil.Error:
-        return []
 
 
 class SplashEngine(TensorFoldEngine):
@@ -115,7 +107,7 @@ class SplashEngine(TensorFoldEngine):
 
     def _cleanup_process(self) -> None:
         # The server owns the engine process, which holds the model's memory: stop it too, so it never outlives the server.
-        engines = _descendants(self.process)
+        engines = children_of(self.process)  # read before it is told to stop
         super()._cleanup_process()
         self._served_name = None
         for engine in engines:
@@ -137,7 +129,7 @@ class SplashEngine(TensorFoldEngine):
         last_line: str | None = None
         _emit_progress(progress_callback, "loading", None, f"Starting Splash. {_COLD_START_NOTE}")
         while time.monotonic() < deadline:
-            if self.process is not None and self.process.poll() is not None:
+            if ended_while_starting(self):
                 raise self._startup_failure("Splash stopped while loading: ")
             try:
                 reply = _http_json(self._server_url("/ready"), timeout=2.0, headers=self._auth_headers())

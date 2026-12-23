@@ -1344,8 +1344,6 @@ class RuntimeController:
                 return
             except Exception:  # noqa: BLE001 - already gone
                 pass
-        elif getattr(getattr(engine, "worker", None) or engine, "process", None) is not None:
-            return  # ended by an earlier click: the load sees that by itself, unless its process is taken away here
         try:
             engine.unload_model()
         except Exception:  # noqa: BLE001

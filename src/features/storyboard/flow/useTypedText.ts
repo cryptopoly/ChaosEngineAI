@@ -66,7 +66,7 @@ function placeIn(at: number, before: string, after: string): number {
 
 export function useTypedText({ story, id, value, op, clean, onPause, show }: TypedTextOptions): TypedText {
   // A field outside a project's page (a test) keeps its own words and saves nothing.
-  const [own] = useState(() => createTypedWords({ projectId: "", send: async () => null, failure: () => ({ kind: null, reason: null }) }));
+  const [own] = useState(() => createTypedWords({ projectId: "", send: async () => null, failure: () => ({ kind: null, reason: null }), read: async () => null }));
   const words = story.typed ?? own;
   const read = () => words.read(id);
   const state = useSyncExternalStore(words.subscribe, read, read);

@@ -104,7 +104,7 @@ function project(extra: Partial<StoryboardProject["references"]> = {}, flow: Sto
 function story(p: StoryboardProject = project()) {
   const op = vi.fn(async (..._edit: unknown[]) => true);
   const typed = createTypedWords({
-    projectId: "", failure: () => ({ kind: null, reason: null }),
+    projectId: "", failure: () => ({ kind: null, reason: null }), read: async () => p,
     send: async (build) => {
       const edit = build(p);
       if (!edit || !(await op(...edit))) return null;

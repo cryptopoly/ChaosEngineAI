@@ -19,8 +19,8 @@ import { createTypedWords, fieldEdit, fieldText, newLineId, RETRY_MS, SAVE_PAUSE
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { useTypedText, type TypedTextOptions } from "../useTypedText";
 
-/** What the backend does with a save: takes it, is away, or refuses it because of a change to another field or to this one. */
-type Answer = "ok" | "failed" | "other field" | { elsewhere: string } | { refused: string };
+/** What the backend does with a save: takes it, takes it without an answer, is away, or refuses it because of a change to another field or to this one. */
+type Answer = "ok" | "lost" | "failed" | "other field" | { elsewhere: string } | { refused: string };
 interface Project { name: string; revision: number; plan: { brief: string }; shots: never[] }
 
 const kept = () => page.storage.get("chaosengine.studio.typedWords") ?? null;
@@ -29,7 +29,7 @@ const keptBriefs = () => Object.entries(JSON.parse(kept() ?? "{}")["p 1"] ?? {})
 
 /** The backend's project, and Undo steps: every text it held, the newest last. */
 function backend(text = "old") {
-  return { text, revision: 7, held: [text] };
+  return { text, revision: 7, held: [text], away: false };
 }
 
 /** One window with the brief's field open. Saves wait until `answer`; `stay: false` answers each by itself. */
@@ -41,13 +41,19 @@ function openWindow(server = backend(), over: Partial<TypedTextOptions> = {}) {
   let failure: { kind: "conflict" | "failed" | null; reason: string | null } = { kind: null, reason: null };
   const change = (text: string) => { server.text = text; server.revision += 1; server.held.push(text); };
   const draw = async () => {
+    field?.rerender(); // a field's own effect comes before the page's
     typed.see(project as never);
-    field?.rerender();
     await vi.advanceTimersByTimeAsync(0);
   };
   const typed = createTypedWords({
     projectId: "p 1",
     failure: () => failure,
+    read: async () => {
+      if (server.away) return null;
+      project = read();
+      await draw();
+      return project as never;
+    },
     send: (build) => {
       const edit = build(project as never) as [string, { brief?: string; name?: string }] | null;
       if (!edit) return Promise.resolve(null);
@@ -56,10 +62,10 @@ function openWindow(server = backend(), over: Partial<TypedTextOptions> = {}) {
       return new Promise((resolve) => {
         waiting.push(async (how) => {
           const refused = typeof how === "object" && "refused" in how ? how.refused : null;
-          failure = { kind: how === "ok" ? null : how === "failed" || refused ? "failed" : "conflict", reason: refused };
+          failure = { kind: how === "ok" ? null : how === "failed" || how === "lost" || refused ? "failed" : "conflict", reason: refused };
           if (how === "other field") server.revision += 1;
           else if (typeof how === "object" && "elsewhere" in how) change(how.elsewhere);
-          else if (how === "ok") change(text);
+          else if (how === "ok" || how === "lost") change(text);
           if (failure.kind !== "failed") project = read();
           resolve(how === "ok" ? project as never : null);
           await vi.advanceTimersByTimeAsync(0);
@@ -752,6 +758,7 @@ describe("the page goes away", () => {
     ["is refused, since the try before it had landed: put back too", { elsewhere: "mine" }, ["old", "mine", "old"]],
     ["is refused because of another change: it is not sent again", "other field", ["old"]],
     ["gets no answer: it is not sent again", "failed", ["old"]],
+    ["lands without an answer: put back too", "lost", ["old", "mine", "old"]],
   ])("words given up while their own save is on its way, and it %s", async (_what, how, held) => {
     const at = await discardedOnItsWay();
     await at.answer(how);
@@ -769,6 +776,7 @@ describe("the page goes away", () => {
   it("words given up on their way: a text from elsewhere simply shows, with no word of theirs in the field", async () => {
     const at = await discardedOnItsWay();
     await at.elsewhere("theirs");
+    await at.leave(); // the newer text is what the field holds now: no words to save
     expect(at.text).toBe("theirs");
     expect(at.notice).toBeNull();
     await at.answer("other field");
@@ -789,6 +797,135 @@ describe("the page goes away", () => {
     expect(at.server.held).toEqual(["old", "mine", "theirs"]);
     expect(at.text).toBe("theirs");
     expect(at.notice).toBeNull();
+    expect(kept()).toBeNull();
+  });
+
+  /** Answers what is out, until the storage and the requests are quiet. */
+  async function quiet(at: ReturnType<typeof openWindow>) {
+    for (let i = 0; i < 6; i += 1) {
+      while (at.waiting.length) await at.answer();
+      await at.wait(20_000);
+    }
+  }
+
+  it.each<[string, Answer[], string[]]>([
+    ["between two tries, and the last had landed", ["lost"], ["old", "mine", "old"]],
+    ["between two tries, and none had landed", ["failed"], ["old"]],
+    ["after the last try, which had landed", ["failed", "failed", "failed", "failed", "failed", "lost"], ["old", "mine", "old"]],
+  ])("words given up %s: the backend is asked, and the text before them comes back", async (_when, answers, held) => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.leave();
+    for (const [i, how] of answers.entries()) {
+      if (i > 0) await at.wait(RETRY_MS[i - 1]);
+      await at.answer(how);
+    }
+    const sent = at.ops.length;
+    at.notice!.props.onDismiss();
+    await at.wait(0);
+    expect(at.text).toBe("old");
+    expect(at.notice).toBeNull();
+    await quiet(at);
+    expect(at.server.held).toEqual(held);
+    expect(at.ops.slice(sent)).toEqual(held.slice(2));
+    expect(at.text).toBe("old");
+    expect(at.notice).toBeNull();
+    expect(kept()).toBeNull();
+  });
+
+  it("words given up while the backend is away are looked for once it is back, also by the next page", async () => {
+    for (const reloaded of [false, true]) {
+      const at = openWindow();
+      await at.type("mine");
+      await at.leave();
+      await at.answer("lost");
+      at.server.away = true;
+      at.notice!.props.onDismiss();
+      await at.wait(60_000);
+      expect(at.text).toBe("old");
+      expect(at.notice).toBeNull();
+      expect(at.waiting).toHaveLength(0);
+      const server = reloaded ? { ...at.server, away: false } : at.server; // the first page sees nothing of it any more
+      server.away = false;
+      const next = reloaded ? openWindow(server) : at;
+      next.typed.retry();
+      await quiet(next);
+      expect(server.held).toEqual(["old", "mine", "old"]);
+      expect(next.text).toBe("old");
+      expect(next.notice).toBeNull();
+      expect(kept()).toBeNull();
+    }
+  });
+
+  it("a newer text from elsewhere, while words given up are looked for: it is the field's, and so is the next one", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.leave();
+    await at.answer("failed");
+    at.server.away = true;
+    at.notice!.props.onDismiss();
+    await at.wait(0);
+    const sent = at.ops.length;
+    const saved = at.typed.save("overview:brief"); // the person asked for something that needs the brief saved
+    for (const text of ["theirs", "theirs too"]) {
+      await at.elsewhere(text);
+      expect(at.text).toBe(text);
+      expect(at.notice).toBeNull();
+    }
+    await at.leave();
+    expect(await saved).toMatchObject({ plan: { brief: "theirs" } });
+    at.server.away = false;
+    await quiet(at);
+    expect(at.ops).toHaveLength(sent);
+    expect(at.server.held).toEqual(["old", "theirs", "theirs too"]);
+    expect(at.text).toBe("theirs too");
+    expect(kept()).toBeNull();
+  });
+
+  it("words given up after more was typed: an earlier try of them that landed is undone too, and is not shown as another's text", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.leave();
+    await at.answer("lost");
+    await at.type("mine, on");
+    await at.leave();
+    await at.wait(RETRY_MS[0]);
+    await at.answer("other field"); // refused: the project is read, and holds the first try
+    expect(at.text).toBe("mine, on");
+    expect(at.theirs).toEqual([]);
+    at.notice!.props.onDismiss();
+    await quiet(at);
+    expect(at.server.text).toBe("old");
+    expect(at.text).toBe("old");
+    expect(kept()).toBeNull();
+  });
+
+  it("the text put back goes over the words given up, and over no other: typing on, or not", async () => {
+    for (const typed of [null, "new"]) {
+      const at = await discardedOnItsWay();
+      await at.answer(); // landed: the text before is on its way back
+      expect(at.ops[at.ops.length - 1]).toBe("old");
+      if (typed) await at.type(typed);
+      await at.answer({ elsewhere: "theirs" });
+      await at.wait(RETRY_MS[0]);
+      expect(at.waiting).toHaveLength(0);
+      expect(at.text).toBe(typed ?? "theirs");
+      expect(at.theirs).toEqual(typed ? ["theirs"] : []);
+      await quiet(at);
+      expect(at.server.held).toEqual(["old", "mine", "theirs", ...(typed ? [typed] : [])]);
+    }
+  });
+
+  it("the text that is put back is never offered as the person's own words, when the page goes before it is in", async () => {
+    const at = await discardedOnItsWay();
+    await at.answer();
+    expect(keptBriefs()).toHaveLength(1);
+    at.closeStep();
+    const next = openWindow(backend("theirs"));
+    await quiet(next);
+    expect(next.ops).toEqual([]);
+    expect(next.text).toBe("theirs");
+    expect(next.notice).toBeNull();
     expect(kept()).toBeNull();
   });
 
@@ -942,9 +1079,9 @@ describe("the page goes away", () => {
     const film = (revision: number, ...shots: object[]) => ({ revision, shots, references: { characters: [] } }) as never;
     const saver = () => {
       const send = vi.fn(async (build: (at: never) => unknown) => { build(now); return null; });
-      const typed = createTypedWords({ projectId: "p", send: send as never, failure: () => ({ kind: "failed", reason: null }) });
+      const typed = createTypedWords({ projectId: "p", send: send as never, failure: () => ({ kind: "failed", reason: null }), read: async () => null });
       const sent = () => send.mock.results.length;
-      return { typed, sent };
+      return { typed, send, sent };
     };
     const id = "shots:s1:title";
     let now: never;
@@ -953,7 +1090,7 @@ describe("the page goes away", () => {
       const edits: unknown[] = [];
       now = film(1, { id: "s1", title: "Gate" });
       const typed = createTypedWords({
-        projectId: "p", failure: () => ({ kind: null, reason: null }),
+        projectId: "p", failure: () => ({ kind: null, reason: null }), read: async () => now,
         send: async (build) => { const edit = build(now); if (edit) edits.push(edit); return edit ? now : null; },
       });
       typed.attach(id, "Gate", {});
@@ -990,16 +1127,18 @@ describe("the page goes away", () => {
       await vi.advanceTimersByTimeAsync(60_000);
       expect(next.sent()).toBe(0);
       expect(kept()).toContain("Gate in fog");
-      next.typed.see(now = film(3, { id: "s1", title: "Gate" }));
+      const again = { send: next.send as never, failure: () => ({ kind: null, reason: null }), read: async () => now }; // left for the list, and opened again
+      next.typed.see(now, again);
+      next.typed.see(now = film(3, { id: "s1", title: "Gate" }), again);
       expect(next.sent()).toBe(1);
-      expect(next.typed.read(id)).toMatchObject({ text: "Gate in fog" });
+      expect(next.typed.read(id)).toMatchObject({ text: "Gate in fog", old: null });
     });
   });
 
   it("a line removed elsewhere is offered, not put back", () => {
     page.storage.set("chaosengine.studio.typedWords", JSON.stringify({ p: { "lines:s1:l1#w1": { out: [{ text: "r1\nIs it back?", over: "r1\nIs it" }], old: [] } } }));
     const send = vi.fn(async () => null);
-    const typed = createTypedWords({ projectId: "p", send, failure: () => ({ kind: null, reason: null }) });
+    const typed = createTypedWords({ projectId: "p", send, failure: () => ({ kind: null, reason: null }), read: async () => null });
     typed.see({ revision: 1, shots: [{ id: "s1", lines: [] }], references: { characters: [] } } as never);
     expect(send).not.toHaveBeenCalled();
     expect(typed.read("lines:s1:l1")).toMatchObject({ text: "", old: "r1\nIs it back?" });

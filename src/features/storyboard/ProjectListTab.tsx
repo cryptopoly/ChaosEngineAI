@@ -16,8 +16,7 @@ import { SampleProjectCard } from "./SampleProjectCard";
 import { StartFilmCard } from "./StartFilmCard";
 import { startProject } from "./briefHints";
 import { newProjectDefaults, type VideoFitSource } from "./formatLogic";
-import { forgetKept } from "./keptText";
-import { savers } from "./typedWords";
+import { forgetWords } from "./typedWords";
 import { downloadProjectBundle, formatBundleBytes } from "./projectFiles";
 import { markMusicVideo, type ProjectTabId } from "./projectRoute";
 import { LIST_SORTS, filterAndSort, groupVariants, isBundleName, readListSort, writeListSort, type ListSort } from "./projectShellLogic";
@@ -149,8 +148,7 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
     setWorking(true);
     try {
       await deleteStoryboardProject(toDelete.id, toDelete.project.revision);
-      savers.get(toDelete.id)?.forget();
-      forgetKept(toDelete.id);
+      forgetWords(toDelete.id);
       setToDelete(null);
       await refresh();
       // The card and its menu are gone: land on the list's search, or on the brief when no project is left.

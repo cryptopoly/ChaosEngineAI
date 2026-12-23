@@ -32,7 +32,7 @@ import type {
 } from "../../types";
 import { createBusyGate, type BusyGate } from "./busyGate";
 import { classifyFailure, followedBatch, isBatchPaused, isBatchRunning, waitingRuns } from "./storyboardLogic";
-import { createTypedWords, savers, type TypedWords, type TypedWordsDeps } from "./typedWords";
+import { saverOf, type SavesBy, type TypedWords } from "./typedWords";
 import { createUnsavedTextStore, type UnsavedTextStore } from "./unsavedText";
 
 export const BATCH_POLL_MS = 1500;
@@ -138,10 +138,6 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
   const [batchProgress, setBatchProgress] = useState<JobProgress | StoryboardPausedProgress | null>(null);
   const [pausing, setPausing] = useState(false);
   const [unsaved] = useState(() => createUnsavedTextStore(projectId));
-  const saveWords = useRef<TypedWordsDeps["send"]>(async () => null);
-  const [typed] = useState(() => createTypedWords({
-    projectId: projectId ?? "", send: (build) => saveWords.current(build), failure: () => ({ kind: unsaved.lastFailure, reason: unsaved.lastReason }),
-  }));
 
   const projectRef = useRef<StoryboardProject | null>(null);
   const idRef = useRef<string | null>(projectId);
@@ -189,16 +185,13 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     if (!enabled || !projectId) return;
     let cancelled = false;
     setLoading(true);
-    // Left and opened again: the project is read once what it was still saving is in it, and `typed` goes on from there.
-    const before = savers.get(projectId);
-    savers.set(projectId, typed);
-    void (before && before !== typed ? before.stop().then(reload) : reload()).finally(() => {
+    void reload().finally(() => {
       if (!cancelled) setLoading(false);
     });
     return () => {
       cancelled = true;
     };
-  }, [enabled, projectId, reload, typed]);
+  }, [enabled, projectId, reload]);
 
   /** A stale revision adopts the server's project and raises the notice (not when `quiet`); any other failure is an error. */
   const handleFailure = useCallback(
@@ -273,17 +266,29 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
   );
 
   // Typed words: a stale revision is no news to the person here, since `typed` reads the project and sends again.
-  saveWords.current = async (build) => {
-    const landed = await mutate((id, revision, current) => {
-      const edit = build(current);
-      return edit ? runStoryboardOp(id, revision, edit[0], edit[1]) : null;
-    }, false, true);
-    return landed ? projectRef.current : null;
-  };
+  const [saves] = useState<SavesBy>(() => ({
+    async send(build) {
+      const landed = await mutate((id, revision, current) => {
+        const edit = build(current);
+        return edit ? runStoryboardOp(id, revision, edit[0], edit[1]) : null;
+      }, false, true);
+      return landed ? projectRef.current : null;
+    },
+    failure: () => ({ kind: unsaved.lastFailure, reason: unsaved.lastReason }),
+    async read() {
+      try {
+        adopt(await getStoryboardProject(projectId ?? ""));
+        return projectRef.current;
+      } catch {
+        return null;
+      }
+    },
+  }));
+  const [typed] = useState(() => saverOf(projectId ?? "", saves));
   // With the drawing, not after it: a key pressed in between would be typed over a text `typed` does not know.
   useLayoutEffect(() => {
-    if (project) typed.see(project);
-  }, [project, typed]);
+    if (project) typed.see(project, saves);
+  }, [project, typed, saves]);
   useEffect(() => {
     if (notFound) typed.forget();
   }, [notFound, typed]);

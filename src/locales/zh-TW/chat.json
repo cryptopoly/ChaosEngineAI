@@ -481,6 +481,14 @@
     "clonedVoice": "複製的語音",
     "readingWith": "{voice} 朗讀"
   },
+  "dictation": {
+    "waitingForMic": "正在等待麥克風…",
+    "cancel": "取消",
+    "letGoEarly": "麥克風尚未開啟。請按一下，或按住按鈕直到計時開始。",
+    "kept": "您的錄音已保留。",
+    "tryAgain": "重試",
+    "discard": "捨棄"
+  },
   "voiceCall": {
     "starting": "正在啟動麥克風…",
     "listening": "正在聆聽…",

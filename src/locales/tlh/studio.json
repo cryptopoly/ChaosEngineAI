@@ -1107,6 +1107,17 @@
       "modelsNeed": null,
       "needsMacOrNvidia": null
     },
+    "speakRun": {
+      "kept": null,
+      "oldText": null,
+      "continue": null,
+      "saveDone": null,
+      "discard": null,
+      "ready": null,
+      "useSeed": null,
+      "replaced": null,
+      "bringBack": null
+    },
     "studio": {
       "title": "ghogh vumpa'",
       "openModels": "ghogh yab yIpoSmoH",
@@ -1125,6 +1136,18 @@
       "title": "tetlh",
       "open": "yIpoSmoH",
       "remove": "yIteq"
+    },
+    "recorder": {
+      "waiting": null,
+      "emptyFile": null,
+      "endedByLeaving": null,
+      "endedByLimit": null,
+      "tryAgain": null,
+      "notInLibrary": null,
+      "clearFinished": null,
+      "changesNotSaved": null,
+      "transcriptDeleted": null,
+      "discard": null
     },
     "editor": {
       "heading": "ghItlh",
@@ -1248,6 +1271,18 @@
       "stepName": null,
       "stepModel": null
     },
+    "cloneForm": {
+      "recordHint": null,
+      "recordAgainHint": null,
+      "chooseFile": null,
+      "removeSample": null,
+      "missing": null,
+      "missingBasis": null,
+      "missingConfirm": null,
+      "missingSample": null,
+      "missingName": null,
+      "missingModel": null
+    },
     "cost": {
       "kokoroChip": null,
       "chip": null,
@@ -1340,10 +1375,15 @@
       "no_backup_voice": null,
       "download_blocked": null,
       "download_failed": null,
+      "nothing_to_speak": null,
+      "stt_model_missing": null,
+      "disk_full": null,
+      "library_unwritable": null,
       "worker_busy": null,
       "worker_timeout": null,
       "worker_stopped": null,
-      "unknown": null
+      "unknown": null,
+      "offline": null
     },
     "setup": {
       "chooseParts": null,

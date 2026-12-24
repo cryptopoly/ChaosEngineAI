@@ -481,6 +481,14 @@
     "clonedVoice": "Cloned voice",
     "readingWith": "{voice} reading"
   },
+  "dictation": {
+    "waitingForMic": "Waiting for the microphone…",
+    "cancel": "Cancel",
+    "letGoEarly": "The microphone was not on yet. Click once, or hold the button until the clock runs.",
+    "kept": "Your recording is kept.",
+    "tryAgain": "Try again",
+    "discard": "Discard"
+  },
   "voiceCall": {
     "starting": "Starting the microphone…",
     "listening": "Listening…",

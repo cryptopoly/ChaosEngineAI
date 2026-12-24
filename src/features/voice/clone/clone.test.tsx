@@ -6,7 +6,8 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 import type { CloneModel } from "./cloneApi";
 import { CloneModelPicker } from "./CloneModelPicker";
 import { createClonedVoice } from "./cloneApi";
-import { canSaveVoice, isSampleFile, modelToDownload, offeredCloneModels, pickCloneModel, sampleLengthProblem, wavSeconds } from "./cloneLogic";
+import { isSampleFile, missingForVoice, modelToDownload, offeredCloneModels, pickCloneModel, sampleLengthProblem } from "./cloneLogic";
+import { wavSeconds } from "../audio";
 import { CloneStatement } from "./CloneStatement";
 import { NewVoiceForm } from "./NewVoiceForm";
 
@@ -29,15 +30,12 @@ function model(over: Partial<CloneModel> = {}): CloneModel {
 }
 
 describe("clone logic", () => {
-  it("saves only with basis, name, the permission tick and a sample", () => {
+  it("saves only with basis, name, the permission tick, a sample and a model, and names what is missing", () => {
     const details = { basis: "own" as const, speakerName: "Dan", voiceName: "", confirmed: true };
-    expect(canSaveVoice(details, true, "qwen3-tts-1.7b")).toBe(true);
-    expect(canSaveVoice(details, false, "qwen3-tts-1.7b")).toBe(false);
-    expect(canSaveVoice({ ...details, basis: null }, true, "qwen3-tts-1.7b")).toBe(false);
-    expect(canSaveVoice({ ...details, speakerName: "  " }, true, "qwen3-tts-1.7b")).toBe(false);
-    expect(canSaveVoice({ ...details, confirmed: false }, true, "qwen3-tts-1.7b")).toBe(false);
-    // No model selected (none downloaded): Save stays off.
-    expect(canSaveVoice(details, true, "")).toBe(false);
+    expect(missingForVoice(details, true, "qwen3-tts-1.7b")).toEqual([]);
+    expect(missingForVoice(details, false, "qwen3-tts-1.7b")).toEqual(["sample"]);
+    expect(missingForVoice({ ...details, speakerName: "  " }, true, "")).toEqual(["name", "model"]);
+    expect(missingForVoice({ ...details, basis: null, confirmed: false }, true, "qwen3-tts-1.7b")).toEqual(["basis", "confirm"]);
   });
 
   it("takes WAV, MP3, M4A, FLAC and OGG samples", () => {
@@ -81,15 +79,16 @@ describe("clone components", () => {
   });
 
   it("starts the new-voice form on one screen with Save disabled", () => {
-    const html = renderToStaticMarkup(<NewVoiceForm onCreated={() => {}} onCancel={() => {}} />);
+    const html = renderToStaticMarkup(<NewVoiceForm />);
     expect(html).toContain("Whose voice is it?");
     expect(html).toContain("My own voice");
     expect(html).toContain("Someone who gave me permission");
     expect(html).toContain("Voice sample");
     expect(html).toMatch(/type="file"[^>]*accept=".wav,.mp3,.m4a,.flac,.ogg"|accept=".wav,.mp3,.m4a,.flac,.ogg"[^>]*type="file"/);
-    expect(html).toContain(">Record<");
+    expect(html).toContain('aria-label="Record"');
     expect(html).toContain("This is my own voice, or the speaker has given me permission to clone it.");
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Save voice/);
+    expect(html).toContain("Still missing: whose voice it is, the tick under Permission, a sample of 3 to 30 seconds, the speaker&#x27;s name, a cloning model.");
     // No URL field: samples come only from the microphone or a local file.
     expect(html).not.toMatch(/type="url"/);
   });

@@ -82,6 +82,7 @@ Find the row for the area you changed and run its command once. The everyday tes
 | Frontend API client | `src/api.test.ts` | `npm test` |
 | Frontend utilities | `src/utils/__tests__/*.test.ts` | `npm test` |
 | Updates, closing the app, the start screen (`src/updater.ts`, `src/app/UpdateNotice.tsx`, `src/features/settings/UpdatesPanel.tsx`, the update check in `src/hooks/useWorkspace.ts`, `src/features/server/restartConfirm.ts`, `src/hooks/useTypedText.ts`, `src/app/useCloseQuestion.ts`, `src-tauri/src/closing.rs`, `StartupProgressPanel.tsx`) | `src/__tests__/updater.test.ts`, `src/app/__tests__/updateNotice.test.tsx`, `src/app/__tests__/closeQuestion.test.ts`, `src/features/server/__tests__/restartConfirm.test.ts`, `src/hooks/__tests__/typedText.test.ts`, `src/features/settings/__tests__/updatesPanel.test.tsx`, `src/components/__tests__/StartupProgressPanel.test.ts`, `e2e/tests/92-app-shell.spec.ts` | `npm test`, `cargo test --manifest-path src-tauri/Cargo.toml`, `cd e2e && npx playwright test 92-app-shell` |
+| Voice pages keep what was spoken, typed or queued (one recorder, dictation, Transcribe queue, transcript changes, Speak run and form) | `src/features/voice/__tests__/recorder.test.ts`, `dictation.test.ts`, `clone/newVoiceDraft.test.ts`, `studio/transcribeQueue.test.ts`, `studio/transcriptSaves.test.ts`, `speak/__tests__/speakRun.test.ts`, `speakForm.test.ts`, `e2e/tests/89-voice-nothing-lost.spec.ts`, `07-voice-clone.spec.ts` | `npm test`, `cd e2e && npx playwright test 89-voice 07-voice` |
 
 ## Cross-strategy E2E matrix runner
 

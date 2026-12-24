@@ -54,10 +54,10 @@ export function CloneModelPicker({
       <legend>{legend}</legend>
       {offered.map((m) => (
         <label key={m.key} className="voice-clone__model-row">
-          <input type="radio" name="clone-model" checked={selected === m.key} onChange={() => onSelect(m.key)} /> <strong>{m.name}</strong>
+          <input type="radio" name="clone-model" checked={selected === m.key} onChange={() => onSelect(m.key)} />
+          <strong>{m.name}</strong>
           {m.default ? <span className="badge muted">{t("voice.clone.modelDefault", { defaultValue: "Default" })}</span> : null}
           <span className="muted-text">
-            {" "}
             {t("voice.clone.modelSize", { defaultValue: "{gb} GB download", gb: m.downloadGb ?? m.sizeGb })}
             {", "}
             {/* The row carries the same size and estimates the voice models table does. */}

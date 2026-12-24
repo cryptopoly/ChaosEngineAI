@@ -18,9 +18,11 @@ import { VoiceErrorNotice } from "../clone/VoiceErrorNotice";
 import { chineseAddonPending, kokoroInstalled } from "../voicePackState";
 import { callVoiceOf } from "../conversation/useVoiceCall";
 import { describeVoiceError, type VoiceErrorView } from "../voiceErrorText";
+import { voiceLanguageName } from "../voiceLanguages";
+import { hasNewVoiceDraft } from "../clone/newVoiceDraft";
 import { useCostText } from "./costText";
 import { MandarinCard } from "./MandarinCard";
-import { chooseModel, costLabel, fallbackSetting, managerVoices, matchesFilter, quickLanguage, quickShortlist, topQuickVoice, usesOf, type VoiceFilter, type VoiceUse } from "./speakLogic";
+import { chooseModel, costLabel, fallbackSetting, managerVoices, matchesFilter, quickLanguage, quickShortlist, spokenLanguages, topQuickVoice, usesOf, type VoiceFilter, type VoiceUse } from "./speakLogic";
 import type { VoiceCatalog } from "./useVoiceCatalog";
 import { canPlaySample, useVoiceSample } from "./useVoiceSample";
 import { SampleIcon } from "./VoiceCard";
@@ -72,7 +74,7 @@ export interface VoicesScreenProps {
   onDesign: () => void;
   /** Open Voice Models at the speech models (the fix for a missing speech part). */
   onGetMore: () => void;
-  /** After a cloned voice is saved, "Speak with it"; ``onUseInSpeak`` when not given. */
+  /** After a cloned voice is saved, "Speak with it": opens Speak with it; ``onUseInSpeak`` when not given. */
   onSpeakWith?: (voiceId: string) => void;
 }
 
@@ -102,16 +104,25 @@ export function VoicesScreen({ catalog, speakVoiceId, onUseInSpeak, onDesign, on
   const sample = useVoiceSample(settings.speed);
   const [filter, setFilter] = useState<VoiceFilter>("all");
   const [language, setLanguage] = useState("");
-  const [adding, setAdding] = useState(false);
+  // A form that was left half filled in is open again.
+  const [adding, setAdding] = useState(hasNewVoiceDraft);
   const [showAllQuick, setShowAllQuick] = useState<Set<string>>(() => new Set());
   const [openQuickLanguages, setOpenQuickLanguages] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState<VoiceErrorView | null>(null);
 
   const callId = callVoiceOf(settings);
   const listed = useMemo(() => managerVoices(catalog.voices), [catalog.voices]);
-  const anyLanguage = (v: VoiceEntry) => v.kind === "clone" || v.kind === "design";
-  const languages = useMemo(() => [...new Set(listed.filter((v) => !anyLanguage(v)).map((v) => v.languageLabel ?? v.language))], [listed]);
-  const shown = listed.filter((v) => matchesFilter(v, filter) && (!language || anyLanguage(v) || (v.languageLabel ?? v.language) === language));
+  // One entry per language, whatever the region, with its name in the language of the page (SND-18).
+  const languages = useMemo(() => {
+    const names = new Map<string, string>();
+    for (const voice of listed) {
+      for (const code of spokenLanguages(voice, catalog.models) ?? []) {
+        if (!names.has(code)) names.set(code, voiceLanguageName(code, voice.languageLabel ?? code, i18n.language));
+      }
+    }
+    return [...names].sort(([, a], [, b]) => a.localeCompare(b, i18n.language));
+  }, [listed, catalog.models, i18n.language]);
+  const shown = listed.filter((v) => matchesFilter(v, filter) && (!language || (spokenLanguages(v, catalog.models)?.includes(language) ?? true)));
   // Mandarin voices are Kokoro voices: offered only while Kokoro is installed.
   const addonPending = kokoroInstalled(runtime?.extras ?? [], runtime?.ttsModelInstalled ?? true) && chineseAddonPending(runtime?.extras ?? []);
   const kokoroReady = kokoroInstalled(runtime?.extras ?? [], runtime?.ttsModelInstalled ?? true);
@@ -353,7 +364,14 @@ export function VoicesScreen({ catalog, speakVoiceId, onUseInSpeak, onDesign, on
         {designBlock ? <BlockedNote label={t("voice.voices.designCard", { defaultValue: "Design a voice" })} block={designBlock} onFix={onGetMore} /> : null}
         {adding ? (
           <>
-            <CloneVoiceScreen catalog={catalog} onSpeakWith={(id) => (onSpeakWith ?? onUseInSpeak)(id)} onOpenSetup={onGetMore} />
+            <CloneVoiceScreen
+              catalog={catalog}
+              onSpeakWith={(id) => {
+                setAdding(false);
+                (onSpeakWith ?? onUseInSpeak)(id);
+              }}
+              onOpenSetup={onGetMore}
+            />
             <div className="button-row">
               <button type="button" className="secondary-button" onClick={() => setAdding(false)}>
                 {t("voice.voices.closeClone", { defaultValue: "Close" })}
@@ -372,8 +390,8 @@ export function VoicesScreen({ catalog, speakVoiceId, onUseInSpeak, onDesign, on
           </div>
           <select className="text-input" value={language} aria-label={t("voice.speak.language", { defaultValue: "Language" })} onChange={(e) => setLanguage(e.target.value)}>
             <option value="">{t("voice.voices.allLanguages", { defaultValue: "All languages" })}</option>
-            {languages.map((name) => (
-              <option key={name} value={name}>
+            {languages.map(([code, name]) => (
+              <option key={code} value={code}>
                 {name}
               </option>
             ))}

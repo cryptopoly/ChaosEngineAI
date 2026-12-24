@@ -97,7 +97,12 @@ Below it are the controls that voice has: **Style**, sound tags, **Speech langua
 **Advanced** holds the pitch, the seed and, for some cloned voices, **Follow the voice sample closely**. The app offers
 only what the voice can do.
 
-**Generate audio** makes the clip. A finished clip has **Send to storyboard**, which puts it in a film project.
+**Generate audio** makes the clip. A finished clip has **Send to storyboard**, which puts it in a film project. Its
+line names the **seed** it was made with, and **Use this seed** makes the next one with the same.
+
+A text of several paragraphs is spoken part by part, all with one seed. If a part fails, or you press **Cancel**, the
+finished parts are kept: **Continue** goes on from the next one, and **Save what is done** makes a clip of what is there.
+The text and a run that is going stay when you open another page; the text also stays when the page is loaded again.
 
 ### Voices
 
@@ -110,8 +115,12 @@ Choose the model and the language, then record, or drop audio and video files (W
 more; several at once is fine). **Label speakers** marks who says what. **Translate to English** works with Whisper
 Small and Base.
 
+A recording ends by itself after 15 minutes, and when you leave the page; it is transcribed all the same. The list goes
+on while another page is open. A file that failed or was cancelled can be tried again.
+
 Click a time or a word to play from there and double-click a line to edit it. Export as TXT, Markdown, SRT, VTT or
-JSON, or send the transcript to a chat. Transcripts are kept in the Library.
+JSON, or send the transcript to a chat. Transcripts are kept in the Library. A change or a transcript that could not be
+saved, because the disk is full for example, stays on the page with the reason until it is saved.
 
 ### Clone a voice
 
@@ -126,7 +135,9 @@ Every clip is labelled as AI-made and watermarked, and neither can be turned off
    M4A, FLAC or OGG file, or record it. Type its words, or leave them out: a downloaded speech-to-text model then
    writes them down. Without such a model the app says which one to download.
 3. **Name**: the speaker's name, and a name for the voice if you want one.
-4. **Model**: pick one, then **Save voice**.
+4. **Model**: pick one, then **Save voice**. Beside the button stands what is still missing.
+
+A recording ends by itself at 30 seconds. The form is still there, as you left it, when you come back from another page.
 
 The permission record is kept with the voice. **Delete** removes the voice, its sample and the record. A local log,
 `~/.chaosengine/voice/clone-audit.jsonl`, notes when voices are made, used and deleted, never the text. It is not
@@ -137,7 +148,10 @@ says how. Agents can never make a new cloned voice.
 
 ## In Chat
 
-- **Dictation.** The microphone button in the composer.
+- **Dictation.** The microphone button in the composer: click it to start and to stop, or hold it while you talk. It
+  is listening once the clock runs. A recording whose text did not come is kept, with the reason and **Try again**.
+  With **Send the message as soon as dictation finishes** on, a message goes by itself only in the chat it was spoken
+  in; if you opened another one meanwhile, the text waits in the message box.
 - **Read-aloud.** A speaker button on every reply, or have every reply read.
 - **Voice calls.** Press **Call** and talk. The app hears when you stop, the model answers out loud, and you can talk
   over it to interrupt. Every turn is saved in the chat.

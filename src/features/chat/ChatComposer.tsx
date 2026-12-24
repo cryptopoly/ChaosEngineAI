@@ -492,6 +492,7 @@ export function ChatComposer({
         </div>
         <div className="composer-button-group composer-button-group--right">
           <ComposerMicButton
+            chatId={activeChat?.id ?? null}
             disabled={chatBusySessionId === activeChat?.id}
             onTranscript={(text) => {
               const next = draftMessage.trim() ? `${draftMessage.trimEnd()} ${text}` : text;

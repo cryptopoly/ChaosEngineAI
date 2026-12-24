@@ -92,7 +92,9 @@ export function VoicePopover({ requirements, initialOpen = false }: { requiremen
     };
     const onKey = (event: KeyboardEvent) => {
       // Escape closes the picker first (its drawer handles the key itself), the popover next.
-      if (event.key === "Escape" && !choosing) setOpen(false);
+      if (event.key !== "Escape" || choosing) return;
+      event.preventDefault(); // the same key drops a dictation and stops a reply
+      setOpen(false);
     };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);

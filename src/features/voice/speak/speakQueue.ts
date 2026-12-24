@@ -10,13 +10,18 @@ export interface SpeakQueueState {
   position: number;
   agentAhead: boolean;
   runningKind: string | null;
+  /** The ``runId`` of the speech that is being made, in any window; absent from an older backend. */
+  runningRunId?: string | null;
 }
 
 const POLL_MS = 2000;
 
-/** The i18n key (under `voice.speak.queue`) for the line shown while waiting, or null when not waiting. */
-export function speakQueueLineKey(state: SpeakQueueState | null): "video" | "image" | "music" | "other" | null {
-  if (!state?.waiting) return null;
+/**
+ * The i18n key (under `voice.speak.queue`) for the line shown while waiting, or null when not waiting. The backend
+ * answers for all windows at once: when this window's own run is the one being made, another one waits.
+ */
+export function speakQueueLineKey(state: SpeakQueueState | null, runId: string | null): "video" | "image" | "music" | "other" | null {
+  if (!state?.waiting || (runId !== null && state.runningRunId === runId)) return null;
   const kind = state.runningKind;
   return kind === "video" || kind === "image" || kind === "music" ? kind : "other";
 }

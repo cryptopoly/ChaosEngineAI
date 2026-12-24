@@ -481,6 +481,14 @@
     "clonedVoice": null,
     "readingWith": null
   },
+  "dictation": {
+    "waitingForMic": null,
+    "cancel": null,
+    "letGoEarly": null,
+    "kept": null,
+    "tryAgain": null,
+    "discard": null
+  },
   "voiceCall": {
     "starting": "QoywI' taghlI'…",
     "listening": "'IjtaH…",

@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../../components/Panel";
 import { useVoice } from "../VoiceContext";
+import { useVoiceStore } from "../voiceStore";
 import type { ClonedVoice } from "./cloneApi";
 import { cloneActionBlock, clonedVoiceId } from "./cloneLogic";
+import { clearNewVoice, newVoiceDraft } from "./newVoiceDraft";
 import { NewVoiceForm } from "./NewVoiceForm";
 
 export interface CloneVoiceScreenProps {
@@ -42,8 +44,11 @@ export function CloneSaved({ voice, onSpeakWith, onAnother }: { voice: ClonedVoi
 export function CloneVoiceScreen({ catalog, onSpeakWith, onOpenSetup }: CloneVoiceScreenProps) {
   const { t } = useTranslation("studio");
   const { runtime, openVoiceModels } = useVoice();
-  const [saved, setSaved] = useState<ClonedVoice | null>(null);
-  const [formKey, setFormKey] = useState(0);
+  const { saved } = useVoiceStore(newVoiceDraft);
+  const { refresh } = catalog;
+  useEffect(() => {
+    if (saved) void refresh();
+  }, [saved, refresh]);
   const openSetup = onOpenSetup ?? openVoiceModels;
   const block = cloneActionBlock(
     "clone",
@@ -60,11 +65,11 @@ export function CloneVoiceScreen({ catalog, onSpeakWith, onOpenSetup }: CloneVoi
       {saved ? (
         <CloneSaved
           voice={saved}
-          onSpeakWith={onSpeakWith}
-          onAnother={() => {
-            setSaved(null);
-            setFormKey((key) => key + 1);
+          onSpeakWith={(id) => {
+            clearNewVoice();
+            onSpeakWith(id);
           }}
+          onAnother={() => clearNewVoice()}
         />
       ) : block ? (
         <div className="voice-studio voice-clone__blocked">
@@ -78,14 +83,7 @@ export function CloneVoiceScreen({ catalog, onSpeakWith, onOpenSetup }: CloneVoi
           ) : null}
         </div>
       ) : (
-        <NewVoiceForm
-          key={formKey}
-          onOpenSetup={openSetup}
-          onCreated={(voice) => {
-            setSaved(voice);
-            void catalog.refresh();
-          }}
-        />
+        <NewVoiceForm onOpenSetup={openSetup} />
       )}
     </Panel>
   );

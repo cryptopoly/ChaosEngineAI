@@ -1107,6 +1107,17 @@
       "modelsNeed": "Ces voix demandent un Mac Apple Silicon ou un GPU NVIDIA.",
       "needsMacOrNvidia": "Demande un Mac Apple Silicon ou un GPU NVIDIA."
     },
+    "speakRun": {
+      "kept": "{done} parties sur {total} sont terminées et conservées. La suite se fait avec la même voix et les mêmes réglages.",
+      "oldText": "Une partie terminée a changé : la suite lit donc le texte tel qu'il était au départ.",
+      "continue": "Continuer à partir de la partie {n}",
+      "saveDone": "Enregistrer ce qui est fait",
+      "discard": "Supprimer",
+      "ready": "Audio prêt",
+      "useSeed": "Utiliser cette graine",
+      "replaced": "Le texte qui était ici a été remplacé.",
+      "bringBack": "Le rétablir"
+    },
     "studio": {
       "title": "Studio vocal",
       "openModels": "Ouvrir Modèles vocaux",
@@ -1125,6 +1136,18 @@
       "title": "File d'attente",
       "open": "Ouvrir",
       "remove": "Retirer"
+    },
+    "recorder": {
+      "waiting": "En attente du micro…",
+      "emptyFile": "{name} est vide.",
+      "endedByLeaving": "L'enregistrement s'est arrêté quand cette page a été quittée.",
+      "endedByLimit": "L'enregistrement s'est arrêté à la limite de 15 minutes.",
+      "tryAgain": "Réessayer",
+      "notInLibrary": "Cette transcription n'est pas encore dans la bibliothèque.",
+      "clearFinished": "Retirer les éléments terminés de cette liste",
+      "changesNotSaved": "Vos modifications ne sont pas encore dans la bibliothèque. Elles restent ici et l'enregistrement sera retenté.",
+      "transcriptDeleted": "Cette transcription a été supprimée de la bibliothèque : vos modifications ne peuvent pas être enregistrées. Copiez-la ou exportez-la ici si vous en avez encore besoin.",
+      "discard": "Supprimer"
     },
     "editor": {
       "heading": "Transcription",
@@ -1248,6 +1271,18 @@
       "stepName": "Nom",
       "stepModel": "Modèle"
     },
+    "cloneForm": {
+      "recordHint": "Enregistrez, ou déposez un fichier ici. L'enregistrement s'arrête tout seul à 30 secondes.",
+      "recordAgainHint": "Enregistrez à nouveau, ou utilisez plutôt un fichier.",
+      "chooseFile": "Choisir un fichier",
+      "removeSample": "Retirer",
+      "missing": "Il manque encore : {things}.",
+      "missingBasis": "à qui est la voix",
+      "missingConfirm": "la case sous Autorisation",
+      "missingSample": "un échantillon de 3 à 30 secondes",
+      "missingName": "le nom de la personne qui parle",
+      "missingModel": "un modèle de clonage"
+    },
     "cost": {
       "kokoroChip": "rapide, moins de 1 Go",
       "chip": "{peak} Go, {seconds} s par 10 s",
@@ -1340,10 +1375,15 @@
       "no_backup_voice": "La voix choisie n'a pas pu parler et aucune voix de secours n'est définie.",
       "download_blocked": "Le téléchargement a été refusé ; le modèle peut nécessiter une connexion à Hugging Face.",
       "download_failed": "Le téléchargement ne s'est pas terminé.",
+      "nothing_to_speak": "Il n'y a rien à lire dans ce texte.",
+      "stt_model_missing": "Saisissez les mots de l'échantillon, ou téléchargez un modèle de transcription qui les écrit.",
+      "disk_full": "Le disque est plein, l'enregistrement n'a donc pas pu se faire.",
+      "library_unwritable": "Impossible d'écrire dans le dossier de la bibliothèque vocale, rien n'a donc été enregistré.",
       "worker_busy": "Une autre tâche vocale est en cours.",
       "worker_timeout": "Le worker vocal a mis trop de temps à répondre.",
       "worker_stopped": "Le worker vocal s'est arrêté de façon inattendue.",
-      "unknown": "La voix a échoué pour une raison que l'app ne reconnaît pas."
+      "unknown": "La voix a échoué pour une raison que l'app ne reconnaît pas.",
+      "offline": "Le backend ne répond pas. Réessayez quand l'application sera reconnectée."
     },
     "setup": {
       "chooseParts": "Choisir les éléments",

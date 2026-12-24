@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { detectSpeech, transcribeBlob } from "../../../api";
 import type { ChatMessage } from "../../../types";
-import { encodeWav, micErrorMessage, pcm16Base64, startMicStream, type MicStream } from "../audio";
+import { claimMicrophoneForCall, encodeWav, micErrorMessage, pcm16Base64, startMicStream, type MicStream } from "../audio";
 import { speechPlayer, useSpeechPlayer } from "../speechPlayer";
 import { Endpointer, FRAME_SAMPLES } from "./endpointer";
 import { SpeechTextTracker } from "./speechText";
@@ -198,6 +198,7 @@ export function useVoiceCall({ active, messages, platform, settings, send, cance
   // Microphone and VAD pump.
   useEffect(() => {
     if (!active) return;
+    const callOver = claimMicrophoneForCall();
     let stopped = false;
     let mic: MicStream | null = null;
     const session = `call-${Date.now()}`;
@@ -262,6 +263,7 @@ export function useVoiceCall({ active, messages, platform, settings, send, cance
 
     return () => {
       stopped = true;
+      callOver();
       mic?.stop();
       turnRef.current += 1;
       endpointer.current.reset();

@@ -120,17 +120,17 @@ describe("the sentence that replaces an unusable style box", () => {
 });
 
 describe("recent clips", () => {
-  it("keeps the newest five and reports what fell off", () => {
-    let list: number[] = [];
+  it("keeps the newest five and reports what fell off; a clip that is not in the Library stays", () => {
+    let list: Array<{ n: number; libraryId: string | null }> = [];
     let dropped: number[] = [];
-    for (let i = 1; i <= 7; i += 1) {
-      const next = addRecent(list, i);
+    for (let n = 1; n <= 7; n += 1) {
+      const next = addRecent(list, { n, libraryId: n === 2 ? null : `lib-${n}` });
       list = next.list;
-      dropped = [...dropped, ...next.dropped];
+      dropped = [...dropped, ...next.dropped.map((clip) => clip.n)];
     }
     expect(MAX_RECENT_CLIPS).toBe(5);
-    expect(list).toEqual([7, 6, 5, 4, 3]);
-    expect(dropped).toEqual([1, 2]);
+    expect(list.map((clip) => clip.n)).toEqual([7, 6, 5, 4, 3, 2]);
+    expect(dropped).toEqual([1]);
   });
 });
 

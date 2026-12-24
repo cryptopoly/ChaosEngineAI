@@ -92,6 +92,14 @@ describe("describeVoiceError", () => {
     expect(view.details).toContain("Install it from Voice > Models.");
   });
 
+  it("says in plain words that the backend did not answer", () => {
+    for (const words of ["Failed to fetch", "Load failed", "NetworkError when attempting to fetch resource."]) {
+      const view = describeVoiceError(new TypeError(words));
+      expect(view.sentence).toBe("The backend is not answering. Try again when the app has reconnected.");
+      expect(view).toMatchObject({ action: "retry", actionLabel: "Try again", details: words });
+    }
+  });
+
   it("treats any other Error or a string as raw text", () => {
     expect(describeVoiceError(new Error("Request cancelled")).sentence).toBe("Request cancelled");
     expect(describeVoiceError("plain").sentence).toBe("plain");

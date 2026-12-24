@@ -93,8 +93,10 @@ export interface TranscribeResult {
   seconds: number | null;
   /** Set when a setting was changed or nothing was recognised, with the reason. */
   note?: string | null;
-  /** Set when the request asked to save to the Library. */
+  /** Set when the request asked to save to the Library, and the Library took it. */
   libraryId?: string;
+  /** Why it did not (``saved: false``); the transcript is in no other place than this answer. */
+  saveError?: unknown;
 }
 
 export interface TranscribeOptions {
@@ -109,6 +111,13 @@ export interface TranscribeOptions {
   speakerCount?: number;
   /** Keep the file and transcript in the Library. */
   save?: boolean;
+  /** The page's own id for this run, for ``cancelTranscribe``. A backend that does not know it ignores it. */
+  runId?: string;
+}
+
+/** An id for a run started here. Not ``crypto.randomUUID``, which a page opened over plain http lacks. */
+export function newRunId(): string {
+  return Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) => part.toString(16).padStart(8, "0")).join("");
 }
 
 export async function transcribeAudio(formData: FormData, signal?: AbortSignal): Promise<TranscribeResult> {
@@ -138,7 +147,17 @@ export async function transcribeBlob(
   if (options.speakers) form.append("speakers", "true");
   if (options.speakerCount) form.append("speakerCount", String(options.speakerCount));
   if (options.save) form.append("save", "true");
+  if (options.runId) form.append("runId", options.runId);
   return await transcribeAudio(form, options.signal);
+}
+
+/** Stop the transcript with this ``runId``, waiting or running, and keep nothing of it. */
+export async function cancelTranscribe(runId: string): Promise<void> {
+  try {
+    await postJson<{ cancelled: boolean }>("/api/voice/transcribe/cancel", { runId }, 15000);
+  } catch {
+    // It is over already, or the backend is older and has no such call.
+  }
 }
 
 export interface SpokenSentence {
@@ -268,7 +287,20 @@ export async function getLibraryItem(id: string): Promise<VoiceLibraryItem> {
 }
 
 export async function updateLibraryItem(id: string, patch: VoiceLibraryPatch): Promise<VoiceLibraryItem> {
-  return await postJson<VoiceLibraryItem>(`/api/voice/library/${id}`, patch);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 120_000);
+  try {
+    const response = await apiFetch(`/api/voice/library/${id}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+      signal: controller.signal,
+    });
+    if (!response.ok) throw await readVoiceError(response, `Saving failed with status ${response.status}`);
+    return (await response.json()) as VoiceLibraryItem;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function deleteLibraryItems(ids: string[]): Promise<string[]> {
@@ -290,6 +322,20 @@ export async function saveSpeech(
   if (fields.voiceName) form.append("voiceName", fields.voiceName);
   if (fields.voiceKind) form.append("voiceKind", fields.voiceKind);
   const response = await apiFetch("/api/voice/library/speech", { method: "POST", body: form });
+  if (!response.ok) {
+    throw await readVoiceError(response, `Saving failed with status ${response.status}`);
+  }
+  return (await response.json()) as VoiceLibraryItem;
+}
+
+/** Save a transcript that is already made and that the Library did not take at first, with its sound. */
+export async function saveMadeTranscript(made: VoiceLibraryItem, audio: Blob, filename: string): Promise<VoiceLibraryItem> {
+  const { text, segments, speakers, language, durationS, model, task } = made;
+  const form = new FormData();
+  const transcript = JSON.stringify({ text, segments, speakers, language, durationS, model, task });
+  form.append("transcript", new Blob([transcript], { type: "application/json" }), "transcript.json");
+  form.append("audio", audio, filename);
+  const response = await apiFetch("/api/voice/library/transcript", { method: "POST", body: form });
   if (!response.ok) {
     throw await readVoiceError(response, `Saving failed with status ${response.status}`);
   }
@@ -348,10 +394,11 @@ export async function speakVoice(body: SpeakBody, signal?: AbortSignal): Promise
   }
 }
 
-/** Stop the Speak screen's running speech job on the backend (the fetch abort alone leaves it running). */
-export async function cancelSpeak(): Promise<void> {
+/** Stop the speech with this ``runId`` on the backend, waiting or running (the fetch abort alone leaves it running). A
+ * backend that does not know ``runId`` stops the Speak screen's running job. */
+export async function cancelSpeak(runId: string): Promise<void> {
   try {
-    await postJson<{ cancelled: boolean }>("/api/voice/speak/cancel", {}, 15000);
+    await postJson<{ cancelled: boolean }>("/api/voice/speak/cancel", { runId }, 15000);
   } catch {
     // The job may already be done; nothing to stop.
   }

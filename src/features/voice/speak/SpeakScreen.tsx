@@ -1,19 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Drawer } from "../../../components/Drawer";
-import { cancelSpeak, saveSpeech, speakVoice } from "../../../api";
 import type { TabId, VoiceEntry } from "../../../types";
 import { useVoice } from "../VoiceContext";
-import { joinWavs, splitSpeech, type SpeechPart } from "../studio/speech";
+import { splitSpeech, type SpeechPart } from "../studio/speech";
 import { requestLibraryFilter } from "../libraryVoice";
 import { describeVoiceError, type VoiceErrorView } from "../voiceErrorText";
-import { SpeakResultRow, type SpeakOutput } from "./SpeakResultRow";
+import { useVoiceStore } from "../voiceStore";
+import { SpeakResultRow } from "./SpeakResultRow";
 import { VoicePicker } from "./VoicePicker";
 import { VoiceCanLine, VoiceRow } from "./VoiceRow";
 import {
   MAX_REQUEST_CHARS,
   MAX_SPEAK_CHARS,
-  addRecent,
   canGenerate,
   cloneRequestText,
   cloneTextTooLong,
@@ -40,13 +39,19 @@ import { InstallVoiceCard } from "./InstallVoiceCard";
 import type { VoiceCatalog } from "./useVoiceCatalog";
 import { useVoiceSample } from "./useVoiceSample";
 import { speakQueueLineKey, useSpeakQueue } from "./speakQueue";
-
-function base64ToBytes(data: string): Uint8Array<ArrayBuffer> {
-  const binary = atob(data);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-  return bytes;
-}
+import { changeSpeakForm, replaceSpeakText, speakForm } from "./speakForm";
+import {
+  cancelSpeakRun,
+  continueSpeak,
+  dropFinishedParts,
+  partsToGoOn,
+  runSeed,
+  saveFinishedParts,
+  speakClips,
+  speakMessage,
+  speakRun,
+  startSpeak,
+} from "./speakRun";
 
 /** Speak: pick a voice, say how it should sound, and make the audio. One screen for every voice. */
 export function SpeakScreen({
@@ -70,31 +75,38 @@ export function SpeakScreen({
   const { settings, runtime } = useVoice();
   const textRef = useRef<HTMLTextAreaElement | null>(null);
   const stripRef = useRef<HTMLDivElement | null>(null);
-  const [designModelKey, setDesignModelKey] = useState("");
-  const [language, setLanguage] = useState("");
-  const [expression, setExpression] = useState<number | null>(null);
-  const [guidance, setGuidance] = useState<number | null>(null);
-  const [text, setText] = useState(textRequest?.text ?? "");
-  // Style text is kept per voice, so a preset's "angry" never becomes the description of a designed voice.
-  const [styles, setStyles] = useState<Record<string, string>>({});
-  const [cloneModelKey, setCloneModelKey] = useState("");
-  const [speed, setSpeed] = useState(settings.speed);
-  const [pitch, setPitch] = useState(0);
-  const [seed, setSeed] = useState("");
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
-  const queueLine = speakQueueLineKey(useSpeakQueue(progress !== null));
-  const [error, setError] = useState<VoiceErrorView | null>(null);
-  const [notes, setNotes] = useState<string[]>([]);
-  // The session's last five clips stay under Generate, newest first.
-  const [clips, setClips] = useState<SpeakOutput[]>([]);
-  const clipsRef = useRef<SpeakOutput[]>([]);
+  const resultsRef = useRef<HTMLElement | null>(null);
+  const form = useVoiceStore(speakForm);
+  const { text, pitch, seed, language, expression, guidance } = form;
+  const speed = form.speed ?? settings.speed;
+  const run = useVoiceStore(speakRun);
+  const running = run?.running ?? false;
+  const clips = useVoiceStore(speakClips);
+  const { error, notes } = useVoiceStore(speakMessage);
+  const setError = (view: VoiceErrorView) => speakMessage.set({ error: view, notes: [] });
+  const queueLine = speakQueueLineKey(useSpeakQueue(running), run?.runId ?? null);
   // The picker is a drawer behind "Change voice", so the form and Generate stay above the fold (D-73 S1).
   const [picking, setPicking] = useState(false);
-  const cancelRef = useRef(false);
-  const abortRef = useRef<AbortController | null>(null);
+  const [ready, setReady] = useState(false);
   const sample = useVoiceSample(speed);
 
-  useEffect(() => () => clipsRef.current.forEach((clip) => URL.revokeObjectURL(clip.url)), []);
+  // The button that was pressed goes away when a run starts, and Cancel when it ends: the focus moves to what took its
+  // place, unless the person has put it somewhere else by then (SND-19). A new clip is brought into view.
+  const stage = running ? "running" : run ? "stopped" : "idle";
+  const newest = clips[0]?.url;
+  const before = useRef({ stage, newest });
+  useEffect(() => {
+    if (before.current.stage === stage && before.current.newest === newest) return;
+    const made = stage !== "running" && newest !== before.current.newest;
+    // The clip is there a moment before its run is over: it counts as new until then.
+    before.current = { stage, newest: stage === "running" && before.current.stage === "running" ? before.current.newest : newest };
+    setReady(made);
+    const row = made ? resultsRef.current?.querySelector<HTMLElement>(".voice-studio__result") : null;
+    if (document.activeElement === document.body) {
+      (row ?? stripRef.current?.querySelector<HTMLElement>("button.voice-speak__next"))?.focus({ preventScroll: true });
+    }
+    row?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+  }, [stage, newest]);
 
   // The strip with Generate covers the end of the page. The page keeps that much free below what has the focus, or Tab
   // would stop on a control nobody can see (M10). Measured: an error or a longer language makes the strip taller.
@@ -113,17 +125,17 @@ export function SpeakScreen({
   }, []);
 
   useEffect(() => {
-    if (textRequest) setText(textRequest.text);
+    if (textRequest) replaceSpeakText(textRequest.text);
     // Only a new request replaces the text, not every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [textRequest?.nonce]);
 
   const voice: VoiceEntry | null = catalog.voices.find((v) => v.id === voiceId) ?? null;
-  const style = styles[voiceId] ?? "";
-  const setStyle = (value: string) => setStyles((prev) => ({ ...prev, [voiceId]: value }));
+  const style = form.styles[voiceId] ?? "";
+  const setStyle = (value: string) => changeSpeakForm({ styles: { ...form.styles, [voiceId]: value } });
   const cloned = voice?.kind === "clone";
   const designing = voice?.kind === "design";
-  const note = modelNote(voice, catalog.models, designing ? designModelKey : cloneModelKey);
+  const note = modelNote(voice, catalog.models, designing ? form.designModel : form.cloneModel);
   const styleInfo = styleState(voice, catalog.models, note.model);
   const activeStyle = styleInfo.enabled ? style.trim() : "";
   const gap = styleGap(styleInfo, catalog.models, catalog.modelsAvailable);
@@ -149,7 +161,7 @@ export function SpeakScreen({
     const start = box?.selectionStart ?? text.length;
     const end = box?.selectionEnd ?? text.length;
     const next = insertTag(text, start, end, tag);
-    setText(next.text);
+    changeSpeakForm({ text: next.text });
     requestAnimationFrame(() => {
       box?.focus();
       box?.setSelectionRange(next.cursor, next.cursor);
@@ -162,98 +174,37 @@ export function SpeakScreen({
   const requestSpeed = limits.speed ? speed : 1;
   const requestPitch = limits.pitch ? pitch : 0;
   const abilities = voiceAbilities(voice, controls, styleInfo.enabled);
-  const ready = canGenerate(voice, text, activeStyle, note) && !tooLong && !shortSample;
-  const seedValue = seed.trim() === "" ? null : Math.max(0, Math.min(2 ** 31 - 1, Math.floor(Number(seed))));
+  const canStart = canGenerate(voice, text, activeStyle, note) && !tooLong && !shortSample;
 
-  const generate = async () => {
+  const generate = () => {
     if (!voice) return;
-    setError(null);
-    setNotes([]);
-    cancelRef.current = false;
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setProgress({ done: 0, total: parts.length });
-    try {
-      const wavs: ArrayBuffer[] = [];
-      const seen: string[] = [];
-      let last = null as Awaited<ReturnType<typeof speakVoice>> | null;
-      for (const [index, part] of parts.entries()) {
-        if (cancelRef.current) return;
-        last = await speakVoice(
-          {
-            text: part.text,
-            voice: voice.id,
-            style: activeStyle,
-            speed: requestSpeed,
-            pitch: requestPitch,
-            seed: Number.isFinite(seedValue) ? seedValue : null,
-            // A cloned or designed voice runs with the model shown on the model line (the backend would otherwise take
-            // its default).
-            ...((cloned || designing) && note.model ? { model: note.model.key } : {}),
-            ...modelFields,
-          },
-          controller.signal,
-        );
-        wavs.push(base64ToBytes(last.audio).buffer);
-        for (const line of last.notes) if (!seen.includes(line)) seen.push(line);
-        setProgress({ done: index + 1, total: parts.length });
-      }
-      if (cancelRef.current || !last) return;
-      const joined =
-        wavs.length === 1
-          ? { blob: new Blob([wavs[0]], { type: "audio/wav" }), durationS: last.durationS }
-          : joinWavs(wavs, parts.map((p) => p.gapAfter));
-      // Every result goes to the Library (cloned speech is filed by the backend already). A failed save keeps the
-      // clip here with Save to Library offered again.
-      const voiceName = voice.kind === "design" ? activeStyle.slice(0, 120) : voice.name;
-      let libraryId = last.libraryId;
-      if (!libraryId) {
-        try {
-          libraryId = (await saveSpeech(joined.blob, { text, voice: voice.id, speed: requestSpeed, voiceName, voiceKind: voice.kind })).id;
-        } catch (err) {
-          seen.push(
-            t("voice.speak.autosaveFailed", {
-              defaultValue: "The clip could not be saved to the Library ({error}). Use Save to Library to try again.",
-              error: err instanceof Error ? err.message : String(err),
-            }),
-          );
-        }
-      }
-      setNotes(seen);
-      const kept = addRecent(clipsRef.current, {
-        url: URL.createObjectURL(joined.blob),
-        blob: joined.blob,
-        durationS: joined.durationS,
-        text,
+    void startSpeak({
+      parts,
+      text,
+      voiceName: designing ? activeStyle.slice(0, 120) : voice.name,
+      voiceKind: voice.kind,
+      body: {
         voice: voice.id,
-        voiceName,
-        voiceKind: voice.kind,
+        style: activeStyle,
         speed: requestSpeed,
-        cloned: last.clonedVoice,
-        libraryId,
-      });
-      kept.dropped.forEach((clip) => URL.revokeObjectURL(clip.url));
-      clipsRef.current = kept.list;
-      setClips(kept.list);
-    } catch (err) {
-      if (!cancelRef.current) setError(describeVoiceError(err));
-    } finally {
-      abortRef.current = null;
-      setProgress(null);
-    }
+        pitch: requestPitch,
+        seed: runSeed(seed, voice.kind),
+        // A cloned or designed voice runs with the model shown on the model line (the backend would otherwise take
+        // its default).
+        ...((cloned || designing) && note.model ? { model: note.model.key } : {}),
+        ...modelFields,
+      },
+    });
   };
 
-  const cancel = () => {
-    cancelRef.current = true;
-    abortRef.current?.abort();
-    void cancelSpeak(); // the abort alone leaves the backend job running
-  };
+  // A run that stopped with finished parts: what it goes on with.
+  const kept = run && !run.running ? { ...run, ...partsToGoOn(run, text) } : null;
 
   /** The button on a coded error does what its action says; null when nothing here can do it. */
   const errorHandler = (view: VoiceErrorView): (() => void) | null => {
     switch (errorTarget(view.action)) {
       case "retry":
-        return () => void generate();
+        return kept ? () => void continueSpeak(text) : generate;
       case "models":
         return onTabChange ? () => onTabChange("voice-models") : null;
       case "settings":
@@ -289,9 +240,17 @@ export function SpeakScreen({
                 value={text}
                 maxLength={MAX_SPEAK_CHARS}
                 aria-label={t("voice.speak.textLabel", { defaultValue: "Text to speak" })}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => changeSpeakForm({ text: e.target.value })}
                 placeholder={t("voice.speak.placeholder", { defaultValue: "Type or paste text. Markdown and code are tidied up before speaking." })}
               />
+              {form.replaced ? (
+                <p className="muted-text voice-speak__hint">
+                  {t("voice.speakRun.replaced", { defaultValue: "The text you had here was replaced." })}{" "}
+                  <button type="button" className="link-button" onClick={() => changeSpeakForm({ text: form.replaced, replaced: "" })}>
+                    {t("voice.speakRun.bringBack", { defaultValue: "Bring it back" })}
+                  </button>
+                </p>
+              ) : null}
               {cloned ? (
                 <p className="muted-text voice-speak__hint">
                   {t("voice.speak.cloneLimit", {
@@ -325,7 +284,7 @@ export function SpeakScreen({
               {designing && designChoices.length >= 2 ? (
                 <label className="voice-settings__field voice-speak__clone-model">
                   <span>{t("voice.speak.designModel", { defaultValue: "Design model" })}</span>
-                  <select className="text-input" value={note.model?.key ?? ""} onChange={(e) => setDesignModelKey(e.target.value)}>
+                  <select className="text-input" value={note.model?.key ?? ""} onChange={(e) => changeSpeakForm({ designModel: e.target.value })}>
                     {designChoices.map((m) => (
                       <option key={m.key} value={m.key}>
                         {m.name}
@@ -338,7 +297,7 @@ export function SpeakScreen({
               {cloned && cloneChoices.length >= 2 ? (
                 <label className="voice-settings__field voice-speak__clone-model">
                   <span>{t("voice.speak.cloneModel", { defaultValue: "Cloning model" })}</span>
-                  <select className="text-input" value={note.model?.key ?? ""} onChange={(e) => setCloneModelKey(e.target.value)}>
+                  <select className="text-input" value={note.model?.key ?? ""} onChange={(e) => changeSpeakForm({ cloneModel: e.target.value })}>
                     {cloneChoices.map((m) => (
                       <option key={m.key} value={m.key}>
                         {m.name}
@@ -364,9 +323,9 @@ export function SpeakScreen({
               <LanguageAndExpression
                 controls={controls}
                 language={chosenLanguage}
-                onLanguage={setLanguage}
+                onLanguage={(value) => changeSpeakForm({ language: value })}
                 expression={chosenExpression}
-                onExpression={setExpression}
+                onExpression={(value) => changeSpeakForm({ expression: value })}
               />
 
               <div className="voice-studio__row">
@@ -382,7 +341,7 @@ export function SpeakScreen({
                     value={requestSpeed}
                     disabled={!limits.speed}
                     aria-describedby={limits.speed ? undefined : "voice-speak-speed-reason"}
-                    onChange={(e) => setSpeed(parseFloat(e.target.value))}
+                    onChange={(e) => changeSpeakForm({ speed: parseFloat(e.target.value) })}
                   />
                 </label>
               </div>
@@ -395,16 +354,12 @@ export function SpeakScreen({
               <SpeakAdvanced
                 pitch={requestPitch}
                 pitchEnabled={limits.pitch}
-                onPitch={setPitch}
+                onPitch={(value) => changeSpeakForm({ pitch: value })}
                 seed={seed}
-                onSeed={setSeed}
+                onSeed={(value) => changeSpeakForm({ seed: value })}
                 guidance={{ range: controls.guidance, value: chosenGuidance, changed: guidance !== null && guidance !== controls.guidance?.default }}
-                onGuidance={setGuidance}
-                onReset={() => {
-                  setPitch(0);
-                  setSeed("");
-                  setGuidance(null);
-                }}
+                onGuidance={(value) => changeSpeakForm({ guidance: value })}
+                onReset={() => changeSpeakForm({ pitch: 0, seed: "", guidance: null })}
               />
 
               <SpeakModelLine
@@ -447,18 +402,47 @@ export function SpeakScreen({
                 {line}
               </p>
             ))}
+            {kept ? (
+              <div className="voice-speak__kept">
+                {kept.error ? <SpeakError error={kept.error} onAction={kept.error.action === "retry" ? null : errorHandler(kept.error)} /> : null}
+                <p>
+                  {t("voice.speakRun.kept", {
+                    defaultValue: "{done} of {total} parts are finished and kept. Continue goes on with the same voice and settings.",
+                    done: kept.done.length,
+                    total: kept.parts.length,
+                  })}{" "}
+                  {kept.text === text
+                    ? null
+                    : t("voice.speakRun.oldText", { defaultValue: "A finished part reads differently now, so Continue speaks the text as it was when you started." })}
+                </p>
+                <div className="button-row">
+                  <button type="button" className="primary-button voice-speak__next" onClick={() => void continueSpeak(text)}>
+                    {t("voice.speakRun.continue", { defaultValue: "Continue from part {n}", n: Math.min(kept.done.length + 1, kept.parts.length) })}
+                  </button>
+                  <button type="button" className="secondary-button" onClick={() => void saveFinishedParts()}>
+                    {t("voice.speakRun.saveDone", { defaultValue: "Save what is done" })}
+                  </button>
+                  <button type="button" className="secondary-button" onClick={dropFinishedParts}>
+                    {t("voice.speakRun.discard", { defaultValue: "Discard" })}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+            <p className="sr-only" role="status">
+              {ready ? t("voice.speakRun.ready", { defaultValue: "Audio ready" }) : ""}
+            </p>
             <div className="button-row">
-              {progress ? (
+              {run?.running ? (
                 <>
                   <span className="voice-studio__progress" aria-live="polite">
                     {t("voice.speak.progress", {
                       defaultValue: "Part {done} of {total}",
-                      done: Math.min(progress.done + 1, progress.total),
-                      total: progress.total,
+                      done: Math.min(run.done.length + 1, run.plan.parts.length),
+                      total: run.plan.parts.length,
                     })}
                   </span>
-                  <progress max={progress.total} value={progress.done} />
-                  <button type="button" className="secondary-button" onClick={cancel}>
+                  <progress max={run.plan.parts.length} value={run.done.length} />
+                  <button type="button" className="secondary-button voice-speak__next" onClick={cancelSpeakRun}>
                     {t("voice.cancel", { defaultValue: "Cancel" })}
                   </button>
                   {queueLine ? (
@@ -468,7 +452,12 @@ export function SpeakScreen({
                   ) : null}
                 </>
               ) : (
-                <button type="button" className="primary-button" disabled={!ready || parts.length === 0} onClick={() => void generate()}>
+                <button
+                  type="button"
+                  className={kept ? "secondary-button" : "primary-button voice-speak__next"}
+                  disabled={!canStart || parts.length === 0}
+                  onClick={generate}
+                >
                   {parts.length > 1
                     ? t("voice.speak.generateParts", { defaultValue: "Generate audio ({n} parts)", n: parts.length })
                     : t("voice.speak.generate", { defaultValue: "Generate audio" })}
@@ -478,7 +467,7 @@ export function SpeakScreen({
           </div>
         </section>
         <div className="studio-shell__results">
-          <section className="studio-result voice-speak__takes" aria-label={t("voice.speak.recent", { defaultValue: "Recent clips" })}>
+          <section ref={resultsRef} className="studio-result voice-speak__takes" aria-label={t("voice.speak.recent", { defaultValue: "Recent clips" })}>
             {clips.length > 0 ? (
               <>
                 <p className="muted-text voice-speak__hint">
@@ -490,6 +479,7 @@ export function SpeakScreen({
                     output={clip}
                     onTabChange={onTabChange}
                     onError={(err) => setError(describeVoiceError(err))}
+                    onUseSeed={seed.trim() === String(clip.seed) ? undefined : (value) => changeSpeakForm({ seed: String(value) })}
                     onOpenLibrary={
                       onTabChange
                         ? () => {
@@ -504,7 +494,7 @@ export function SpeakScreen({
             ) : (
               <div className="empty-state studio-result__empty">
                 <p>
-                  {progress
+                  {running
                     ? t("voice.speak.emptyRunning", { defaultValue: "Your clip shows here when it is done." })
                     : t("voice.speak.emptyTakes", {
                         defaultValue: "Your clips show here. Type some text and press Generate audio; every clip is also saved to the Library.",

@@ -481,6 +481,14 @@
     "clonedVoice": "克隆语音",
     "readingWith": "{voice} 朗读"
   },
+  "dictation": {
+    "waitingForMic": "正在等待麦克风…",
+    "cancel": "取消",
+    "letGoEarly": "麦克风尚未开启。请点击一次，或按住按钮直到计时开始。",
+    "kept": "您的录音已保留。",
+    "tryAgain": "重试",
+    "discard": "放弃"
+  },
   "voiceCall": {
     "starting": "正在启动麦克风…",
     "listening": "正在聆听…",

@@ -224,6 +224,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Gallery**: cards show the whole picture or poster frame, and Delete asks first.
 - A reload of the page finds a running picture or clip again, with Cancel, and keeps the prompt, the model and the settings.
 - A picture's expected time is shown only for the kind of computer it was measured on.
+- **Voice**: recordings end by themselves (15 minutes, a voice sample at 30 seconds), and the seed of a spoken clip shows on it, with Use this seed.
 
 ### Removed
 
@@ -322,6 +323,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Studio Projects**: title cards and burnt-in captions are drawn in a font that has their letters, Arabic and Hebrew the right way round, and Export names letters that no installed font has.
 - **Studio Projects**: a film with a still in the cut exports for an editor, files keep names in every script, New project and Overview say the same about each size, own files that cannot be read are named while the rest go in, and a cut paste says so.
 - **Studio Projects**: a key press never lands on another button after the one with the focus went away.
+- **Voice**: nothing spoken or typed is lost. Leaving a page ends the microphone and keeps the recording; a dictation or transcript that failed is kept with Try again; the Transcribe queue, a Speak run and the form of a new voice go on while another page is open; changes to a transcript that could not be saved are tried again.
+- **Chat**: a dictation is sent by itself only into the chat it was spoken in.
 
 ### Known limits
 

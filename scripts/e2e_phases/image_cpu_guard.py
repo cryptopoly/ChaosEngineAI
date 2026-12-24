@@ -4,7 +4,7 @@ Runs on every host, with or without CUDA, and needs no backend: the rule is the 
 the device is the CPU (``image_runtime.device.cpu_load_refusal``).
 
 * **maths**: a small model fits, a big one is refused with both figures in the message, an NVIDIA host with CPU torch is
-  told to install the GPU runtime;
+  told to install CUDA torch;
 * **this host**: every image snapshot in the local Hugging Face cache is sized and answered for this machine's free RAM
   (informational: it reports what a CPU run would do here and never fails on a big model).
 
@@ -32,9 +32,9 @@ def _maths() -> tuple[str, str, dict[str, Any]]:
     if not big or "66.7 GB" not in big or "25.0 GB" not in big:
         return "fail", f"60 GB of weights on 25 GB free: {big!r}", {}
     gpu = cpu_load_refusal(60, 25, True)
-    if not gpu or "GPU runtime" not in gpu:
+    if not gpu or "Install CUDA torch" not in gpu:
         return "fail", f"NVIDIA host with CPU torch: {gpu!r}", {}
-    return "pass", "fits, refused with figures, and GPU-runtime hint all behave", {}
+    return "pass", "fits, refused with figures, and the CUDA torch hint all behave", {}
 
 
 def _this_host() -> tuple[str, str, dict[str, Any]]:

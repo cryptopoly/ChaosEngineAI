@@ -1338,6 +1338,16 @@
         "missingInChat": "누락: {what}. 채팅에서 사용",
         "missing": "누락: {what}"
       },
+      "update": {
+        "name": "음성 런타임",
+        "ready": "업데이트가 준비되었습니다. 바뀐 부분만 다운로드하며, 최대 약 {gb} GB입니다.",
+        "button": "업데이트"
+      },
+      "failed": {
+        "offline": "다운로드 서버에 연결할 수 없습니다. 네트워크를 확인하고 다시 시도하세요.",
+        "diskFull": "디스크가 가득 찼습니다. 공간을 확보하고 다시 시도하세요.",
+        "noVersion": "필요한 패키지에 이 컴퓨터용 버전이 없습니다."
+      },
       "presetBasic": "기본: 빠른 음성, 약 {gb} GB",
       "presetFullPartial": "이 GPU용 전체: GPU 구성 요소 약 {gb} GB. 자연스러운 음성 모델은 모델 목록이 로드되면 제안됩니다",
       "presetFull": "이 GPU용 전체: GPU에서 자연스러운 음성, 복제, 음성 텍스트 변환, 약 {gb} GB",

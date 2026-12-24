@@ -1338,6 +1338,16 @@
         "missingInChat": "缺少：{what}。在對話中進行",
         "missing": "缺少：{what}"
       },
+      "update": {
+        "name": "語音執行階段",
+        "ready": "更新已就緒。只下載有變更的部分，最多約 {gb} GB。",
+        "button": "更新"
+      },
+      "failed": {
+        "offline": "無法連線到下載伺服器。請檢查網路後再試一次。",
+        "diskFull": "磁碟已滿。請釋出一些空間後再試一次。",
+        "noVersion": "所需的某個套件沒有適用於此電腦的版本。"
+      },
       "presetBasic": "基本：快速語音，約 {gb} GB",
       "presetFullPartial": "此 GPU 的完整配置：GPU 元件，約 {gb} GB；模型清單載入完成後會提供自然語音模型",
       "presetFull": "此 GPU 的完整配置：在 GPU 上使用自然語音、複製和語音轉文字，約 {gb} GB",

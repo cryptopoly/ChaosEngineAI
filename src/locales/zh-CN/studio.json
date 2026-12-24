@@ -1338,6 +1338,16 @@
         "missingInChat": "缺少：{what}。在对话中进行",
         "missing": "缺少：{what}"
       },
+      "update": {
+        "name": "语音运行时",
+        "ready": "更新已就绪。只下载有变化的部分，最多约 {gb} GB。",
+        "button": "更新"
+      },
+      "failed": {
+        "offline": "无法连接到下载服务器。请检查网络后重试。",
+        "diskFull": "磁盘已满。请释放一些空间后重试。",
+        "noVersion": "所需的某个软件包没有适用于此计算机的版本。"
+      },
       "presetBasic": "基础：快速语音，约 {gb} GB",
       "presetFullPartial": "此 GPU 的完整配置：GPU 组件，约 {gb} GB；模型列表加载完成后会提供自然语音模型",
       "presetFull": "此 GPU 的完整配置：在 GPU 上使用自然语音、克隆和语音转文字，约 {gb} GB",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gbText, installPlan, setupPresets, setupTasks, type SetupInput, type SetupModel } from "./voiceSetupLogic";
+import { gbText, installPlan, setupPresets, setupTasks, updateGb, type SetupInput, type SetupModel } from "./voiceSetupLogic";
 
 function model(key: string, overrides: Partial<SetupModel> = {}): SetupModel {
   return {
@@ -129,9 +129,16 @@ describe("install what is missing", () => {
     });
   });
 
-  it("runs the update with an unknown size", () => {
-    const plan = installPlan(setupTasks(pc({ lane: "mlx", installed: true, needsUpdate: true, extras: [{ id: "kokoro", installed: true }], ttsModelInstalled: true, models: [] })));
-    expect(plan).toEqual({ runJob: true, addons: [], modelKey: null, gb: 0, partial: true });
+  it("leaves the update to its own button: it never comes with a model (SND-15)", () => {
+    const mac = pc({ lane: "mlx", installed: true, needsUpdate: true, voicesBroken: true, extras: [{ id: "kokoro", installed: true }], ttsModelInstalled: true, models: [{ ...custom, lanes: ["mlx"] }] });
+    expect(installPlan(setupTasks(mac))).toEqual({ runJob: false, addons: [], modelKey: custom.key, gb: 4.5, partial: false });
+    expect(installPlan(setupTasks({ ...mac, models: [] }))).toEqual({ runJob: false, addons: [], modelKey: null, gb: 0, partial: false });
+    expect(updateGb(mac)).toBe(2.3);
+  });
+
+  it("names the most an update can download: the packages of the runtime and of its installed add-ons", () => {
+    const extras = pc().extras.map((e) => ({ ...e, installed: e.id !== "stt-gpu" }));
+    expect(updateGb(pc({ installed: true, needsUpdate: true, extras }))).toBe(8.1);
   });
 });
 

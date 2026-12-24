@@ -1338,6 +1338,16 @@
         "missingInChat": "Manquant : {what}. Se fait dans la discussion",
         "missing": "Manquant : {what}"
       },
+      "update": {
+        "name": "Runtime vocal",
+        "ready": "Une mise à jour est prête. Elle ne télécharge que ce qui a changé, au plus environ {gb} Go.",
+        "button": "Mettre à jour"
+      },
+      "failed": {
+        "offline": "Pas de connexion au serveur de téléchargement. Vérifiez le réseau et réessayez.",
+        "diskFull": "Le disque est plein. Libérez de l'espace et réessayez.",
+        "noVersion": "Un paquet nécessaire n'existe dans aucune version pour cet ordinateur."
+      },
       "presetBasic": "Basique : voix rapides, environ {gb} Go",
       "presetFullPartial": "Complet pour ce GPU : les éléments GPU, environ {gb} Go ; le modèle de voix naturelle est proposé une fois la liste des modèles chargée",
       "presetFull": "Complet pour ce GPU : voix naturelles, clonage et reconnaissance vocale sur le GPU, environ {gb} Go",

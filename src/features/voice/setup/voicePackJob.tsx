@@ -4,6 +4,7 @@
  * ``describeVoiceError``: one plain sentence, the raw text under Details.
  */
 import { useEffect, useState } from "react";
+import i18next from "i18next";
 import { useTranslation } from "react-i18next";
 import { cancelVoiceInstall, getVoiceInstallStatus, startVoiceInstall } from "../../../api";
 import type { VoiceInstallJob, VoiceRuntime } from "../../../types";
@@ -121,11 +122,26 @@ export function SetupError({ sentence, details }: { sentence: string; details?: 
   );
 }
 
+/** The sentence for a failed step whose cause the backend knows; null for any other. */
+export function installCauseText(code: string | null | undefined): string | null {
+  switch (code) {
+    case "offline":
+      return i18next.t("studio:voice.setup.failed.offline", { defaultValue: "No connection to the download server. Check the network and try again." });
+    case "disk-full":
+      return i18next.t("studio:voice.setup.failed.diskFull", { defaultValue: "The disk is full. Free some space and try again." });
+    case "no-version":
+      return i18next.t("studio:voice.setup.failed.noVersion", { defaultValue: "A package that this needs has no version for this computer." });
+    default:
+      return null;
+  }
+}
+
 export function InstallLog({ pack }: { pack: Pick<VoicePackJob, "job" | "error" | "errorDetails"> }) {
   const { t } = useTranslation("studio");
   const { job, error } = pack;
   const failed = job.phase === "error" || job.phase === "cancelled";
-  const jobError = failed && job.error ? describeVoiceError(job.error) : null;
+  const cause = failed ? installCauseText(job.errorCode) : null;
+  const jobError = cause ? { sentence: cause, details: job.errorDetails ?? "" } : failed && job.error ? describeVoiceError(job.error) : null;
   return (
     <>
       {error ? (

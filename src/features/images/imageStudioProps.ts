@@ -19,6 +19,8 @@ export interface ImageStudioTabProps {
   imageCatalog: ImageModelFamily[];
   /** True until the first catalogue and runtime answers arrive: the Studio then says it is checking, not that nothing is installed. */
   modelsChecking?: boolean;
+  /** Asks for the catalogue again after it could not be read. */
+  onReloadModels?: () => void;
   /** GB held by loaded chat models; the memory estimate counts it. */
   residentChatModelGb?: number;
   /** How many loaded chat models hold it (the memory note words it for one or several). */

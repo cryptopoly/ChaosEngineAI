@@ -352,7 +352,6 @@
     },
     "image": {
       "emptyAttention": "Kein Bildmodell muss geprüft werden.",
-      "emptyCatalog": "Noch keine Bildmodelle im Katalog. Prüfe, ob das Backend läuft.",
       "loadingCatalog": "Bildmodelle werden geladen …",
       "emptyDownloading": "Es wird kein Bildmodell heruntergeladen.",
       "emptyInstalled": "Noch keine Bildmodelle installiert. Wähle unter den verfügbaren Modellen eines zum Herunterladen aus."
@@ -374,7 +373,6 @@
     },
     "subtitle": "{shown} von {total, plural, one {# Modell} other {# Modellen}} · {installed} installiert",
     "video": {
-      "emptyCatalog": "Noch keine Videomodelle im Katalog. Prüfe, ob das Backend läuft.",
       "loadingCatalog": "Videomodelle werden geladen …",
       "emptyInstalled": "Noch keine Videomodelle installiert. Wähle unter den verfügbaren Modellen eines zum Herunterladen aus.",
       "emptyDownloading": "Es wird kein Videomodell heruntergeladen.",

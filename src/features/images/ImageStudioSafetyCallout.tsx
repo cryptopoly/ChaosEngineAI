@@ -19,13 +19,15 @@ export function ImageStudioSafetyCallout({ imageSafety, imageBusy, onApplySafe, 
   return (
             <div
               className={`callout image-callout ${
-                imageSafety.riskLevel === "danger" ? "error" : "warning"
+                imageSafety.riskLevel === "danger" && !imageSafety.onlyJust ? "error" : "warning"
               }`}
               role="alert"
             >
               <p>
                 {imageSafety.cannotRun ? null : <><strong>
-                  {imageSafety.riskLevel === "danger"
+                  {imageSafety.onlyJust
+                    ? t("picturePages.onlyJustTitle", { defaultValue: "Only just enough memory" })
+                    : imageSafety.riskLevel === "danger"
                     ? t("imageStudio.safety.dangerTitle", { defaultValue: "Likely to crash the backend" })
                     : t("imageStudio.safety.warningTitle", { defaultValue: "Heads up — may struggle on this device" })}
                   :

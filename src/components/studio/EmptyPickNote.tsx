@@ -5,7 +5,7 @@
 import { useTranslation } from "react-i18next";
 import type { AdviceJob, EngineMissing, ModelAdvicePick } from "../../types";
 import type { ModelFit } from "../../types/models";
-import { emptyPick } from "../../utils/openingModel";
+import { emptyPick, onlyJustFits } from "../../utils/openingModel";
 import { formatGb } from "../RunEstimateStrip";
 import { engineMissingText } from "./engineText";
 
@@ -23,35 +23,47 @@ export interface EmptyPickNoteProps {
   jobs: readonly AdviceJob[];
   /** What the chosen model lacks: the notice beside this one says it, so the same engine is not named here again. */
   said?: EngineMissing | null;
+  /** Only the sentences, inside a card of the screen's own. */
+  plain?: boolean;
   /** Opens the Models page; without it there is no button (the screen has its own). */
   onOpenModels?: () => void;
 }
 
-export function EmptyPickNote({ kind, rows, jobs, said, onOpenModels }: EmptyPickNoteProps) {
+export function EmptyPickNote({ kind, rows, jobs, said, plain, onOpenModels }: EmptyPickNoteProps) {
   const { t } = useTranslation("studio");
   const empty = emptyPick(rows, jobs);
   if (!empty) return null;
   const { blocked, least } = empty;
   const gb = (value: number) => formatGb(t as unknown as (key: string, options: Record<string, unknown>) => string, value);
-  return (
-    <div className="callout warning" data-testid="empty-pick">
-      <p>
-        {kind === "image"
+  const onlyJust = least && onlyJustFits(least.fit);
+  const text = (
+    <p data-testid={plain ? "empty-pick" : undefined}>
+      {onlyJust
+        ? t("picturePages.onlyJust", {
+            model: least.name, size: gb(least.fit!.needGb!), usable: gb(least.fit!.usableGb),
+            defaultValue: "{model} runs here with little memory to spare: it needs about {size} of the {usable} a model can use on this computer. Close large apps first.",
+          })
+        : kind === "image"
           ? t("emptyPick.pictures", { defaultValue: "No picture model here fits this computer well." })
           : t("emptyPick.clips", { defaultValue: "No clip model here fits this computer well." })}{" "}
-        {least
-          ? t("emptyPick.least", {
-              model: least.name, size: gb(least.fit!.needGb!), usable: gb(least.fit!.usableGb),
-              defaultValue: "{model} asks for the least memory of those you can use here: about {size}, and a model can use about {usable} on this computer.",
-            })
-          : null}
-        {blocked?.engineMissing && blocked.engineMissing.engine !== said?.engine
-          ? ` ${t("emptyPick.engine", {
-              model: blocked.name, size: gb(blocked.fit!.needGb!), reason: engineMissingText(blocked.engineMissing),
-              defaultValue: "{model} takes less, about {size}. {reason}",
-            })}`
-          : null}
-      </p>
+      {least && !onlyJust
+        ? t("emptyPick.least", {
+            model: least.name, size: gb(least.fit!.needGb!), usable: gb(least.fit!.usableGb),
+            defaultValue: "{model} asks for the least memory of those you can use here: about {size}, and a model can use about {usable} on this computer.",
+          })
+        : null}
+      {blocked?.engineMissing && blocked.engineMissing.engine !== said?.engine
+        ? ` ${t("emptyPick.engine", {
+            model: blocked.name, size: gb(blocked.fit!.needGb!), reason: engineMissingText(blocked.engineMissing),
+            defaultValue: "{model} takes less, about {size}. {reason}",
+          })}`
+        : null}
+    </p>
+  );
+  if (plain) return text;
+  return (
+    <div className="callout warning" data-testid="empty-pick">
+      {text}
       {onOpenModels ? (
         <button type="button" className="secondary-button" onClick={onOpenModels}>
           {kind === "image"

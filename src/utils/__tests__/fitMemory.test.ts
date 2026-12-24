@@ -52,6 +52,18 @@ describe("a model's own defaults", () => {
   });
 });
 
+describe("a model that only just fits (FS-13)", () => {
+  it("is still held back, and the sentence follows from its figures", () => {
+    const run = { width: 1024, height: 1024, device: "vulkan", deviceMemoryGb: 16, recommendedResolution: "1024x1024" };
+    const near = assessImageGenerationSafety({ ...run, fit: fit("wont-fit", 8.9, 9.6) });
+    expect(near).toMatchObject({ riskLevel: "danger", onlyJust: true });
+    expect(near.reason).toContain("This run needs about 8.9 GB of the 9.6 GB a model can use here, so there is little to spare. Close large apps first.");
+    const over = assessImageGenerationSafety({ ...run, fit: fit("wont-fit", 12, 9.6) });
+    expect(over).toMatchObject({ riskLevel: "danger", onlyJust: false });
+    expect(over.reason).toContain("The run may fail or be very slow");
+  });
+});
+
 describe("a larger run", () => {
   it("still warns, with the size the figure is for as the way back", () => {
     const image = assessImageGenerationSafety({

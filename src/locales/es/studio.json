@@ -7,7 +7,6 @@
     "generate": "Generar imagen",
     "generating": "Generando imagen…",
     "modelLabel": "Modelo",
-    "noModelsOption": "No hay modelos instalados — descarga uno en Imágenes > Modelos",
     "qualityPreset": "Preajuste de calidad",
     "previewLabel": "Vista previa",
     "diffusionCache": "Caché de difusión",
@@ -148,14 +147,13 @@
       "downloaded": "Descargado"
     },
     "noModelsCallout": {
-      "message": "Aún no tienes ningún modelo de imagen descargado. Ve a Imágenes > Modelos para explorar e instalar uno, luego vuelve aquí para generar.",
       "openDiscover": "Abrir modelos de imagen"
     },
     "download": {
       "failedMessage": "{name} no terminó de descargarse correctamente. ChaosEngineAI solo encontró un snapshot local parcial, por lo que aún no puede cargar el pipeline real de imagen.",
       "pausedMessage": "{name} está parcialmente descargado. Reanuda cuando estés listo y ChaosEngineAI continuará desde los archivos que ya están en disco.",
       "completeMessage": "{name} terminó de descargarse. El escaneo de modelos instalados se actualizará automáticamente.",
-      "notInstalledMessage": "{name} no está instalado localmente. Descárgalo desde la página Modelos para habilitar la generación local.",
+      "notInstalledMessage": "{name} aún no está instalado.",
       "huggingFace": "Hugging Face",
       "settings": "Ajustes",
       "technicalDetails": "Detalles técnicos",
@@ -354,10 +352,8 @@
       "incomplete": "incompleto"
     },
     "noModelsCallout": {
-      "message": "Aún no hay modelos de video instalados. Abre Video > Modelos para descargar uno.",
       "openDiscover": "Abrir modelos de video",
-      "loading": "Cargando los modelos de video…",
-      "noCatalog": "No se pudieron listar los modelos de video. Comprueba que el backend esté en ejecución."
+      "loading": "Cargando los modelos de video…"
     },
     "stats": {
       "clipDuration": "clip de {value}s"
@@ -671,6 +667,26 @@
       "waiting": "Esperando su turno",
       "own": "Iniciado antes de abrir esta página. Cuando termine, el resultado se guarda en la Galería.",
       "notOwn": "Lo inició una película o un agente: detenlo allí."
+    },
+    "first": {
+      "noImageModel": "Aún no hay ningún modelo de imagen",
+      "noVideoModel": "Aún no hay ningún modelo de video",
+      "imageModel": "Tu primer modelo de imagen: {name}",
+      "videoModel": "Tu primer modelo de video: {name}",
+      "recommended": "Recomendado para este equipo.",
+      "tight": "Funciona aquí con poca memoria de sobra: cierra antes las aplicaciones grandes.",
+      "engineLater": "También necesita el runtime de GPU: esta página ofrece instalarlo a continuación.",
+      "others": "Otros modelos",
+      "emptyResult": "Tus imágenes aparecen aquí cuando hay un modelo de imagen instalado.",
+      "downloading": "{name} se está descargando. Mientras tanto puedes escribir tu prompt."
+    },
+    "onlyJust": "{model} funciona aquí con poca memoria de sobra: necesita unos {size} de los {usable} que un modelo puede usar en este equipo. Cierra antes las aplicaciones grandes.",
+    "onlyJustTitle": "Memoria apenas suficiente",
+    "onlyJustRun": "Esta ejecución necesita unos {peak} GB de los {free} GB que un modelo puede usar aquí, así que sobra poco. Cierra antes las aplicaciones grandes. Si aun así falla, usa un tamaño menor o un modelo más pequeño.",
+    "unread": {
+      "image": "No se pudo leer la lista de modelos de imagen.",
+      "video": "No se pudo leer la lista de modelos de video.",
+      "retry": "Reintentar"
     }
   },
   "voice": {

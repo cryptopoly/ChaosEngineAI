@@ -104,7 +104,8 @@ export function VideoStudioTab(props: VideoStudioTabProps) {
           header={<VideoStudioModelBar p={props} m={model} largestSize={largestSize} ltx2Missing={ltx2Missing} />}
           inputs={
             <>
-              <VideoStudioAttention p={props} m={model} onLtx2MissingChange={setLtx2Missing} />
+              {/* An engine is of no use before the model it runs, and nobody has chosen one yet (FS-20). */}
+              {formShown ? <VideoStudioAttention p={props} m={model} onLtx2MissingChange={setLtx2Missing} /> : null}
               {formShown ? (
                 <VideoStudioBasics p={props} m={model} run={run} sizes={sizes} lengths={lengths} onCustomLength={() => setOptionsOpen(true)} />
               ) : null}

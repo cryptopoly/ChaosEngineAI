@@ -20,6 +20,8 @@ export interface FitJudgement {
   peakGb: number;
   /** The model at its recommended size does not fit either, so a smaller run is no way out. */
   modelTooLarge: boolean;
+  /** A run held back though it takes no more than a model can use here: the warning says how close it is (FS-13). */
+  onlyJust: boolean;
 }
 
 /** The fit with a figure to go by, or null: a model this computer cannot run, an older backend, a repo from the Hub. */
@@ -40,6 +42,7 @@ export function judgeByFit(fit: MemoryFit & { needGb: number }, growthGb: number
     riskLevel: over(peakGb) ? "danger" : peakGb / freeGb >= CAUTION_SHARE ? "caution" : "safe",
     peakGb,
     modelTooLarge: over(fit.needGb),
+    onlyJust: over(peakGb) && peakGb <= freeGb && !fit.overTotal && !fit.systemMemory,
   };
 }
 
@@ -68,6 +71,12 @@ export function fitReason(fit: MemoryFit & { needGb: number }, judged: FitJudgem
     return i18next.t("studio:memoryCheck.caution", {
       ...figures,
       defaultValue: "This run needs about {peak} GB of the {free} GB a model can use here. It may be slow; close other apps first.",
+    });
+  }
+  if (judged.onlyJust) {
+    return i18next.t("studio:picturePages.onlyJustRun", {
+      ...figures,
+      defaultValue: "This run needs about {peak} GB of the {free} GB a model can use here, so there is little to spare. Close large apps first. If it still fails, use a smaller size or a smaller model.",
     });
   }
   return judged.modelTooLarge

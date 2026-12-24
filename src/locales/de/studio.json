@@ -7,7 +7,6 @@
     "generate": "Bild generieren",
     "generating": "Bild wird generiert…",
     "modelLabel": "Modell",
-    "noModelsOption": "Keine Modelle installiert — eines unter Bilder > Modelle herunterladen",
     "qualityPreset": "Qualitäts-Preset",
     "previewLabel": "Vorschau",
     "diffusionCache": "Diffusions-Cache",
@@ -148,14 +147,13 @@
       "downloaded": "Heruntergeladen"
     },
     "noModelsCallout": {
-      "message": "Du hast noch keine Bildmodelle heruntergeladen. Gehe zu Bilder > Modelle, um eines durchzusehen und zu installieren, und komm dann zum Generieren hierher zurück.",
       "openDiscover": "Bildmodelle öffnen"
     },
     "download": {
       "failedMessage": "{name} wurde nicht korrekt heruntergeladen. ChaosEngineAI hat nur einen teilweisen lokalen Snapshot gefunden und kann die echte Bild-Pipeline noch nicht laden.",
       "pausedMessage": "{name} ist teilweise heruntergeladen. Setze den Download fort, wenn du bereit bist — ChaosEngineAI macht mit den bereits vorhandenen Dateien weiter.",
       "completeMessage": "{name} wurde fertig heruntergeladen. Der Scan installierter Modelle wird automatisch aktualisiert.",
-      "notInstalledMessage": "{name} ist nicht lokal installiert. Lade es auf der Seite „Modelle“ herunter, um die lokale Generierung zu aktivieren.",
+      "notInstalledMessage": "{name} ist noch nicht installiert.",
       "huggingFace": "Hugging Face",
       "settings": "Einstellungen",
       "technicalDetails": "Technische Details",
@@ -354,10 +352,8 @@
       "incomplete": "unvollständig"
     },
     "noModelsCallout": {
-      "message": "Noch keine Videomodelle installiert. Öffne Video > Modelle, um eines herunterzuladen.",
       "openDiscover": "Videomodelle öffnen",
-      "loading": "Videomodelle werden geladen…",
-      "noCatalog": "Die Videomodelle konnten nicht aufgelistet werden. Prüfe, ob das Backend läuft."
+      "loading": "Videomodelle werden geladen…"
     },
     "stats": {
       "clipDuration": "{value}s Clip"
@@ -671,6 +667,26 @@
       "waiting": "Wartet, bis es dran ist",
       "own": "Gestartet, bevor diese Seite geöffnet wurde. Wenn es fertig ist, wird das Ergebnis in der Galerie gespeichert.",
       "notOwn": "Diesen Lauf hat ein Film oder ein Agent gestartet: Stoppe ihn dort."
+    },
+    "first": {
+      "noImageModel": "Noch kein Bildmodell",
+      "noVideoModel": "Noch kein Videomodell",
+      "imageModel": "Dein erstes Bildmodell: {name}",
+      "videoModel": "Dein erstes Videomodell: {name}",
+      "recommended": "Für diesen Computer empfohlen.",
+      "tight": "Es läuft hier, aber es bleibt wenig Arbeitsspeicher übrig: Schließe vorher große Apps.",
+      "engineLater": "Es braucht außerdem die GPU-Laufzeit: Diese Seite bietet danach an, sie zu installieren.",
+      "others": "Andere Modelle",
+      "emptyResult": "Deine Bilder erscheinen hier, sobald ein Bildmodell installiert ist.",
+      "downloading": "{name} wird heruntergeladen. Du kannst inzwischen deinen Prompt schreiben."
+    },
+    "onlyJust": "{model} läuft hier, aber es bleibt wenig Arbeitsspeicher übrig: Es braucht etwa {size} der {usable}, die ein Modell auf diesem Computer nutzen kann. Schließe vorher große Apps.",
+    "onlyJustTitle": "Arbeitsspeicher reicht nur knapp",
+    "onlyJustRun": "Dieser Lauf braucht etwa {peak} GB der {free} GB, die ein Modell hier nutzen kann. Es bleibt also wenig übrig. Schließe vorher große Apps. Wenn er trotzdem fehlschlägt, nimm eine kleinere Größe oder ein kleineres Modell.",
+    "unread": {
+      "image": "Die Liste der Bildmodelle konnte nicht gelesen werden.",
+      "video": "Die Liste der Videomodelle konnte nicht gelesen werden.",
+      "retry": "Erneut versuchen"
     }
   },
   "voice": {

@@ -10,6 +10,7 @@ import { ModelAdviceLine } from "../../components/studio/ModelAdvice";
 import { EmptyPickNote } from "../../components/studio/EmptyPickNote";
 import { adviceOptionLabel, recommendedFamiliesFirst, recommendedFor } from "../../components/studio/adviceText";
 import { engineStatusText } from "../../components/studio/engineText";
+import { ModelsUnread } from "../../components/studio/ModelsUnread";
 import { StudioStatusLine } from "../../components/studio/StudioStatusLine";
 import type { UseMfluxInstallReturn } from "../../hooks/useMfluxInstall";
 import { useSdcppCheck } from "../../hooks/useSdcppInstall";
@@ -36,6 +37,8 @@ interface ImageStudioModelHeaderProps {
   hasPictures: boolean;
   /** The first catalogue and runtime answers have not arrived yet: say so instead of "No models installed". */
   checking?: boolean;
+  /** Asks for the catalogue again after it could not be read. */
+  onReloadModels?: () => void;
   onGetModel: (pick?: ModelAdvicePick) => void;
   mfluxInstall: UseMfluxInstallReturn;
 }
@@ -57,6 +60,7 @@ export function ImageStudioModelHeader({
   imageCatalog,
   hasPictures,
   checking = false,
+  onReloadModels,
   onGetModel,
   mfluxInstall,
 }: ImageStudioModelHeaderProps) {
@@ -90,29 +94,31 @@ export function ImageStudioModelHeader({
     );
   }
 
+  // The list did not come (IMG-16): what is installed is unknown, so do not say that nothing is.
+  if (imageCatalog.length === 0) {
+    return <div className="control-stack image-studio__model"><ModelsUnread kind="image" onRetry={onReloadModels} /></div>;
+  }
+  // Nothing installed: the card under this names the model to get (IMG-17), and its engine is of no use before it.
+  if (!hasInstalledImageModels) return null;
+
   return (
     <div className="control-stack image-studio__model">
       <label>
         {t("image.modelLabel", { defaultValue: "Model" })}
         <select
           className="text-input"
-          value={hasInstalledImageModels ? selectedImageModelId : ""}
+          value={selectedImageModelId}
           onChange={(event) => onSelectedImageModelIdChange(event.target.value)}
-          disabled={!hasInstalledImageModels}
         >
-          {hasInstalledImageModels ? (
-            recommendedFamiliesFirst(installedCatalog, jobs).map((family) => (
-              <optgroup key={family.id} label={family.name}>
-                {family.variants.map((variant) => (
-                  <option key={variant.id} value={variant.id}>
-                    {adviceOptionLabel(tf, variant.name, variant, jobs)}
-                  </option>
-                ))}
-              </optgroup>
-            ))
-          ) : (
-            <option value="">{t("image.noModelsOption", { defaultValue: "No models installed — download one from Images > Models" })}</option>
-          )}
+          {recommendedFamiliesFirst(installedCatalog, jobs).map((family) => (
+            <optgroup key={family.id} label={family.name}>
+              {family.variants.map((variant) => (
+                <option key={variant.id} value={variant.id}>
+                  {adviceOptionLabel(tf, variant.name, variant, jobs)}
+                </option>
+              ))}
+            </optgroup>
+          ))}
         </select>
       </label>
       {selectedImageVariant ? (
@@ -149,8 +155,7 @@ export function ImageStudioModelHeader({
         onSwitch={onSelectedImageModelIdChange}
         quiet
       />
-      {/* With nothing installed the callout below has the button. */}
-      <EmptyPickNote kind="image" rows={rows} jobs={["pictures", "pictures-look"]} said={engineGap} onOpenModels={hasInstalledImageModels ? onGetModel : undefined} />
+      <EmptyPickNote kind="image" rows={rows} jobs={["pictures", "pictures-look"]} said={engineGap} onOpenModels={onGetModel} />
       <MfluxEngineBanner
         modelNeedsMflux={!tooLarge && Boolean(selectedImageVariant?.runtime?.toLowerCase().includes("mflux"))}
         install={mfluxInstall}

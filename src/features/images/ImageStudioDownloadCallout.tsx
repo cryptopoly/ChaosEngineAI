@@ -59,9 +59,13 @@ export function ImageStudioDownloadCallout({
                         "{name} finished downloading. The installed-model scan will refresh automatically.",
                       name: selectedImageVariant.name,
                     })
+                  : selectedImageDownload?.state === "downloading"
+                  ? t("picturePages.first.downloading", {
+                      defaultValue: "{name} is downloading. You can write your prompt meanwhile.",
+                      name: selectedImageVariant.name,
+                    })
                   : t("imageStudio.download.notInstalledMessage", {
-                      defaultValue:
-                        "{name} is not installed locally. Download it from the Models page to enable local generation.",
+                      defaultValue: "{name} is not installed yet.",
                       name: selectedImageVariant.name,
                     })}
                 {comesWith && !selectedImageDownloadComplete ? ` ${comesWith}` : ""}

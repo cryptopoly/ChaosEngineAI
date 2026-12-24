@@ -1,13 +1,15 @@
 /**
- * Image Studio's first inputs: a run elsewhere, the empty state or the download callout when the model is not on
- * disk, the prompt, and the start or reference pictures the model takes.
+ * Image Studio's first inputs: a run elsewhere, the one card of a Studio without a model or the download callout when
+ * the model is not on disk, the prompt, and the start or reference pictures the model takes.
  */
 import { useTranslation } from "react-i18next";
 import { RunningElsewhere } from "../../components/RunningElsewhere";
 import { InputImagePicker } from "../../components/InputImagePicker";
 import { WordsOnlyNotice } from "../../components/studio/ModelAdvice";
 import { recommendedFor } from "../../components/studio/adviceText";
+import { FirstModelCard } from "../../components/studio/FirstModelCard";
 import { modelsPageRequest } from "../../constants/tabRedirects";
+import { imageDownloadRepo } from "../../utils";
 import { ImageStudioDownloadCallout } from "./ImageStudioDownloadCallout";
 import type { ImageStudioTabProps } from "./imageStudioProps";
 
@@ -27,14 +29,19 @@ type InputsProps = Pick<
   | "imageOutputs"
   | "imageCatalog"
   | "onSelectedImageModelIdChange"
+  | "backendOnline"
+  | "imageRuntimeStatus"
 > & {
-  hasInstalledImageModels: boolean;
+  /** False while no model is installed and none is on its way: the card is all there is to do. */
+  formShown: boolean;
   selectedImageDownload: ImageStudioTabProps["activeImageDownloads"][string] | undefined;
 };
 
 export function ImageStudioInputs({
   imageBusy,
-  hasInstalledImageModels,
+  formShown,
+  backendOnline,
+  imageRuntimeStatus,
   selectedImageVariant,
   selectedImageDownload,
   onActiveTabChange,
@@ -52,25 +59,29 @@ export function ImageStudioInputs({
 }: InputsProps) {
   const { t } = useTranslation("studio");
   const maxPictures = selectedImageVariant?.maxReferenceImages ?? 0;
+  if (!formShown) {
+    return (
+      <div className="control-stack">
+        <RunningElsewhere kind="image" ownRunActive={imageBusy} />
+        <FirstModelCard
+          kind="image"
+          rows={imageCatalog.flatMap((family) => family.variants)}
+          jobs={["pictures", "pictures-look"]}
+          selected={selectedImageVariant}
+          engineLater={(row) => row.engine !== "mflux" && row.engine !== "sdcpp" && !imageRuntimeStatus.realGenerationAvailable}
+          disabled={!backendOnline}
+          onDownload={(row) => {
+            onSelectedImageModelIdChange(row.id);
+            onImageDownload(imageDownloadRepo(row), row.id);
+          }}
+          onOpenModels={() => onActiveTabChange(modelsPageRequest("image", "available"))}
+        />
+      </div>
+    );
+  }
   return (
     <div className="control-stack">
       <RunningElsewhere kind="image" ownRunActive={imageBusy} />
-
-      {!hasInstalledImageModels ? (
-        <div className="callout image-callout">
-          <p>
-            {t("imageStudio.noModelsCallout.message", {
-              defaultValue:
-                "You don't have any image models downloaded yet. Head to Images > Models to browse and install one, then come back here to generate.",
-            })}
-          </p>
-          <div className="button-row">
-            <button className="secondary-button" type="button" onClick={() => onActiveTabChange(modelsPageRequest("image", "available"))}>
-              {t("imageStudio.noModelsCallout.openDiscover", { defaultValue: "Open Image Models" })}
-            </button>
-          </div>
-        </div>
-      ) : null}
 
       {selectedImageVariant && !selectedImageVariant.availableLocally ? (
         <ImageStudioDownloadCallout

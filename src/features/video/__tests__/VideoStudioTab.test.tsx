@@ -496,7 +496,7 @@ describe("Video Studio model list when nothing is listed", () => {
   it("says the list is loading, not that no model is installed, until the catalogue answers", () => {
     const html = render({ videoCatalog: [], catalogLoading: true });
     expect(html).toContain("Loading the video models…");
-    expect(html).not.toContain("No video models installed yet");
+    expect(html).not.toContain("No video model");
   });
 
   it("gives the same reason on Generate while the list loads", () => {
@@ -505,8 +505,8 @@ describe("Video Studio model list when nothing is listed", () => {
 
   it("does not claim nothing is installed when the catalogue could not be listed", () => {
     const html = render({ videoCatalog: [] });
-    expect(html).toContain("The video models could not be listed.");
-    expect(html).not.toContain("No video models installed yet");
+    expect(html).toContain("Generate disabled: The list of video models could not be read.");
+    expect(html).not.toContain("No video model");
   });
 });
 
@@ -657,10 +657,19 @@ describe("Video Studio with no video model installed (MEDIA-25)", () => {
 
   it("shows the empty-state card and no live form under it", () => {
     const html = render(nothingInstalled());
-    expect(html).toContain("No video models installed yet");
+    expect(html).toContain("Your first video model: ");
+    expect(html).toContain(">Download model</button>");
     expect(html).not.toContain("Generate video");
     expect(html).not.toContain("More options");
-    expect(html).not.toContain("LTX-Video");
+  });
+
+  it("explains no engine of a model nobody chose: the card names the model and what its download brings (FS-20)", () => {
+    const row = makeVideoVariant({ name: "LTX Clip", availableLocally: false, hasLocalData: false, sizeGb: 28.5, runtime: "ltx-2-mlx (MLX native)", engineMissing: LTX2_MISSING });
+    const html = render({ videoCatalog: [makeVideoFamily({}, [row])], selectedVideoVariant: row, selectedVideoModelId: row.id });
+    expect(html).toContain("Your first video model: LTX Clip · 29.5 GB");
+    expect(html).toContain("The download also installs its LTX-2.3 MLX engine (about 1 GB).");
+    expect(html).not.toContain("This model runs on");
+    expect(html).not.toMatch(/>Install[^<]*<\/button>/);
   });
 
   it("keeps the form while the catalogue is still loading", () => {

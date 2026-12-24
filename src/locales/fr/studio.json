@@ -7,7 +7,6 @@
     "generate": "Générer l'image",
     "generating": "Génération de l'image…",
     "modelLabel": "Modèle",
-    "noModelsOption": "Aucun modèle installé — téléchargez-en un depuis Images > Modèles",
     "qualityPreset": "Préréglage de qualité",
     "previewLabel": "Aperçu",
     "diffusionCache": "Cache de diffusion",
@@ -148,14 +147,13 @@
       "downloaded": "Téléchargé"
     },
     "noModelsCallout": {
-      "message": "Vous n'avez encore aucun modèle d'image téléchargé. Rendez-vous dans Images > Modèles pour parcourir et installer un modèle, puis revenez ici pour générer.",
       "openDiscover": "Ouvrir les modèles d'images"
     },
     "download": {
       "failedMessage": "{name} n'a pas terminé son téléchargement correctement. ChaosEngineAI n'a trouvé qu'un instantané local partiel et ne peut donc pas encore charger le véritable pipeline d'image.",
       "pausedMessage": "{name} est partiellement téléchargé. Reprenez quand vous êtes prêt et ChaosEngineAI continuera à partir des fichiers déjà présents sur le disque.",
       "completeMessage": "{name} a terminé son téléchargement. L'analyse des modèles installés se rafraîchira automatiquement.",
-      "notInstalledMessage": "{name} n'est pas installé localement. Téléchargez-le depuis la page Modèles pour activer la génération locale.",
+      "notInstalledMessage": "{name} n'est pas encore installé.",
       "huggingFace": "Hugging Face",
       "settings": "Paramètres",
       "technicalDetails": "Détails techniques",
@@ -354,10 +352,8 @@
       "incomplete": "incomplet"
     },
     "noModelsCallout": {
-      "message": "Aucun modèle vidéo installé pour le moment. Ouvrez Vidéo > Modèles pour en télécharger un.",
       "openDiscover": "Ouvrir les modèles vidéo",
-      "loading": "Chargement des modèles vidéo…",
-      "noCatalog": "Impossible de lister les modèles vidéo. Vérifiez que le backend est en cours d'exécution."
+      "loading": "Chargement des modèles vidéo…"
     },
     "stats": {
       "clipDuration": "clip de {value} s"
@@ -669,8 +665,28 @@
     "deleteClip": "Supprimer ce clip et son fichier ? Cette action est irréversible.",
     "run": {
       "waiting": "En attente de son tour",
-      "own": "Lancé avant l'ouverture de cette page. Une fois terminé, le résultat est enregistré dans la Galerie.",
-      "notOwn": "Un film ou un agent l'a lancé : arrêtez-le là-bas."
+      "own": "Lancé avant l’ouverture de cette page. Une fois terminé, le résultat est enregistré dans la Galerie.",
+      "notOwn": "Un film ou un agent l’a lancé : arrêtez-le là-bas."
+    },
+    "first": {
+      "noImageModel": "Pas encore de modèle d’image",
+      "noVideoModel": "Pas encore de modèle vidéo",
+      "imageModel": "Votre premier modèle d’image : {name}",
+      "videoModel": "Votre premier modèle vidéo : {name}",
+      "recommended": "Recommandé pour cet ordinateur.",
+      "tight": "Il fonctionne ici avec peu de mémoire en réserve : fermez d’abord les grosses applications.",
+      "engineLater": "Il lui faut aussi le runtime GPU : cette page propose ensuite de l’installer.",
+      "others": "Autres modèles",
+      "emptyResult": "Vos images s’affichent ici dès qu’un modèle d’image est installé.",
+      "downloading": "{name} est en cours de téléchargement. Vous pouvez écrire votre prompt en attendant."
+    },
+    "onlyJust": "{model} fonctionne ici avec peu de mémoire en réserve : il lui faut environ {size} sur les {usable} qu’un modèle peut utiliser sur cet ordinateur. Fermez d’abord les grosses applications.",
+    "onlyJustTitle": "Mémoire tout juste suffisante",
+    "onlyJustRun": "Cette exécution demande environ {peak} Go sur les {free} Go qu’un modèle peut utiliser ici : il reste peu de marge. Fermez d’abord les grosses applications. Si elle échoue malgré tout, choisissez une taille ou un modèle plus petit.",
+    "unread": {
+      "image": "La liste des modèles d’image n’a pas pu être lue.",
+      "video": "La liste des modèles vidéo n’a pas pu être lue.",
+      "retry": "Réessayer"
     }
   },
   "voice": {

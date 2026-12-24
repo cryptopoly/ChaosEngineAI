@@ -105,6 +105,8 @@ export interface VideoGenerationSafety {
   exceedsDevice: boolean;
   /** The model takes more than all the memory of this computer, at any size: "Run anyway" is not offered, the backend refuses it too. */
   cannotRun?: boolean;
+  /** Held back at danger level though it takes no more than a model can use here. */
+  onlyJust?: boolean;
   /** The device bucket actually used for the calculation. When the caller
    * passes ``"mps"``/``"cuda"``/``"cpu"`` we echo it back; when the caller
    * passes null/empty (backend probe failed, sidecar dead) we infer from
@@ -536,6 +538,7 @@ function assessVideoGenerationSafetyForBudget(opts: {
       ...target,
       exceedsDevice: judged.peakGb > freeGb,
       cannotRun: Boolean(fit.overTotal),
+      onlyJust: judged.onlyJust,
       reason: fitReason(fit, judged, freeGb),
       suggestion: suggested && {
         ...suggested,

@@ -7,7 +7,6 @@
     "generate": "生成影像",
     "generating": "正在生成影像…",
     "modelLabel": "模型",
-    "noModelsOption": "未安裝模型 — 從 影像 > 模型 中下載",
     "qualityPreset": "品質預設",
     "previewLabel": "預覽",
     "diffusionCache": "擴散快取",
@@ -148,14 +147,13 @@
       "downloaded": "已下載"
     },
     "noModelsCallout": {
-      "message": "您尚未下載任何影像模型。前往「影像 > 模型」瀏覽並安裝模型,然後回到此處進行生成。",
       "openDiscover": "開啟影像模型"
     },
     "download": {
       "failedMessage": "{name} 未正確完成下載。ChaosEngineAI 僅找到部分本地快照,因此尚無法載入實際的影像管線。",
       "pausedMessage": "{name} 已部分下載。準備就緒後可恢復,ChaosEngineAI 將從已存在磁碟的檔案繼續。",
       "completeMessage": "{name} 已完成下載。已安裝模型清單將自動重新整理。",
-      "notInstalledMessage": "{name} 尚未在本機安裝。請從「模型」頁面下載以啟用本地生成。",
+      "notInstalledMessage": "{name} 尚未安裝。",
       "huggingFace": "Hugging Face",
       "settings": "設定",
       "technicalDetails": "技術細節",
@@ -354,10 +352,8 @@
       "incomplete": "未完成"
     },
     "noModelsCallout": {
-      "message": "尚未安裝任何影片模型。請開啟 影片 > 模型 以下載。",
       "openDiscover": "開啟影片模型",
-      "loading": "正在載入影片模型…",
-      "noCatalog": "無法列出影片模型。請確認後端正在執行。"
+      "loading": "正在載入影片模型…"
     },
     "stats": {
       "clipDuration": "{value} 秒片段"
@@ -671,6 +667,26 @@
       "waiting": "正在排隊",
       "own": "在開啟此頁面之前啟動。完成後，結果會儲存到圖庫。",
       "notOwn": "這是由影片或代理啟動的：請在那裡停止。"
+    },
+    "first": {
+      "noImageModel": "還沒有圖像模型",
+      "noVideoModel": "還沒有影片模型",
+      "imageModel": "您的第一個圖像模型：{name}",
+      "videoModel": "您的第一個影片模型：{name}",
+      "recommended": "建議用於這台電腦。",
+      "tight": "可以在這裡執行，但記憶體所剩不多：請先關閉大型應用程式。",
+      "engineLater": "它還需要 GPU 執行環境：接下來此頁面會提供安裝。",
+      "others": "其他模型",
+      "emptyResult": "安裝圖像模型後，您的圖片會顯示在這裡。",
+      "downloading": "正在下載 {name}。您可以先寫提示詞。"
+    },
+    "onlyJust": "{model} 可以在這裡執行，但記憶體所剩不多：模型在這台電腦上可用 {usable}，它約需 {size}。請先關閉大型應用程式。",
+    "onlyJustTitle": "記憶體剛好夠用",
+    "onlyJustRun": "此次執行約需 {peak} GB，而模型在這裡可用 {free} GB，所剩不多。請先關閉大型應用程式。如果仍然失敗，請使用更小的尺寸或更小的模型。",
+    "unread": {
+      "image": "無法讀取圖像模型清單。",
+      "video": "無法讀取影片模型清單。",
+      "retry": "重試"
     }
   },
   "voice": {

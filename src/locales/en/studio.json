@@ -7,7 +7,6 @@
     "generate": "Generate image",
     "generating": "Generating image…",
     "modelLabel": "Model",
-    "noModelsOption": "No models installed — download one from Images > Models",
     "qualityPreset": "Quality preset",
     "previewLabel": "Preview",
     "diffusionCache": "Diffusion cache",
@@ -148,14 +147,13 @@
       "downloaded": "Downloaded"
     },
     "noModelsCallout": {
-      "message": "You don't have any image models downloaded yet. Head to Images > Models to browse and install one, then come back here to generate.",
       "openDiscover": "Open Image Models"
     },
     "download": {
       "failedMessage": "{name} did not finish downloading correctly. ChaosEngineAI only found a partial local snapshot, so it cannot load the real image pipeline yet.",
       "pausedMessage": "{name} is partially downloaded. Resume when you're ready and ChaosEngineAI will continue from the files already on disk.",
       "completeMessage": "{name} finished downloading. The installed-model scan will refresh automatically.",
-      "notInstalledMessage": "{name} is not installed locally. Download it from the Models page to enable local generation.",
+      "notInstalledMessage": "{name} is not installed yet.",
       "huggingFace": "Hugging Face",
       "settings": "Settings",
       "technicalDetails": "Technical details",
@@ -354,10 +352,8 @@
       "incomplete": "incomplete"
     },
     "noModelsCallout": {
-      "message": "No video models installed yet. Open Video > Models to download one.",
       "openDiscover": "Open Video Models",
-      "loading": "Loading the video models…",
-      "noCatalog": "The video models could not be listed. Check that the backend is running."
+      "loading": "Loading the video models…"
     },
     "stats": {
       "clipDuration": "{value}s clip"
@@ -671,6 +667,26 @@
       "waiting": "Waiting for its turn",
       "own": "Started before this page was opened. When it is done, the result is saved to the Gallery.",
       "notOwn": "A film or an agent started this one: stop it there."
+    },
+    "first": {
+      "noImageModel": "No image model yet",
+      "noVideoModel": "No video model yet",
+      "imageModel": "Your first image model: {name}",
+      "videoModel": "Your first video model: {name}",
+      "recommended": "Recommended for this computer.",
+      "tight": "It runs here with little memory to spare: close large apps first.",
+      "engineLater": "It also needs the GPU runtime: this page offers to install that next.",
+      "others": "Other models",
+      "emptyResult": "Your pictures show here once an image model is installed.",
+      "downloading": "{name} is downloading. You can write your prompt meanwhile."
+    },
+    "onlyJust": "{model} runs here with little memory to spare: it needs about {size} of the {usable} a model can use on this computer. Close large apps first.",
+    "onlyJustTitle": "Only just enough memory",
+    "onlyJustRun": "This run needs about {peak} GB of the {free} GB a model can use here, so there is little to spare. Close large apps first. If it still fails, use a smaller size or a smaller model.",
+    "unread": {
+      "image": "The list of image models could not be read.",
+      "video": "The list of video models could not be read.",
+      "retry": "Try again"
     }
   },
   "voice": {

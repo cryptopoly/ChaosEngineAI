@@ -142,9 +142,8 @@ describe("Image Studio loading feedback", () => {
     expect(html).not.toContain("Real local generation available");
   });
 
-  it("says Ready for a loaded model and Not installed for one that is not on disk", () => {
+  it("says Ready for a loaded model", () => {
     expect(render({ selectedImageLoaded: true })).toMatch(/role="status">Ready · /);
-    expect(render({}, { availableLocally: false })).toMatch(/role="status">Not installed · /);
   });
 
   it("keeps the engine banner in view when it has something to act on", () => {
@@ -204,10 +203,23 @@ describe("Image Studio danger gate", () => {
 });
 
 describe("Image Studio without a real model or runtime (D0166)", () => {
-  it("keeps Generate off and says so when the model is not installed", () => {
-    const html = render({}, { availableLocally: false, name: "FLUX.1 Schnell" });
+  it("while the first model downloads, the form is there and Generate says why it is off", () => {
+    const row = { availableLocally: false, name: "FLUX.1 Schnell" };
+    const repo = makeImageVariant().repo;
+    const html = render({ activeImageDownloads: { [repo]: { repo, state: "downloading", progress: 0.4, downloadedGb: 4, totalGb: 10, error: null } } as ImageStudioTabProps["activeImageDownloads"] }, row);
+    expect(html).toContain("FLUX.1 Schnell is downloading. You can write your prompt meanwhile.");
+    expect(html).not.toContain("first-model");
     expect(generateButton(html)).toContain("disabled");
     expect(html).toContain("Generate disabled: FLUX.1 Schnell is not installed locally yet. Download it from Images &gt; Models.");
+  });
+
+  it("says that the list could not be read, not that nothing is installed (IMG-16)", () => {
+    const failed = { imageCatalog: [], selectedImageVariant: null, selectedImageFamily: null, onReloadModels: noop };
+    const html = render(failed);
+    expect(html).toContain("The list of image models could not be read.");
+    expect(html).toContain(">Try again</button>");
+    expect(html).not.toMatch(/No image model|Open Image Models/);
+    expect(render({ ...failed, modelsChecking: true })).toContain("Checking models…");
   });
 
   it("keeps Generate off with the runtime's reason when no image runtime can run", () => {
@@ -256,13 +268,46 @@ describe("Image Studio while the model's engine is missing (M1, M11)", () => {
     expect(html).not.toContain("not installed");
   });
 
-  it("offers no download that could not be used, and says what a download brings with it", () => {
-    const button = (html: string) => html.match(/<button[^>]*>Download Model<\/button>/i)?.[0] ?? "";
-    const blocked = render({}, { availableLocally: false, engineMissing: SDCPP_MISSING });
-    expect(button(blocked)).toContain("disabled");
-    const brings = render({}, { availableLocally: false, engineMissing: MFLUX_MISSING });
-    expect(button(brings)).not.toContain("disabled");
-    expect(brings).toContain("The download also installs its mflux engine (about 1.3 GB).");
+});
+
+describe("Image Studio with no model installed (IMG-17, FS-15)", () => {
+  const buttons = (html: string) => [...html.matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map((match) => match[1]).filter((text) => text !== "Models" && text !== "Gallery" && text !== "Open Gallery");
+  const absent = (over: Partial<ImageModelVariant> = {}, props: Partial<ImageStudioTabProps> = {}) =>
+    render(props, { availableLocally: false, hasLocalData: false, name: "Klein", sizeGb: 8, ...over });
+  const fit = (status: "fits" | "tight" | "wont-fit", needGb: number, usableGb: number) =>
+    ({ status, needGb, usableGb, headroomPct: null, reason: "", basis: "estimated" as const });
+
+  it("shows one card: the model by name, the total with its engine, one download, and no form", () => {
+    const html = absent({ engine: "mflux", runtime: "mflux (MLX)", engineMissing: MFLUX_MISSING, advice: [{ job: "pictures", pick: "best", licence: { name: "Klein Licence", commercial: "no" } }] as unknown as ImageModelVariant["advice"] });
+    expect(html).toContain("Your first image model: Klein · 9.3 GB");
+    expect(html).toContain("Recommended for this computer. The download also installs its mflux engine (about 1.3 GB). Klein Licence: no commercial use.");
+    expect(buttons(html)).toEqual(["Download model", "Other models"]);
+    expect(html).not.toMatch(/No models installed|Generate|Aspect ratio|More options|engine-missing/);
+    expect(html).toContain("Your pictures show here once an image model is installed.");
+  });
+
+  it("offers no download of a model that cannot run here, and says why", () => {
+    const large = absent({ fit: fit("wont-fit", 18, 8) });
+    expect(buttons(large)).toEqual(["Open Image Models"]);
+    expect(large).toContain("No picture model here fits this computer well. Klein asks for the least memory of those you can use here: about 18 GB, and a model can use about 8 GB on this computer.");
+    const blocked = absent({ engineMissing: SDCPP_MISSING });
+    expect(buttons(blocked)).toEqual(["Open Image Models"]);
+    expect(blocked).toContain("No image model yet");
+  });
+
+  it("offers one that only just fits, with what to do first (FS-13)", () => {
+    for (const row of [fit("wont-fit", 8.9, 9.6), fit("tight", 8.9, 9.7)]) {
+      const html = absent({ fit: row });
+      expect(buttons(html), row.status).toEqual(["Download model", "Other models"]);
+      expect(html, row.status).toContain("It runs here with little memory to spare: close large apps first.");
+      expect(html, row.status).not.toMatch(/fits this computer well|crash/);
+    }
+  });
+
+  it("names the runtime that comes after the model", () => {
+    const noRuntime = { imageRuntimeStatus: runtime({ realGenerationAvailable: false, message: "Install the GPU image runtime packages." }) };
+    expect(absent({}, noRuntime)).toContain("It also needs the GPU runtime: this page offers to install that next.");
+    expect(absent({ engine: "sdcpp", engineMissing: SDCPP_INSTALLABLE }, noRuntime)).not.toContain("GPU runtime");
   });
 });
 

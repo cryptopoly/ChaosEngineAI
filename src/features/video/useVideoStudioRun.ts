@@ -78,7 +78,9 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
   let generateDisabledReason: string | null = !model.hasAnyInstalled
     ? props.catalogLoading
       ? t("videoStudio.noModelsCallout.loading", { defaultValue: "Loading the video models…" })
-      : t("videoStudio.disabled.noneInstalled", { defaultValue: "No video model installed." })
+      : props.videoCatalog.length === 0
+        ? t("picturePages.unread.video", { defaultValue: "The list of video models could not be read." })
+        : t("videoStudio.disabled.noneInstalled", { defaultValue: "No video model installed." })
     : !selectedVideoVariant
     ? t("videoStudio.disabled.noModel", { defaultValue: "Choose a video model first." })
     : !isDownloaded

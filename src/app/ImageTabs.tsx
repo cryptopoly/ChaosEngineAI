@@ -21,6 +21,7 @@ export function ImageModelsView({ ctx }: { ctx: AppTabContext }) {
     <ImageModelsPage
       catalog={imgState.imageCatalog}
       catalogLoading={!imgState.imageCatalogSettled}
+      onReloadModels={() => void imgState.refreshImageData()}
       latest={imgState.latestImageDiscoverResults}
       searchInput={imgState.imageDiscoverSearchInput}
       onSearchInputChange={imgState.setImageDiscoverSearchInput}
@@ -74,6 +75,7 @@ export function ImageStudioView({ ctx }: { ctx: AppTabContext }) {
     <ImageStudioTab
       imageCatalog={imgState.imageCatalogWithLatest}
       modelsChecking={!imgState.imageCatalogSettled}
+      onReloadModels={() => void imgState.refreshImageData()}
       residentChatModelGb={workspace.runtime.residentModelGb}
       residentChatModelCount={workspace.runtime.residentModelCount}
       selectedImageModelId={imgState.selectedImageModelId}

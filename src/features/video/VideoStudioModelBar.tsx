@@ -8,6 +8,8 @@ import { EngineMissingNotice } from "../../components/EngineMissingNotice";
 import { Ltx2EngineBanner } from "../../components/Ltx2EngineBanner";
 import { ModelAdviceLine } from "../../components/studio/ModelAdvice";
 import { EmptyPickNote } from "../../components/studio/EmptyPickNote";
+import { FirstModelCard } from "../../components/studio/FirstModelCard";
+import { ModelsUnread } from "../../components/studio/ModelsUnread";
 import { adviceOptionLabel, recommendedFamiliesFirst, recommendedFor } from "../../components/studio/adviceText";
 import { engineBlockedText, engineStatusText } from "../../components/studio/engineText";
 import { StudioStatusLine, type StudioModelState } from "../../components/studio/StudioStatusLine";
@@ -133,6 +135,31 @@ export function VideoStudioModelBar({
   const tf = t as unknown as (key: string, options: Record<string, unknown>) => string;
   const rows = p.videoCatalog.flatMap((family) => family.variants);
 
+  if (!m.hasAnyInstalled && !p.catalogLoading) {
+    return (
+      <div className="video-studio__model">
+        {p.videoCatalog.length === 0 ? (
+          // The list did not come: what is installed is unknown, so do not say that nothing is.
+          <ModelsUnread kind="video" onRetry={p.onReloadModels} />
+        ) : (
+          <FirstModelCard
+            kind="video"
+            rows={rows}
+            jobs={["clip-from-words", "clip-from-picture"]}
+            selected={variant}
+            engineLater={(row) => row.engine !== "sdcpp" && !row.engineMissing && !row.runtime?.toLowerCase().includes("ltx-2-mlx") && !p.videoRuntimeStatus.realGenerationAvailable}
+            disabled={!p.backendOnline}
+            onDownload={(row) => {
+              p.onSelectedVideoModelIdChange(row.id);
+              p.onVideoDownload(row.repo, row.id);
+            }}
+            onOpenModels={() => p.onActiveTabChange(modelsPageRequest("video", "available"))}
+          />
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="video-studio__model">
       <label className="video-studio__picker">
@@ -159,27 +186,10 @@ export function VideoStudioModelBar({
           </select>
         ) : p.catalogLoading ? (
           <p className="muted-text">{t("videoStudio.noModelsCallout.loading", { defaultValue: "Loading the video models…" })}</p>
-        ) : p.videoCatalog.length === 0 ? (
-          // The catalogue did not load: what is installed is unknown, so do not say nothing is.
-          <p className="muted-text">
-            {t("videoStudio.noModelsCallout.noCatalog", {
-              defaultValue: "The video models could not be listed. Check that the backend is running.",
-            })}
-          </p>
-        ) : (
-          <div className="callout image-callout">
-            <p>{t("videoStudio.noModelsCallout.message", { defaultValue: "No video models installed yet. Open Video > Models to download one." })}</p>
-            <div className="button-row">
-              <button className="primary-button" type="button" onClick={() => p.onActiveTabChange(modelsPageRequest("video", "available"))}>
-                {t("videoStudio.noModelsCallout.openDiscover", { defaultValue: "Open Video Models" })}
-              </button>
-            </div>
-          </div>
-        )}
+        ) : null}
       </label>
-      {/* With nothing installed the callout above has the button. */}
       <EmptyPickNote kind="video" rows={rows} jobs={["clip-from-words", "clip-from-picture"]} said={engineGap}
-        onOpenModels={m.hasAnyInstalled ? () => p.onActiveTabChange(modelsPageRequest("video", "available")) : undefined} />
+        onOpenModels={() => p.onActiveTabChange(modelsPageRequest("video", "available"))} />
 
       {variant && m.hasAnyInstalled ? (
         <StudioStatusLine

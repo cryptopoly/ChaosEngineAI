@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import time
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Callable
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -113,9 +113,9 @@ def skip_reason(project: Project, shot: Shot, what: str, take_id: str | None = N
 
 
 def plan(project: Project, shots: list[Shot], what: str, count: int, take_id: str | None,
-         refusal: str | None = None) -> list[tuple[str, str, str | None]]:
+         refused: Callable[[Shot], str | None] = lambda shot: None) -> list[tuple[str, str, str | None]]:
     """(shot id, kind, skip reason): ``count`` steps for each shot that can get the variation, shot by shot, and one
-    skipped step for each that cannot. ``refusal`` is why the video model cannot start a clip from a picture."""
+    skipped step for each that cannot. ``refused`` says why the video model cannot make a shot's clip."""
     kind = "still" if what == "more-stills" else "clip"
     if take_id is not None and shots and shots[0].take(take_id) is None:
         takes = ", ".join(t.id for t in shots[0].takes)
@@ -124,8 +124,8 @@ def plan(project: Project, shots: list[Shot], what: str, count: int, take_id: st
     steps: list[tuple[str, str, str | None]] = []
     for shot in shots:
         reason = skip_reason(project, shot, what, take_id)
-        if reason is None and kind == "clip" and shot.startFrom in ("generate", "previous-shot"):
-            reason = refusal
+        if reason is None and kind == "clip":
+            reason = refused(shot)
         steps += [(shot.id, kind, reason)] if reason else [(shot.id, kind, None)] * count
     return steps
 

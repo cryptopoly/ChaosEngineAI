@@ -1837,7 +1837,7 @@
       "waiting": null,
       "failedVariations": null
     },
-    "conflictNotice": "latlh DaqDaq choHlu'ta'; Qav cha'lu'",
+    "conflictNotice": null,
     "defaults": {
       "automatic": "De'wI' wIv (jomlu'ta'bogh yab)",
       "automaticName": "De'wI' wIv",
@@ -2306,6 +2306,10 @@
           "skipped": null,
           "unassigned": null
         },
+        "failed": {
+          "state": null,
+          "count": null
+        },
         "reason": {
           "otherSpeed": null,
           "locked": null,
@@ -2372,6 +2376,12 @@
       "actionImageModels": null,
       "engineMissing": null,
       "modelTooLarge": null
+    },
+    "failureHelp": {
+      "draft": null,
+      "disk": null,
+      "olderPicture": null,
+      "olderClip": null
     },
     "quality": {
       "tag": null,
@@ -3034,12 +3044,27 @@
     "videoStudio": null,
     "tooLarge": null,
     "alsoTooLarge": null,
+    "tight": {
+      "alone": null,
+      "also": null
+    },
     "overTotal": null,
     "notOffered": null,
     "notInstalled": null,
     "notOfferedShort": null,
     "noPictures": null,
     "noClips": null
+  },
+  "lipSyncModel": {
+    "cannot": null,
+    "none": null,
+    "nobody": null,
+    "use": null,
+    "get": null,
+    "getPlain": null,
+    "without": null,
+    "withoutHint": null,
+    "row": null
   },
   "emptyPick": {
     "pictures": null,
@@ -4050,7 +4075,6 @@
         "label": null,
         "seconds": null,
         "edit": null,
-        "retry": null,
         "words": null,
         "allTakes": null,
         "unsure": null,
@@ -4169,6 +4193,10 @@
     "rest": {
       "finished": null,
       "pauseShort": null,
+      "pauseWhy": {
+        "length": null,
+        "solved": null
+      },
       "doing": null,
       "doingPlain": null,
       "stop": null,

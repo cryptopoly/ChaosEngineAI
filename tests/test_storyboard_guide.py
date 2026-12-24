@@ -39,6 +39,19 @@ class FailureCodeTests(unittest.TestCase):
             "[Errno 28] No space left on device": ("disk-full", "free-disk"),
             "cancelled": ("cancelled", "retry"),
             "401 Client Error: gated repo": ("download-blocked", "open-models"),
+            "[METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory)":
+                ("out-of-memory", "smaller-size"),
+            "[metal::malloc] Attempting to allocate 40802189312 bytes which is greater than the maximum allowed buffer size":
+                ("out-of-memory", "smaller-size"),
+            "The clip worker stopped (exit code -9)": ("out-of-memory", "smaller-size"),
+            "sd.cpp exited with code -9.\nLast output:": ("out-of-memory", "smaller-size"),
+            "The paging file is too small for this operation to complete. (os error 1455)": ("out-of-memory", "smaller-size"),
+            "Unable to allocate 3.10 GiB for an array": ("out-of-memory", "smaller-size"),
+            "Not enough disk space: 1.2 GB free": ("disk-full", "free-disk"),
+            "The LTX-2.3 MLX engine is not installed. Install it from the Video Studio": ("engine-missing", "open-models"),
+            "stable-diffusion.cpp is not installed. Install it from": ("engine-missing", "open-models"),
+            "LTX-2.3 is not downloaded. Download it under Video > Models first.": ("model-missing", "open-models"),
+            "sd.cpp exited with code -11.\nLast output:": ("unknown", "retry"),
             "KeyError: 'transformer'": ("unknown", "retry"),
         }
         for text, (code, action) in cases.items():
@@ -46,6 +59,27 @@ class FailureCodeTests(unittest.TestCase):
                 got = failure.describe(failure.classify(text))
                 self.assertEqual((got["code"], got["action"]), (code, action))
                 self.assertTrue(got["message"].endswith("."))
+
+    def test_what_lip_sync_says_before_it_loads(self):
+        """The texts as ``lipsync_runtime`` builds them, on an NVIDIA card."""
+
+        def refusal(card=24.0, free=23.0, ram=60.0, loaded=False):
+            return lipsync_runtime.memory_refusal(need=dict(lipsync_runtime.DEFAULT_NEEDS), card_gb=card, free_vram_gb=free,
+                                                  available_ram_gb=ram, worker_loaded=loaded)
+
+        self.assertIsNone(refusal())
+        with mock.patch("backend_service.storyboard.ffmpeg_bin.find_ffmpeg", return_value=None), \
+                self.assertRaises(lipsync_runtime.LipSyncError) as no_ffmpeg:
+            lipsync_runtime._ffmpeg()
+        # Its need does not go by the size, so a smaller one is no help: it is tried again once memory is free.
+        cases = {refusal(free=10.0): ("out-of-memory", "retry"), refusal(ram=20.0): ("out-of-memory", "retry"),
+                 refusal(free=10.0, ram=20.0): ("out-of-memory", "retry"), refusal(free=10.0, loaded=True): ("out-of-memory", "retry"),
+                 refusal(card=16.0): ("lipsync-model", "open-models"),
+                 str(no_ffmpeg.exception): ("video-tools-missing", "install-video-tools")}
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                got = failure.result_failure(BatchResult(shotId="s1", kind="clip", state="failed", error=text))
+                self.assertEqual((got["code"], got["action"]), expected)
 
     def test_the_exception_type_wins_over_the_text(self):
         self.assertEqual(failure.classify("anything", FfmpegMissing()), "video-tools-missing")
@@ -122,6 +156,36 @@ class BatchFailureTests(StoreCase):
                          [(project.shots[0].id, "out-of-memory", "smaller-size")])
         self.assertEqual(failures[0]["batchId"], project.batches[-1].id)
 
+    def test_a_failed_new_take_is_told_on_a_shot_that_keeps_an_older_one(self):
+        """A failed "More clips" left no word: the run bar went away and the rows looked as before."""
+        gens = FakeGenerators(self.src)
+
+        def run(what, still=gens.make_still, clip=gens.make_clip):
+            batch = Batch(self.store, pid, what, still, clip, gens.unload, gens.last_frame)
+            batch.start(None)
+            batch.run()
+            return self.store.load(pid)
+
+        def full(*_):
+            raise OSError(28, "No space left on device")
+
+        def told(project):
+            return [(f["shotId"], f["kind"], f["code"], f.get("older")) for f in guide.failures(project)]
+
+        project = self.new(shots=2)
+        pid, first = project.id, project.shots[0].id
+        run("both")
+        project = run("more-clips", clip=full)
+        self.assertEqual(told(project), [(s.id, "clip", "disk-full", True) for s in project.shots])
+        self.assertEqual({s.status for s in project.shots}, {"done"})
+        # The person can take it off the shot; a new take of that kind does too, whoever makes it.
+        key = guide.failures(project)[0]["key"]
+        project = self.op(project, "set_flow", checksKept=[key])
+        self.assertEqual([f[0] for f in told(project)], [project.shots[1].id])
+        project = run("more-clips", still=full)
+        self.assertEqual(told(project), [])
+        self.assertEqual([f[1:] for f in told(run("more-stills", still=full)) if f[0] == first], [("still", "disk-full", True)])
+
     def test_each_half_records_its_own_size(self):
         project = self.new(shots=1)
         gens = FakeGenerators(self.src)
@@ -174,6 +238,17 @@ class CoverageTests(StoreCase):
         self.assertEqual([(r["state"], r["code"], r["fix"]) for r in table["shots"]],
                          [("skipped", "no-singing", None), ("waiting", None, "make-lipsync")])
         self.assertEqual(table["counts"]["sings"], 1)
+        # SF-10: a clip that failed is told as failed on the Lip sync step, with the same button.
+        lipsync = lambda p: next(s for s in guide.build(p, compute_timeline(p), self.folder(p))["stages"]["stages"] if s["id"] == "lipsync")  # noqa: E731
+        self.assertIn("1 clip to make.", lipsync(project)["message"])
+
+        def fail(p, _folder):
+            p.shots[1].status = "failed"
+
+        broken = lipsync(self.store.mutate(project.id, None, fail, "test", reversible=False))
+        self.assertEqual((broken["status"], broken["action"]), ("needs-attention", "make-lipsync"))
+        self.assertIn("1 clip did not render.", broken["message"])
+        project = self.store.load(project.id)
         undone = self.store.undo(project.id, project.revision)
         self.assertIsNone(undone.song.coverage)  # one op, one Undo, coverage included
 

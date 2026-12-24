@@ -36,6 +36,7 @@ import { ClipRow, type ClipRowProps } from "../../clips/ClipRow";
 import { SizeSwitch } from "../../clips/SizeSwitch";
 import { PicturesStep } from "../../PicturesStep";
 import type { FlowStepProps } from "../../stepProps";
+import { LipSyncGapContext } from "../../../LipSyncGap";
 import { StepModelNote } from "../../../WaitingModelHelp";
 import { PictureRow, type PictureRowProps } from "../PictureRow";
 
@@ -291,6 +292,17 @@ describe("the Clips step", () => {
     expect(text(tree.props.children as ReactNode)).toContain("1 shot is set to full size and has a draft in the film.");
     (button(tree, "Make it at full size").props.onClick as () => void)();
     expect(m.story.startBatch).toHaveBeenCalledWith("clip", ["c"], false, false);
+  });
+
+  it("leaves a draft out of Make at full size when the film's clip model cannot lip-sync its vocal", () => {
+    answers.value = {};
+    const context = LipSyncGapContext as unknown as { _currentValue: unknown };
+    context._currentValue = { gap: { shotIds: ["c"], model: "Vid Plain", chosen: false, pick: null }, op: vi.fn() };
+    try {
+      expect(button(mount(ClipsStep, shots()).tree(), "Make it at full size")).toBeUndefined();
+    } finally {
+      context._currentValue = null;
+    }
   });
 
   it("Make at full size on a draft: a new take in the film when it is picked, else a variation from its picture", () => {

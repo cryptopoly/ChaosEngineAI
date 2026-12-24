@@ -1,7 +1,7 @@
 /**
  * One open project (D-65): the header with the back link, the one navigation row (D0178, D0230: Overview, the Board,
  * the stages of the stage rail, the Editor; each stage opens its tab: Cast, Plan, Storyboard, Mixer or Export),
- * Project settings, Undo / Redo, the conflict chip, the writer's chip and "Do the rest for me", and under the row the
+ * Project settings, Undo / Redo, the writer's chip and "Do the rest for me", and under the row the
  * step line (its sentence, its place, Back and Next) on every step, with the run's own small status card under it
  * while "Do the rest" works or has stopped (design review M6). The shell owns the project state, so every tab works on this project only, and handles the offline,
  * loading, not-found and error states once for all of them.
@@ -14,6 +14,7 @@ import type { ImageOutputArtifact, VideoOutputArtifact } from "../../types";
 import { BoardTab } from "./board/BoardTab";
 import { EditorTab } from "./editor/EditorTab";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { ConflictNotice } from "./ConflictNotice";
 import { formatPatch, type VideoFitSource } from "./formatLogic";
 import { shotsFormatOutdates } from "./storyboardLogic";
 import { FLOW_STEP_SCREENS } from "./flow";
@@ -33,7 +34,9 @@ import { LeadStatusLine } from "./lead/LeadStatusLine";
 import { readDismissed, runLines, writeDismissed, writerPicksByStep } from "./lead/runNotes";
 import { leadStatus } from "./lead/leadStatus";
 import { useLead } from "./lead/useLead";
+import { LipSyncGapContext, vocalsKey } from "./LipSyncGap";
 import type { PlanChatDeps } from "./planChatDeps";
+import { totalSeconds } from "./planLogic";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
 import { isMusicVideo, MusicVideoListProvider, normalizeProjectTab, setProjectName, shownTab, useMusicVideoList, type ProjectTabId } from "./projectRoute";
 import { ProjectSettingsPopover } from "./ProjectSettingsPopover";
@@ -130,12 +133,16 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
     ? { ...rawStory, startBatch: async () => false, resumeBatch: async () => false }
     : leadState.finishing ? { ...rawStory, pausing: true } : rawStory;  // Stop pauses the run's batch after its step (ST-4)
   const render = holdText ? { ...rawRender, start: async () => false } : rawRender;
-  // The ready check (the models and what fits), read again when the format, a model or the chat model changes.
+  // The ready check (the models and what fits), read again when the format, a model, the chat model or a vocal changes.
   const d = project?.defaults;
-  const readyKey = d ? `${d.width}x${d.height}@${d.fps}|${d.imageModel}|${d.finalImageModel}|${d.videoModel}|${deps.chat?.loadedChatModel ?? ""}` : "";
+  const readyKey = d ? `${d.width}x${d.height}@${d.fps}|${d.imageModel}|${d.finalImageModel}|${d.videoModel}|${deps.chat?.loadedChatModel ?? ""}|${vocalsKey(project?.shots ?? [])}` : "";
   const ready = useLeadReady(projectId, readyKey, Boolean(project) && !editorProject);
-  const pause = leadPause(lead.lead?.run ?? null, ready, Boolean(deps.chat?.loadedChatModel), deps.chat?.chatModels?.length ?? 0);
-  const pauseFacts = { size: d?.resolution ?? "720p", minutes: lead.lead?.run?.stallMinutes };
+  const lipSync = ready?.lines.find((line) => line.id === "clips")?.lipSync;
+  const pause = leadPause(lead.lead?.run ?? null, ready, Boolean(deps.chat?.loadedChatModel), deps.chat?.chatModels?.length ?? 0, lead.lead?.rest);
+  const pauseFacts = {
+    size: d?.resolution ?? "720p", minutes: lead.lead?.run?.stallMinutes,
+    seconds: totalSeconds(project?.shots ?? []), target: project?.plan?.filmSeconds,
+  };
   // A change of size, shape or frame rate puts made shots out of date: asked once, with how many (D0230).
   const [formatAsk, setFormatAsk] = useState<{ patch: FormatPatch; shots: number } | null>(null);
   const changeFormat = (patch: FormatPatch) => {
@@ -273,7 +280,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
       <LeadStatusLine status={leadState} run={lead.lead?.run ?? null} pause={pause} facts={pauseFacts} busy={lead.busy || story.busy}
         step={lead.lead?.rest?.current ? stageNames[lead.lead.rest.current] : null}
         onStop={() => void lead.stop()} onCarryOn={() => void carryOn()}
-        error={carryRefused ? lead.error : null} writerLoaded={Boolean(deps.chat?.loadedChatModel)}
+        error={carryRefused && lead.error ? refusalText(lead.error, ready) : null} writerLoaded={Boolean(deps.chat?.loadedChatModel)}
         onExport={tab === "export" ? null : () => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} onGet={() => deps.onOpenAppTab?.("chat-models")}
         onDismiss={() => {
           setDismissed(runKey);
@@ -341,6 +348,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
 
   return (
     <OpenFilmSettings.Provider value={openSettings}>
+    <LipSyncGapContext.Provider value={lipSync ? { gap: lipSync, op: story.op, onOpenAppTab: deps.onOpenAppTab } : null}>
     <UnsavedTextContext.Provider value={story.unsaved ?? null}>
       <LeadHoldProvider value={holdText}>
       <RunKeepsBatchProvider value={runCard !== null && runKeepsBatch(leadState, lead.lead?.run, pause, story.batch)}>
@@ -350,8 +358,6 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
           <ProjectShellHeader
             project={project}
             busy={story.busy}
-            conflict={story.notice === "conflict"}
-            onDismissConflict={story.dismissNotice}
             onBack={onBack}
             onUndo={() => void story.undo()}
             onRedo={() => void story.redo()}
@@ -395,6 +401,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
           </div>
         </section>
       </div>
+      {story.notice === "conflict" ? <ConflictNotice onDismiss={story.dismissNotice} /> : null}
       {formatAsk ? (
         <ConfirmDialog
           title={t("format.ask.title", { defaultValue: "Change the film's format?" })}
@@ -414,6 +421,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
       </RunKeepsBatchProvider>
       </LeadHoldProvider>
     </UnsavedTextContext.Provider>
+    </LipSyncGapContext.Provider>
     </OpenFilmSettings.Provider>
   );
 }

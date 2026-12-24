@@ -1837,7 +1837,7 @@
       "waiting": "{n, plural, one {# weiterer Lauf wartet} other {# weitere Läufe warten}}",
       "failedVariations": "{n, plural, one {# Variation wurde nicht erstellt. Das Variationen-Fenster des Shots sagt, warum.} other {# Variationen wurden nicht erstellt. Das Variationen-Fenster jedes Shots sagt, warum.}}"
     },
-    "conflictNotice": "Anderswo geändert; die neueste Version wird angezeigt",
+    "conflictNotice": "Deine letzte Änderung wurde nicht übernommen: Das wurde zuerst anderswo geändert. Du siehst jetzt den neuesten Stand.",
     "defaults": {
       "automatic": "Automatisch (ein installiertes Modell)",
       "automaticName": "Automatisch",
@@ -2306,6 +2306,10 @@
           "skipped": "Ohne Lippensynchronisation",
           "unassigned": "Kein Gesang"
         },
+        "failed": {
+          "state": "Nicht erzeugt",
+          "count": "{n} nicht erzeugt"
+        },
         "reason": {
           "otherSpeed": "Läuft mit anderem Tempo; Lippensynchronisation braucht Echtzeit.",
           "locked": "Der Shot ist gesperrt.",
@@ -2372,6 +2376,12 @@
       "actionImageModels": "Bildmodelle öffnen",
       "engineMissing": "Die Engine, mit der das Modell dieses Shots läuft, ist nicht installiert.",
       "modelTooLarge": "Das heruntergeladene Modell ist wahrscheinlich zu groß für diesen Computer, deshalb lässt „Automatisch“ es aus. Wähle es unter „Modelle“ in der Übersicht, um es trotzdem zu nutzen, oder hole dir ein kleineres."
+    },
+    "failureHelp": {
+      "draft": "In Entwurfsgröße erzeugen",
+      "disk": "Zeigen, was Platz belegt",
+      "olderPicture": "Das neue Bild wurde nicht erzeugt; das im Film bleibt.",
+      "olderClip": "Der neue Clip wurde nicht erzeugt; der im Film bleibt."
     },
     "quality": {
       "tag": "Entwurf {size}",
@@ -3034,12 +3044,27 @@
     "videoStudio": "Videostudio öffnen",
     "tooLarge": "{name} ist heruntergeladen, aber wahrscheinlich zu groß für diesen Computer: Es braucht etwa {need} GB, und ein Modell kann hier etwa {usable} GB nutzen. „Automatisch“ lässt es aus. Du kannst es trotzdem für den Film wählen, unter „Modelle“ in der Übersicht.",
     "alsoTooLarge": "{engine} Außerdem ist es wahrscheinlich zu groß für diesen Computer: Es braucht etwa {need} GB, und ein Modell kann hier etwa {usable} GB nutzen. „Automatisch“ würde es daher nicht nehmen.",
+    "tight": {
+      "alone": "{name} ist heruntergeladen, passt aber nur ganz knapp: Es braucht etwa {need} GB von den {usable} GB, die ein Modell auf diesem Computer nutzen kann, und lässt damit zu wenig für die übrige Arbeit. „Automatisch“ lässt es aus. Du kannst es trotzdem für den Film wählen, unter „Modelle“ in der Übersicht.",
+      "also": "{engine} Außerdem passt es nur ganz knapp: Es braucht etwa {need} GB von den {usable} GB, die ein Modell auf diesem Computer nutzen kann, und lässt damit zu wenig für die übrige Arbeit. „Automatisch“ würde es daher nicht nehmen."
+    },
     "overTotal": "{name} ist heruntergeladen, kann auf diesem Computer aber nicht laufen: Es braucht etwa {need} GB, mehr als der gesamte Arbeitsspeicher. Wähle ein kleineres Modell.",
     "notOffered": "Dieser Film nutzt {name}. Dieses Modell wird auf diesem Computer nicht mehr angeboten. Wähle unter „Modelle“ in der Übersicht ein anderes für den Film.",
     "notInstalled": "Dieser Film nutzt {name}. Dieses Modell ist nicht installiert. Installiere es oder wähle unter „Modelle“ in der Übersicht ein anderes für den Film.",
     "notOfferedShort": "Nicht mehr angeboten",
     "noPictures": "Kein Bildmodell ist installiert. Hol dir eines unter Bilder > Modelle.",
     "noClips": "Kein Clipmodell ist installiert. Hol dir eines unter Video > Modelle."
+  },
+  "lipSyncModel": {
+    "cannot": "{n, plural, one {# Shot hat} other {# Shots haben}} Gesang für die Lippensynchronisation, und {model} kann das nicht.",
+    "none": "{n, plural, one {# Shot hat} other {# Shots haben}} Gesang für die Lippensynchronisation, und kein Clipmodell, das das kann, ist bereit.",
+    "nobody": "Keines, das es kann, läuft auf diesem Computer. Ohne Gesang werden diese Shots als gewöhnliche Clips erzeugt.",
+    "use": "{model} kann es. Es erzeugt dann alle Clips dieses Films.",
+    "get": "{model} kann es, nach einem Download von {size}. Es erzeugt dann alle Clips dieses Films.",
+    "getPlain": "{model} kann es, sobald es heruntergeladen ist. Es erzeugt dann alle Clips dieses Films.",
+    "without": "Ohne Lippensynchronisation filmen",
+    "withoutHint": "Nimmt diesen Shots den Gesang, damit sie als gewöhnliche Clips erzeugt werden. „Rückgängig“ bringt ihn zurück.",
+    "row": "Das Clipmodell des Films kann den Gesang dieses Shots nicht lippensynchron umsetzen."
   },
   "emptyPick": {
     "pictures": "Kein Bildmodell hier passt gut auf diesen Computer.",
@@ -4050,7 +4075,6 @@
         "label": "Shot {n}: {title}",
         "seconds": "{n} s",
         "edit": "Weitere Einstellungen",
-        "retry": "Erneut versuchen",
         "words": "Worte bearbeiten",
         "allTakes": "Alle Bilder und Clips ({n})",
         "unsure": "Dieses Bild passt vielleicht nicht zu den Worten des Shots oder zum Bildmodell: Sie könnten sich danach geändert haben.",
@@ -4169,6 +4193,10 @@
     "rest": {
       "finished": "Alles vor dem Export ist erledigt. Sieh dir den Film an und exportiere ihn.",
       "pauseShort": "Pausiert: ein Schritt ließ sich nicht erledigen.",
+      "pauseWhy": {
+        "length": "Pausiert: Die Shots ergeben {seconds} s, der Film soll aber {target} s lang sein. Ändere die Längen unter Shots oder die Filmlänge unter Übersicht.",
+        "solved": "Pausiert: Woran es hing, ist jetzt erledigt. Mach mit dem Rest weiter."
+      },
       "doing": "Erledige den Rest · {step}",
       "doingPlain": "Erledige den Rest",
       "stop": "Stoppen",

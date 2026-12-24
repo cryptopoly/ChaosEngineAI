@@ -1837,7 +1837,7 @@
       "waiting": "{n, plural, one {# more run waiting} other {# more runs waiting}}",
       "failedVariations": "{n, plural, one {# variation did not render. The shot's Variations panel says why.} other {# variations did not render. The Variations panel of each shot says why.}}"
     },
-    "conflictNotice": "Changed elsewhere; showing the latest",
+    "conflictNotice": "Your last change was not made: this changed elsewhere first. You now see the latest.",
     "defaults": {
       "automatic": "Automatic (an installed model)",
       "automaticName": "Automatic",
@@ -2306,6 +2306,10 @@
           "skipped": "Not lip-synced",
           "unassigned": "No vocal"
         },
+        "failed": {
+          "state": "Did not render",
+          "count": "{n} did not render"
+        },
         "reason": {
           "otherSpeed": "Plays at another speed; lip sync needs real time.",
           "locked": "The shot is locked.",
@@ -2372,6 +2376,12 @@
       "actionImageModels": "Open Image Models",
       "engineMissing": "The engine this shot's model runs on is not installed.",
       "modelTooLarge": "The downloaded model is probably too large for this computer, so Automatic leaves it out. Choose it under Models on Overview to use it anyway, or get a smaller one."
+    },
+    "failureHelp": {
+      "draft": "Make it at draft size",
+      "disk": "See what takes up space",
+      "olderPicture": "The new picture was not made; the one in the film stays.",
+      "olderClip": "The new clip was not made; the one in the film stays."
     },
     "quality": {
       "tag": "Draft {size}",
@@ -3034,12 +3044,27 @@
     "videoStudio": "Open Video Studio",
     "tooLarge": "{name} is downloaded, but it is probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here. Automatic leaves it out. You can still choose it for the film, under Models on Overview.",
     "alsoTooLarge": "{engine} It is also probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here, so Automatic would not take it.",
+    "tight": {
+      "alone": "{name} is downloaded, but it only just fits: it takes about {need} GB of the {usable} GB a model can use on this computer, which leaves too little for the rest of the work. Automatic leaves it out. You can still choose it for the film, under Models on Overview.",
+      "also": "{engine} It would also only just fit: it takes about {need} GB of the {usable} GB a model can use on this computer, which leaves too little for the rest of the work, so Automatic would not take it."
+    },
     "overTotal": "{name} is downloaded, but it cannot run on this computer: it takes about {need} GB, more than all of its memory. Choose a smaller model.",
     "notOffered": "This film uses {name}, which is no longer offered on this computer. Choose another model for the film, under Models on Overview.",
     "notInstalled": "This film uses {name}, which is not installed. Install it, or choose another model for the film, under Models on Overview.",
     "notOfferedShort": "No longer offered",
     "noPictures": "No picture model is installed. Get one under Images > Models.",
     "noClips": "No clip model is installed. Get one under Video > Models."
+  },
+  "lipSyncModel": {
+    "cannot": "{n, plural, one {# shot has} other {# shots have}} a vocal to lip-sync, and {model} cannot do that.",
+    "none": "{n, plural, one {# shot has} other {# shots have}} a vocal to lip-sync, and no clip model that can do that is ready.",
+    "nobody": "None that can runs on this computer. Without their vocals, these shots are made as ordinary clips.",
+    "use": "{model} can. It then makes every clip of this film.",
+    "get": "{model} can, after a download of {size}. It then makes every clip of this film.",
+    "getPlain": "{model} can, once it is downloaded. It then makes every clip of this film.",
+    "without": "Film without lip sync",
+    "withoutHint": "Takes the vocals off these shots, so they are made as ordinary clips. Undo brings them back.",
+    "row": "The film's clip model cannot lip-sync this shot's vocal."
   },
   "emptyPick": {
     "pictures": "No picture model here fits this computer well.",
@@ -4050,7 +4075,6 @@
         "label": "Shot {n}: {title}",
         "seconds": "{n} s",
         "edit": "More settings",
-        "retry": "Try again",
         "words": "Edit the words",
         "allTakes": "All pictures and clips ({n})",
         "unsure": "This picture may not match the shot's words or the picture model: they may have changed after it was made.",
@@ -4169,6 +4193,10 @@
     "rest": {
       "finished": "Everything before Export is done. Check the film and export it.",
       "pauseShort": "Paused: a step could not be done.",
+      "pauseWhy": {
+        "length": "Paused: the shots add up to {seconds} s, but the film is to be {target} s. Change the shots’ lengths on Shots, or the film’s length on Overview.",
+        "solved": "Paused: what stopped it is done now. Carry on with the rest."
+      },
       "doing": "Doing the rest · {step}",
       "doingPlain": "Doing the rest",
       "stop": "Stop",

@@ -3,6 +3,7 @@ check (``mcp_bridge.models.waiting_model``), and never that no model is installe
 
 from __future__ import annotations
 
+import unittest
 from types import SimpleNamespace
 from unittest import mock
 
@@ -282,6 +283,17 @@ class FilmWithAModelThatIsNotHereTests(StoryboardRouteCase):
     def test_automatic_and_a_model_that_can_run_wait_for_nothing(self):
         for model in (None, BIG_IMAGE["id"]):
             self.assertIsNone(bridge_models.waiting_model(None, "image", model))
+
+
+class OnlyJustFitsTests(unittest.TestCase):
+    def test_the_reason_says_how_little_is_left_and_is_still_known_as_a_size_reason(self):
+        from backend_service.storyboard.failure import classify
+
+        # SF-14: "it takes about 20.8 GB, and a model can use about 21.4 GB here" said that it fits.
+        text = bridge_models.waiting_reason({"tooLarge": {"needGb": 20.8, "usableGb": 21.4}})
+        self.assertIn("it takes about 20.8 GB of the 21.4 GB a model can use here, which leaves too little for the rest", text)
+        self.assertEqual(classify(text), "model-too-large")
+        self.assertIn("a model can use about 48 GB here", bridge_models.waiting_reason({"tooLarge": {"needGb": 60.2, "usableGb": 48}}))
 
 
 class FilmWithAModelThatLacksItsEngineAndIsTooLargeTests(StoryboardRouteCase):

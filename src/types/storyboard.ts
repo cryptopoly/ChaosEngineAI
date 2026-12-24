@@ -414,6 +414,10 @@ export interface StoryboardFailure {
   /** `engine-missing`: the engine's name. */
   engine?: string;
   batchId?: string;
+  /** The shot has an older take of this kind in the film: the new one failed. */
+  older?: boolean;
+  /** Set when the note can be taken off the shot: in `flow.checksKept`. */
+  key?: string;
 }
 
 export interface StoryboardBatchRecord {
@@ -954,6 +958,8 @@ export interface StoryboardOpArgs {
   /** The picture a clip should end on (LTX-2 models only); `image` is a path, an `upload:` handle or a project `media/` path, empty or absent clears it. */
   set_end_image: { shotId: string; image?: string | null };
   set_vocal_clip: { shotId: string; audio?: string | null };
+  /** Film these shots without lip sync; one Undo brings their vocals back. */
+  clear_vocals: { shotIds: string[] };
   relink: { id: string; path: string };
   add_audio: StoryboardAudioFields & {
     kind: StoryboardAudioClip["kind"];

@@ -36,24 +36,29 @@ ACTIONS = ("smaller-size", "open-models", "install-video-tools", "edit-shot", "f
 
 # Lower-case phrases per code, checked in this order (the first match wins).
 _PHRASES: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("lipsync-model", ("cannot lip-sync", "lip-sync model", "lipsync model")),
+    ("lipsync-model", ("cannot lip-sync", "lip-sync model", "lipsync model", "it cannot run on this gpu")),
     ("references-unsupported", ("cannot start a clip from an image", "follows only a start image",
                                 "takes no reference picture", "does not take reference", "reference images are not",
                                 "reference pictures are not", "a lip-sync shot starts from a still")),
     ("video-tools-missing", ("video tools are needed", "install video tools", "bundled ffmpeg is not available",
-                             "ffmpeg is not available", "no usable ffmpeg")),
-    ("disk-full", ("no space left on device", "disk is full", "not enough space on the disk", "errno 28")),
+                             "ffmpeg is not available", "no usable ffmpeg", "ffmpeg was not found")),
+    ("disk-full", ("no space left on device", "disk is full", "not enough space on the disk", "errno 28",
+                   "not enough disk space", "not enough free disk space")),
     ("out-of-memory", ("out of memory", "outofmemoryerror", "memory pressure is", "gb of free memory",
+                       "gb of free gpu memory", "gb of free system memory",  # ``lipsync_runtime.memory_refusal``
                        "of ram available", "not enough memory", "not enough free memory", "memory_gate_",
-                       "cuda error: out of memory", "failed to allocate")),
+                       "cuda error: out of memory", "failed to allocate", "unable to allocate", "cannot allocate memory",
+                       "insufficient memory", "erroroutofmemory", "[metal::malloc]",  # a Mac's graphics memory
+                       "paging file is too small",  # Windows
+                       "exit code -9", "exited with code -9", "exited with code 137")),  # ended by the system for its memory
     ("download-blocked", ("gated", "accept the licence", "accept the license", "401 client error",
                           "403 client error", "connection error", "could not connect", "offline mode",
                           "failed to resolve", "max retries exceeded")),
-    ("engine-missing", (" engine, which is not installed",)),  # before "is not installed": the model itself is here
+    ("engine-missing", (" engine, which is not installed", " engine is not installed", "stable-diffusion.cpp is not installed")),  # before "is not installed": the model itself is here
     ("model-too-large", ("it is probably too large for this computer", "more than all the memory of this computer")),  # ``bridge_models.waiting_reason``
     ("model-missing", ("is not installed", "not installed locally", "is not an installed", "no image model is installed",
                        "no video model is installed", "unknown image model", "unknown video model",
-                       "model files are missing", "no longer offered on this computer")),
+                       "model files are missing", "is not downloaded", "is incomplete (missing", "no longer offered on this computer")),
     ("size-over-cap", ("allows at most", "larger than the model", "exceeds the model", "too large for this model",
                        "maximum size")),
     ("no-prompt", ("has no still prompt", "has no motion prompt")),
@@ -61,7 +66,8 @@ _PHRASES: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 
 
-_ENGINE = re.compile(r"It needs the (.+?) engine, which is not installed")  # ``helpers.engine_presence``'s sentence
+# ``helpers.engine_presence``'s sentence, and the runtimes' own.
+_ENGINE = re.compile(r"(?:It needs the|The) (.+?) engine(?:, which)? is not installed|(stable-diffusion\.cpp) is not installed")
 _DICT_MESSAGE = re.compile(r"""^\{\s*['"]message['"]:\s*(['"])(.*?)(?:\1,\s*['"](?:localized|errorKey)['"]:.*)?$""", re.DOTALL)
 
 
@@ -116,5 +122,7 @@ def result_failure(result: Any) -> dict[str, Any]:
     engine its name. Results stored before codes existed are classified from their text."""
     code = result.code or classify(result.error)
     out = {"shotId": result.shotId, "kind": result.kind, **describe(code), "error": result.error}
+    if code == "out-of-memory" and str(result.error).startswith("Lip sync needs"):
+        out["action"] = "retry"  # what it needs does not go by the size
     engine = _ENGINE.search(result.error or "") if code == "engine-missing" else None
-    return {**out, "engine": engine.group(1)} if engine else out
+    return {**out, "engine": engine.group(1) or engine.group(2)} if engine else out

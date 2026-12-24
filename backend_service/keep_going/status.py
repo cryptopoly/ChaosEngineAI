@@ -49,6 +49,7 @@ def run_status(controller: Any, session_id: str) -> dict[str, Any] | None:
         "stopReason": view["stop_reason"],
         "stopDetail": view["stop_detail"],
         "stoppedAt": view["stopped_at"],
+        "step": view["step"],  # "Do the rest for me": where it stopped, so the page sees when that is done
         "resumable": resumable,
         "grant": None if grant is None else {
             "mode": grant.mode,

@@ -5,11 +5,13 @@
  * Shots whose clip does not fit this computer's memory at their size are named, with "Shorten to N s". The Drafts and
  * Final steps are gone: an old project's kept shots were given Full size by the schema 4 migration.
  */
-import { useRef, useState, type CSSProperties } from "react";
+import { useContext, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardTooLong } from "../../../api/storyboard";
 import type { StoryboardShot, VariationCount } from "../../../types";
 import { useLeadHold } from "../lead/LeadHold";
+import { FailureNote } from "../FailureNote";
+import { LipSyncGapContext, LipSyncGapNote } from "../LipSyncGap";
 import type { TFn } from "../qualityText";
 import { isBatchRunning, modelsMissingReason, runLostFiles } from "../storyboardLogic";
 import { ClipRow } from "./clips/ClipRow";
@@ -51,7 +53,7 @@ export function tooLongAt(tooLong: StoryboardTooLong | null | undefined, shots: 
   return { ids, numbers, longest: tooLong.longest, width: tooLong.width, height: tooLong.height };
 }
 
-export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowStepProps) {
+export function ClipsStep({ story, project, guide, deps, focus, onTab, onOpenShot }: FlowStepProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const hold = useLeadHold();
@@ -77,10 +79,13 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
   const perDraft = perShotClip(estimates.draft, able);
   const perFull = perShotClip(estimates.full, able);
   const own = (shot: StoryboardShot): TimeFigure | null => (shotSize(shot) === "draft" ? perDraft : perFull).get(shot.id) ?? null;
-  const missing = missingClipIds(shots, gone);
+  // The film's clips model cannot lip-sync the vocals of these: Make leaves them out until it can.
+  const gap = useContext(LipSyncGapContext)?.gap;
+  const unsung = new Set(gap?.shotIds);
+  const missing = missingClipIds(shots, gone).filter((id) => !unsung.has(id));
   const groups = bySize(shots, missing);
   const missingTime = sumTimes(missing.map((id) => own(shots.find((s) => s.id === id)!)));
-  const small = smallClipIds(shots, quality).filter((id) => shots.some((s) => s.id === id && !s.locked && s.startFrom !== "upload"));
+  const small = smallClipIds(shots, quality).filter((id) => !unsung.has(id) && shots.some((s) => s.id === id && !s.locked && s.startFrom !== "upload"));
   const smallTime = sumTimes(small.map((id) => perFull.get(id)));
   const inFilm = shots.filter(hasClipInFilm).length;
   const noPicture = shots.filter((s) => makesPicture(s) && !pickedPicture(s, gone)).length;
@@ -98,6 +103,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
   const model = estimates.draft?.videoModel ?? estimates.full?.videoModel ?? null;
   const noModel = modelsMissingReason(estimates.draft ?? estimates.full);
   const off = hold ?? noModel;
+  const gapIsWhy = Boolean(noModel && gap?.pick);  // the note names the clip model to get
   // Shots without a clip in the film that Make leaves out because they are locked.
   const lockedOut = shots.filter((s) => s.locked && !hasClipInFilm(s) && s.startFrom !== "upload" && (!makesPicture(s) || pickedPicture(s, gone))).length;
 
@@ -200,7 +206,8 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
           ) : null}
         </div>
         {/* A size that does not fit is said below, with the length that does. */}
-        <StepModelNote id="flow-clips-no-model" estimate={overFull || overDraft ? null : estimates.draft ?? estimates.full} kind="video" reason={noModel} onOpenAppTab={deps.onOpenAppTab} runAnyway={story.runAnyway} />
+        {gapIsWhy ? null : <StepModelNote id="flow-clips-no-model" estimate={overFull || overDraft ? null : estimates.draft ?? estimates.full} kind="video" reason={noModel} onOpenAppTab={deps.onOpenAppTab} runAnyway={story.runAnyway} />}
+        <LipSyncGapNote id={gapIsWhy ? "flow-clips-no-model" : undefined} />
         {missing.length > 0 && !clockInBar ? (
           <TimeLine figure={missingTime} basis={basisText(tf, missingTime)}
             what={model
@@ -230,9 +237,12 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
         const source = pickedPicture(shot, gone);
         return (
           <ClipRow key={shot.id} project={project} shot={shot} number={index + 1} quality={quality}
-            slots={makingSlots(runs, shot, "clip")} failure={failure}
+            slots={makingSlots(runs, shot, "clip")}
+            failure={failure ? <FailureNote failure={failure} story={story} project={project} shot={shot} estimate={estimates.draft ?? estimates.full} noModel={noModel !== null}
+              off={off ?? (canMakeClip(shot, gone) ? null : t("flow.clips.row.noPicture", { defaultValue: "No picked picture yet." }))} onOpenAppTab={deps.onOpenAppTab} onWords={() => onOpenShot(shot.id, "words")} /> : null}
             count={counts[shot.id] ?? 2} onCount={(n) => setCounts((c) => ({ ...c, [shot.id]: n }))}
-            perClip={own(shot)} perFullClip={perFull.get(shot.id) ?? null} hold={hold} makeOff={off} busy={story.busy} noClock={clockInBar} pictureLost={gone.has(shot.id)}
+            makeOff={off ?? (unsung.has(shot.id) ? t("lipSyncModel.row", { defaultValue: "The film's clip model cannot lip-sync this shot's vocal." }) : null)}
+            perClip={own(shot)} perFullClip={perFull.get(shot.id) ?? null} hold={hold} busy={story.busy} noClock={clockInBar} pictureLost={gone.has(shot.id)}
             notice={notice ? <p className="muted-text" role="status">{notice}</p> : null}
             onSize={(next) => void story.op("set_clip_size", { size: next, shotIds: [shot.id] })}
             onPick={(clip) => void pick(shot, clip)}

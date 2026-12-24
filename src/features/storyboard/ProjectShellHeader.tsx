@@ -8,7 +8,7 @@ import "./guide/guide.css";
 import "./projectNav.css";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { CloseIcon, RedoIcon, UndoIcon } from "../../components/icons/ActionIcons";
+import { RedoIcon, UndoIcon } from "../../components/icons/ActionIcons";
 import type { StoryboardProject } from "../../types";
 import type { NavItem } from "./guide/navLogic";
 import { StageRail } from "./guide/StageRail";
@@ -24,8 +24,6 @@ export interface ProjectNav {
 export interface ProjectShellHeaderProps {
   project: StoryboardProject | null;
   busy: boolean;
-  conflict: boolean;
-  onDismissConflict: () => void;
   onBack: () => void;
   onUndo: () => void;
   onRedo: () => void;
@@ -50,7 +48,7 @@ function ChevronLeft() {
 }
 
 export function ProjectShellHeader({
-  project, busy, conflict, onDismissConflict, onBack, onUndo, onRedo, stackOps, nav, settings, stagePanel, doTheRest,
+  project, busy, onBack, onUndo, onRedo, stackOps, nav, settings, stagePanel, doTheRest,
 }: ProjectShellHeaderProps) {
   const { t } = useTranslation("studio");
   const castCount = project ? project.references.characters.length + project.references.places.length : 0;
@@ -64,19 +62,6 @@ export function ProjectShellHeader({
           {t("projectShell.back", { defaultValue: "Projects" })}
         </button>
         <div className="project-shell__actions">
-          {conflict ? (
-            <span className="badge warning conflict-chip" role="status">
-              {t("board.conflictNotice", { defaultValue: "Changed elsewhere; showing the latest" })}
-              <button
-                type="button"
-                className="conflict-chip__dismiss"
-                aria-label={t("storyboard.dismiss", { defaultValue: "Dismiss" })}
-                onClick={onDismissConflict}
-              >
-                <CloseIcon aria-hidden="true" />
-              </button>
-            </span>
-          ) : null}
           {project ? doTheRest : null}
           {settings}
           {/* What it would change, and its keys (Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z; the shell listens, `undoKeys.ts`). */}

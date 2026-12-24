@@ -8,6 +8,7 @@
 import { useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import type { VariationCount } from "../../../types";
+import { FailureNote } from "../FailureNote";
 import { useLeadHold } from "../lead/LeadHold";
 import type { TFn } from "../qualityText";
 import { isBatchRunning, modelsMissingReason, runLostFiles } from "../storyboardLogic";
@@ -156,7 +157,9 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
         const notice = notices[shot.id];
         return (
           <PictureRow key={shot.id} project={project} shot={shot} number={index + 1} quality={quality}
-            slots={makingSlots(runs, shot, "still")} failure={failure}
+            slots={makingSlots(runs, shot, "still")}
+            failure={failure ? <FailureNote failure={failure} story={story} project={project} shot={shot} estimate={estimates.picture} noModel={noModel !== null} off={off}
+              onOpenAppTab={deps.onOpenAppTab} onWords={() => onOpenShot(shot.id, "words")} /> : null}
             count={counts[shot.id] ?? defaultPictureCount(project, shot)} onCount={(n) => setCounts((c) => ({ ...c, [shot.id]: n }))}
             perPicture={each} hold={hold} makeOff={off} busy={story.busy} noClock={clockInBar} pictureLost={gone.has(shot.id)}
             unsure={guide?.unsurePictures?.includes(shot.id)} onKeep={() => void story.op("pick_take", { shotId: shot.id, takeId: shot.activeTake ?? "" })}

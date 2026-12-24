@@ -81,7 +81,9 @@ the run. Steps you finished yourself are kept: it does not make them again.
 
 While it works, one status line with **Stop** shows on every step. Making, exporting and loading a chat model are off;
 you can still edit text, the order and the cast. **Stop** lets the render that is running finish; nothing starts after
-it. If it pauses, the line says why. **Carry on** goes on from the film as it is, also after the app was closed.
+it. If it pauses, the line says why. **Carry on** goes on from the film as it is, also after the app was closed. When
+what stopped it is put right by hand, the line says that too. When the shots stay too long or too short for the length
+you asked for, it stops and names both lengths.
 
 On a computer whose graphics memory cannot hold both, the chat model leaves for the renders and comes back when it is
 needed.
@@ -147,6 +149,10 @@ and pick one. A draft you like has **Make at full size**.
 
 When a clip does not fit this computer's memory, the step says so and offers the longest length that does (**Shorten
 to … s**), or the draft size. A clip that starts from a picture needs a clip model that takes one, such as LTX-2.3.
+
+When a picture or clip did not render, its row says why in plain words, with the one button that helps (try again, free
+some memory, get the model). The technical text is behind **Technical details**. A new take that failed is named too when the shot
+keeps an older one.
 
 **Sound in clips.** Some clip models make sound with the picture. In a film they are asked for the sound of the scene
 only, never music: music inside a clip would start again at every cut. The film gets one music track under all its
@@ -252,8 +258,15 @@ the film (48 kHz stereo). A stem has its clips' gain, fades, trims and positions
 2. Answer **Does someone sing on screen?** Then **Cut the song into shots**: to its sections and beats, or, with
    singing, into shots short enough to lip-sync.
 3. Go through **Style**, **Cast**, **Shots**, **Pictures** and **Clips** as in any film.
-4. **Lip sync** lists which shots sing and makes their clips. A separate vocal track (a stem) follows best. Lip sync
-   needs LTX-2.3 as the clip model, and a clip of 3 to 8 seconds. A shot does not have to sing.
+4. **Lip sync** lists which shots sing. Its button makes their clips and opens **Clips**, where you follow them. A
+   separate vocal track (a stem) follows best. A shot does not have to sing; a sung clip is 3 to 8 seconds long and
+   makes 3 takes, which the time counts.
+
+Only some clip models can lip-sync, such as LTX-2.3. In a film where a shot has a vocal, **Automatic** takes one that
+can, and makes every clip of the film with it. When none is on the disk, or the one you chose cannot, **Do the rest**,
+**Clips** and **Lip sync** say so before anything is made and name the model to get or choose. When none can run on this
+computer, **Film without lip sync** takes the vocals off the shots; Undo brings them back. Until then a run leaves these
+shots out, their pictures too, and makes the others.
 
 ## Board and Editor
 
@@ -316,6 +329,8 @@ or back it up. Paths inside are relative to the folder.
 
 ## Limits
 
+- A change you make while a picture or clip is being saved is kept. When two windows change the same thing, the second
+  change is not kept, and a notice at the foot of the window says so.
 - Captions have one style (white text with an outline at the bottom), and their times are not edited by hand: move the
   clip, or remove and add the caption.
 - A project can hold up to 500 shots, 500 sound clips and 50 takes per shot.

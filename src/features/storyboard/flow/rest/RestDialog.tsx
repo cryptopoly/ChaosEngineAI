@@ -11,6 +11,7 @@ import type { LeadReady, RestPlan, RestStepId } from "../../../../api/storyboard
 import { useDialogFocus } from "../../../../hooks/useDialogFocus";
 import { useSdcppChanges } from "../../../../hooks/useSdcppInstall";
 import type { StoryboardProject } from "../../../../types";
+import { LipSyncGapHelp, lipSyncGapText } from "../../LipSyncGap";
 import type { PlanChatDeps } from "../../planChatDeps";
 import type { ProjectAppTab } from "../../ProjectShell";
 import {
@@ -309,6 +310,8 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
         return <>{say(t("flow.rest.dialog.noClips", { defaultValue: "No clip model is installed." }))} {get("video-models", t("flow.rest.dialog.getClips", { defaultValue: "Get a clip model" }))}</>;
       case "waiting":
         return <WaitingModelLine model={p.model} kind={p.media} pictures={p.media === "video" ? sharing?.model : undefined} onOpenAppTab={onOpenAppTab} />;
+      case "lipSync":
+        return <>{say(lipSyncGapText(p.gap))} <LipSyncGapHelp /></>;
     }
   }
 

@@ -207,7 +207,7 @@ def _check(app_request: Any, project: Any) -> dict[str, Any]:
     from backend_service.helpers.media_input import picture_input
     from backend_service.mcp_bridge import models as bridge_models
     from backend_service.routes.storyboard import _final_model, _project_variant
-    from backend_service.storyboard.automatic import film_model_id
+    from backend_service.storyboard.automatic import film_model_id, lip_sync_gap
     from backend_service.storyboard.formats import size_for
 
     state = app_request.app.state.chaosengine
@@ -243,6 +243,9 @@ def _check(app_request: Any, project: Any) -> dict[str, Any]:
         except Exception:  # noqa: BLE001
             continue
         fits[resolution] = clip_fit(video, width, height, d.fps, room)
+    gap = lip_sync_gap(app_request, project, video)
+    if gap and gap["pick"]:
+        advice = {"recommended": gap["pick"]}
     if video is None:
         lines.append({**_no_model(state, "clips", "video", d.videoModel), **advice})
     else:
@@ -257,6 +260,8 @@ def _check(app_request: Any, project: Any) -> dict[str, Any]:
                       "model": video.get("name"), "modelId": video.get("id"), "needGb": own["needGb"],
                       "fitsAt": fallback if level == "stop" else None, "wordsOnly": words_only,
                       "pictureInput": takes, "tooLarge": large, **advice})
+    if gap:  # a shot has a vocal its clip cannot follow: said before the pictures are made
+        lines[-1].update(level="stop", lipSync=gap)
 
     try:
         music, score = bridge_models.music_model(state, instrumental=True), bridge_models.score_advice(state)

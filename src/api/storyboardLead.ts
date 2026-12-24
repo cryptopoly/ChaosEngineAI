@@ -3,7 +3,7 @@
  * runs in the backend, so nothing here streams: the screen polls `fetchLead` for the thread, the turn in progress,
  * the run and the job that is rendering.
  */
-import type { ModelAdvicePick, PictureInput, TooLarge, WaitingModel } from "../types";
+import type { LipSyncGap, ModelAdvicePick, PictureInput, TooLarge, WaitingModel } from "../types";
 import type { ChatMessage, KeepGoingRun, StudioJob, StudioPlan, ToolCallInfo } from "../types";
 import { request } from "./storyboard";
 
@@ -91,6 +91,8 @@ export interface LeadReadyLine {
   /** The largest size that fits, when the chosen one does not. */
   fitsAt?: string | null;
   cast?: string[];
+  /** Clips: shots with a vocal that this model cannot follow, with what to do. */
+  lipSync?: LipSyncGap;
 }
 
 export interface LeadReady {

@@ -530,6 +530,8 @@ export interface KeepGoingRun {
   gpuMode: KeepGoingGpuMode;
   /** The run's job: the lead's whole film, or "Do the rest for me" (the steps not done, a stop before Export). */
   job?: "lead" | "rest";
+  /** "Do the rest for me": the step it was on when it stopped, to see when that is done (SF-20). */
+  step?: string | null;
   /** Phase 2: the chat model is unloaded around a render (unloading, rendering, reloading). */
   swapPhase?: "unloading" | "rendering" | "reloading" | null;
   /** FU-207: a waited job with no progress for this many minutes stops the run (job_stalled). */

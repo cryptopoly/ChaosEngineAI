@@ -68,8 +68,8 @@ describe("action code to destination", () => {
     }
   });
 
-  it("opens Shots for the song, the cut, the plan and every lip-sync code", () => {
-    for (const action of ["attach-song", "cut-plan", "plan-shots", "open-shots", "assign-vocals", "make-lipsync", "open-coverage", "real-speed", "unlock", "lengthen", "shorten"] as const) {
+  it("opens Shots for the song, the cut, the plan and every lip-sync code but the clips", () => {
+    for (const action of ["attach-song", "cut-plan", "plan-shots", "open-shots", "assign-vocals", "open-coverage", "real-speed", "unlock", "lengthen", "shorten"] as const) {
       expect(destinationOf(action)).toEqual({ kind: "tab", tab: "shots" });
     }
   });
@@ -205,6 +205,40 @@ describe("which stages show", () => {
   });
 });
 
+describe("Make the lip-sync clips (SF-10)", () => {
+  const waiting = (...ids: string[]) => ({ coverage: { source: "stem", at: 1, counts: {} as never, shots: ids.map((shotId, i) => ({ shotId, number: i + 1, state: "waiting", fix: "make-lipsync" })) } as never });
+
+  it("starts the clips of the shots that wait, at their own size, and opens Clips where they are followed", () => {
+    expect(destinationOf("make-lipsync", "lipsync")).toEqual({ kind: "batch", batch: "lipsync", tab: "clips" });
+    const still = (id: string, extra: Partial<StoryboardShot> = {}) => shot(id, { takes: [{ id: "t", still: "s.png", clip: null, hashes: {}, settings: {} }] as never, activeTake: "t", ...extra });
+    const film = { shots: [still("a"), still("b", { status: "failed" }), shot("c"), still("d", { clipSize: "full" }), still("e", { locked: true }), still("f"), made("g", "draft", { status: "stale" })] };
+    const guide = waiting("a", "b", "c", "d", "e", "g");
+    expect(batchArgs("lipsync", film, guide)?.shotIds).toEqual(["a", "b", "c", "d", "g"]);
+    expect(batchRuns("lipsync", film, guide)).toEqual([
+      { what: "still", shotIds: ["c", "g"], force: false, draft: false },
+      { what: "clip", shotIds: ["a", "b", "c", "g"], force: false, draft: true },
+      { what: "both", shotIds: ["d"], force: false, draft: false },
+    ]);
+    expect(batchRuns("lipsync", film, waiting())).toEqual([]);
+    expect(batchArgs("lipsync", film, null)).toBeNull();
+  });
+
+  it("leaves the shots whose vocal the clips model cannot follow out of every other run that makes clips", () => {
+    const unsung = new Set(["a"]);
+    const sung = { vocalClip: "v.wav" } as Partial<StoryboardShot>;
+    const of = (status: string, extra = {}) => ({ shots: ["a", "b"].map((id) => made(id, "final", { ...sung, status, clipSize: "full", ...extra } as never)) });
+    for (const [batch, film] of [["stale", of("stale")], ["failed", of("failed")], ["final", of("done", { kept: true, takes: made("x", "draft").takes })]] as const) {
+      expect(batchArgs(batch, film, quality())?.shotIds, batch).toEqual(["a", "b"]);
+      expect(batchArgs(batch, film, quality(), undefined, unsung)?.shotIds, batch).toEqual(["b"]);
+      expect(new Set(batchRuns(batch, film, quality(), undefined, unsung).flatMap((run) => run.shotIds)), batch).toEqual(new Set(["b"]));
+      expect(batchArgs(batch, film, quality(), undefined, new Set(["a", "b"])), batch).toBeNull();
+    }
+    const unmade = { shots: [shot("a", sung), shot("b")] };
+    expect(batchRuns("missing", unmade, quality(), undefined, unsung).flatMap((run) => run.shotIds)).toEqual(["b", "b"]);  // its picture, its clip
+    expect(batchArgs("pictures", unmade, quality(), undefined, unsung)?.shotIds).toEqual(["a", "b"]);  // a picture needs no model for clips
+  });
+});
+
 describe("a music video by its shot list (ST-2)", () => {
   it("shows Song and Lip sync without leading with Song", () => {
     const block = filmStages("pictures");
@@ -324,7 +358,7 @@ describe("Music video start (audit change 9)", () => {
 describe("the Song section (audit item: Add the song lands at the top of Plan)", () => {
   it("names the song actions whose work is in the Song section", () => {
     const song = ACTIONS.filter(opensSongSection);
-    expect(song).toEqual(["attach-song", "cut-plan", "assign-vocals", "make-lipsync", "open-coverage"]);
+    expect(song).toEqual(["attach-song", "cut-plan", "assign-vocals", "open-coverage"]);
     for (const action of song) expect(destinationOf(action)).toEqual({ kind: "tab", tab: "shots" });
   });
 

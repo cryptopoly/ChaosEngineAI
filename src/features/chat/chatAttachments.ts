@@ -24,7 +24,7 @@ export const PICTURE_TYPE_BY_EXTENSION: Record<string, string> = {
 const MAX_PICTURE_MB = 10;
 const MAX_DOCUMENT_MB = 50;
 
-export type RefusalReason = "noVision" | "unsupported" | "tooLarge" | "unreadable";
+export type RefusalReason = "noVision" | "unsupported" | "tooLarge" | "unreadable" | "damaged";
 
 export interface RefusedFile {
   name: string;
@@ -62,6 +62,29 @@ export function sortAttachments(files: File[], picturesAllowed: boolean): { usab
   return { usable, refused };
 }
 
+/** The files of a paste (CHAT-19). Copied cells or a part of a page bring a picture of themselves beside their text:
+ * then the text is what was meant. A copied file brings its name as text, but no formatted text. */
+export function pastedFiles(clipboard: Pick<DataTransfer, "files" | "types" | "getData">): File[] {
+  const textMeant = clipboard.types.includes("text/html") && clipboard.getData("text/plain").trim() !== "";
+  return textMeant ? [] : Array.from(clipboard.files);
+}
+
+/** The pictures the page itself cannot open: the model could not see them either (CHAT-25). The macOS window opens a
+ * PNG that was cut short, so its end is looked for. */
+export async function damagedPictures(files: File[]): Promise<File[]> {
+  if (typeof createImageBitmap !== "function") return [];
+  const opened = await Promise.all(files.map(async (file) => {
+    if (!file.type.startsWith("image/")) return true;
+    try {
+      (await createImageBitmap(file)).close();
+      return file.type !== "image/png" || new TextDecoder("latin1").decode(await file.arrayBuffer()).includes("IEND");
+    } catch {
+      return false;
+    }
+  }));
+  return files.filter((_file, index) => !opened[index]);
+}
+
 /** One sentence for each refused file, each naming its file. */
 export function refusalText(refused: RefusedFile[], t: TFunction<"chat">): string {
   return refused
@@ -79,8 +102,16 @@ export function refusalText(refused: RefusedFile[], t: TFunction<"chat">): strin
           });
         case "unreadable":
           return t("attachments.unreadable", { defaultValue: "{name} could not be read. Drop it again, or use the paperclip.", name });
+        case "damaged":
+          return t("composerRefusal.damaged", {
+            defaultValue: "{name} cannot be opened as a picture. The file is damaged or is not a picture.",
+            name,
+          });
         default:
-          return t("attachments.unsupported", { defaultValue: "{name} is not a file this chat can read.", name });
+          return t("composerRefusal.unsupported", {
+            defaultValue: "{name} is not a file this chat can read. It takes PDF, text files (TXT, MD, CSV, JSON, HTML), program code and, with a vision model, pictures ({pictures}). Save other documents as PDF first.",
+            name, pictures: Object.keys(PICTURE_TYPE_BY_EXTENSION).join(", ").toUpperCase(),
+          });
       }
     })
     .join(" ");

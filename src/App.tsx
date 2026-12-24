@@ -25,6 +25,7 @@ import { deriveModelSelections } from "./app/modelSelections";
 import { WorkspaceHeader } from "./app/WorkspaceHeader";
 import { StatusBanners } from "./app/StatusBanners";
 import { EngineStoppedBanner } from "./features/chat/EngineStoppedBanner";
+import { useOpenDraft } from "./features/chat/draftText";
 import { requestSettingsSection } from "./features/settings/settingsSection";
 import { backendOfflineKind, shellReportsBackendDown } from "./app/backendOffline";
 import { LaunchModalHost, GenerationModals } from "./app/AppModals";
@@ -379,6 +380,7 @@ export default function App() {
     activeChat,
     persistSessionChanges,
   } = chat;
+  useOpenDraft(chat.draftMessage, activeChat, chat.pendingImages, chat.setPendingImages);
 
   // ── Benchmarks ─────────────────────────────────────────────
   const benchmarks = useBenchmarks(
@@ -639,7 +641,8 @@ export default function App() {
     return () => el.removeEventListener("scroll", onScroll);
   }, [chatShown, activeChat?.id, chatScrollRef]);
   useEffect(() => {
-    chatSticky.current.stuck = true;
+    // Also without the place where the last chat stood: this one, lower than that, read as scrolled up (CHAT-18).
+    chatSticky.current = newStickyScroll();
   }, [activeChat?.id, activeChat?.messages.length]);
   useEffect(() => {
     if (!chatShown) return;

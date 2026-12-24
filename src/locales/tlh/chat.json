@@ -57,13 +57,17 @@
     "polls": null
   },
   "attachments": {
-    "unsupported": null,
     "pictureOrDocument": null,
     "documentOnly": null,
     "noVision": null,
     "tooLarge": null,
     "unreadable": null,
     "noThread": null
+  },
+  "composerRefusal": {
+    "noText": null,
+    "damaged": null,
+    "unsupported": null
   },
   "header": {
     "expandChatList": "ja'chuq tetlh yIcha'",

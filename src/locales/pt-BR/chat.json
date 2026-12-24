@@ -57,13 +57,17 @@
     "polls": "{count, plural, one {# verificação} other {# verificações}}"
   },
   "attachments": {
-    "unsupported": "{name} não é um arquivo que este chat consiga ler.",
     "pictureOrDocument": "Anexar uma imagem ou um documento",
     "documentOnly": "Anexar um documento (este modelo não vê imagens)",
     "noVision": "{name} é uma imagem, e este modelo não vê imagens. Anexe um documento ou carregue um modelo com visão.",
     "tooLarge": "{name} é grande demais: uma imagem pode ter até {picture} MB e um documento até {document} MB.",
     "unreadable": "Não foi possível ler {name}. Solte-o novamente ou use o clipe.",
     "noThread": "Não foi possível iniciar uma nova thread. Seus arquivos foram mantidos e serão anexados à próxima thread que você abrir."
+  },
+  "composerRefusal": {
+    "noText": "Escreva uma mensagem primeiro",
+    "damaged": "Não é possível abrir {name} como imagem. O arquivo está danificado ou não é uma imagem.",
+    "unsupported": "{name} não é um arquivo que este chat consiga ler. Ele aceita PDF, arquivos de texto (TXT, MD, CSV, JSON, HTML), código de programa e, com um modelo com visão, imagens ({pictures}). Salve antes os outros documentos como PDF."
   },
   "header": {
     "expandChatList": "Expandir a lista de chats",

@@ -6,6 +6,8 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: (...args: unknown[]) => invoke(
 import {
   attachAccept,
   CHAT_DOCUMENT_EXTENSIONS,
+  damagedPictures,
+  pastedFiles,
   PICTURE_TYPE_BY_EXTENSION,
   refusalText,
   sortAttachments,
@@ -56,6 +58,46 @@ describe("what the chat takes (SC-4)", () => {
     expect(sortAttachments(picked, true).usable.map((item) => item.name)).toEqual(["Notes.PDF", "photo.png"]);
     expect(sortAttachments([file("photo.png", "image/png", 11 * 1024 * 1024), file("a.svg", "image/svg+xml")], true).refused.map((item) => item.reason))
       .toEqual(["tooLarge", "unsupported"]);
+  });
+
+  it("names the types it takes when it refuses one (CHAT-25)", () => {
+    const text = refusalText([{ name: "letter.docx", reason: "unsupported" }], t);
+    const named = [...text.matchAll(/\b[A-Z]{2,4}\b/g)].map((match) => match[0].toLowerCase());
+    expect(named).toContain("pdf");
+    for (const type of named) expect([...CHAT_DOCUMENT_EXTENSIONS, ...Object.keys(PICTURE_TYPE_BY_EXTENSION)]).toContain(type);
+    for (const type of Object.keys(PICTURE_TYPE_BY_EXTENSION)) expect(text).toContain(type.toUpperCase());
+  });
+
+  it("finds the pictures that cannot be opened, and leaves documents alone (CHAT-25)", async () => {
+    const [broken, short, notes] = [file("broken.png", "image/png"), file("short.png", "image/png"), file("notes.txt", "text/plain")];
+    const good = new File(["\x89PNG IDAT IEND"], "good.png", { type: "image/png" });
+    const close = vi.fn();
+    vi.stubGlobal("createImageBitmap", (picture: File) =>
+      picture.name === "broken.png" ? Promise.reject(new DOMException("no", "InvalidStateError")) : Promise.resolve({ close }));
+    expect(await damagedPictures([good, broken, short, notes])).toEqual([broken, short]);
+    expect(close).toHaveBeenCalledTimes(2);
+    vi.stubGlobal("createImageBitmap", undefined);
+    expect(await damagedPictures([broken])).toEqual([]);
+    vi.unstubAllGlobals();
+    expect(refusalText([{ name: "broken.png", reason: "damaged" }], t)).toMatch(/^broken\.png cannot be opened as a picture/);
+  });
+});
+
+describe("what a paste brings (CHAT-19)", () => {
+  const clipboard = (files: File[], texts: Record<string, string>) => ({
+    files: files as unknown as FileList, types: [...Object.keys(texts), "Files"], getData: (type: string) => texts[type] ?? "",
+  });
+  const shot = file("image.png", "image/png");
+
+  it("takes a screenshot, a picture from a page and a copied file", () => {
+    expect(pastedFiles(clipboard([shot], {}))).toEqual([shot]);
+    expect(pastedFiles(clipboard([shot], { "text/html": "<img src='x'>" }))).toEqual([shot]);
+    expect(pastedFiles(clipboard([shot], { "text/plain": "image.png" }))).toEqual([shot]);
+  });
+
+  it("leaves text its text, also when a picture of it comes with it", () => {
+    expect(pastedFiles(clipboard([shot], { "text/plain": "a\tb", "text/html": "<table></table>" }))).toEqual([]);
+    expect(pastedFiles(clipboard([], { "text/plain": "words" }))).toEqual([]);
   });
 });
 

@@ -57,13 +57,17 @@
     "polls": "{count, plural, one {# check} other {# checks}}"
   },
   "attachments": {
-    "unsupported": "{name} is not a file this chat can read.",
     "pictureOrDocument": "Attach a picture or a document",
     "documentOnly": "Attach a document (this model cannot see pictures)",
     "noVision": "{name} is a picture, and this model cannot see pictures. Attach a document, or load a model with vision.",
     "tooLarge": "{name} is too large: a picture can be up to {picture} MB and a document up to {document} MB.",
     "unreadable": "{name} could not be read. Drop it again, or use the paperclip.",
     "noThread": "A new thread could not be started. Your files are kept and are attached to the next thread you open."
+  },
+  "composerRefusal": {
+    "noText": "Write a message first",
+    "damaged": "{name} cannot be opened as a picture. The file is damaged or is not a picture.",
+    "unsupported": "{name} is not a file this chat can read. It takes PDF, text files (TXT, MD, CSV, JSON, HTML), program code and, with a vision model, pictures ({pictures}). Save other documents as PDF first."
   },
   "header": {
     "expandChatList": "Expand chat list",

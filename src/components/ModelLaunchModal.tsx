@@ -188,6 +188,11 @@ export function ModelLaunchModal({
   const launchSettings = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useDialogFocus(dialog, { active: open, onEscape: onClose });
+  // The search field and the picked row go with the list, and the focus went to the page behind (CHAT-22).
+  useEffect(() => {
+    if (!open || showList || dialog.current?.contains(document.activeElement)) return;
+    dialog.current?.querySelector<HTMLElement>("button")?.focus();
+  }, [open, showList]);
 
   if (!open) return null;
 

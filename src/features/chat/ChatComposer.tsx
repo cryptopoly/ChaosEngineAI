@@ -8,7 +8,7 @@ import { ChatComposerDflashHint } from "./ChatComposerDflashHint";
 import { ChatComposerSettings } from "./ChatComposerSettings";
 import { ChatComposerThinking } from "./ChatComposerThinking";
 import "./chatComposer.css";
-import { attachAccept, refusalText, sortAttachments, toFileList, type RefusedFile } from "./chatAttachments";
+import { attachAccept, damagedPictures, pastedFiles, refusalText, sortAttachments, toFileList, type RefusedFile } from "./chatAttachments";
 import { useDesktopFileDrop } from "./useDesktopFileDrop";
 import { PaperclipIcon } from "../../components/icons/ActionIcons";
 
@@ -213,7 +213,9 @@ export function ChatComposer({
   // freshly downloaded HF entry without a catalog mapping) all
   // affordances stay visible so the user isn't blocked from trying.
   const visionBlocked = visionBlocksSend(Boolean(onReloadWithVision), pendingImages.length);
-  const canSend = canSendNow(loadedModelRef, modelLoading, chatBusySessionId) && !visionBlocked;
+  const modelFree = canSendNow(loadedModelRef, modelLoading, chatBusySessionId) && !visionBlocked;
+  // A message needs words, also with a picture (CHAT-14).
+  const canSend = modelFree && draftMessage.trim() !== "";
   // Documents can always be attached; pictures only when the model can see them (SC-4).
   const picturesAllowed = !loadedModelCapabilities || loadedModelCapabilities.supportsVision || Boolean(onReloadWithVision);
   const attachLabel = picturesAllowed
@@ -259,8 +261,10 @@ export function ChatComposer({
   }, [threadId]);
 
   async function attachFiles(files: File[], alreadyRefused: RefusedFile[] = []) {
-    const { usable, refused } = sortAttachments(files, picturesAllowed);
-    const problems = [...alreadyRefused, ...refused];
+    const { usable: taken, refused } = sortAttachments(files, picturesAllowed);
+    const damaged = await damagedPictures(taken);
+    const usable = taken.filter((file) => !damaged.includes(file));
+    const problems = [...alreadyRefused, ...refused, ...damaged.map(({ name }) => ({ name, reason: "damaged" as const }))];
     if (problems.length > 0) onSetError(refusalText(problems, t));
     if (usable.length === 0) return;
     if (threadId) {
@@ -429,6 +433,12 @@ export function ChatComposer({
             void attachFiles(Array.from(files));
           }}
           onDragOver={(event) => event.preventDefault()}
+          onPaste={(event) => {
+            const files = pastedFiles(event.clipboardData);
+            if (files.length === 0) return;
+            event.preventDefault();
+            void attachFiles(files);
+          }}
         />
       </div>
       <div className="button-row composer-button-row">
@@ -488,7 +498,7 @@ export function ChatComposer({
               onDraftMessageChange(next);
             }}
             onAutoSend={() => {
-              if (canSend) onSendMessage(dictatedRef.current);
+              if (modelFree) onSendMessage(dictatedRef.current);
             }}
           />
           {draftMessage || pendingImages.length > 0 ? (
@@ -521,7 +531,9 @@ export function ChatComposer({
                   ? t("composer.sendDisabledTooltip", {
                       defaultValue: "Load a model first to send messages",
                     })
-                  : otherChatNotice
+                  : otherChatNotice ?? (modelFree && !canSend
+                      ? t("composerRefusal.noText", { defaultValue: "Write a message first" })
+                      : undefined)
               }
             >
               {t("composer.send", { defaultValue: "Send" })}

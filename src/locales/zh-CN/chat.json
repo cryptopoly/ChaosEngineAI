@@ -57,13 +57,17 @@
     "polls": "{count, plural, other {# 次检查}}"
   },
   "attachments": {
-    "unsupported": "{name} 不是此对话能读取的文件。",
     "pictureOrDocument": "附加图片或文档",
     "documentOnly": "附加文档（此模型无法识别图片）",
     "noVision": "{name} 是图片，而此模型无法识别图片。请附加文档，或加载支持视觉的模型。",
     "tooLarge": "{name} 太大：图片最大 {picture} MB，文档最大 {document} MB。",
     "unreadable": "无法读取 {name}。请重新拖放，或使用回形针按钮。",
     "noThread": "无法新建线程。文件已保留，并会附加到您打开的下一个线程。"
+  },
+  "composerRefusal": {
+    "noText": "请先输入消息",
+    "damaged": "无法将 {name} 作为图片打开。文件已损坏或不是图片。",
+    "unsupported": "{name} 不是此对话能读取的文件。它支持 PDF、文本文件（TXT、MD、CSV、JSON、HTML）、程序代码，使用支持视觉的模型时还支持图片（{pictures}）。其他文档请先另存为 PDF。"
   },
   "header": {
     "expandChatList": "展开对话列表",

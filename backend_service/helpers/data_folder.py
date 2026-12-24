@@ -68,6 +68,13 @@ def _entries(folder: Path) -> list[str]:
     return found
 
 
+def is_data_folder(folder: Path) -> bool:
+    """Whether the app has kept its data in ``folder``, or was told to from this start on (the note of a move, which is
+    there even when nothing was copied). ``library_cache.json`` is the first file it writes for someone new. Raises
+    ``OSError`` when the folder cannot be opened."""
+    return any((folder / name).is_file() for name in (*_MOVED_FILES, "library_cache.json", _NOTE))
+
+
 def _skipped_in(key: str) -> tuple[str, ...]:
     return _STORYBOARD_SKIPPED if key.startswith(f"{_STORYBOARDS}/") else ()
 

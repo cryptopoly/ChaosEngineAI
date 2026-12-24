@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.atomic_file import remove_leftovers
-from backend_service.helpers.data_folder import finish_move, migrate_data_directory as _migrate_data_directory  # noqa: F401
+from backend_service.helpers.data_folder import finish_move, is_data_folder, migrate_data_directory as _migrate_data_directory  # noqa: F401
 from backend_service.helpers.hf_cache_paths import publish_model_directories
 from backend_service.helpers.persistence import (
     _READ_AGAIN,
@@ -115,14 +115,16 @@ class DataLocation:
         self.bootstrap_path: Path = self.bootstrap_dir / ".location.json"
         self.bootstrap_dir.mkdir(parents=True, exist_ok=True)
         self.data_dir: Path = _load_data_location(self.bootstrap_path, self.bootstrap_dir)
-        # The chosen folder when it cannot be reached (a drive that is not connected): the app then opens the
-        # default one, and ``data_notices`` says so.
+        # The chosen folder when it cannot be reached (a drive that is not connected) or holds none of the app's files
+        # (its empty mount point, a sync that has not begun): the app then opens the default one, and
+        # ``data_notices`` says so. An empty one made in its place would look like every chat was lost (MS-02).
         self.missing_dir: Path | None = None
         try:
-            self.data_dir.mkdir(parents=True, exist_ok=True)
+            found = self.data_dir in (self.bootstrap_dir, self.bootstrap_dir.resolve()) or is_data_folder(self.data_dir)
         except OSError:
+            found = False
+        if not found:
             self.missing_dir, self.data_dir = self.data_dir, self.bootstrap_dir
-            self.data_dir.mkdir(parents=True, exist_ok=True)
         finish_move(self.data_dir)
         # API keys stay in the user profile even when the data folder moves.
         keep_secrets_in(self.settings_path, self.bootstrap_dir)

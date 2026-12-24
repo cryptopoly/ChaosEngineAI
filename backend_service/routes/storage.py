@@ -421,7 +421,7 @@ def storage_notices(request: Request) -> dict[str, Any]:
                DATA_LOCATION.bootstrap_dir)
     missing = DATA_LOCATION.missing_dir
     following = _load_data_location(DATA_LOCATION.bootstrap_path, DATA_LOCATION.bootstrap_dir).resolve()
-    moving = following != current and not missing
+    moving = following not in (current, missing)
     old_models = model_move.stopped_in(state._settings_path.parent / _MOVE_MARKER, _hf_hub_cache_root())
     return {"dataFolder": {
         "path": str(current),

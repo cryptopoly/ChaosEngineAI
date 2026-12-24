@@ -29,10 +29,30 @@ if TYPE_CHECKING:
     from backend_service.video_runtime import VideoRuntimeManager
 
 
-def _save_image_artifact(artifact: dict[str, Any]) -> dict[str, Any]:
-    from backend_service.app import _save_image_artifact as save
+class PictureNotSaved(RuntimeError):
+    """A finished picture that no folder took; the text is a sentence for the user."""
 
-    return save(artifact)
+
+def _save_image_artifact(artifact: dict[str, Any]) -> dict[str, Any]:
+    """Save into the folder chosen in Settings. When that takes no file (a full disk, a drive that is gone), a finished
+    picture is not lost: it goes to the app's own folder, and its note says so."""
+    from backend_service import app
+    from backend_service.helpers.image_artifacts import _save_image_artifact as save_in
+    from backend_service.helpers.run_failure import disk_full, no_room, with_note
+
+    try:
+        return app._save_image_artifact(artifact)
+    except OSError as exc:
+        error = exc
+    chosen, own = app._current_image_outputs_dir(), app.IMAGE_OUTPUTS_DIR
+    why = f"the disk of {chosen} is full" if disk_full(error) else f"{chosen} could not take it ({error.strerror or error})"
+    if chosen != own:
+        note = with_note(f"This picture is in {own}: {why}.", artifact.get("runtimeNote"))
+        try:
+            return save_in({**artifact, "runtimeNote": note}, own)
+        except OSError as exc:
+            error = exc
+    raise PictureNotSaved(no_room(chosen) if disk_full(error) else f"The picture could not be saved: {why}.") from error
 
 
 def _save_video_artifact(artifact: dict[str, Any]) -> dict[str, Any]:
@@ -215,6 +235,8 @@ def _generate_image_artifacts(
             ),
         )
     )
+    from backend_service.helpers.run_failure import with_note
+
     created_at = datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
     artifacts: list[dict[str, Any]] = []
     for rendered in rendered_images:
@@ -242,7 +264,14 @@ def _generate_image_artifacts(
             "referenceImagePaths": request.referenceImagePaths or None,
             "imageStrength": request.imageStrength if request.referenceImagePaths else None,
         }
-        artifacts.append(_save_image_artifact(artifact))
+        try:
+            artifacts.append(_save_image_artifact(artifact))
+        except PictureNotSaved as exc:
+            if not artifacts:
+                raise
+            logger.warning("Saving ended after %d of %d pictures", len(artifacts), len(rendered_images), exc_info=True)
+            note = f"Only {len(artifacts)} of {len(rendered_images)} pictures could be saved: {exc}"
+            return [{**saved, "runtimeNote": with_note(note, saved["runtimeNote"])} for saved in artifacts], runtime_status
     return artifacts, runtime_status
 
 

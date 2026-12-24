@@ -29,7 +29,7 @@ from backend_service.helpers.images import (
 )
 from backend_service.helpers import image_preview
 from backend_service.helpers.huggingface import _hf_repo_snapshot_dir
-from backend_service.helpers.image_artifacts import _image_output_payload, _placeholder_image_svg, missing_pictures
+from backend_service.helpers.image_artifacts import _image_output_payload, missing_pictures
 from backend_service.helpers.image_validation import (
     _nunchaku_download_validation_error,
     _nunchaku_generation_block,
@@ -355,6 +355,24 @@ def _checked_reference_images(body: ImageGenerationRequest, variant: dict[str, A
     return body.model_copy(update={"referenceImagePaths": paths})
 
 
+def _no_room_message(body: ImageGenerationRequest) -> str | None:
+    """That no folder a picture can go to has room for the batch, or None. Asked before the run, which would be lost.
+
+    Three bytes a pixel is more than any PNG of it takes; a disk whose free space cannot be read counts as having room.
+    """
+    from backend_service import app
+    from backend_service.helpers.image_artifacts import free_bytes
+    from backend_service.helpers.run_failure import no_room
+
+    chosen = app._current_image_outputs_dir()
+    need = max(1, body.batchSize) * (body.width * body.height * 3 + 1_000_000)
+    for folder in dict.fromkeys((chosen, app.IMAGE_OUTPUTS_DIR)):
+        free = free_bytes(folder)
+        if free is None or free >= need:
+            return None
+    return no_room(chosen)
+
+
 def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> dict[str, Any]:
     import traceback as _tb
     state = request.app.state.chaosengine
@@ -379,6 +397,10 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
     if nunchaku_block:
         state.add_log("images", "warning", nunchaku_block)
         raise HTTPException(status_code=409, detail=localized_detail(request, nunchaku_block))
+    full = _no_room_message(body)
+    if full:
+        state.add_log("images", "warning", full)
+        raise HTTPException(status_code=507, detail=localized_detail(request, full))
     # Free an idle video model first, so the memory it held counts as free
     # in the gate below.
     _unload_idle_video_runtime_for_image(request, "image generation")
@@ -455,6 +477,7 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
         raise HTTPException(status_code=503, detail={**localized_detail(request, refusal["message"]), "say": refusal["say"]})
     from backend_service.helpers.job_queue import HEAVY_JOBS
     from backend_service.image_runtime import CpuLoadRefused, ImageRuntimeUnavailableError
+    from backend_service.media_artifacts import PictureNotSaved
 
     try:
         if HEAVY_JOBS.stop_wanted("image"):  # Cancel came while memory was being freed: load nothing
@@ -480,6 +503,9 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
         # No real runtime for this model: say what to install or download, and save nothing (D0166).
         state.add_log("images", "warning", f"Image generation refused for {variant.get('name')}: {exc}")
         raise HTTPException(status_code=409, detail=localized_detail(request, str(exc))) from None
+    except PictureNotSaved as exc:
+        state.add_log("images", "error", f"{exc} ({exc.__cause__})")
+        raise HTTPException(status_code=507, detail=localized_detail(request, str(exc))) from exc
     except CpuLoadRefused as exc:
         state.add_log("images", "warning", f"Image generation refused for {variant.get('name')}: {exc}")
         raise HTTPException(
@@ -499,12 +525,16 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
         # diagnostic so the user sees the actual missing/broken module
         # instead of "Could not import module 'T5EncoderModel'".
         from backend_service.helpers.hf_errors import missing_model_files_message
+        from backend_service.helpers.run_failure import memory_failure
 
         friendly = (
             missing_model_files_message(exc, str(variant.get("name")), "Images > Models")
             or diagnose_diffusers_lazy_import_error(str(exc))
         )
         detail = friendly or f"Image generation failed for {variant.get('name')}: {type(exc).__name__}: {exc}"
+        no_memory = None if friendly else memory_failure(exc)
+        if no_memory:
+            detail = f"{no_memory}\n\n{detail}"
         raise HTTPException(
             status_code=500,
             detail=localized_detail(request, detail),
@@ -514,6 +544,8 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
         "info",
         f"Generated {len(artifacts)} image(s) with {variant['name']} via {runtime.get('activeEngine', 'unknown')}.",
     )
+    if 0 < len(artifacts) < body.batchSize and artifacts[0].get("runtimeNote"):
+        state.add_log("images", "warning", str(artifacts[0]["runtimeNote"]))
     made = artifacts[0] if artifacts else {}  # the size the runtime made, which may differ from the request
     state.add_activity(
         "Image generated",
@@ -547,16 +579,23 @@ _PICTURE_HEADERS = {
 
 def _saved_picture(request: Request, artifact_id: str) -> tuple[dict[str, Any], Path, Path | None]:
     """A saved picture's stored metadata, the outputs folder and its file (None when it is gone or outside it)."""
-    from backend_service.app import _current_image_outputs_dir
+    from backend_service import app
 
-    outputs_dir = _current_image_outputs_dir()
-    payload = _image_output_payload(artifact_id, outputs_dir)
-    if payload is None:
-        raise HTTPException(
-            status_code=404,
-            detail=localized_detail(request, f"Image output '{artifact_id}' not found."),
-        )
-    return payload, outputs_dir, image_preview.picture_file(payload, outputs_dir)
+    # The app's own folder too: a picture goes there when the chosen one is full (``media_artifacts``).
+    for outputs_dir in dict.fromkeys((app._current_image_outputs_dir(), app.IMAGE_OUTPUTS_DIR)):
+        payload = _image_output_payload(artifact_id, outputs_dir)
+        if payload is not None:
+            return payload, outputs_dir, image_preview.picture_file(payload, outputs_dir)
+    raise HTTPException(
+        status_code=404,
+        detail=localized_detail(request, f"Image output '{artifact_id}' not found."),
+    )
+
+
+def _no_picture(payload: dict[str, Any], artifact_id: str) -> HTTPException:
+    if payload["imagePath"] and not Path(payload["imagePath"]).exists():
+        return HTTPException(status_code=410, detail=f"The picture file of '{artifact_id}' is missing from disk.")
+    return HTTPException(status_code=404, detail=f"The outputs folder has no picture file for '{artifact_id}'.")
 
 
 # A fast scroll asks for hundreds of pictures. A few are made at a time, off the threads that answer everything else.
@@ -566,7 +605,7 @@ _PREVIEWS_AT_ONCE = anyio.CapacityLimiter(4)
 @router.get("/api/images/outputs/{artifact_id}/preview")
 async def image_output_preview(request: Request, artifact_id: str, size: int = image_preview.PREVIEW_SIZES[0]) -> Response:
     """The picture for the screen (``previewUrl``): at most ``size`` pixels a side, 640 for a card or 2048 for the
-    large view. A picture that fits is sent as it is. One whose file is gone comes as a drawing with its prompt."""
+    large view. A picture that fits is sent as it is. 410 when its file was deleted: nothing is drawn in its place."""
     if size not in image_preview.PREVIEW_SIZES:
         raise HTTPException(status_code=400, detail=f"size is one of {', '.join(map(str, image_preview.PREVIEW_SIZES))}.")
     async with _PREVIEWS_AT_ONCE:
@@ -576,7 +615,10 @@ async def image_output_preview(request: Request, artifact_id: str, size: int = i
 def _preview_answer(request: Request, artifact_id: str, size: int) -> Response:
     payload, outputs_dir, real = _saved_picture(request, artifact_id)
     if real is None:
-        data, kind = image_preview.stored_picture(payload) or (_placeholder_image_svg(payload).encode(), "image/svg+xml")
+        held = image_preview.stored_picture(payload)
+        if held is None:
+            raise _no_picture(payload, artifact_id)
+        data, kind = held
         return Response(data, media_type=kind, headers={**_PICTURE_HEADERS, "Cache-Control": "no-store"})
     shown = image_preview.preview(real, outputs_dir, size)
     if shown is None:
@@ -593,9 +635,7 @@ def image_output_file(request: Request, artifact_id: str) -> FileResponse:
     """The saved picture itself, whole. 410 when the file was deleted, 404 when it is not in the outputs folder."""
     payload, _, real = _saved_picture(request, artifact_id)
     if real is None:
-        if payload["imagePath"] and not Path(payload["imagePath"]).exists():
-            raise HTTPException(status_code=410, detail=f"The picture file of '{artifact_id}' is missing from disk.")
-        raise HTTPException(status_code=404, detail=f"The outputs folder has no picture file for '{artifact_id}'.")
+        raise _no_picture(payload, artifact_id)
     return FileResponse(
         real, media_type=image_preview.PICTURE_TYPES[real.suffix.lower()], filename=real.name, headers=_PICTURE_HEADERS,
     )
@@ -603,8 +643,17 @@ def image_output_file(request: Request, artifact_id: str) -> FileResponse:
 
 @router.delete("/api/images/outputs/{artifact_id}")
 def delete_image_output_endpoint(request: Request, artifact_id: str) -> dict[str, Any]:
+    from backend_service import app
+    from backend_service.helpers.image_artifacts import _delete_image_output as delete_in
+
     state = request.app.state.chaosengine
-    deleted = _delete_image_output(artifact_id)
+    try:
+        deleted = _delete_image_output(artifact_id) or delete_in(artifact_id, app.IMAGE_OUTPUTS_DIR)
+    except OSError as exc:
+        message = (f"This picture could not be deleted ({exc.strerror or exc}). Close other programs that show it, and check "
+                   "that its folder may be changed, then try again.")
+        state.add_log("images", "warning", f"Deleting {artifact_id} failed: {exc}")
+        raise HTTPException(status_code=409, detail=localized_detail(request, message)) from exc
     if not deleted:
         raise HTTPException(
             status_code=404,

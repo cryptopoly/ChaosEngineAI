@@ -1,9 +1,7 @@
-"""Image artifact storage + placeholder rendering helpers.
+"""Image artifact storage.
 
 Daily-folder layout for generated images, JSON-sidecar metadata, hydrate /
-load / find / delete CRUD over the on-disk gallery, plus the SVG
-placeholder renderer used when the runtime can't produce a real preview
-(no diffusers, mock engine, or pre-load probe).
+load / find / delete CRUD over the on-disk gallery.
 
 Extracted from ``backend_service/helpers/images.py`` as part of the
 v0.8.0 refactor. Re-exported from ``helpers.images`` so existing
@@ -16,55 +14,17 @@ from __future__ import annotations
 import base64
 import itertools
 import json
+import shutil
 import urllib.parse
 from collections.abc import Iterator
 from datetime import datetime
-from html import escape as html_escape
 from pathlib import Path
 from typing import Any
 
 from backend_service.catalog.image_models import current_image_id
+from backend_service.helpers.atomic_file import when_free, write_atomic
 from backend_service.helpers.output_files import media_beside, metadata_files, metadata_to_delete, saved_path
 from backend_service.helpers.output_records import is_meant, named_as_other_kind, saved_id, with_own_ids
-
-
-def _stable_image_hash(value: str) -> int:
-    acc = 0
-    for index, char in enumerate(value):
-        acc = (acc + ord(char) * (index + 17)) % 0xFFFFFF
-    return acc
-
-
-def _placeholder_image_svg(payload: dict[str, Any]) -> str:
-    """The drawing shown for a saved picture whose file is gone."""
-    prompt = str(payload.get("prompt") or "")
-    model_name = str(payload.get("modelName") or payload.get("modelId") or "Image model")
-    width = int(payload.get("width") or 1024)
-    height = int(payload.get("height") or 1024)
-    seed = int(payload.get("seed") or 0)
-    hash_value = _stable_image_hash(f"{model_name}:{prompt}:{seed}")
-    hue_a = hash_value % 360
-    hue_b = (hash_value * 7) % 360
-    accent_x = 90 + (hash_value % 240)
-    accent_y = 80 + ((hash_value >> 3) % 200)
-    safe_prompt = html_escape((prompt.strip() or "Generated image preview")[:72])
-    safe_model_name = html_escape(model_name)
-    return f"""
-    <svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">
-      <defs>
-        <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="hsl({hue_a} 72% 58%)" />
-          <stop offset="100%" stop-color="hsl({hue_b} 68% 46%)" />
-        </linearGradient>
-      </defs>
-      <rect width="{width}" height="{height}" rx="28" fill="url(#bg)" />
-      <circle cx="{accent_x}" cy="{accent_y}" r="{max(42, round(width * 0.12))}" fill="rgba(255,255,255,0.18)" />
-      <circle cx="{width - accent_x}" cy="{height - accent_y}" r="{max(36, round(width * 0.09))}" fill="rgba(8,12,20,0.18)" />
-      <rect x="28" y="{height - 136}" width="{max(240, width - 56)}" height="108" rx="24" fill="rgba(11,15,22,0.38)" stroke="rgba(255,255,255,0.14)" />
-      <text x="52" y="{height - 90}" fill="white" font-size="28" font-family="SF Pro Display, Inter, sans-serif" font-weight="700">{safe_model_name}</text>
-      <text x="52" y="{height - 52}" fill="rgba(255,255,255,0.88)" font-size="19" font-family="SF Pro Text, Inter, sans-serif">{safe_prompt}</text>
-    </svg>
-    """.strip()
 
 
 def _image_output_directory(image_outputs_dir: Path, created_at: str | None = None) -> Path:
@@ -141,7 +101,18 @@ def _with_settings(data: bytes, artifact: dict[str, Any]) -> bytes:
         return data
 
 
+def free_bytes(folder: Path) -> int | None:
+    """What is free on the disk ``folder`` is on, or will be once it is made; None when that cannot be read."""
+    while not folder.exists() and folder != folder.parent:
+        folder = folder.parent
+    try:
+        return shutil.disk_usage(folder).free
+    except OSError:
+        return None
+
+
 def _save_image_artifact(artifact: dict[str, Any], image_outputs_dir: Path) -> dict[str, Any]:
+    """Both files or neither: an error (a full disk) leaves no empty picture and no picture without its settings."""
     from backend_service.helpers.provenance import stamp
 
     artifact = stamp(artifact)
@@ -165,12 +136,9 @@ def _save_image_artifact(artifact: dict[str, Any], image_outputs_dir: Path) -> d
                 "returned zero image bytes. The engine likely failed silently "
                 "— check the backend log for this generation."
             )
-        image_path.write_bytes(_with_settings(bytes(image_bytes), artifact))
+        content = _with_settings(bytes(image_bytes), artifact)
     elif preview_url.startswith("data:image/svg+xml"):
-        image_path.write_text(
-            urllib.parse.unquote(preview_url.split(",", 1)[1]),
-            encoding="utf-8",
-        )
+        content = urllib.parse.unquote(preview_url.split(",", 1)[1]).encode("utf-8")
     elif ";base64," in preview_url:
         encoded = preview_url.split(";base64,", 1)[1]
         decoded = base64.b64decode(encoded.encode("ascii"))
@@ -179,7 +147,7 @@ def _save_image_artifact(artifact: dict[str, Any], image_outputs_dir: Path) -> d
                 f"Cannot persist image artifact '{artifact_id}': decoded "
                 "preview data was empty."
             )
-        image_path.write_bytes(_with_settings(decoded, artifact))
+        content = _with_settings(decoded, artifact)
     else:
         raise ValueError(
             f"Cannot persist image artifact '{artifact_id}': no image bytes "
@@ -196,7 +164,12 @@ def _save_image_artifact(artifact: dict[str, Any], image_outputs_dir: Path) -> d
         for key, value in persisted.items()
         if key not in {"imageBytes", "imageMimeType", "imageExtension", "previewUrl"}
     }
-    metadata_path.write_text(json.dumps(metadata_payload, indent=2), encoding="utf-8")
+    write_atomic(image_path, content)
+    try:
+        write_atomic(metadata_path, json.dumps(metadata_payload, indent=2))
+    except OSError:
+        image_path.unlink(missing_ok=True)
+        raise
     return _hydrate_image_artifact(persisted)
 
 
@@ -223,6 +196,8 @@ def _image_output_payloads(image_outputs_dir: Path) -> Iterator[dict[str, Any]]:
 def _load_image_outputs(image_outputs_dir: Path) -> list[dict[str, Any]]:
     payloads = with_own_ids(list(_image_output_payloads(image_outputs_dir)), image_outputs_dir)
     outputs = [_hydrate_image_artifact(payload) for payload in payloads]
+    # Newest first. The pictures of a batch share their second and count their seeds up: those go in the order made.
+    outputs.sort(key=lambda item: (item["seed"], item["artifactId"]))
     outputs.sort(key=lambda item: str(item.get("createdAt") or ""), reverse=True)
     return outputs
 
@@ -245,6 +220,8 @@ def _find_image_output(artifact_id: str, image_outputs_dir: Path) -> dict[str, A
 
 
 def _delete_image_output(artifact_id: str, image_outputs_dir: Path) -> bool:
+    """False when there is no such picture. The picture goes first and its metadata after it, so one that cannot be
+    deleted (open in another program on Windows, a folder that may not be changed) stays whole and raises ``OSError``."""
     from backend_service.helpers.image_preview import PICTURE_TYPES, forget_previews
 
     shown = _image_output_payload(artifact_id, image_outputs_dir)
@@ -264,9 +241,6 @@ def _delete_image_output(artifact_id: str, image_outputs_dir: Path) -> bool:
         media = media_beside(metadata_path, (shown or {}).get("imagePath"), PICTURE_TYPES, ".svg")
         if media.is_file():
             forget_previews(media.resolve(), image_outputs_dir)
-    for path in (metadata_path, media):
-        try:
-            path.unlink(missing_ok=True)
-        except OSError:
-            pass
+    for path in (media, metadata_path):
+        when_free(lambda path=path: path.unlink(missing_ok=True))
     return True

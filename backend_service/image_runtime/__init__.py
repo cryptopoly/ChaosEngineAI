@@ -11,6 +11,7 @@ import gc
 from backend_service.helpers.lora import fuse_catalog_lora
 from backend_service.helpers.malloc_release import ModelThread
 from backend_service.helpers.pipeline_kwargs import filter_pipeline_kwargs
+from backend_service.helpers.run_failure import keep_finished
 from backend_service.runtime_paths import invalidate_import_caches
 from backend_service.helpers.gpu import (
     torch_install_warning as _torch_install_warning,
@@ -450,16 +451,18 @@ class DiffusersTextToImageEngine:
             IMAGE_PROGRESS.set_phase(PHASE_DECODING, message="Decoding pixels")
 
             artifacts: list[GeneratedImage] = []
+            black: RuntimeError | None = None
             for index, image in enumerate(getattr(result, "images", []) or []):
                 if image.mode != "RGB":
                     image = image.convert("RGB")
                 if image.getbbox() is None:
-                    raise RuntimeError(
+                    black = RuntimeError(
                         "The image runtime returned an all-black frame instead of a real image. "
                         f"Model: {config.repo}. Device: {self._device or 'cpu'}. "
                         "Try restarting the backend and generating again. If this keeps happening on Apple Silicon, "
                         "the model likely needs a safer precision path."
                     )
+                    continue
                 buffer = io.BytesIO()
                 image.save(buffer, format="PNG")
                 # Combine all per-load notes (VAE swap, LoRA fuse,
@@ -484,7 +487,9 @@ class DiffusersTextToImageEngine:
                     )
                 )
             if not artifacts:
-                raise RuntimeError("Diffusers returned no images.")
+                raise black or RuntimeError("Diffusers returned no images.")
+            if black is not None:
+                artifacts = keep_finished(artifacts, config.batchSize, black)
             IMAGE_PROGRESS.set_phase(PHASE_SAVING, message="Saving to gallery")
             return artifacts
         finally:

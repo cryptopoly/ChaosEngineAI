@@ -20,7 +20,7 @@ import { ModelsCard } from "../flow/overview/ModelsCard";
 import { TimeTable } from "../flow/overview/TimeTable";
 import { timeRows } from "../flow/overview/overviewLogic";
 import { missingLines, modelsMissingReason } from "../storyboardLogic";
-import { OpenFilmSettings, refusalText, StepModelNote, WaitingModelNote } from "../WaitingModelHelp";
+import { OpenFilmSettings, refusalText, StepModelNote, WaitingModelNote, waitingText } from "../WaitingModelHelp";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 const engine = vi.hoisted(() => ({ start: vi.fn() }));
@@ -285,6 +285,13 @@ describe("a film's model that is probably too large for this computer", () => {
     const html = renderToStaticMarkup(<WaitingModelNote ready={line({ waiting: over })} line="pictures" onOpenAppTab={vi.fn()} />);
     expect(html).toContain(said);
     expect(html).toContain(">Get a picture model<");
+  });
+
+  it("one that only just fits: how little it leaves, not two figures that say it fits (SF-14)", () => {
+    const tight: WaitingModel = { ...flux, tooLarge: { needGb: 20.8, usableGb: 21.4 } };
+    expect(waitingText(tight)).toContain("only just fits: it takes about 20.8 GB of the 21.4 GB a model can use on this computer, which leaves too little for the rest of the work.");
+    expect(waitingText({ ...tight, engineMissing: MFLUX_MISSING })).toMatch(/not installed.* It would also only just fit: it takes about 20\.8 GB of the 21\.4 GB/);
+    expect(waitingText({ ...tight, tooLarge: { needGb: null, usableGb: 21.4 } })).toContain("probably too large");
   });
 
   it("without its engine too: both reasons, the engine first, with the way to install it", () => {

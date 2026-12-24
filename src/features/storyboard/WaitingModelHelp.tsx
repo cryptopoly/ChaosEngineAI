@@ -37,8 +37,15 @@ export function waitingText(model: WaitingModel): string {
       defaultValue: "{name} is downloaded, but it cannot run on this computer: it takes about {need} GB, more than all of its memory. Choose a smaller model.",
     });
   }
+  // It only just fits: "it takes 20.8 GB, and a model can use 21.4 GB" would say that it does (SF-14).
+  const { needGb, usableGb } = model.tooLarge ?? {};
+  const tight = needGb && usableGb && needGb <= usableGb ? { need: needGb, usable: usableGb } : null;
   if (model.engineMissing) {
     const engine = engineMissingText(model.engineMissing);
+    if (tight) return named(model.name, i18next.t("studio:waitingModel.tight.also", {
+      engine, ...tight,
+      defaultValue: "{engine} It would also only just fit: it takes about {need} GB of the {usable} GB a model can use on this computer, which leaves too little for the rest of the work, so Automatic would not take it.",
+    }));
     return named(model.name, model.tooLarge
       ? i18next.t("studio:waitingModel.alsoTooLarge", {
           engine, need: model.tooLarge.needGb ?? "?", usable: model.tooLarge.usableGb ?? "?",
@@ -46,6 +53,10 @@ export function waitingText(model: WaitingModel): string {
         })
       : engine);
   }
+  if (tight) return i18next.t("studio:waitingModel.tight.alone", {
+    name: model.name, ...tight,
+    defaultValue: "{name} is downloaded, but it only just fits: it takes about {need} GB of the {usable} GB a model can use on this computer, which leaves too little for the rest of the work. Automatic leaves it out. You can still choose it for the film, under Models on Overview.",
+  });
   return i18next.t("studio:waitingModel.tooLarge", {
     name: model.name, need: model.tooLarge?.needGb ?? "?", usable: model.tooLarge?.usableGb ?? "?",
     defaultValue: "{name} is downloaded, but it is probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here. Automatic leaves it out. You can still choose it for the film, under Models on Overview.",

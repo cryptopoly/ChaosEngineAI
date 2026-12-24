@@ -3040,6 +3040,10 @@
     "videoStudio": "Open Video Studio",
     "tooLarge": "{name} is downloaded, but it is probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here. Automatic leaves it out. You can still choose it for the film, under Models on Overview.",
     "alsoTooLarge": "{engine} It is also probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here, so Automatic would not take it.",
+    "tight": {
+      "alone": "{name} is downloaded, but it only just fits: it takes about {need} GB of the {usable} GB a model can use on this computer, which leaves too little for the rest of the work. Automatic leaves it out. You can still choose it for the film, under Models on Overview.",
+      "also": "{engine} It would also only just fit: it takes about {need} GB of the {usable} GB a model can use on this computer, which leaves too little for the rest of the work, so Automatic would not take it."
+    },
     "overTotal": "{name} is downloaded, but it cannot run on this computer: it takes about {need} GB, more than all of its memory. Choose a smaller model.",
     "notOffered": "This film uses {name}, which is no longer offered on this computer. Choose another model for the film, under Models on Overview.",
     "notInstalled": "This film uses {name}, which is not installed. Install it, or choose another model for the film, under Models on Overview.",

@@ -3040,6 +3040,10 @@
     "videoStudio": null,
     "tooLarge": null,
     "alsoTooLarge": null,
+    "tight": {
+      "alone": null,
+      "also": null
+    },
     "overTotal": null,
     "notOffered": null,
     "notInstalled": null,

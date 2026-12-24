@@ -3040,6 +3040,10 @@
     "videoStudio": "Ouvrir le Studio vidéo",
     "tooLarge": "{name} est téléchargé, mais probablement trop grand pour cet ordinateur : il demande environ {need} Go, et un modèle peut utiliser environ {usable} Go ici. « Automatique » l’écarte. Vous pouvez tout de même le choisir pour le film, sous Modèles dans la Vue d’ensemble.",
     "alsoTooLarge": "{engine} Il est aussi probablement trop grand pour cet ordinateur : il lui faut environ {need} Go, et un modèle peut utiliser environ {usable} Go ici. « Automatique » ne le prendrait donc pas.",
+    "tight": {
+      "alone": "{name} est téléchargé, mais il tient tout juste : il demande environ {need} Go sur les {usable} Go qu’un modèle peut utiliser sur cet ordinateur, ce qui laisse trop peu pour le reste du travail. « Automatique » l’écarte. Vous pouvez tout de même le choisir pour le film, sous Modèles dans la Vue d’ensemble.",
+      "also": "{engine} De plus, il tient tout juste : il demande environ {need} Go sur les {usable} Go qu’un modèle peut utiliser sur cet ordinateur, ce qui laisse trop peu pour le reste du travail. « Automatique » ne le prendrait donc pas."
+    },
     "overTotal": "{name} est téléchargé, mais ne peut pas fonctionner sur cet ordinateur : il demande environ {need} Go, plus que toute sa mémoire. Choisissez un modèle plus petit.",
     "notOffered": "Ce film utilise {name}, qui n’est plus proposé sur cet ordinateur. Choisissez un autre modèle pour le film, sous Modèles dans la Vue d’ensemble.",
     "notInstalled": "Ce film utilise {name}, qui n’est pas installé. Installez-le ou choisissez un autre modèle pour le film, sous Modèles dans la Vue d’ensemble.",

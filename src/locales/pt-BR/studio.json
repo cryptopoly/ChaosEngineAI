@@ -3040,6 +3040,10 @@
     "videoStudio": "Abrir Estúdio de vídeo",
     "tooLarge": "{name} está baixado, mas provavelmente é grande demais para este computador: ele precisa de cerca de {need} GB, e aqui um modelo pode usar cerca de {usable} GB. “Automático” o deixa de fora. Você ainda pode escolhê-lo para o filme, em Modelos, na Visão geral.",
     "alsoTooLarge": "{engine} Ele também provavelmente é grande demais para este computador: precisa de cerca de {need} GB, e um modelo pode usar cerca de {usable} GB aqui; por isso o “Automático” não o escolheria.",
+    "tight": {
+      "alone": "{name} está baixado, mas cabe por muito pouco: ele precisa de cerca de {need} GB dos {usable} GB que um modelo pode usar neste computador, o que deixa muito pouco para o resto do trabalho. “Automático” o deixa de fora. Você ainda pode escolhê-lo para o filme, em Modelos, na Visão geral.",
+      "also": "{engine} Além disso, ele cabe por muito pouco: precisa de cerca de {need} GB dos {usable} GB que um modelo pode usar neste computador, o que deixa muito pouco para o resto do trabalho; por isso o “Automático” não o escolheria."
+    },
     "overTotal": "{name} está baixado, mas não pode rodar neste computador: precisa de cerca de {need} GB, mais do que toda a memória dele. Escolha um modelo menor.",
     "notOffered": "Este filme usa {name}, que não é mais oferecido neste computador. Escolha outro modelo para o filme, em Modelos, na Visão geral.",
     "notInstalled": "Este filme usa {name}, que não está instalado. Instale-o ou escolha outro modelo para o filme, em Modelos, na Visão geral.",

@@ -104,8 +104,8 @@ def _plan(repo: str, model_file: str | None) -> dict[str, Any] | None:
     files = payload.get("allFiles") or []
     if not files and payload.get("warning") and "gguf" in repo.lower():
         raise SelectionError(
-            "The file list of this repository could not be read, so the download did not start: "
-            "without it every quant would be fetched. Try again in a moment."
+            "The list of this model's files could not be read, so the download did not start. "
+            "Check your internet connection, then try again."
         )
     quants = group_quants(files)
     if len(quants) < 2 or str(payload.get("pipelineTag") or "") in _OTHER_TASKS:

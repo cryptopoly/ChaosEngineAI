@@ -9,7 +9,8 @@
     "sizeTotalGb": "{size} GB naQ",
     "sizeDownloadedGb": "{size} GB lI'lu'ta'",
     "speed": null,
-    "speedLeft": null
+    "speedLeft": null,
+    "retrying": null
   },
   "myModels": {
     "empty": "pagh yab tu'lu'. naDev yab Samlu'meH SeHlawDaq nav ghom tIchel.",

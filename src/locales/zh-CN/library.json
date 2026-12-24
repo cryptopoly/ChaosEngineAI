@@ -9,7 +9,8 @@
     "sizeTotalGb": "共 {size} GB",
     "sizeDownloadedGb": "已下载 {size} GB",
     "speed": "{speed} MB/s",
-    "speedLeft": "{speed} MB/s,约剩 {time}"
+    "speedLeft": "{speed} MB/s,约剩 {time}",
+    "retrying": "连接已断开，正在重试"
   },
   "myModels": {
     "empty": "未找到模型。在首选项中添加目录以扫描本地模型。",

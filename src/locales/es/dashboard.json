@@ -81,6 +81,10 @@
       "title": "Disponibilidad del backend",
       "ready": null,
       "missing": null
+    },
+    "download": {
+      "finished": "Descarga terminada",
+      "failed": "Descarga fallida"
     }
   },
   "recommendation": {

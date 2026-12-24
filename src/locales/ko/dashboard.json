@@ -81,6 +81,10 @@
       "title": "백엔드 준비 상태",
       "ready": null,
       "missing": null
+    },
+    "download": {
+      "finished": "다운로드 완료",
+      "failed": "다운로드 실패"
     }
   },
   "recommendation": {

@@ -81,6 +81,10 @@
       "title": "Готовность бэкенда",
       "ready": null,
       "missing": null
+    },
+    "download": {
+      "finished": "Скачивание завершено",
+      "failed": "Скачивание не удалось"
     }
   },
   "recommendation": {

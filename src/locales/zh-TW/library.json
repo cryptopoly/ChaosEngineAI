@@ -9,7 +9,8 @@
     "sizeTotalGb": "共 {size} GB",
     "sizeDownloadedGb": "已下載 {size} GB",
     "speed": "{speed} MB/s",
-    "speedLeft": "{speed} MB/s,約剩 {time}"
+    "speedLeft": "{speed} MB/s,約剩 {time}",
+    "retrying": "連線中斷，正在重試"
   },
   "myModels": {
     "empty": "找不到模型。請在 偏好設定 中新增目錄以掃描本地模型。",

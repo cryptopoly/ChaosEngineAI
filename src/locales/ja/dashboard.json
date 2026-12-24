@@ -81,6 +81,10 @@
       "title": "バックエンドの準備状況",
       "ready": null,
       "missing": null
+    },
+    "download": {
+      "finished": "ダウンロードが完了しました",
+      "failed": "ダウンロードに失敗しました"
     }
   },
   "recommendation": {

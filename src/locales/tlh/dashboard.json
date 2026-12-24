@@ -81,6 +81,10 @@
       "title": "qoD pat ghuH",
       "ready": null,
       "missing": null
+    },
+    "download": {
+      "finished": null,
+      "failed": null
     }
   },
   "recommendation": {

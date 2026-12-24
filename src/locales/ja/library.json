@@ -9,7 +9,8 @@
     "sizeTotalGb": "合計 {size} GB",
     "sizeDownloadedGb": "{size} GB ダウンロード済み",
     "speed": "{speed} MB/s",
-    "speedLeft": "{speed} MB/s、残り約 {time}"
+    "speedLeft": "{speed} MB/s、残り約 {time}",
+    "retrying": "接続が切れました。再試行中"
   },
   "myModels": {
     "empty": "モデルが見つかりません。設定でディレクトリを追加してローカルモデルをスキャンしてください。",

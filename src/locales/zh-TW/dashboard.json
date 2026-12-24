@@ -81,6 +81,10 @@
       "title": "後端就緒狀態",
       "ready": null,
       "missing": null
+    },
+    "download": {
+      "finished": "下載完成",
+      "failed": "下載失敗"
     }
   },
   "recommendation": {

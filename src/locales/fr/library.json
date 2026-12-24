@@ -9,7 +9,8 @@
     "sizeTotalGb": "{size} Go au total",
     "sizeDownloadedGb": "{size} Go téléchargés",
     "speed": "{speed} Mo/s",
-    "speedLeft": "{speed} Mo/s, environ {time} restantes"
+    "speedLeft": "{speed} Mo/s, environ {time} restantes",
+    "retrying": "Connexion perdue, nouvelle tentative en cours"
   },
   "myModels": {
     "empty": "Aucun modèle trouvé. Ajoutez des répertoires dans Préférences pour rechercher des modèles locaux.",

@@ -9,7 +9,8 @@
     "sizeTotalGb": "총 {size} GB",
     "sizeDownloadedGb": "{size} GB 다운로드됨",
     "speed": "{speed} MB/s",
-    "speedLeft": "{speed} MB/s, 약 {time} 남음"
+    "speedLeft": "{speed} MB/s, 약 {time} 남음",
+    "retrying": "연결이 끊김, 다시 시도하는 중"
   },
   "myModels": {
     "empty": "모델을 찾을 수 없습니다. 로컬 모델을 스캔하려면 환경설정에서 디렉터리를 추가하세요.",

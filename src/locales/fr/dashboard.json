@@ -81,6 +81,10 @@
       "title": "État du backend",
       "ready": null,
       "missing": null
+    },
+    "download": {
+      "finished": "Téléchargement terminé",
+      "failed": "Échec du téléchargement"
     }
   },
   "recommendation": {

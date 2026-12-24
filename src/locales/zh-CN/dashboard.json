@@ -81,6 +81,10 @@
       "title": "后端就绪状态",
       "ready": null,
       "missing": null
+    },
+    "download": {
+      "finished": "下载完成",
+      "failed": "下载失败"
     }
   },
   "recommendation": {

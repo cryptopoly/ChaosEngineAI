@@ -360,9 +360,7 @@ export function SpeechModelsPanel({ catalog, runtime, availability, onAvailabili
     ) : downloading ? (
       <div className="media-model-actions model-download-controls">
         <span className="muted-text" aria-live="polite">
-          {row.download.phase === "watermark"
-            ? t("voice.clone.installingWatermark", { defaultValue: "Installing the watermark component…" })
-            : t("voice.clone.downloading", { defaultValue: "Downloading…" })}
+          {downloadStep(row)}
         </span>
         {catalog.cancelDownload ? (
           <button type="button" className="secondary-button" onClick={() => void catalog.cancelDownload?.(row.key)}>
@@ -441,6 +439,13 @@ export function SpeechModelsPanel({ catalog, runtime, availability, onAvailabili
     );
   }
 
+  /** What a running download is doing. */
+  function downloadStep(row: VoiceModelRow): string {
+    if (row.download.phase === "watermark") return t("voice.clone.installingWatermark", { defaultValue: "Installing the watermark component…" });
+    if (row.download.retrying) return t("library:download.retrying", { defaultValue: "Connection lost, trying again" });
+    return t("voice.clone.downloading", { defaultValue: "Downloading…" });
+  }
+
   function pickCard() {
     if (!catalog.loaded) return null;
     if (pick.kind === "model") {
@@ -458,9 +463,7 @@ export function SpeechModelsPanel({ catalog, runtime, availability, onAvailabili
             downloading ? (
               <>
                 <span className="muted-text" aria-live="polite">
-                  {row.download.phase === "watermark"
-                    ? t("voice.clone.installingWatermark", { defaultValue: "Installing the watermark component…" })
-                    : t("voice.clone.downloading", { defaultValue: "Downloading…" })}
+                  {downloadStep(row)}
                 </span>
                 {catalog.cancelDownload ? (
                   <button type="button" className="secondary-button" onClick={() => void catalog.cancelDownload?.(row.key)}>

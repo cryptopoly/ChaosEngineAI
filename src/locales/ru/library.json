@@ -9,7 +9,8 @@
     "sizeTotalGb": "{size} ГБ всего",
     "sizeDownloadedGb": "Скачано {size} ГБ",
     "speed": "{speed} МБ/с",
-    "speedLeft": "{speed} МБ/с, осталось около {time}"
+    "speedLeft": "{speed} МБ/с, осталось около {time}",
+    "retrying": "Связь потеряна, повторяем попытку"
   },
   "myModels": {
     "empty": "Модели не найдены. Добавьте каталоги в Настройках для сканирования локальных моделей.",

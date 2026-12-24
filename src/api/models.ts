@@ -92,6 +92,8 @@ export interface DownloadStatus {
   downloadedGb: number;
   totalGb: number | null;
   error: string | null;
+  /** The connection is lost: the download waits and tries again by itself. */
+  retrying?: boolean;
   /** The quant being fetched, when one was picked from a GGUF repo. */
   file?: string;
   label?: string;

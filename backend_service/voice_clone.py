@@ -16,13 +16,15 @@ import threading
 import time
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from backend_service import voice_clone_safety as safety
 from backend_service import voice_env, voice_errors
 from backend_service.catalog import voice_models as _catalog
 from backend_service.catalog.voice_models import CLONE_MODELS, clone_model, voice_model
+from backend_service.helpers import download_retry
 from backend_service.helpers.stop_on_cancel import KILL_AFTER_S, stop_process
+from backend_service.hf_resume_script import CONNECTION_LOST_EXIT
 
 MIN_REFERENCE_S = 3.0
 MAX_REFERENCE_S = 30.0
@@ -206,6 +208,7 @@ def list_models(*, every_model: bool = False) -> list[dict[str, Any]]:
                 # The failure as a stable code, plain sentence and action (``voice_errors``): gated or refused, or the network.
                 "errorInfo": voice_errors.error_fields(job["error"]) if job.get("error") else None,
                 **(_progress(row) if job.get("state") == "downloading" else {}),
+                "retrying": job.get("state") == "downloading" and bool(_CONTROL.get(row["key"], {}).get("retrying")),
             },
         })
     return rows
@@ -219,11 +222,12 @@ def _fetch_repo(control: dict[str, Any], repo: str, revision: str, patterns: lis
     """Download one repo in a child process (the shared download helper) so Cancel can stop it mid-file.
 
     Same child, environment and stop sequence as the Models page downloads: terminate, then kill after 5 s.
-    Partial files stay in the cache so a later Download resumes them.
+    Partial files stay in the cache so a later Download resumes them. While the connection is lost it tries again.
     """
     import os  # noqa: PLC0415
     import tempfile  # noqa: PLC0415
 
+    from backend_service.helpers.hf_cache_paths import _hf_repo_downloaded_bytes  # noqa: PLC0415
     from backend_service.state._helpers import _spawn_snapshot_download  # noqa: PLC0415
 
     cancel: threading.Event = control["cancel"]
@@ -233,21 +237,30 @@ def _fetch_repo(control: dict[str, Any], repo: str, revision: str, patterns: lis
     env.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
     env.setdefault("PYTHONUNBUFFERED", "1")
     env["HF_HUB_DISABLE_XET"] = "1"  # keeps the bytes in the per-repo cache tree the progress count reads
-    with tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace") as log:
-        process = _spawn_snapshot_download(repo, env, log, allow_patterns=patterns, revision=revision)
-        control["proc"] = process
-        try:
-            while process.poll() is None:
-                if cancel.is_set():
-                    stop_process(process, wait_s=KILL_AFTER_S)
-                    raise _Cancelled()
-                time.sleep(0.3)
-        finally:
-            control["proc"] = None
-        if process.returncode != 0:
-            log.flush()
-            log.seek(0)
-            raise RuntimeError(_read_text_tail_of(log) or f"download exited with status {process.returncode}")
+    tries = download_retry.Tries()
+    while True:
+        with tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace") as log:
+            process = _spawn_snapshot_download(repo, env, log, allow_patterns=patterns, revision=revision)
+            control["proc"], control["retrying"] = process, False
+            try:
+                while process.poll() is None:
+                    if cancel.is_set():
+                        stop_process(process, wait_s=KILL_AFTER_S)
+                        raise _Cancelled()
+                    time.sleep(0.3)
+            finally:
+                control["proc"] = None
+            if process.returncode == 0:
+                return
+            if process.returncode != CONNECTION_LOST_EXIT:
+                log.flush()
+                log.seek(0)
+                raise RuntimeError(_read_text_tail_of(log) or f"download exited with status {process.returncode}")
+        control["retrying"] = True
+        if not tries.wait(_hf_repo_downloaded_bytes(repo, patterns), cancel.is_set):
+            if cancel.is_set():
+                raise _Cancelled()
+            raise RuntimeError(download_retry.LOST)
 
 
 def _read_text_tail_of(handle: Any, limit: int = 400) -> str:
@@ -259,7 +272,8 @@ def _own(key: str, token: str) -> bool:
     return bool(job) and job.get("token") == token
 
 
-def start_download(key: str) -> dict[str, Any]:
+def start_download(key: str, report_end: Callable[[dict[str, Any]], None] = lambda _record: None) -> dict[str, Any]:
+    """Start (or resume) a speech-model download. ``report_end`` hears how it ended, unless it was cancelled."""
     row = voice_model(key)
     if row["key"] not in {r["key"] for r in _catalog.listed_models()}:
         raise ValueError(f"{row['name']} is not offered on this version yet.")
@@ -300,6 +314,7 @@ def start_download(key: str) -> dict[str, Any]:
             with _DOWNLOAD_LOCK:
                 if _own(row["key"], token) and not control["cancel"].is_set():
                     _DOWNLOADS[row["key"]] = {"state": "done", "error": None}
+                    report_end({"repo": row["name"], "state": "completed"})
         except _Cancelled:
             pass  # cancel_download already recorded it
         except Exception as exc:  # noqa: BLE001 - shown on the panel
@@ -307,6 +322,7 @@ def start_download(key: str) -> dict[str, Any]:
                 if _own(row["key"], token) and not control["cancel"].is_set():
                     step = "the watermark component" if _DOWNLOADS[row["key"]].get("phase") == "watermark" else row["name"]
                     _DOWNLOADS[row["key"]] = {"state": "failed", "error": f"Downloading {step} failed: {exc}"}
+                    report_end({"repo": row["name"], **_DOWNLOADS[row["key"]]})
 
     threading.Thread(target=run, daemon=True, name=f"clone-download-{row['key']}").start()
     return _public_job(_DOWNLOADS[row["key"]])
@@ -330,6 +346,14 @@ def cancel_download(key: str) -> dict[str, Any]:
         control["cancel"].set()
         stop_process(control.get("proc"), wait_s=KILL_AFTER_S)
     return _public_job(_DOWNLOADS[row["key"]])
+
+
+def stop_downloads() -> list[Any]:
+    """The backend ends: no download goes on. The processes that still run, for the caller to end."""
+    controls = list(_CONTROL.values())
+    for control in controls:
+        control["cancel"].set()
+    return [control["proc"] for control in controls if control.get("proc") is not None]
 
 
 def _public_job(job: dict[str, Any]) -> dict[str, Any]:

@@ -81,6 +81,10 @@
       "title": "Backend readiness",
       "ready": "Chat engines ready",
       "missing": "Not ready: {missing}"
+    },
+    "download": {
+      "finished": "Download finished",
+      "failed": "Download failed"
     }
   },
   "recommendation": {

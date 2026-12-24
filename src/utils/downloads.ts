@@ -52,6 +52,7 @@ export function downloadProgressLabel(download?: DownloadStatus | null): string 
   if (!download) return preparing();
   const paused = download.state === "cancelled";
   if (!paused && download.state !== "downloading") return "";
+  if (!paused && download.retrying) return i18next.t("library:download.retrying", { defaultValue: "Connection lost, trying again" });
   const totalGb = knownDownloadTotalGb(download);
   const downloadedGb = Math.max(0, download.downloadedGb ?? 0);
   if (downloadedGb <= 0 && (download.progress ?? 0) <= 0) {

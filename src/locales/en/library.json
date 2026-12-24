@@ -9,7 +9,8 @@
     "sizeTotalGb": "{size} GB total",
     "sizeDownloadedGb": "{size} GB downloaded",
     "speed": "{speed} MB/s",
-    "speedLeft": "{speed} MB/s, about {time} left"
+    "speedLeft": "{speed} MB/s, about {time} left",
+    "retrying": "Connection lost, trying again"
   },
   "myModels": {
     "empty": "No models found. Add directories in Settings to scan for local models.",

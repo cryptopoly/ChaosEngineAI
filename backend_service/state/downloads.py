@@ -32,17 +32,18 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 import tempfile
 import threading
 import time
 import uuid
-from contextlib import nullcontext
+from contextlib import nullcontext, suppress
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable
 
 from fastapi import HTTPException
 
-from backend_service.helpers import download_space, hub_selection, model_move
+from backend_service.helpers import download_retry, download_space, hub_selection, model_move
 from backend_service.helpers.formatting import _bytes_to_gb
 from backend_service.helpers.huggingface import (
     _HF_REPO_PATTERN,
@@ -65,6 +66,7 @@ from backend_service.helpers.music import (
     music_repo_revision,
 )
 from backend_service.helpers.stop_on_cancel import KILL_AFTER_S, stop_process
+from backend_service.hf_resume_script import CONNECTION_LOST_EXIT
 from backend_service.state._helpers import _read_text_tail, _spawn_snapshot_download
 
 
@@ -89,6 +91,15 @@ def _companion_downloaded_bytes(repo: str) -> int:
     from backend_service.helpers.huggingface import _hf_repo_downloaded_bytes
 
     return sum(_hf_repo_downloaded_bytes(c_repo, c_patterns) for c_repo, c_patterns in _counted_companions(repo))
+
+
+def report_end(state: ChaosEngineState, record: dict[str, Any]) -> None:
+    """A download that is done or failed, for the activity feed: a long one ends while the person is on another page."""
+    name = " · ".join(str(part) for part in (record["repo"], record.get("label")) if part)
+    if record["state"] == "completed":
+        state.add_activity("Download finished", name, title_key="activity.download.finished")
+    else:
+        state.add_activity("Download failed", f"{name}: {record['error']}", title_key="activity.download.failed")
 
 
 def start_download(
@@ -229,6 +240,7 @@ def _start_reserved(
             state._download_processes.pop(repo, None)
             state._download_tokens.pop(repo, None)
         state.add_log("library", "error", f"Download preflight failed for {repo}: {friendly_error}")
+        report_end(state, failed_status)
         return failed_status
 
     try:
@@ -360,8 +372,10 @@ def _start_reserved(
         process_log_path: str | None = None
 
         def _progress_worker() -> None:
+            previous_bytes = 0
             while not stop_progress.wait(1.0):
                 downloaded_bytes = _scoped_downloaded_bytes()
+                arriving, previous_bytes = downloaded_bytes > previous_bytes, downloaded_bytes
                 downloaded_gb_local = _bytes_to_gb(downloaded_bytes)
                 with state._lock:
                     current = state._downloads.get(repo)
@@ -372,11 +386,43 @@ def _start_reserved(
                     ):
                         return
                     current["downloadedGb"] = downloaded_gb_local
+                    if arriving:
+                        current.pop("retrying", None)
                     total = current.get("totalGb")
                     if isinstance(total, (int, float)) and total > 0:
                         current["progress"] = min(0.99, downloaded_gb_local / float(total))
                     elif downloaded_gb_local > 0:
                         current["progress"] = max(float(current.get("progress") or 0.0), 0.01)
+
+        def _fetch(fetch_repo: str, patterns: list[str] | None, revision: str | None = None) -> int | None:
+            """Fetch one repo and try again while the connection is lost. Its exit code, or None once stopped."""
+            nonlocal process
+            tries = download_retry.Tries()
+            while True:
+                if _stopped():
+                    return None
+                # A log of its own for each try: its end is the reason the row shows.
+                with open(process_log_path, "w", encoding="utf-8", errors="replace") as process_log:
+                    process = _spawn_snapshot_download(
+                        fetch_repo, env, process_log, allow_patterns=patterns, revision=revision,
+                    )
+                    with state._lock:
+                        if state._download_tokens.get(repo) == download_token:
+                            state._download_processes[repo] = process
+                    while process.poll() is None and not _stopped():
+                        time.sleep(0.5)
+                if _stopped():
+                    stop_process(process, wait_s=KILL_AFTER_S)
+                    return None
+                if process.returncode != CONNECTION_LOST_EXIT:
+                    return process.returncode
+                with state._lock:
+                    current = state._downloads.get(repo)
+                    if current is not None and state._download_tokens.get(repo) == download_token:
+                        current["retrying"] = True
+                state.add_log("library", "warning", f"Connection lost while downloading {fetch_repo}; trying again.")
+                if not tries.wait(_hf_repo_downloaded_bytes(fetch_repo, patterns), _stopped):
+                    return None if _stopped() else CONNECTION_LOST_EXIT
 
         def _mark_paused() -> None:
             downloaded_gb_local = _bytes_to_gb(_scoped_downloaded_bytes())
@@ -386,6 +432,7 @@ def _start_reserved(
                     return
                 current["state"] = "cancelled"
                 current["error"] = None
+                current.pop("retrying", None)
                 current["downloadedGb"] = downloaded_gb_local
                 total = current.get("totalGb")
                 if isinstance(total, (int, float)) and total > 0:
@@ -414,70 +461,52 @@ def _start_reserved(
             )
             process_log_path = temp_log.name
             temp_log.close()
-            with open(process_log_path, "w", encoding="utf-8", errors="replace") as process_log:
-                # Diffusers repos (image + video) get a component-folder
-                # allowlist so we skip legacy single-file checkpoints the
-                # pipelines never load; pinned text GGUFs fetch one quant.
-                # Each helper returns None for repos outside its catalog,
-                # so only one ever applies.
-                effective_allow_patterns = allow_patterns or (
-                    _video_repo_allow_patterns(repo)
-                    or _image_repo_allow_patterns(repo)
-                    or music_repo_allow_patterns(repo)
-                    or text_patterns
-                )
-                # Leave out stale shard sets no index file uses (38 GB on
-                # LTX-2.3 distilled). Any failure keeps the patterns as they are.
-                try:
-                    from backend_service.helpers.shard_index import pruned_allow_patterns
+            # Diffusers repos (image + video) get a component-folder
+            # allowlist so we skip legacy single-file checkpoints the
+            # pipelines never load; pinned text GGUFs fetch one quant.
+            # Each helper returns None for repos outside its catalog,
+            # so only one ever applies.
+            effective_allow_patterns = allow_patterns or (
+                _video_repo_allow_patterns(repo)
+                or _image_repo_allow_patterns(repo)
+                or music_repo_allow_patterns(repo)
+                or text_patterns
+            )
+            # Leave out stale shard sets no index file uses (38 GB on
+            # LTX-2.3 distilled). Any failure keeps the patterns as they are.
+            try:
+                from backend_service.helpers.shard_index import pruned_allow_patterns
 
-                    pruned = pruned_allow_patterns(repo, effective_allow_patterns)
-                except Exception:
-                    pruned = None
-                if pruned is not None:
-                    effective_allow_patterns, kept_bytes, skipped_bytes = pruned
-                    with state._lock:
-                        current = state._downloads.get(repo)
-                        if current is not None and state._download_tokens.get(repo) == download_token:
-                            current["totalGb"] = _bytes_to_gb(kept_bytes)
-                    state.add_log(
-                        "library", "info",
-                        f"Skipping {_bytes_to_gb(skipped_bytes):.1f} GB of weight shards no index uses in {repo}.",
-                    )
-                # Music repos (third branch after image and video), the GPU dictation repos and text rows that set
-                # ``revision`` are pinned to a revision.
-                from backend_service.helpers.text_gguf import pinned_revision
-                from backend_service.voice_runtime import stt_repo_revision
-
-                process = _spawn_snapshot_download(
-                    repo,
-                    env,
-                    process_log,
-                    allow_patterns=effective_allow_patterns,
-                    revision=music_repo_revision(repo) or stt_repo_revision(repo) or pinned_revision(repo),
-                )
+                pruned = pruned_allow_patterns(repo, effective_allow_patterns)
+            except Exception:
+                pruned = None
+            if pruned is not None:
+                effective_allow_patterns, kept_bytes, skipped_bytes = pruned
                 with state._lock:
-                    if state._download_tokens.get(repo) == download_token:
-                        state._download_processes[repo] = process
+                    current = state._downloads.get(repo)
+                    if current is not None and state._download_tokens.get(repo) == download_token:
+                        current["totalGb"] = _bytes_to_gb(kept_bytes)
+                state.add_log(
+                    "library", "info",
+                    f"Skipping {_bytes_to_gb(skipped_bytes):.1f} GB of weight shards no index uses in {repo}.",
+                )
+            # Music repos (third branch after image and video), the GPU dictation repos and text rows that set
+            # ``revision`` are pinned to a revision.
+            from backend_service.helpers.text_gguf import pinned_revision
+            from backend_service.voice_runtime import stt_repo_revision
 
-                while True:
-                    if _stopped():
-                        stop_process(process, wait_s=KILL_AFTER_S)
-                        break
-                    if process.poll() is not None:
-                        break
-                    time.sleep(0.5)
-
-            returncode = process.returncode if process.returncode is not None else process.wait()
-            stderr_output = _read_text_tail(process_log_path)
-
-            if _stopped():
+            returncode = _fetch(
+                repo, effective_allow_patterns,
+                music_repo_revision(repo) or stt_repo_revision(repo) or pinned_revision(repo),
+            )
+            if returncode is None:
                 _mark_paused()
                 return
-
+            if returncode == CONNECTION_LOST_EXIT:
+                raise RuntimeError(download_retry.LOST)
             if returncode != 0:
                 raise RuntimeError(
-                    stderr_output or f"snapshot_download exited with status {returncode}"
+                    _read_text_tail(process_log_path) or f"snapshot_download exited with status {returncode}"
                 )
 
             # Files other repos publish for this model (the Nemotron 3.5 Bolt
@@ -485,21 +514,12 @@ def _start_reserved(
             # launch works offline.
             for companion_repo, companion_patterns in companion_downloads(repo):
                 state.add_log("library", "info", f"Fetching {companion_repo} for {repo}")
-                with open(process_log_path, "a", encoding="utf-8", errors="replace") as process_log:
-                    process = _spawn_snapshot_download(
-                        companion_repo, env, process_log, allow_patterns=companion_patterns,
-                    )
-                    with state._lock:
-                        if state._download_tokens.get(repo) == download_token:
-                            state._download_processes[repo] = process
-                    while process.poll() is None and not _stopped():
-                        time.sleep(0.5)
-                if _stopped():
+                returncode = _fetch(companion_repo, companion_patterns)
+                if returncode is None:
                     # Paused with these files still to come: "completed" here would never fetch them (BC-21).
-                    stop_process(process, wait_s=KILL_AFTER_S)
                     _mark_paused()
                     return
-                if process.wait() != 0:
+                if returncode != 0:
                     # The model itself is complete; a missing companion costs the speed-up
                     # or a download on first use.
                     state.add_log(
@@ -528,6 +548,7 @@ def _start_reserved(
                     state._downloads[repo]["state"] = "failed"
                     state._downloads[repo]["error"] = validation_error
                     state.add_log("library", "error", validation_error)
+                    report_end(state, state._downloads[repo])
                 return
             # A pinned ``*.gguf_file`` (FU-540) gets its ``.gguf`` link now, so the library lists it at once.
             if text_patterns or selection is not None:
@@ -543,6 +564,7 @@ def _start_reserved(
                     return
                 state._downloads[repo]["state"] = "completed"
                 state._downloads[repo]["progress"] = 1.0
+                state._downloads[repo].pop("retrying", None)
                 state._downloads[repo]["downloadedGb"] = downloaded_gb_local
                 if downloaded_gb_local > 0:
                     current_total = state._downloads[repo].get("totalGb")
@@ -554,6 +576,7 @@ def _start_reserved(
                         )
                 state._library_cache = None
                 state.add_log("library", "info", f"Download completed: {repo}")
+                report_end(state, state._downloads[repo])
         except Exception as exc:
             with state._lock:
                 if state._download_tokens.get(repo) != download_token:
@@ -564,9 +587,11 @@ def _start_reserved(
                     _friendly_hf_download_error(repo, str(exc)),
                 )
                 state._downloads[repo]["error"] = friendly_error
+                state._downloads[repo].pop("retrying", None)
                 state.add_log(
                     "library", "error", f"Download failed for {repo}: {friendly_error}"
                 )
+                report_end(state, state._downloads[repo])
         finally:
             stop_progress.set()
             monitor.join(timeout=1.0)
@@ -707,6 +732,7 @@ def cancel_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
             return {"repo": repo, "state": "not_found"}
         current["state"] = "cancelled"
         current["error"] = None
+        current.pop("retrying", None)
         current["downloadedGb"] = downloaded_gb
         total = current.get("totalGb")
         if isinstance(total, (int, float)) and total > 0:
@@ -716,6 +742,23 @@ def cancel_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
         state.add_log("library", "info", f"Download paused: {repo}")
         return current
     return {"repo": repo, "state": "not_found"}
+
+
+def stop_downloads(state: ChaosEngineState) -> None:
+    """The backend ends: end its download processes too, or they write on without anyone who can stop them (MS-09).
+    It runs in a signal handler as well, so it waits for no lock."""
+    for repo in list(state._download_tokens):
+        state._download_cancel[repo] = True
+    running = list(state._download_processes.values())
+    voice = sys.modules.get("backend_service.voice_clone")
+    if voice is not None:
+        running += voice.stop_downloads()
+    for process in running:
+        if process.poll() is None:
+            with suppress(OSError):
+                process.terminate()
+    for process in running:
+        stop_process(process, wait_s=2.0, after_kill_s=1.0)
 
 
 def delete_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:

@@ -81,6 +81,10 @@
       "title": "Prontidão do backend",
       "ready": null,
       "missing": null
+    },
+    "download": {
+      "finished": "Download concluído",
+      "failed": "Falha no download"
     }
   },
   "recommendation": {

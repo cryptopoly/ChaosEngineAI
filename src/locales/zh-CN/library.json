@@ -206,7 +206,7 @@
       "generate": "生成",
       "openHuggingFace": "在 Hugging Face 上打开",
       "huggingFace": "Hugging Face",
-      "settings": "设置"
+      "settings": "首选项"
     },
     "trackedOnly": {
       "tooltip": "正在关注上游 — 该系列在工作室中的运行尚未接入。目录条目仅供了解，下载后也无法在工作室中使用。",
@@ -339,11 +339,11 @@
       "bestFit": "最适合",
       "bestFitTitle": "本机在此系列中的首选：能舒适放入的最新版本。",
       "estimated": "估算",
-      "estimatedNote": null,
+      "estimatedNote": "根据模型大小估算，并非实测。",
       "estimatedShort": "估算",
       "fits": "可放入",
       "measured": "实测",
-      "measuredNote": null,
+      "measuredNote": "在此类电脑上实际运行测得。",
       "numbers": "需要约 {need} GB，本机可用 {usable} GB。",
       "tight": "紧张",
       "unknown": "不适合本机",
@@ -432,12 +432,12 @@
       },
       "favourite": "收藏",
       "searchPlaceholderHub": "在此和 Hugging Face 上搜索模型，或粘贴 owner/repo 或 huggingface.co 链接...",
-      "newThreadShort": null,
+      "newThreadShort": "对话",
       "scan": {
         "again": "重新扫描",
         "running": "正在扫描...",
         "done": "扫描完成：磁盘上有 {total} 个聊天模型，新增 {added} 个，{gone} 个已不存在。",
-        "away": "现在无法打开 {folder}，因此之前在其中找到的 {count} 个模型未列出。请重新连接该驱动器，或在设置中更改文件夹。"
+        "away": "现在无法打开 {folder}，因此之前在其中找到的 {count} 个模型未列出。请重新连接该驱动器，或在首选项中更改文件夹。"
       },
       "subtitleSearch": "本机 {total} 个模型中显示 {shown} 个 · Hugging Face 上 {hub} 个仓库 · 已安装 {installed} 个 · 磁盘占用 {size}"
     },
@@ -463,7 +463,7 @@
         "downloads": "下载量",
         "likes": "点赞",
         "updated": "更新时间",
-        "bestShort": null
+        "bestShort": "推荐大小"
       },
       "onDisk": "在磁盘上",
       "noDetails": "暂无详情。",
@@ -565,22 +565,22 @@
     "released": "发布于 {date}"
   },
   "size": {
-    "unknown": null,
-    "onDisk": null,
-    "download": null,
-    "weights": null,
-    "withCompanions": null,
-    "fullRepo": null,
-    "peak": null
+    "unknown": "未知",
+    "onDisk": "磁盘占用 {size}",
+    "download": "{size} 下载",
+    "weights": "{size} 权重",
+    "withCompanions": "模型 + 配套文件共 {size} GB",
+    "fullRepo": "完整仓库 {size}",
+    "peak": "峰值约 {size}"
   },
   "sourceKind": {
-    "file": null,
-    "directory": null,
-    "hfCache": null
+    "file": "文件",
+    "directory": "目录",
+    "hfCache": "HF 缓存"
   },
   "familyDetail": {
-    "params": null,
-    "memory": null,
-    "context": null
+    "params": "{n}B 参数",
+    "memory": "约 {n} GB RAM",
+    "context": "上下文 {n}"
   }
 }

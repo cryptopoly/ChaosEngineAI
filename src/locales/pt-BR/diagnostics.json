@@ -3,14 +3,14 @@
   "subtitleSnapshot": "Snapshot do sistema para resolução de problemas. Copie o markdown para compartilhar com o suporte quando algo der errado.",
   "accelerators": {
     "title": "Aceleradores",
-    "subtitle": null,
-    "subtitleWindows": null
+    "subtitle": "Acelerações opcionais para a inferência de imagem, vídeo e chat.",
+    "subtitleWindows": "Acelerações opcionais para a inferência de imagem, vídeo e chat, e a ponte WSL."
   },
   "diskUsage": {
     "title": "Uso de disco",
     "subtitle": "Quais repositórios de modelos ocupam espaço, para você saber o que excluir.",
-    "topTitle": null,
-    "topHint": null,
+    "topTitle": "Maiores pastas de modelos",
+    "topHint": "Lista as 20 maiores pastas de modelos dos seus diretórios de modelos.",
     "scanning": "Escaneando…",
     "rescan": "Escanear de novo",
     "scan": "Escanear uso de disco",

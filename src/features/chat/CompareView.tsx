@@ -715,14 +715,18 @@ export function CompareView({
       && actualSpeculativeMode !== "Off"
       && actualSpeculativeMode !== "Requested, no compatible draft"
       && !tensorfoldFellBack(metrics?.runtimeNote);
+    // The mode that only says that it is speculative needs no "Speculative:" before it.
+    const speculativeText = (mode: string) => mode === "Speculative decoding"
+      ? runtimeValueText(mode)
+      : t("compareView.speculative", { mode: runtimeValueText(mode), defaultValue: "Speculative: {mode}" });
     const speculativeSummary = speculativeActive
       ? [
-          t("compareView.speculative", { mode: runtimeValueText(actualSpeculativeMode), defaultValue: "Speculative: {mode}" }),
+          speculativeText(actualSpeculativeMode),
           draftModel ? t("compareView.draft", { model: draftModel, defaultValue: "draft {model}" }) : null,
           metrics?.dflashAcceptanceRate != null ? t("compareView.accepted", { value: number(metrics.dflashAcceptanceRate), defaultValue: "{value} avg accepted" }) : null,
         ].filter(Boolean).join(" · ")
       : requestedSpecMode && requestedSpecMode !== "Off" && runtimeWarning
-        ? t("compareView.speculative", { mode: runtimeValueText(requestedSpecMode), defaultValue: "Speculative: {mode}" })
+        ? speculativeText(requestedSpecMode)
         : null;
     const showLatestButton = !atBottom && (
       Boolean(modelState.text)

@@ -17,7 +17,7 @@
     "body": "融合アテンションは、選択したバックエンドが対応している場合に最適化されたアテンションカーネルを使用します。スループットを向上させオーバーヘッドを削減できますが、互換性のため標準アテンションパスを好むモデル/バックエンドの組み合わせもあります。"
   },
   "speculativeNote": {
-    "prose": null
+    "prose": "コードや推論、入力を繰り返す返信が速くなります。物語などの自由な文章では、使わない場合より遅くなることがあります。"
   },
   "dflash": {
     "tooltip": "DFlash 投機的デコーディング:3-5 倍高速な生成。温度 0 では、使わない場合と同じ返答になります。",
@@ -41,9 +41,9 @@
     "treeBudgetTooltip": "DDTree: ツリー型の投機的デコーディング。0 = 線形 DFlash、0 より大きい値 = 複数のドラフト経路を並列に探索して受理率を高めます。",
     "treeBudgetLabel": "ツリー予算（DDTree）",
     "reason": {
-      "llamaCpp": null,
-      "install": null,
-      "noDraft": null
+      "llamaCpp": "DFlash は llama.cpp モデルに対応していません。MLX または vLLM のモデルを使ってください。",
+      "install": "有効にするには dflash-mlx（Apple Silicon）または dflash（CUDA）をインストールしてください。",
+      "noDraft": "このモデル用の DFlash ドラフトモデルはありません。対応ファミリー: Qwen3/3.5/3.6、LLaMA 3.1、gpt-oss、Kimi。"
     }
   },
   "presets": {
@@ -63,7 +63,7 @@
       "label": "最小メモリ",
       "hint": "小さな q4_0 キャッシュ"
     },
-    "custom": null
+    "custom": "カスタム設定: 一致するプリセットはありません。"
   },
   "sliders": {
     "context": "コンテキスト",
@@ -215,16 +215,16 @@
     "finishedAt": "終了: {time}",
     "waitingForOutput": "(出力を待機中)",
     "currentStep": "いま: {step}",
-    "cancel": null,
-    "cancelling": null,
-    "noOutput": null,
-    "resolverOmitted": null,
+    "cancel": "キャンセル",
+    "cancelling": "キャンセル中...",
+    "noOutput": "(出力なし)",
+    "resolverOmitted": "[pip リゾルバーの警告は省略しました。インストールコマンドは正常に終了しました]",
     "step": {
-      "noInstaller": null,
-      "buildTurbo": null,
-      "installPython": null,
-      "requestFailed": null,
-      "request": null
+      "noInstaller": "インストーラーが設定されていません",
+      "buildTurbo": "llama-server-turbo をビルド",
+      "installPython": "Python パッケージをインストール",
+      "requestFailed": "インストールのリクエストに失敗しました",
+      "request": "ChaosEngineAI のインストールリクエスト"
     }
   },
   "strategyCard": {
@@ -242,7 +242,7 @@
     "badgeCpuOnly": "CPU 専用ビルド",
     "cpuOnlyNote": "llama-server-turbo は CUDA なしでビルドされているため、GPU が一覧に出ず、すべてのトークンが CPU で処理されます。NVIDIA GPU を使うには、CUDA ツールキットをインストールして再ビルドしてください。",
     "rebuildWithCuda": "CUDA で再ビルド",
-    "getTurbo": null
+    "getTurbo": "入手方法"
   },
   "moeOffload": {
     "label": "システム RAM 上のエキスパート",
@@ -271,8 +271,8 @@
     "body": "モデルのビジョンプロジェクターを読み込み、添付した画像を読めるようにします。テキストのチャットではオフにしてください。プロジェクターが GPU メモリを使うため、大きなモデルの多くの部分が CPU で動くことがあり、読み込んだ状態では返信が 10〜30 % 遅くなりました。"
   },
   "stopped": {
-    "note": null,
-    "log": null,
-    "hint": null
+    "note": "ローカル API サービスは停止しています。",
+    "log": "API サービスを停止しました。",
+    "hint": "ローカル API を復帰させるには「再起動」を使ってください。"
   }
 }

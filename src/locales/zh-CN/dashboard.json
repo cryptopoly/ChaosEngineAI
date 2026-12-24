@@ -54,7 +54,7 @@
       "stop": "停止",
       "noneRunning": "没有运行中的进程"
     },
-    "lastUpdated": null
+    "lastUpdated": "后端没有响应。上次更新：{time}。"
   },
   "hardwareFit": {
     "title": "硬件适配",
@@ -66,7 +66,7 @@
   },
   "activityFeed": {
     "title": "活动源",
-    "subtitle": null,
+    "subtitle": "应用最近做了什么，最新的在最前。",
     "now": "刚刚"
   },
   "activity": {
@@ -79,8 +79,8 @@
     },
     "backendReadiness": {
       "title": "后端就绪状态",
-      "ready": null,
-      "missing": null
+      "ready": "对话引擎已就绪",
+      "missing": "未就绪：{missing}"
     },
     "download": {
       "finished": "下载完成",

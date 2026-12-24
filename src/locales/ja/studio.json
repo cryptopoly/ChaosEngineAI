@@ -49,7 +49,7 @@
       "update": "mflux エンジンをアップデート",
       "install": "mflux エンジンをインストール"
     },
-    "checkingModels": null
+    "checkingModels": "モデルを確認中…"
   },
   "video": {
     "negativePrompt": "ネガティブプロンプト",
@@ -125,9 +125,9 @@
     "restartBackendToActivate": "有効化するにはバックエンドを再起動してください",
     "installing": "インストール中...",
     "installGpuRuntime": "GPU ランタイムをインストール",
-    "gpuRuntimeNeed": null,
-    "gpuRuntimeDetails": null,
-    "gpuRuntimeParts": null
+    "gpuRuntimeNeed": "画像の作成には画像エンジン（約 2.5 GB）が必要です。インストールは一度だけで、ご自身のフォルダーに入るため、アプリを更新しても残ります。",
+    "gpuRuntimeDetails": "詳細",
+    "gpuRuntimeParts": "画像エンジンは torch、diffusers、accelerate、transformers で構成されています。アプリの実行中にインストールしたエンジンは、「バックエンドを再起動」で使えるようになります。"
   },
   "imageStudio": {
     "generateTitle": {
@@ -335,7 +335,7 @@
       "busy": "ビジー…",
       "dangerLevel": "この設定ではバックエンドがクラッシュする可能性が高いです。警告を確認したうえで、実行見積もりの「それでも実行」にチェックを入れるか、解像度・フレーム数・モデルを下げてください。",
       "lipSyncLength": "リップシンクには {min} ~ {max} 秒のクリップが必要です。クリップの長さを変更してください。",
-      "noneInstalled": null
+      "noneInstalled": "動画モデルがインストールされていません。"
     },
     "generateTitle": "このクリップの生成を開始します。",
     "memory": {
@@ -595,7 +595,7 @@
       "empty": "保存された生成物、フィルター、クイック再利用アクション"
     },
     "actions": {
-      "openStudio": null
+      "openStudio": "スタジオを開く"
     },
     "toolbar": {
       "searchPlaceholder": "プロンプト、モデル、ランタイムメモ",
@@ -732,12 +732,12 @@
       "thisModel": "このモデル"
     },
     "trackedFamily": {
-      "provider": null,
-      "imageHeadline": null,
-      "videoHeadline": null,
-      "imageSummary": null,
-      "videoSummary": null,
-      "updated": null
+      "provider": "コミュニティ",
+      "imageHeadline": "コミュニティと追跡中の画像モデル",
+      "videoHeadline": "厳選カタログにない追跡中の動画モデル",
+      "imageSummary": "ChaosEngineAI が追跡しているその他の画像モデル",
+      "videoSummary": "ChaosEngineAI が追跡しているその他の動画モデル",
+      "updated": "追跡中"
     }
   },
   "voice": {
@@ -750,8 +750,8 @@
       "checkedOkAt": "インストール済み、確認済み（{time}）",
       "troubleshoot": "トラブルシューティング",
       "reinstallSmall": "再インストール",
-      "progressStep": null,
-      "progressLabel": null,
+      "progressStep": "{step}（ステップ {index} / {total}） · {percent}%",
+      "progressLabel": "音声セットアップの進捗",
       "waiting": "実行中の読み上げまたは文字起こしが終わるのを待っています。長い文字起こしには何分もかかることがあります。"
     },
     "models": {
@@ -840,8 +840,8 @@
       "kokoroAddHint": "音声セットアップ > パーツを選ぶ でチェックを入れてください。",
       "naturalNeedsGpu": "ナチュラルボイスには音声 GPU パーツが必要です。音声セットアップ > パーツを選ぶ でチェックを入れてください。",
       "macOnlySummary": "Apple Silicon Mac 向けのモデル {count} 個",
-      "macOnlyNote": "この PC では動作しないため、読み上げと音声の一覧から除外されています。",
-      "macOnlyNoteVoices": "この PC では動作しないため、これらのモデルと {voices} 個の音声は読み上げと音声の一覧から除外されています。",
+      "macOnlyNote": "この PC では動作しないため、「読み上げ」と「ボイス」から除外されています。",
+      "macOnlyNoteVoices": "この PC では動作しないため、これらのモデルと {voices} 個の音声は「読み上げ」と「ボイス」から除外されています。",
       "licenceName": {
         "Apache-2_0": "Apache 2.0",
         "MIT": "MIT",
@@ -892,7 +892,7 @@
     },
     "voices": {
       "addChinese": "中国語（北京語）のボイスを追加",
-      "listTitle": "音声",
+      "listTitle": "ボイス",
       "designCard": "ボイスをデザイン",
       "moreCard": "ボイスを追加",
       "filter": "表示",
@@ -930,13 +930,13 @@
       "kokoroMissing": "Kokoro のクイックボイスはインストールされていません。音声セットアップ > パーツを選ぶ でチェックを入れてください（約 330 MB）。",
       "openModels": "音声モデルを開く",
       "macOnlyHidden": "Apple Silicon Mac 向け音声モデルの音声 {count} 個は、この PC では動作しないため表示されません。",
-      "openLanguage": null,
+      "openLanguage": "{language}: {count, plural, other {# 種類のボイス}}",
       "designMacOnly": "ボイスデザインには、Apple シリコンの Mac または NVIDIA GPU が必要です。",
       "backupNoteVoice": "選択したボイスが読み上げできない場合（モデルが未ダウンロード、または読み込みに失敗した場合）は、バックアップボイスの {name} が代わりに読み上げ、チャットでその旨をお知らせします。",
       "backupNoteNone": "バックアップボイスが設定されていません。選択したボイスが読み上げできない場合、ボイスを切り替えず、読み上げと通話にエラーが表示されます。",
       "useNameInSpeak": "読み上げで {name} を使う",
       "inSpeak": "読み上げで使用中",
-      "subtitleCatalogue": "このコンピューターにあるすべてのボイス。チャットで使うボイスは、チャットの「ボイス」で選びます。",
+      "subtitleCatalogue": "このコンピューターにあるすべてのボイス。チャットで使うボイスは、チャットの「音声」で選びます。",
       "closeClone": "閉じる"
     },
     "settings": {
@@ -1108,8 +1108,8 @@
       "speedNeedsFfmpeg": "このボイスの速度を変えるには ffmpeg が必要ですが、インストールされていません。設定 > アクセラレータでインストールしてください。",
       "pitchNeedsFfmpeg": "ピッチを変えるには ffmpeg が必要ですが、インストールされていません。設定 > アクセラレータでインストールしてください。",
       "recent": "最近のクリップ",
-      "emptyTakes": null,
-      "emptyRunning": null,
+      "emptyTakes": "作成したクリップはここに表示されます。テキストを入力して「音声を生成」を押してください。クリップはすべてライブラリにも保存されます。",
+      "emptyRunning": "完成したクリップはここに表示されます。",
       "can": {
         "speed": "速度",
         "style": "スタイル",
@@ -1124,7 +1124,7 @@
       "summarySeed": "シード {n}",
       "summaryRandomSeed": "ランダムシード",
       "summaryGuidance": "サンプルに忠実 {n}",
-      "noVoiceYet": null,
+      "noVoiceYet": "読み上げに使えるボイスがまだありません。音声セットアップでクイックボイスが選ばれておらず、ナチュラルボイスのモデルもダウンロードされていません。ナチュラルボイスのモデルをダウンロードするか、音声セットアップ > パーツを選ぶ でクイックボイスにチェックを入れてください（約 330 MB）。",
       "modelsNeed": "これらの音声には、Apple シリコンの Mac または NVIDIA GPU が必要です。",
       "needsMacOrNvidia": "Apple シリコンの Mac または NVIDIA GPU が必要です。"
     },
@@ -1142,8 +1142,8 @@
     "studio": {
       "title": "音声スタジオ",
       "openModels": "音声モデルを開く",
-      "voicesTask": null,
-      "library": null
+      "voicesTask": "ボイス",
+      "library": "ライブラリ"
     },
     "savedToLibrary": "ライブラリに保存しました",
     "saveToLibrary": "ライブラリに保存",
@@ -1343,7 +1343,7 @@
       "quickNoteAddon": "Kokoro は音声ランタイムのアドオンです。高速で 1 GB 未満、速度のみに対応。{languages} 言語で {count} 種類のボイス。",
       "cloneVoice": "ボイスをクローン",
       "cloneVoiceDetail": "10〜20 秒の録音から作成します。最初に許可の確認が必要です。",
-      "cloneVoiceOpen": null
+      "cloneVoiceOpen": "「ボイス」を開く"
     },
     "chatCalls": {
       "cost": "最初の音声 {warm} 秒（コールド時 {cold} 秒）、{memory} GB",
@@ -1363,7 +1363,7 @@
       "troubleshootBody": "再インストールは全体をもう一度インストールします。削除するとディスク容量が解放され、再インストールするまで音声入力、読み上げ、通話、音声スタジオは停止します。",
       "updateFeatures": "チャットの音声通話と文字起こしの話者ラベルのために音声ランタイムを更新します（モデル約 40 MB を追加。1〜2 分）。",
       "workerOnly": "音声ワーカーのみ。モデルはまだありません",
-      "removeConfirmSetup": "音声ランタイム{size}を削除しますか？再インストールするまで、音声入力、読み上げ、音声通話、ボイススタジオは動作しません。ダウンロード済みの音声認識モデルと音声モデル、クローンボイス、ライブラリは残ります。",
+      "removeConfirmSetup": "音声ランタイム{size}を削除しますか？再インストールするまで、音声入力、読み上げ、音声通話、音声スタジオは動作しません。ダウンロード済みの音声認識モデルと音声モデル、クローンボイス、ライブラリは残ります。",
       "updateTorch": "この音声ランタイムの PyTorch {version} では、英語のクイックボイスとクローンボイスが使えません。更新すると、動作するバージョンに戻ります。"
     },
     "chatVoices": {
@@ -1486,10 +1486,10 @@
       "someMissing": "音声セットアップ: ダウンロードが必要なタスクがまだあります。開いてインストールしてください",
       "readyChip": "ボイス設定完了",
       "partFor": {
-        "kokoro": null,
-        "chinese": null,
-        "speech-gpu": null,
-        "stt-gpu": null
+        "kokoro": "チャットの返信の読み上げと通話に使う高速なボイスです。設定できるのは速度だけです。",
+        "chinese": "クイックボイスに中国語（普通話）を追加します。",
+        "speech-gpu": "自然なボイスのモデルを NVIDIA GPU で動かします。より生き生きした音声、ボイスのクローン、説明文からの新しいボイスの作成ができます。",
+        "stt-gpu": "大きめの音声入力モデルを NVIDIA GPU で動かし、より正確に文字にします。"
       }
     },
     "errorActions": {
@@ -1506,19 +1506,19 @@
       "retry": "再試行"
     },
     "wav": {
-      "notWav": null,
-      "mono16": null,
-      "noAudio": null,
-      "rates": null
+      "notWav": "WAV ファイルではありません。",
+      "mono16": "対応しているのはモノラル 16 ビットの WAV だけです。",
+      "noAudio": "この WAV ファイルには音声データがありません。",
+      "rates": "パートごとにサンプルレートが異なります。"
     }
   },
   "residentChatModelNote": "読み込み済みのチャットモデルがこのメモリのうち約 {gb} GB を使用しています。アンロードするとその分が解放されます。",
-  "residentChatModelsNote": null,
+  "residentChatModelsNote": "読み込み済みのチャットモデル {count} 個が、このメモリのうち約 {gb} GB を使用しています。アンロードするとその分が解放されます。",
   "mediaStudioBoosters": {
     "title": "パフォーマンス向上機能",
     "forModel": "{model} 向け",
     "selectedModelFallback": "選択中のモデル",
-    "failed": null
+    "failed": "インストールコマンドが 0 以外の終了コードで終了しました。"
   },
   "torchUpgradePill": {
     "attempt": {
@@ -1598,7 +1598,7 @@
   },
   "advice": {
     "betterTight": "より良いが、ここでは余裕が少ない: {model}。",
-    "betterOptions": null,
+    "betterOptions": "より良い選択肢: {count}",
     "wordsOnly": "言葉のみ: 画像は使えません",
     "takesLook": "画像を受け取る: キャラクターの見た目を保つ(最大 {max} 枚)",
     "takesRedraw": "画像を 1 枚受け取って描き直す: キャラクターを新しいシーンに引き継げません",
@@ -1797,7 +1797,7 @@
       "random": "ランダム"
     },
     "lyricsModelAdvice": "{name} は歌詞を歌わないことがよくあります。ACE Music V1 Flash は歌います。ミュージック > モデルで、本体とそのパックをインストールしてください。",
-    "lyricsModelAdviceReady": null,
+    "lyricsModelAdviceReady": "{name} は歌詞を歌わないことがよくあります。ACE Music V1 Flash は歌います。",
     "artistWarning": "アーティスト名を入れると、そのスタイルのコピーになることがあります。代わりに音そのものを描写してください。",
     "cancel": "キャンセル",
     "cancelling": "キャンセル中…",
@@ -1889,8 +1889,8 @@
       "needDownload": "「ミュージックモデル」から {name} をダウンロードしてください（約 {size} GB）。先に Hugging Face でライセンスに同意してください。",
       "needTextEncoder": "サウンドモデルにテキストエンコーダーがありません。「ミュージックモデル」からもう一度ダウンロードしてください。",
       "needPack": "サウンドには小さなパック（約 1 GB）も必要です。「ミュージックモデル」からインストールしてください。",
-      "needPackCuda": "サウンドには、NVIDIA ビルドの PyTorch を含むパック (約 {size} GB) も必要です。音楽とオーディオのモデルからインストールしてください。",
-      "needLicenceStableAudio3": "{name} を使うには、先にそのライセンスと、テキストエンコーダーの Gemma 利用規約への同意が必要です。音楽とオーディオのモデルを開いて確認してください。",
+      "needPackCuda": "サウンドには、NVIDIA ビルドの PyTorch を含むパック (約 {size} GB) も必要です。「ミュージックモデル」からインストールしてください。",
+      "needLicenceStableAudio3": "{name} を使うには、先にそのライセンスと、テキストエンコーダーの Gemma 利用規約への同意が必要です。「ミュージックモデル」を開いて確認してください。",
       "prompt": "サウンドを説明",
       "placeholder": "重い木のドアがきしみながら開く、近接マイク",
       "english": "英語が最も適しています。効果音とループ向けで、歌や音声には向きません。",
@@ -1920,7 +1920,7 @@
       "title": "音楽モデルのファイルをコピーする必要があります",
       "why": "この PC では、ダウンロードしたモデルファイルから音楽フォルダーへのリンクが許可されなかったため、{count} 個のファイル ({size} GB) をコピーする必要があります。追加のディスク容量が必要ですが、実行は一度だけです。",
       "wayDeveloper": "開発者モード (Windows の設定 > システム > 開発者向け) をオンにして、リンクを許可してください。",
-      "wayFileSystem": null,
+      "wayFileSystem": "このファイルシステムはリンクに対応していません（exFAT や FAT32 のドライブなど）。リンクに対応したドライブにモデルキャッシュを置いてください。",
       "waySameDrive": "または、モデルキャッシュをアプリのデータと同じドライブ ({targetDrive}) に置いてください。",
       "button": "今すぐコピー ({size} GB、約 {minutes} 分)",
       "resume": "もう一度コピー ({size} GB、約 {minutes} 分)",
@@ -1940,7 +1940,7 @@
       "useDefault": "既定に戻す",
       "note": "タイトル名のコピーもこのフォルダに保存されます。",
       "libraryOnly": "ミュージックライブラリのみ",
-      "change": null
+      "change": "変更…"
     },
     "aceMusicTime": "この時間は ACE Music の開発元が M5 Max で計測したものです。ほかの Mac ではもっと長くかかり、10 倍以上かかるものもあります。"
   },
@@ -2063,11 +2063,11 @@
       "takeClip": "ショット {shot}、テイク {take}: クリップ",
       "otherProjects": "ほかのプロジェクトとギャラリー",
       "titleNamed": "ショット {n}: {title}",
-      "endFrameNone": null,
-      "endFrameSet": null,
-      "unsaved": null,
-      "vocalNone": null,
-      "vocalSet": null
+      "endFrameNone": "なし: クリップは動きの流れのまま終わります",
+      "endFrameSet": "設定済み: クリップはこの画像で終わります",
+      "unsaved": "まだ保存されていません",
+      "vocalNone": "なし: 通常のクリップ",
+      "vocalSet": "添付済み: 口の動きがこれに合います"
     },
     "loading": "プロジェクトを読み込み中…",
     "makeOne": "このショットを作成",
@@ -2078,7 +2078,7 @@
     "reload": "再読み込み",
     "shot": {
       "lock": "このショットをロック",
-      "lockedNote": "ロックされたショットは「ショットを作成」の対象外になります。",
+      "lockedNote": "このショットはロックされています。変更や作成をするにはロックを解除してください。",
       "menu": {
         "import": "素材をインポート"
       },
@@ -2272,7 +2272,7 @@
       "removeColour": "色 {colour} を削除",
       "use": {
         "auto": "自動",
-        "autoBody": null,
+        "autoBody": "静止画のモデルが対応していれば、キャストの画像ができるまで参照画像として使います。それ以外はプロンプトに言葉で入ります。",
         "off": "オフ",
         "offBody": "スタイルは保持しますが、ショットには適用しません。",
         "words": "常に言葉として",
@@ -2338,9 +2338,9 @@
       "variationsHint": "「バリエーション」でこのショットのテイクを表示します。",
       "morePictures": "画像をさらに作る…",
       "moreClips": "クリップをさらに作る…",
-      "keys": null,
-      "orderNeedsTwo": null,
-      "orderSame": null
+      "keys": "キー操作",
+      "orderNeedsTwo": "ショットが 2 つ必要です",
+      "orderSame": "すでにボードの順番です"
     },
     "pause": {
       "pause": "一時停止",
@@ -2362,7 +2362,7 @@
         "capRequest": "ショットは最大 {n} 秒です（依頼どおり）。",
         "confirmBody": "{n, plural, other {# ショット}} にはテイクがあり、ボードから外れます。元に戻すと戻ります。",
         "discard": "破棄",
-        "replaceNote": "これらは、ボード上の {n, plural, other {# ショット}} を置き換えます。「プロンプトを保持」を選ぶと、ショット 1 は現在のショット 1 のプロンプトを保持し、以下同様です。元に戻すと古いショットが戻ります。",
+        "replaceNote": "これらは、ボード上の {n, plural, other {# ショット}} を置き換えます。ショット 1 は現在のショット 1 のプロンプトを引き継ぎ、以下同様です。元に戻すと古いショットが戻ります。",
         "title": "カットプラン: {time} の間に {n, plural, other {# ショット}}",
         "use": "{n, plural, other {これら # ショットを使う}}",
         "useSinging": "{n, plural, other {これら # ショットを使い、それぞれにボーカルを割り当てる}}"
@@ -2546,7 +2546,7 @@
         "stopped": "停止",
         "inProgress": "進行中"
       },
-      "metaLength": null
+      "metaLength": "{shots, plural, other {# ショット}} · {length} · {format}"
     },
     "deleteBody": "{name} と、そのフォルダ内のすべてのテイク、静止画、サウンドが削除されます。この操作は取り消せません。",
     "deleteFailed": "プロジェクトを削除できませんでした。",
@@ -2597,7 +2597,7 @@
     "openNamed": "{name} を開く",
     "moreActionsFor": "{name} のその他の操作",
     "editOwn": "自分のファイルを編集",
-    "yours": null
+    "yours": "あなたのプロジェクト"
   },
   "storyboard": {
     "cancel": "キャンセル",
@@ -2700,7 +2700,7 @@
       "shapeLine": "{shape} · {width} × {height} px(概要での設定)",
       "changeShape": "別の画面比で書き出す",
       "reframeWarn": "画面比を変えると映画全体が変わります。ショットは作り直さず書き出し時にフレームを付け直すため、各画像の端が切り取られるか余白が付きます。",
-      "changed": null
+      "changed": "この書き出しのあとに映画が変更されました。変更を反映するには、もう一度書き出してください。"
     },
     "importAudio": "オーディオをインポート",
     "importAudioPath": "オーディオファイルのパス",
@@ -2821,8 +2821,8 @@
     "delete": "削除",
     "deleteSelected": "選択項目を削除（{n}）",
     "empty": "まだ音楽がありません。曲を説明して「曲を作成」を押してください。",
-    "emptySounds": "効果音はまだありません。スタジオで「効果音」に切り替えて、説明を入力してください。",
-    "emptyTracks": "曲のトラックはまだありません。スタジオでトラックを説明し、「トラックを作成」を押してください。",
+    "emptySounds": "効果音はまだありません。スタジオで「サウンド」に切り替えて、説明を入力してください。",
+    "emptyTracks": "曲のトラックはまだありません。スタジオでトラックを説明し、「曲を作成」を押してください。",
     "filter": {
       "anyTag": "すべてのタグ",
       "tag": "タグ"
@@ -2885,7 +2885,7 @@
       "firstRun": "ミュージックモデルを選んで始めましょう。{name}（{size}、{licence}）はこのマシンに合っています。",
       "firstRunAction": "{name} をダウンロード",
       "installed": "ミュージックモデルがまだインストールされていません。利用可能なモデルから選んでダウンロードしてください。",
-      "filmPick": null
+      "filmPick": "「{film}」の音楽は {name}（{size}、{licence}）で作ります。"
     },
     "filter": {
       "commercialOnly": "商用可",
@@ -2990,8 +2990,8 @@
         "unknown": "不明",
         "link": "ソース"
       },
-      "ready": null,
-      "details": null
+      "ready": "準備完了",
+      "details": "詳細"
     }
   },
   "galleryProject": {
@@ -3035,7 +3035,7 @@
       "captionsBoth": "{n, plural, other {# 件の字幕}}。映像に焼き込み、SRT ファイルとしても書き出します。",
       "captionsBurn": "{n, plural, other {# 件の字幕}}。映像に焼き込みます。",
       "captionsSrt": "{n, plural, other {# 件の字幕}}。SRT ファイルとして書き出します。",
-      "captionsUnused": "{n, plural, other {# 件の字幕}}は書き出されません: 下の SRT ファイルまたは焼き込みにチェックを入れてください。",
+      "captionsUnused": "{n, plural, other {# 件の字幕}}は書き出されません: 下の「SRT ファイル」または「映像に焼き込む」にチェックを入れてください。",
       "loudness": "音声は {lufs} LUFS に揃えます。",
       "loudnessOff": "音声はミックスのままです (ラウドネス目標なし)。",
       "upscale": "最後に {size} へ拡大します。画素は増えますが、細部は増えません。"
@@ -3066,7 +3066,7 @@
     },
     "goToShotLabel": "ショット {n} へ移動",
     "goToShot": "ショットへ移動",
-    "progressLength": null
+    "progressLength": "{shots, plural, other {# ショット}} · クリップあり {clips} · 静止画のみ {stills} · 古い {stale} · {length}"
   },
   "picker": {
     "adding": "画像を追加しています…",
@@ -3077,7 +3077,7 @@
     "pastePath": "代わりにパスを貼り付ける",
     "pathLabel": "画像のパス",
     "searchGallery": "画像ギャラリーを検索",
-    "shotPicture": null,
+    "shotPicture": "ショット {shot} · 画像 {picture}",
     "source": {
       "gallery": "画像ギャラリー",
       "shot": "ショットから",
@@ -3120,7 +3120,7 @@
     },
     "tabsLabel": "プロジェクト",
     "settings": {
-      "onOverview": null
+      "onOverview": "「概要」の映画設定"
     }
   },
   "templates": {
@@ -3386,11 +3386,11 @@
       "label": "{path} に保存",
       "change": "フォルダーを変更…",
       "reset": "既定を使う",
-      "group": null,
-      "defaultSummary": null
+      "group": "出力先",
+      "defaultSummary": "動画フォルダー"
     },
     "header": {
-      "gallery": null
+      "gallery": "ギャラリー"
     }
   },
   "guide": {
@@ -3536,7 +3536,7 @@
   },
   "imageUpscale": {
     "action": "アップスケール…",
-    "upscaleThis": null,
+    "upscaleThis": "これをアップスケール",
     "actionFile": "画像をアップスケール…",
     "title": "画像をアップスケール",
     "intro": "より大きく鮮明なコピーを作り、ギャラリーに保存します。元の画像はそのままです。",
@@ -3559,7 +3559,7 @@
     "madeFrom": "{width} x {height} の {scale} 倍",
     "engineMissing": "拡大処理は {engine} エンジンで動きますが、まだインストールされていません。",
     "engineNoBuild": "拡大処理は {engine} で動きますが、このコンピューターにはアプリからインストールできません。{reason}",
-    "engineDetails": null
+    "engineDetails": "詳細"
   },
   "viewer": {
     "open": "拡大して開く",
@@ -3590,7 +3590,7 @@
       "offline": "アプリのエンジンが応答するまで、開始はオフです。",
       "short": "開始するには、もう少し書いてください。"
     },
-    "openHint": "入力した言葉を概要にして、映画の概要画面を開きます。指示するまで何も生成されません。",
+    "openHint": "入力した言葉をブリーフにして、映画の概要画面を開きます。指示するまで何も生成されません。",
     "unnamed": "短編映画"
   },
   "lead": {
@@ -3901,7 +3901,7 @@
       "exportedPart": "書き出し済み、{n} 件を除外",
       "making": "作成中",
       "paused": "一時停止中",
-      "noBrief": null
+      "noBrief": "ブリーフなし"
     },
     "cast": {
       "add": "キャラクターを追加",
@@ -4046,7 +4046,7 @@
         "segment": "ショット {n}: {seconds} 秒",
         "stuckShort": "どのショットも最長（{cap} 秒）です。映像を長くするには、ショットを追加するか延長してください。",
         "clipsChange": "{n, plural, other {振り分けると、クリップのある # 件のショットの長さが変わります。後でクリップを作り直してください。}}",
-        "made": null
+        "made": "（作成済み {n} 秒）"
       },
       "needBrief": "まず概要で映画について少し書いてください。",
       "writingShots": "ショットを書いています…",
@@ -4057,8 +4057,8 @@
       "landedRedo": "新しいショット: {n} ショット、{seconds} 秒。自由に変更できます。元に戻すと前のショットに戻ります。",
       "landed": "ライターが {n} ショット、{seconds} 秒を書きました。自由に変更できます。元に戻すと取り消されます。",
       "undo": "元に戻す",
-      "emptyLength": "まだショットがありません。ライターが概要、長さ（{seconds} 秒）、スタイル、キャストから提案できます。どれも変更できます。",
-      "empty": "まだショットがありません。ライターが概要、スタイル、キャストから提案できます。どれも変更できます。",
+      "emptyLength": "まだショットがありません。ライターがブリーフ、長さ（{seconds} 秒）、スタイル、キャストから提案できます。どれも変更できます。",
+      "empty": "まだショットがありません。ライターがブリーフ、スタイル、キャストから提案できます。どれも変更できます。",
       "suggest": "ショットを提案",
       "addByHand": "手動でショットを追加",
       "toOverview": "概要へ",
@@ -4068,10 +4068,10 @@
       "fromShot": "ショット {n} の続き",
       "uncast": "{names} は {n} 件のショットに名前が出ていますが、キャストにいません。ショットごとに顔が変わることがあります。",
       "uncastAdd": "{count, plural, other {キャストに追加}}",
-      "clipMade": null,
-      "whyBrief": null,
+      "clipMade": "クリップ {n} 秒",
+      "whyBrief": "先に「概要」でブリーフを書いてください",
       "whyLead": "「残りの作業」を実行中",
-      "whyWriter": null,
+      "whyWriter": "チャットモデルが必要です",
       "redoAsk": "すべてのショットを書き直しますか？",
       "redoLoses": "今のショットのために作ったものも一緒に映画から外れます: 画像 {pictures} 枚、クリップ {clips} 件。元に戻すとすべて戻ります。",
       "nowLocked": "ショット {n} はロックされています。",
@@ -4176,7 +4176,7 @@
         "subtitle": "映画で使うすべてのモデルをここで選びます。",
         "writerLoaded": "読み込み済みのチャットモデル（{name}）",
         "writerNone": "読み込み済みのチャットモデル（未読み込み）",
-        "writerNote": "頼んだときに書きます：概要、スタイル、キャスト、ショット、音楽。",
+        "writerNote": "頼んだときに書きます：ブリーフ、スタイル、キャスト、ショット、音楽。",
         "loading": "読み込み中…",
         "load": "{model} を読み込む",
         "openChat": "チャットモデルを開く",
@@ -4190,9 +4190,9 @@
         "narrator": "ナレーターのボイス",
         "narratorAutomatic": "自動: セリフを話すときに選ばれます",
         "narratorNote": "話者のいないセリフを読みます。各キャラクターのボイスはキャストで設定します。",
-        "openVoice": "ボイスモデルを開く",
-        "getModel": null,
-        "getModelFor": null,
+        "openVoice": "音声モデルを開く",
+        "getModel": "モデルを入手",
+        "getModelFor": "{kind}のモデルを入手",
         "notOffered": "{name}（提供終了）"
       },
       "time": {
@@ -4219,8 +4219,8 @@
         "musicNote": "音楽の時間はモデル自体の数値によるものです。",
         "noLength": "映画の長さが決まったら",
         "waitLength": "映画の長さが決まると、ここに時間が表示されます。",
-        "waitModel": null,
-        "waitTimes": null,
+        "waitModel": "まだわかりません。画像とクリップのモデルがインストールされていません。インストールすると、ここに時間が表示されます。",
+        "waitTimes": "まだわかりません。モデルの時間が測定または推定されると、ここに表示されます。",
         "pricing": "計算中…",
         "atLeast": "少なくとも{time}",
         "songMusic": "添付した曲を使用（作るものはありません）",
@@ -4234,11 +4234,11 @@
         "title": "あなたの映画",
         "later": "ここはすべて後で変えられます。",
         "name": "名前",
-        "brief": "概要",
+        "brief": "ブリーフ",
         "briefPlaceholder": "映画の内容、雰囲気、登場人物、結末。",
         "writing": "書いています… {seconds} 秒",
         "tidy": "整えてもらう",
-        "tidyNote": "「これを使う」を選んだときだけ、ライターが概要を変えます。",
+        "tidyNote": "「これを使う」を選んだときだけ、ライターがブリーフを変えます。",
         "suggests": "ライターの提案",
         "fromChat": "Studio のチャットから",
         "useThis": "これを使う",
@@ -4250,7 +4250,7 @@
         "otherRange": "映画の長さは 5〜600 秒です。",
         "size": "サイズ",
         "sizeNote": "このコンピューターがクリップモデルで作れるもの。{width} × {height}。",
-        "lengthUnset": null,
+        "lengthUnset": "長さは未選択です。ショットの合計は {length}です。",
         "titleWanted": "ブリーフではタイトルカードが求められています。ここで映画にタイトルを付けると、カードに表示されます。",
         "titleOnCard": "タイトルカードにこの名前が表示されます。ここで映画にタイトルを付けてください。",
         "titleFromBrief": "エンドカードには、ブリーフから取ったこの名前が表示されます。別のタイトルがあればここで変更してください。"
@@ -4337,9 +4337,9 @@
       "check": {
         "title": "チェック",
         "stops": "まず書き出しを止めている行を直してください。",
-        "details": null,
-        "fine": null,
-        "notes": null
+        "details": "詳細",
+        "fine": "{n, plural, other {# 項目は問題なし}}",
+        "notes": "{n, plural, other {メモ # 件}}"
       },
       "makeFull": "{n} 本をフルサイズで作る",
       "worthALook": "{n, plural, other {書き出す前に確認したい点が # 件あります。}}",
@@ -4498,7 +4498,7 @@
         "pick": "{n, plural, other {それぞれ最初にできた画像を使う(#件)}}",
         "make": "{n, plural, other {#件それぞれに画像を1枚作って使う}}",
         "describeStyle": "ライターがルックを書き、画像を1枚作って使う",
-        "writeCast": "ライターが概要から配役を提案し、それぞれ画像を1枚作って使う",
+        "writeCast": "ライターがブリーフから配役を提案し、それぞれ画像を1枚作って使う",
         "finishShots": "ライターがショットを仕上げる",
         "writeShots": "ライターが{time}分のショットを書く",
         "writeShotsPlain": "ライターがショットを書く",
@@ -4542,8 +4542,8 @@
       },
       "name": "残りの作業",
       "needsBrief": "まず概要でブリーフを書いてください。残りはそこから作られます。",
-      "whyBrief": null,
-      "whyDone": null,
+      "whyBrief": "先にブリーフを書いてください",
+      "whyDone": "書き出しの前に残っている手順はありません",
       "whyLead": "「残りの作業」を実行中"
     },
     "run": {
@@ -4669,13 +4669,13 @@
       "remake": "クリップを作り直す"
     },
     "clipLook": {
-      "fault": null,
-      "noReason": null,
-      "remake": null
+      "fault": "画像チェックによると、このクリップには不具合があるようです: {fault}。間違っていることもあるので、作り直す前に確認してください。",
+      "noReason": "画像チェックによると、このクリップには不具合があるようです。間違っていることもあるので、作り直す前に確認してください。",
+      "remake": "クリップを作り直す"
     },
     "make": {
       "whyLead": "「残りの作業」を実行中",
-      "whyLocked": null
+      "whyLocked": "ショットがロックされています"
     },
     "missing": {
       "badge": "ファイルがありません",
@@ -4738,37 +4738,37 @@
   },
   "history": {
     "op": {
-      "addAudio": null,
-      "addReference": null,
-      "addShot": null,
-      "applyPlan": null,
-      "captions": null,
-      "editAudio": null,
-      "editProject": null,
-      "editReference": null,
-      "editShot": null,
-      "extendShot": null,
-      "importTake": null,
-      "lock": null,
-      "pickTake": null,
-      "removeAudio": null,
-      "removeReference": null,
-      "removeShot": null,
-      "removeTakes": null,
-      "reorder": null,
-      "setEndImage": null,
-      "setLengths": null,
-      "setShotCast": null,
-      "setVocalClip": null
+      "addAudio": "サウンドの追加",
+      "addReference": "キャストへの追加",
+      "addShot": "ショットの追加",
+      "applyPlan": "ショットの執筆",
+      "captions": "字幕の変更",
+      "editAudio": "サウンドの変更",
+      "editProject": "映画の設定の変更",
+      "editReference": "キャストの編集",
+      "editShot": "ショットの編集",
+      "extendShot": "ショットの延長",
+      "importTake": "素材のインポート",
+      "lock": "ショットのロックまたはロック解除",
+      "pickTake": "テイクの選択",
+      "removeAudio": "サウンドの削除",
+      "removeReference": "キャストからの削除",
+      "removeShot": "ショットの削除",
+      "removeTakes": "テイクの破棄",
+      "reorder": "ショット順の変更",
+      "setEndImage": "終了フレームの変更",
+      "setLengths": "ショットの長さの変更",
+      "setShotCast": "ショットに登場するキャストの変更",
+      "setVocalClip": "ボーカルの変更"
     },
-    "redoLast": null,
-    "redoWhat": null,
-    "undoLast": null,
-    "undoWhat": null
+    "redoLast": "最後に元に戻した変更をやり直す",
+    "redoWhat": "やり直す: {what}",
+    "undoLast": "最後の変更を元に戻す",
+    "undoWhat": "元に戻す: {what}"
   },
   "length": {
-    "both": null,
-    "one": null
+    "both": "予定 {planned} 秒、作成済み {made} 秒",
+    "one": "{seconds} 秒"
   },
   "memoryRefusal": {
     "model": "このモデル",

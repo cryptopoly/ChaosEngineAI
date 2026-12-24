@@ -99,9 +99,9 @@
     "sectionRun": "実行",
     "menuButton": "メニュー",
     "leadWaiting": "{n, plural, other {「残りの作業」があなたを待っています（# 件のプロジェクト）}}",
-    "engineIdle": null,
-    "openServer": null,
-    "openDiagnostics": null
+    "engineIdle": "アイドル",
+    "openServer": "サーバーを開く",
+    "openDiagnostics": "診断を開く"
   },
   "actions": {
     "cancel": "キャンセル",
@@ -112,9 +112,9 @@
     "download": "ダウンロード",
     "tryAgain": "再試行",
     "dismiss": "閉じる",
-    "copied": null,
-    "copyFailed": null,
-    "more": null
+    "copied": "コピーしました",
+    "copyFailed": "コピーできませんでした",
+    "more": "その他の操作"
   },
   "status": {
     "loading": "読み込み中…",
@@ -225,23 +225,23 @@
       "noKey": "現在 API キーは必須ではないため、ネットワーク上の誰でもキーなしでこのサーバーを使えます。"
     },
     "stopConfirm": {
-      "body": null,
-      "title": null,
-      "confirm": null
+      "body": "アプリ全体のエンジンが停止します。もう一度起動するまで、チャット、画像、動画、音楽、この API は使えません。",
+      "title": "エンジンを停止しますか？",
+      "confirm": "エンジンを停止"
     },
-    "moreActions": null,
-    "stopEngine": null,
+    "moreActions": "サーバーのその他の操作",
+    "stopEngine": "エンジンを停止…",
     "network": {
-      "title": null,
-      "inUse": null,
-      "lanHint": null,
-      "save": null
+      "title": "ネットワーク",
+      "inUse": "ポート {port} で稼働中",
+      "lanHint": "このサーバーをネットワーク上の他のデバイスに公開します。API キーは有効のままにしてください。",
+      "save": "ネットワーク設定を保存"
     },
     "restartConfirm": {
       "title": "サーバーを再起動しますか?",
       "body": "再起動すると次の作業が終了します:\n{list}\n\n終わっていない作業は失われるか、改めて開始する必要があります。完成した画像、クリップ、ファイルは残ります。",
       "unknown": "実行中かもしれない作業をすべては確認できませんでした。再起動すると、終わっていない返信、レンダリング、ダウンロード、インストールはすべて終了します。",
-      "job": "{kind, select, image {画像} video {動画} music {音楽または効果音} voice {音声} upscale {高解像度化} benchmark {ベンチマーク} conversion {変換} filmExport {作品の書き出し} shots {スタジオプロジェクト、ショット} castPictures {スタジオプロジェクト、キャスト画像} spokenLines {スタジオプロジェクト、セリフ} ambience {スタジオプロジェクト、環境音} load {モデルを読み込み中} keepGoing {自動継続} other {作業}}: {detail}",
+      "job": "{kind, select, image {画像} video {動画} music {音楽または効果音} voice {音声} upscale {アップスケール} benchmark {ベンチマーク} conversion {変換} filmExport {作品の書き出し} shots {スタジオプロジェクト、ショット} castPictures {スタジオプロジェクト、キャスト画像} spokenLines {スタジオプロジェクト、セリフ} ambience {スタジオプロジェクト、環境音} load {モデルを読み込み中} keepGoing {自動継続} other {作業}}: {detail}",
       "waiting": "開始待ちの作業 {count} 件",
       "replies": "チャットまたは API の返信 {count} 件",
       "download": "ダウンロード: {name}",
@@ -596,8 +596,8 @@
     "ofMaxTokens": "上限 {max}",
     "previewNeedsModel": "モデルを選ぶと、想定速度、メモリ、適合度が表示されます。",
     "expertMaxTokens": "最大 {value} トークン",
-    "expertContextShort": null,
-    "runBenchmarkLabel": null
+    "expertContextShort": "コンテキスト {value}",
+    "runBenchmarkLabel": "ベンチマークを実行"
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, other {# 件の実行}}{filterSuffix}",
@@ -683,9 +683,9 @@
       "hint": "選択するにはドットをクリック"
     },
     "empty": {
-      "title": null,
-      "body": null,
-      "run": null
+      "title": "まだ実行がありません",
+      "body": "実行したベンチマークはすべてここに保存されるので、設定ごとの速度、メモリ、品質を比較できます。",
+      "run": "ベンチマークを実行"
     }
   },
   "fineTuning": {
@@ -703,10 +703,10 @@
   },
   "languagePanel": {
     "title": "言語と時刻",
-    "subtitle": null,
+    "subtitle": "アプリ全体で使う言語と、時刻の表示方法を選びます。変更はすぐに適用され、保存されます。",
     "label": "言語",
     "systemDefault": "システムのデフォルト",
-    "helpText": null,
+    "helpText": "各言語はその言語自身の表記で表示されます。翻訳がない部分は英語で表示されます。",
     "clockFormatAria": "時刻フォーマット",
     "clockSystem": "システム",
     "clock12h": "12 時間",
@@ -715,7 +715,7 @@
     "helpImprove": "翻訳の改善に協力",
     "openOnGithub": "GitHub で {locale} を開く →",
     "communityNote": "ファンによる翻訳（機械支援）です。修正のご提案を歓迎します。",
-    "helpImproveHint": null
+    "helpImproveHint": "おかしな訳を見つけましたか？GitHub でこの言語のファイルを開いて、修正を提案してください。"
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
@@ -824,7 +824,7 @@
     "denseOffload": "この設定ではモデル全体が GPU に収まらないため、llama.cpp は一部を CPU で実行します。返信がかなり遅くなります。",
     "expertsOffloadWarn": "エキスパート層 {total} 層のうち約 {layers} 層が CPU で実行されます。返信が目に見えて遅くなります。",
     "expertsOffloadNote": "エキスパート層 {total} 層のうち約 {layers} 層が CPU で実行されるため、返信はやや遅くなります。",
-    "thisSetupHeading": null
+    "thisSetupHeading": "この構成 (f16 キャッシュ)"
   },
   "reasoningPanel": {
     "label": "思考",
@@ -887,9 +887,9 @@
     "extrasFallback": "extras",
     "installingGpuRuntime": "GPU ランタイムをインストール中...",
     "installGpuRuntime": "GPU ランタイムをインストール",
-    "gpuRuntimeNeed": null,
-    "gpuRuntimeDetails": null,
-    "gpuRuntimeParts": null
+    "gpuRuntimeNeed": "クリップの作成には動画エンジン（約 2.5 GB）が必要です。インストールは一度だけで、ご自身のフォルダーに入るため、アプリを更新しても残ります。",
+    "gpuRuntimeDetails": "詳細",
+    "gpuRuntimeParts": "動画エンジンは torch、diffusers、トークナイザーで構成されています。アプリの実行中にインストールしたエンジンは、「バックエンドを再起動」で使えるようになります。"
   },
   "variantPickerButton": {
     "compareButtonTitle": "別のウォームモデルと比較",
@@ -924,11 +924,11 @@
     },
     "appearance": {
       "title": "外観",
-      "subtitle": null,
+      "subtitle": "テーマ、サイドバー、サイズ。変更はすぐに適用され、記憶されます。",
       "sidebarStyleAria": "サイドバーのスタイル",
       "sidebarCollapsible": "折りたたみ",
       "sidebarTabs": "タブ",
-      "sidebarCollapsibleHelp": null,
+      "sidebarCollapsibleHelp": "各グループのページをその下に一覧表示し、1 クリックで開けます。",
       "sidebarTabsHelp": "サイドバーをコンパクトに保ちます:グループは最後に使ったタブにジャンプする単一ボタンとして振る舞い、コンテンツの上にサブタブバーが表示されます。",
       "uiScaleAria": "UI スケール",
       "uiScaleHelp": "UI スケールはアプリのクロームの密度を即座に変更します。メディアプレビューは独自のアスペクト比に基づくサイズを維持します。",
@@ -947,7 +947,7 @@
       "subtitle": "ChaosEngineAI がチャット、設定、ベンチマーク実行、ドキュメント、ワークスペース、プロンプト、フィルムプロジェクトを保存する場所です。クラウド同期フォルダー(Dropbox、iCloud)に変更すると、バックアップや複数のマシンでの共有ができます。API キーとエージェントのアクセストークンはユーザープロファイルに残ります。",
       "browseButton": "参照...",
       "resetButton": "デフォルトにリセット",
-      "helpText": null,
+      "helpText": "変更はバックエンドの再起動後に有効になります。チャット、設定、ドキュメント、ワークスペース、プロンプト、フィルムプロジェクト（クリップを含む）は新しい場所にコピーされ、古いファイルは元の場所に残ります。生成した画像と動画、書き出した映画、モデルファイルはコピーされません。これらは古いフォルダーに残り、そのフォルダーは再起動後にここに表示されます。",
       "looking": "フォルダーを確認しています...",
       "inUse": "これは現在使用中のフォルダーです。",
       "otherProgram": "このフォルダーには、アプリが使う名前の別のプログラムのファイルがあります（{items}）。空のフォルダーを選ぶか、この中に新しいフォルダーを作成してください。",
@@ -986,7 +986,7 @@
       "disableButton": "無効化",
       "removeButton": "削除",
       "pathLabel": "フォルダーのパス",
-      "customName": null
+      "customName": "カスタムディレクトリ"
     },
     "defaultFolders": {
       "notThereYet": "まだありません"
@@ -1003,7 +1003,7 @@
       "apiKeyStoredPlaceholder": "•••• 保存済み ••••",
       "apiKeyPlaceholder": "sk-...",
       "removeButton": "削除",
-      "newName": null
+      "newName": "新しいプロバイダー"
     },
     "huggingFace": {
       "title": "Hugging Face",
@@ -1019,7 +1019,7 @@
       "subtitle": "AIエージェント（コーディングアシスタントやその他の MCP クライアント）が、ここで画像、動画、音声、文字起こしを作れるようにします。",
       "switch": "エージェントによる ChaosEngineAI の利用を許可",
       "hint": "デフォルトはオフ。エージェントは一度に1つのジョブだけを、このコンピュータ上でのみ実行し、下のトークンが必要です。ダウンロード済みのモデルしか使えません。",
-      "hintOff": null,
+      "hintOff": "デフォルトはオフです。オンにすると、エージェントは一度に 1 つのジョブだけを、このコンピューター上でのみ実行し、ここに表示されるトークンが必要になります。使えるのはダウンロード済みのモデルだけです。",
       "claudeCode": "Claude Code",
       "stdio": "ローカルプログラムしか起動できないクライアント（stdio）",
       "otherClients": "その他の MCP クライアント（JSON）",
@@ -1075,12 +1075,12 @@
     },
     "cleanup": {
       "title": "整理",
-      "subtitle": null,
+      "subtitle": "不要になったスタジオプロジェクト、チャットのスレッド、ギャラリーの画像とクリップを削除します。",
       "note": "何もチェックされていません。削除したい項目にチェックを入れてから、確認してください。削除した項目は元に戻せません。",
       "refresh": "一覧を更新",
       "loading": "一覧を読み込み中...",
       "loadError": "一覧を読み込めませんでした: {message}",
-      "groupProjects": null,
+      "groupProjects": "スタジオプロジェクト",
       "groupThreads": "チャットのスレッド",
       "groupOutputs": "ギャラリーの画像とクリップ",
       "empty": "項目はありません。",
@@ -1108,7 +1108,7 @@
     "saveFailed": "設定の保存に失敗しました。",
     "about": {
       "title": "このアプリについて",
-      "version": null
+      "version": "ChaosEngineAI {version}"
     },
     "help": {
       "title": "ヘルプ",
@@ -1119,10 +1119,10 @@
       "remove": "ChaosEngineAI とそのファイルを削除する方法"
     },
     "saveNote": {
-      "saving": null,
-      "saved": null
+      "saving": "保存中...",
+      "saved": "保存しました"
     },
-    "saveAndRestart": null
+    "saveAndRestart": "保存して再起動"
   },
   "modelLaunchModal": {
     "defaultTitle": "モデルを選択",
@@ -1168,14 +1168,14 @@
     "cancelButton": "キャンセル",
     "busyConfirm": "そのまま読み込む",
     "previewNeedsModel": "モデルを選ぶと、想定速度、メモリ、適合度が表示されます。",
-    "tensorfoldNotOffered": null,
-    "tensorfoldServes": null,
-    "tensorfoldServesNone": null,
-    "alreadyLoaded": null,
-    "reloadWithSettings": null,
-    "loadedBadge": null,
-    "alreadyLoadedHint": null,
-    "localLibrary": null
+    "tensorfoldNotOffered": "{model} では TensorFold を使えません。TensorFold は、動作確認済みの変換モデルだけを、リポジトリ名の完全一致で判別して実行します。",
+    "tensorfoldServes": "ダウンロード済みのモデルのうち、実行できるもの:",
+    "tensorfoldServesNone": "ダウンロード済みのモデルに、該当するものはありません。",
+    "alreadyLoaded": "読み込み済み",
+    "reloadWithSettings": "この設定で再読み込み",
+    "loadedBadge": "読み込み済み",
+    "alreadyLoadedHint": "このモデルはこの設定で読み込まれています。再読み込みするには、起動設定を変更してください。",
+    "localLibrary": "ローカルライブラリ"
   },
   "launchSettingsKept": {
     "note": "モデルの読み込みが終わると、この設定は保存され、その後に読み込むすべてのモデルに使われます。再起動後も同じです。"
@@ -1562,7 +1562,7 @@
     "aria": "メモリ: 現在 {used} GB 使用中、モデルの重み {weights} GB、キャッシュ {cache} GB、全体 {total} GB",
     "usedNow": "現在の使用量 {value} GB",
     "weights": "モデル {value} GB",
-    "weightsWithRuntime": null,
+    "weightsWithRuntime": "モデルとランタイム {value} GB",
     "cache": "キャッシュ {value} GB",
     "summary": "必要量 {need} GB。現在の空き {free} GB。{label} {limit} GB。",
     "limitMetal": "GPU の上限",
@@ -1579,7 +1579,7 @@
   "updater": {
     "noUpdatesMessage": "ChaosEngineAI は最新バージョンです。",
     "noUpdatesTitle": "アップデートなし",
-    "silent": null
+    "silent": "{seconds} 秒間、接続からデータが届きませんでした"
   },
   "updateNotice": {
     "offered": "バージョン {version} があります。現在は {current} です。ダウンロード中も作業を続けられます。その後、インストールのためにアプリが再起動します。",
@@ -1623,34 +1623,34 @@
   "beta": "beta",
   "acceleratorCatalog": {
     "nunchaku": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "CUDA で FLUX/SD3.5/Qwen-Image が約 3 倍高速",
+      "appliesTo": "FLUX.1、SD3.5、Qwen-Image、SANA、PixArt-Σ",
+      "sizeOnDiskLabel": "約 50 MB",
+      "shortLabel": "SVDQuant 4 ビット"
     },
     "sageattention": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "FBCache と併用で DiT パイプラインがさらに約 1.4 倍",
+      "appliesTo": "CUDA で動くすべての DiT 画像 / 動画パイプライン",
+      "sizeOnDiskLabel": "約 30 MB",
+      "shortLabel": "高速アテンション DiT"
     },
     "dflash-mlx": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "Qwen3.x と DeepSeek のチャットモデルでトークン/秒が約 1.5〜2 倍",
+      "appliesTo": "Apple Silicon: ドラフトモデルが登録されているすべての LLM",
+      "sizeOnDiskLabel": "約 80 MB",
+      "shortLabel": "投機的デコーディング"
     },
     "dflash-cuda": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "Qwen3.x と DeepSeek のチャットモデルでトークン/秒が約 1.5〜2 倍",
+      "appliesTo": "CUDA: ドラフトモデルが登録されているすべての LLM",
+      "sizeOnDiskLabel": "約 9 GB（vLLM 0.28 以降、Windows では WSL2 内）",
+      "shortLabel": "投機的デコーディング"
     },
     "triattention": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "Wan の長い動画をリアルタイムで。チャットの KV 圧縮は vLLM 0.18 以前のみ",
+      "appliesTo": "Wan 2.1 1.3B の長尺生成（モデルごとの統計ファイルを使用）",
+      "sizeOnDiskLabel": "PyTorch 込みで数 GB（Linux または WSL2 のみ）",
+      "shortLabel": "KV 圧縮"
     }
   },
   "dataNotices": {
@@ -1708,16 +1708,16 @@
     "reloadWindow": "ウィンドウを読み込み直す"
   },
   "busyLine": {
-    "connecting": null,
-    "loadingModel": null,
-    "reloadingSettings": null,
-    "reloadingVision": null,
-    "benchmark": null,
-    "converting": null,
-    "savingSettings": null,
-    "restartToApply": null,
-    "stopping": null,
-    "restarting": null
+    "connecting": "接続中...",
+    "loadingModel": "モデルを読み込み中...",
+    "reloadingSettings": "変更した起動設定でモデルを再読み込み中...",
+    "reloadingVision": "ビジョンをオンにして再読み込み中...",
+    "benchmark": "ベンチマークを実行中...",
+    "converting": "モデルを変換中...",
+    "savingSettings": "設定を保存中...",
+    "restartToApply": "変更を適用するためサーバーを再起動中...",
+    "stopping": "サーバーを停止中...",
+    "restarting": "サーバーを再起動中..."
   },
   "serverFacts": {
     "keyNotRequired": "現在は不要です。このサーバーに接続できるプログラムは、キーなしで使えます。",

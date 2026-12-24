@@ -339,11 +339,11 @@
       "bestFit": "最適",
       "bestFitTitle": "このマシンに最適なこのファミリーのモデル:余裕を持って収まる最新リリースです。",
       "estimated": "推定",
-      "estimatedNote": null,
+      "estimatedNote": "モデルのサイズからの推定で、実測値ではありません。",
       "estimatedShort": "推定",
       "fits": "収まる",
       "measured": "実測",
-      "measuredNote": null,
+      "measuredNote": "この種類のコンピューターで実際に実行して測定した値です。",
       "numbers": "約 {need} GB が必要です(このマシンで使えるのは {usable} GB)。",
       "tight": "ギリギリ",
       "unknown": "このマシン向けではありません",
@@ -432,7 +432,7 @@
       },
       "favourite": "お気に入り",
       "searchPlaceholderHub": "ここと Hugging Face でモデルを検索、または owner/repo か huggingface.co のリンクを貼り付け...",
-      "newThreadShort": null,
+      "newThreadShort": "チャット",
       "scan": {
         "again": "もう一度スキャン",
         "running": "スキャン中...",
@@ -463,7 +463,7 @@
         "downloads": "ダウンロード数",
         "likes": "いいね",
         "updated": "更新日",
-        "bestShort": null
+        "bestShort": "最適なサイズ"
       },
       "onDisk": "ディスク上",
       "noDetails": "まだ詳細がありません。",
@@ -565,22 +565,22 @@
     "released": "{date} 公開"
   },
   "size": {
-    "unknown": null,
-    "onDisk": null,
-    "download": null,
-    "weights": null,
-    "withCompanions": null,
-    "fullRepo": null,
-    "peak": null
+    "unknown": "不明",
+    "onDisk": "ディスク上 {size}",
+    "download": "ダウンロード {size}",
+    "weights": "重み {size}",
+    "withCompanions": "{size} GB のモデル + 付属ファイル",
+    "fullRepo": "リポジトリ全体 {size}",
+    "peak": "ピーク 約 {size}"
   },
   "sourceKind": {
-    "file": null,
-    "directory": null,
-    "hfCache": null
+    "file": "ファイル",
+    "directory": "ディレクトリ",
+    "hfCache": "HF キャッシュ"
   },
   "familyDetail": {
-    "params": null,
-    "memory": null,
-    "context": null
+    "params": "{n}B パラメーター",
+    "memory": "約 {n} GB RAM",
+    "context": "コンテキスト {n}"
   }
 }

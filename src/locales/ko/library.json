@@ -168,7 +168,7 @@
       "pendingTitle": "모델 가중치 크기를 알 수 있을 때까지 RAM/VRAM 추정이 보류됩니다."
     },
     "hero": {
-      "openStudio": "Studio 열기"
+      "openStudio": "스튜디오 열기"
     },
     "filter": {
       "searchPlaceholder": "FLUX, SDXL, 제공자, 작업, 태그, 라이선스 검색...",
@@ -206,10 +206,10 @@
       "generate": "생성",
       "openHuggingFace": "Hugging Face에서 열기",
       "huggingFace": "Hugging Face",
-      "settings": "설정"
+      "settings": "환경설정"
     },
     "trackedOnly": {
-      "tooltip": "업스트림을 지켜보는 중입니다. 이 모델 계열은 아직 Studio에서 재생할 수 없습니다. 카탈로그 항목은 참고용이며, 다운로드해도 Studio에서 사용할 수 없습니다.",
+      "tooltip": "업스트림을 지켜보는 중입니다. 이 모델 계열은 아직 스튜디오에서 재생할 수 없습니다. 카탈로그 항목은 참고용이며, 다운로드해도 스튜디오에서 사용할 수 없습니다.",
       "badge": "업스트림 주시 중"
     },
     "sortLabel": {
@@ -227,7 +227,7 @@
       "openModelCard": "모델 카드 열기"
     },
     "hero": {
-      "openStudio": "Studio 열기"
+      "openStudio": "스튜디오 열기"
     },
     "filter": {
       "searchPlaceholder": "LTX, Wan, Mochi, 제공자, 태그 검색...",
@@ -339,11 +339,11 @@
       "bestFit": "가장 적합",
       "bestFitTitle": "이 컴퓨터에 가장 알맞은 이 계열의 모델: 여유롭게 적합한 최신 릴리스입니다.",
       "estimated": "추정값",
-      "estimatedNote": null,
+      "estimatedNote": "모델 크기로 추정한 값이며, 측정한 값이 아닙니다.",
       "estimatedShort": "추정",
       "fits": "적합",
       "measured": "측정값",
-      "measuredNote": null,
+      "measuredNote": "이런 종류의 컴퓨터에서 실제로 실행해 측정했습니다.",
       "numbers": "약 {need} GB가 필요합니다(이 컴퓨터에서 사용 가능한 용량: {usable} GB).",
       "tight": "빠듯함",
       "unknown": "이 컴퓨터용이 아님",
@@ -432,12 +432,12 @@
       },
       "favourite": "즐겨찾기",
       "searchPlaceholderHub": "여기와 Hugging Face에서 모델을 검색하거나 owner/repo 또는 huggingface.co 링크를 붙여 넣으세요...",
-      "newThreadShort": null,
+      "newThreadShort": "채팅",
       "scan": {
         "again": "다시 검색",
         "running": "검색 중...",
         "done": "검색 완료: 디스크의 채팅 모델 {total}개, 새로 찾음 {added}개, 더 이상 없음 {gone}개.",
-        "away": "지금 {folder} 폴더를 열 수 없어 이전에 그곳에서 찾은 모델 {count}개가 목록에 나오지 않습니다. 드라이브를 다시 연결하거나 설정에서 폴더를 바꾸세요."
+        "away": "지금 {folder} 폴더를 열 수 없어 이전에 그곳에서 찾은 모델 {count}개가 목록에 나오지 않습니다. 드라이브를 다시 연결하거나 환경설정에서 폴더를 바꾸세요."
       },
       "subtitleSearch": "여기 모델 {total}개 중 {shown}개 · Hugging Face 저장소 {hub}개 · {installed}개 설치됨 · 디스크 {size}"
     },
@@ -463,7 +463,7 @@
         "downloads": "다운로드",
         "likes": "좋아요",
         "updated": "업데이트",
-        "bestShort": null
+        "bestShort": "추천 크기"
       },
       "onDisk": "디스크에 있음",
       "noDetails": "아직 세부 정보가 없습니다.",
@@ -565,22 +565,22 @@
     "released": "{date} 출시"
   },
   "size": {
-    "unknown": null,
-    "onDisk": null,
-    "download": null,
-    "weights": null,
-    "withCompanions": null,
-    "fullRepo": null,
-    "peak": null
+    "unknown": "알 수 없음",
+    "onDisk": "디스크 {size}",
+    "download": "다운로드 {size}",
+    "weights": "가중치 {size}",
+    "withCompanions": "모델 + 함께 쓰는 파일 {size} GB",
+    "fullRepo": "전체 저장소 {size}",
+    "peak": "최대 약 {size}"
   },
   "sourceKind": {
-    "file": null,
-    "directory": null,
-    "hfCache": null
+    "file": "파일",
+    "directory": "디렉터리",
+    "hfCache": "HF 캐시"
   },
   "familyDetail": {
-    "params": null,
-    "memory": null,
-    "context": null
+    "params": "파라미터 {n}B",
+    "memory": "RAM 약 {n} GB",
+    "context": "컨텍스트 {n}"
   }
 }

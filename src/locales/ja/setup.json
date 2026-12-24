@@ -38,7 +38,7 @@
     "terminal": {
       "working": "処理中…",
       "noOutput": "(出力が取得されませんでした)",
-      "omitted": null
+      "omitted": "... ({count, plural, other {以前の # 行}}を省略)"
     },
     "attempt": {
       "verifyCuda": "torch.cuda.is_available() を検証",
@@ -54,7 +54,7 @@
   "cudaTorch": {
     "installComplete": "インストール完了 — ログを参照{index}",
     "installFailed": "{count, plural, =0 {インストール失敗 — ログを参照} other {インストール失敗 — ログを参照(# 回試行)}}",
-    "failedNoOutput": null,
-    "neverReturned": null
+    "failedNoOutput": "pip install に失敗しました。詳細はバックエンドのログを確認してください。",
+    "neverReturned": "(リクエストの応答がありませんでした)"
   }
 }

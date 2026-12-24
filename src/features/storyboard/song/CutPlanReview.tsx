@@ -89,7 +89,7 @@ export function CutPlanReview({ plan, project, busy, singing = false, onUse, onD
       {locked > 0 ? (
         <p className="muted-text">{t("board.plan.proposal.lockedNote", { defaultValue: "{n, plural, one {# shot is locked, so Replace is off.} other {# shots are locked, so Replace is off.}}", n: locked })}</p>
       ) : project.shots.length > 0 ? (
-        <p className="muted-text">{t("board.song.cut.replaceNote", { defaultValue: "These replace the {n, plural, one {# shot} other {# shots}} on the board; with Keep prompts, shot 1 keeps the prompts of today's shot 1 and so on. Undo brings the old shots back.", n: project.shots.length })}</p>
+        <p className="muted-text">{t("board.song.cut.replaceNote", { defaultValue: "These replace the {n, plural, one {# shot} other {# shots}} on the board. Shot 1 keeps the prompts of today's shot 1, and so on. Undo brings the old shots back.", n: project.shots.length })}</p>
       ) : null}
       {confirm ? (
         <ConfirmDialog

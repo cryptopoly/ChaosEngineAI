@@ -17,7 +17,7 @@
     "body": "La atención fusionada usa kernels de atención optimizados cuando el backend seleccionado los admite. Puede mejorar el rendimiento y reducir la sobrecarga, pero algunas combinaciones de modelo/backend pueden preferir la ruta de atención estándar por compatibilidad."
   },
   "speculativeNote": {
-    "prose": null
+    "prose": "Acelera el código, el razonamiento y las respuestas que repiten el texto de entrada. En relatos y otra prosa libre puede ser más lenta que sin ella."
   },
   "dflash": {
     "tooltip": "DFlash decodificación especulativa: generación 3-5× más rápida. Con temperatura 0 la respuesta es la misma que sin ella.",
@@ -41,9 +41,9 @@
     "treeBudgetTooltip": "DDTree: decodificación especulativa basada en árbol. 0 = DFlash lineal, >0 = explora varias rutas de borrador en paralelo para lograr mayores tasas de aceptación.",
     "treeBudgetLabel": "Presupuesto de árbol (DDTree)",
     "reason": {
-      "llamaCpp": null,
-      "install": null,
-      "noDraft": null
+      "llamaCpp": "DFlash no es compatible con los modelos de llama.cpp. Usa un modelo MLX o vLLM.",
+      "install": "Instala dflash-mlx (Apple Silicon) o dflash (CUDA) para activarlo.",
+      "noDraft": "No existe un borrador DFlash para este modelo. Familias compatibles: Qwen3/3.5/3.6, LLaMA 3.1, gpt-oss, Kimi."
     }
   },
   "presets": {
@@ -63,7 +63,7 @@
       "label": "Mín. memoria",
       "hint": "Caché q4_0 pequeña"
     },
-    "custom": null
+    "custom": "Configuración personalizada: ningún preajuste coincide con ella."
   },
   "sliders": {
     "context": "Contexto",
@@ -78,7 +78,7 @@
     "temperatureInfo": "Con cuánta libertad elige el modelo la siguiente palabra. Los valores bajos dan respuestas centradas y repetibles para código y datos; los altos, textos más variados y, por encima de 1,2 aproximadamente, más errores."
   },
   "fitInMemory": {
-    "body": "Caber en memoria pide a ChaosEngineAI elegir un perfil de runtime/caché que mantenga el modelo y el caché KV dentro de la memoria disponible. Desactívalo solo cuando quieras forzar un perfil más grande o agresivo y aceptes posibles intercambios o fallos de carga.",
+    "body": "«Ajustar a memoria» pide a ChaosEngineAI que elija un perfil de runtime/caché que mantenga el modelo y la caché KV dentro de la memoria disponible. Desactívalo solo cuando quieras forzar un perfil más grande o agresivo y aceptes posibles intercambios o fallos de carga.",
     "aboutTitle": "Acerca de «Ajustar a memoria»"
   },
   "cacheFit": {
@@ -215,16 +215,16 @@
     "finishedAt": "Finalizado {time}",
     "waitingForOutput": "(esperando salida)",
     "currentStep": "ahora: {step}",
-    "cancel": null,
-    "cancelling": null,
-    "noOutput": null,
-    "resolverOmitted": null,
+    "cancel": "Cancelar",
+    "cancelling": "Cancelando...",
+    "noOutput": "(sin salida)",
+    "resolverOmitted": "[se omiten los avisos del resolutor de pip; el comando de instalación terminó correctamente]",
     "step": {
-      "noInstaller": null,
-      "buildTurbo": null,
-      "installPython": null,
-      "requestFailed": null,
-      "request": null
+      "noInstaller": "Ningún instalador configurado",
+      "buildTurbo": "Compilar llama-server-turbo",
+      "installPython": "Instalar paquete de Python",
+      "requestFailed": "Falló la solicitud de instalación",
+      "request": "Solicitud de instalación de ChaosEngineAI"
     }
   },
   "strategyCard": {
@@ -242,7 +242,7 @@
     "badgeCpuOnly": "Compilación solo para CPU",
     "cpuOnlyNote": "llama-server-turbo se compiló sin CUDA, así que no lista ninguna GPU y cada token se ejecuta en la CPU. Recompílalo con el CUDA toolkit instalado para usar la GPU NVIDIA.",
     "rebuildWithCuda": "Recompilar con CUDA",
-    "getTurbo": null
+    "getTurbo": "Cómo conseguirlo"
   },
   "moeOffload": {
     "label": "Expertos en la RAM del sistema",
@@ -271,8 +271,8 @@
     "body": "Carga el proyector de visión del modelo para que pueda leer las imágenes que adjuntes. Déjalo desactivado en los chats de texto: el proyector ocupa memoria de la GPU, así que más parte de un modelo grande puede ejecutarse en la CPU, y las respuestas eran entre un 10 y un 30 % más lentas con él cargado."
   },
   "stopped": {
-    "note": null,
-    "log": null,
-    "hint": null
+    "note": "El servicio de la API local está detenido.",
+    "log": "Servicio de la API detenido.",
+    "hint": "Usa «Reiniciar» para volver a poner en línea la API local."
   }
 }

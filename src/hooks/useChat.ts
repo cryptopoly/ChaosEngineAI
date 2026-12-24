@@ -347,7 +347,7 @@ export function useChat(
       }
       if (busySessionIds.includes(sessionId)) turns.stop(sessionId, endLoad); // nobody will read its reply
     } catch {
-      tellDeleteError(t("thread.failed.delete", { defaultValue: "Failed to delete session." }));
+      tellDeleteError(t("thread.failed.delete", { defaultValue: "Failed to delete the chat." }));
     }
   }
 

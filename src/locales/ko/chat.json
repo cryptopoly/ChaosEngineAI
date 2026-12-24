@@ -1,10 +1,10 @@
 {
   "composer": {
     "placeholderReady": "메시지 입력… (Enter로 전송, Shift+Enter로 새 줄, /로 명령)",
-    "placeholderNoModel": "먼저 모델을 로드하세요 — 채팅 > 모델에서 선택한 다음 채팅을 누르세요.",
+    "placeholderNoModel": "먼저 모델을 로드하세요. 아래의 ‘모델 선택’을 누르세요.",
     "send": "보내기",
     "stop": "중지",
-    "stopTooltip": null,
+    "stopTooltip": "답변 중지 (Esc)",
     "clear": "지우기",
     "sendDisabledTooltip": "메시지를 보내려면 먼저 모델을 로드하세요",
     "sendLoadingTooltip": "모델 로드가 끝날 때까지 기다리세요",
@@ -55,7 +55,7 @@
     "result": "결과",
     "startedAt": "{time}에 시작",
     "polls": "{count, plural, other {확인 #회}}",
-    "outputAlt": null
+    "outputAlt": "도구 출력"
   },
   "attachments": {
     "pictureOrDocument": "이미지 또는 문서 첨부",
@@ -64,7 +64,7 @@
     "tooLarge": "{name}이(가) 너무 큽니다. 이미지는 최대 {picture}MB, 문서는 최대 {document}MB까지 가능합니다.",
     "unreadable": "{name}을(를) 읽을 수 없습니다. 다시 놓거나 클립 버튼을 사용하세요.",
     "noThread": "새 스레드를 시작할 수 없습니다. 파일은 보관되며 다음에 여는 스레드에 첨부됩니다.",
-    "pictureAlt": null
+    "pictureAlt": "첨부 이미지 {n}"
   },
   "composerRefusal": {
     "noText": "먼저 메시지를 입력하세요",
@@ -127,12 +127,12 @@
         "title": "모델이 비디오 입력을 받을 수 있음"
       }
     },
-    "renameThread": null,
-    "openChatList": null,
+    "renameThread": "이 스레드 이름 바꾸기",
+    "openChatList": "모든 채팅 보기",
     "cancellingLoad": "취소 중...",
-    "plainText": null,
-    "documentInfo": null,
-    "loadingModel": null
+    "plainText": "일반 텍스트(.txt)",
+    "documentInfo": "{count, plural, other {청크 #개}} · {size} KB",
+    "loadingModel": "{name} 로드 중... {seconds}초"
   },
   "sidebar": {
     "title": "채팅",
@@ -149,10 +149,10 @@
     "forkBadge": "포크",
     "modelReadyTooltip": "모델이 이미 로드되어 있어 이 채팅은 다시 로드할 필요 없이 즉시 응답합니다.",
     "readyBadge": "준비됨",
-    "noChatsYet": null,
-    "unpinThread": null,
-    "pinThread": null,
-    "deleteThread": null,
+    "noChatsYet": "아직 채팅이 없습니다",
+    "unpinThread": "\"{title}\" 고정 해제",
+    "pinThread": "\"{title}\" 고정",
+    "deleteThread": "\"{title}\" 삭제",
     "threadDeleted": "\"{title}\" 삭제됨",
     "undo": "실행 취소"
   },
@@ -162,11 +162,11 @@
     "sendNextVia": "다음을 통해 전송",
     "oneTurnNote": "재정의는 한 턴에만 적용됩니다.",
     "noWarmModels": "다른 웜 모델이 없습니다. 빠른 전환을 활성화하려면 채팅 > 모델에서 두 번째 모델을 로드하세요.",
-    "next": null,
-    "sendVia": null,
-    "nextGoesTo": null,
-    "sendThrough": null,
-    "clearToDefault": null
+    "next": "다음: {name}",
+    "sendVia": "보낼 모델...",
+    "nextGoesTo": "다음 메시지는 {name}(으)로 전송됩니다(한 턴만 재정의)",
+    "sendThrough": "다음 메시지를 다른 웜 모델로 보내기",
+    "clearToDefault": "재정의 지우기(스레드 기본값 사용)"
   },
   "compare": {
     "latest": "최신"
@@ -220,7 +220,7 @@
       "fp16Layers": "FP16 레이어",
       "backend": "백엔드",
       "context": "컨텍스트",
-      "fitInMemory": "메모리 적합성",
+      "fitInMemory": "메모리에 맞추기",
       "tokens": "토큰",
       "tokensTotal": "총 {count}",
       "responseTime": "응답 시간",
@@ -245,16 +245,16 @@
     "messageDeleted": "메시지를 삭제했습니다",
     "messageNotRestored": "메시지를 되돌리지 못했습니다.",
     "failed": {
-      "update": null,
-      "delete": null,
-      "noModel": null,
-      "deleteMessage": null,
-      "variant": null,
-      "delve": null,
-      "fork": null,
-      "upload": null
+      "update": "스레드를 업데이트하지 못했습니다.",
+      "delete": "채팅을 삭제하지 못했습니다.",
+      "noModel": "로드하기 전에 이 스레드에 쓸 모델을 선택하세요.",
+      "deleteMessage": "메시지가 삭제되지 않았습니다",
+      "variant": "변형을 생성하지 못했습니다",
+      "delve": "심층 분석에 실패했습니다",
+      "fork": "분기하지 못했습니다",
+      "upload": "업로드하지 못했습니다"
     },
-    "untitled": null
+    "untitled": "제목 없는 채팅"
   },
   "chatContent": {
     "noText": "{name}은(는) 첨부되지 않았습니다. 모델이 읽을 수 있는 텍스트가 없습니다. 비어 있거나 스캔한 파일(페이지 이미지)입니다.",
@@ -346,132 +346,132 @@
       },
       "entries": {
         "2048": {
-          "title": null,
-          "summary": null
+          "title": "2048 게임",
+          "summary": "4x4 타일 합치기. 화살표 키/스와이프, 슬라이드 애니메이션, 실행 취소, 최고 점수."
         },
         "snake": {
-          "title": null,
-          "summary": null
+          "title": "스네이크 게임",
+          "summary": "격자 스네이크. 화살표 키 + WASD, 길어지는 꼬리, 최고 점수 저장."
         },
         "tetris": {
-          "title": null,
-          "summary": null
+          "title": "테트리스",
+          "summary": "완전한 테트로미노 게임. 10x20 필드, SRS 회전, 다음 블록, 레벨."
         },
         "pong": {
-          "title": null,
-          "summary": null
+          "title": "퐁(2인용 + AI)",
+          "summary": "패들 두 개로 하는 퐁. AI 전환, 스핀 물리, 10점 선취."
         },
         "flappy": {
-          "title": null,
-          "summary": null
+          "title": "Flappy Bird 클론",
+          "summary": "탭하여 날갯짓, 중력, 스크롤되는 파이프, 사망 애니메이션, 최고 점수."
         },
         "breakout": {
-          "title": null,
-          "summary": null
+          "title": "벽돌깨기 / Arkanoid",
+          "summary": "패들 + 공, 벽돌판, 파워업, 목숨 3개, 파티클 효과."
         },
         "starfield": {
-          "title": null,
-          "summary": null
+          "title": "우주선이 있는 인터랙티브 별밭",
+          "summary": "시차 효과 별, 조종 가능한 우주선, 소행성 피하기, 생존 점수."
         },
         "platformer": {
-          "title": null,
-          "summary": null
+          "title": "플랫포머 레벨(Mario 스타일)",
+          "summary": "점프 물리, 움직이는 발판, 코인, 적 AI, 골인 깃발."
         },
         "game-of-life": {
-          "title": null,
-          "summary": null
+          "title": "콘웨이의 생명 게임",
+          "summary": "세포 자동자 샌드박스. 세포 그리기, 프리셋, 속도 조절."
         },
         "boids": {
-          "title": null,
-          "summary": null
+          "title": "Boids 무리 시뮬레이션",
+          "summary": "분리/정렬/응집 무리, 마우스 포식자, 조절 가능한 규칙."
         },
         "physics-sandbox": {
-          "title": null,
-          "summary": null
+          "title": "물리 샌드박스",
+          "summary": "공/상자/스프링 만들기, 중력 + 탄성 슬라이더, 물체 끌기."
         },
         "ecosystem": {
-          "title": null,
-          "summary": null
+          "title": "생태계 / 포식자-피식자 시뮬레이션",
+          "summary": "풀/토끼/여우, 에너지 + 번식, 실시간 개체 수 그래프."
         },
         "solar-system": {
-          "title": null,
-          "summary": null
+          "title": "태양계 / N체 중력",
+          "summary": "N체 궤도, 클릭 후 끌어 천체 추가, 궤적, 시간 가속."
         },
         "fluid-sim": {
-          "title": null,
-          "summary": null
+          "title": "2D 유체 시뮬레이션",
+          "summary": "실시간 유체, 끌어서 염료 + 속도 넣기, 점성 슬라이더."
         },
         "ant-colony": {
-          "title": null,
-          "summary": null
+          "title": "개미 군집의 페로몬 먹이 찾기",
+          "summary": "개미가 먹이까지 페로몬 길을 남김, 증발, 최단 경로 출현."
         },
         "double-pendulum": {
-          "title": null,
-          "summary": null
+          "title": "이중 진자의 카오스",
+          "summary": "정확한 2단 진자, 옅어지는 끝점 궤적, 카오스 무리 전환."
         },
         "mandelbrot": {
-          "title": null,
-          "summary": null
+          "title": "망델브로 집합 탐색기",
+          "summary": "프랙털 확대/이동, 반복 횟수 슬라이더, 색 구성, 점진적 렌더링."
         },
         "fireworks": {
-          "title": null,
-          "summary": null
+          "title": "파티클 불꽃놀이 / 폭발 시스템",
+          "summary": "클릭하여 로켓 발사, 중력 파티클, 궤적, 자동 발사."
         },
         "sorting-visualizer": {
-          "title": null,
-          "summary": null
+          "title": "정렬 알고리즘 시각화",
+          "summary": "막대 애니메이션, 알고리즘 6종, 비교/교환 색상, 카운터."
         },
         "maze-pathfinder": {
-          "title": null,
-          "summary": null
+          "title": "절차적 미로 생성기 + 길 찾기",
+          "summary": "미로 생성 애니메이션 + A*/BFS 풀이, 시작/끝 선택, 카운터."
         },
         "raycaster": {
-          "title": null,
-          "summary": null
+          "title": "레이캐스터 유사 3D 엔진",
+          "summary": "Wolfenstein 스타일 FPS, 열 단위 레이캐스팅, WASD + 미니맵."
         },
         "generative-art": {
-          "title": null,
-          "summary": null
+          "title": "제너러티브 아트 스튜디오",
+          "summary": "흐름장 / 재귀 나무 / 만화경 모드, 실시간 슬라이더, 내보내기."
         },
         "wireframe-3d": {
-          "title": null,
-          "summary": null
+          "title": "3D 와이어프레임 엔진",
+          "summary": "WebGL 없는 3D: 회전 행렬, 원근 투영, 도형 선택."
         },
         "spectrum-analyzer": {
-          "title": null,
-          "summary": null
+          "title": "오디오 스펙트럼 분석기",
+          "summary": "Web Audio FFT, 마이크 또는 파일, 막대/스코프/방사형/스펙트로그램 모드."
         },
         "drum-machine": {
-          "title": null,
-          "summary": null
+          "title": "드럼 머신 / 16스텝 시퀀서",
+          "summary": "8트랙 스텝 격자, 합성 사운드, BPM, 패턴 저장/불러오기."
         },
         "pixel-art-editor": {
-          "title": null,
-          "summary": null
+          "title": "픽셀 아트 편집기",
+          "summary": "격자 캔버스, 브러시/채우기/스포이트 도구, 실행 취소/다시 실행, PNG 내보내기."
         },
         "synth-keyboard": {
-          "title": null,
-          "summary": null
+          "title": "신시사이저 키보드",
+          "summary": "QWERTY 키로 연주하는 신시사이저, 파형 + ADSR + 필터, 폴리포닉."
         },
         "whiteboard": {
-          "title": null,
-          "summary": null
+          "title": "화이트보드 스케치 앱",
+          "summary": "부드러운 자유 곡선 펜, 도형, 여러 페이지, 실행 취소/다시 실행, PNG 내보내기."
         },
         "markdown-editor": {
-          "title": null,
-          "summary": null
+          "title": "실시간 미리 보기 Markdown 편집기",
+          "summary": "분할 화면 편집기, 실시간 HTML 렌더링, 도구 모음, .md/.html 내보내기."
         },
         "palette-generator": {
-          "title": null,
-          "summary": null
+          "title": "색상 팔레트 생성기",
+          "summary": "기준 색에서 만드는 배색, 잠글 수 있는 견본, CSS/JSON 내보내기."
         },
         "mind-map": {
-          "title": null,
-          "summary": null
+          "title": "마인드맵 / 노드 편집기",
+          "summary": "캔버스에서 노드 생성 + 연결, 라벨 편집, 저장/불러오기, 내보내기."
         },
         "ascii-art": {
-          "title": null,
-          "summary": null
+          "title": "ASCII 아트 변환기",
+          "summary": "이미지를 ASCII로, 밝기 단계, 너비 + 문자 집합 조절, 복사/내보내기."
         }
       }
     },
@@ -500,30 +500,30 @@
     },
     "promptLabel": "챌린지 프롬프트",
     "runNeeds": {
-      "models": null,
-      "title": null,
-      "prompt": null
+      "models": "각 슬롯의 모델을 선택하세요",
+      "title": "제목을 추가하세요",
+      "prompt": "프롬프트를 작성하세요"
     },
-    "layoutLabel": null,
+    "layoutLabel": "레이아웃",
     "slot": {
-      "thinkingOff": null,
-      "thinking": null,
-      "fileDeleted": null,
-      "loading": null,
-      "generating": null,
-      "tokens": null,
+      "thinkingOff": "사고 꺼짐",
+      "thinking": "사고 {effort}",
+      "fileDeleted": "파일 삭제됨",
+      "loading": "로드 중...",
+      "generating": "생성 중...",
+      "tokens": "토큰 {count}개",
       "effort": {
-        "low": null,
-        "medium": null,
-        "high": null
+        "low": "낮음",
+        "medium": "중간",
+        "high": "높음"
       }
     },
     "validation": {
-      "valid": null,
-      "partial": null,
-      "script-error": null,
-      "blank-render": null,
-      "no-html": null
+      "valid": "정상",
+      "partial": "일부만 완성",
+      "script-error": "스크립트 오류",
+      "blank-render": "빈 화면",
+      "no-html": "HTML 없음"
     }
   },
   "samplerPanel": {
@@ -555,19 +555,19 @@
     "schemaOk": "스키마를 파싱했습니다. 다음 응답에 적용됩니다.",
     "panelHint": "대화별 재정의입니다. llama.cpp는 모두 적용하고, mlx-lm은 지원하는 항목(top_p / top_k / min_p)만 사용하며 나머지는 무시합니다. 비어 있는 필드는 백엔드 기본값을 사용합니다.",
     "names": {
-      "topP": null,
-      "topK": null,
-      "minP": null,
-      "repeatPenalty": null,
-      "xtcProbability": null,
-      "xtcThreshold": null,
-      "dryMultiplier": null,
-      "seed": null,
-      "mirostatTau": null,
-      "mirostatEta": null,
-      "mirostat": null
+      "topP": "후보 범위",
+      "topK": "유지할 상위 후보 수",
+      "minP": "최소 확률",
+      "repeatPenalty": "반복 페널티",
+      "xtcProbability": "다양성 확률(XTC)",
+      "xtcThreshold": "다양성 임계값(XTC)",
+      "dryMultiplier": "반복 방지(DRY)",
+      "seed": "시드",
+      "mirostatTau": "목표 의외성",
+      "mirostatEta": "조정 속도",
+      "mirostat": "적응형 샘플링"
     },
-    "more": null
+    "more": "더 보기: 다양성, 반복 방지, 적응형 샘플링, JSON 스키마"
   },
   "kvChip": {
     "revertTooltip": "세션 기본값으로 되돌리기",
@@ -576,8 +576,8 @@
     "reloadNote": "전환 시 필요하면 런타임이 다시 로드됩니다.",
     "memorySaverTitle": "KV 캐시를 줄여 긴 채팅이 더 적은 메모리에 들어가도록 합니다. 생성 속도는 네이티브보다 느립니다.",
     "memorySaver": "메모리 절약",
-    "notInstallable": null,
-    "unavailable": null
+    "notInstallable": "지금은 설치할 수 없는 전략입니다",
+    "unavailable": "사용 불가"
   },
   "citations": {
     "sourcesLabel": "출처:",
@@ -595,16 +595,16 @@
   },
   "slashCommands": {
     "menuAriaLabel": "슬래시 명령어",
-    "clear": null,
-    "thinkOn": null,
-    "thinkOff": null,
-    "toolsOn": null,
-    "toolsOff": null,
-    "model": null,
-    "cancel": null,
-    "exportMd": null,
-    "exportJson": null,
-    "exportTxt": null
+    "clear": "작성 중인 메시지와 첨부 대기 중인 이미지 지우기",
+    "thinkOn": "모델의 기본 추론 방식 사용",
+    "thinkOff": "스레드가 바로 답변하도록 유도(사고 없음)",
+    "toolsOn": "에이전트 도구 켜기(웹 검색, 코드, 계산기, 파일 읽기)",
+    "toolsOff": "이 스레드에서 에이전트 도구 끄기",
+    "model": "모델 선택기 열기",
+    "cancel": "현재 생성 중지",
+    "exportMd": "이 스레드를 Markdown으로 내보내기",
+    "exportJson": "이 스레드를 JSON으로 내보내기",
+    "exportTxt": "이 스레드를 일반 텍스트로 내보내기"
   },
   "compareView": {
     "slot": {
@@ -635,15 +635,15 @@
     "useModel": "모델 사용",
     "pickNote": "지금은 아무것도 불러오지 않습니다. 비교는 모델을 하나씩 불러오고 먼저 채팅 모델을 내리므로, 각 모델은 계속 남아 있는 것(이미지, 비디오, 오디오 모델과 다른 앱)과만 메모리를 나눕니다.",
     "promptLabel": "비교할 프롬프트",
-    "pickModelHint": null,
-    "noCachePreview": null,
-    "requestFailed": null,
-    "speculative": null,
-    "draft": null,
-    "accepted": null,
-    "loadSeconds": null,
-    "totalSeconds": null,
-    "loadingModel": null
+    "pickModelHint": "위에서 모델을 선택하세요.",
+    "noCachePreview": "이 모델은 캐시 미리 보기를 사용할 수 없습니다.",
+    "requestFailed": "요청 실패",
+    "speculative": "추측 디코딩: {mode}",
+    "draft": "드래프트 {model}",
+    "accepted": "평균 수락 {value}",
+    "loadSeconds": "로드 {seconds}초",
+    "totalSeconds": "총 {seconds}초",
+    "loadingModel": "모델 로드 중..."
   },
   "voice": {
     "heardNothing": "음성이 감지되지 않았습니다. 마이크에 더 가까이 대고 다시 시도하세요.",
@@ -748,7 +748,7 @@
       "deny": "거부",
       "edit": "채팅으로 수정",
       "frames": "{count}프레임",
-      "length": null,
+      "length": "길이 {seconds}초",
       "fps": "{fps} fps",
       "steps": "{count}단계",
       "variations": "{count}개 테이크",
@@ -814,7 +814,7 @@
       "running": "이 응답은 아직 생성 중입니다. 완료되면 여기에 표시됩니다."
     },
     "moved": {
-      "text": "이 채팅은 Studio 도구를 사용했습니다. 이제 도구는 프로젝트 안에서 동작하며, ‘나머지는 맡길게요’가 영상을 만듭니다.",
+      "text": "이 채팅은 스튜디오 도구를 사용했습니다. 이제 도구는 프로젝트 안에서 동작하며, ‘나머지는 맡길게요’가 영상을 만듭니다.",
       "openProject": "해당 프로젝트 열기",
       "openProjects": "프로젝트 열기"
     }
@@ -823,7 +823,7 @@
     "switch": {
       "label": "스킬",
       "onTooltip": "이 채팅에서 스킬 켜짐: 모델은 {count}개 스킬의 이름을 보고 적합할 때 하나를 읽습니다. 스킬 안의 스크립트는 실행되지 않습니다.",
-      "offTooltip": "설정에서 켠 스킬을 이 채팅의 모델에 제공합니다",
+      "offTooltip": "환경설정에서 켠 스킬을 이 채팅의 모델에 제공합니다",
       "ratings": "보안 검사: 높음 {high}, 중간 {medium}, 낮음 {low}."
     }
   },
@@ -850,18 +850,18 @@
     }
   },
   "launchSummary": {
-    "nativeF16": null,
-    "strategyBits": null,
-    "bits": null,
-    "ctx": null,
-    "max": null,
-    "temp": null,
-    "fusedAttention": null,
-    "speculative": null,
-    "speculativeLower": null,
-    "ddtree": null,
-    "vision": null,
-    "seed": null
+    "nativeF16": "네이티브 f16",
+    "strategyBits": "{strategy} {value}비트",
+    "bits": "{value}비트",
+    "ctx": "컨텍스트 {value}",
+    "max": "최대 {value}",
+    "temp": "온도 {value}",
+    "fusedAttention": "융합 어텐션",
+    "speculative": "추측 디코딩",
+    "speculativeLower": "추측 디코딩",
+    "ddtree": "DDTree {value}",
+    "vision": "비전",
+    "seed": "시드 {value}"
   },
   "engineStopped": {
     "message": "{name}의 작동이 멈춰 더 이상 로드되어 있지 않습니다.",
@@ -871,26 +871,26 @@
     "silent": "모델에서 오랫동안 아무것도 오지 않아 답변을 종료했습니다.",
     "cut": "답변이 끝나기 전에 백엔드와의 연결이 닫혔습니다.",
     "notSaved": "채팅을 저장할 수 없습니다. 디스크가 가득 찼을 수 있습니다. 앱을 닫기 전에 공간을 확보하세요.",
-    "notSent": null,
-    "other": null,
-    "noModel": null,
-    "offline": null,
-    "offlineNotStarted": null,
-    "restartFailed": null
+    "notSent": "백엔드가 응답하지 않아 메시지가 전송되지 않았습니다. 앱이 다시 연결되면 다시 보내세요.",
+    "other": "채팅 오류: {detail}",
+    "noModel": "로드된 모델이 없습니다. 모델을 선택하고 다시 시도하세요.",
+    "offline": "백엔드가 응답하지 않아 이 메시지가 모델에 전달되지 않았습니다. 페이지 상단의 알림이 사라지면 다시 보내세요.",
+    "offlineNotStarted": "백엔드가 응답하지 않아 이 메시지가 모델에 전달되지 않았습니다. 백엔드를 다시 시작하지 못했습니다: {error}",
+    "restartFailed": "API 서비스를 다시 시작하지 못했습니다: {error}"
   },
   "runtimeValue": {
-    "olderTurn": null,
-    "tensorfoldMemory": null,
-    "tensorfoldFailed": null,
-    "noDraft": null,
-    "off": null,
-    "speculative": null,
-    "ngram": null,
-    "ddtreeFellBack": null
+    "olderTurn": "알 수 없음(오래된 턴)",
+    "tensorfoldMemory": "TensorFold는 이 컨텍스트 창에 메모리가 더 필요하여 표준 MLX로 실행함",
+    "tensorfoldFailed": "TensorFold를 시작할 수 없어 표준 MLX로 실행함",
+    "noDraft": "요청했지만 호환되는 드래프트 없음",
+    "off": "꺼짐",
+    "speculative": "추측 디코딩",
+    "ngram": "N-gram 드래프트",
+    "ddtreeFellBack": "DDTree를 요청했지만 DFlash로 전환됨"
   },
   "runtimeWarning": {
-    "noDraft": null,
-    "ran": null,
-    "ranStandard": null
+    "noDraft": "{requested} 요청됨, 호환되는 드래프트 없음",
+    "ran": "{requested} 요청됨, {actual}(으)로 실행됨",
+    "ranStandard": "{requested} 요청됨, 표준 디코딩으로 실행됨"
   }
 }

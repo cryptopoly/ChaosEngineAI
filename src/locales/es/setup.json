@@ -38,7 +38,7 @@
     "terminal": {
       "working": "trabajando…",
       "noOutput": "(sin salida capturada)",
-      "omitted": null
+      "omitted": "... ({count, plural, one {# línea anterior omitida} many {# de líneas anteriores omitidas} other {# líneas anteriores omitidas}})"
     },
     "attempt": {
       "verifyCuda": "Verificar torch.cuda.is_available()",
@@ -54,7 +54,7 @@
   "cudaTorch": {
     "installComplete": "Instalación completa — ver registro{index}",
     "installFailed": "{count, plural, =0 {Instalación fallida — ver registro} one {Instalación fallida — ver registro (# intento)} other {Instalación fallida — ver registro (# intentos)}}",
-    "failedNoOutput": null,
-    "neverReturned": null
+    "failedNoOutput": "Falló pip install: consulta los registros del backend para ver los detalles.",
+    "neverReturned": "(la solicitud no obtuvo respuesta)"
   }
 }

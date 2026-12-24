@@ -38,7 +38,7 @@
     "terminal": {
       "working": "работает…",
       "noOutput": "(вывод не зафиксирован)",
-      "omitted": null
+      "omitted": "... ({count, plural, one {опущена # более ранняя строка} few {опущены # более ранние строки} many {опущено # более ранних строк} other {опущено # более ранней строки}})"
     },
     "attempt": {
       "verifyCuda": "Проверить torch.cuda.is_available()",
@@ -54,7 +54,7 @@
   "cudaTorch": {
     "installComplete": "Установка завершена — см. журнал{index}",
     "installFailed": "{count, plural, =0 {Установка не удалась — см. журнал} one {Установка не удалась — см. журнал (# попытка)} few {Установка не удалась — см. журнал (# попытки)} many {Установка не удалась — см. журнал (# попыток)} other {Установка не удалась — см. журнал (# попыток)}}",
-    "failedNoOutput": null,
-    "neverReturned": null
+    "failedNoOutput": "Команда pip install завершилась с ошибкой. Подробности в логах бэкенда.",
+    "neverReturned": "(ответ на запрос не пришёл)"
   }
 }

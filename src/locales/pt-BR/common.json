@@ -99,9 +99,9 @@
     "sectionRun": "Executar",
     "menuButton": "Menu",
     "leadWaiting": "{n, plural, one {“Fazer o resto” está esperando por você} other {“Fazer o resto” está esperando por você em # projetos}}",
-    "engineIdle": null,
-    "openServer": null,
-    "openDiagnostics": null
+    "engineIdle": "Ocioso",
+    "openServer": "Abrir Servidor",
+    "openDiagnostics": "Abrir Diagnóstico"
   },
   "actions": {
     "cancel": "Cancelar",
@@ -112,9 +112,9 @@
     "download": "Baixar",
     "tryAgain": "Tentar novamente",
     "dismiss": "Fechar",
-    "copied": null,
-    "copyFailed": null,
-    "more": null
+    "copied": "Copiado",
+    "copyFailed": "Não foi possível copiar",
+    "more": "Mais ações"
   },
   "status": {
     "loading": "Carregando…",
@@ -225,17 +225,17 @@
       "noKey": "A chave de API não está sendo exigida agora, então qualquer pessoa na sua rede pode usar este servidor sem ela."
     },
     "stopConfirm": {
-      "body": null,
-      "title": null,
-      "confirm": null
+      "body": "Isto para o motor do app inteiro: chat, imagens, vídeo, música e esta API ficam offline até ele ser iniciado de novo.",
+      "title": "Parar o motor?",
+      "confirm": "Parar motor"
     },
-    "moreActions": null,
-    "stopEngine": null,
+    "moreActions": "Mais ações do servidor",
+    "stopEngine": "Parar motor…",
     "network": {
-      "title": null,
-      "inUse": null,
-      "lanHint": null,
-      "save": null
+      "title": "Rede",
+      "inUse": "Atendendo na porta {port}",
+      "lanHint": "Abre este servidor para outros dispositivos da sua rede: mantenha a chave de API ativada.",
+      "save": "Salvar configurações de rede"
     },
     "restartConfirm": {
       "title": "Reiniciar o servidor?",
@@ -596,8 +596,8 @@
     "ofMaxTokens": "de {max} permitidos",
     "previewNeedsModel": "Escolha um modelo para ver a velocidade esperada, a memória e se ele cabe.",
     "expertMaxTokens": "{value} tokens no máx.",
-    "expertContextShort": null,
-    "runBenchmarkLabel": null
+    "expertContextShort": "{value} de contexto",
+    "runBenchmarkLabel": "Executar benchmark"
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, one {# execução} other {# execuções}}{filterSuffix}",
@@ -683,9 +683,9 @@
       "hint": "Clique em um ponto para selecionar"
     },
     "empty": {
-      "title": null,
-      "body": null,
-      "run": null
+      "title": "Ainda não há execuções",
+      "body": "Cada benchmark que você executa fica guardado aqui, para comparar velocidade, memória e qualidade entre configurações.",
+      "run": "Executar um benchmark"
     }
   },
   "fineTuning": {
@@ -703,10 +703,10 @@
   },
   "languagePanel": {
     "title": "Idioma e hora",
-    "subtitle": null,
+    "subtitle": "Escolha o idioma de todo o app e como a hora é mostrada. As mudanças são aplicadas e salvas na hora.",
     "label": "Idioma",
     "systemDefault": "Padrão do sistema",
-    "helpText": null,
+    "helpText": "Cada idioma aparece na própria escrita. O que não está traduzido aparece em inglês.",
     "clockFormatAria": "Formato de hora",
     "clockSystem": "Sistema",
     "clock12h": "12 horas",
@@ -715,7 +715,7 @@
     "helpImprove": "Ajude a melhorar as traduções",
     "openOnGithub": "Abrir {locale} no GitHub →",
     "communityNote": "Tradução da comunidade, com auxílio de máquina. Correções são bem-vindas.",
-    "helpImproveHint": null
+    "helpImproveHint": "Viu algo que soa errado? Abra os arquivos deste idioma no GitHub e sugira uma correção."
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
@@ -824,7 +824,7 @@
     "denseOffload": "Com estes ajustes, o modelo não cabe inteiro na GPU, então o llama.cpp executa parte dele na CPU. Espere respostas bem mais lentas.",
     "expertsOffloadWarn": "Cerca de {layers} de {total} camadas de especialistas serão executadas na CPU. Espere respostas visivelmente mais lentas.",
     "expertsOffloadNote": "Cerca de {layers} de {total} camadas de especialistas serão executadas na CPU, então as respostas serão um pouco mais lentas.",
-    "thisSetupHeading": null
+    "thisSetupHeading": "Esta configuração (cache f16)"
   },
   "reasoningPanel": {
     "label": "Raciocínio",
@@ -887,9 +887,9 @@
     "extrasFallback": "extras",
     "installingGpuRuntime": "Instalando runtime de GPU...",
     "installGpuRuntime": "Instalar runtime de GPU",
-    "gpuRuntimeNeed": null,
-    "gpuRuntimeDetails": null,
-    "gpuRuntimeParts": null
+    "gpuRuntimeNeed": "Os clipes precisam do motor de vídeo (cerca de 2,5 GB). Ele é instalado uma só vez, na sua própria pasta, então continua lá quando o app é atualizado.",
+    "gpuRuntimeDetails": "Detalhes",
+    "gpuRuntimeParts": "O motor de vídeo é formado por torch, diffusers e os tokenizers. “Reiniciar backend” ativa um motor instalado com o app aberto."
   },
   "variantPickerButton": {
     "compareButtonTitle": "Comparar com outro modelo quente",
@@ -924,11 +924,11 @@
     },
     "appearance": {
       "title": "Aparência",
-      "subtitle": null,
+      "subtitle": "Tema, barra lateral e tamanho. As mudanças são aplicadas na hora e ficam salvas.",
       "sidebarStyleAria": "Estilo da barra lateral",
       "sidebarCollapsible": "Recolhível",
       "sidebarTabs": "Abas",
-      "sidebarCollapsibleHelp": null,
+      "sidebarCollapsibleHelp": "lista as páginas de cada grupo abaixo dele, a um clique cada uma.",
       "sidebarTabsHelp": "mantém a barra lateral compacta: grupos se comportam como botões únicos que vão para a última aba usada, com uma barra de subabas acima do conteúdo.",
       "uiScaleAria": "Escala da interface",
       "uiScaleHelp": "A escala da interface muda a densidade do cromo do app imediatamente. As pré-visualizações de mídia mantêm seu próprio dimensionamento por proporção.",
@@ -947,7 +947,7 @@
       "subtitle": "Onde o ChaosEngineAI guarda conversas, configurações, execuções de benchmark, documentos, workspaces, prompts e projetos de filme. Mude para uma pasta sincronizada na nuvem (Dropbox, iCloud) para fazer backup ou compartilhar entre máquinas. As chaves de API e o token de acesso do agente ficam no seu perfil de usuário.",
       "browseButton": "Navegar...",
       "resetButton": "Restaurar padrão",
-      "helpText": null,
+      "helpText": "As mudanças valem depois que o backend reinicia. Chats, configurações, documentos, espaços de trabalho, prompts e projetos de filme (com seus clipes) são copiados para o novo local; os arquivos antigos ficam onde estão. Imagens e vídeos gerados, exportações de filme e arquivos de modelo não são copiados: ficam na pasta antiga, que aparece aqui após o reinício.",
       "looking": "Verificando a pasta...",
       "inUse": "Esta é a pasta em uso agora.",
       "otherProgram": "Esta pasta contém arquivos de outro programa com nomes que o app usa ({items}). Escolha uma pasta vazia ou crie uma nova dentro dela.",
@@ -986,7 +986,7 @@
       "disableButton": "Desativar",
       "removeButton": "Remover",
       "pathLabel": "Caminho da pasta",
-      "customName": null
+      "customName": "Diretório personalizado"
     },
     "defaultFolders": {
       "notThereYet": "Ainda não existe"
@@ -1003,7 +1003,7 @@
       "apiKeyStoredPlaceholder": "•••• armazenada ••••",
       "apiKeyPlaceholder": "sk-...",
       "removeButton": "Remover",
-      "newName": null
+      "newName": "Novo provedor"
     },
     "huggingFace": {
       "title": "Hugging Face",
@@ -1018,8 +1018,8 @@
       "title": "Acesso de agentes",
       "subtitle": "Permita que um agente de IA (um assistente de programação ou outro cliente MCP) crie aqui imagens, vídeo, voz e transcrições.",
       "switch": "Permitir que agentes usem o ChaosEngineAI",
-      "hint": "Desativado por padrão. Os agentes executam um trabalho por vez, somente neste computador, e precisam do token abaixo. Eles só podem usar modelos que você já baixou.",
-      "hintOff": null,
+      "hint": "Os agentes executam um trabalho por vez, somente neste computador, e precisam do token abaixo. Eles só podem usar modelos que você já baixou.",
+      "hintOff": "Desativado por padrão. Quando ativado, os agentes executam um trabalho por vez, somente neste computador, e precisam do token mostrado aqui. Eles só podem usar modelos que você já baixou.",
       "claudeCode": "Claude Code",
       "stdio": "Clientes que só iniciam programas locais (stdio)",
       "otherClients": "Outros clientes MCP (JSON)",
@@ -1075,12 +1075,12 @@
     },
     "cleanup": {
       "title": "Limpeza",
-      "subtitle": null,
+      "subtitle": "Exclua os projetos de estúdio, as threads de chat e as imagens e clipes da galeria que você não quer mais.",
       "note": "Nada está marcado. Marque o que quer excluir e confirme. Itens excluídos não podem ser recuperados.",
       "refresh": "Atualizar a lista",
       "loading": "Carregando a lista...",
       "loadError": "Não foi possível carregar a lista: {message}",
-      "groupProjects": null,
+      "groupProjects": "Projetos de estúdio",
       "groupThreads": "Threads de chat",
       "groupOutputs": "Imagens e clipes da galeria",
       "empty": "Nada aqui.",
@@ -1108,7 +1108,7 @@
     "saveFailed": "Falha ao salvar as configurações.",
     "about": {
       "title": "Sobre",
-      "version": null
+      "version": "ChaosEngineAI {version}"
     },
     "help": {
       "title": "Ajuda",
@@ -1119,10 +1119,10 @@
       "remove": "Como remover o ChaosEngineAI e seus arquivos"
     },
     "saveNote": {
-      "saving": null,
-      "saved": null
+      "saving": "Salvando...",
+      "saved": "Salvo"
     },
-    "saveAndRestart": null
+    "saveAndRestart": "Salvar e reiniciar"
   },
   "modelLaunchModal": {
     "defaultTitle": "Selecionar modelo",
@@ -1168,14 +1168,14 @@
     "cancelButton": "Cancelar",
     "busyConfirm": "Carregar mesmo assim",
     "previewNeedsModel": "Escolha um modelo para ver a velocidade esperada, a memória e se ele cabe.",
-    "tensorfoldNotOffered": null,
-    "tensorfoldServes": null,
-    "tensorfoldServesNone": null,
-    "alreadyLoaded": null,
-    "reloadWithSettings": null,
-    "loadedBadge": null,
-    "alreadyLoadedHint": null,
-    "localLibrary": null
+    "tensorfoldNotOffered": "O TensorFold não é oferecido para {model}: ele só executa as conversões com que foi testado, identificadas pelo repositório exato.",
+    "tensorfoldServes": "Dos seus modelos baixados, ele executa:",
+    "tensorfoldServesNone": "Nenhum dos seus modelos baixados está entre elas.",
+    "alreadyLoaded": "Já está carregado",
+    "reloadWithSettings": "Recarregar com estas configurações",
+    "loadedBadge": "Carregado",
+    "alreadyLoadedHint": "Este modelo está carregado com estas configurações. Altere algo em “Configurações de inicialização” para recarregá-lo.",
+    "localLibrary": "Biblioteca local"
   },
   "launchSettingsKept": {
     "note": "Quando o modelo terminar de carregar, estas configurações ficam guardadas para todos os modelos que você carregar depois, mesmo após reiniciar."
@@ -1562,7 +1562,7 @@
     "aria": "Memória: {used} GB em uso agora, {weights} GB de pesos do modelo, {cache} GB de cache, de um total de {total} GB",
     "usedNow": "Em uso agora: {value} GB",
     "weights": "Modelo: {value} GB",
-    "weightsWithRuntime": null,
+    "weightsWithRuntime": "Modelo e runtime: {value} GB",
     "cache": "Cache: {value} GB",
     "summary": "Precisa de {need} GB. {free} GB livres agora. {label}: {limit} GB.",
     "limitMetal": "Limite da GPU",
@@ -1579,7 +1579,7 @@
   "updater": {
     "noUpdatesMessage": "Você está na versão mais recente do ChaosEngineAI.",
     "noUpdatesTitle": "Nenhuma atualização",
-    "silent": null
+    "silent": "A conexão não recebeu nada por {seconds} s"
   },
   "updateNotice": {
     "offered": "A versão {version} está disponível. Você tem a {current}. Você pode continuar trabalhando enquanto ela é baixada. Depois o aplicativo reinicia para instalá-la.",
@@ -1623,34 +1623,34 @@
   "beta": "beta",
   "acceleratorCatalog": {
     "nunchaku": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "FLUX/SD3.5/Qwen-Image ≈3× mais rápido em CUDA",
+      "appliesTo": "FLUX.1, SD3.5, Qwen-Image, SANA, PixArt-Σ",
+      "sizeOnDiskLabel": "~50 MB",
+      "shortLabel": "SVDQuant de 4 bits"
     },
     "sageattention": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "Soma-se ao FBCache: ~1,4× extra em pipelines DiT",
+      "appliesTo": "Qualquer pipeline DiT de imagem ou vídeo em CUDA",
+      "sizeOnDiskLabel": "~30 MB",
+      "shortLabel": "Atenção rápida para DiT"
     },
     "dflash-mlx": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "≈1,5-2× tokens/s nos modelos de chat Qwen3.x e DeepSeek",
+      "appliesTo": "Apple Silicon: qualquer LLM com um modelo draft registrado",
+      "sizeOnDiskLabel": "~80 MB",
+      "shortLabel": "Decodificação especulativa"
     },
     "dflash-cuda": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "≈1,5-2× tokens/s nos modelos de chat Qwen3.x e DeepSeek",
+      "appliesTo": "CUDA: qualquer LLM com um modelo draft registrado",
+      "sizeOnDiskLabel": "~9 GB (vLLM 0.28+; no Windows, dentro do WSL2)",
+      "shortLabel": "Decodificação especulativa"
     },
     "triattention": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "Vídeo longo com Wan em tempo real; compressão KV do chat só com vLLM 0.18 ou mais antigo",
+      "appliesTo": "Wan 2.1 1.3B, gerações longas com um arquivo de estatísticas por modelo",
+      "sizeOnDiskLabel": "Vários GB com PyTorch (somente Linux ou WSL2)",
+      "shortLabel": "Compressor KV"
     }
   },
   "dataNotices": {
@@ -1708,16 +1708,16 @@
     "reloadWindow": "Recarregar a janela"
   },
   "busyLine": {
-    "connecting": null,
-    "loadingModel": null,
-    "reloadingSettings": null,
-    "reloadingVision": null,
-    "benchmark": null,
-    "converting": null,
-    "savingSettings": null,
-    "restartToApply": null,
-    "stopping": null,
-    "restarting": null
+    "connecting": "Conectando...",
+    "loadingModel": "Carregando modelo...",
+    "reloadingSettings": "Recarregando o modelo com as novas configurações de inicialização...",
+    "reloadingVision": "Recarregando com Visão ativada...",
+    "benchmark": "Executando benchmark...",
+    "converting": "Convertendo modelo...",
+    "savingSettings": "Salvando as configurações...",
+    "restartToApply": "Reiniciando o servidor para aplicar as mudanças...",
+    "stopping": "Parando o servidor...",
+    "restarting": "Reiniciando o servidor..."
   },
   "serverFacts": {
     "keyNotRequired": "Não é exigida no momento: um programa que alcança este servidor pode usá-lo sem a chave.",

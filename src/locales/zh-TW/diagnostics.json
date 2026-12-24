@@ -3,14 +3,14 @@
   "subtitleSnapshot": "用於故障排查的系統快照。出現問題時,請複製 markdown 與支援團隊分享。",
   "accelerators": {
     "title": "加速器",
-    "subtitle": null,
-    "subtitleWindows": null
+    "subtitle": "選用元件，用於加快影像、影片和對話推論。",
+    "subtitleWindows": "選用元件，用於加快影像、影片和對話推論，另有 WSL 橋接。"
   },
   "diskUsage": {
     "title": "磁碟用量",
     "subtitle": "查看哪些模型 repo 佔用了空間，方便你決定要刪除什麼。",
-    "topTitle": null,
-    "topHint": null,
+    "topTitle": "最大的模型資料夾",
+    "topHint": "列出你的模型目錄中最大的 20 個模型資料夾。",
     "scanning": "正在掃描…",
     "rescan": "重新掃描",
     "scan": "掃描磁碟用量",

@@ -38,7 +38,7 @@
     "terminal": {
       "working": "运行中…",
       "noOutput": "（未捕获到输出）",
-      "omitted": null
+      "omitted": "...（已省略{count, plural, other {前面 # 行}}）"
     },
     "attempt": {
       "verifyCuda": "验证 torch.cuda.is_available()",
@@ -54,7 +54,7 @@
   "cudaTorch": {
     "installComplete": "安装完成 — 查看日志{index}",
     "installFailed": "{count, plural, =0 {安装失败 — 查看日志} other {安装失败 — 查看日志(# 次尝试)}}",
-    "failedNoOutput": null,
-    "neverReturned": null
+    "failedNoOutput": "pip 安装失败。详情请查看后端日志。",
+    "neverReturned": "（请求没有返回）"
   }
 }

@@ -3,14 +3,14 @@
   "subtitleSnapshot": "用于故障排查的系统快照。出现问题时,请复制 markdown 与支持团队分享。",
   "accelerators": {
     "title": "加速器",
-    "subtitle": null,
-    "subtitleWindows": null
+    "subtitle": "可选组件，用于加快图像、视频和对话推理。",
+    "subtitleWindows": "可选组件，用于加快图像、视频和对话推理，另有 WSL 桥接。"
   },
   "diskUsage": {
     "title": "磁盘占用",
     "subtitle": "查看哪些模型仓库占用了空间，方便你决定删除什么。",
-    "topTitle": null,
-    "topHint": null,
+    "topTitle": "最大的模型文件夹",
+    "topHint": "列出你的模型目录中最大的 20 个模型文件夹。",
     "scanning": "正在扫描…",
     "rescan": "重新扫描",
     "scan": "扫描磁盘占用",

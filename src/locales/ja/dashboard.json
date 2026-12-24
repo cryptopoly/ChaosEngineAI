@@ -54,7 +54,7 @@
       "stop": "停止",
       "noneRunning": "実行中なし"
     },
-    "lastUpdated": null
+    "lastUpdated": "バックエンドが応答していません。最終更新: {time}。"
   },
   "hardwareFit": {
     "title": "ハードウェア適合",
@@ -66,7 +66,7 @@
   },
   "activityFeed": {
     "title": "アクティビティフィード",
-    "subtitle": null,
+    "subtitle": "アプリの最近の動作を新しい順に表示します。",
     "now": "今"
   },
   "activity": {
@@ -79,8 +79,8 @@
     },
     "backendReadiness": {
       "title": "バックエンドの準備状況",
-      "ready": null,
-      "missing": null
+      "ready": "チャットエンジンの準備完了",
+      "missing": "準備できていません: {missing}"
     },
     "download": {
       "finished": "ダウンロードが完了しました",

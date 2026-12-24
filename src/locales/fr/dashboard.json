@@ -54,7 +54,7 @@
       "stop": "Arrêter",
       "noneRunning": "Aucun en cours"
     },
-    "lastUpdated": null
+    "lastUpdated": "Le backend ne répond pas. Dernière mise à jour : {time}."
   },
   "hardwareFit": {
     "title": "Adéquation matérielle",
@@ -66,7 +66,7 @@
   },
   "activityFeed": {
     "title": "Flux d'activité",
-    "subtitle": null,
+    "subtitle": "Ce que l'application a fait récemment, le plus récent en premier.",
     "now": "Maintenant"
   },
   "activity": {
@@ -79,8 +79,8 @@
     },
     "backendReadiness": {
       "title": "État du backend",
-      "ready": null,
-      "missing": null
+      "ready": "Moteurs de chat prêts",
+      "missing": "Pas prêts : {missing}"
     },
     "download": {
       "finished": "Téléchargement terminé",
@@ -107,12 +107,12 @@
   },
   "startHere": {
     "title": "Commencer ici",
-    "subtitle": "Pour utiliser Chat, Images, Vidéo, Voix ou Musique et audio, téléchargez d’abord un modèle depuis la page Modèles de cette section.",
-    "chatModels": "Modèles de chat",
-    "imageModels": "Modèles d’image",
+    "subtitle": "Pour utiliser Discussion, Images, Vidéo, Voix ou Musique, téléchargez d’abord un modèle depuis la page Modèles de cette section.",
+    "chatModels": "Modèles de discussion",
+    "imageModels": "Modèles image",
     "videoModels": "Modèles vidéo",
     "voiceModels": "Modèles vocaux",
-    "musicModels": "Modèles de musique et d’audio",
+    "musicModels": "Modèles musique",
     "getPick": "Obtenir {name}",
     "pickDownloading": "Téléchargement de {name} : à voir dans Modèles de chat",
     "pickSummary": "Le modèle de chat le mieux classé pour cet ordinateur. Environ {size} à télécharger. {fit}",

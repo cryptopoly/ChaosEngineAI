@@ -17,7 +17,7 @@
     "body": "Fused Attention nutzt optimierte Attention-Kernels, wenn das gewählte Backend sie unterstützt. Es kann den Durchsatz verbessern und Overhead reduzieren, aber manche Modell-/Backend-Kombinationen bevorzugen aus Kompatibilitätsgründen den Standard-Attention-Pfad."
   },
   "speculativeNote": {
-    "prose": null
+    "prose": "Beschleunigt Code, logische Aufgaben und Antworten, die ihre Eingabe wiederholen. Bei Geschichten und anderem freien Text kann es langsamer sein als ohne."
   },
   "dflash": {
     "tooltip": "DFlash spekulatives Decodieren: 3-5× schnellere Generierung. Bei Temperatur 0 ist die Antwort dieselbe wie ohne.",
@@ -41,9 +41,9 @@
     "treeBudgetTooltip": "DDTree: baumbasierte spekulative Decodierung. 0 = lineares DFlash, >0 = mehrere Draft-Pfade parallel erkunden, für höhere Akzeptanzraten.",
     "treeBudgetLabel": "Baum-Budget (DDTree)",
     "reason": {
-      "llamaCpp": null,
-      "install": null,
-      "noDraft": null
+      "llamaCpp": "DFlash wird mit llama.cpp-Modellen nicht unterstützt. Nutze ein MLX- oder vLLM-Modell.",
+      "install": "Installiere dflash-mlx (Apple Silicon) oder dflash (CUDA), um es zu aktivieren.",
+      "noDraft": "Für dieses Modell gibt es kein DFlash-Draft-Modell. Unterstützte Familien: Qwen3/3.5/3.6, LLaMA 3.1, gpt-oss, Kimi."
     }
   },
   "presets": {
@@ -63,7 +63,7 @@
       "label": "Min. Speicher",
       "hint": "Kleiner q4_0-Cache"
     },
-    "custom": null
+    "custom": "Eigene Einstellungen: Kein Preset passt dazu."
   },
   "sliders": {
     "context": "Kontext",
@@ -215,16 +215,16 @@
     "finishedAt": "Beendet {time}",
     "waitingForOutput": "(warte auf Ausgabe)",
     "currentStep": "jetzt: {step}",
-    "cancel": null,
-    "cancelling": null,
-    "noOutput": null,
-    "resolverOmitted": null,
+    "cancel": "Abbrechen",
+    "cancelling": "Wird abgebrochen...",
+    "noOutput": "(keine Ausgabe)",
+    "resolverOmitted": "[Warnungen des pip-Resolvers ausgelassen; Installationsbefehl erfolgreich beendet]",
     "step": {
-      "noInstaller": null,
-      "buildTurbo": null,
-      "installPython": null,
-      "requestFailed": null,
-      "request": null
+      "noInstaller": "Kein Installer konfiguriert",
+      "buildTurbo": "llama-server-turbo kompilieren",
+      "installPython": "Python-Paket installieren",
+      "requestFailed": "Installationsanfrage fehlgeschlagen",
+      "request": "ChaosEngineAI-Installationsanfrage"
     }
   },
   "strategyCard": {
@@ -242,7 +242,7 @@
     "badgeCpuOnly": "Build nur für CPU",
     "cpuOnlyNote": "llama-server-turbo wurde ohne CUDA gebaut, darum findet er keine GPU und jedes Token läuft auf der CPU. Baue ihn mit installiertem CUDA-Toolkit neu, um die NVIDIA-GPU zu nutzen.",
     "rebuildWithCuda": "Mit CUDA neu bauen",
-    "getTurbo": null
+    "getTurbo": "So bekommst du es"
   },
   "moeOffload": {
     "label": "Experten im System-RAM",
@@ -271,8 +271,8 @@
     "body": "Lädt den Vision-Projektor des Modells, damit es Bilder lesen kann, die du anhängst. Lass es bei reinen Textchats aus: Der Projektor belegt GPU-Speicher, daher läuft mehr von einem großen Modell auf der CPU, und die Antworten waren damit 10 bis 30 % langsamer."
   },
   "stopped": {
-    "note": null,
-    "log": null,
-    "hint": null
+    "note": "Der lokale API-Dienst ist gestoppt.",
+    "log": "API-Dienst gestoppt.",
+    "hint": "Nutze „Neu starten“, um die lokale API wieder online zu bringen."
   }
 }

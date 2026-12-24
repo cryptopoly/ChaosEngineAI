@@ -168,7 +168,7 @@
       "pendingTitle": "Оценка RAM/VRAM ожидается, пока неизвестен размер весов модели."
     },
     "hero": {
-      "openStudio": "Открыть Studio"
+      "openStudio": "Открыть Студию"
     },
     "filter": {
       "searchPlaceholder": "Поиск FLUX, SDXL, провайдера, задачи, тегов, лицензии...",
@@ -227,7 +227,7 @@
       "openModelCard": "Открыть карточку модели"
     },
     "hero": {
-      "openStudio": "Открыть Studio"
+      "openStudio": "Открыть Студию"
     },
     "filter": {
       "searchPlaceholder": "Поиск LTX, Wan, Mochi, провайдера, тегов...",
@@ -339,11 +339,11 @@
       "bestFit": "Лучший выбор",
       "bestFitTitle": "Лучший выбор в этом семействе для этого компьютера: самая новая версия, которая комфортно помещается.",
       "estimated": "расчётно",
-      "estimatedNote": null,
+      "estimatedNote": "Рассчитано по размеру модели, не измерено.",
       "estimatedShort": "расч.",
       "fits": "Помещается",
       "measured": "измерено",
-      "measuredNote": null,
+      "measuredNote": "Измерено при реальном запуске на компьютере такого типа.",
       "numbers": "Нужно около {need} ГБ из {usable} ГБ, доступных на этом компьютере.",
       "tight": "Впритык",
       "unknown": "Не для этого компьютера",
@@ -432,7 +432,7 @@
       },
       "favourite": "Избранное",
       "searchPlaceholderHub": "Ищите модели здесь и на Hugging Face или вставьте owner/repo или ссылку huggingface.co...",
-      "newThreadShort": null,
+      "newThreadShort": "Чат",
       "scan": {
         "again": "Искать снова",
         "running": "Идёт поиск...",
@@ -463,7 +463,7 @@
         "downloads": "Загрузки",
         "likes": "Лайки",
         "updated": "Обновлено",
-        "bestShort": null
+        "bestShort": "Лучший размер"
       },
       "onDisk": "на диске",
       "noDetails": "Подробностей пока нет.",
@@ -565,22 +565,22 @@
     "released": "Выпущено: {date}"
   },
   "size": {
-    "unknown": null,
-    "onDisk": null,
-    "download": null,
-    "weights": null,
-    "withCompanions": null,
-    "fullRepo": null,
-    "peak": null
+    "unknown": "Неизвестно",
+    "onDisk": "{size} на диске",
+    "download": "скачивание {size}",
+    "weights": "веса {size}",
+    "withCompanions": "модель {size} ГБ + дополнительные файлы",
+    "fullRepo": "весь репозиторий {size}",
+    "peak": "пик ~{size}"
   },
   "sourceKind": {
-    "file": null,
-    "directory": null,
-    "hfCache": null
+    "file": "Файл",
+    "directory": "Каталог",
+    "hfCache": "Кэш HF"
   },
   "familyDetail": {
-    "params": null,
-    "memory": null,
-    "context": null
+    "params": "{n}B параметров",
+    "memory": "~{n} ГБ RAM",
+    "context": "контекст {n}"
   }
 }

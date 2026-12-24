@@ -25,7 +25,7 @@
       "phaseDiffusing": "{count, plural, other {이미지 #개 디퓨전 중}}",
       "phaseDecoding": "픽셀 디코딩 중",
       "phaseSaving": "출력 갤러리에 저장하는 중",
-      "settings": "설정",
+      "settings": "환경설정",
       "stepsCount": "{count, plural, other {#단계}}",
       "seedValue": "시드 {seed}",
       "generatedCount": "이번 실행에서 이미지 {count}개를 생성했습니다. 썸네일을 클릭하면 다른 결과를 볼 수 있습니다.",
@@ -49,7 +49,7 @@
       "update": "mflux 엔진 업데이트",
       "install": "mflux 엔진 설치"
     },
-    "checkingModels": null
+    "checkingModels": "모델 확인 중…"
   },
   "video": {
     "negativePrompt": "네거티브 프롬프트",
@@ -125,9 +125,9 @@
     "restartBackendToActivate": "활성화하려면 백엔드를 다시 시작하세요",
     "installing": "설치 중...",
     "installGpuRuntime": "GPU 런타임 설치",
-    "gpuRuntimeNeed": null,
-    "gpuRuntimeDetails": null,
-    "gpuRuntimeParts": null
+    "gpuRuntimeNeed": "이미지를 만들려면 이미지 엔진(약 2.5 GB)이 필요합니다. 사용자 폴더에 한 번만 설치되며, 앱을 업데이트해도 유지됩니다.",
+    "gpuRuntimeDetails": "세부 정보",
+    "gpuRuntimeParts": "이미지 엔진은 torch, diffusers, accelerate, transformers로 구성됩니다. 앱이 실행 중일 때 설치한 엔진은 ‘백엔드 다시 시작’을 누르면 인식됩니다."
   },
   "imageStudio": {
     "generateTitle": {
@@ -155,7 +155,7 @@
       "completeMessage": "{name} 다운로드가 완료되었습니다. 설치된 모델 스캔이 자동으로 새로 고침됩니다.",
       "notInstalledMessage": "{name}은(는) 아직 설치되지 않았습니다.",
       "huggingFace": "Hugging Face",
-      "settings": "설정",
+      "settings": "환경설정",
       "technicalDetails": "기술 세부 정보",
       "pause": "일시 중지",
       "cancel": "취소",
@@ -335,7 +335,7 @@
       "busy": "사용 중…",
       "dangerLevel": "이 설정은 백엔드가 중단될 가능성이 높습니다. 경고를 확인한 뒤 실행 예상치에서 \"그래도 실행\"에 체크하거나 해상도, 프레임 수, 모델을 낮추세요.",
       "lipSyncLength": "립싱크에는 {min}~{max}초 길이의 클립이 필요합니다. 클립 길이를 변경하세요.",
-      "noneInstalled": null
+      "noneInstalled": "설치된 비디오 모델이 없습니다."
     },
     "generateTitle": "이 클립 생성을 시작합니다.",
     "memory": {
@@ -595,7 +595,7 @@
       "empty": "저장된 생성, 필터, 빠른 재사용 동작"
     },
     "actions": {
-      "openStudio": null
+      "openStudio": "스튜디오 열기"
     },
     "toolbar": {
       "searchPlaceholder": "프롬프트, 모델, 런타임 메모",
@@ -618,7 +618,7 @@
     "empty": {
       "firstGeneration": "아직 이미지가 없습니다. 이미지 스튜디오에서 생성한 이미지가 여기에 저장됩니다.",
       "noMatches": "현재 필터와 일치하는 저장된 이미지가 아직 없습니다. 검색을 넓히거나 필터 중 하나를 지워 보세요.",
-      "openStudio": "Studio 열기",
+      "openStudio": "스튜디오 열기",
       "loading": "저장된 이미지를 불러오는 중...",
       "failed": "저장된 이미지를 불러올 수 없습니다."
     }
@@ -636,12 +636,12 @@
     },
     "actions": {
       "autoPlay": "자동 재생",
-      "openStudio": "Studio 열기"
+      "openStudio": "스튜디오 열기"
     },
     "empty": {
-      "body": "아직 비디오 출력이 없습니다. Studio에서 모델을 로드하고 클립을 생성하세요 — 완료된 렌더가 여기에 표시됩니다.",
+      "body": "아직 비디오 출력이 없습니다. 스튜디오에서 모델을 로드하고 클립을 생성하세요 — 완료된 렌더가 여기에 표시됩니다.",
       "noMatches": "검색과 필터에 맞는 저장된 클립이 없습니다.",
-      "openStudio": "Video Studio 열기",
+      "openStudio": "비디오 스튜디오 열기",
       "loading": "저장된 클립을 불러오는 중...",
       "failed": "저장된 클립을 불러올 수 없습니다."
     },
@@ -732,12 +732,12 @@
       "thisModel": "이 모델"
     },
     "trackedFamily": {
-      "provider": null,
-      "imageHeadline": null,
-      "videoHeadline": null,
-      "imageSummary": null,
-      "videoSummary": null,
-      "updated": null
+      "provider": "커뮤니티",
+      "imageHeadline": "커뮤니티 및 추적 중인 이미지 모델",
+      "videoHeadline": "엄선된 카탈로그에 없는 추적 중인 비디오 모델",
+      "imageSummary": "ChaosEngineAI가 추적하는 추가 이미지 모델",
+      "videoSummary": "ChaosEngineAI가 추적하는 추가 비디오 모델",
+      "updated": "추적 중"
     }
   },
   "voice": {
@@ -750,8 +750,8 @@
       "checkedOkAt": "설치됨, 확인 완료 ({time})",
       "troubleshoot": "문제 해결",
       "reinstallSmall": "다시 설치",
-      "progressStep": null,
-      "progressLabel": null,
+      "progressStep": "{step} ({index}/{total}단계) · {percent}%",
+      "progressLabel": "음성 설정 진행률",
       "waiting": "진행 중인 음성 생성 또는 받아쓰기가 끝나기를 기다리는 중입니다. 긴 받아쓰기는 시간이 오래 걸릴 수 있습니다."
     },
     "models": {
@@ -930,7 +930,7 @@
       "kokoroMissing": "Kokoro 빠른 음성이 설치되지 않았습니다. 음성 설정 > 구성 요소 선택에서 선택하세요 (약 330 MB).",
       "openModels": "음성 모델 열기",
       "macOnlyHidden": "Apple Silicon Mac용 음성 모델의 음성 {count}개는 이 PC에서 실행되지 않으므로 표시되지 않습니다.",
-      "openLanguage": null,
+      "openLanguage": "{language}: {count, plural, other {음성 #개}}",
       "designMacOnly": "음성을 디자인하려면 Apple Silicon Mac 또는 NVIDIA GPU가 필요합니다.",
       "backupNoteVoice": "선택한 음성이 말할 수 없으면(모델을 내려받지 않았거나 불러오지 못함) 백업 음성 {name}이(가) 대신 읽고, 채팅에서 이를 알려 줍니다.",
       "backupNoteNone": "백업 음성이 설정되지 않았습니다. 선택한 음성이 말할 수 없으면 음성을 바꾸지 않고 소리 내어 읽기와 통화에서 오류를 표시합니다.",
@@ -1108,8 +1108,8 @@
       "speedNeedsFfmpeg": "이 음성의 속도를 바꾸려면 ffmpeg가 필요하지만 설치되어 있지 않습니다. 환경설정 > 가속기에서 설치하세요.",
       "pitchNeedsFfmpeg": "음높이를 바꾸려면 ffmpeg가 필요하지만 설치되어 있지 않습니다. 환경설정 > 가속기에서 설치하세요.",
       "recent": "최근 클립",
-      "emptyTakes": null,
-      "emptyRunning": null,
+      "emptyTakes": "만든 클립이 여기에 표시됩니다. 텍스트를 입력하고 ‘오디오 생성’을 누르세요. 모든 클립은 ‘라이브러리’에도 저장됩니다.",
+      "emptyRunning": "완료되면 클립이 여기에 표시됩니다.",
       "can": {
         "speed": "속도",
         "style": "스타일",
@@ -1124,7 +1124,7 @@
       "summarySeed": "시드 {n}",
       "summaryRandomSeed": "무작위 시드",
       "summaryGuidance": "샘플 따르기 {n}",
-      "noVoiceYet": null,
+      "noVoiceYet": "아직 말할 수 있는 음성이 없습니다. 음성 설정에서 빠른 음성을 제외했고, 다운로드한 자연스러운 음성 모델도 없습니다. 자연스러운 음성 모델을 다운로드하거나, 음성 설정 > 구성 요소 선택에서 빠른 음성을 체크하세요(약 330 MB).",
       "modelsNeed": "이 음성에는 Apple Silicon Mac 또는 NVIDIA GPU가 필요합니다.",
       "needsMacOrNvidia": "Apple Silicon Mac 또는 NVIDIA GPU가 필요합니다."
     },
@@ -1142,8 +1142,8 @@
     "studio": {
       "title": "음성 스튜디오",
       "openModels": "음성 모델 열기",
-      "voicesTask": null,
-      "library": null
+      "voicesTask": "음성",
+      "library": "라이브러리"
     },
     "savedToLibrary": "라이브러리에 저장됨",
     "saveToLibrary": "라이브러리에 저장",
@@ -1343,7 +1343,7 @@
       "quickNoteAddon": "음성 런타임의 추가 기능인 Kokoro입니다. 빠르고 1 GB 미만이며 속도만 지원합니다. {languages}개 언어의 음성 {count}종.",
       "cloneVoice": "음성 복제",
       "cloneVoiceDetail": "10~20초 녹음으로 만듭니다. 먼저 허락을 확인합니다.",
-      "cloneVoiceOpen": null
+      "cloneVoiceOpen": "음성 열기"
     },
     "chatCalls": {
       "cost": "첫 오디오 {warm}초 ({cold}초, 콜드 스타트), {memory} GB",
@@ -1486,10 +1486,10 @@
       "someMissing": "음성 설정: 일부 작업에 아직 다운로드가 필요합니다. 열어서 설치하세요",
       "readyChip": "음성 설정 완료",
       "partFor": {
-        "kokoro": null,
-        "chinese": null,
-        "speech-gpu": null,
-        "stt-gpu": null
+        "kokoro": "채팅 답변을 소리 내어 읽거나 통화할 때 쓰는 빠른 음성입니다. 설정은 속도만 있습니다.",
+        "chinese": "빠른 음성에 중국어(표준어)를 추가합니다.",
+        "speech-gpu": "자연스러운 음성 모델을 NVIDIA GPU에서 실행합니다. 더 실감 나는 말소리, 음성 복제, 설명으로 새 음성 만들기를 지원합니다.",
+        "stt-gpu": "더 큰 받아쓰기 모델을 NVIDIA GPU에서 실행해 음성을 더 정확하게 텍스트로 바꿉니다."
       }
     },
     "errorActions": {
@@ -1506,19 +1506,19 @@
       "retry": "다시 시도"
     },
     "wav": {
-      "notWav": null,
-      "mono16": null,
-      "noAudio": null,
-      "rates": null
+      "notWav": "WAV 파일이 아닙니다.",
+      "mono16": "모노 16비트 WAV만 지원됩니다.",
+      "noAudio": "WAV 파일에 오디오 데이터가 없습니다.",
+      "rates": "부분마다 샘플 레이트가 다릅니다."
     }
   },
   "residentChatModelNote": "로드된 채팅 모델이 이 메모리의 약 {gb} GB를 차지하며, 언로드하면 해제됩니다.",
-  "residentChatModelsNote": null,
+  "residentChatModelsNote": "로드된 채팅 모델 {count}개가 이 메모리 중 약 {gb} GB를 차지합니다. 언로드하면 그만큼 비워집니다.",
   "mediaStudioBoosters": {
     "title": "성능 부스터",
     "forModel": "{model}용",
     "selectedModelFallback": "선택한 모델",
-    "failed": null
+    "failed": "설치 명령이 오류 코드로 종료되었습니다."
   },
   "torchUpgradePill": {
     "attempt": {
@@ -1598,7 +1598,7 @@
   },
   "advice": {
     "betterTight": "더 좋지만 여기서는 빠듯함: {model}.",
-    "betterOptions": null,
+    "betterOptions": "더 나은 선택: {count}개",
     "wordsOnly": "글만 사용: 사용자의 이미지를 쓸 수 없음",
     "takesLook": "이미지를 사용: 캐릭터의 모습을 유지(최대 {max}장)",
     "takesRedraw": "이미지 한 장을 다시 그림: 캐릭터를 새 장면으로 가져가지 못함",
@@ -1797,7 +1797,7 @@
       "random": "랜덤"
     },
     "lyricsModelAdvice": "{name}은(는) 가사를 부르지 않는 경우가 많습니다. ACE Music V1 Flash는 가사를 부릅니다. 음악 > 모델에서 모델과 전용 팩을 설치하세요.",
-    "lyricsModelAdviceReady": null,
+    "lyricsModelAdviceReady": "{name}은(는) 가사를 부르지 않는 경우가 많습니다. ACE Music V1 Flash는 가사를 부릅니다.",
     "artistWarning": "아티스트 이름을 넣으면 그 스타일을 베낀 결과가 나올 수 있습니다. 대신 소리를 묘사하세요.",
     "cancel": "취소",
     "cancelling": "취소 중…",
@@ -1889,8 +1889,8 @@
       "needDownload": "'음악 모델'에서 {name}을 다운로드하세요(약 {size} GB). 먼저 Hugging Face에서 라이선스에 동의해야 합니다.",
       "needTextEncoder": "사운드 모델에 텍스트 인코더가 없습니다. '음악 모델'에서 다시 다운로드하세요.",
       "needPack": "사운드에는 작은 팩(약 1 GB)도 필요합니다. '음악 모델'에서 설치하세요.",
-      "needPackCuda": "사운드에는 NVIDIA용 PyTorch 빌드가 포함된 팩도 필요합니다(약 {size} GB). 음악 및 오디오 모델에서 설치하세요.",
-      "needLicenceStableAudio3": "{name}을(를) 사용하려면 먼저 라이선스와 텍스트 인코더의 Gemma 약관에 동의해야 합니다. 음악 및 오디오 모델을 열어 읽어 보세요.",
+      "needPackCuda": "사운드에는 NVIDIA용 PyTorch 빌드가 포함된 팩도 필요합니다(약 {size} GB). 음악 모델에서 설치하세요.",
+      "needLicenceStableAudio3": "{name}을(를) 사용하려면 먼저 라이선스와 텍스트 인코더의 Gemma 약관에 동의해야 합니다. 음악 모델을 열어 읽어 보세요.",
       "prompt": "사운드 설명",
       "placeholder": "묵직한 나무 문이 삐걱거리며 열림, 근접 마이크",
       "english": "영어가 가장 잘 맞습니다. 효과음과 루프용이며 노래나 음성에는 맞지 않습니다.",
@@ -1920,7 +1920,7 @@
       "title": "음악 모델 파일을 복사해야 합니다",
       "why": "이 PC에서 내려받은 모델 파일에서 음악 폴더로의 링크를 허용하지 않아 파일 {count}개({size} GB)를 복사해야 합니다. 디스크 공간이 추가로 필요하며 한 번만 수행됩니다.",
       "wayDeveloper": "개발자 모드(Windows 설정, 시스템, 개발자용)를 켜서 링크를 허용하세요.",
-      "wayFileSystem": null,
+      "wayFileSystem": "이 파일 시스템은 링크를 지원하지 않습니다(예: exFAT 또는 FAT32 드라이브). 링크를 지원하는 드라이브에 모델 캐시를 두세요.",
       "waySameDrive": "또는 모델 캐시를 앱 데이터와 같은 드라이브({targetDrive})에 두세요.",
       "button": "지금 복사 ({size} GB, 약 {minutes}분)",
       "resume": "다시 복사 ({size} GB, 약 {minutes}분)",
@@ -1932,7 +1932,7 @@
       "done": "완료, 로드 중…"
     },
     "modelPicker": "음악 모델",
-    "aceMusicPackMissing": "ACE Music 팩이 아직 설치되지 않았습니다. 음악 및 오디오 모델에서 설치하세요(약 {size} GB).",
+    "aceMusicPackMissing": "ACE Music 팩이 아직 설치되지 않았습니다. 음악 모델에서 설치하세요(약 {size} GB).",
     "save": {
       "titleLabel": "제목(선택)",
       "titlePlaceholder": "파일 이름과 태그에 사용됩니다",
@@ -1940,7 +1940,7 @@
       "useDefault": "기본값 사용",
       "note": "제목으로 이름 붙인 사본이 이 폴더에도 저장됩니다.",
       "libraryOnly": "음악 라이브러리에만",
-      "change": null
+      "change": "변경…"
     },
     "aceMusicTime": "이 시간은 ACE Music 제작사가 M5 Max에서 측정한 값입니다. 다른 Mac에서는 더 오래 걸리며, 열 배 넘게 걸리는 Mac도 있습니다."
   },
@@ -2063,11 +2063,11 @@
       "takeClip": "샷 {shot}, 테이크 {take}: 클립",
       "otherProjects": "다른 프로젝트와 갤러리",
       "titleNamed": "샷 {n}: {title}",
-      "endFrameNone": null,
-      "endFrameSet": null,
-      "unsaved": null,
-      "vocalNone": null,
-      "vocalSet": null
+      "endFrameNone": "없음: 클립은 움직임이 이어지는 대로 끝납니다",
+      "endFrameSet": "설정됨: 클립이 이 이미지로 끝납니다",
+      "unsaved": "아직 저장되지 않음",
+      "vocalNone": "없음: 일반 클립",
+      "vocalSet": "첨부됨: 입이 보컬을 따라 움직입니다"
     },
     "loading": "프로젝트 불러오는 중…",
     "makeOne": "이 샷 만들기",
@@ -2078,7 +2078,7 @@
     "reload": "새로고침",
     "shot": {
       "lock": "이 샷 잠그기",
-      "lockedNote": "잠긴 샷은 '샷 만들기'에서 건너뜁니다.",
+      "lockedNote": "이 컷은 잠겨 있습니다. 변경하거나 만들려면 잠금을 해제하세요.",
       "menu": {
         "import": "영상 가져오기"
       },
@@ -2261,7 +2261,7 @@
         "shotsRange": "컷 {low}~{high}개",
         "title": "길이를 기준으로 한 대략적인 기준: 컷당 4~5초. 모델은 다르게 선택할 수 있습니다.",
         "useLength": "{length} 사용",
-        "overCap": "작가는 최대 {max}개의 샷을 씁니다. 나머지는 샷 단계에서 추가하세요."
+        "overCap": "작가는 최대 {max}개의 샷을 씁니다. 나머지는 컷 단계에서 추가하세요."
       },
       "direct": {
         "shotTitled": "컷 {n} ({title})"
@@ -2272,7 +2272,7 @@
       "removeColour": "색상 {colour} 삭제",
       "use": {
         "auto": "자동",
-        "autoBody": null,
+        "autoBody": "등장인물에 이미지가 생기기 전까지는 정지 이미지 모델이 받는 경우 참조 이미지로 사용하고, 그 외에는 프롬프트에 글로 넣습니다.",
         "off": "끄기",
         "offBody": "스타일은 여기 남겨 두고 컷에는 적용하지 않습니다.",
         "words": "항상 말로",
@@ -2318,10 +2318,10 @@
       "kindCharacter": "인물",
       "kindPlace": "장소",
       "kindStyle": "스타일",
-      "lockedShot": "이 샷은 잠겨 있습니다. 다시 작업하려면 샷 단계에서 잠금을 해제하세요.",
+      "lockedShot": "이 샷은 잠겨 있습니다. 다시 작업하려면 컷 단계에서 잠금을 해제하세요.",
       "noPrompt": "아직 사진 프롬프트가 없습니다.",
-      "noSong": "뮤직비디오에서는 샷 단계에서 노래를 첨부하면 아래쪽에 구간이 보입니다.",
-      "openCast": "출연진에서 편집",
+      "noSong": "뮤직비디오에서는 컷 단계에서 노래를 첨부하면 아래쪽에 구간이 보입니다.",
+      "openCast": "등장인물에서 편집",
       "orderAll": "모든 컷 정렬",
       "orderThese": "이 {n}개 정렬",
       "orderTitle": "카드가 있는 위치를 기준으로 컷 순서를 정합니다: 왼쪽에서 오른쪽, 위에서 아래 순서입니다. 실행 취소하면 되돌아갑니다.",
@@ -2338,9 +2338,9 @@
       "variationsHint": "변형에서 이 샷의 테이크를 볼 수 있습니다.",
       "morePictures": "이미지 더 만들기…",
       "moreClips": "클립 더 만들기…",
-      "keys": null,
-      "orderNeedsTwo": null,
-      "orderSame": null
+      "keys": "키보드 조작",
+      "orderNeedsTwo": "컷이 두 개 필요합니다",
+      "orderSame": "이미 보드 순서입니다"
     },
     "pause": {
       "pause": "일시 정지",
@@ -2362,7 +2362,7 @@
         "capRequest": "요청한 대로 컷은 최대 {n}초입니다.",
         "confirmBody": "{n, plural, other {컷 #개에 테이크가 있으며 보드에서 빠집니다}}. 실행 취소하면 되돌아갑니다.",
         "discard": "버리기",
-        "replaceNote": "이 항목은 보드의 {n, plural, other {컷 #개}}를 대체합니다. 프롬프트 유지를 선택하면 1번 컷은 현재 1번 컷의 프롬프트를 유지하는 식으로 이어집니다. 실행 취소하면 이전 컷이 돌아옵니다.",
+        "replaceNote": "이 항목은 보드의 {n, plural, other {컷 #개}}를 대체합니다. 1번 컷은 현재 1번 컷의 프롬프트를 유지하고, 나머지도 같습니다. 실행 취소하면 이전 컷이 돌아옵니다.",
         "title": "컷 계획: {time} 동안 {n, plural, other {컷 #개}}",
         "use": "{n, plural, other {컷 #개 사용}}",
         "useSinging": "{n, plural, other {컷 #개를 사용하고 각 컷에 보컬 지정}}"
@@ -2546,7 +2546,7 @@
         "stopped": "중지됨",
         "inProgress": "진행 중"
       },
-      "metaLength": null
+      "metaLength": "{shots, plural, other {컷 #개}} · {length} · {format}"
     },
     "deleteBody": "{name}과(와) 그 폴더에 있는 모든 테이크, 정지 이미지, 사운드가 삭제됩니다. 되돌릴 수 없습니다.",
     "deleteFailed": "프로젝트를 삭제할 수 없었습니다.",
@@ -2591,13 +2591,13 @@
         "safe": "{model}: {seconds}초 클립의 최대 사용량은 약 {peak} GB입니다. 들어갑니다.",
         "tight": "{model}: {seconds}초 클립의 최대 사용량은 약 {peak} GB입니다. 이 컴퓨터의 한계에 가깝습니다.",
         "wontfit": "{model}: {seconds}초 클립의 최대 사용량은 약 {peak} GB입니다. 이 컴퓨터에는 들어가지 않습니다.",
-        "estimated": "들어감, 빠듯함, 들어가지 않음은 추정값입니다. 모든 크기는 선택할 수 있습니다."
+        "estimated": "충분함, 빠듯함, 부족함은 추정값입니다. 모든 크기는 선택할 수 있습니다."
       }
     },
     "openNamed": "{name} 열기",
     "moreActionsFor": "{name}의 추가 작업",
     "editOwn": "내 파일 편집",
-    "yours": null
+    "yours": "내 프로젝트"
   },
   "storyboard": {
     "cancel": "취소",
@@ -2700,7 +2700,7 @@
       "shapeLine": "{shape} · {width} × {height} px, 개요에서 설정한 대로.",
       "changeShape": "다른 화면 비율로 내보내기",
       "reframeWarn": "화면 비율을 바꾸면 영화 전체가 바뀝니다. 컷을 다시 만들지 않고 내보낼 때 다시 프레이밍하므로 각 화면의 가장자리가 잘리거나 여백이 붙습니다.",
-      "changed": null
+      "changed": "이 내보내기 이후 영상이 변경되었습니다. 변경 사항을 포함하려면 다시 내보내세요."
     },
     "importAudio": "오디오 가져오기",
     "importAudioPath": "오디오 파일 경로",
@@ -2821,7 +2821,7 @@
     "delete": "삭제",
     "deleteSelected": "선택 항목 삭제({n})",
     "empty": "아직 음악이 없습니다. 트랙을 설명하고 '트랙 만들기'를 누르세요.",
-    "emptySounds": "아직 효과음이 없습니다. 스튜디오에서 효과음으로 전환해 설명을 입력하세요.",
+    "emptySounds": "아직 효과음이 없습니다. 스튜디오에서 사운드로 전환해 설명을 입력하세요.",
     "emptyTracks": "아직 음악 트랙이 없습니다. 스튜디오에서 트랙을 설명하고 트랙 만들기를 누르세요.",
     "filter": {
       "anyTag": "모든 태그",
@@ -2885,7 +2885,7 @@
       "firstRun": "시작하려면 음악 모델을 고르세요. {name}({size}, {licence})이(가) 이 컴퓨터에 맞습니다.",
       "firstRunAction": "{name} 다운로드",
       "installed": "아직 설치된 음악 모델이 없습니다. 사용 가능한 모델에서 하나를 골라 다운로드하세요.",
-      "filmPick": null
+      "filmPick": "{film}은(는) {name}({size}, {licence}) 모델로 음악을 만듭니다."
     },
     "filter": {
       "commercialOnly": "상업적 이용 가능",
@@ -2990,8 +2990,8 @@
         "unknown": "알 수 없음",
         "link": "출처"
       },
-      "ready": null,
-      "details": null
+      "ready": "준비됨",
+      "details": "세부 정보"
     }
   },
   "galleryProject": {
@@ -3024,7 +3024,7 @@
     "emptyNote": "비어 있음: 이름, 짧은 설명, 그림 중 하나를 넣거나 제거하세요. 그 전까지는 어떤 샷에도 쓰이지 않습니다."
   },
   "exportTab": {
-    "bundleBody": "컷, 테이크, 출연진 사진, 소리가 들어 있는 .chaosfilm 파일 하나입니다. 프로젝트를 백업하거나 다른 컴퓨터에서 열 때 사용합니다.",
+    "bundleBody": "컷, 테이크, 등장인물 이미지, 소리가 들어 있는 .chaosfilm 파일 하나입니다. 프로젝트를 백업하거나 다른 컴퓨터에서 열 때 사용합니다.",
     "bundleTitle": "프로젝트 번들",
     "line": {
       "cloned": "복제된 음성을 사용하므로 AI 태그가 항상 기록됩니다.",
@@ -3049,9 +3049,9 @@
     "extrasStems": "오디오 트랙을 파일로"
   },
   "overview": {
-    "cast": "{n, plural, =0 {출연진 없음} other {출연진 #명}}",
+    "cast": "{n, plural, =0 {등장인물 없음} other {등장인물 #명}}",
     "noSound": "아직 소리 없음",
-    "sheet": "샷",
+    "sheet": "컷",
     "sound": "{n, plural, other {효과음 클립 #개}}",
     "staleBadge": "오래됨",
     "activity": {
@@ -3066,7 +3066,7 @@
     },
     "goToShotLabel": "컷 {n}(으)로 이동",
     "goToShot": "컷으로 이동",
-    "progressLength": null
+    "progressLength": "{shots, plural, other {컷 #개}} · 클립 있음 {clips}개 · 정지 이미지만 {stills}개 · 오래됨 {stale}개 · {length}"
   },
   "picker": {
     "adding": "사진 추가 중…",
@@ -3077,7 +3077,7 @@
     "pastePath": "대신 경로 붙여 넣기",
     "pathLabel": "사진 경로",
     "searchGallery": "이미지 갤러리 검색",
-    "shotPicture": null,
+    "shotPicture": "컷 {shot} · 이미지 {picture}",
     "source": {
       "gallery": "이미지 갤러리",
       "shot": "샷에서",
@@ -3120,7 +3120,7 @@
     },
     "tabsLabel": "프로젝트",
     "settings": {
-      "onOverview": null
+      "onOverview": "개요의 영상 설정"
     }
   },
   "templates": {
@@ -3386,11 +3386,11 @@
       "label": "{path}에 저장",
       "change": "폴더 변경…",
       "reset": "기본값 사용",
-      "group": null,
-      "defaultSummary": null
+      "group": "출력",
+      "defaultSummary": "비디오 폴더"
     },
     "header": {
-      "gallery": null
+      "gallery": "갤러리"
     }
   },
   "guide": {
@@ -3536,7 +3536,7 @@
   },
   "imageUpscale": {
     "action": "업스케일…",
-    "upscaleThis": null,
+    "upscaleThis": "이 이미지 업스케일",
     "actionFile": "이미지 업스케일…",
     "title": "이미지 업스케일",
     "intro": "더 크고 선명한 사본을 만들어 갤러리에 저장합니다. 원본은 그대로 남습니다.",
@@ -3559,7 +3559,7 @@
     "madeFrom": "{width} x {height}의 {scale}배",
     "engineMissing": "업스케일은 {engine} 엔진에서 실행되며, 이 엔진은 아직 설치되지 않았습니다.",
     "engineNoBuild": "업스케일은 {engine}에서 실행되는데, 앱이 이 컴퓨터에 설치할 수 없습니다. {reason}",
-    "engineDetails": null
+    "engineDetails": "세부 정보"
   },
   "viewer": {
     "open": "크게 열기",
@@ -3877,7 +3877,7 @@
     },
     "action": {
       "openStyle": "스타일 열기",
-      "openShots": "샷 열기",
+      "openShots": "컷 열기",
       "makePictures": "이미지 만들기"
     },
     "short": {
@@ -3887,7 +3887,7 @@
       "pickedCount": "{n}개 선택",
       "pickOne": "하나 선택",
       "skipped": "건너뜀",
-      "noCast": "출연진 없음",
+      "noCast": "등장인물 없음",
       "count": "{n}/{total}",
       "shots": "샷 {n}개, {seconds}초",
       "length": "{seconds}초 / {target}초",
@@ -3901,7 +3901,7 @@
       "exportedPart": "내보냄, {n}개 빠짐",
       "making": "만드는 중",
       "paused": "일시 정지됨",
-      "noBrief": null
+      "noBrief": "아직 브리프 없음"
     },
     "cast": {
       "add": "캐릭터 추가",
@@ -3920,7 +3920,7 @@
       "noStyle": "선택한 스타일 없음",
       "none": "아직 캐릭터가 없습니다. 작가에게 요청하거나 직접 추가하세요. 캐릭터 없는 영화도 됩니다.",
       "noneSkipped": "이 영화에는 캐릭터가 없습니다. 언제든 추가할 수 있습니다.",
-      "nothingNew": "작가가 출연진에 없는 캐릭터를 찾지 못했습니다.",
+      "nothingNew": "작가가 새로 추가할 캐릭터를 찾지 못했습니다.",
       "ownTitle": "{name} 이미지 추가",
       "pickOne": "하나를 고르세요. 마음에 드는 것이 없으면 문구를 바꾸고 더 만드세요.",
       "pickedNote": "선택됨. {name}이(가) 나오는 모든 샷이 이 이미지를 씁니다.",
@@ -3931,12 +3931,12 @@
       "remove": "{name} 삭제",
       "skip": "캐릭터 없이 진행",
       "suggest": "브리프에서 캐릭터 제안받기",
-      "title": "출연진",
+      "title": "등장인물",
       "unnamed": "이름 없는 캐릭터",
       "unnamedPlace": "이름 없는 장소",
       "when": "샷을 쓰기 전에 정하므로 샷에서 사용할 수 있습니다.",
       "inUseNote": "영상에 사용 중: {name}이(가) 나오는 모든 샷이 이 이미지를 씁니다. 만든 이미지를 고르면 그 이미지로 바뀝니다.",
-      "inNoShot": "{name}은(는) 어느 샷에도 없어서 영화가 이 이미지를 기다리지 않습니다. 샷에서 {name}을(를) 선택하거나 이 카드를 지우세요.",
+      "inNoShot": "{name}은(는) 어느 샷에도 없어서 영화가 이 이미지를 기다리지 않습니다. 컷 단계의 샷에서 {name}을(를) 선택하거나 이 카드를 지우세요.",
       "voice": {
         "hello": "안녕하세요, 저는 {name}입니다.",
         "label": "음성",
@@ -4017,7 +4017,7 @@
       "castOf": "샷 {n}에 나오는 인물",
       "inShot": "이 샷에",
       "unnamed": "이름 없음",
-      "noCast": "출연진이 없습니다. 출연진에서 캐릭터를 추가하면 여기서 고를 수 있습니다.",
+      "noCast": "등장인물이 없습니다. 등장인물 단계에서 캐릭터를 추가하면 여기서 고를 수 있습니다.",
       "atCap": "{n}초가 이 영화 크기에서 가장 긴 클립입니다. 연장하면 이 샷에 이어지는 샷이 추가됩니다.",
       "suggests": "작가의 제안",
       "useThis": "이것 사용",
@@ -4046,7 +4046,7 @@
         "segment": "샷 {n}: {seconds}초",
         "stuckShort": "모든 샷이 이미 가장 깁니다({cap}초). 영상을 늘리려면 샷을 추가하거나 하나를 연장하세요.",
         "clipsChange": "{n, plural, other {나누면 클립이 있는 샷 #개의 길이가 바뀝니다. 그 뒤에 클립을 다시 만드세요.}}",
-        "made": null
+        "made": "(만든 클립 {n}초)"
       },
       "needBrief": "먼저 개요에서 영화에 대해 몇 마디 적어 주세요.",
       "writingShots": "샷을 쓰는 중…",
@@ -4057,8 +4057,8 @@
       "landedRedo": "새 샷: 샷 {n}개, {seconds}초. 마음대로 바꾸세요. 실행 취소하면 이전 샷이 돌아옵니다.",
       "landed": "작가가 샷 {n}개, {seconds}초를 썼습니다. 마음대로 바꾸세요. 실행 취소하면 사라집니다.",
       "undo": "실행 취소",
-      "emptyLength": "아직 샷이 없습니다. 작가가 개요, 길이({seconds}초), 스타일, 출연진을 바탕으로 제안할 수 있습니다. 모두 바꿀 수 있습니다.",
-      "empty": "아직 샷이 없습니다. 작가가 개요, 스타일, 출연진을 바탕으로 제안할 수 있습니다. 모두 바꿀 수 있습니다.",
+      "emptyLength": "아직 샷이 없습니다. 작가가 브리프, 길이({seconds}초), 스타일, 등장인물을 바탕으로 제안할 수 있습니다. 모두 바꿀 수 있습니다.",
+      "empty": "아직 샷이 없습니다. 작가가 브리프, 스타일, 등장인물을 바탕으로 제안할 수 있습니다. 모두 바꿀 수 있습니다.",
       "suggest": "샷 제안",
       "addByHand": "직접 샷 추가",
       "toOverview": "개요로 이동",
@@ -4068,10 +4068,10 @@
       "fromShot": "샷 {n}에서 이어짐",
       "uncast": "{names}은(는) 샷 {n}개에 이름이 나오지만 등장인물에 없습니다. 샷마다 얼굴이 달라질 수 있습니다.",
       "uncastAdd": "{count, plural, other {등장인물에 추가}}",
-      "clipMade": null,
-      "whyBrief": null,
+      "clipMade": "클립 {n}초",
+      "whyBrief": "먼저 개요에서 브리프를 작성하세요",
       "whyLead": "‘나머지 작업’ 실행 중",
-      "whyWriter": null,
+      "whyWriter": "채팅 모델이 필요합니다",
       "redoAsk": "모든 샷을 다시 쓸까요?",
       "redoLoses": "지금 샷에 맞춰 만든 것도 함께 영화에서 빠집니다: 이미지 {pictures}개, 클립 {clips}개. 실행 취소하면 모두 돌아옵니다.",
       "nowLocked": "샷 {n}이(가) 잠겼습니다.",
@@ -4176,7 +4176,7 @@
         "subtitle": "영상에 쓰는 모든 모델을 한곳에서.",
         "writerLoaded": "불러온 채팅 모델({name})",
         "writerNone": "불러온 채팅 모델(불러온 모델 없음)",
-        "writerNote": "요청할 때 작성합니다: 브리프, 스타일, 캐스트, 컷, 음악.",
+        "writerNote": "요청할 때 작성합니다: 브리프, 스타일, 등장인물, 컷, 음악.",
         "loading": "불러오는 중…",
         "load": "{model} 불러오기",
         "openChat": "채팅 모델 열기",
@@ -4191,8 +4191,8 @@
         "narratorAutomatic": "자동: 대사를 말할 때 선택됨",
         "narratorNote": "화자가 없는 대사를 읽습니다. 각 인물의 음성은 등장인물에서 설정합니다.",
         "openVoice": "음성 모델 열기",
-        "getModel": null,
-        "getModelFor": null,
+        "getModel": "모델 받기",
+        "getModelFor": "{kind} 모델 받기",
         "notOffered": "{name} (더 이상 제공되지 않음)"
       },
       "time": {
@@ -4219,8 +4219,8 @@
         "musicNote": "음악 시간은 모델 자체 수치를 기준으로 합니다.",
         "noLength": "영화 길이가 정해지면",
         "waitLength": "영화 길이가 정해지면 여기에 시간이 표시됩니다.",
-        "waitModel": null,
-        "waitTimes": null,
+        "waitModel": "아직 알 수 없음: 설치된 이미지 모델이나 클립 모델이 없습니다. 모델을 설치하면 여기에 시간이 표시됩니다.",
+        "waitTimes": "아직 알 수 없습니다. 모델의 시간을 측정하거나 추정하면 여기에 표시됩니다.",
         "pricing": "계산 중…",
         "atLeast": "최소 {time}",
         "songMusic": "첨부한 노래 사용: 만들 것 없음",
@@ -4240,7 +4240,7 @@
         "tidy": "다듬어 주세요",
         "tidyNote": "'이것 사용'을 고를 때만 작성 모델이 브리프를 바꿉니다.",
         "suggests": "작성 모델의 제안",
-        "fromChat": "Studio 채팅에서",
+        "fromChat": "스튜디오 채팅에서",
         "useThis": "이것 사용",
         "keepMine": "내 것 유지",
         "length": "길이",
@@ -4250,7 +4250,7 @@
         "otherRange": "영상 길이는 5~600초입니다.",
         "size": "크기",
         "sizeNote": "이 컴퓨터가 클립 모델로 만들 수 있는 크기. {width} × {height}.",
-        "lengthUnset": null,
+        "lengthUnset": "선택한 길이 없음: 컷 전체 길이는 {length}입니다.",
         "titleWanted": "브리프에서 타이틀 카드를 요청했습니다. 여기에 영화 제목을 입력하면 카드에 표시됩니다.",
         "titleOnCard": "타이틀 카드에 이 이름이 표시됩니다. 여기에 영화 제목을 입력하세요.",
         "titleFromBrief": "엔드 카드에 브리프에서 가져온 이 이름이 표시됩니다. 영화 제목이 다르면 여기서 바꾸세요."
@@ -4318,7 +4318,7 @@
         "lengthPart": "영상 길이는 계획한 {planned} 중 {length}입니다. 요청한 길이는 {target}입니다. {n, plural, other {#개 샷에 아직 클립이 없어 빠졌습니다.}}",
         "uncast": "{names}은(는) 샷 {n}개에 이름이 나오지만 등장인물에 없습니다. 샷마다 얼굴이 달라질 수 있습니다.",
         "castInNoShot": "{name}은(는) 어느 샷에도 없습니다.",
-        "noPicture": "{n, plural, other {컷 {shots}의 클립은 컷 이미지 없이 글만으로 만들어져}} 캐스트와 스타일 이미지가 쓰이지 않았습니다. 얼굴과 장소가 달라질 수 있습니다. 이미지를 먼저 만든 뒤 클립을 다시 만드세요.",
+        "noPicture": "{n, plural, other {컷 {shots}의 클립은 컷 이미지 없이 글만으로 만들어져}} 등장인물과 스타일 이미지가 쓰이지 않았습니다. 얼굴과 장소가 달라질 수 있습니다. 이미지를 먼저 만든 뒤 클립을 다시 만드세요.",
         "unheard": "컷 {shots}이(가) 대사를 말하지 않았을 수 있습니다. 클립을 두 번 만들었지만 말이 제대로 들리지 않았습니다. 클립 단계에서 음성으로 읽거나 클립을 다시 만드세요.",
         "unsurePictures": "{n, plural, other {샷 {shots}의 이미지는 글이나 이미지 모델과 맞지 않을 수 있습니다.}} 이미지 단계에서 새로 만들거나 그대로 두세요.",
         "smaller": "{n, plural, other {클립 #개는}} 영화를 {width} × {height}(으)로 바꾸기 전에 {sizes}(으)로 만들어졌습니다. 전체 크기로 만들거나 지금 그대로 내보낼 수 있습니다.",
@@ -4337,9 +4337,9 @@
       "check": {
         "title": "확인",
         "stops": "먼저 내보내기를 막는 줄을 고치세요.",
-        "details": null,
-        "fine": null,
-        "notes": null
+        "details": "세부 정보",
+        "fine": "{n, plural, other {점검 #개 이상 없음}}",
+        "notes": "{n, plural, other {참고 사항 #개}}"
       },
       "makeFull": "{n}개를 전체 크기로 만들기",
       "worthALook": "{n, plural, other {내보내기 전에 살펴볼 점이 #개 있습니다.}}",
@@ -4348,7 +4348,7 @@
     },
     "pictures": {
       "row": {
-        "locked": "샷 {n}은(는) 잠겨 있습니다. 이미지를 만들려면 샷에서 잠금을 해제하세요.",
+        "locked": "샷 {n}은(는) 잠겨 있습니다. 이미지를 만들려면 컷 단계에서 잠금을 해제하세요.",
         "upload": "이 샷은 직접 가져온 영상이라 이미지가 필요 없습니다.",
         "previous": "이 샷은 이전 샷의 끝에서 이어지므로 자체 이미지가 필요 없습니다.",
         "text": "이 샷은 글에서 시작하므로 이미지가 필요 없습니다.",
@@ -4361,7 +4361,7 @@
         "unsure": "이 이미지는 샷의 글이나 이미지 모델과 맞지 않을 수 있습니다. 만든 뒤에 바뀌었을 수 있습니다.",
         "keep": "이 이미지 유지"
       },
-      "goShots": "샷으로 이동",
+      "goShots": "컷으로 이동",
       "tile": {
         "name": "이미지 {n}",
         "draft": "작은 초안",
@@ -4380,7 +4380,7 @@
       "refs": {
         "title": "참조",
         "label": "샷 {n}의 참조",
-        "none": "아직 스타일과 출연진이 없습니다. 글만으로 이미지를 만듭니다.",
+        "none": "아직 스타일과 등장인물이 없습니다. 글만으로 이미지를 만듭니다.",
         "style": "스타일",
         "wordsOnly": "{name}: 글만 있음, 선택한 이미지 없음"
       },
@@ -4407,17 +4407,17 @@
       "progress": "샷 {total}개 중 {n}개에 선택한 이미지가 있습니다.",
       "timeWhatModel": "{n, plural, other {이미지 #장}}, {model}",
       "timeWhat": "{n, plural, other {이미지 #장}}",
-      "oneModel": "모든 이미지는 영상의 이미지 모델로 {width} × {height} 크기로 만들며, 각 행에 표시된 스타일과 출연진 이미지를 사용합니다.",
-      "oneModelPlain": "모든 이미지는 영상의 이미지 모델로 영상 크기로 만들며, 각 행에 표시된 스타일과 출연진 이미지를 사용합니다.",
+      "oneModel": "모든 이미지는 영상의 이미지 모델로 {width} × {height} 크기로 만들며, 각 행에 표시된 스타일과 등장인물 이미지를 사용합니다.",
+      "oneModelPlain": "모든 이미지는 영상의 이미지 모델로 영상 크기로 만들며, 각 행에 표시된 스타일과 등장인물 이미지를 사용합니다.",
       "goClips": "클립으로 이동",
       "noWordsNote": "{n, plural, other {샷 {shots}에는 아직 글이 없어 만들기에서 빠집니다.}}",
       "lockedNote": "{n, plural, other {잠긴 샷 #개에 이미지가 없어 만들기에서 빠집니다.}}",
       "writeWords": "글 쓰기",
-      "referencesOnTop": "아직 만들지 않은 스타일과 출연진 이미지의 시간은 따로 더해집니다."
+      "referencesOnTop": "아직 만들지 않은 스타일과 등장인물 이미지의 시간은 따로 더해집니다."
     },
     "clips": {
       "row": {
-        "locked": "샷 {n}은(는) 잠겨 있습니다. 클립을 만들려면 샷에서 잠금을 해제하세요.",
+        "locked": "샷 {n}은(는) 잠겨 있습니다. 클립을 만들려면 컷 단계에서 잠금을 해제하세요.",
         "upload": "직접 가져온 영상입니다.",
         "previous": "이전 샷의 끝에서 시작합니다.",
         "text": "글에서 시작합니다.",
@@ -4453,7 +4453,7 @@
         "withPicture": "{name}을(를) 영상에 사용하며, 이미지 {picture}도 함께 사용합니다."
       },
       "noShots": "아직 샷이 없습니다. 먼저 작성하세요.",
-      "goShots": "샷으로 이동",
+      "goShots": "컷으로 이동",
       "tooLong": {
         "some": "{n, plural, other {샷 {shots}은(는) {width} × {height}에서 이 컴퓨터의 메모리에 맞지 않습니다.}} 맞는 가장 긴 클립은 {longest}초입니다.",
         "none": "{n, plural, other {샷 {shots}은(는) {width} × {height}에서 어떤 길이로도 이 컴퓨터의 메모리에 맞지 않습니다.}}",
@@ -4498,7 +4498,7 @@
         "pick": "{n, plural, other {각각 처음 만든 그림을 고름(#개)}}",
         "make": "{n, plural, other {#개 각각 그림 1장을 만들어 고름}}",
         "describeStyle": "작가가 룩을 설명하고, 그림 1장을 만들어 고름",
-        "writeCast": "작가가 브리프에서 출연진을 제안하고, 각각 그림 1장을 만들어 고름",
+        "writeCast": "작가가 브리프에서 등장인물을 제안하고, 각각 그림 1장을 만들어 고름",
         "finishShots": "작가가 샷을 마무리함",
         "writeShots": "작가가 {time} 분량의 샷을 씀",
         "writeShotsPlain": "작가가 샷을 씀",
@@ -4542,8 +4542,8 @@
       },
       "name": "나머지 작업",
       "needsBrief": "먼저 개요에서 브리프를 쓰세요. 나머지는 그것으로 만들어집니다.",
-      "whyBrief": null,
-      "whyDone": null,
+      "whyBrief": "먼저 브리프를 작성하세요",
+      "whyDone": "내보내기 전에 남은 작업이 없습니다",
       "whyLead": "‘나머지 작업’ 실행 중"
     },
     "run": {
@@ -4579,8 +4579,8 @@
         "allLeft": "말할 대사 {left, plural, other {#개}}.",
         "noVoice": "대사를 말할 음성이 준비되지 않았습니다. 음성 > 모델에서 받으세요.",
         "noLines": "아직 대사가 있는 컷이 없습니다. 컷에서 대사를 쓰거나 음성 라이브러리에서 추가하세요.",
-        "inClip": "대사 {n}개는 화면 속 인물이 캐스트에서 정한 목소리로 클립 안에서 말합니다. 이 클립들의 자체 소리가 대화입니다.",
-        "bodyVoice": "내레이터(개요에서 설정)와 화면 밖 인물의 대사는 음성으로 읽습니다. 인물마다 캐스트에서 정한 자기 목소리를 씁니다."
+        "inClip": "대사 {n}개는 화면 속 인물이 등장인물 단계에서 정한 목소리로 클립 안에서 말합니다. 이 클립들의 자체 소리가 대화입니다.",
+        "bodyVoice": "내레이터(개요에서 설정)와 화면 밖 인물의 대사는 음성으로 읽습니다. 인물마다 등장인물 단계에서 정한 자기 목소리를 씁니다."
       },
       "spoken": "말함",
       "stale": "새 음성: 다시 말하기",
@@ -4661,7 +4661,7 @@
       "noModel": "아직 앰비언스를 만들 수 없습니다. 사운드 모델이 설치되지 않았고 클립에도 잘라낼 소리가 없습니다. 음악 > 모델에서 받으세요.",
       "startFailed": "앰비언스 만들기를 시작할 수 없습니다. 다시 시도하세요."
     },
-    "doTheRestShort": "나머지 맡기기",
+    "doTheRestShort": "나머지 작업",
     "clipLines": {
       "unheard": "이 클립이 대사 {n}개를 말하지 않았을 수 있습니다. 들린 내용: \"{heard}\"",
       "silent": "이 클립에서 말소리가 들리지 않아 대사 {n}개를 말하지 않았을 수 있습니다.",
@@ -4669,13 +4669,13 @@
       "remake": "클립 다시 만들기"
     },
     "clipLook": {
-      "fault": null,
-      "noReason": null,
-      "remake": null
+      "fault": "이미지 검사 결과 이 클립에 결함이 있는 것 같습니다: {fault}. 틀릴 수 있으니 다시 만들기 전에 직접 확인하세요.",
+      "noReason": "이미지 검사 결과 이 클립에 결함이 있는 것 같습니다. 틀릴 수 있으니 다시 만들기 전에 직접 확인하세요.",
+      "remake": "클립 다시 만들기"
     },
     "make": {
       "whyLead": "‘나머지 작업’ 실행 중",
-      "whyLocked": null
+      "whyLocked": "컷이 잠겨 있습니다"
     },
     "missing": {
       "badge": "파일 없음",
@@ -4738,37 +4738,37 @@
   },
   "history": {
     "op": {
-      "addAudio": null,
-      "addReference": null,
-      "addShot": null,
-      "applyPlan": null,
-      "captions": null,
-      "editAudio": null,
-      "editProject": null,
-      "editReference": null,
-      "editShot": null,
-      "extendShot": null,
-      "importTake": null,
-      "lock": null,
-      "pickTake": null,
-      "removeAudio": null,
-      "removeReference": null,
-      "removeShot": null,
-      "removeTakes": null,
-      "reorder": null,
-      "setEndImage": null,
-      "setLengths": null,
-      "setShotCast": null,
-      "setVocalClip": null
+      "addAudio": "소리 추가",
+      "addReference": "등장인물 추가",
+      "addShot": "컷 추가",
+      "applyPlan": "컷 작성",
+      "captions": "자막 변경",
+      "editAudio": "소리 변경",
+      "editProject": "영상 설정 변경",
+      "editReference": "등장인물 편집",
+      "editShot": "컷 편집",
+      "extendShot": "컷 연장",
+      "importTake": "영상 가져오기",
+      "lock": "컷 잠금 또는 잠금 해제",
+      "pickTake": "테이크 선택",
+      "removeAudio": "소리 제거",
+      "removeReference": "등장인물 제거",
+      "removeShot": "컷 삭제",
+      "removeTakes": "테이크 버리기",
+      "reorder": "컷 순서 변경",
+      "setEndImage": "마지막 프레임 변경",
+      "setLengths": "컷 길이 변경",
+      "setShotCast": "컷에 나오는 인물 변경",
+      "setVocalClip": "보컬 변경"
     },
-    "redoLast": null,
-    "redoWhat": null,
-    "undoLast": null,
-    "undoWhat": null
+    "redoLast": "마지막으로 취소한 변경 다시 실행",
+    "redoWhat": "다시 실행: {what}",
+    "undoLast": "마지막 변경 실행 취소",
+    "undoWhat": "실행 취소: {what}"
   },
   "length": {
-    "both": null,
-    "one": null
+    "both": "계획 {planned}초, 완성 {made}초",
+    "one": "{seconds}초"
   },
   "memoryRefusal": {
     "model": "이 모델",

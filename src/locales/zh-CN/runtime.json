@@ -17,7 +17,7 @@
     "body": "融合注意力在所选后端支持时使用优化的注意力内核。可提升吞吐量并减少开销,但某些模型/后端组合可能更适合使用标准注意力以保证兼容性。"
   },
   "speculativeNote": {
-    "prose": null
+    "prose": "可加快代码、推理以及重复输入内容的回复。对于故事和其他自由写作，可能比不用时更慢。"
   },
   "dflash": {
     "tooltip": "DFlash 推测解码:3-5 倍更快的生成。温度为 0 时，回复与不使用时相同。",
@@ -41,9 +41,9 @@
     "treeBudgetTooltip": "DDTree：基于树的推测解码。0 = 线性 DFlash，>0 = 并行探索多条草稿路径，以提高接受率。",
     "treeBudgetLabel": "树预算（DDTree）",
     "reason": {
-      "llamaCpp": null,
-      "install": null,
-      "noDraft": null
+      "llamaCpp": "llama.cpp 模型不支持 DFlash。请使用 MLX 或 vLLM 模型。",
+      "install": "安装 dflash-mlx（Apple Silicon）或 dflash（CUDA）即可启用。",
+      "noDraft": "此模型没有 DFlash 草稿模型。支持的系列：Qwen3/3.5/3.6、LLaMA 3.1、gpt-oss、Kimi。"
     }
   },
   "presets": {
@@ -63,7 +63,7 @@
       "label": "最小内存",
       "hint": "小型 q4_0 缓存"
     },
-    "custom": null
+    "custom": "自定义设置：没有与之匹配的预设。"
   },
   "sliders": {
     "context": "上下文",
@@ -98,7 +98,7 @@
     "vramNativeF16": "此上下文下完整的原生 f16 KV 缓存约为 {cacheGb} GB，超过了可用的 {vramGb} GB GPU 显存。llama.cpp 会溢出到系统内存（每个 token 都要经过缓慢的 PCIe 传输）或分配失败。请降低上下文、减少 FP16 层数，或选择 TurboQuant 节省内存方案，让缓存装进显存。",
     "vramSelected": "所选的 KV 缓存在此上下文下约为 {cacheGb} GB，超过了可用的 {vramGb} GB GPU 显存。llama.cpp 会溢出到系统内存（每个 token 都要经过缓慢的 PCIe 传输）或分配失败。请降低上下文、减少 FP16 层数，或选择 TurboQuant 节省内存方案，让缓存装进显存。",
     "cardWontFit": "此次启动需要在 {vramGb} GB 显卡上占用约 {needGb} GB。请降低上下文，或选择压缩缓存或更小的量化。",
-    "notFreeNow": "此次启动需要显卡上约 {needGb} GB，而现在可用 {usableGb} GB（可用内存减去 llama.cpp 预留的 {marginGb} GB）。开启“适应内存”时仍可加载，模型的一部分会放在系统内存中。请降低上下文、选择更小的缓存类型、关闭推测解码，或关闭占用 GPU 的程序。"
+    "notFreeNow": "此次启动需要显卡上约 {needGb} GB，而现在可用 {usableGb} GB（可用内存减去 llama.cpp 预留的 {marginGb} GB）。开启“适配内存”时仍可加载，模型的一部分会放在系统内存中。请降低上下文、选择更小的缓存类型、关闭推测解码，或关闭占用 GPU 的程序。"
   },
   "splash": {
     "tooltip": "Splash：Mac 引擎，带有 DFlash 2 草稿和自己的 Metal 内核。开启推测解码后，此 GGUF 会用 Splash 而不是 llama.cpp 加载。",
@@ -215,16 +215,16 @@
     "finishedAt": "结束于 {time}",
     "waitingForOutput": "（等待输出）",
     "currentStep": "当前：{step}",
-    "cancel": null,
-    "cancelling": null,
-    "noOutput": null,
-    "resolverOmitted": null,
+    "cancel": "取消",
+    "cancelling": "正在取消...",
+    "noOutput": "（无输出）",
+    "resolverOmitted": "[已省略 pip 依赖解析警告；安装命令已成功完成]",
     "step": {
-      "noInstaller": null,
-      "buildTurbo": null,
-      "installPython": null,
-      "requestFailed": null,
-      "request": null
+      "noInstaller": "未配置安装程序",
+      "buildTurbo": "构建 llama-server-turbo",
+      "installPython": "安装 Python 软件包",
+      "requestFailed": "安装请求失败",
+      "request": "ChaosEngineAI 安装请求"
     }
   },
   "strategyCard": {
@@ -242,7 +242,7 @@
     "badgeCpuOnly": "仅 CPU 版本",
     "cpuOnlyNote": "llama-server-turbo 构建时没有 CUDA，所以它不列出任何 GPU，每个 token 都在 CPU 上运行。请安装 CUDA 工具包后重新构建，才能使用 NVIDIA GPU。",
     "rebuildWithCuda": "用 CUDA 重新构建",
-    "getTurbo": null
+    "getTurbo": "获取方法"
   },
   "moeOffload": {
     "label": "系统内存中的专家",
@@ -255,7 +255,7 @@
     "autoNow": "当前自动设置：GPU 上约 {gpu} GB，系统内存中 {ram} GB。",
     "autoNoFit": "当前自动设置：即使所有专家都放在系统内存中，显卡也放不下。请降低上下文或选择更小的量化。",
     "aboutTitle": "关于系统内存中的专家",
-    "body": "“自动”在放得下时把所有内容放在 GPU 上。放不下且“适应内存”开启时，引擎会一次一层地把专家移到系统内存，直到模型放得下；“适应内存”关闭时，ChaosEngineAI 会根据 GPU 的可用内存决定层数。专家留在系统内存中的层越多，回复越慢。",
+    "body": "“自动”在放得下时把所有内容放在 GPU 上。放不下且“适配内存”开启时，引擎会一次一层地把专家移到系统内存，直到模型放得下；“适配内存”关闭时，ChaosEngineAI 会根据 GPU 的可用内存决定层数。专家留在系统内存中的层越多，回复越慢。",
     "noneMoved": "未指定：llama.cpp 将移动 {total} 层中的约 {count} 层",
     "layersMoved": "指定 {asked}：llama.cpp 将移动 {total} 层中的约 {count} 层",
     "noneMayFail": "无，全部在 GPU 上（现在可能放不下）",
@@ -271,8 +271,8 @@
     "body": "加载模型的视觉投影器，使它能读取你附加的图片。纯文本对话请保持关闭：投影器会占用显存，大模型可能有更多部分在 CPU 上运行，加载后回复慢了 10% 到 30%。"
   },
   "stopped": {
-    "note": null,
-    "log": null,
-    "hint": null
+    "note": "本地 API 服务已停止。",
+    "log": "API 服务已停止。",
+    "hint": "点击“重启”即可恢复本地 API。"
   }
 }

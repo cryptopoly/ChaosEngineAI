@@ -3,14 +3,14 @@
   "subtitleSnapshot": "문제 해결을 위한 시스템 스냅샷. 문제가 있을 때 markdown 을 복사하여 지원팀과 공유하세요.",
   "accelerators": {
     "title": "가속기",
-    "subtitle": null,
-    "subtitleWindows": null
+    "subtitle": "이미지, 비디오, 채팅 추론을 빠르게 하는 선택 항목입니다.",
+    "subtitleWindows": "이미지, 비디오, 채팅 추론을 빠르게 하는 선택 항목과 WSL 브리지입니다."
   },
   "diskUsage": {
     "title": "디스크 사용량",
     "subtitle": "어떤 모델 저장소가 공간을 차지하는지 확인해 무엇을 삭제할지 판단하세요.",
-    "topTitle": null,
-    "topHint": null,
+    "topTitle": "가장 큰 모델 폴더",
+    "topHint": "모델 디렉터리에서 가장 큰 모델 폴더 20개를 표시합니다.",
     "scanning": "스캔 중…",
     "rescan": "다시 스캔",
     "scan": "디스크 사용량 스캔",

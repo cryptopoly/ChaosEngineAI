@@ -1,10 +1,10 @@
 {
   "composer": {
     "placeholderReady": "输入消息…(Enter 发送,Shift+Enter 换行,/ 输入命令)",
-    "placeholderNoModel": "请先加载模型 — 从 对话 > 模型 选择一个,然后点击 对话。",
+    "placeholderNoModel": "请先加载模型：点击下方的“选择模型”。",
     "send": "发送",
     "stop": "停止",
-    "stopTooltip": null,
+    "stopTooltip": "停止回复（Esc）",
     "clear": "清除",
     "sendDisabledTooltip": "请先加载模型再发送消息",
     "sendLoadingTooltip": "请等待模型加载完成",
@@ -55,7 +55,7 @@
     "result": "结果",
     "startedAt": "开始于 {time}",
     "polls": "{count, plural, other {# 次检查}}",
-    "outputAlt": null
+    "outputAlt": "工具输出"
   },
   "attachments": {
     "pictureOrDocument": "附加图片或文档",
@@ -64,7 +64,7 @@
     "tooLarge": "{name} 太大：图片最大 {picture} MB，文档最大 {document} MB。",
     "unreadable": "无法读取 {name}。请重新拖放，或使用回形针按钮。",
     "noThread": "无法新建线程。文件已保留，并会附加到您打开的下一个线程。",
-    "pictureAlt": null
+    "pictureAlt": "附件 {n}"
   },
   "composerRefusal": {
     "noText": "请先输入消息",
@@ -127,12 +127,12 @@
         "title": "模型接受视频输入"
       }
     },
-    "renameThread": null,
-    "openChatList": null,
+    "renameThread": "重命名此线程",
+    "openChatList": "显示所有对话",
     "cancellingLoad": "正在取消...",
-    "plainText": null,
-    "documentInfo": null,
-    "loadingModel": null
+    "plainText": "纯文本（.txt）",
+    "documentInfo": "{count, plural, other {# 个片段}} · {size} KB",
+    "loadingModel": "正在加载 {name}... {seconds} 秒"
   },
   "sidebar": {
     "title": "对话",
@@ -149,10 +149,10 @@
     "forkBadge": "分支",
     "modelReadyTooltip": "模型已加载 — 此对话无需重新加载，会立即响应。",
     "readyBadge": "就绪",
-    "noChatsYet": null,
-    "unpinThread": null,
-    "pinThread": null,
-    "deleteThread": null,
+    "noChatsYet": "还没有对话",
+    "unpinThread": "取消置顶“{title}”",
+    "pinThread": "置顶“{title}”",
+    "deleteThread": "删除“{title}”",
     "threadDeleted": "已删除“{title}”",
     "undo": "撤销"
   },
@@ -162,11 +162,11 @@
     "sendNextVia": "下一条通过",
     "oneTurnNote": "覆盖仅适用于一轮。",
     "noWarmModels": "没有其他热模型。从 对话 > 模型 加载第二个模型以启用快速切换。",
-    "next": null,
-    "sendVia": null,
-    "nextGoesTo": null,
-    "sendThrough": null,
-    "clearToDefault": null
+    "next": "下一条：{name}",
+    "sendVia": "发送给...",
+    "nextGoesTo": "下一条消息将发送给 {name}（仅覆盖一轮）",
+    "sendThrough": "将下一条消息发送给另一个热模型",
+    "clearToDefault": "清除覆盖（使用线程默认模型）"
   },
   "compare": {
     "latest": "最新"
@@ -245,16 +245,16 @@
     "messageDeleted": "消息已删除",
     "messageNotRestored": "无法恢复该消息。",
     "failed": {
-      "update": null,
-      "delete": null,
-      "noModel": null,
-      "deleteMessage": null,
-      "variant": null,
-      "delve": null,
-      "fork": null,
-      "upload": null
+      "update": "无法更新线程。",
+      "delete": "无法删除对话。",
+      "noModel": "请先为此线程选择模型，然后再加载。",
+      "deleteMessage": "消息未删除",
+      "variant": "无法生成变体",
+      "delve": "深入分析失败",
+      "fork": "创建分支失败",
+      "upload": "上传失败"
     },
-    "untitled": null
+    "untitled": "未命名对话"
   },
   "chatContent": {
     "noText": "未附加 {name}：其中没有模型能读取的文字。文件为空，或者是扫描件（页面的图片）。",
@@ -346,132 +346,132 @@
       },
       "entries": {
         "2048": {
-          "title": null,
-          "summary": null
+          "title": "2048 游戏",
+          "summary": "4x4 方块合并。方向键/滑动操作，滑动动画，撤销，最高分。"
         },
         "snake": {
-          "title": null,
-          "summary": null
+          "title": "贪吃蛇",
+          "summary": "网格贪吃蛇。方向键 + WASD，尾巴变长，保存最高分。"
         },
         "tetris": {
-          "title": null,
-          "summary": null
+          "title": "俄罗斯方块",
+          "summary": "完整的俄罗斯方块。10x20 场地，SRS 旋转，下一个方块预览，等级。"
         },
         "pong": {
-          "title": null,
-          "summary": null
+          "title": "Pong（双人 + AI）",
+          "summary": "双球拍 Pong，可切换 AI，带旋转物理，先得 10 分者胜。"
         },
         "flappy": {
-          "title": null,
-          "summary": null
+          "title": "Flappy Bird 仿制版",
+          "summary": "点击拍翅，重力，滚动的管道，死亡动画，最高分。"
         },
         "breakout": {
-          "title": null,
-          "summary": null
+          "title": "打砖块 / Arkanoid",
+          "summary": "挡板 + 球，砖块阵列，道具，3 条命，粒子爆发效果。"
         },
         "starfield": {
-          "title": null,
-          "summary": null
+          "title": "带飞船的交互式星空",
+          "summary": "视差星空，可操控的飞船，躲避小行星，生存计分。"
         },
         "platformer": {
-          "title": null,
-          "summary": null
+          "title": "平台跳跃关卡（Mario 风格）",
+          "summary": "跳跃物理，移动平台，金币，敌人 AI，终点旗帜。"
         },
         "game-of-life": {
-          "title": null,
-          "summary": null
+          "title": "康威生命游戏",
+          "summary": "元胞自动机沙盒。绘制细胞，预设，速度控制。"
         },
         "boids": {
-          "title": null,
-          "summary": null
+          "title": "Boids 群集模拟",
+          "summary": "分离/对齐/聚合的群体，鼠标充当捕食者，规则可调。"
         },
         "physics-sandbox": {
-          "title": null,
-          "summary": null
+          "title": "物理沙盒",
+          "summary": "生成球/方块/弹簧，重力 + 弹性滑块，拖动物体。"
         },
         "ecosystem": {
-          "title": null,
-          "summary": null
+          "title": "生态系统 / 捕食者与猎物模拟",
+          "summary": "草/兔子/狐狸，能量 + 繁殖，实时种群数量图。"
         },
         "solar-system": {
-          "title": null,
-          "summary": null
+          "title": "太阳系 / N 体引力",
+          "summary": "N 体轨道，点击并拖动添加天体，轨迹，时间加速。"
         },
         "fluid-sim": {
-          "title": null,
-          "summary": null
+          "title": "2D 流体模拟",
+          "summary": "实时流体，拖动注入染料 + 速度，黏度滑块。"
         },
         "ant-colony": {
-          "title": null,
-          "summary": null
+          "title": "蚁群信息素觅食",
+          "summary": "蚂蚁留下通向食物的信息素路径，信息素挥发，最短路径逐渐形成。"
         },
         "double-pendulum": {
-          "title": null,
-          "summary": null
+          "title": "双摆混沌",
+          "summary": "精确的双节摆，末端轨迹渐隐，可切换混沌群摆。"
         },
         "mandelbrot": {
-          "title": null,
-          "summary": null
+          "title": "曼德勃罗集探索器",
+          "summary": "缩放/平移分形，迭代次数滑块，配色方案，渐进式渲染。"
         },
         "fireworks": {
-          "title": null,
-          "summary": null
+          "title": "粒子烟花 / 爆炸系统",
+          "summary": "点击发射烟花，受重力影响的粒子，轨迹，自动发射。"
         },
         "sorting-visualizer": {
-          "title": null,
-          "summary": null
+          "title": "排序算法可视化",
+          "summary": "柱条动画，6 种算法，比较/交换着色，计数器。"
         },
         "maze-pathfinder": {
-          "title": null,
-          "summary": null
+          "title": "程序化迷宫生成 + 寻路",
+          "summary": "迷宫生成动画 + A*/BFS 求解，自选起点/终点，计数器。"
         },
         "raycaster": {
-          "title": null,
-          "summary": null
+          "title": "光线投射伪 3D 引擎",
+          "summary": "Wolfenstein 风格的第一人称射击，逐列光线投射，WASD + 小地图。"
         },
         "generative-art": {
-          "title": null,
-          "summary": null
+          "title": "生成艺术工作室",
+          "summary": "流场 / 递归树 / 万花筒模式，实时滑块，导出。"
         },
         "wireframe-3d": {
-          "title": null,
-          "summary": null
+          "title": "3D 线框引擎",
+          "summary": "不用 WebGL 的 3D：旋转矩阵，透视投影，形状选择。"
         },
         "spectrum-analyzer": {
-          "title": null,
-          "summary": null
+          "title": "音频频谱分析仪",
+          "summary": "Web Audio FFT，麦克风或文件，柱状/示波器/环形/声谱图模式。"
         },
         "drum-machine": {
-          "title": null,
-          "summary": null
+          "title": "鼓机 / 16 步音序器",
+          "summary": "8 轨步进网格，合成音色，BPM，节奏型保存/加载。"
         },
         "pixel-art-editor": {
-          "title": null,
-          "summary": null
+          "title": "像素画编辑器",
+          "summary": "网格画布，画笔/填充/吸管工具，撤销/重做，导出 PNG。"
         },
         "synth-keyboard": {
-          "title": null,
-          "summary": null
+          "title": "合成器键盘",
+          "summary": "用 QWERTY 键盘演奏的合成器，波形 + ADSR + 滤波器，复音。"
         },
         "whiteboard": {
-          "title": null,
-          "summary": null
+          "title": "白板草图应用",
+          "summary": "平滑的手绘笔，形状，多页，撤销/重做，导出 PNG。"
         },
         "markdown-editor": {
-          "title": null,
-          "summary": null
+          "title": "带实时预览的 Markdown 编辑器",
+          "summary": "分栏编辑器，实时 HTML 渲染，工具栏，导出 .md/.html。"
         },
         "palette-generator": {
-          "title": null,
-          "summary": null
+          "title": "调色板生成器",
+          "summary": "从基准色生成和谐配色，可锁定色块，导出 CSS/JSON。"
         },
         "mind-map": {
-          "title": null,
-          "summary": null
+          "title": "思维导图 / 节点编辑器",
+          "summary": "在画布上创建 + 连接节点，编辑标签，保存/加载，导出。"
         },
         "ascii-art": {
-          "title": null,
-          "summary": null
+          "title": "ASCII 艺术转换器",
+          "summary": "图片转 ASCII，亮度渐变，宽度 + 字符集控制，复制/导出。"
         }
       }
     },
@@ -500,30 +500,30 @@
     },
     "promptLabel": "挑战提示词",
     "runNeeds": {
-      "models": null,
-      "title": null,
-      "prompt": null
+      "models": "请为每个槽位选择模型",
+      "title": "请添加标题",
+      "prompt": "请写提示词"
     },
-    "layoutLabel": null,
+    "layoutLabel": "布局",
     "slot": {
-      "thinkingOff": null,
-      "thinking": null,
-      "fileDeleted": null,
-      "loading": null,
-      "generating": null,
-      "tokens": null,
+      "thinkingOff": "思考关闭",
+      "thinking": "思考 {effort}",
+      "fileDeleted": "文件已删除",
+      "loading": "正在加载...",
+      "generating": "正在生成...",
+      "tokens": "{count} 个 token",
       "effort": {
-        "low": null,
-        "medium": null,
-        "high": null
+        "low": "低",
+        "medium": "中",
+        "high": "高"
       }
     },
     "validation": {
-      "valid": null,
-      "partial": null,
-      "script-error": null,
-      "blank-render": null,
-      "no-html": null
+      "valid": "有效",
+      "partial": "不完整",
+      "script-error": "脚本错误",
+      "blank-render": "画面空白",
+      "no-html": "没有 HTML"
     }
   },
   "samplerPanel": {
@@ -555,19 +555,19 @@
     "schemaOk": "Schema 已解析，将约束下一次回复。",
     "panelHint": "针对每个线程的覆盖设置。llama.cpp 会全部应用；mlx-lm 仅使用其支持的项（top_p / top_k / min_p），其余忽略。留空 = 使用后端默认值。",
     "names": {
-      "topP": null,
-      "topK": null,
-      "minP": null,
-      "repeatPenalty": null,
-      "xtcProbability": null,
-      "xtcThreshold": null,
-      "dryMultiplier": null,
-      "seed": null,
-      "mirostatTau": null,
-      "mirostatEta": null,
-      "mirostat": null
+      "topP": "候选范围",
+      "topK": "保留的最佳候选数",
+      "minP": "最低概率",
+      "repeatPenalty": "重复惩罚",
+      "xtcProbability": "多样性几率（XTC）",
+      "xtcThreshold": "多样性阈值（XTC）",
+      "dryMultiplier": "防重复（DRY）",
+      "seed": "种子",
+      "mirostatTau": "目标意外度",
+      "mirostatEta": "调整速度",
+      "mirostat": "自适应采样"
     },
-    "more": null
+    "more": "更多：多样性、防重复、自适应采样、JSON Schema"
   },
   "kvChip": {
     "revertTooltip": "恢复到会话默认值",
@@ -576,8 +576,8 @@
     "reloadNote": "切换将在需要时重新加载运行时。",
     "memorySaverTitle": "压缩 KV 缓存，让长对话占用更少内存。生成速度比原生慢。",
     "memorySaver": "节省内存",
-    "notInstallable": null,
-    "unavailable": null
+    "notInstallable": "此策略目前无法安装",
+    "unavailable": "不可用"
   },
   "citations": {
     "sourcesLabel": "来源：",
@@ -595,16 +595,16 @@
   },
   "slashCommands": {
     "menuAriaLabel": "斜杠命令",
-    "clear": null,
-    "thinkOn": null,
-    "thinkOff": null,
-    "toolsOn": null,
-    "toolsOff": null,
-    "model": null,
-    "cancel": null,
-    "exportMd": null,
-    "exportJson": null,
-    "exportTxt": null
+    "clear": "清除草稿消息和待发送的图片",
+    "thinkOn": "使用模型的默认推理方式",
+    "thinkOff": "让此线程倾向于直接回答（不思考）",
+    "toolsOn": "启用代理工具（网页搜索、代码、计算器、文件读取）",
+    "toolsOff": "在此线程中停用代理工具",
+    "model": "打开模型选择器",
+    "cancel": "停止当前生成",
+    "exportMd": "将此线程导出为 Markdown",
+    "exportJson": "将此线程导出为 JSON",
+    "exportTxt": "将此线程导出为纯文本"
   },
   "compareView": {
     "slot": {
@@ -635,22 +635,22 @@
     "useModel": "使用模型",
     "pickNote": "现在不会加载任何内容。对比一次只加载一个模型，并会先卸载你的聊天模型，所以每个模型只与仍在加载的内容共享内存：图像、视频和音频模型以及其他应用。",
     "promptLabel": "要比较的提示词",
-    "pickModelHint": null,
-    "noCachePreview": null,
-    "requestFailed": null,
-    "speculative": null,
-    "draft": null,
-    "accepted": null,
-    "loadSeconds": null,
-    "totalSeconds": null,
-    "loadingModel": null
+    "pickModelHint": "请在上方选择模型。",
+    "noCachePreview": "此模型没有可用的缓存预览。",
+    "requestFailed": "请求失败",
+    "speculative": "推测解码：{mode}",
+    "draft": "草稿模型 {model}",
+    "accepted": "平均接受 {value}",
+    "loadSeconds": "加载 {seconds} 秒",
+    "totalSeconds": "共 {seconds} 秒",
+    "loadingModel": "正在加载模型..."
   },
   "voice": {
     "heardNothing": "没有听到语音。请靠近麦克风再试一次。",
     "installToDictate": "语音输入需要语音运行时。点击安装。",
     "stopDictation": "停止并转写（按 Esc 取消）",
     "transcribing": "正在转写…",
-    "startDictation": "语音输入（点击，或按住说话；Ctrl/Cmd+Shift+M）",
+    "startDictation": "听写（点击，或按住说话；Ctrl/Cmd+Shift+M）",
     "installToRead": "朗读需要语音运行时。点击安装。",
     "stopReading": "停止朗读",
     "readAloud": "朗读",
@@ -748,7 +748,7 @@
       "deny": "拒绝",
       "edit": "通过对话修改",
       "frames": "{count} 帧",
-      "length": null,
+      "length": "时长 {seconds} 秒",
       "fps": "{fps} fps",
       "steps": "{count} 步",
       "variations": "{count} 个版本",
@@ -823,7 +823,7 @@
     "switch": {
       "label": "技能",
       "onTooltip": "此对话已开启技能：模型可以看到 {count, plural, other {# 项技能}} 的名称，并在合适时读取其中一项。技能中的脚本从不运行。",
-      "offTooltip": "向此对话中的模型提供在设置中开启的技能",
+      "offTooltip": "向此对话中的模型提供在首选项中开启的技能",
       "ratings": "安全扫描：{high} 项高风险，{medium} 项中风险，{low} 项低风险。"
     }
   },
@@ -850,18 +850,18 @@
     }
   },
   "launchSummary": {
-    "nativeF16": null,
-    "strategyBits": null,
-    "bits": null,
-    "ctx": null,
-    "max": null,
-    "temp": null,
-    "fusedAttention": null,
-    "speculative": null,
-    "speculativeLower": null,
-    "ddtree": null,
-    "vision": null,
-    "seed": null
+    "nativeF16": "原生 f16",
+    "strategyBits": "{strategy} {value} 位",
+    "bits": "{value} 位",
+    "ctx": "上下文 {value}",
+    "max": "最大 {value}",
+    "temp": "温度 {value}",
+    "fusedAttention": "融合注意力",
+    "speculative": "推测解码",
+    "speculativeLower": "推测解码",
+    "ddtree": "DDTree {value}",
+    "vision": "视觉",
+    "seed": "种子 {value}"
   },
   "engineStopped": {
     "message": "{name} 已停止工作，不再处于加载状态。",
@@ -871,26 +871,26 @@
     "silent": "模型长时间没有返回任何内容，回复已结束。",
     "cut": "回复完成之前，与后端的连接已关闭。",
     "notSaved": "无法保存你的对话。磁盘可能已满。请在关闭应用前释放一些空间。",
-    "notSent": null,
-    "other": null,
-    "noModel": null,
-    "offline": null,
-    "offlineNotStarted": null,
-    "restartFailed": null
+    "notSent": "后端没有响应，因此消息未发送。请在应用重新连接后再次发送。",
+    "other": "对话错误：{detail}",
+    "noModel": "没有已加载的模型。请选择模型后重试。",
+    "offline": "后端没有响应，因此这条消息没有送达模型。请在页面顶部的通知消失后再次发送。",
+    "offlineNotStarted": "后端没有响应，因此这条消息没有送达模型。后端无法重启：{error}",
+    "restartFailed": "API 服务重启失败：{error}"
   },
   "runtimeValue": {
-    "olderTurn": null,
-    "tensorfoldMemory": null,
-    "tensorfoldFailed": null,
-    "noDraft": null,
-    "off": null,
-    "speculative": null,
-    "ngram": null,
-    "ddtreeFellBack": null
+    "olderTurn": "未知（较早的轮次）",
+    "tensorfoldMemory": "在此上下文窗口下 TensorFold 需要更多内存，已改用标准 MLX 运行",
+    "tensorfoldFailed": "TensorFold 无法启动，已改用标准 MLX 运行",
+    "noDraft": "已请求，但没有兼容的草稿模型",
+    "off": "关闭",
+    "speculative": "推测解码",
+    "ngram": "N-gram 草稿",
+    "ddtreeFellBack": "已请求 DDTree，回退到 DFlash"
   },
   "runtimeWarning": {
-    "noDraft": null,
-    "ran": null,
-    "ranStandard": null
+    "noDraft": "已请求 {requested}，但没有兼容的草稿模型",
+    "ran": "已请求 {requested}，实际使用 {actual}",
+    "ranStandard": "已请求 {requested}，实际使用标准解码"
   }
 }

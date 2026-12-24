@@ -38,7 +38,7 @@
     "terminal": {
       "working": "執行中…",
       "noOutput": "（未擷取到輸出）",
-      "omitted": null
+      "omitted": "...（已省略{count, plural, other {前面 # 行}}）"
     },
     "attempt": {
       "verifyCuda": "驗證 torch.cuda.is_available()",
@@ -54,7 +54,7 @@
   "cudaTorch": {
     "installComplete": "安裝完成 — 查看記錄{index}",
     "installFailed": "{count, plural, =0 {安裝失敗 — 查看記錄} other {安裝失敗 — 查看記錄(# 次嘗試)}}",
-    "failedNoOutput": null,
-    "neverReturned": null
+    "failedNoOutput": "pip 安裝失敗。詳細資料請查看後端記錄。",
+    "neverReturned": "（請求沒有回傳）"
   }
 }

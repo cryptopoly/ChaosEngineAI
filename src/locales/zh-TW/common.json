@@ -47,7 +47,7 @@
     "conversion": "將模型轉換為 MLX 格式",
     "fineTuning": "磁碟上的 LoRA 介面卡",
     "settings": "外觀、資料夾、金鑰與系統檢查",
-    "voiceStudio": "說話、選擇聲音與轉錄",
+    "voiceStudio": "朗讀、選擇語音並轉寫",
     "voiceModels": "語音模型與語音執行階段",
     "voiceLibrary": "你建立的轉寫與語音",
     "chatModels": "尋找、下載並管理語言模型",
@@ -99,9 +99,9 @@
     "sectionRun": "執行",
     "menuButton": "選單",
     "leadWaiting": "{n, plural, other {「完成剩下的」在 # 個專案中等您}}",
-    "engineIdle": null,
-    "openServer": null,
-    "openDiagnostics": null
+    "engineIdle": "閒置",
+    "openServer": "開啟伺服器",
+    "openDiagnostics": "開啟診斷"
   },
   "actions": {
     "cancel": "取消",
@@ -112,9 +112,9 @@
     "download": "下載",
     "tryAgain": "重試",
     "dismiss": "關閉",
-    "copied": null,
-    "copyFailed": null,
-    "more": null
+    "copied": "已複製",
+    "copyFailed": "無法複製",
+    "more": "更多操作"
   },
   "status": {
     "loading": "載入中…",
@@ -225,17 +225,17 @@
       "noKey": "目前不要求 API 金鑰,因此你網路中的任何人無需金鑰即可使用此伺服器。"
     },
     "stopConfirm": {
-      "body": null,
-      "title": null,
-      "confirm": null
+      "body": "這會停止整個應用程式的引擎：對話、影像、影片、音樂和此 API 都會離線，直到再次啟動引擎。",
+      "title": "停止引擎？",
+      "confirm": "停止引擎"
     },
-    "moreActions": null,
-    "stopEngine": null,
+    "moreActions": "更多伺服器操作",
+    "stopEngine": "停止引擎…",
     "network": {
-      "title": null,
-      "inUse": null,
-      "lanHint": null,
-      "save": null
+      "title": "網路",
+      "inUse": "正在連接埠 {port} 上提供服務",
+      "lanHint": "讓你網路中的其他裝置也能存取此伺服器：請保持 API 金鑰開啟。",
+      "save": "儲存網路設定"
     },
     "restartConfirm": {
       "title": "要重新啟動伺服器嗎？",
@@ -596,8 +596,8 @@
     "ofMaxTokens": "上限 {max}",
     "previewNeedsModel": "選擇一個模型，查看其預期速度、記憶體用量與適配程度。",
     "expertMaxTokens": "最多 {value} 個 token",
-    "expertContextShort": null,
-    "runBenchmarkLabel": null
+    "expertContextShort": "上下文 {value}",
+    "runBenchmarkLabel": "執行基準測試"
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, other {# 次執行}}{filterSuffix}",
@@ -683,9 +683,9 @@
       "hint": "點擊圓點以選取"
     },
     "empty": {
-      "title": null,
-      "body": null,
-      "run": null
+      "title": "還沒有執行紀錄",
+      "body": "你執行的每次基準測試都會保存在這裡，方便比較不同設定下的速度、記憶體和品質。",
+      "run": "執行基準測試"
     }
   },
   "fineTuning": {
@@ -703,10 +703,10 @@
   },
   "languagePanel": {
     "title": "語言與時間",
-    "subtitle": null,
+    "subtitle": "選擇整個應用程式使用的語言和時間的顯示方式。新的選擇會立即套用並儲存。",
     "label": "語言",
     "systemDefault": "系統預設",
-    "helpText": null,
+    "helpText": "每種語言都以其自己的文字顯示。缺少翻譯的地方會顯示英文。",
     "clockFormatAria": "時間格式",
     "clockSystem": "系統",
     "clock12h": "12 小時制",
@@ -715,11 +715,11 @@
     "helpImprove": "協助改進翻譯",
     "openOnGithub": "在 GitHub 上開啟 {locale} →",
     "communityNote": "社群翻譯,借助機器翻譯完成,歡迎指正。",
-    "helpImproveHint": null
+    "helpImproveHint": "發現不通順的地方？在 GitHub 上開啟此語言的檔案，提出修改建議。"
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
-    "settings": "設定",
+    "settings": "偏好設定",
     "stepsCount": "{count} 步",
     "cfgLabel": "CFG {value}",
     "seedLabel": "種子 {value}",
@@ -824,7 +824,7 @@
     "denseOffload": "在這些設定下，此模型無法完全放進 GPU，因此 llama.cpp 會把一部分放在 CPU 上執行。回覆會慢很多。",
     "expertsOffloadWarn": "約 {total} 個專家層中有 {layers} 個將在 CPU 上執行。回覆會明顯變慢。",
     "expertsOffloadNote": "約 {total} 個專家層中有 {layers} 個將在 CPU 上執行，因此回覆會稍慢一些。",
-    "thisSetupHeading": null
+    "thisSetupHeading": "此設定（f16 快取）"
   },
   "reasoningPanel": {
     "label": "思考",
@@ -887,9 +887,9 @@
     "extrasFallback": "extras",
     "installingGpuRuntime": "正在安裝 GPU 執行階段...",
     "installGpuRuntime": "安裝 GPU 執行階段",
-    "gpuRuntimeNeed": null,
-    "gpuRuntimeDetails": null,
-    "gpuRuntimeParts": null
+    "gpuRuntimeNeed": "製作片段需要影片引擎（約 2.5 GB）。它只需安裝一次，存放在你自己的資料夾中，應用程式更新後仍會保留。",
+    "gpuRuntimeDetails": "詳細資料",
+    "gpuRuntimeParts": "影片引擎包括 torch、diffusers 和 tokenizer。如果引擎是在應用程式執行期間安裝的，按「重新啟動後端」即可辨識。"
   },
   "variantPickerButton": {
     "compareButtonTitle": "與另一個熱模型比較",
@@ -912,7 +912,7 @@
       "accelerators": "加速器",
       "disk": "磁碟用量"
     },
-    "sectionsAria": "設定區段",
+    "sectionsAria": "偏好設定區段",
     "badges": {
       "default": "預設"
     },
@@ -924,11 +924,11 @@
     },
     "appearance": {
       "title": "外觀",
-      "subtitle": null,
+      "subtitle": "主題、側邊欄和大小。變更會立即套用並記住。",
       "sidebarStyleAria": "側邊欄樣式",
       "sidebarCollapsible": "可折疊",
       "sidebarTabs": "分頁",
-      "sidebarCollapsibleHelp": null,
+      "sidebarCollapsibleHelp": "在每個群組下方列出它的頁面，點擊一次即可開啟頁面。",
       "sidebarTabsHelp": "保持側邊欄精簡:群組像單一按鈕一樣運作,點擊跳至上次使用的分頁,內容上方有子分頁列。",
       "uiScaleAria": "UI 縮放",
       "uiScaleHelp": "UI 縮放會立即改變應用程式介面的密度。媒體預覽會保留自身的長寬比尺寸。",
@@ -947,7 +947,7 @@
       "subtitle": "ChaosEngineAI 儲存對話、設定、基準測試執行紀錄、文件、工作區、提示詞和影片專案的位置。可改為雲端同步資料夾（Dropbox、iCloud），以便備份或在多台電腦間共用。API 金鑰和代理存取權杖會保留在你的使用者設定檔中。",
       "browseButton": "瀏覽...",
       "resetButton": "重設為預設",
-      "helpText": null,
+      "helpText": "變更會在後端重新啟動後生效。對話、偏好設定、文件、工作區、提示詞和影片專案（及其片段）會複製到新位置，舊檔案留在原處。生成的影像和影片、匯出的專案影片以及模型檔案不會複製：它們留在舊資料夾中，重新啟動後該資料夾會列在這裡。",
       "looking": "正在查看資料夾...",
       "inUse": "這就是目前使用中的資料夾。",
       "otherProgram": "此資料夾中有其他程式的檔案，其名稱與應用程式使用的名稱相同（{items}）。請選擇空的資料夾，或在其中新增一個。",
@@ -986,7 +986,7 @@
       "disableButton": "停用",
       "removeButton": "移除",
       "pathLabel": "資料夾路徑",
-      "customName": null
+      "customName": "自訂目錄"
     },
     "defaultFolders": {
       "notThereYet": "尚未建立"
@@ -1003,7 +1003,7 @@
       "apiKeyStoredPlaceholder": "•••• 已儲存 ••••",
       "apiKeyPlaceholder": "sk-...",
       "removeButton": "移除",
-      "newName": null
+      "newName": "新提供者"
     },
     "huggingFace": {
       "title": "Hugging Face",
@@ -1016,10 +1016,10 @@
     },
     "agentAccess": {
       "title": "代理程式存取",
-      "subtitle": "允許 AI 代理程式（程式設計助理或其他 MCP 用戶端）在此產生影像、影片、語音和轉錄文字。",
+      "subtitle": "允許 AI 代理程式（程式設計助理或其他 MCP 用戶端）在此產生影像、影片、語音和轉寫文字。",
       "switch": "允許代理程式使用 ChaosEngineAI",
       "hint": "預設關閉。代理程式一次只執行一個工作，只能在這台電腦上使用，並且需要下方的權杖。它們只能使用你已下載的模型。",
-      "hintOff": null,
+      "hintOff": "預設關閉。開啟後，代理程式一次只執行一個工作，只能在這台電腦上使用，並且需要這裡顯示的權杖。它們只能使用你已下載的模型。",
       "claudeCode": "Claude Code",
       "stdio": "只能啟動本機程式的用戶端（stdio）",
       "otherClients": "其他 MCP 用戶端（JSON）",
@@ -1075,12 +1075,12 @@
     },
     "cleanup": {
       "title": "清理",
-      "subtitle": null,
+      "subtitle": "刪除不再需要的工作室專案、對話串以及圖庫中的圖片和片段。",
       "note": "目前未勾選任何項目。請勾選要刪除的項目,然後確認。已刪除的項目無法復原。",
       "refresh": "重新整理清單",
       "loading": "正在載入清單…",
       "loadError": "無法載入清單:{message}",
-      "groupProjects": null,
+      "groupProjects": "工作室專案",
       "groupThreads": "對話串",
       "groupOutputs": "圖庫圖片與片段",
       "empty": "這裡沒有項目。",
@@ -1108,7 +1108,7 @@
     "saveFailed": "儲存設定失敗。",
     "about": {
       "title": "關於",
-      "version": null
+      "version": "ChaosEngineAI {version}"
     },
     "help": {
       "title": "說明",
@@ -1119,10 +1119,10 @@
       "remove": "如何移除 ChaosEngineAI 及其檔案"
     },
     "saveNote": {
-      "saving": null,
-      "saved": null
+      "saving": "正在儲存...",
+      "saved": "已儲存"
     },
-    "saveAndRestart": null
+    "saveAndRestart": "儲存並重新啟動"
   },
   "modelLaunchModal": {
     "defaultTitle": "選擇模型",
@@ -1168,14 +1168,14 @@
     "cancelButton": "取消",
     "busyConfirm": "仍然載入",
     "previewNeedsModel": "選擇一個模型，查看其預期速度、記憶體用量與適配程度。",
-    "tensorfoldNotOffered": null,
-    "tensorfoldServes": null,
-    "tensorfoldServesNone": null,
-    "alreadyLoaded": null,
-    "reloadWithSettings": null,
-    "loadedBadge": null,
-    "alreadyLoadedHint": null,
-    "localLibrary": null
+    "tensorfoldNotOffered": "TensorFold 不適用於 {model}：它只執行經過測試的轉換版本，而且儲存庫必須完全一致。",
+    "tensorfoldServes": "在你已下載的模型中，它可以執行：",
+    "tensorfoldServesNone": "你已下載的模型都不在其中。",
+    "alreadyLoaded": "已經載入",
+    "reloadWithSettings": "使用這些設定重新載入",
+    "loadedBadge": "已載入",
+    "alreadyLoadedHint": "此模型已使用這些設定載入。變更啟動設定即可重新載入。",
+    "localLibrary": "本地模型庫"
   },
   "launchSettingsKept": {
     "note": "模型載入完成後，這些設定會保留，並用於之後載入的所有模型，重新啟動後也一樣。"
@@ -1208,7 +1208,7 @@
     "logPath": "後端記錄：{path}",
     "failed": {
       "title": "ChaosEngineAI 無法啟動",
-      "hint": "請先按「再試一次」。出錯原因請見下方。",
+      "hint": "請先按「重試」。出錯原因請見下方。",
       "again": "仍然無法啟動。請重新啟動電腦。如果沒有幫助，請在現有應用程式上重新安裝：你的對話、專案和模型都會保留。",
       "starting": "正在啟動…",
       "copy": "複製詳細資訊",
@@ -1562,7 +1562,7 @@
     "aria": "記憶體：目前使用 {used} GB，模型權重 {weights} GB，快取 {cache} GB，總共 {total} GB",
     "usedNow": "目前使用 {value} GB",
     "weights": "模型 {value} GB",
-    "weightsWithRuntime": null,
+    "weightsWithRuntime": "模型和執行階段 {value} GB",
     "cache": "快取 {value} GB",
     "summary": "需要 {need} GB。目前可用 {free} GB。{label} {limit} GB。",
     "limitMetal": "GPU 上限",
@@ -1579,7 +1579,7 @@
   "updater": {
     "noUpdatesMessage": "你使用的已是 ChaosEngineAI 的最新版本。",
     "noUpdatesTitle": "沒有更新",
-    "silent": null
+    "silent": "連線已有 {seconds} 秒沒有收到任何資料"
   },
   "updateNotice": {
     "offered": "版本 {version} 已可用。你目前的版本是 {current}。下載時可以繼續工作。之後應用程式會重新啟動以完成安裝。",
@@ -1623,34 +1623,34 @@
   "beta": "beta",
   "acceleratorCatalog": {
     "nunchaku": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "在 CUDA 上，FLUX/SD3.5/Qwen-Image 快約 3 倍",
+      "appliesTo": "FLUX.1、SD3.5、Qwen-Image、SANA、PixArt-Σ",
+      "sizeOnDiskLabel": "約 50 MB",
+      "shortLabel": "SVDQuant 4 位元"
     },
     "sageattention": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "與 FBCache 疊加，DiT 管線再快約 1.4 倍",
+      "appliesTo": "任何 CUDA DiT 影像 / 影片管線",
+      "sizeOnDiskLabel": "約 30 MB",
+      "shortLabel": "快速注意力 DiT"
     },
     "dflash-mlx": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "Qwen3.x 和 DeepSeek 聊天模型的每秒 token 數約為 1.5-2 倍",
+      "appliesTo": "Apple Silicon：任何有已登錄草稿模型的 LLM",
+      "sizeOnDiskLabel": "約 80 MB",
+      "shortLabel": "推測解碼"
     },
     "dflash-cuda": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "Qwen3.x 和 DeepSeek 聊天模型的每秒 token 數約為 1.5-2 倍",
+      "appliesTo": "CUDA：任何有已登錄草稿模型的 LLM",
+      "sizeOnDiskLabel": "約 9 GB（vLLM 0.28+；Windows 上裝在 WSL2 中）",
+      "shortLabel": "推測解碼"
     },
     "triattention": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "即時生成 Wan 長影片；對話 KV 壓縮僅限 vLLM 0.18 或更早版本",
+      "appliesTo": "Wan 2.1 1.3B，附有該模型統計檔的長時間生成",
+      "sizeOnDiskLabel": "含 PyTorch 共數 GB（僅限 Linux 或 WSL2）",
+      "shortLabel": "KV 壓縮器"
     }
   },
   "dataNotices": {
@@ -1708,16 +1708,16 @@
     "reloadWindow": "重新載入視窗"
   },
   "busyLine": {
-    "connecting": null,
-    "loadingModel": null,
-    "reloadingSettings": null,
-    "reloadingVision": null,
-    "benchmark": null,
-    "converting": null,
-    "savingSettings": null,
-    "restartToApply": null,
-    "stopping": null,
-    "restarting": null
+    "connecting": "正在連線...",
+    "loadingModel": "正在載入模型...",
+    "reloadingSettings": "正在依變更後的啟動設定重新載入模型...",
+    "reloadingVision": "正在開啟視覺並重新載入...",
+    "benchmark": "正在執行基準測試...",
+    "converting": "正在轉換模型...",
+    "savingSettings": "正在儲存設定...",
+    "restartToApply": "正在重新啟動伺服器以套用變更...",
+    "stopping": "正在停止伺服器...",
+    "restarting": "正在重新啟動伺服器..."
   },
   "serverFacts": {
     "keyNotRequired": "目前不需要：能連到此伺服器的程式不需金鑰即可使用。",

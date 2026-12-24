@@ -99,9 +99,9 @@
     "sectionRun": "运行",
     "menuButton": "菜单",
     "leadWaiting": "{n, plural, other {“完成剩下的”在 # 个项目中等你}}",
-    "engineIdle": null,
-    "openServer": null,
-    "openDiagnostics": null
+    "engineIdle": "空闲",
+    "openServer": "打开服务器",
+    "openDiagnostics": "打开诊断"
   },
   "actions": {
     "cancel": "取消",
@@ -112,9 +112,9 @@
     "download": "下载",
     "tryAgain": "重试",
     "dismiss": "关闭",
-    "copied": null,
-    "copyFailed": null,
-    "more": null
+    "copied": "已复制",
+    "copyFailed": "无法复制",
+    "more": "更多操作"
   },
   "status": {
     "loading": "加载中…",
@@ -225,17 +225,17 @@
       "noKey": "目前不要求 API 密钥,因此你网络中的任何人无需密钥即可使用此服务器。"
     },
     "stopConfirm": {
-      "body": null,
-      "title": null,
-      "confirm": null
+      "body": "这会停止整个应用的引擎：对话、图像、视频、音乐和此 API 都将离线，直到再次启动引擎。",
+      "title": "停止引擎？",
+      "confirm": "停止引擎"
     },
-    "moreActions": null,
-    "stopEngine": null,
+    "moreActions": "更多服务器操作",
+    "stopEngine": "停止引擎…",
     "network": {
-      "title": null,
-      "inUse": null,
-      "lanHint": null,
-      "save": null
+      "title": "网络",
+      "inUse": "正在端口 {port} 上提供服务",
+      "lanHint": "让你网络中的其他设备也能访问此服务器：请保持 API 密钥开启。",
+      "save": "保存网络设置"
     },
     "restartConfirm": {
       "title": "要重启服务器吗？",
@@ -596,8 +596,8 @@
     "ofMaxTokens": "上限 {max}",
     "previewNeedsModel": "选择一个模型，查看其预期速度、内存占用和适配情况。",
     "expertMaxTokens": "最多 {value} 个 token",
-    "expertContextShort": null,
-    "runBenchmarkLabel": null
+    "expertContextShort": "上下文 {value}",
+    "runBenchmarkLabel": "运行基准测试"
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, other {# 次运行}}{filterSuffix}",
@@ -683,9 +683,9 @@
       "hint": "点击圆点以选择"
     },
     "empty": {
-      "title": null,
-      "body": null,
-      "run": null
+      "title": "还没有运行记录",
+      "body": "你运行的每次基准测试都会保存在这里，方便比较不同设置下的速度、内存和质量。",
+      "run": "运行基准测试"
     }
   },
   "fineTuning": {
@@ -703,10 +703,10 @@
   },
   "languagePanel": {
     "title": "语言和时间",
-    "subtitle": null,
+    "subtitle": "选择整个应用使用的语言和时间的显示方式。新选择会立即应用并保存。",
     "label": "语言",
     "systemDefault": "系统默认",
-    "helpText": null,
+    "helpText": "每种语言都以其自己的文字显示。缺少翻译的地方会显示英文。",
     "clockFormatAria": "时间格式",
     "clockSystem": "系统",
     "clock12h": "12 小时制",
@@ -715,11 +715,11 @@
     "helpImprove": "帮助改进翻译",
     "openOnGithub": "在 GitHub 上打开 {locale} →",
     "communityNote": "社区翻译，借助机器完成，欢迎指正。",
-    "helpImproveHint": null
+    "helpImproveHint": "发现不通顺的地方？在 GitHub 上打开此语言的文件，提出修改建议。"
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
-    "settings": "设置",
+    "settings": "首选项",
     "stepsCount": "{count} 步",
     "cfgLabel": "CFG {value}",
     "seedLabel": "种子 {value}",
@@ -824,7 +824,7 @@
     "denseOffload": "在这些设置下，此模型无法完全放进 GPU，因此 llama.cpp 会把一部分放在 CPU 上运行。回复会慢很多。",
     "expertsOffloadWarn": "约 {total} 个专家层中有 {layers} 个将在 CPU 上运行。回复会明显变慢。",
     "expertsOffloadNote": "约 {total} 个专家层中有 {layers} 个将在 CPU 上运行，因此回复会稍慢一些。",
-    "thisSetupHeading": null
+    "thisSetupHeading": "此设置（f16 缓存）"
   },
   "reasoningPanel": {
     "label": "思考",
@@ -887,9 +887,9 @@
     "extrasFallback": "附加项",
     "installingGpuRuntime": "正在安装 GPU 运行时...",
     "installGpuRuntime": "安装 GPU 运行时",
-    "gpuRuntimeNeed": null,
-    "gpuRuntimeDetails": null,
-    "gpuRuntimeParts": null
+    "gpuRuntimeNeed": "制作片段需要视频引擎（约 2.5 GB）。它只需安装一次，存放在你自己的文件夹中，应用更新后仍会保留。",
+    "gpuRuntimeDetails": "详情",
+    "gpuRuntimeParts": "视频引擎包括 torch、diffusers 和分词器。如果引擎是在应用运行期间安装的，点击“重启后端”即可识别。"
   },
   "variantPickerButton": {
     "compareButtonTitle": "与另一个热模型对比",
@@ -912,7 +912,7 @@
       "accelerators": "加速器",
       "disk": "磁盘占用"
     },
-    "sectionsAria": "设置分区",
+    "sectionsAria": "首选项分区",
     "badges": {
       "default": "默认"
     },
@@ -924,11 +924,11 @@
     },
     "appearance": {
       "title": "外观",
-      "subtitle": null,
+      "subtitle": "主题、侧边栏和大小。更改会立即生效并被记住。",
       "sidebarStyleAria": "侧边栏样式",
       "sidebarCollapsible": "可折叠",
       "sidebarTabs": "标签页",
-      "sidebarCollapsibleHelp": null,
+      "sidebarCollapsibleHelp": "在每个分组下方列出它的页面，点击一次即可打开页面。",
       "sidebarTabsHelp": "保持侧边栏紧凑：分组的行为类似单个按钮，跳转到上次使用的标签页，并在内容上方显示子标签页栏。",
       "uiScaleAria": "界面缩放",
       "uiScaleHelp": "界面缩放会立即更改应用界面的密度。媒体预览保持各自的纵横比尺寸。",
@@ -947,7 +947,7 @@
       "subtitle": "ChaosEngineAI 存放聊天、设置、基准测试运行记录、文档、工作区、提示词和影片项目的位置。可改为云同步文件夹(Dropbox、iCloud),以便备份或跨设备共享。API 密钥和智能体访问令牌保留在你的用户配置文件中。",
       "browseButton": "浏览...",
       "resetButton": "重置为默认",
-      "helpText": null,
+      "helpText": "更改在后端重启后生效。对话、首选项、文档、工作区、提示词和影片项目（及其片段）会复制到新位置，旧文件保留在原处。生成的图像和视频、导出的影片以及模型文件不会复制：它们留在旧文件夹中，重启后该文件夹会列在这里。",
       "looking": "正在查看文件夹...",
       "inUse": "这就是当前正在使用的文件夹。",
       "otherProgram": "此文件夹中有其他程序的文件，其名称与应用使用的名称相同（{items}）。请选择一个空文件夹，或在其中新建一个。",
@@ -986,7 +986,7 @@
       "disableButton": "禁用",
       "removeButton": "移除",
       "pathLabel": "文件夹路径",
-      "customName": null
+      "customName": "自定义目录"
     },
     "defaultFolders": {
       "notThereYet": "尚未创建"
@@ -1003,7 +1003,7 @@
       "apiKeyStoredPlaceholder": "•••• 已存储 ••••",
       "apiKeyPlaceholder": "sk-...",
       "removeButton": "移除",
-      "newName": null
+      "newName": "新提供商"
     },
     "huggingFace": {
       "title": "Hugging Face",
@@ -1019,7 +1019,7 @@
       "subtitle": "允许 AI 智能体（编程助手或其他 MCP 客户端）在此生成图像、视频、语音和转写文本。",
       "switch": "允许智能体使用 ChaosEngineAI",
       "hint": "默认关闭。智能体一次只运行一个任务，只能在这台电脑上使用，并且需要下方的令牌。它们只能使用你已下载的模型。",
-      "hintOff": null,
+      "hintOff": "默认关闭。开启后，智能体一次只运行一个任务，只能在这台电脑上使用，并且需要这里显示的令牌。它们只能使用你已下载的模型。",
       "claudeCode": "Claude Code",
       "stdio": "只能启动本地程序的客户端（stdio）",
       "otherClients": "其他 MCP 客户端（JSON）",
@@ -1075,12 +1075,12 @@
     },
     "cleanup": {
       "title": "清理",
-      "subtitle": null,
+      "subtitle": "删除不再需要的工作室项目、对话线程以及图库中的图片和片段。",
       "note": "默认未勾选任何项。勾选要删除的内容，然后确认。删除后无法恢复。",
       "refresh": "刷新列表",
       "loading": "正在加载列表…",
       "loadError": "无法加载列表：{message}",
-      "groupProjects": null,
+      "groupProjects": "工作室项目",
       "groupThreads": "对话线程",
       "groupOutputs": "图库中的图片和片段",
       "empty": "这里没有内容。",
@@ -1108,7 +1108,7 @@
     "saveFailed": "保存设置失败。",
     "about": {
       "title": "关于",
-      "version": null
+      "version": "ChaosEngineAI {version}"
     },
     "help": {
       "title": "帮助",
@@ -1119,10 +1119,10 @@
       "remove": "如何移除 ChaosEngineAI 及其文件"
     },
     "saveNote": {
-      "saving": null,
-      "saved": null
+      "saving": "正在保存...",
+      "saved": "已保存"
     },
-    "saveAndRestart": null
+    "saveAndRestart": "保存并重启"
   },
   "modelLaunchModal": {
     "defaultTitle": "选择模型",
@@ -1168,14 +1168,14 @@
     "cancelButton": "取消",
     "busyConfirm": "仍然加载",
     "previewNeedsModel": "选择一个模型，查看其预期速度、内存占用和适配情况。",
-    "tensorfoldNotOffered": null,
-    "tensorfoldServes": null,
-    "tensorfoldServesNone": null,
-    "alreadyLoaded": null,
-    "reloadWithSettings": null,
-    "loadedBadge": null,
-    "alreadyLoadedHint": null,
-    "localLibrary": null
+    "tensorfoldNotOffered": "TensorFold 不适用于 {model}：它只运行经过测试的转换版本，并且仓库必须完全一致。",
+    "tensorfoldServes": "在你已下载的模型中，它可以运行：",
+    "tensorfoldServesNone": "你已下载的模型都不在其中。",
+    "alreadyLoaded": "已经加载",
+    "reloadWithSettings": "使用这些设置重新加载",
+    "loadedBadge": "已加载",
+    "alreadyLoadedHint": "此模型已使用这些设置加载。更改启动设置即可重新加载。",
+    "localLibrary": "本地模型库"
   },
   "launchSettingsKept": {
     "note": "模型加载完成后，这些设置会保留，并用于之后加载的所有模型，重启后也一样。"
@@ -1562,7 +1562,7 @@
     "aria": "内存：当前已用 {used} GB，模型权重 {weights} GB，缓存 {cache} GB，总共 {total} GB",
     "usedNow": "当前已用 {value} GB",
     "weights": "模型 {value} GB",
-    "weightsWithRuntime": null,
+    "weightsWithRuntime": "模型和运行时 {value} GB",
     "cache": "缓存 {value} GB",
     "summary": "需要 {need} GB。当前空闲 {free} GB。{label} {limit} GB。",
     "limitMetal": "GPU 上限",
@@ -1579,7 +1579,7 @@
   "updater": {
     "noUpdatesMessage": "你使用的已是 ChaosEngineAI 的最新版本。",
     "noUpdatesTitle": "没有更新",
-    "silent": null
+    "silent": "连接已有 {seconds} 秒没有收到任何数据"
   },
   "updateNotice": {
     "offered": "版本 {version} 已可用。你当前的版本是 {current}。下载时可以继续工作。之后应用会重启以完成安装。",
@@ -1623,34 +1623,34 @@
   "beta": "beta",
   "acceleratorCatalog": {
     "nunchaku": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "在 CUDA 上，FLUX/SD3.5/Qwen-Image 快约 3 倍",
+      "appliesTo": "FLUX.1、SD3.5、Qwen-Image、SANA、PixArt-Σ",
+      "sizeOnDiskLabel": "约 50 MB",
+      "shortLabel": "SVDQuant 4 位"
     },
     "sageattention": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "与 FBCache 叠加，DiT 管线再快约 1.4 倍",
+      "appliesTo": "任何 CUDA DiT 图像 / 视频管线",
+      "sizeOnDiskLabel": "约 30 MB",
+      "shortLabel": "快速注意力 DiT"
     },
     "dflash-mlx": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "Qwen3.x 和 DeepSeek 聊天模型的每秒 token 数约为 1.5-2 倍",
+      "appliesTo": "Apple Silicon：任何有已登记草稿模型的 LLM",
+      "sizeOnDiskLabel": "约 80 MB",
+      "shortLabel": "推测解码"
     },
     "dflash-cuda": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "Qwen3.x 和 DeepSeek 聊天模型的每秒 token 数约为 1.5-2 倍",
+      "appliesTo": "CUDA：任何有已登记草稿模型的 LLM",
+      "sizeOnDiskLabel": "约 9 GB（vLLM 0.28+；Windows 上装在 WSL2 中）",
+      "shortLabel": "推测解码"
     },
     "triattention": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "实时生成 Wan 长视频；对话 KV 压缩仅限 vLLM 0.18 或更早版本",
+      "appliesTo": "Wan 2.1 1.3B，带有该模型统计文件的长时生成",
+      "sizeOnDiskLabel": "含 PyTorch 共数 GB（仅限 Linux 或 WSL2）",
+      "shortLabel": "KV 压缩器"
     }
   },
   "dataNotices": {
@@ -1708,16 +1708,16 @@
     "reloadWindow": "重新加载窗口"
   },
   "busyLine": {
-    "connecting": null,
-    "loadingModel": null,
-    "reloadingSettings": null,
-    "reloadingVision": null,
-    "benchmark": null,
-    "converting": null,
-    "savingSettings": null,
-    "restartToApply": null,
-    "stopping": null,
-    "restarting": null
+    "connecting": "正在连接...",
+    "loadingModel": "正在加载模型...",
+    "reloadingSettings": "正在按更改后的启动设置重新加载模型...",
+    "reloadingVision": "正在开启视觉并重新加载...",
+    "benchmark": "正在运行基准测试...",
+    "converting": "正在转换模型...",
+    "savingSettings": "正在保存设置...",
+    "restartToApply": "正在重启服务器以应用更改...",
+    "stopping": "正在停止服务器...",
+    "restarting": "正在重启服务器..."
   },
   "serverFacts": {
     "keyNotRequired": "目前不需要：能访问此服务器的程序无需密钥即可使用。",

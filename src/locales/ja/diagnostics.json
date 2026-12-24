@@ -3,14 +3,14 @@
   "subtitleSnapshot": "トラブルシューティング用のシステムスナップショット。問題が起きたら markdown をコピーしてサポートに共有してください。",
   "accelerators": {
     "title": "アクセラレータ",
-    "subtitle": null,
-    "subtitleWindows": null
+    "subtitle": "画像、動画、チャットの推論を高速化するオプションです。",
+    "subtitleWindows": "画像、動画、チャットの推論を高速化するオプションと、WSL ブリッジです。"
   },
   "diskUsage": {
     "title": "ディスク使用量",
     "subtitle": "どのモデルリポジトリが容量を使っているかを確認して、削除の判断に役立てられます。",
-    "topTitle": null,
-    "topHint": null,
+    "topTitle": "最も大きいモデルフォルダー",
+    "topHint": "モデルディレクトリ内の大きいモデルフォルダーを上位 20 件表示します。",
     "scanning": "スキャン中…",
     "rescan": "再スキャン",
     "scan": "ディスク使用量をスキャン",

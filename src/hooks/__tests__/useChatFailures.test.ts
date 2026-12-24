@@ -159,7 +159,7 @@ describe("something else that was asked for", () => {
     };
     api.deleteSession.mockRejectedValueOnce(new Error("disk full")).mockResolvedValue(undefined);
     await page.act((chat) => chat.handleDeleteSession("c1"));
-    expect([page.error, kept()]).toEqual(["Failed to delete session.", "for c1"]);
+    expect([page.error, kept()]).toEqual(["Failed to delete the chat.", "for c1"]);
     await page.act((chat) => chat.handleDeleteSession("c1"));
     expect([page.error, kept()]).toEqual([null, ""]);
     await page.send("Hello");
@@ -172,7 +172,7 @@ describe("something else that was asked for", () => {
     api.deleteSession.mockRejectedValue(new Error("disk full"));
     const page = await openChatPage({ model: null, chats: [thread("c1", { modelRef: null })] });
     await page.act((chat) => chat.handleDeleteSession("c1"));
-    expect([page.error, page.workspace.chatSessions.length]).toEqual(["Failed to delete session.", 1]);
+    expect([page.error, page.workspace.chatSessions.length]).toEqual(["Failed to delete the chat.", 1]);
     await page.act((chat) => chat.handleLoadStoppedModel());
     expect([page.error, page.load.mock.calls.length]).toEqual(["Choose a model for this thread before loading it.", 0]);
   });

@@ -1,10 +1,10 @@
 {
   "composer": {
     "placeholderReady": "Escribir un mensaje… (Enter para enviar, Shift+Enter para nueva línea, / para comandos)",
-    "placeholderNoModel": "Carga primero un modelo — elige uno en Chat > Modelos y pulsa CHAT.",
+    "placeholderNoModel": "Carga primero un modelo: haz clic en «Seleccionar modelo» abajo.",
     "send": "Enviar",
     "stop": "Detener",
-    "stopTooltip": null,
+    "stopTooltip": "Detener la respuesta (Esc)",
     "clear": "Limpiar",
     "sendDisabledTooltip": "Carga primero un modelo para enviar mensajes",
     "sendLoadingTooltip": "Espera a que el modelo termine de cargar",
@@ -55,7 +55,7 @@
     "result": "Resultado",
     "startedAt": "iniciado {time}",
     "polls": "{count, plural, one {# comprobación} other {# comprobaciones}}",
-    "outputAlt": null
+    "outputAlt": "salida de la herramienta"
   },
   "attachments": {
     "pictureOrDocument": "Adjuntar una imagen o un documento",
@@ -64,7 +64,7 @@
     "tooLarge": "{name} es demasiado grande: una imagen puede tener hasta {picture} MB y un documento hasta {document} MB.",
     "unreadable": "No se pudo leer {name}. Suéltalo de nuevo o usa el clip.",
     "noThread": "No se pudo iniciar un hilo nuevo. Tus archivos se conservan y se adjuntarán al próximo hilo que abras.",
-    "pictureAlt": null
+    "pictureAlt": "Adjunto {n}"
   },
   "composerRefusal": {
     "noText": "Escribe primero un mensaje",
@@ -127,12 +127,12 @@
         "title": "El modelo acepta video como entrada"
       }
     },
-    "renameThread": null,
-    "openChatList": null,
+    "renameThread": "Cambiar el nombre de este hilo",
+    "openChatList": "Mostrar todos los chats",
     "cancellingLoad": "Cancelando...",
-    "plainText": null,
-    "documentInfo": null,
-    "loadingModel": null
+    "plainText": "Texto sin formato (.txt)",
+    "documentInfo": "{count, plural, one {# fragmento} many {# de fragmentos} other {# fragmentos}} · {size} KB",
+    "loadingModel": "Cargando {name}... {seconds}s"
   },
   "sidebar": {
     "title": "Chats",
@@ -149,10 +149,10 @@
     "forkBadge": "bifurcado",
     "modelReadyTooltip": "El modelo ya está cargado — este chat responderá al instante, sin tiempo de recarga.",
     "readyBadge": "listo",
-    "noChatsYet": null,
-    "unpinThread": null,
-    "pinThread": null,
-    "deleteThread": null,
+    "noChatsYet": "Aún no hay chats",
+    "unpinThread": "Quitar fijado de «{title}»",
+    "pinThread": "Fijar «{title}»",
+    "deleteThread": "Eliminar «{title}»",
     "threadDeleted": "Se eliminó «{title}»",
     "undo": "Deshacer"
   },
@@ -162,11 +162,11 @@
     "sendNextVia": "Enviar siguiente vía",
     "oneTurnNote": "La anulación solo se aplica para un turno.",
     "noWarmModels": "No hay otros modelos calientes disponibles. Carga un segundo modelo desde Chat > Modelos para habilitar cambios rápidos.",
-    "next": null,
-    "sendVia": null,
-    "nextGoesTo": null,
-    "sendThrough": null,
-    "clearToDefault": null
+    "next": "Siguiente: {name}",
+    "sendVia": "Enviar vía...",
+    "nextGoesTo": "El próximo mensaje irá a {name} (solo durante un turno)",
+    "sendThrough": "Enviar el próximo mensaje a otro modelo caliente",
+    "clearToDefault": "Limpiar anulación (usar el modelo del hilo)"
   },
   "compare": {
     "latest": "Más reciente"
@@ -211,7 +211,7 @@
       "summary": "Detalles del modelo",
       "unknown": "Desconocido",
       "auto": "Auto",
-      "dflashAccepted": "DFLASH {value} aceptación promedio",
+      "dflashAccepted": "DFLASH {value} aceptados en promedio",
       "model": "Modelo",
       "runtime": "Runtime",
       "cache": "Caché",
@@ -220,7 +220,7 @@
       "fp16Layers": "Capas FP16",
       "backend": "Backend",
       "context": "Contexto",
-      "fitInMemory": "Cabe en memoria",
+      "fitInMemory": "Ajustar a memoria",
       "tokens": "Tokens",
       "tokensTotal": "{count} en total",
       "responseTime": "Tiempo de respuesta",
@@ -245,16 +245,16 @@
     "messageDeleted": "Mensaje eliminado",
     "messageNotRestored": "No se pudo recuperar el mensaje.",
     "failed": {
-      "update": null,
-      "delete": null,
-      "noModel": null,
-      "deleteMessage": null,
-      "variant": null,
-      "delve": null,
-      "fork": null,
-      "upload": null
+      "update": "No se pudo actualizar el hilo.",
+      "delete": "No se pudo eliminar el chat.",
+      "noModel": "Elige un modelo para este hilo antes de cargarlo.",
+      "deleteMessage": "No se eliminó el mensaje",
+      "variant": "Falló la generación de la variante",
+      "delve": "No se pudo profundizar",
+      "fork": "No se pudo bifurcar",
+      "upload": "No se pudo subir el archivo"
     },
-    "untitled": null
+    "untitled": "Chat sin título"
   },
   "chatContent": {
     "noText": "No se adjuntó {name}: no contiene texto que el modelo pueda leer. Está vacío o es un escaneo (imágenes de sus páginas).",
@@ -326,7 +326,7 @@
       "titleForSlot": "Seleccionar {slot}",
       "confirm": "Usar modelo",
       "confirmForSlot": "Usar para {slot}",
-      "pickNote": "Ahora no se carga nada. El desafío carga un modelo cada vez y primero descarga tu modelo de chat, así que cada modelo solo comparte memoria con lo que sigue cargado: modelos de imagen, vídeo y audio y otras apps."
+      "pickNote": "Ahora no se carga nada. El reto carga un modelo cada vez y primero descarga tu modelo de chat, así que cada modelo solo comparte memoria con lo que sigue cargado: modelos de imagen, video y audio y otras apps."
     },
     "promptLibrary": {
       "tabs": {
@@ -346,132 +346,132 @@
       },
       "entries": {
         "2048": {
-          "title": null,
-          "summary": null
+          "title": "Juego 2048",
+          "summary": "Fusión de fichas en 4x4. Flechas o deslizar, movimiento animado, deshacer, récord."
         },
         "snake": {
-          "title": null,
-          "summary": null
+          "title": "Juego de la serpiente",
+          "summary": "Serpiente en cuadrícula. Flechas + WASD, cola que crece, récord guardado."
         },
         "tetris": {
-          "title": null,
-          "summary": null
+          "title": "Tetris",
+          "summary": "Juego completo de tetrominós. Tablero de 10x20, rotación SRS, pieza siguiente, niveles."
         },
         "pong": {
-          "title": null,
-          "summary": null
+          "title": "Pong (2 jugadores + IA)",
+          "summary": "Pong de dos palas con IA opcional, física de efecto, gana quien llega a 10."
         },
         "flappy": {
-          "title": null,
-          "summary": null
+          "title": "Clon de Flappy Bird",
+          "summary": "Toca para aletear, gravedad, tuberías en movimiento, animación de muerte, récord."
         },
         "breakout": {
-          "title": null,
-          "summary": null
+          "title": "Breakout / Arkanoid",
+          "summary": "Pala + bola, muro de ladrillos, potenciadores, 3 vidas, ráfagas de partículas."
         },
         "starfield": {
-          "title": null,
-          "summary": null
+          "title": "Campo de estrellas interactivo con nave espacial",
+          "summary": "Estrellas con paralaje, nave controlable, esquivar asteroides, puntuación por supervivencia."
         },
         "platformer": {
-          "title": null,
-          "summary": null
+          "title": "Nivel de plataformas (estilo Mario)",
+          "summary": "Física de salto, plataformas móviles, monedas, enemigos con IA, bandera de meta."
         },
         "game-of-life": {
-          "title": null,
-          "summary": null
+          "title": "Juego de la vida de Conway",
+          "summary": "Entorno de autómatas celulares. Dibuja células, patrones predefinidos, control de velocidad."
         },
         "boids": {
-          "title": null,
-          "summary": null
+          "title": "Simulación de bandadas (boids)",
+          "summary": "Bandada con separación, alineación y cohesión, el ratón como depredador, reglas ajustables."
         },
         "physics-sandbox": {
-          "title": null,
-          "summary": null
+          "title": "Laboratorio de física",
+          "summary": "Crea bolas, cajas y resortes, controles de gravedad y rebote, arrastra objetos."
         },
         "ecosystem": {
-          "title": null,
-          "summary": null
+          "title": "Simulación de ecosistema / depredador y presa",
+          "summary": "Hierba, conejos y zorros, energía + reproducción, gráfico de población en vivo."
         },
         "solar-system": {
-          "title": null,
-          "summary": null
+          "title": "Sistema solar / gravedad de N cuerpos",
+          "summary": "Órbitas de N cuerpos, haz clic y arrastra para añadir cuerpos, estelas, control del tiempo."
         },
         "fluid-sim": {
-          "title": null,
-          "summary": null
+          "title": "Simulación de fluidos 2D",
+          "summary": "Fluido en tiempo real, arrastra para inyectar tinte + velocidad, controles de viscosidad."
         },
         "ant-colony": {
-          "title": null,
-          "summary": null
+          "title": "Colonia de hormigas con feromonas",
+          "summary": "Las hormigas dejan rastros de feromonas hacia la comida, evaporación, surge el camino más corto."
         },
         "double-pendulum": {
-          "title": null,
-          "summary": null
+          "title": "Caos del péndulo doble",
+          "summary": "Péndulo preciso de dos brazos, estela que se desvanece, enjambre caótico opcional."
         },
         "mandelbrot": {
-          "title": null,
-          "summary": null
+          "title": "Explorador del conjunto de Mandelbrot",
+          "summary": "Fractal con zoom y desplazamiento, control de iteraciones, esquemas de color, render progresivo."
         },
         "fireworks": {
-          "title": null,
-          "summary": null
+          "title": "Fuegos artificiales / explosiones de partículas",
+          "summary": "Haz clic para lanzar cohetes, partículas con gravedad, estelas, lanzamiento automático."
         },
         "sorting-visualizer": {
-          "title": null,
-          "summary": null
+          "title": "Visualizador de algoritmos de ordenación",
+          "summary": "Barras animadas, 6 algoritmos, colores de comparación e intercambio, contadores."
         },
         "maze-pathfinder": {
-          "title": null,
-          "summary": null
+          "title": "Generador de laberintos + buscador de rutas",
+          "summary": "Generación animada del laberinto + solución A*/BFS, elige inicio y fin, contadores."
         },
         "raycaster": {
-          "title": null,
-          "summary": null
+          "title": "Motor pseudo-3D con raycasting",
+          "summary": "FPS estilo Wolfenstein, raycasting por columna, WASD + minimapa."
         },
         "generative-art": {
-          "title": null,
-          "summary": null
+          "title": "Estudio de arte generativo",
+          "summary": "Modos de campo de flujo, árboles recursivos y caleidoscopio, controles en vivo, exportación."
         },
         "wireframe-3d": {
-          "title": null,
-          "summary": null
+          "title": "Motor 3D de malla de alambre",
+          "summary": "3D sin WebGL: matrices de rotación, proyección en perspectiva, selector de formas."
         },
         "spectrum-analyzer": {
-          "title": null,
-          "summary": null
+          "title": "Analizador de espectro de audio",
+          "summary": "FFT con Web Audio, micrófono o archivo, modos de barras, osciloscopio, radial y espectrograma."
         },
         "drum-machine": {
-          "title": null,
-          "summary": null
+          "title": "Caja de ritmos / secuenciador de 16 pasos",
+          "summary": "Cuadrícula de pasos de 8 pistas, sonidos sintetizados, BPM, guardar y cargar patrones."
         },
         "pixel-art-editor": {
-          "title": null,
-          "summary": null
+          "title": "Editor de pixel art",
+          "summary": "Lienzo en cuadrícula, pincel, relleno y cuentagotas, deshacer/rehacer, exportación a PNG."
         },
         "synth-keyboard": {
-          "title": null,
-          "summary": null
+          "title": "Teclado sintetizador",
+          "summary": "Sintetizador que se toca con el teclado QWERTY, forma de onda + ADSR + filtro, polifónico."
         },
         "whiteboard": {
-          "title": null,
-          "summary": null
+          "title": "Pizarra para bocetos",
+          "summary": "Trazo a mano alzada suavizado, formas, varias páginas, deshacer/rehacer, exportación a PNG."
         },
         "markdown-editor": {
-          "title": null,
-          "summary": null
+          "title": "Editor de Markdown con vista previa en vivo",
+          "summary": "Editor de panel dividido, HTML en vivo, barra de herramientas, exportación a .md/.html."
         },
         "palette-generator": {
-          "title": null,
-          "summary": null
+          "title": "Generador de paletas de colores",
+          "summary": "Esquemas de armonía a partir de un color base, muestras bloqueables, exportación a CSS/JSON."
         },
         "mind-map": {
-          "title": null,
-          "summary": null
+          "title": "Mapa mental / editor de nodos",
+          "summary": "Crea y conecta nodos en el lienzo, edita etiquetas, guardar/cargar, exportación."
         },
         "ascii-art": {
-          "title": null,
-          "summary": null
+          "title": "Conversor a arte ASCII",
+          "summary": "De imagen a ASCII, escala de brillo, controles de ancho y caracteres, copiar/exportar."
         }
       }
     },
@@ -498,32 +498,32 @@
       "waiting": "Esperando...",
       "waitingToStart": "Esperando para empezar..."
     },
-    "promptLabel": "Prompt del desafío",
+    "promptLabel": "Prompt del reto",
     "runNeeds": {
-      "models": null,
-      "title": null,
-      "prompt": null
+      "models": "Elige un modelo para cada ranura",
+      "title": "Añade un título",
+      "prompt": "Escribe un prompt"
     },
-    "layoutLabel": null,
+    "layoutLabel": "Disposición",
     "slot": {
-      "thinkingOff": null,
-      "thinking": null,
-      "fileDeleted": null,
-      "loading": null,
-      "generating": null,
-      "tokens": null,
+      "thinkingOff": "Razonamiento apagado",
+      "thinking": "Razonamiento {effort}",
+      "fileDeleted": "Archivo eliminado",
+      "loading": "Cargando...",
+      "generating": "Generando...",
+      "tokens": "{count} tokens",
       "effort": {
-        "low": null,
-        "medium": null,
-        "high": null
+        "low": "bajo",
+        "medium": "medio",
+        "high": "alto"
       }
     },
     "validation": {
-      "valid": null,
-      "partial": null,
-      "script-error": null,
-      "blank-render": null,
-      "no-html": null
+      "valid": "Válido",
+      "partial": "Parcial",
+      "script-error": "Error de script",
+      "blank-render": "Render en blanco",
+      "no-html": "Sin HTML"
     }
   },
   "samplerPanel": {
@@ -555,19 +555,19 @@
     "schemaOk": "Esquema analizado; restringirá la próxima respuesta.",
     "panelHint": "Anulaciones por hilo. llama.cpp las aplica todas; mlx-lm usa las que admite (top_p / top_k / min_p) e ignora el resto. Campo vacío = usar el valor por defecto del backend.",
     "names": {
-      "topP": null,
-      "topK": null,
-      "minP": null,
-      "repeatPenalty": null,
-      "xtcProbability": null,
-      "xtcThreshold": null,
-      "dryMultiplier": null,
-      "seed": null,
-      "mirostatTau": null,
-      "mirostatEta": null,
-      "mirostat": null
+      "topP": "Abanico de opciones",
+      "topK": "Mejores opciones conservadas",
+      "minP": "Probabilidad mínima",
+      "repeatPenalty": "Penalización por repetición",
+      "xtcProbability": "Probabilidad de variedad (XTC)",
+      "xtcThreshold": "Umbral de variedad (XTC)",
+      "dryMultiplier": "Antirrepetición (DRY)",
+      "seed": "Semilla",
+      "mirostatTau": "Sorpresa objetivo",
+      "mirostatEta": "Velocidad de ajuste",
+      "mirostat": "Muestreo adaptativo"
     },
-    "more": null
+    "more": "Más: variedad, antirrepetición, muestreo adaptativo, esquema JSON"
   },
   "kvChip": {
     "revertTooltip": "Volver al valor por defecto de la sesión",
@@ -576,8 +576,8 @@
     "reloadNote": "Al cambiar se recarga el runtime si es necesario.",
     "memorySaverTitle": "Reduce la caché KV para que las conversaciones largas quepan en menos memoria. La generación es más lenta que con Nativo.",
     "memorySaver": "ahorro de memoria",
-    "notInstallable": null,
-    "unavailable": null
+    "notInstallable": "Esta estrategia no se puede instalar por ahora",
+    "unavailable": "no disponible"
   },
   "citations": {
     "sourcesLabel": "Fuentes:",
@@ -595,16 +595,16 @@
   },
   "slashCommands": {
     "menuAriaLabel": "Comandos de barra",
-    "clear": null,
-    "thinkOn": null,
-    "thinkOff": null,
-    "toolsOn": null,
-    "toolsOff": null,
-    "model": null,
-    "cancel": null,
-    "exportMd": null,
-    "exportJson": null,
-    "exportTxt": null
+    "clear": "Borrar el mensaje en borrador y las imágenes pendientes",
+    "thinkOn": "Usar el razonamiento por defecto del modelo",
+    "thinkOff": "Orientar el hilo a respuestas directas (sin razonamiento)",
+    "toolsOn": "Activar herramientas de agente (búsqueda web, código, calculadora, lector de archivos)",
+    "toolsOff": "Desactivar las herramientas de agente en este hilo",
+    "model": "Abrir el selector de modelos",
+    "cancel": "Detener la generación en curso",
+    "exportMd": "Exportar este hilo como Markdown",
+    "exportJson": "Exportar este hilo como JSON",
+    "exportTxt": "Exportar este hilo como texto sin formato"
   },
   "compareView": {
     "slot": {
@@ -635,15 +635,15 @@
     "useModel": "Usar modelo",
     "pickNote": "Ahora no se carga nada. La comparación carga un modelo cada vez y primero descarga tu modelo de chat, así que cada modelo solo comparte memoria con lo que sigue cargado: modelos de imagen, vídeo y audio y otras apps.",
     "promptLabel": "Prompt para comparar",
-    "pickModelHint": null,
-    "noCachePreview": null,
-    "requestFailed": null,
-    "speculative": null,
-    "draft": null,
-    "accepted": null,
-    "loadSeconds": null,
-    "totalSeconds": null,
-    "loadingModel": null
+    "pickModelHint": "Elige un modelo arriba.",
+    "noCachePreview": "No hay vista previa de la caché para este modelo.",
+    "requestFailed": "La solicitud falló",
+    "speculative": "Especulativa: {mode}",
+    "draft": "borrador {model}",
+    "accepted": "{value} aceptados en promedio",
+    "loadSeconds": "Carga: {seconds}s",
+    "totalSeconds": "Total: {seconds}s",
+    "loadingModel": "Cargando modelo..."
   },
   "voice": {
     "heardNothing": "No se oyó nada. Inténtalo de nuevo más cerca del micrófono.",
@@ -748,7 +748,7 @@
       "deny": "Denegar",
       "edit": "Editar por chat",
       "frames": "{count} fotogramas",
-      "length": null,
+      "length": "{seconds} s de duración",
       "fps": "{fps} fps",
       "steps": "{count} pasos",
       "variations": "{count} tomas",
@@ -850,18 +850,18 @@
     }
   },
   "launchSummary": {
-    "nativeF16": null,
-    "strategyBits": null,
-    "bits": null,
-    "ctx": null,
-    "max": null,
-    "temp": null,
-    "fusedAttention": null,
-    "speculative": null,
-    "speculativeLower": null,
-    "ddtree": null,
-    "vision": null,
-    "seed": null
+    "nativeF16": "Nativo f16",
+    "strategyBits": "{strategy} {value} bits",
+    "bits": "{value} bits",
+    "ctx": "{value} de contexto",
+    "max": "{value} máx.",
+    "temp": "temp {value}",
+    "fusedAttention": "Atención fusionada",
+    "speculative": "Especulativa",
+    "speculativeLower": "especulativa",
+    "ddtree": "DDTree {value}",
+    "vision": "Visión",
+    "seed": "semilla {value}"
   },
   "engineStopped": {
     "message": "{name} dejó de funcionar y ya no está cargado.",
@@ -871,26 +871,26 @@
     "silent": "El modelo no envió nada durante mucho tiempo, así que se terminó la respuesta.",
     "cut": "La conexión con el backend se cerró antes de que terminara la respuesta.",
     "notSaved": "No se pueden guardar tus chats. Puede que el disco esté lleno. Libera espacio antes de cerrar la aplicación.",
-    "notSent": null,
-    "other": null,
-    "noModel": null,
-    "offline": null,
-    "offlineNotStarted": null,
-    "restartFailed": null
+    "notSent": "El backend no responde, así que el mensaje no se envió. Envíalo de nuevo cuando la aplicación se haya reconectado.",
+    "other": "Error del chat: {detail}",
+    "noModel": "No hay ningún modelo cargado. Selecciona un modelo y vuelve a intentarlo.",
+    "offline": "El backend no responde, así que este mensaje no llegó a ningún modelo. Envíalo de nuevo cuando desaparezca el aviso de la parte superior de la página.",
+    "offlineNotStarted": "El backend no responde, así que este mensaje no llegó a ningún modelo. No se pudo reiniciar: {error}",
+    "restartFailed": "No se pudo reiniciar el servicio de la API: {error}"
   },
   "runtimeValue": {
-    "olderTurn": null,
-    "tensorfoldMemory": null,
-    "tensorfoldFailed": null,
-    "noDraft": null,
-    "off": null,
-    "speculative": null,
-    "ngram": null,
-    "ddtreeFellBack": null
+    "olderTurn": "Desconocido (turno antiguo)",
+    "tensorfoldMemory": "TensorFold necesita más memoria con este contexto; se usó MLX estándar",
+    "tensorfoldFailed": "TensorFold no pudo iniciarse; se usó MLX estándar",
+    "noDraft": "Solicitada, sin borrador compatible",
+    "off": "Desactivada",
+    "speculative": "Decodificación especulativa",
+    "ngram": "Borradores de n-gramas",
+    "ddtreeFellBack": "DDTree solicitado; se usó DFlash en su lugar"
   },
   "runtimeWarning": {
-    "noDraft": null,
-    "ran": null,
-    "ranStandard": null
+    "noDraft": "Solicitado: {requested}; sin borrador compatible",
+    "ran": "Solicitado: {requested}; ejecutado: {actual}",
+    "ranStandard": "Solicitado: {requested}; se usó la decodificación estándar"
   }
 }

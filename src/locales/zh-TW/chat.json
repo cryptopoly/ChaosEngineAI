@@ -1,10 +1,10 @@
 {
   "composer": {
     "placeholderReady": "輸入訊息…(Enter 傳送,Shift+Enter 換行,/ 輸入命令)",
-    "placeholderNoModel": "請先載入模型 — 從 對話 > 模型 選擇一個,然後點擊 對話。",
+    "placeholderNoModel": "請先載入模型：點擊下方的「選擇模型」。",
     "send": "傳送",
     "stop": "停止",
-    "stopTooltip": null,
+    "stopTooltip": "停止回覆（Esc）",
     "clear": "清除",
     "sendDisabledTooltip": "請先載入模型再傳送訊息",
     "sendLoadingTooltip": "請等待模型載入完成",
@@ -55,7 +55,7 @@
     "result": "結果",
     "startedAt": "開始於 {time}",
     "polls": "{count, plural, other {# 次檢查}}",
-    "outputAlt": null
+    "outputAlt": "工具輸出"
   },
   "attachments": {
     "pictureOrDocument": "附加圖片或文件",
@@ -64,7 +64,7 @@
     "tooLarge": "{name} 太大：圖片上限為 {picture} MB，文件上限為 {document} MB。",
     "unreadable": "無法讀取 {name}。請重新拖放，或使用迴紋針按鈕。",
     "noThread": "無法新增執行緒。檔案已保留，並會附加到您開啟的下一個執行緒。",
-    "pictureAlt": null
+    "pictureAlt": "附件 {n}"
   },
   "composerRefusal": {
     "noText": "請先輸入訊息",
@@ -127,12 +127,12 @@
         "title": "模型可接受影片輸入"
       }
     },
-    "renameThread": null,
-    "openChatList": null,
+    "renameThread": "重新命名此執行緒",
+    "openChatList": "顯示所有對話",
     "cancellingLoad": "正在取消...",
-    "plainText": null,
-    "documentInfo": null,
-    "loadingModel": null
+    "plainText": "純文字（.txt）",
+    "documentInfo": "{count, plural, other {# 個片段}} · {size} KB",
+    "loadingModel": "正在載入 {name}... {seconds} 秒"
   },
   "sidebar": {
     "title": "對話",
@@ -149,10 +149,10 @@
     "forkBadge": "分支",
     "modelReadyTooltip": "模型已載入 — 此對話無需重新載入，會立即回應。",
     "readyBadge": "就緒",
-    "noChatsYet": null,
-    "unpinThread": null,
-    "pinThread": null,
-    "deleteThread": null,
+    "noChatsYet": "還沒有對話",
+    "unpinThread": "取消釘選「{title}」",
+    "pinThread": "釘選「{title}」",
+    "deleteThread": "刪除「{title}」",
     "threadDeleted": "已刪除「{title}」",
     "undo": "復原"
   },
@@ -162,11 +162,11 @@
     "sendNextVia": "下一則透過",
     "oneTurnNote": "覆寫僅適用於一輪。",
     "noWarmModels": "沒有其他熱模型。從 對話 > 模型 載入第二個模型以啟用快速切換。",
-    "next": null,
-    "sendVia": null,
-    "nextGoesTo": null,
-    "sendThrough": null,
-    "clearToDefault": null
+    "next": "下一則：{name}",
+    "sendVia": "傳送給...",
+    "nextGoesTo": "下一則訊息將傳送給 {name}（僅覆寫一輪）",
+    "sendThrough": "將下一則訊息傳送給另一個熱模型",
+    "clearToDefault": "清除覆寫（使用執行緒的預設模型）"
   },
   "compare": {
     "latest": "最新"
@@ -220,7 +220,7 @@
       "fp16Layers": "FP16 層",
       "backend": "後端",
       "context": "上下文",
-      "fitInMemory": "符合記憶體",
+      "fitInMemory": "適配記憶體",
       "tokens": "Token",
       "tokensTotal": "共 {count}",
       "responseTime": "回應時間",
@@ -245,16 +245,16 @@
     "messageDeleted": "訊息已刪除",
     "messageNotRestored": "無法還原該訊息。",
     "failed": {
-      "update": null,
-      "delete": null,
-      "noModel": null,
-      "deleteMessage": null,
-      "variant": null,
-      "delve": null,
-      "fork": null,
-      "upload": null
+      "update": "無法更新執行緒。",
+      "delete": "無法刪除對話。",
+      "noModel": "請先為此執行緒選擇模型，然後再載入。",
+      "deleteMessage": "訊息未刪除",
+      "variant": "無法生成變體",
+      "delve": "深入分析失敗",
+      "fork": "建立分支失敗",
+      "upload": "上傳失敗"
     },
-    "untitled": null
+    "untitled": "未命名對話"
   },
   "chatContent": {
     "noText": "未附加 {name}：其中沒有模型能讀取的文字。檔案是空的，或是掃描檔（頁面的圖片）。",
@@ -346,132 +346,132 @@
       },
       "entries": {
         "2048": {
-          "title": null,
-          "summary": null
+          "title": "2048 遊戲",
+          "summary": "4x4 方塊合併。方向鍵/滑動操作，滑動動畫，復原，最高分。"
         },
         "snake": {
-          "title": null,
-          "summary": null
+          "title": "貪食蛇",
+          "summary": "格狀貪食蛇。方向鍵 + WASD，尾巴變長，保留最高分。"
         },
         "tetris": {
-          "title": null,
-          "summary": null
+          "title": "俄羅斯方塊",
+          "summary": "完整的俄羅斯方塊。10x20 場地，SRS 旋轉，下一個方塊預覽，等級。"
         },
         "pong": {
-          "title": null,
-          "summary": null
+          "title": "Pong（雙人 + AI）",
+          "summary": "雙球拍 Pong，可切換 AI，具旋轉物理，先得 10 分者勝。"
         },
         "flappy": {
-          "title": null,
-          "summary": null
+          "title": "Flappy Bird 仿作",
+          "summary": "點按拍翅，重力，捲動的水管，死亡動畫，最高分。"
         },
         "breakout": {
-          "title": null,
-          "summary": null
+          "title": "打磚塊 / Arkanoid",
+          "summary": "擋板 + 球，磚塊陣列，道具，3 條命，粒子爆發效果。"
         },
         "starfield": {
-          "title": null,
-          "summary": null
+          "title": "有太空船的互動星空",
+          "summary": "視差星空，可操控的太空船，閃避小行星，生存計分。"
         },
         "platformer": {
-          "title": null,
-          "summary": null
+          "title": "平台跳躍關卡（Mario 風格）",
+          "summary": "跳躍物理，移動平台，金幣，敵人 AI，終點旗幟。"
         },
         "game-of-life": {
-          "title": null,
-          "summary": null
+          "title": "康威生命遊戲",
+          "summary": "細胞自動機沙盒。繪製細胞，預設，速度控制。"
         },
         "boids": {
-          "title": null,
-          "summary": null
+          "title": "Boids 群集模擬",
+          "summary": "分離/對齊/聚合的群體，滑鼠當掠食者，規則可調。"
         },
         "physics-sandbox": {
-          "title": null,
-          "summary": null
+          "title": "物理沙盒",
+          "summary": "產生球/方塊/彈簧，重力 + 彈性滑桿，拖曳物體。"
         },
         "ecosystem": {
-          "title": null,
-          "summary": null
+          "title": "生態系 / 掠食者與獵物模擬",
+          "summary": "草/兔子/狐狸，能量 + 繁殖，即時族群數量圖。"
         },
         "solar-system": {
-          "title": null,
-          "summary": null
+          "title": "太陽系 / N 體重力",
+          "summary": "N 體軌道，按住並拖曳以新增天體，軌跡，時間加速。"
         },
         "fluid-sim": {
-          "title": null,
-          "summary": null
+          "title": "2D 流體模擬",
+          "summary": "即時流體，拖曳注入染料 + 速度，黏度滑桿。"
         },
         "ant-colony": {
-          "title": null,
-          "summary": null
+          "title": "蟻群費洛蒙覓食",
+          "summary": "螞蟻留下通往食物的費洛蒙路徑，費洛蒙揮發，最短路徑逐漸浮現。"
         },
         "double-pendulum": {
-          "title": null,
-          "summary": null
+          "title": "雙擺混沌",
+          "summary": "精確的雙節擺，末端軌跡漸淡，可切換混沌群擺。"
         },
         "mandelbrot": {
-          "title": null,
-          "summary": null
+          "title": "曼德博集合探索器",
+          "summary": "縮放/平移碎形，迭代次數滑桿，配色方案，漸進式渲染。"
         },
         "fireworks": {
-          "title": null,
-          "summary": null
+          "title": "粒子煙火 / 爆炸系統",
+          "summary": "點擊發射煙火，受重力影響的粒子，軌跡，自動發射。"
         },
         "sorting-visualizer": {
-          "title": null,
-          "summary": null
+          "title": "排序演算法視覺化",
+          "summary": "長條動畫，6 種演算法，比較/交換著色，計數器。"
         },
         "maze-pathfinder": {
-          "title": null,
-          "summary": null
+          "title": "程序化迷宮生成 + 尋路",
+          "summary": "迷宮生成動畫 + A*/BFS 求解，自選起點/終點，計數器。"
         },
         "raycaster": {
-          "title": null,
-          "summary": null
+          "title": "光線投射偽 3D 引擎",
+          "summary": "Wolfenstein 風格的第一人稱射擊，逐欄光線投射，WASD + 小地圖。"
         },
         "generative-art": {
-          "title": null,
-          "summary": null
+          "title": "生成藝術工作室",
+          "summary": "流場 / 遞迴樹 / 萬花筒模式，即時滑桿，匯出。"
         },
         "wireframe-3d": {
-          "title": null,
-          "summary": null
+          "title": "3D 線框引擎",
+          "summary": "不用 WebGL 的 3D：旋轉矩陣，透視投影，形狀選擇。"
         },
         "spectrum-analyzer": {
-          "title": null,
-          "summary": null
+          "title": "音訊頻譜分析儀",
+          "summary": "Web Audio FFT，麥克風或檔案，長條/示波器/環形/聲譜圖模式。"
         },
         "drum-machine": {
-          "title": null,
-          "summary": null
+          "title": "鼓機 / 16 步音序器",
+          "summary": "8 軌步進格，合成音色，BPM，節奏型儲存/載入。"
         },
         "pixel-art-editor": {
-          "title": null,
-          "summary": null
+          "title": "像素畫編輯器",
+          "summary": "格狀畫布，筆刷/填滿/滴管工具，復原/重做，匯出 PNG。"
         },
         "synth-keyboard": {
-          "title": null,
-          "summary": null
+          "title": "合成器鍵盤",
+          "summary": "用 QWERTY 鍵盤演奏的合成器，波形 + ADSR + 濾波器，複音。"
         },
         "whiteboard": {
-          "title": null,
-          "summary": null
+          "title": "白板草圖應用程式",
+          "summary": "平滑的手繪筆，形狀，多頁，復原/重做，匯出 PNG。"
         },
         "markdown-editor": {
-          "title": null,
-          "summary": null
+          "title": "具即時預覽的 Markdown 編輯器",
+          "summary": "分割窗格編輯器，即時 HTML 渲染，工具列，匯出 .md/.html。"
         },
         "palette-generator": {
-          "title": null,
-          "summary": null
+          "title": "調色盤產生器",
+          "summary": "從基準色產生和諧配色，可鎖定色塊，匯出 CSS/JSON。"
         },
         "mind-map": {
-          "title": null,
-          "summary": null
+          "title": "心智圖 / 節點編輯器",
+          "summary": "在畫布上建立 + 連接節點，編輯標籤，儲存/載入，匯出。"
         },
         "ascii-art": {
-          "title": null,
-          "summary": null
+          "title": "ASCII 藝術轉換器",
+          "summary": "圖片轉 ASCII，亮度漸層，寬度 + 字元集控制，複製/匯出。"
         }
       }
     },
@@ -500,30 +500,30 @@
     },
     "promptLabel": "挑戰提示詞",
     "runNeeds": {
-      "models": null,
-      "title": null,
-      "prompt": null
+      "models": "請為每個槽位選擇模型",
+      "title": "請新增標題",
+      "prompt": "請撰寫提示詞"
     },
-    "layoutLabel": null,
+    "layoutLabel": "版面配置",
     "slot": {
-      "thinkingOff": null,
-      "thinking": null,
-      "fileDeleted": null,
-      "loading": null,
-      "generating": null,
-      "tokens": null,
+      "thinkingOff": "思考關閉",
+      "thinking": "思考 {effort}",
+      "fileDeleted": "檔案已刪除",
+      "loading": "正在載入...",
+      "generating": "正在生成...",
+      "tokens": "{count} 個 token",
       "effort": {
-        "low": null,
-        "medium": null,
-        "high": null
+        "low": "低",
+        "medium": "中",
+        "high": "高"
       }
     },
     "validation": {
-      "valid": null,
-      "partial": null,
-      "script-error": null,
-      "blank-render": null,
-      "no-html": null
+      "valid": "有效",
+      "partial": "不完整",
+      "script-error": "指令碼錯誤",
+      "blank-render": "畫面空白",
+      "no-html": "沒有 HTML"
     }
   },
   "samplerPanel": {
@@ -555,19 +555,19 @@
     "schemaOk": "Schema 已解析，將限制下一次回覆。",
     "panelHint": "針對每個執行緒的覆寫設定。llama.cpp 會全部套用；mlx-lm 僅使用其支援的項目（top_p / top_k / min_p），其餘忽略。留空 = 使用後端預設值。",
     "names": {
-      "topP": null,
-      "topK": null,
-      "minP": null,
-      "repeatPenalty": null,
-      "xtcProbability": null,
-      "xtcThreshold": null,
-      "dryMultiplier": null,
-      "seed": null,
-      "mirostatTau": null,
-      "mirostatEta": null,
-      "mirostat": null
+      "topP": "候選範圍",
+      "topK": "保留的最佳候選數",
+      "minP": "最低機率",
+      "repeatPenalty": "重複懲罰",
+      "xtcProbability": "多樣性機率（XTC）",
+      "xtcThreshold": "多樣性閾值（XTC）",
+      "dryMultiplier": "防重複（DRY）",
+      "seed": "種子",
+      "mirostatTau": "目標意外度",
+      "mirostatEta": "調整速度",
+      "mirostat": "自適應取樣"
     },
-    "more": null
+    "more": "更多：多樣性、防重複、自適應取樣、JSON Schema"
   },
   "kvChip": {
     "revertTooltip": "恢復至工作階段預設值",
@@ -576,8 +576,8 @@
     "reloadNote": "切換將在需要時重新載入執行階段。",
     "memorySaverTitle": "壓縮 KV 快取，讓長對話佔用更少記憶體。生成速度比原生慢。",
     "memorySaver": "節省記憶體",
-    "notInstallable": null,
-    "unavailable": null
+    "notInstallable": "此策略目前無法安裝",
+    "unavailable": "無法使用"
   },
   "citations": {
     "sourcesLabel": "來源：",
@@ -595,16 +595,16 @@
   },
   "slashCommands": {
     "menuAriaLabel": "斜線指令",
-    "clear": null,
-    "thinkOn": null,
-    "thinkOff": null,
-    "toolsOn": null,
-    "toolsOff": null,
-    "model": null,
-    "cancel": null,
-    "exportMd": null,
-    "exportJson": null,
-    "exportTxt": null
+    "clear": "清除草稿訊息和待傳送的圖片",
+    "thinkOn": "使用模型的預設推理方式",
+    "thinkOff": "讓此執行緒傾向直接回答（不思考）",
+    "toolsOn": "啟用代理工具（網頁搜尋、程式碼、計算機、檔案讀取）",
+    "toolsOff": "在此執行緒中停用代理工具",
+    "model": "開啟模型選擇器",
+    "cancel": "停止目前的生成",
+    "exportMd": "將此執行緒匯出為 Markdown",
+    "exportJson": "將此執行緒匯出為 JSON",
+    "exportTxt": "將此執行緒匯出為純文字"
   },
   "compareView": {
     "slot": {
@@ -635,15 +635,15 @@
     "useModel": "使用模型",
     "pickNote": "現在不會載入任何內容。比較一次只載入一個模型，並會先卸載你的聊天模型，所以每個模型只與仍在載入的內容共用記憶體：圖像、影片和音訊模型以及其他應用程式。",
     "promptLabel": "要比較的提示詞",
-    "pickModelHint": null,
-    "noCachePreview": null,
-    "requestFailed": null,
-    "speculative": null,
-    "draft": null,
-    "accepted": null,
-    "loadSeconds": null,
-    "totalSeconds": null,
-    "loadingModel": null
+    "pickModelHint": "請在上方選擇模型。",
+    "noCachePreview": "此模型沒有可用的快取預覽。",
+    "requestFailed": "請求失敗",
+    "speculative": "推測解碼：{mode}",
+    "draft": "草稿模型 {model}",
+    "accepted": "平均接受 {value}",
+    "loadSeconds": "載入 {seconds} 秒",
+    "totalSeconds": "共 {seconds} 秒",
+    "loadingModel": "正在載入模型..."
   },
   "voice": {
     "heardNothing": "沒有聽到語音。請靠近麥克風再試一次。",
@@ -748,7 +748,7 @@
       "deny": "拒絕",
       "edit": "透過對話修改",
       "frames": "{count} 個影格",
-      "length": null,
+      "length": "長度 {seconds} 秒",
       "fps": "{fps} fps",
       "steps": "{count} 個步驟",
       "variations": "{count} 個版本",
@@ -823,7 +823,7 @@
     "switch": {
       "label": "技能",
       "onTooltip": "此對話已開啟技能:模型可看到 {count, plural, other {# 項技能}} 的名稱,並在適合時讀取。技能中的腳本永不執行。",
-      "offTooltip": "在此對話中向模型提供設定中已開啟的技能",
+      "offTooltip": "在此對話中向模型提供偏好設定中已開啟的技能",
       "ratings": "安全掃描:{high} 高、{medium} 中、{low} 低。"
     }
   },
@@ -850,18 +850,18 @@
     }
   },
   "launchSummary": {
-    "nativeF16": null,
-    "strategyBits": null,
-    "bits": null,
-    "ctx": null,
-    "max": null,
-    "temp": null,
-    "fusedAttention": null,
-    "speculative": null,
-    "speculativeLower": null,
-    "ddtree": null,
-    "vision": null,
-    "seed": null
+    "nativeF16": "原生 f16",
+    "strategyBits": "{strategy} {value} 位元",
+    "bits": "{value} 位元",
+    "ctx": "上下文 {value}",
+    "max": "最多 {value}",
+    "temp": "溫度 {value}",
+    "fusedAttention": "融合注意力",
+    "speculative": "推測解碼",
+    "speculativeLower": "推測解碼",
+    "ddtree": "DDTree {value}",
+    "vision": "視覺",
+    "seed": "種子 {value}"
   },
   "engineStopped": {
     "message": "{name} 已停止運作，不再處於載入狀態。",
@@ -871,26 +871,26 @@
     "silent": "模型長時間沒有傳回任何內容，回覆已結束。",
     "cut": "回覆完成之前，與後端的連線已關閉。",
     "notSaved": "無法儲存你的對話。磁碟可能已滿。請在關閉應用程式前釋放一些空間。",
-    "notSent": null,
-    "other": null,
-    "noModel": null,
-    "offline": null,
-    "offlineNotStarted": null,
-    "restartFailed": null
+    "notSent": "後端沒有回應，因此訊息未傳送。請在應用程式重新連線後再傳送一次。",
+    "other": "對話錯誤：{detail}",
+    "noModel": "沒有已載入的模型。請選擇模型，然後再試一次。",
+    "offline": "後端沒有回應，因此這則訊息沒有送達模型。請在頁面頂端的通知消失後再傳送一次。",
+    "offlineNotStarted": "後端沒有回應，因此這則訊息沒有送達模型。後端無法重新啟動：{error}",
+    "restartFailed": "API 服務重新啟動失敗：{error}"
   },
   "runtimeValue": {
-    "olderTurn": null,
-    "tensorfoldMemory": null,
-    "tensorfoldFailed": null,
-    "noDraft": null,
-    "off": null,
-    "speculative": null,
-    "ngram": null,
-    "ddtreeFellBack": null
+    "olderTurn": "未知（較早的輪次）",
+    "tensorfoldMemory": "在此上下文視窗下 TensorFold 需要更多記憶體，已改用標準 MLX 執行",
+    "tensorfoldFailed": "TensorFold 無法啟動，已改用標準 MLX 執行",
+    "noDraft": "已要求，但沒有相容的草稿模型",
+    "off": "關閉",
+    "speculative": "推測解碼",
+    "ngram": "N-gram 草稿",
+    "ddtreeFellBack": "已要求 DDTree，改用 DFlash"
   },
   "runtimeWarning": {
-    "noDraft": null,
-    "ran": null,
-    "ranStandard": null
+    "noDraft": "已要求 {requested}，但沒有相容的草稿模型",
+    "ran": "已要求 {requested}，實際使用 {actual}",
+    "ranStandard": "已要求 {requested}，實際使用標準解碼"
   }
 }

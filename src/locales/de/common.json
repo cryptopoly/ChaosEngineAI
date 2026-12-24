@@ -99,9 +99,9 @@
     "sectionRun": "Ausführen",
     "menuButton": "Menü",
     "leadWaiting": "{n, plural, one {„Den Rest erledigen“ wartet auf dich} other {„Den Rest erledigen“ wartet in # Projekten auf dich}}",
-    "engineIdle": null,
-    "openServer": null,
-    "openDiagnostics": null
+    "engineIdle": "Untätig",
+    "openServer": "Server öffnen",
+    "openDiagnostics": "Diagnose öffnen"
   },
   "actions": {
     "cancel": "Abbrechen",
@@ -112,9 +112,9 @@
     "download": "Herunterladen",
     "tryAgain": "Erneut versuchen",
     "dismiss": "Schließen",
-    "copied": null,
-    "copyFailed": null,
-    "more": null
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "more": "Weitere Aktionen"
   },
   "status": {
     "loading": "Lädt…",
@@ -225,17 +225,17 @@
       "noKey": "Der API-Schlüssel ist gerade nicht erforderlich, daher kann jeder in deinem Netzwerk diesen Server ohne ihn nutzen."
     },
     "stopConfirm": {
-      "body": null,
-      "title": null,
-      "confirm": null
+      "body": "Das stoppt die Engine für die ganze App: Chat, Bilder, Video, Musik und diese API sind offline, bis sie wieder gestartet wird.",
+      "title": "Engine stoppen?",
+      "confirm": "Engine stoppen"
     },
-    "moreActions": null,
-    "stopEngine": null,
+    "moreActions": "Weitere Server-Aktionen",
+    "stopEngine": "Engine stoppen…",
     "network": {
-      "title": null,
-      "inUse": null,
-      "lanHint": null,
-      "save": null
+      "title": "Netzwerk",
+      "inUse": "Läuft auf Port {port}",
+      "lanHint": "Öffnet diesen Server für andere Geräte in deinem Netzwerk: Lass den API-Schlüssel eingeschaltet.",
+      "save": "Netzwerkeinstellungen speichern"
     },
     "restartConfirm": {
       "title": "Server neu starten?",
@@ -596,8 +596,8 @@
     "ofMaxTokens": "von {max} erlaubten",
     "previewNeedsModel": "Wähle ein Modell, um die erwartete Geschwindigkeit, den Speicherbedarf und die Passung zu sehen.",
     "expertMaxTokens": "max. {value} Tokens",
-    "expertContextShort": null,
-    "runBenchmarkLabel": null
+    "expertContextShort": "{value} Kontext",
+    "runBenchmarkLabel": "Benchmark starten"
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, one {# Lauf} other {# Läufe}}{filterSuffix}",
@@ -683,9 +683,9 @@
       "hint": "Punkt anklicken, um auszuwählen"
     },
     "empty": {
-      "title": null,
-      "body": null,
-      "run": null
+      "title": "Noch keine Läufe",
+      "body": "Jeder Benchmark, den du startest, wird hier aufbewahrt. So kannst du Tempo, Speicher und Qualität bei verschiedenen Einstellungen vergleichen.",
+      "run": "Einen Benchmark starten"
     }
   },
   "fineTuning": {
@@ -703,10 +703,10 @@
   },
   "languagePanel": {
     "title": "Sprache und Uhrzeit",
-    "subtitle": null,
+    "subtitle": "Wähle die Sprache der App und das Format der Uhrzeit. Eine neue Auswahl gilt sofort und wird gespeichert.",
     "label": "Sprache",
     "systemDefault": "Systemstandard",
-    "helpText": null,
+    "helpText": "Jede Sprache steht in ihrer eigenen Schrift. Fehlende Übersetzungen erscheinen auf Englisch.",
     "clockFormatAria": "Uhrzeitformat",
     "clockSystem": "System",
     "clock12h": "12 Stunden",
@@ -715,7 +715,7 @@
     "helpImprove": "Übersetzungen verbessern",
     "openOnGithub": "{locale} auf GitHub öffnen →",
     "communityNote": "Fan-Übersetzung, maschinell unterstützt. Korrekturen sind willkommen.",
-    "helpImproveHint": null
+    "helpImproveHint": "Liest sich etwas falsch? Öffne die Dateien dieser Sprache auf GitHub und schlage eine Korrektur vor."
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
@@ -824,7 +824,7 @@
     "denseOffload": "Nicht das ganze Modell passt mit diesen Einstellungen auf die GPU, darum lässt llama.cpp einen Teil auf der CPU laufen. Erwarte viel langsamere Antworten.",
     "expertsOffloadWarn": "Etwa {layers} von {total} Experten-Layern laufen auf der CPU. Erwarte deutlich langsamere Antworten.",
     "expertsOffloadNote": "Etwa {layers} von {total} Experten-Layern laufen auf der CPU, daher werden die Antworten etwas langsamer.",
-    "thisSetupHeading": null
+    "thisSetupHeading": "Dieses Setup (f16-Cache)"
   },
   "reasoningPanel": {
     "label": "Denken",
@@ -887,9 +887,9 @@
     "extrasFallback": "Extras",
     "installingGpuRuntime": "GPU-Laufzeit wird installiert...",
     "installGpuRuntime": "GPU-Laufzeit installieren",
-    "gpuRuntimeNeed": null,
-    "gpuRuntimeDetails": null,
-    "gpuRuntimeParts": null
+    "gpuRuntimeNeed": "Clips brauchen die Video-Engine (etwa 2,5 GB). Sie wird einmal in deinen eigenen Ordner installiert und bleibt so bei App-Updates erhalten.",
+    "gpuRuntimeDetails": "Details",
+    "gpuRuntimeParts": "Die Video-Engine besteht aus torch, diffusers und den Tokenizern. „Backend neu starten“ übernimmt eine Engine, die bei laufender App installiert wurde."
   },
   "variantPickerButton": {
     "compareButtonTitle": "Mit einem anderen warmen Modell vergleichen",
@@ -924,11 +924,11 @@
     },
     "appearance": {
       "title": "Erscheinungsbild",
-      "subtitle": null,
+      "subtitle": "Design, Seitenleiste und Größe. Änderungen gelten sofort und bleiben gespeichert.",
       "sidebarStyleAria": "Seitenleisten-Stil",
       "sidebarCollapsible": "Einklappbar",
       "sidebarTabs": "Tabs",
-      "sidebarCollapsibleHelp": null,
+      "sidebarCollapsibleHelp": "zeigt die Seiten jeder Gruppe darunter an, ein Klick pro Seite.",
       "sidebarTabsHelp": "hält die Seitenleiste kompakt: Gruppen verhalten sich wie einzelne Schaltflächen, die zum zuletzt verwendeten Tab springen, mit einer Unter-Tab-Leiste über dem Inhalt.",
       "uiScaleAria": "UI-Skalierung",
       "uiScaleHelp": "Die UI-Skalierung ändert die Dichte der App-Chrome sofort. Medien-Vorschauen behalten ihre eigene Seitenverhältnis-Anpassung.",
@@ -936,7 +936,7 @@
       "themeSystem": "System",
       "themeDark": "Dunkel",
       "themeLight": "Hell",
-      "themeHelp": "„System“ folgt der Hell- oder Dunkel-Einstellung Ihres Computers. Wird sofort angewendet.",
+      "themeHelp": "„System“ folgt der Hell- oder Dunkel-Einstellung deines Computers. Wird sofort angewendet.",
       "keepGroupsOpen": "Alle Seitenleistengruppen geöffnet lassen",
       "keepGroupsOpenHelp": "Standardmäßig aus: Nur die Gruppe, in der du arbeitest, bleibt offen. Einschalten, um jede Gruppe aufgeklappt zu lassen.",
       "showExperimentalTabs": "Experimentelle Tabs anzeigen",
@@ -947,7 +947,7 @@
       "subtitle": "Hier speichert ChaosEngineAI Chats, Einstellungen, Benchmark-Läufe, Dokumente, Arbeitsbereiche, Prompts und Filmprojekte. Wähle einen Cloud-synchronisierten Ordner (Dropbox, iCloud), um sie zu sichern oder auf mehreren Rechnern zu teilen. API-Schlüssel und das Agenten-Zugriffstoken bleiben in deinem Benutzerprofil.",
       "browseButton": "Durchsuchen...",
       "resetButton": "Auf Standard zurücksetzen",
-      "helpText": null,
+      "helpText": "Änderungen gelten nach dem Neustart des Backends. Chats, Einstellungen, Dokumente, Arbeitsbereiche, Prompts und Filmprojekte (mit ihren Clips) werden an den neuen Ort kopiert; die alten Dateien bleiben, wo sie sind. Generierte Bilder und Videos, Filmexporte und Modelldateien werden nicht kopiert: Sie bleiben im alten Ordner, der nach dem Neustart hier aufgeführt ist.",
       "looking": "Ordner wird geprüft...",
       "inUse": "Dieser Ordner wird bereits verwendet.",
       "otherProgram": "Dieser Ordner enthält Dateien eines anderen Programms unter Namen, die die App verwendet ({items}). Wähle einen leeren Ordner oder lege darin einen neuen an.",
@@ -986,7 +986,7 @@
       "disableButton": "Deaktivieren",
       "removeButton": "Entfernen",
       "pathLabel": "Ordnerpfad",
-      "customName": null
+      "customName": "Eigenes Verzeichnis"
     },
     "defaultFolders": {
       "notThereYet": "Noch nicht vorhanden"
@@ -1003,7 +1003,7 @@
       "apiKeyStoredPlaceholder": "•••• gespeichert ••••",
       "apiKeyPlaceholder": "sk-...",
       "removeButton": "Entfernen",
-      "newName": null
+      "newName": "Neuer Anbieter"
     },
     "huggingFace": {
       "title": "Hugging Face",
@@ -1019,7 +1019,7 @@
       "subtitle": "Lass einen KI-Agenten (ein Programmierassistent oder ein anderer MCP-Client) hier Bilder, Videos, Sprache und Transkripte erstellen.",
       "switch": "Agenten die Nutzung von ChaosEngineAI erlauben",
       "hint": "Standardmäßig aus. Agenten führen jeweils nur einen Auftrag aus, nur auf diesem Computer, und brauchen das Token unten. Sie können nur Modelle nutzen, die du schon heruntergeladen hast.",
-      "hintOff": null,
+      "hintOff": "Standardmäßig aus. Ist der Zugriff eingeschaltet, führen Agenten jeweils nur einen Auftrag aus, nur auf diesem Computer, und brauchen das hier angezeigte Token. Sie können nur Modelle nutzen, die du schon heruntergeladen hast.",
       "claudeCode": "Claude Code",
       "stdio": "Clients, die nur lokale Programme starten (stdio)",
       "otherClients": "Andere MCP-Clients (JSON)",
@@ -1075,12 +1075,12 @@
     },
     "cleanup": {
       "title": "Aufräumen",
-      "subtitle": null,
+      "subtitle": "Lösche Studio-Projekte, Chat-Verläufe sowie Galeriebilder und Clips, die du nicht mehr brauchst.",
       "note": "Nichts ist angehakt. Hake an, was gelöscht werden soll, und bestätige dann. Gelöschte Einträge lassen sich nicht wiederherstellen.",
       "refresh": "Liste aktualisieren",
       "loading": "Liste wird geladen …",
       "loadError": "Liste konnte nicht geladen werden: {message}",
-      "groupProjects": null,
+      "groupProjects": "Studio-Projekte",
       "groupThreads": "Chat-Verläufe",
       "groupOutputs": "Galeriebilder und Clips",
       "empty": "Hier ist nichts.",
@@ -1108,7 +1108,7 @@
     "saveFailed": "Einstellungen konnten nicht gespeichert werden.",
     "about": {
       "title": "Über die App",
-      "version": null
+      "version": "ChaosEngineAI {version}"
     },
     "help": {
       "title": "Hilfe",
@@ -1119,10 +1119,10 @@
       "remove": "So entfernst du ChaosEngineAI und seine Dateien"
     },
     "saveNote": {
-      "saving": null,
-      "saved": null
+      "saving": "Wird gespeichert...",
+      "saved": "Gespeichert"
     },
-    "saveAndRestart": null
+    "saveAndRestart": "Speichern und neu starten"
   },
   "modelLaunchModal": {
     "defaultTitle": "Modell auswählen",
@@ -1168,14 +1168,14 @@
     "cancelButton": "Abbrechen",
     "busyConfirm": "Trotzdem laden",
     "previewNeedsModel": "Wähle ein Modell, um die erwartete Geschwindigkeit, den Speicherbedarf und die Passung zu sehen.",
-    "tensorfoldNotOffered": null,
-    "tensorfoldServes": null,
-    "tensorfoldServesNone": null,
-    "alreadyLoaded": null,
-    "reloadWithSettings": null,
-    "loadedBadge": null,
-    "alreadyLoadedHint": null,
-    "localLibrary": null
+    "tensorfoldNotOffered": "TensorFold wird für {model} nicht angeboten: Es führt nur die Konvertierungen aus, mit denen es getestet wurde, und erkennt sie am genauen Repo.",
+    "tensorfoldServes": "Von deinen heruntergeladenen Modellen führt es aus:",
+    "tensorfoldServesNone": "Keines deiner heruntergeladenen Modelle gehört dazu.",
+    "alreadyLoaded": "Schon geladen",
+    "reloadWithSettings": "Mit diesen Einstellungen neu laden",
+    "loadedBadge": "Geladen",
+    "alreadyLoadedHint": "Dieses Modell ist mit diesen Einstellungen geladen. Ändere eine Starteinstellung, um es neu zu laden.",
+    "localLibrary": "Lokale Bibliothek"
   },
   "launchSettingsKept": {
     "note": "Sobald das Modell geladen ist, bleiben diese Einstellungen für jedes Modell erhalten, das du danach lädst, auch nach einem Neustart."
@@ -1562,7 +1562,7 @@
     "aria": "Speicher: {used} GB aktuell belegt, {weights} GB Modellgewichte, {cache} GB Cache, von insgesamt {total} GB",
     "usedNow": "Jetzt belegt {value} GB",
     "weights": "Modell {value} GB",
-    "weightsWithRuntime": null,
+    "weightsWithRuntime": "Modell und Laufzeit {value} GB",
     "cache": "Cache {value} GB",
     "summary": "Braucht {need} GB. Jetzt frei: {free} GB. {label}: {limit} GB.",
     "limitMetal": "GPU-Limit",
@@ -1579,7 +1579,7 @@
   "updater": {
     "noUpdatesMessage": "Du verwendest die neueste Version von ChaosEngineAI.",
     "noUpdatesTitle": "Keine Updates",
-    "silent": null
+    "silent": "Über die Verbindung kam {seconds} s lang nichts an"
   },
   "updateNotice": {
     "offered": "Version {version} ist verfügbar. Du hast {current}. Du kannst weiterarbeiten, während sie heruntergeladen wird. Danach startet die App neu, um sie zu installieren.",
@@ -1623,34 +1623,34 @@
   "beta": "beta",
   "acceleratorCatalog": {
     "nunchaku": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "FLUX/SD3.5/Qwen-Image auf CUDA ≈3× schneller",
+      "appliesTo": "FLUX.1, SD3.5, Qwen-Image, SANA, PixArt-Σ",
+      "sizeOnDiskLabel": "~50 MB",
+      "shortLabel": "SVDQuant 4-Bit"
     },
     "sageattention": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "Zusammen mit FBCache noch einmal ~1,4× schneller bei DiT-Pipelines",
+      "appliesTo": "Jede DiT-Pipeline für Bild / Video auf CUDA",
+      "sizeOnDiskLabel": "~30 MB",
+      "shortLabel": "Schnelle Attention (DiT)"
     },
     "dflash-mlx": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "≈1,5-2× Tokens/s bei Chat-Modellen von Qwen3.x und DeepSeek",
+      "appliesTo": "Apple Silicon: jedes LLM mit registriertem Draft-Modell",
+      "sizeOnDiskLabel": "~80 MB",
+      "shortLabel": "Spekulatives Decoding"
     },
     "dflash-cuda": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "≈1,5-2× Tokens/s bei Chat-Modellen von Qwen3.x und DeepSeek",
+      "appliesTo": "CUDA: jedes LLM mit registriertem Draft-Modell",
+      "sizeOnDiskLabel": "~9 GB (vLLM 0.28+; unter Windows in WSL2)",
+      "shortLabel": "Spekulatives Decoding"
     },
     "triattention": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "Lange Wan-Videos in Echtzeit; KV-Kompression im Chat nur mit vLLM 0.18 oder älter",
+      "appliesTo": "Wan 2.1 1.3B, lange Generierungen mit einer Statistikdatei pro Modell",
+      "sizeOnDiskLabel": "Mehrere GB mit PyTorch (nur Linux oder WSL2)",
+      "shortLabel": "KV-Kompressor"
     }
   },
   "dataNotices": {
@@ -1708,16 +1708,16 @@
     "reloadWindow": "Fenster neu laden"
   },
   "busyLine": {
-    "connecting": null,
-    "loadingModel": null,
-    "reloadingSettings": null,
-    "reloadingVision": null,
-    "benchmark": null,
-    "converting": null,
-    "savingSettings": null,
-    "restartToApply": null,
-    "stopping": null,
-    "restarting": null
+    "connecting": "Verbindung wird hergestellt...",
+    "loadingModel": "Modell wird geladen...",
+    "reloadingSettings": "Modell wird mit neuen Starteinstellungen neu geladen...",
+    "reloadingVision": "Wird mit Vision neu geladen...",
+    "benchmark": "Benchmark läuft...",
+    "converting": "Modell wird konvertiert...",
+    "savingSettings": "Einstellungen werden gespeichert...",
+    "restartToApply": "Server wird neu gestartet, um Änderungen anzuwenden...",
+    "stopping": "Server wird gestoppt...",
+    "restarting": "Server wird neu gestartet..."
   },
   "serverFacts": {
     "keyNotRequired": "Zurzeit nicht erforderlich: Ein Programm, das diesen Server erreicht, kann ihn ohne den Schlüssel nutzen.",

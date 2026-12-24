@@ -54,7 +54,7 @@
       "stop": "중지",
       "noneRunning": "실행 중 없음"
     },
-    "lastUpdated": null
+    "lastUpdated": "백엔드가 응답하지 않습니다. 마지막 업데이트: {time}."
   },
   "hardwareFit": {
     "title": "하드웨어 적합성",
@@ -66,7 +66,7 @@
   },
   "activityFeed": {
     "title": "활동 피드",
-    "subtitle": null,
+    "subtitle": "앱이 최근에 한 일입니다. 최신 항목이 먼저 표시됩니다.",
     "now": "방금"
   },
   "activity": {
@@ -79,8 +79,8 @@
     },
     "backendReadiness": {
       "title": "백엔드 준비 상태",
-      "ready": null,
-      "missing": null
+      "ready": "채팅 엔진 준비됨",
+      "missing": "준비되지 않음: {missing}"
     },
     "download": {
       "finished": "다운로드 완료",
@@ -107,12 +107,12 @@
   },
   "startHere": {
     "title": "여기서 시작",
-    "subtitle": "채팅, 이미지, 비디오, 음성, 음악 및 오디오를 쓰려면 먼저 해당 영역의 모델 페이지에서 모델을 내려받으세요.",
+    "subtitle": "채팅, 이미지, 비디오, 음성, 음악을 쓰려면 먼저 해당 영역의 모델 페이지에서 모델을 내려받으세요.",
     "chatModels": "채팅 모델",
     "imageModels": "이미지 모델",
     "videoModels": "비디오 모델",
     "voiceModels": "음성 모델",
-    "musicModels": "음악 및 오디오 모델",
+    "musicModels": "음악 모델",
     "getPick": "{name} 받기",
     "pickDownloading": "{name} 다운로드 중: 채팅 모델에서 보기",
     "pickSummary": "이 컴퓨터에 가장 높게 평가된 채팅 모델입니다. 다운로드 크기는 약 {size}입니다. {fit}",

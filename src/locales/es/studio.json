@@ -49,7 +49,7 @@
       "update": "Actualizar motor mflux",
       "install": "Instalar motor mflux"
     },
-    "checkingModels": null
+    "checkingModels": "Comprobando modelos…"
   },
   "video": {
     "negativePrompt": "Prompt negativo",
@@ -125,9 +125,9 @@
     "restartBackendToActivate": "Reiniciar el backend para activar",
     "installing": "Instalando...",
     "installGpuRuntime": "Instalar runtime de GPU",
-    "gpuRuntimeNeed": null,
-    "gpuRuntimeDetails": null,
-    "gpuRuntimeParts": null
+    "gpuRuntimeNeed": "Las imágenes necesitan el motor de imagen (unos 2,5 GB). Se instala una sola vez, en tu propia carpeta, así que se conserva al actualizar la aplicación.",
+    "gpuRuntimeDetails": "Detalles",
+    "gpuRuntimeParts": "El motor de imagen se compone de torch, diffusers, accelerate y transformers. «Reiniciar el backend» activa un motor que se instaló con la aplicación abierta."
   },
   "imageStudio": {
     "generateTitle": {
@@ -335,7 +335,7 @@
       "busy": "Ocupado…",
       "dangerLevel": "Es probable que esta configuración bloquee el backend. Tras revisar la advertencia, marca «Ejecutar de todos modos» en la estimación de la ejecución, o reduce la resolución, los fotogramas o el modelo.",
       "lipSyncLength": "La sincronización labial necesita un clip de {min} a {max} s. Cambia la duración del clip.",
-      "noneInstalled": null
+      "noneInstalled": "No hay ningún modelo de video instalado."
     },
     "generateTitle": "Empezar a generar este clip.",
     "memory": {
@@ -595,7 +595,7 @@
       "empty": "Generaciones guardadas, filtros y acciones de reutilización rápida"
     },
     "actions": {
-      "openStudio": null
+      "openStudio": "Abrir Estudio"
     },
     "toolbar": {
       "searchPlaceholder": "Indicación, modelo, nota del runtime",
@@ -618,7 +618,7 @@
     "empty": {
       "firstGeneration": "Aún no hay imágenes. Las imágenes que generes en el Estudio de imagen se guardan aquí.",
       "noMatches": "Aún no hay imágenes guardadas que coincidan con los filtros actuales. Intenta ampliar la búsqueda o limpiar alguno de los filtros.",
-      "openStudio": "Abrir Studio",
+      "openStudio": "Abrir Estudio",
       "loading": "Cargando tus imágenes guardadas...",
       "failed": "No se pudieron cargar tus imágenes guardadas."
     }
@@ -636,12 +636,12 @@
     },
     "actions": {
       "autoPlay": "Reproducción automática",
-      "openStudio": "Abrir Studio"
+      "openStudio": "Abrir Estudio"
     },
     "empty": {
-      "body": "Aún no hay salidas de video. Carga un modelo en Studio y genera un clip — los renders terminados aparecerán aquí.",
+      "body": "Aún no hay salidas de video. Carga un modelo en el Estudio y genera un clip — los renders terminados aparecerán aquí.",
       "noMatches": "Ningún clip guardado coincide con la búsqueda y los filtros.",
-      "openStudio": "Abrir Video Studio",
+      "openStudio": "Abrir Estudio de video",
       "loading": "Cargando tus clips guardados...",
       "failed": "No se pudieron cargar tus clips guardados."
     },
@@ -732,12 +732,12 @@
       "thisModel": "Este modelo"
     },
     "trackedFamily": {
-      "provider": null,
-      "imageHeadline": null,
-      "videoHeadline": null,
-      "imageSummary": null,
-      "videoSummary": null,
-      "updated": null
+      "provider": "Comunidad",
+      "imageHeadline": "Modelos de imagen de la comunidad y en seguimiento",
+      "videoHeadline": "Modelos de video en seguimiento que no están en el catálogo revisado",
+      "imageSummary": "Otros modelos de imagen que sigue ChaosEngineAI",
+      "videoSummary": "Otros modelos de video que sigue ChaosEngineAI",
+      "updated": "En seguimiento"
     }
   },
   "voice": {
@@ -750,8 +750,8 @@
       "checkedOkAt": "Instalado, verificado ({time})",
       "troubleshoot": "Solución de problemas",
       "reinstallSmall": "Reinstalar",
-      "progressStep": null,
-      "progressLabel": null,
+      "progressStep": "{step} (paso {index} de {total}) · {percent}%",
+      "progressLabel": "Progreso de la configuración de voz",
       "waiting": "Esperando a que termine la voz o la transcripción en curso. Una transcripción larga puede tardar muchos minutos."
     },
     "models": {
@@ -930,7 +930,7 @@
       "kokoroMissing": "Las voces rápidas de Kokoro no están instaladas. Márcalas en Configuración de voz > Elegir componentes (unos 330 MB).",
       "openModels": "Abrir Modelos de voz",
       "macOnlyHidden": "No se muestran {count} voces de los modelos de voz para Mac con Apple Silicon: no funcionan en este PC.",
-      "openLanguage": null,
+      "openLanguage": "{language}: {count, plural, one {# voz} many {# de voces} other {# voces}}",
       "designMacOnly": "Para diseñar una voz se necesita un Mac con Apple Silicon o una GPU NVIDIA.",
       "backupNoteVoice": "Si una voz elegida no puede hablar (el modelo no está descargado o no se carga), lee en su lugar la voz de respaldo {name} y Chat lo indica.",
       "backupNoteNone": "No hay voz de respaldo: si una voz elegida no puede hablar, la lectura en voz alta y las llamadas muestran un error en lugar de cambiar de voz.",
@@ -1108,8 +1108,8 @@
       "speedNeedsFfmpeg": "La velocidad de esta voz necesita ffmpeg, que no está instalado. Instálalo en Preferencias > Aceleradores.",
       "pitchNeedsFfmpeg": "El tono necesita ffmpeg, que no está instalado. Instálalo en Preferencias > Aceleradores.",
       "recent": "Clips recientes",
-      "emptyTakes": null,
-      "emptyRunning": null,
+      "emptyTakes": "Tus clips aparecen aquí. Escribe un texto y pulsa Generar audio; cada clip se guarda también en la Biblioteca.",
+      "emptyRunning": "Tu clip aparecerá aquí cuando termine.",
       "can": {
         "speed": "velocidad",
         "style": "estilo",
@@ -1124,7 +1124,7 @@
       "summarySeed": "Semilla {n}",
       "summaryRandomSeed": "Semilla aleatoria",
       "summaryGuidance": "Seguir la muestra {n}",
-      "noVoiceYet": null,
+      "noVoiceYet": "Aún no hay ninguna voz que pueda hablar: las voces rápidas se dejaron fuera de Configuración de voz y no hay ningún modelo de voz natural descargado. Descarga un modelo de voz natural o marca Voces rápidas en Configuración de voz > Elegir componentes (unos 330 MB).",
       "modelsNeed": "Estas voces necesitan un Mac con Apple Silicon o una GPU NVIDIA.",
       "needsMacOrNvidia": "Necesita un Mac con Apple Silicon o una GPU NVIDIA."
     },
@@ -1142,8 +1142,8 @@
     "studio": {
       "title": "Estudio de voz",
       "openModels": "Abrir Modelos de voz",
-      "voicesTask": null,
-      "library": null
+      "voicesTask": "Voces",
+      "library": "Biblioteca"
     },
     "savedToLibrary": "Guardado en la biblioteca",
     "saveToLibrary": "Guardar en la biblioteca",
@@ -1343,7 +1343,7 @@
       "quickNoteAddon": "Kokoro, un complemento del entorno de voz. Rápido, menos de 1 GB, solo velocidad. {count} voces en {languages} idiomas.",
       "cloneVoice": "Clonar una voz",
       "cloneVoiceDetail": "A partir de una grabación de 10 a 20 s. Primero confirmas el permiso.",
-      "cloneVoiceOpen": null
+      "cloneVoiceOpen": "Abrir Voces"
     },
     "chatCalls": {
       "cost": "primer audio {warm} s ({cold} s en frío), {memory} GB",
@@ -1486,10 +1486,10 @@
       "someMissing": "Configuración de voz: algunas tareas aún necesitan una descarga. Abre para instalarlas",
       "readyChip": "Voz lista",
       "partFor": {
-        "kokoro": null,
-        "chinese": null,
-        "speech-gpu": null,
-        "stt-gpu": null
+        "kokoro": "Voces rápidas para leer en voz alta las respuestas del chat y para las llamadas. Solo se puede ajustar la velocidad.",
+        "chinese": "Añade el chino mandarín a las voces rápidas.",
+        "speech-gpu": "Ejecuta los modelos de voz natural en la GPU NVIDIA: un habla más realista, clonación de voz y voces nuevas a partir de una descripción.",
+        "stt-gpu": "Ejecuta los modelos de dictado más grandes en la GPU NVIDIA, para pasar voz a texto con más precisión."
       }
     },
     "errorActions": {
@@ -1506,19 +1506,19 @@
       "retry": "Volver a intentarlo"
     },
     "wav": {
-      "notWav": null,
-      "mono16": null,
-      "noAudio": null,
-      "rates": null
+      "notWav": "No es un archivo WAV.",
+      "mono16": "Solo se admite WAV mono de 16 bits.",
+      "noAudio": "El archivo WAV no contiene datos de audio.",
+      "rates": "Las partes tienen frecuencias de muestreo distintas."
     }
   },
   "residentChatModelNote": "Un modelo de chat cargado ocupa unos {gb} GB de esta memoria; descargarlo la libera.",
-  "residentChatModelsNote": null,
+  "residentChatModelsNote": "{count} modelos de chat cargados ocupan unos {gb} GB de esta memoria; descargarlos la libera.",
   "mediaStudioBoosters": {
     "title": "Potenciadores de rendimiento",
     "forModel": "para {model}",
     "selectedModelFallback": "el modelo seleccionado",
-    "failed": null
+    "failed": "El comando de instalación terminó con un código de error."
   },
   "torchUpgradePill": {
     "attempt": {
@@ -1598,7 +1598,7 @@
   },
   "advice": {
     "betterTight": "Mejor, pero justo aquí: {model}.",
-    "betterOptions": null,
+    "betterOptions": "Opciones mejores: {count}",
     "wordsOnly": "Solo palabras: no puede usar tus imágenes",
     "takesLook": "Usa imágenes: mantiene el aspecto de un personaje (hasta {max})",
     "takesRedraw": "Usa una imagen y la redibuja: no lleva a un personaje a una escena nueva",
@@ -1797,7 +1797,7 @@
       "random": "Aleatorio"
     },
     "lyricsModelAdvice": "{name} a menudo deja la letra sin cantar. ACE Music V1 Flash sí la canta: instálalo, con su paquete, en Música > Modelos.",
-    "lyricsModelAdviceReady": null,
+    "lyricsModelAdviceReady": "{name} a menudo deja la letra sin cantar. ACE Music V1 Flash sí la canta.",
     "artistWarning": "Nombrar a un artista puede producir una copia de su estilo. Describe el sonido en su lugar.",
     "cancel": "Cancelar",
     "cancelling": "Cancelando…",
@@ -1889,8 +1889,8 @@
       "needDownload": "Descarga {name} desde «Modelos de música» (unos {size} GB). Acepta primero la licencia en Hugging Face.",
       "needTextEncoder": "Al modelo de sonido le falta su codificador de texto. Vuelve a descargarlo desde «Modelos de música».",
       "needPack": "Los sonidos también necesitan un paquete pequeño (unos 1 GB). Instálalo desde «Modelos de música».",
-      "needPackCuda": "Los sonidos también necesitan un paquete con la versión NVIDIA de PyTorch (unos {size} GB). Instálalo desde Modelos de música y audio.",
-      "needLicenceStableAudio3": "{name} te pide aceptar primero su licencia y los términos de Gemma de su codificador de texto. Abre Modelos de música y audio para leerlos.",
+      "needPackCuda": "Los sonidos también necesitan un paquete con la versión NVIDIA de PyTorch (unos {size} GB). Instálalo desde «Modelos de música».",
+      "needLicenceStableAudio3": "{name} te pide aceptar primero su licencia y los términos de Gemma de su codificador de texto. Abre «Modelos de música» para leerlos.",
       "prompt": "Describe el sonido",
       "placeholder": "pesada puerta de madera que se abre con un chirrido, micrófono cercano",
       "english": "El inglés funciona mejor. Efectos y bucles, no canciones ni voz.",
@@ -1920,7 +1920,7 @@
       "title": "Hay que copiar los archivos del modelo de música",
       "why": "Este PC no permitió crear un enlace desde los archivos descargados del modelo a la carpeta de música, así que hay que copiar {count} archivos ({size} GB). Usa espacio extra en disco y ocurre una sola vez.",
       "wayDeveloper": "Activa el Modo de desarrollador (Configuración de Windows, Sistema, Para programadores) para permitir los enlaces.",
-      "wayFileSystem": null,
+      "wayFileSystem": "Este sistema de archivos no permite enlaces (por ejemplo, una unidad exFAT o FAT32), así que mantén la caché de modelos en una unidad que los permita.",
       "waySameDrive": "O mantén la caché de modelos en la misma unidad que los datos de la app ({targetDrive}).",
       "button": "Copiar ahora ({size} GB, unos {minutes} min)",
       "resume": "Copiar de nuevo ({size} GB, unos {minutes} min)",
@@ -1932,7 +1932,7 @@
       "done": "Listo, cargando…"
     },
     "modelPicker": "Modelo de música",
-    "aceMusicPackMissing": "El paquete de ACE Music aún no está instalado. Instálalo desde Modelos de música y audio (unos {size} GB).",
+    "aceMusicPackMissing": "El paquete de ACE Music aún no está instalado. Instálalo desde «Modelos de música» (unos {size} GB).",
     "save": {
       "titleLabel": "Título (opcional)",
       "titlePlaceholder": "Da nombre al archivo y a sus etiquetas",
@@ -1940,7 +1940,7 @@
       "useDefault": "Usar el valor predeterminado",
       "note": "También se guarda en esta carpeta una copia con el nombre del título.",
       "libraryOnly": "Solo la Biblioteca de música",
-      "change": null
+      "change": "Cambiar…"
     },
     "aceMusicTime": "Los creadores de ACE Music midieron este tiempo en un M5 Max. Otros Mac tardan más, algunos más de diez veces más."
   },
@@ -1984,7 +1984,7 @@
       "discard": "Descartar cambios",
       "discardBody": "Este plano tiene cambios sin guardar. Si lo cierras ahora, se pierden.",
       "discardTitle": "¿Descartar tus cambios?",
-      "fromImageGallery": "Desde la galería de imágenes",
+      "fromImageGallery": "Desde la Galería de imagen",
       "fromVideoGallery": "Desde la galería de video",
       "import": "Importar",
       "importFailed": "No se pudo importar ese archivo.",
@@ -2063,11 +2063,11 @@
       "takeClip": "Plano {shot}, toma {take}: clip",
       "otherProjects": "Otros proyectos y las galerías",
       "titleNamed": "Plano {n}: {title}",
-      "endFrameNone": null,
-      "endFrameSet": null,
-      "unsaved": null,
-      "vocalNone": null,
-      "vocalSet": null
+      "endFrameNone": "Ninguno: el clip termina donde lo lleve su movimiento",
+      "endFrameSet": "Definido: el clip termina en esta imagen",
+      "unsaved": "Aún sin guardar",
+      "vocalNone": "Ninguna: un clip normal",
+      "vocalSet": "Adjunta: la boca la sigue"
     },
     "loading": "Cargando el proyecto…",
     "makeOne": "Crear este plano",
@@ -2078,7 +2078,7 @@
     "reload": "Recargar",
     "shot": {
       "lock": "Bloquear este plano",
-      "lockedNote": "Los planos bloqueados se omiten al crear planos.",
+      "lockedNote": "Este plano está bloqueado. Desbloquéalo para cambiarlo o crearlo.",
       "menu": {
         "import": "Importar material"
       },
@@ -2272,7 +2272,7 @@
       "removeColour": "Quitar el color {colour}",
       "use": {
         "auto": "Automático",
-        "autoBody": null,
+        "autoBody": "Como imágenes de referencia cuando el modelo de imagen fija las admite, hasta que alguien del reparto tenga una imagen; si no, como palabras en el prompt.",
         "off": "Desactivado",
         "offBody": "Mantiene el estilo aquí, pero no toca los planos.",
         "words": "Siempre como palabras",
@@ -2338,9 +2338,9 @@
       "variationsHint": "Variaciones muestra las tomas de este plano.",
       "morePictures": "Más imágenes…",
       "moreClips": "Más clips…",
-      "keys": null,
-      "orderNeedsTwo": null,
-      "orderSame": null
+      "keys": "Teclas",
+      "orderNeedsTwo": "Hacen falta dos planos",
+      "orderSame": "Ya en el orden del tablero"
     },
     "pause": {
       "pause": "Pausa",
@@ -2362,7 +2362,7 @@
         "capRequest": "Los planos duran como máximo {n} s, como se pidió.",
         "confirmBody": "{n, plural, one {# plano tiene tomas y sale} other {# planos tienen tomas y salen}} del tablero. Deshacer los devuelve.",
         "discard": "Descartar",
-        "replaceNote": "Estos reemplazan a {n, plural, one {# plano} other {# planos}} del tablero; con prompts conservados, el plano 1 conserva los prompts del plano 1 de hoy, y así sucesivamente. Deshacer devuelve los planos antiguos.",
+        "replaceNote": "Estos reemplazan a {n, plural, one {# plano} other {# planos}} del tablero. El plano 1 conserva los prompts del plano 1 actual, y así sucesivamente. Deshacer devuelve los planos antiguos.",
         "title": "Plan de corte: {n, plural, one {# plano} other {# planos}} en {time}",
         "use": "{n, plural, one {Usar este plano} other {Usar estos # planos}}",
         "useSinging": "{n, plural, one {Usar este plano y darle su voz} other {Usar estos # planos y dar a cada uno su voz}}"
@@ -2546,7 +2546,7 @@
         "stopped": "Detenido",
         "inProgress": "En curso"
       },
-      "metaLength": null
+      "metaLength": "{shots, plural, one {# plano} many {# de planos} other {# planos}} · {length} · {format}"
     },
     "deleteBody": "Se eliminarán {name} y todas las tomas, imágenes fijas y sonidos de su carpeta. No se puede deshacer.",
     "deleteFailed": "No se pudo eliminar el proyecto.",
@@ -2597,7 +2597,7 @@
     "openNamed": "Abrir {name}",
     "moreActionsFor": "Más acciones para {name}",
     "editOwn": "Editar mis propios archivos",
-    "yours": null
+    "yours": "Tus proyectos"
   },
   "storyboard": {
     "cancel": "Cancelar",
@@ -2700,7 +2700,7 @@
       "shapeLine": "{shape} · {width} × {height} px, según lo fijado en Resumen.",
       "changeShape": "Exportar en otro formato",
       "reframeWarn": "Otro formato cambia toda la película: los planos se reencuadran al exportar, no se vuelven a generar, así que los bordes de cada imagen se recortan o se rellenan.",
-      "changed": null
+      "changed": "La película ha cambiado desde esta exportación. Exporta de nuevo para incluir los cambios."
     },
     "importAudio": "Importar audio",
     "importAudioPath": "Ruta del archivo de audio",
@@ -2885,7 +2885,7 @@
       "firstRun": "Elige un modelo de música para empezar. {name} ({size}, {licence}) funciona bien en este equipo.",
       "firstRunAction": "Descargar {name}",
       "installed": "Aún no hay modelos de música instalados. Elige uno de los modelos disponibles para descargarlo.",
-      "filmPick": null
+      "filmPick": "{film} crea su música con {name} ({size}, {licence})."
     },
     "filter": {
       "commercialOnly": "Uso comercial permitido",
@@ -2990,8 +2990,8 @@
         "unknown": "desconocido",
         "link": "Origen"
       },
-      "ready": null,
-      "details": null
+      "ready": "Listo",
+      "details": "Detalles"
     }
   },
   "galleryProject": {
@@ -3035,7 +3035,7 @@
       "captionsBoth": "{n, plural, one {# subtítulo} other {# subtítulos}}, grabados en la imagen y escritos como archivo SRT.",
       "captionsBurn": "{n, plural, one {# subtítulo} other {# subtítulos}}, grabados en la imagen.",
       "captionsSrt": "{n, plural, one {# subtítulo} other {# subtítulos}}, escritos como archivo SRT.",
-      "captionsUnused": "{n, plural, one {# subtítulo} other {# subtítulos}} sin exportar: marca Archivo SRT o Grabar en la imagen abajo.",
+      "captionsUnused": "{n, plural, one {# subtítulo} other {# subtítulos}} sin exportar: marca Archivo SRT o Incrustar abajo.",
       "loudness": "El sonido se nivela a {lufs} LUFS.",
       "loudnessOff": "El sonido queda como está mezclado (sin objetivo de sonoridad).",
       "upscale": "Se escala a {size} al final: más píxeles, no más detalle."
@@ -3066,7 +3066,7 @@
     },
     "goToShotLabel": "Ir al plano {n}",
     "goToShot": "Ir al plano",
-    "progressLength": null
+    "progressLength": "{shots, plural, one {# plano} many {# de planos} other {# planos}} · {clips} con clip · {stills} solo con imagen fija · {stale, plural, one {# desactualizado} many {# desactualizados} other {# desactualizados}} · {length}"
   },
   "picker": {
     "adding": "Añadiendo la imagen…",
@@ -3076,10 +3076,10 @@
     "notPicture": "Elige una imagen PNG, JPEG o WebP.",
     "pastePath": "Pegar una ruta en su lugar",
     "pathLabel": "Ruta de la imagen",
-    "searchGallery": "Buscar en la galería de imágenes",
-    "shotPicture": null,
+    "searchGallery": "Buscar en la Galería de imagen",
+    "shotPicture": "Plano {shot} · imagen {picture}",
     "source": {
-      "gallery": "Galería de imágenes",
+      "gallery": "Galería de imagen",
       "shot": "Desde un plano",
       "computer": "Este ordenador"
     },
@@ -3120,7 +3120,7 @@
     },
     "tabsLabel": "Proyecto",
     "settings": {
-      "onOverview": null
+      "onOverview": "Ajustes de la película en Resumen"
     }
   },
   "templates": {
@@ -3135,7 +3135,7 @@
     "musicVideo": "Videoclip musical",
     "editor": "Editar mis propios archivos",
     "blankMeta": "Planos planificados en Resumen",
-    "blankNote": "Se abre en Resumen, donde escribes el briefing y eliges la lista de planos: Tráiler, Escena de diálogo, Videoclip o libre."
+    "blankNote": "Se abre en Resumen, donde escribes el guion y eliges la lista de planos: Tráiler, Escena de diálogo, Videoclip o libre."
   },
   "voicePicker": {
     "automatic": "Sin voz (automático)",
@@ -3386,11 +3386,11 @@
       "label": "Guardar en {path}",
       "change": "Cambiar carpeta…",
       "reset": "Usar la predeterminada",
-      "group": null,
-      "defaultSummary": null
+      "group": "Salida",
+      "defaultSummary": "Carpeta de video"
     },
     "header": {
-      "gallery": null
+      "gallery": "Galería"
     }
   },
   "guide": {
@@ -3437,7 +3437,7 @@
       "addShot": "Añade tu primer plano."
     },
     "score": {
-      "with": "Crea {seconds} s de música a partir del brief con {model}, en la pista de música.",
+      "with": "Crea {seconds} s de música a partir del guion con {model}, en la pista de música.",
       "needs": "Aquí no puede ejecutarse ningún modelo de música. La banda sonora necesita {model}: consíguelo en Música > Modelos.",
       "none": "Aquí no puede ejecutarse ningún modelo de música: instala uno en Música > Modelos.",
       "making": "Creando la banda sonora…",
@@ -3536,7 +3536,7 @@
   },
   "imageUpscale": {
     "action": "Escalar…",
-    "upscaleThis": null,
+    "upscaleThis": "Escalar esta imagen",
     "actionFile": "Escalar una imagen…",
     "title": "Escalar una imagen",
     "intro": "Hace una copia más grande y nítida y la guarda en la Galería. El original no cambia.",
@@ -3559,7 +3559,7 @@
     "madeFrom": "{scale}x de {width} x {height}",
     "engineMissing": "La ampliación funciona con el motor {engine}, que aún no está instalado.",
     "engineNoBuild": "La ampliación funciona con {engine}, que la app no puede instalar en este ordenador. {reason}",
-    "engineDetails": null
+    "engineDetails": "Detalles"
   },
   "viewer": {
     "open": "Abrir en grande",
@@ -3590,7 +3590,7 @@
       "offline": "Empezar está desactivado hasta que responda el motor de la app.",
       "short": "Escribe unas palabras más para empezar."
     },
-    "openHint": "Abre la Vista general de la película con tus palabras como brief. No se renderiza nada hasta que lo pidas.",
+    "openHint": "Abre el Resumen de la película con tus palabras como guion. No se renderiza nada hasta que lo pidas.",
     "unnamed": "Una película"
   },
   "lead": {
@@ -3901,7 +3901,7 @@
       "exportedPart": "Exportado, {n} omitidos",
       "making": "Generando",
       "paused": "En pausa",
-      "noBrief": null
+      "noBrief": "Aún sin guion"
     },
     "cast": {
       "add": "Añadir un personaje",
@@ -3930,7 +3930,7 @@
       "placesLead": "Un lugar al que vuelve la historia: una imagen elegida lo mantiene igual en cada plano que lo muestra.",
       "remove": "Quitar a {name}",
       "skip": "Seguir sin personajes",
-      "suggest": "Sugerir personajes a partir del encargo",
+      "suggest": "Sugerir personajes a partir del guion",
       "title": "Reparto",
       "unnamed": "Personaje sin nombre",
       "unnamedPlace": "Lugar sin nombre",
@@ -3988,7 +3988,7 @@
       "wordsFirst": "Escribe primero el estilo, o deja que lo haga el escritor.",
       "wordsLabel": "El estilo en palabras",
       "wordsPlaceholder": "Materiales, luz, colores, película, época.",
-      "write": "Escribirlo a partir del encargo",
+      "write": "Escribirlo a partir del guion",
       "writing": "Escribiendo…",
       "yours": "Tuya",
       "inUse": "En la película",
@@ -4046,7 +4046,7 @@
         "segment": "Plano {n}: {seconds} s",
         "stuckShort": "Cada plano ya está en su duración máxima ({cap} s). Añade un plano o alarga uno para hacer la película más larga.",
         "clipsChange": "{n, plural, one {Repartir cambia la duración de # plano que tiene clip: rehaz su clip después.} other {Repartir cambia la duración de # planos que tienen clip: rehaz sus clips después.}}",
-        "made": null
+        "made": "({n} s hechos)"
       },
       "needBrief": "Primero escribe unas palabras sobre la película en Resumen.",
       "writingShots": "Escribiendo los planos…",
@@ -4057,8 +4057,8 @@
       "landedRedo": "Planos nuevos: {n, plural, one {# plano} other {# planos}}, {seconds} s. Cambia los que quieras; Deshacer recupera los anteriores.",
       "landed": "El guionista escribió {n, plural, one {# plano} other {# planos}}, {seconds} s. Cambia los que quieras; Deshacer los quita.",
       "undo": "Deshacer",
-      "emptyLength": "Aún no hay planos. El guionista puede sugerirlos a partir del resumen, la duración ({seconds} s), el estilo y el reparto. Puedes cambiar cada uno.",
-      "empty": "Aún no hay planos. El guionista puede sugerirlos a partir del resumen, el estilo y el reparto. Puedes cambiar cada uno.",
+      "emptyLength": "Aún no hay planos. El guionista puede sugerirlos a partir del guion, la duración ({seconds} s), el estilo y el reparto. Puedes cambiar cada uno.",
+      "empty": "Aún no hay planos. El guionista puede sugerirlos a partir del guion, el estilo y el reparto. Puedes cambiar cada uno.",
       "suggest": "Sugerir planos",
       "addByHand": "Añadir un plano a mano",
       "toOverview": "Ir a Resumen",
@@ -4068,10 +4068,10 @@
       "fromShot": "Desde el plano {n}",
       "uncast": "{names} {count, plural, one {aparece en {n, plural, one {# plano} other {# planos}} y no está en el reparto} other {aparecen en {n, plural, one {# plano} other {# planos}} y no están en el reparto}}, así que una cara puede cambiar de un plano a otro.",
       "uncastAdd": "{count, plural, one {Añadir a {names} al reparto} other {Añadirlos al reparto}}",
-      "clipMade": null,
-      "whyBrief": null,
+      "clipMade": "clip de {n} s",
+      "whyBrief": "Escribe primero el guion en Resumen",
       "whyLead": "«Hacer el resto» está en marcha",
-      "whyWriter": null,
+      "whyWriter": "Necesita un modelo de chat",
       "redoAsk": "¿Escribir de nuevo todos los planos?",
       "redoLoses": "Lo que se hizo para los planos actuales sale de la película con ellos: {pictures, plural, =0 {ninguna imagen} one {# imagen} other {# imágenes}} y {clips, plural, =0 {ningún clip} one {# clip} other {# clips}}. Deshacer lo recupera todo.",
       "nowLocked": "El plano {n} está bloqueado.",
@@ -4127,7 +4127,7 @@
         "use": "Usar esta",
         "words": "La música en palabras",
         "wordsHint": "Instrumentos, ambiente, tempo, dónde crece y cómo termina.",
-        "write": "Escribirla desde el brief",
+        "write": "Escribirla desde el guion",
         "writing": "Escribiendo…",
         "written": "Escrito por {model} en {seconds} s. Cambia lo que quieras antes de hacer las tomas."
       },
@@ -4158,7 +4158,7 @@
       },
       "voice": {
         "add": "Añadir una frase en {time}",
-        "count": "{n, plural, =0 {Aún no hay frases de la Biblioteca de voces.} one {# frase de la Biblioteca de voces en la película.} other {# frases de la Biblioteca de voces en la película.}}"
+        "count": "{n, plural, =0 {Aún no hay frases de la Biblioteca de voz.} one {# frase de la Biblioteca de voz en la película.} other {# frases de la Biblioteca de voz en la película.}}"
       }
     },
     "overview": {
@@ -4191,8 +4191,8 @@
         "narratorAutomatic": "Automática: se elige cuando se dicen las frases",
         "narratorNote": "Lee las frases que no tienen hablante. La voz propia de cada personaje se fija en Reparto.",
         "openVoice": "Abrir modelos de voz",
-        "getModel": null,
-        "getModelFor": null,
+        "getModel": "Conseguir un modelo",
+        "getModelFor": "Conseguir un modelo para {kind}",
         "notOffered": "{name} (ya no se ofrece)"
       },
       "time": {
@@ -4219,8 +4219,8 @@
         "musicNote": "Los tiempos de la música vienen de las cifras del propio modelo.",
         "noLength": "Cuando la película tenga duración",
         "waitLength": "Los tiempos aparecen aquí cuando la película tenga una duración.",
-        "waitModel": null,
-        "waitTimes": null,
+        "waitModel": "Aún no se sabe: no hay ningún modelo de imagen ni de clip instalado. Los tiempos aparecerán aquí cuando haya uno.",
+        "waitTimes": "Aún no se sabe. Los tiempos aparecerán aquí cuando se hayan medido o estimado los modelos.",
         "pricing": "Calculando…",
         "atLeast": "al menos {time}",
         "songMusic": "La canción adjunta: nada que crear",
@@ -4250,7 +4250,7 @@
         "otherRange": "Una película dura de 5 a 600 segundos.",
         "size": "Tamaño",
         "sizeNote": "Lo que este ordenador puede hacer con el modelo de clips. {width} × {height}.",
-        "lengthUnset": null,
+        "lengthUnset": "Sin duración elegida: los planos suman {length}.",
         "titleWanted": "El guion pide una tarjeta de título. Ponle aquí el título a la película y aparecerá en la tarjeta.",
         "titleOnCard": "Una tarjeta de título muestra este nombre. Ponle aquí el título a la película.",
         "titleFromBrief": "La tarjeta final muestra este nombre, tomado de tu guion. Cámbialo aquí si la película tiene otro título."
@@ -4290,7 +4290,7 @@
           "bridge": "puente",
           "outro": "outro"
         },
-        "autoNoBrief": "Se elige a partir del briefing cuando lo haya."
+        "autoNoBrief": "Se elige a partir del guion cuando lo haya."
       }
     },
     "export": {
@@ -4337,9 +4337,9 @@
       "check": {
         "title": "Comprobar",
         "stops": "Corrige primero las líneas que impiden la exportación.",
-        "details": null,
-        "fine": null,
-        "notes": null
+        "details": "Detalles",
+        "fine": "{n, plural, one {# comprobación correcta} many {# de comprobaciones correctas} other {# comprobaciones correctas}}",
+        "notes": "{n, plural, one {# nota} many {# de notas} other {# notas}}"
       },
       "makeFull": "Hacer {n} a tamaño completo",
       "worthALook": "{n, plural, one {# punto merece una revisión antes de exportar.} other {# puntos merecen una revisión antes de exportar.}}",
@@ -4498,7 +4498,7 @@
         "pick": "{n, plural, one {toma la primera imagen hecha} other {toma la primera imagen de cada uno de los #}}",
         "make": "{n, plural, one {hace 1 imagen y la toma} other {hace 1 imagen de cada uno de los # y la toma}}",
         "describeStyle": "el escritor describe el estilo y luego se hace y se toma 1 imagen",
-        "writeCast": "el escritor propone el reparto a partir del brief y luego se hace y se toma 1 imagen de cada uno",
+        "writeCast": "el escritor propone el reparto a partir del guion y luego se hace y se toma 1 imagen de cada uno",
         "finishShots": "el escritor termina los planos",
         "writeShots": "el escritor escribe los planos para llenar {time}",
         "writeShotsPlain": "el escritor escribe los planos",
@@ -4541,9 +4541,9 @@
         "notCounted": "Sin contar, porque no se sabe el tiempo: {steps}."
       },
       "name": "Hacer el resto",
-      "needsBrief": "Escribe primero el briefing en Resumen: el resto se crea a partir de él.",
-      "whyBrief": null,
-      "whyDone": null,
+      "needsBrief": "Escribe primero el guion en Resumen: el resto se crea a partir de él.",
+      "whyBrief": "Escribe primero el guion",
+      "whyDone": "No queda nada antes de Exportar",
       "whyLead": "«Hacer el resto» está en marcha"
     },
     "run": {
@@ -4578,7 +4578,7 @@
         "speak": "Decir las frases",
         "allLeft": "{left, plural, one {# frase} other {# frases}} por decir.",
         "noVoice": "No hay ninguna voz lista para decir las frases. Consigue una en Voz > Modelos.",
-        "noLines": "Ningún plano tiene aún una frase hablada. Escribe frases en Planos o añade una de la Biblioteca de voces.",
+        "noLines": "Ningún plano tiene aún una frase hablada. Escribe frases en Planos o añade una de la Biblioteca de voz.",
         "inClip": "{n, plural, one {# línea la dicen} other {# líneas las dicen}} en los clips las personas que salen en la imagen, con las voces elegidas en Reparto. El sonido propio de esos clips es el diálogo.",
         "bodyVoice": "Las líneas del narrador (elegido en Resumen) y de personajes fuera de plano las lee una voz: la de cada personaje, elegida en Reparto."
       },
@@ -4669,13 +4669,13 @@
       "remake": "Rehacer el clip"
     },
     "clipLook": {
-      "fault": null,
-      "noReason": null,
-      "remake": null
+      "fault": "La revisión de imagen cree que este clip tiene un fallo: {fault}. Puede equivocarse, así que míralo antes de rehacerlo.",
+      "noReason": "La revisión de imagen cree que este clip tiene un fallo. Puede equivocarse, así que míralo antes de rehacerlo.",
+      "remake": "Rehacer el clip"
     },
     "make": {
       "whyLead": "«Hacer el resto» está en marcha",
-      "whyLocked": null
+      "whyLocked": "El plano está bloqueado"
     },
     "missing": {
       "badge": "Falta el archivo",
@@ -4738,37 +4738,37 @@
   },
   "history": {
     "op": {
-      "addAudio": null,
-      "addReference": null,
-      "addShot": null,
-      "applyPlan": null,
-      "captions": null,
-      "editAudio": null,
-      "editProject": null,
-      "editReference": null,
-      "editShot": null,
-      "extendShot": null,
-      "importTake": null,
-      "lock": null,
-      "pickTake": null,
-      "removeAudio": null,
-      "removeReference": null,
-      "removeShot": null,
-      "removeTakes": null,
-      "reorder": null,
-      "setEndImage": null,
-      "setLengths": null,
-      "setShotCast": null,
-      "setVocalClip": null
+      "addAudio": "añadir un sonido",
+      "addReference": "añadir al reparto",
+      "addShot": "añadir un plano",
+      "applyPlan": "escribir los planos",
+      "captions": "cambiar los subtítulos",
+      "editAudio": "cambiar un sonido",
+      "editProject": "cambiar los ajustes de la película",
+      "editReference": "editar el reparto",
+      "editShot": "editar un plano",
+      "extendShot": "extender un plano",
+      "importTake": "importar material",
+      "lock": "bloquear o desbloquear un plano",
+      "pickTake": "elegir una toma",
+      "removeAudio": "quitar un sonido",
+      "removeReference": "quitar del reparto",
+      "removeShot": "quitar un plano",
+      "removeTakes": "descartar tomas",
+      "reorder": "cambiar el orden de los planos",
+      "setEndImage": "cambiar un fotograma final",
+      "setLengths": "cambiar la duración de los planos",
+      "setShotCast": "cambiar quién aparece en un plano",
+      "setVocalClip": "cambiar una voz"
     },
-    "redoLast": null,
-    "redoWhat": null,
-    "undoLast": null,
-    "undoWhat": null
+    "redoLast": "Rehacer el último cambio deshecho",
+    "redoWhat": "Rehacer: {what}",
+    "undoLast": "Deshacer el último cambio",
+    "undoWhat": "Deshacer: {what}"
   },
   "length": {
-    "both": null,
-    "one": null
+    "both": "{planned} s previstos, {made} s hechos",
+    "one": "{seconds} s"
   },
   "memoryRefusal": {
     "model": "Este modelo",

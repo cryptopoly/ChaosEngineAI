@@ -54,7 +54,7 @@
       "stop": "Parar",
       "noneRunning": "Nenhum em execução"
     },
-    "lastUpdated": null
+    "lastUpdated": "O backend não está respondendo. Última atualização: {time}."
   },
   "hardwareFit": {
     "title": "Adequação de hardware",
@@ -66,7 +66,7 @@
   },
   "activityFeed": {
     "title": "Feed de atividades",
-    "subtitle": null,
+    "subtitle": "O que o app fez recentemente, do mais novo para o mais antigo.",
     "now": "Agora"
   },
   "activity": {
@@ -79,8 +79,8 @@
     },
     "backendReadiness": {
       "title": "Prontidão do backend",
-      "ready": null,
-      "missing": null
+      "ready": "Motores de chat prontos",
+      "missing": "Não está pronto: {missing}"
     },
     "download": {
       "finished": "Download concluído",
@@ -107,12 +107,12 @@
   },
   "startHere": {
     "title": "Comece aqui",
-    "subtitle": "Para usar Chat, Imagens, Vídeo, Voz ou Música e áudio, primeiro baixe um modelo na página de Modelos dessa área.",
+    "subtitle": "Para usar Chat, Imagens, Vídeo, Voz ou Música, primeiro baixe um modelo na página de Modelos dessa área.",
     "chatModels": "Modelos de chat",
     "imageModels": "Modelos de imagem",
     "videoModels": "Modelos de vídeo",
     "voiceModels": "Modelos de voz",
-    "musicModels": "Modelos de música e áudio",
+    "musicModels": "Modelos de música",
     "getPick": "Obter {name}",
     "pickDownloading": "Baixando {name}: ver em Modelos de chat",
     "pickSummary": "O modelo de chat mais bem avaliado para este computador. Cerca de {size} para baixar. {fit}",

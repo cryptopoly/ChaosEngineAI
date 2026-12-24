@@ -339,11 +339,11 @@
       "bestFit": "Beste Wahl",
       "bestFitTitle": "Die Empfehlung aus dieser Familie für diesen Rechner: die neueste Version, die komfortabel passt.",
       "estimated": "geschätzt",
-      "estimatedNote": null,
+      "estimatedNote": "Aus der Modellgröße geschätzt; nicht gemessen.",
       "estimatedShort": "geschätzt",
       "fits": "Passt",
       "measured": "gemessen",
-      "measuredNote": null,
+      "measuredNote": "In einem echten Lauf auf einem Computer dieser Art gemessen.",
       "numbers": "Benötigt etwa {need} GB der {usable} GB, die auf diesem Rechner nutzbar sind.",
       "tight": "Knapp",
       "unknown": "Nicht für diesen Rechner",
@@ -432,7 +432,7 @@
       },
       "favourite": "Favorit",
       "searchPlaceholderHub": "Suche Modelle hier und auf Hugging Face oder füge owner/repo oder einen huggingface.co-Link ein...",
-      "newThreadShort": null,
+      "newThreadShort": "Chat",
       "scan": {
         "again": "Erneut suchen",
         "running": "Suche läuft...",
@@ -463,7 +463,7 @@
         "downloads": "Downloads",
         "likes": "Likes",
         "updated": "Aktualisiert",
-        "bestShort": null
+        "bestShort": "Beste Größe"
       },
       "onDisk": "auf der Festplatte",
       "noDetails": "Noch keine Details.",
@@ -565,22 +565,22 @@
     "released": "Veröffentlicht {date}"
   },
   "size": {
-    "unknown": null,
-    "onDisk": null,
-    "download": null,
-    "weights": null,
-    "withCompanions": null,
-    "fullRepo": null,
-    "peak": null
+    "unknown": "Unbekannt",
+    "onDisk": "{size} auf der Festplatte",
+    "download": "{size} Download",
+    "weights": "{size} Gewichte",
+    "withCompanions": "Modell {size} GB + Begleitdateien",
+    "fullRepo": "{size} gesamtes Repo",
+    "peak": "~{size} Spitze"
   },
   "sourceKind": {
-    "file": null,
-    "directory": null,
-    "hfCache": null
+    "file": "Datei",
+    "directory": "Verzeichnis",
+    "hfCache": "HF-Cache"
   },
   "familyDetail": {
-    "params": null,
-    "memory": null,
-    "context": null
+    "params": "{n}B Parameter",
+    "memory": "~{n} GB RAM",
+    "context": "{n} Kontext"
   }
 }

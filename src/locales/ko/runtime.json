@@ -17,7 +17,7 @@
     "body": "융합 어텐션은 선택한 백엔드가 지원할 때 최적화된 어텐션 커널을 사용합니다. 처리량을 향상시키고 오버헤드를 줄일 수 있지만, 일부 모델/백엔드 조합은 호환성을 위해 표준 어텐션 경로를 선호할 수 있습니다."
   },
   "speculativeNote": {
-    "prose": null
+    "prose": "코드, 추론, 입력을 반복하는 답변이 빨라집니다. 이야기나 다른 자유로운 글에서는 사용하지 않을 때보다 느릴 수 있습니다."
   },
   "dflash": {
     "tooltip": "DFlash 추측 디코딩: 3-5배 더 빠른 생성. 온도 0에서는 사용하지 않을 때와 답변이 같습니다.",
@@ -41,9 +41,9 @@
     "treeBudgetTooltip": "DDTree: 트리 기반 추측 디코딩. 0 = 선형 DFlash, >0 = 여러 드래프트 경로를 병렬로 탐색해 수락률을 높입니다.",
     "treeBudgetLabel": "트리 예산 (DDTree)",
     "reason": {
-      "llamaCpp": null,
-      "install": null,
-      "noDraft": null
+      "llamaCpp": "llama.cpp 모델에서는 DFlash가 지원되지 않습니다. MLX 또는 vLLM 모델을 사용하세요.",
+      "install": "사용하려면 dflash-mlx(Apple Silicon) 또는 dflash(CUDA)를 설치하세요.",
+      "noDraft": "이 모델용 DFlash 드래프트가 없습니다. 지원되는 계열: Qwen3/3.5/3.6, LLaMA 3.1, gpt-oss, Kimi."
     }
   },
   "presets": {
@@ -63,7 +63,7 @@
       "label": "최소 메모리",
       "hint": "작은 q4_0 캐시"
     },
-    "custom": null
+    "custom": "사용자 지정 설정: 일치하는 프리셋이 없습니다."
   },
   "sliders": {
     "context": "컨텍스트",
@@ -215,16 +215,16 @@
     "finishedAt": "종료: {time}",
     "waitingForOutput": "(출력 대기 중)",
     "currentStep": "현재: {step}",
-    "cancel": null,
-    "cancelling": null,
-    "noOutput": null,
-    "resolverOmitted": null,
+    "cancel": "취소",
+    "cancelling": "취소 중...",
+    "noOutput": "(출력 없음)",
+    "resolverOmitted": "[pip 의존성 해결 경고 생략됨. 설치 명령은 성공적으로 끝났습니다]",
     "step": {
-      "noInstaller": null,
-      "buildTurbo": null,
-      "installPython": null,
-      "requestFailed": null,
-      "request": null
+      "noInstaller": "구성된 설치 프로그램 없음",
+      "buildTurbo": "llama-server-turbo 빌드",
+      "installPython": "Python 패키지 설치",
+      "requestFailed": "설치 요청 실패",
+      "request": "ChaosEngineAI 설치 요청"
     }
   },
   "strategyCard": {
@@ -242,7 +242,7 @@
     "badgeCpuOnly": "CPU 전용 빌드",
     "cpuOnlyNote": "llama-server-turbo가 CUDA 없이 빌드되어 GPU가 표시되지 않고 모든 토큰이 CPU에서 실행됩니다. NVIDIA GPU를 쓰려면 CUDA 툴킷을 설치하고 다시 빌드하세요.",
     "rebuildWithCuda": "CUDA로 다시 빌드",
-    "getTurbo": null
+    "getTurbo": "설치 방법"
   },
   "moeOffload": {
     "label": "시스템 RAM의 전문가",
@@ -271,8 +271,8 @@
     "body": "첨부한 이미지를 읽을 수 있도록 모델의 비전 프로젝터를 로드합니다. 텍스트 채팅에서는 꺼 두세요. 프로젝터가 GPU 메모리를 차지해 큰 모델의 더 많은 부분이 CPU에서 실행될 수 있고, 로드했을 때 응답이 10~30 % 느려졌습니다."
   },
   "stopped": {
-    "note": null,
-    "log": null,
-    "hint": null
+    "note": "로컬 API 서비스가 중지되었습니다.",
+    "log": "API 서비스가 중지되었습니다.",
+    "hint": "로컬 API를 다시 켜려면 ‘재시작’을 누르세요."
   }
 }

@@ -1,10 +1,10 @@
 {
   "composer": {
     "placeholderReady": "メッセージを入力…(Enter で送信、Shift+Enter で改行、/ でコマンド)",
-    "placeholderNoModel": "先にモデルを読み込んでください — チャット > モデル から選択し、チャット を押してください。",
+    "placeholderNoModel": "先にモデルを読み込んでください。下の「モデルを選択」をクリックします。",
     "send": "送信",
     "stop": "停止",
-    "stopTooltip": null,
+    "stopTooltip": "返信を停止 (Esc)",
     "clear": "クリア",
     "sendDisabledTooltip": "メッセージを送信する前にモデルを読み込んでください",
     "sendLoadingTooltip": "モデルの読み込みが完了するまでお待ちください",
@@ -55,7 +55,7 @@
     "result": "結果",
     "startedAt": "{time} に開始",
     "polls": "{count, plural, other {# 回の確認}}",
-    "outputAlt": null
+    "outputAlt": "ツールの出力"
   },
   "attachments": {
     "pictureOrDocument": "画像または文書を添付",
@@ -64,7 +64,7 @@
     "tooLarge": "{name} は大きすぎます。画像は {picture} MB、文書は {document} MB までです。",
     "unreadable": "{name} を読み取れませんでした。もう一度ドロップするか、クリップのボタンを使ってください。",
     "noThread": "新しいスレッドを開始できませんでした。ファイルは保持され、次に開くスレッドに添付されます。",
-    "pictureAlt": null
+    "pictureAlt": "添付ファイル {n}"
   },
   "composerRefusal": {
     "noText": "先にメッセージを入力してください",
@@ -127,12 +127,12 @@
         "title": "モデルは動画入力を受け付けます"
       }
     },
-    "renameThread": null,
-    "openChatList": null,
+    "renameThread": "このスレッドの名前を変更",
+    "openChatList": "すべてのチャットを表示",
     "cancellingLoad": "キャンセル中...",
-    "plainText": null,
-    "documentInfo": null,
-    "loadingModel": null
+    "plainText": "プレーンテキスト (.txt)",
+    "documentInfo": "{count, plural, other {# チャンク}} · {size} KB",
+    "loadingModel": "{name} を読み込み中... {seconds}秒"
   },
   "sidebar": {
     "title": "チャット",
@@ -149,10 +149,10 @@
     "forkBadge": "分岐",
     "modelReadyTooltip": "モデルは読み込み済みです — このチャットは再読み込みの待ち時間なしですぐに応答します。",
     "readyBadge": "準備完了",
-    "noChatsYet": null,
-    "unpinThread": null,
-    "pinThread": null,
-    "deleteThread": null,
+    "noChatsYet": "まだチャットがありません",
+    "unpinThread": "「{title}」のピン留めを解除",
+    "pinThread": "「{title}」をピン留め",
+    "deleteThread": "「{title}」を削除",
     "threadDeleted": "「{title}」を削除しました",
     "undo": "元に戻す"
   },
@@ -162,11 +162,11 @@
     "sendNextVia": "次は経由で送信",
     "oneTurnNote": "オーバーライドは1ターンのみ適用されます。",
     "noWarmModels": "他のウォームモデルがありません。チャット > モデルから2つ目のモデルを読み込んでクイックスワップを有効にしてください。",
-    "next": null,
-    "sendVia": null,
-    "nextGoesTo": null,
-    "sendThrough": null,
-    "clearToDefault": null
+    "next": "次: {name}",
+    "sendVia": "別のモデルで送信...",
+    "nextGoesTo": "次のメッセージは {name} に送られます（1 ターンのみのオーバーライド）",
+    "sendThrough": "次のメッセージを別のウォームモデルに送る",
+    "clearToDefault": "オーバーライドをクリア（スレッドのデフォルトを使用）"
   },
   "compare": {
     "latest": "最新"
@@ -245,16 +245,16 @@
     "messageDeleted": "メッセージを削除しました",
     "messageNotRestored": "メッセージを元に戻せませんでした。",
     "failed": {
-      "update": null,
-      "delete": null,
-      "noModel": null,
-      "deleteMessage": null,
-      "variant": null,
-      "delve": null,
-      "fork": null,
-      "upload": null
+      "update": "スレッドを更新できませんでした。",
+      "delete": "チャットを削除できませんでした。",
+      "noModel": "読み込む前に、このスレッドのモデルを選んでください。",
+      "deleteMessage": "メッセージは削除されませんでした",
+      "variant": "別の応答を生成できませんでした",
+      "delve": "深掘りに失敗しました",
+      "fork": "分岐に失敗しました",
+      "upload": "アップロードに失敗しました"
     },
-    "untitled": null
+    "untitled": "無題のチャット"
   },
   "chatContent": {
     "noText": "{name} は添付されませんでした。モデルが読み取れるテキストがありません。空のファイルか、スキャン（ページの画像）です。",
@@ -346,132 +346,132 @@
       },
       "entries": {
         "2048": {
-          "title": null,
-          "summary": null
+          "title": "2048 ゲーム",
+          "summary": "4×4 のタイル合体。矢印キーとスワイプ、滑らかな移動、元に戻す、ハイスコア。"
         },
         "snake": {
-          "title": null,
-          "summary": null
+          "title": "スネークゲーム",
+          "summary": "マス目を進むヘビ。矢印キーと WASD、伸びるしっぽ、ハイスコアの保存。"
         },
         "tetris": {
-          "title": null,
-          "summary": null
+          "title": "Tetris",
+          "summary": "本格的なテトロミノゲーム。10×20 のフィールド、SRS 回転、次のピース表示、レベル。"
         },
         "pong": {
-          "title": null,
-          "summary": null
+          "title": "Pong（2 人対戦 + AI）",
+          "summary": "2 本のパドルで打ち合う Pong。AI の切り替え、スピンの物理、10 点先取。"
         },
         "flappy": {
-          "title": null,
-          "summary": null
+          "title": "Flappy Bird クローン",
+          "summary": "タップで羽ばたき、重力、流れてくる土管、やられたときの演出、ハイスコア。"
         },
         "breakout": {
-          "title": null,
-          "summary": null
+          "title": "Breakout / Arkanoid",
+          "summary": "パドルとボール、並んだブロック、パワーアップ、ライフ 3、飛び散るパーティクル。"
         },
         "starfield": {
-          "title": null,
-          "summary": null
+          "title": "宇宙船で飛べるインタラクティブな星空",
+          "summary": "視差のある星、操作できる宇宙船、小惑星の回避、生存スコア。"
         },
         "platformer": {
-          "title": null,
-          "summary": null
+          "title": "横スクロールアクションのステージ（Mario 風）",
+          "summary": "ジャンプの物理、動く足場、コイン、敵の AI、ゴールの旗。"
         },
         "game-of-life": {
-          "title": null,
-          "summary": null
+          "title": "コンウェイのライフゲーム",
+          "summary": "セルオートマトンの実験場。セルを描く、プリセット、速度調整。"
         },
         "boids": {
-          "title": null,
-          "summary": null
+          "title": "Boids の群れシミュレーション",
+          "summary": "分離・整列・結合で動く群れ、マウスが捕食者、調整できるルール。"
         },
         "physics-sandbox": {
-          "title": null,
-          "summary": null
+          "title": "物理サンドボックス",
+          "summary": "ボール・箱・ばねを追加、重力と弾みのスライダー、物体をドラッグ。"
         },
         "ecosystem": {
-          "title": null,
-          "summary": null
+          "title": "生態系 / 捕食者と被食者のシミュレーション",
+          "summary": "草・ウサギ・キツネ、エネルギーと繁殖、個体数のリアルタイムグラフ。"
         },
         "solar-system": {
-          "title": null,
-          "summary": null
+          "title": "太陽系 / N 体重力",
+          "summary": "N 体の軌道、クリックとドラッグで天体を追加、軌跡、時間の早送り。"
         },
         "fluid-sim": {
-          "title": null,
-          "summary": null
+          "title": "2D 流体シミュレーション",
+          "summary": "リアルタイムの流体、ドラッグで染料と速度を注入、粘度のスライダー。"
         },
         "ant-colony": {
-          "title": null,
-          "summary": null
+          "title": "アリの群れとフェロモンによる採餌",
+          "summary": "餌まで続くフェロモンの跡、跡の蒸発、自然に現れる最短経路。"
         },
         "double-pendulum": {
-          "title": null,
-          "summary": null
+          "title": "二重振り子のカオス",
+          "summary": "正確な 2 節の振り子、薄れていく先端の軌跡、カオスの群れの切り替え。"
         },
         "mandelbrot": {
-          "title": null,
-          "summary": null
+          "title": "マンデルブロ集合エクスプローラー",
+          "summary": "フラクタルの拡大と移動、反復回数のスライダー、配色、段階的な描画。"
         },
         "fireworks": {
-          "title": null,
-          "summary": null
+          "title": "パーティクル花火 / 爆発システム",
+          "summary": "クリックで打ち上げ、重力で落ちるパーティクル、軌跡、自動打ち上げ。"
         },
         "sorting-visualizer": {
-          "title": null,
-          "summary": null
+          "title": "ソートアルゴリズムの可視化",
+          "summary": "動く棒グラフ、6 種類のアルゴリズム、比較と交換の色分け、カウンター。"
         },
         "maze-pathfinder": {
-          "title": null,
-          "summary": null
+          "title": "迷路の自動生成と経路探索",
+          "summary": "迷路の生成と A*/BFS での解法をアニメーション表示、始点と終点の選択、カウンター。"
         },
         "raycaster": {
-          "title": null,
-          "summary": null
+          "title": "レイキャスト疑似 3D エンジン",
+          "summary": "Wolfenstein 風の FPS、列ごとのレイキャスト、WASD とミニマップ。"
         },
         "generative-art": {
-          "title": null,
-          "summary": null
+          "title": "ジェネラティブアートスタジオ",
+          "summary": "フローフィールド / 再帰ツリー / 万華鏡の各モード、リアルタイムのスライダー、書き出し。"
         },
         "wireframe-3d": {
-          "title": null,
-          "summary": null
+          "title": "3D ワイヤーフレームエンジン",
+          "summary": "WebGL を使わない 3D: 回転行列、透視投影、図形の選択。"
         },
         "spectrum-analyzer": {
-          "title": null,
-          "summary": null
+          "title": "オーディオスペクトラムアナライザー",
+          "summary": "Web Audio の FFT、マイクまたはファイル、バー / 波形 / 円形 / スペクトログラムの各モード。"
         },
         "drum-machine": {
-          "title": null,
-          "summary": null
+          "title": "ドラムマシン / 16 ステップシーケンサー",
+          "summary": "8 トラックのステップグリッド、合成音、BPM、パターンの保存と読み込み。"
         },
         "pixel-art-editor": {
-          "title": null,
-          "summary": null
+          "title": "ドット絵エディター",
+          "summary": "グリッドのキャンバス、ブラシ・塗りつぶし・スポイト、元に戻す / やり直す、PNG 書き出し。"
         },
         "synth-keyboard": {
-          "title": null,
-          "summary": null
+          "title": "シンセサイザーキーボード",
+          "summary": "QWERTY キーで弾けるシンセ、波形・ADSR・フィルター、和音対応。"
         },
         "whiteboard": {
-          "title": null,
-          "summary": null
+          "title": "ホワイトボードのスケッチアプリ",
+          "summary": "なめらかな手描きペン、図形、複数ページ、元に戻す / やり直す、PNG 書き出し。"
         },
         "markdown-editor": {
-          "title": null,
-          "summary": null
+          "title": "ライブプレビュー付き Markdown エディター",
+          "summary": "2 画面のエディター、HTML のリアルタイム表示、ツールバー、.md/.html 書き出し。"
         },
         "palette-generator": {
-          "title": null,
-          "summary": null
+          "title": "カラーパレットジェネレーター",
+          "summary": "基準色から作る調和配色、固定できる色見本、CSS/JSON 書き出し。"
         },
         "mind-map": {
-          "title": null,
-          "summary": null
+          "title": "マインドマップ / ノードエディター",
+          "summary": "キャンバス上でノードを作成して接続、ラベルの編集、保存と読み込み、書き出し。"
         },
         "ascii-art": {
-          "title": null,
-          "summary": null
+          "title": "ASCII アート変換",
+          "summary": "画像を ASCII に変換、明るさの階調、幅と文字セットの調整、コピーと書き出し。"
         }
       }
     },
@@ -500,30 +500,30 @@
     },
     "promptLabel": "チャレンジのプロンプト",
     "runNeeds": {
-      "models": null,
-      "title": null,
-      "prompt": null
+      "models": "各スロットのモデルを選択",
+      "title": "タイトルを追加",
+      "prompt": "プロンプトを入力"
     },
-    "layoutLabel": null,
+    "layoutLabel": "レイアウト",
     "slot": {
-      "thinkingOff": null,
-      "thinking": null,
-      "fileDeleted": null,
-      "loading": null,
-      "generating": null,
-      "tokens": null,
+      "thinkingOff": "思考オフ",
+      "thinking": "思考: {effort}",
+      "fileDeleted": "ファイルが削除されました",
+      "loading": "読み込み中...",
+      "generating": "生成中...",
+      "tokens": "{count} トークン",
       "effort": {
-        "low": null,
-        "medium": null,
-        "high": null
+        "low": "低",
+        "medium": "中",
+        "high": "高"
       }
     },
     "validation": {
-      "valid": null,
-      "partial": null,
-      "script-error": null,
-      "blank-render": null,
-      "no-html": null
+      "valid": "有効",
+      "partial": "一部のみ",
+      "script-error": "スクリプトエラー",
+      "blank-render": "空白の表示",
+      "no-html": "HTML なし"
     }
   },
   "samplerPanel": {
@@ -555,19 +555,19 @@
     "schemaOk": "スキーマを解析しました。次の応答に適用されます。",
     "panelHint": "スレッドごとの上書き設定です。llama.cpp はすべて適用し、mlx-lm は対応するもの（top_p / top_k / min_p）のみ使用して、残りは無視します。空欄 = バックエンドのデフォルトを使用。",
     "names": {
-      "topP": null,
-      "topK": null,
-      "minP": null,
-      "repeatPenalty": null,
-      "xtcProbability": null,
-      "xtcThreshold": null,
-      "dryMultiplier": null,
-      "seed": null,
-      "mirostatTau": null,
-      "mirostatEta": null,
-      "mirostat": null
+      "topP": "候補の範囲",
+      "topK": "残す上位候補の数",
+      "minP": "最小確率",
+      "repeatPenalty": "繰り返しペナルティ",
+      "xtcProbability": "多様化の確率（XTC）",
+      "xtcThreshold": "多様化のしきい値（XTC）",
+      "dryMultiplier": "繰り返し抑制（DRY）",
+      "seed": "シード",
+      "mirostatTau": "目標の意外さ",
+      "mirostatEta": "調整の速さ",
+      "mirostat": "適応的サンプリング"
     },
-    "more": null
+    "more": "その他: 多様化、繰り返し抑制、適応的サンプリング、JSON スキーマ"
   },
   "kvChip": {
     "revertTooltip": "セッションのデフォルトに戻す",
@@ -576,8 +576,8 @@
     "reloadNote": "切り替えると必要に応じてランタイムが再読み込みされます。",
     "memorySaverTitle": "KV キャッシュを圧縮し、長いチャットを少ないメモリに収めます。生成速度はネイティブより遅くなります。",
     "memorySaver": "メモリ節約",
-    "notInstallable": null,
-    "unavailable": null
+    "notInstallable": "この戦略は現在インストールできません",
+    "unavailable": "利用不可"
   },
   "citations": {
     "sourcesLabel": "出典:",
@@ -595,16 +595,16 @@
   },
   "slashCommands": {
     "menuAriaLabel": "スラッシュコマンド",
-    "clear": null,
-    "thinkOn": null,
-    "thinkOff": null,
-    "toolsOn": null,
-    "toolsOff": null,
-    "model": null,
-    "cancel": null,
-    "exportMd": null,
-    "exportJson": null,
-    "exportTxt": null
+    "clear": "入力中のメッセージと送信前の画像をクリア",
+    "thinkOn": "モデル既定の思考動作を使用",
+    "thinkOff": "このスレッドで直接回答を優先（思考なし）",
+    "toolsOn": "エージェントツールを有効化（Web 検索、コード、計算機、ファイルリーダー）",
+    "toolsOff": "このスレッドのエージェントツールを無効化",
+    "model": "モデルの選択画面を開く",
+    "cancel": "現在の生成を停止",
+    "exportMd": "このスレッドを Markdown でエクスポート",
+    "exportJson": "このスレッドを JSON でエクスポート",
+    "exportTxt": "このスレッドをプレーンテキストでエクスポート"
   },
   "compareView": {
     "slot": {
@@ -635,15 +635,15 @@
     "useModel": "モデルを使用",
     "pickNote": "今は何も読み込みません。比較はモデルを 1 つずつ読み込み、最初にチャットモデルをアンロードするため、各モデルがメモリを共有するのは読み込まれたままのもの（画像・動画・音声モデルと他のアプリ）だけです。",
     "promptLabel": "比較するプロンプト",
-    "pickModelHint": null,
-    "noCachePreview": null,
-    "requestFailed": null,
-    "speculative": null,
-    "draft": null,
-    "accepted": null,
-    "loadSeconds": null,
-    "totalSeconds": null,
-    "loadingModel": null
+    "pickModelHint": "上でモデルを選んでください。",
+    "noCachePreview": "このモデルではキャッシュのプレビューを利用できません。",
+    "requestFailed": "リクエストに失敗しました",
+    "speculative": "デコード: {mode}",
+    "draft": "ドラフトモデル {model}",
+    "accepted": "平均受理 {value}",
+    "loadSeconds": "読み込み {seconds} 秒",
+    "totalSeconds": "合計 {seconds} 秒",
+    "loadingModel": "モデルを読み込み中..."
   },
   "voice": {
     "heardNothing": "音声が聞き取れませんでした。マイクに近づいてもう一度お試しください。",
@@ -690,7 +690,7 @@
     "end": "通話を終了",
     "meta": "音声: {voice}",
     "headphones": "割り込むにはヘッドホンがおすすめです",
-    "changeVoice": "音声設定で変更"
+    "changeVoice": "「ボイス」で変更"
   },
   "emptyBanner": {
     "welcomeTitle": "ChaosEngineAI チャットへようこそ",
@@ -748,7 +748,7 @@
       "deny": "却下",
       "edit": "チャットで編集",
       "frames": "{count} フレーム",
-      "length": null,
+      "length": "長さ {seconds} 秒",
       "fps": "{fps} fps",
       "steps": "{count} ステップ",
       "variations": "{count} テイク",
@@ -836,7 +836,7 @@
     "title": "チャットの音声: 読み上げ、通話、音声入力に使う声",
     "noFallback": "未設定",
     "changeFor": "{use}を変更",
-    "openStudio": "ボイススタジオを開く",
+    "openStudio": "音声スタジオを開く",
     "voicesInChat": "チャットのボイス",
     "readAloud": "読み上げ",
     "calls": "通話",
@@ -850,18 +850,18 @@
     }
   },
   "launchSummary": {
-    "nativeF16": null,
-    "strategyBits": null,
-    "bits": null,
-    "ctx": null,
-    "max": null,
-    "temp": null,
-    "fusedAttention": null,
-    "speculative": null,
-    "speculativeLower": null,
-    "ddtree": null,
-    "vision": null,
-    "seed": null
+    "nativeF16": "ネイティブ f16",
+    "strategyBits": "{strategy} {value} ビット",
+    "bits": "{value} ビット",
+    "ctx": "コンテキスト {value}",
+    "max": "最大 {value}",
+    "temp": "温度 {value}",
+    "fusedAttention": "融合アテンション",
+    "speculative": "投機的デコーディング",
+    "speculativeLower": "投機的デコーディング",
+    "ddtree": "DDTree {value}",
+    "vision": "ビジョン",
+    "seed": "シード {value}"
   },
   "engineStopped": {
     "message": "{name} の動作が停止し、読み込みが解除されました。",
@@ -871,26 +871,26 @@
     "silent": "モデルから長い間何も届かなかったため、返答を終了しました。",
     "cut": "返答が終わる前にバックエンドとの接続が切れました。",
     "notSaved": "チャットを保存できません。ディスクがいっぱいの可能性があります。アプリを閉じる前に空き容量を増やしてください。",
-    "notSent": null,
-    "other": null,
-    "noModel": null,
-    "offline": null,
-    "offlineNotStarted": null,
-    "restartFailed": null
+    "notSent": "バックエンドが応答していないため、メッセージは送信されませんでした。アプリが再接続したら、もう一度送信してください。",
+    "other": "チャットエラー: {detail}",
+    "noModel": "モデルが読み込まれていません。モデルを選択して、もう一度お試しください。",
+    "offline": "バックエンドが応答していないため、このメッセージはモデルに届きませんでした。ページ上部の通知が消えたら、もう一度送信してください。",
+    "offlineNotStarted": "バックエンドが応答していないため、このメッセージはモデルに届きませんでした。バックエンドを再起動できませんでした: {error}",
+    "restartFailed": "API サービスを再起動できませんでした: {error}"
   },
   "runtimeValue": {
-    "olderTurn": null,
-    "tensorfoldMemory": null,
-    "tensorfoldFailed": null,
-    "noDraft": null,
-    "off": null,
-    "speculative": null,
-    "ngram": null,
-    "ddtreeFellBack": null
+    "olderTurn": "不明（以前のターン）",
+    "tensorfoldMemory": "このコンテキスト長では TensorFold のメモリが足りないため、標準の MLX で実行しました",
+    "tensorfoldFailed": "TensorFold を起動できなかったため、標準の MLX で実行しました",
+    "noDraft": "リクエスト済み、対応するドラフトモデルなし",
+    "off": "オフ",
+    "speculative": "投機的デコーディング",
+    "ngram": "N-gram ドラフト",
+    "ddtreeFellBack": "DDTree をリクエスト、DFlash にフォールバック"
   },
   "runtimeWarning": {
-    "noDraft": null,
-    "ran": null,
-    "ranStandard": null
+    "noDraft": "{requested} をリクエストしましたが、対応するドラフトモデルがありません",
+    "ran": "{requested} をリクエストしましたが、{actual} で実行しました",
+    "ranStandard": "{requested} をリクエストしましたが、標準のデコードで実行しました"
   }
 }

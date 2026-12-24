@@ -246,7 +246,7 @@
     "messageNotRestored": "The message could not be put back.",
     "failed": {
       "update": "Failed to update thread.",
-      "delete": "Failed to delete session.",
+      "delete": "Failed to delete the chat.",
       "noModel": "Choose a model for this thread before loading it.",
       "deleteMessage": "The message was not deleted",
       "variant": "Variant generation failed",

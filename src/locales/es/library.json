@@ -168,7 +168,7 @@
       "pendingTitle": "Estimación de RAM/VRAM pendiente hasta conocer el tamaño de los pesos del modelo."
     },
     "hero": {
-      "openStudio": "Abrir Studio"
+      "openStudio": "Abrir Estudio"
     },
     "filter": {
       "searchPlaceholder": "Buscar FLUX, SDXL, proveedor, tarea, etiquetas, licencia...",
@@ -209,7 +209,7 @@
       "settings": "Configuración"
     },
     "trackedOnly": {
-      "tooltip": "En seguimiento upstream — el uso en Studio aún no está conectado para esta familia. La entrada del catálogo es solo informativa; descargarla no desbloquea Studio.",
+      "tooltip": "En seguimiento upstream — el uso en el Estudio aún no está conectado para esta familia. La entrada del catálogo es solo informativa; descargarla no desbloquea el Estudio.",
       "badge": "Seguimiento upstream"
     },
     "sortLabel": {
@@ -227,7 +227,7 @@
       "openModelCard": "Abrir ficha del modelo"
     },
     "hero": {
-      "openStudio": "Abrir Studio"
+      "openStudio": "Abrir Estudio"
     },
     "filter": {
       "searchPlaceholder": "Buscar LTX, Wan, Mochi, proveedor, etiquetas...",
@@ -339,11 +339,11 @@
       "bestFit": "Mejor opción",
       "bestFitTitle": "La mejor opción de esta familia para esta máquina: la versión más reciente que cabe con holgura.",
       "estimated": "estimado",
-      "estimatedNote": null,
+      "estimatedNote": "Estimado a partir del tamaño del modelo; no medido.",
       "estimatedShort": "est.",
       "fits": "Cabe",
       "measured": "medido",
-      "measuredNote": null,
+      "measuredNote": "Medido en una ejecución real en este tipo de equipo.",
       "numbers": "Necesita unos {need} GB de los {usable} GB utilizables en esta máquina.",
       "tight": "Justo",
       "unknown": "No para esta máquina",
@@ -432,12 +432,12 @@
       },
       "favourite": "Favorito",
       "searchPlaceholderHub": "Busca modelos aquí y en Hugging Face, o pega owner/repo o un enlace de huggingface.co...",
-      "newThreadShort": null,
+      "newThreadShort": "Chatear",
       "scan": {
         "again": "Volver a buscar",
         "running": "Buscando...",
         "done": "Búsqueda terminada: {total, plural, one {# modelo de chat} other {# modelos de chat}} en disco, {added} nuevos, {gone} que ya no están.",
-        "away": "Ahora no se puede abrir {folder}, así que no {count, plural, one {aparece el modelo que se encontró} other {aparecen los # modelos que se encontraron}} allí. Vuelve a conectar la unidad o cambia la carpeta en Configuración."
+        "away": "Ahora no se puede abrir {folder}, así que no {count, plural, one {aparece el modelo que se encontró} other {aparecen los # modelos que se encontraron}} allí. Vuelve a conectar la unidad o cambia la carpeta en Preferencias."
       },
       "subtitleSearch": "{shown} de {total, plural, one {# modelo} other {# modelos}} aquí · {hub, plural, one {# repositorio} other {# repositorios}} en Hugging Face · instalados: {installed} · {size} en disco"
     },
@@ -463,7 +463,7 @@
         "downloads": "Descargas",
         "likes": "Me gusta",
         "updated": "Actualizado",
-        "bestShort": null
+        "bestShort": "Mejor tamaño"
       },
       "onDisk": "en disco",
       "noDetails": "Aún no hay detalles.",
@@ -565,22 +565,22 @@
     "released": "Publicado {date}"
   },
   "size": {
-    "unknown": null,
-    "onDisk": null,
-    "download": null,
-    "weights": null,
-    "withCompanions": null,
-    "fullRepo": null,
-    "peak": null
+    "unknown": "Desconocido",
+    "onDisk": "{size} en disco",
+    "download": "Descarga de {size}",
+    "weights": "{size} de pesos",
+    "withCompanions": "Modelo de {size} GB + complementos",
+    "fullRepo": "Repositorio completo: {size}",
+    "peak": "pico de ~{size}"
   },
   "sourceKind": {
-    "file": null,
-    "directory": null,
-    "hfCache": null
+    "file": "Archivo",
+    "directory": "Directorio",
+    "hfCache": "Caché de HF"
   },
   "familyDetail": {
-    "params": null,
-    "memory": null,
-    "context": null
+    "params": "{n}B parámetros",
+    "memory": "~{n} GB de RAM",
+    "context": "Contexto de {n}"
   }
 }

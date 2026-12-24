@@ -54,7 +54,7 @@
       "stop": "停止",
       "noneRunning": "沒有執行中的程序"
     },
-    "lastUpdated": null
+    "lastUpdated": "後端沒有回應。上次更新：{time}。"
   },
   "hardwareFit": {
     "title": "硬體適配",
@@ -66,7 +66,7 @@
   },
   "activityFeed": {
     "title": "活動摘要",
-    "subtitle": null,
+    "subtitle": "應用程式最近做了什麼，最新的在最前面。",
     "now": "剛剛"
   },
   "activity": {
@@ -79,8 +79,8 @@
     },
     "backendReadiness": {
       "title": "後端就緒狀態",
-      "ready": null,
-      "missing": null
+      "ready": "對話引擎已就緒",
+      "missing": "尚未就緒：{missing}"
     },
     "download": {
       "finished": "下載完成",

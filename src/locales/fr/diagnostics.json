@@ -3,14 +3,14 @@
   "subtitleSnapshot": "Instantané système pour le diagnostic. Copiez le markdown pour le partager avec le support en cas de problème.",
   "accelerators": {
     "title": "Accélérateurs",
-    "subtitle": null,
-    "subtitleWindows": null
+    "subtitle": "Accélérations optionnelles pour l'inférence d'image, de vidéo et de chat.",
+    "subtitleWindows": "Accélérations optionnelles pour l'inférence d'image, de vidéo et de chat, et pont WSL."
   },
   "diskUsage": {
     "title": "Utilisation du disque",
     "subtitle": "Quels repos de modèles occupent l'espace, pour savoir quoi supprimer.",
-    "topTitle": null,
-    "topHint": null,
+    "topTitle": "Plus gros dossiers de modèles",
+    "topHint": "Liste les 20 plus gros dossiers de modèles de vos répertoires de modèles.",
     "scanning": "Analyse…",
     "rescan": "Réanalyser",
     "scan": "Analyser l'utilisation du disque",

@@ -2078,7 +2078,7 @@
     "reload": "Reload",
     "shot": {
       "lock": "Lock this shot",
-      "lockedNote": "Locked shots are skipped by Make shots.",
+      "lockedNote": "This shot is locked. Unlock it to change or make it.",
       "menu": {
         "import": "Import footage"
       },
@@ -2362,7 +2362,7 @@
         "capRequest": "Shots are at most {n} s, as asked.",
         "confirmBody": "{n, plural, one {# shot has takes and leaves} other {# shots have takes and leave}} the board. Undo brings them back.",
         "discard": "Discard",
-        "replaceNote": "These replace the {n, plural, one {# shot} other {# shots}} on the board; with Keep prompts, shot 1 keeps the prompts of today's shot 1 and so on. Undo brings the old shots back.",
+        "replaceNote": "These replace the {n, plural, one {# shot} other {# shots}} on the board. Shot 1 keeps the prompts of today's shot 1, and so on. Undo brings the old shots back.",
         "title": "Cut plan: {n, plural, one {# shot} other {# shots}} over {time}",
         "use": "{n, plural, one {Use this shot} other {Use these # shots}}",
         "useSinging": "{n, plural, one {Use this shot and give it its vocal} other {Use these # shots and give each its vocal}}"

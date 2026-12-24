@@ -150,7 +150,7 @@ export function ShotEditorDrawer({
   const hold = useLeadHold();
   const blocked = busy || batchRunning || shot.locked || dirty || hold !== null;
   const blockedTitle = hold ? hold : shot.locked
-    ? t("board.shot.lockedNote", { defaultValue: "Locked shots are skipped by Make shots." })
+    ? t("board.shot.lockedNote", { defaultValue: "This shot is locked. Unlock it to change or make it." })
     : dirty
       ? t("board.editor.saveFirst", { defaultValue: "Save your changes first." })
       : undefined;

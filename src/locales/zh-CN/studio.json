@@ -25,7 +25,7 @@
       "phaseDiffusing": "正在扩散 {count, plural, other {# 张图像}}",
       "phaseDecoding": "正在解码像素",
       "phaseSaving": "正在保存到输出图库",
-      "settings": "设置",
+      "settings": "首选项",
       "stepsCount": "{count, plural, other {# 步}}",
       "seedValue": "种子 {seed}",
       "generatedCount": "本次运行生成了 {count} 张图像。点击缩略图可查看其他结果。",
@@ -49,7 +49,7 @@
       "update": "更新 mflux 引擎",
       "install": "安装 mflux 引擎"
     },
-    "checkingModels": null
+    "checkingModels": "正在检查模型…"
   },
   "video": {
     "negativePrompt": "反向提示词",
@@ -125,9 +125,9 @@
     "restartBackendToActivate": "重启后端以激活",
     "installing": "安装中...",
     "installGpuRuntime": "安装 GPU 运行时",
-    "gpuRuntimeNeed": null,
-    "gpuRuntimeDetails": null,
-    "gpuRuntimeParts": null
+    "gpuRuntimeNeed": "生成图像需要图像引擎（约 2.5 GB）。它只需安装一次，存放在你自己的文件夹中，应用更新后仍会保留。",
+    "gpuRuntimeDetails": "详情",
+    "gpuRuntimeParts": "图像引擎包括 torch、diffusers、accelerate 和 transformers。如果引擎是在应用运行期间安装的，点击“重启后端”即可识别。"
   },
   "imageStudio": {
     "generateTitle": {
@@ -155,7 +155,7 @@
       "completeMessage": "{name} 已完成下载。已安装模型扫描将自动刷新。",
       "notInstalledMessage": "{name} 尚未安装。",
       "huggingFace": "Hugging Face",
-      "settings": "设置",
+      "settings": "首选项",
       "technicalDetails": "技术细节",
       "pause": "暂停",
       "cancel": "取消",
@@ -335,7 +335,7 @@
       "busy": "繁忙…",
       "dangerLevel": "此配置很可能导致后端崩溃。请查看警告后在运行估算中勾选“仍然运行”，或降低分辨率/帧数/模型。",
       "lipSyncLength": "口型同步需要 {min} 到 {max} 秒的片段。请更改片段长度。",
-      "noneInstalled": null
+      "noneInstalled": "没有安装视频模型。"
     },
     "generateTitle": "开始生成此视频片段。",
     "memory": {
@@ -595,7 +595,7 @@
       "empty": "已保存的生成、过滤器和快速复用操作"
     },
     "actions": {
-      "openStudio": null
+      "openStudio": "打开工作室"
     },
     "toolbar": {
       "searchPlaceholder": "提示词、模型、运行时备注",
@@ -732,12 +732,12 @@
       "thisModel": "此模型"
     },
     "trackedFamily": {
-      "provider": null,
-      "imageHeadline": null,
-      "videoHeadline": null,
-      "imageSummary": null,
-      "videoSummary": null,
-      "updated": null
+      "provider": "社区",
+      "imageHeadline": "社区及跟踪的图像模型",
+      "videoHeadline": "精选目录之外跟踪的视频模型",
+      "imageSummary": "ChaosEngineAI 跟踪的其他图像模型",
+      "videoSummary": "ChaosEngineAI 跟踪的其他视频模型",
+      "updated": "已跟踪"
     }
   },
   "voice": {
@@ -750,8 +750,8 @@
       "checkedOkAt": "已安装，检查通过（{time}）",
       "troubleshoot": "故障排除",
       "reinstallSmall": "重新安装",
-      "progressStep": null,
-      "progressLabel": null,
+      "progressStep": "{step}（第 {index} 步，共 {total} 步）· {percent}%",
+      "progressLabel": "语音设置进度",
       "waiting": "正在等待当前的语音或转写完成。较长的转写可能需要很多分钟。"
     },
     "models": {
@@ -892,7 +892,7 @@
     },
     "voices": {
       "addChinese": "添加普通话语音",
-      "listTitle": "声音",
+      "listTitle": "语音",
       "designCard": "设计一个语音",
       "moreCard": "获取更多语音",
       "filter": "显示",
@@ -910,7 +910,7 @@
       },
       "designRowDetail": "任意语言。每次运行都根据你的描述生成新语音。",
       "kindDesign": "设计",
-      "noneCloned": "还没有克隆语音。请使用上方的“新建克隆语音”。",
+      "noneCloned": "还没有克隆语音。请使用上方的“新建克隆声音”。",
       "stopSample": "停止 {name} 的试听",
       "useInSpeak": "在朗读中使用",
       "badge": {
@@ -930,7 +930,7 @@
       "kokoroMissing": "Kokoro 快速语音尚未安装。请在“语音设置 > 选择组件”中勾选（约 330 MB）。",
       "openModels": "打开语音模型",
       "macOnlyHidden": "适用于 Apple Silicon Mac 的语音模型的 {count} 个语音未列出：它们无法在这台电脑上运行。",
-      "openLanguage": null,
+      "openLanguage": "{language}：{count, plural, other {# 种语音}}",
       "designMacOnly": "设计声音需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。",
       "backupNoteVoice": "如果所选语音无法朗读（模型未下载或加载失败），将改由备用语音 {name} 朗读，并在对话中说明。",
       "backupNoteNone": "未设置备用语音：如果所选语音无法朗读，朗读和通话会显示错误，而不会切换语音。",
@@ -1108,8 +1108,8 @@
       "speedNeedsFfmpeg": "调整此语音的语速需要 ffmpeg，但它尚未安装。请在“首选项 > 加速器”中安装。",
       "pitchNeedsFfmpeg": "调整音高需要 ffmpeg，但它尚未安装。请在“首选项 > 加速器”中安装。",
       "recent": "最近的片段",
-      "emptyTakes": null,
-      "emptyRunning": null,
+      "emptyTakes": "你的片段会显示在这里。输入文字并点击“生成音频”；每个片段也会保存到“资料库”。",
+      "emptyRunning": "完成后，片段会显示在这里。",
       "can": {
         "speed": "语速",
         "style": "风格",
@@ -1124,7 +1124,7 @@
       "summarySeed": "种子 {n}",
       "summaryRandomSeed": "随机种子",
       "summaryGuidance": "紧贴样本 {n}",
-      "noVoiceYet": null,
+      "noVoiceYet": "还没有可用来朗读的语音：语音设置中没有选择快速语音，也没有下载自然语音模型。请下载自然语音模型，或在“语音设置 > 选择组件”中勾选快速语音（约 330 MB）。",
       "modelsNeed": "这些声音需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。",
       "needsMacOrNvidia": "需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。"
     },
@@ -1142,8 +1142,8 @@
     "studio": {
       "title": "语音工作室",
       "openModels": "打开语音模型",
-      "voicesTask": null,
-      "library": null
+      "voicesTask": "语音",
+      "library": "资料库"
     },
     "savedToLibrary": "已保存到资料库",
     "saveToLibrary": "保存到资料库",
@@ -1343,7 +1343,7 @@
       "quickNoteAddon": "Kokoro 是语音运行时的附加组件。速度快，小于 1 GB，仅保证速度。{count} 种语音，覆盖 {languages} 种语言。",
       "cloneVoice": "克隆语音",
       "cloneVoiceDetail": "使用 10 到 20 秒的录音。你需要先确认授权。",
-      "cloneVoiceOpen": null
+      "cloneVoiceOpen": "打开“语音”"
     },
     "chatCalls": {
       "cost": "首次音频 {warm} s（冷启动 {cold} s），{memory} GB",
@@ -1486,10 +1486,10 @@
       "someMissing": "语音设置:部分任务仍需下载。点击打开并安装",
       "readyChip": "语音设置就绪",
       "partFor": {
-        "kokoro": null,
-        "chinese": null,
-        "speech-gpu": null,
-        "stt-gpu": null
+        "kokoro": "用于朗读对话回复和语音通话的快速语音。只能调整语速。",
+        "chinese": "为快速语音添加普通话。",
+        "speech-gpu": "在 NVIDIA GPU 上运行自然语音模型：语音更逼真，并可克隆语音或用文字描述新语音。",
+        "stt-gpu": "在 NVIDIA GPU 上运行较大的听写模型，让语音转文字更准确。"
       }
     },
     "errorActions": {
@@ -1506,19 +1506,19 @@
       "retry": "重试"
     },
     "wav": {
-      "notWav": null,
-      "mono16": null,
-      "noAudio": null,
-      "rates": null
+      "notWav": "不是 WAV 文件。",
+      "mono16": "仅支持单声道 16 位 WAV。",
+      "noAudio": "该 WAV 文件没有音频数据。",
+      "rates": "各部分的采样率不同。"
     }
   },
   "residentChatModelNote": "已加载的聊天模型占用了其中约 {gb} GB 内存；卸载它即可释放这部分内存。",
-  "residentChatModelsNote": null,
+  "residentChatModelsNote": "{count} 个已加载的聊天模型占用了其中约 {gb} GB 内存；卸载它们即可释放。",
   "mediaStudioBoosters": {
     "title": "性能增强",
     "forModel": "适用于 {model}",
     "selectedModelFallback": "所选模型",
-    "failed": null
+    "failed": "安装命令以错误代码退出。"
   },
   "torchUpgradePill": {
     "attempt": {
@@ -1598,7 +1598,7 @@
   },
   "advice": {
     "betterTight": "更好，但这里偏紧：{model}。",
-    "betterOptions": null,
+    "betterOptions": "更好的选择：{count} 个",
     "wordsOnly": "仅文字：无法使用你的图片",
     "takesLook": "接收图片：保持角色外观（最多 {max} 张）",
     "takesRedraw": "接收一张图片并重绘：不会把角色带入新场景",
@@ -1797,7 +1797,7 @@
       "random": "随机"
     },
     "lyricsModelAdvice": "{name} 常常不会唱出歌词。ACE Music V1 Flash 会唱：请在“音乐 > 模型”中安装它及其资源包。",
-    "lyricsModelAdviceReady": null,
+    "lyricsModelAdviceReady": "{name} 常常不会唱出歌词。ACE Music V1 Flash 会唱。",
     "artistWarning": "写出艺术家的名字可能会生成其风格的仿作。请改为描述声音本身。",
     "cancel": "取消",
     "cancelling": "正在取消…",
@@ -1889,8 +1889,8 @@
       "needDownload": "请从“音乐模型”下载 {name}（约 {size} GB）。请先在 Hugging Face 上接受许可证。",
       "needTextEncoder": "音效模型缺少文本编码器。请从“音乐模型”重新下载。",
       "needPack": "音效还需要一个小型组件包（约 1 GB）。请从“音乐模型”安装。",
-      "needPackCuda": "音效还需要包含 NVIDIA 版 PyTorch 的软件包（约 {size} GB）。请在“音乐与音频模型”中安装。",
-      "needLicenceStableAudio3": "{name} 要求你先接受其许可证以及其文本编码器的 Gemma 条款。请打开“音乐与音频模型”阅读。",
+      "needPackCuda": "音效还需要包含 NVIDIA 版 PyTorch 的软件包（约 {size} GB）。请在“音乐模型”中安装。",
+      "needLicenceStableAudio3": "{name} 要求你先接受其许可证以及其文本编码器的 Gemma 条款。请打开“音乐模型”阅读。",
       "prompt": "描述这个声音",
       "placeholder": "沉重的木门吱呀作响地打开，近距离麦克风",
       "english": "英文效果最好。适合音效和循环音频，不适合歌曲或语音。",
@@ -1920,7 +1920,7 @@
       "title": "需要复制音乐模型的文件",
       "why": "这台电脑不允许从已下载的模型文件创建指向音乐文件夹的链接，因此需要复制 {count} 个文件（{size} GB）。这会占用额外磁盘空间，且只需进行一次。",
       "wayDeveloper": "打开开发人员模式（Windows 设置 > 系统 > 开发者选项），即可允许创建链接。",
-      "wayFileSystem": null,
+      "wayFileSystem": "此文件系统不支持链接（例如 exFAT 或 FAT32 驱动器），请将模型缓存放在支持链接的驱动器上。",
       "waySameDrive": "或者将模型缓存放在与应用数据相同的磁盘（{targetDrive}）上。",
       "button": "立即复制（{size} GB，约 {minutes} 分钟）",
       "resume": "重新复制（{size} GB，约 {minutes} 分钟）",
@@ -1940,7 +1940,7 @@
       "useDefault": "使用默认值",
       "note": "同时会在此文件夹保存一份以标题命名的副本。",
       "libraryOnly": "仅音乐库",
-      "change": null
+      "change": "更改…"
     },
     "aceMusicTime": "此时间由 ACE Music 的开发者在 M5 Max 上测得。其他 Mac 需要更长时间，有些要十倍以上。"
   },
@@ -2063,11 +2063,11 @@
       "takeClip": "镜头 {shot}，版本 {take}：视频片段",
       "otherProjects": "其他项目和图库",
       "titleNamed": "镜头 {n}：{title}",
-      "endFrameNone": null,
-      "endFrameSet": null,
-      "unsaved": null,
-      "vocalNone": null,
-      "vocalSet": null
+      "endFrameNone": "无：片段在动作自然结束处结束",
+      "endFrameSet": "已设置：片段在这张图片上结束",
+      "unsaved": "尚未保存",
+      "vocalNone": "无：普通片段",
+      "vocalSet": "已附加：口型会跟随人声"
     },
     "loading": "正在加载项目…",
     "makeOne": "制作此镜头",
@@ -2078,7 +2078,7 @@
     "reload": "重新加载",
     "shot": {
       "lock": "锁定此镜头",
-      "lockedNote": "“制作镜头”会跳过已锁定的镜头。",
+      "lockedNote": "此镜头已锁定。解锁后才能修改或制作。",
       "menu": {
         "import": "导入素材"
       },
@@ -2272,7 +2272,7 @@
       "removeColour": "删除颜色 {colour}",
       "use": {
         "auto": "自动",
-        "autoBody": null,
+        "autoBody": "在角色有图片之前，如果静帧模型支持，就作为参考图使用；否则以文字形式写入提示词。",
         "off": "关闭",
         "offBody": "在此保留风格，但不影响镜头。",
         "words": "始终以文字形式",
@@ -2321,7 +2321,7 @@
       "lockedShot": "此镜头已锁定。请在“镜头”步骤中解锁后再修改。",
       "noPrompt": "还没有图片提示词。",
       "noSong": "在音乐视频中，于“镜头”步骤添加一首歌曲，即可在底部看到它的段落。",
-      "openCast": "在角色表中编辑",
+      "openCast": "在“角色”中编辑",
       "orderAll": "为所有镜头排序",
       "orderThese": "为这 {n} 个排序",
       "orderTitle": "根据卡片的位置设定影片的镜头顺序：从左到右，再从上到下。撤销可恢复。",
@@ -2338,9 +2338,9 @@
       "variationsHint": "“变体”会显示这个镜头的所有版本。",
       "morePictures": "更多图片…",
       "moreClips": "更多片段…",
-      "keys": null,
-      "orderNeedsTwo": null,
-      "orderSame": null
+      "keys": "快捷键",
+      "orderNeedsTwo": "至少需要两个镜头",
+      "orderSame": "已经是画板上的顺序"
     },
     "pause": {
       "pause": "暂停",
@@ -2362,7 +2362,7 @@
         "capRequest": "每个镜头最长 {n} s，符合要求。",
         "confirmBody": "{n, plural, other {# 个镜头有版本，将离开画板。}}撤销可将其恢复。",
         "discard": "放弃",
-        "replaceNote": "这些镜头将替换画板上的 {n, plural, other {# 个镜头}}；选择“保留提示词”时，镜头 1 会保留今天镜头 1 的提示词，依此类推。撤销可恢复旧镜头。",
+        "replaceNote": "这些镜头将替换画板上的 {n, plural, other {# 个镜头}}。镜头 1 会保留当前镜头 1 的提示词，依此类推。撤销可恢复旧镜头。",
         "title": "剪辑计划：{n, plural, other {# 个镜头}}，共 {time}",
         "use": "{n, plural, other {使用这 # 个镜头}}",
         "useSinging": "{n, plural, other {使用这 # 个镜头，并为每个镜头分配人声}}"
@@ -2546,7 +2546,7 @@
         "stopped": "已停止",
         "inProgress": "进行中"
       },
-      "metaLength": null
+      "metaLength": "{shots, plural, other {# 个镜头}} · {length} · {format}"
     },
     "deleteBody": "{name} 以及其文件夹中的所有版本、静态图和声音都将被删除。此操作无法撤销。",
     "deleteFailed": "无法删除该项目。",
@@ -2591,13 +2591,13 @@
         "safe": "{model}：{seconds} 秒片段的内存峰值约为 {peak} GB。可以运行。",
         "tight": "{model}：{seconds} 秒片段的内存峰值约为 {peak} GB。已接近此电脑的极限。",
         "wontfit": "{model}：{seconds} 秒片段的内存峰值约为 {peak} GB。此电脑无法运行。",
-        "estimated": "“适配”“紧张”和“无法运行”均为估算；每种尺寸仍可选择。"
+        "estimated": "“可以”“勉强”和“放不下”均为估算；每种尺寸仍可选择。"
       }
     },
     "openNamed": "打开 {name}",
     "moreActionsFor": "{name} 的更多操作",
     "editOwn": "编辑我自己的文件",
-    "yours": null
+    "yours": "你的项目"
   },
   "storyboard": {
     "cancel": "取消",
@@ -2700,7 +2700,7 @@
       "shapeLine": "{shape} · {width} × {height} px,按概览中的设置。",
       "changeShape": "以其他画幅导出",
       "reframeWarn": "换一种画幅会改变整部影片:镜头在导出时重新构图而不是重新生成,所以每个画面的边缘会被裁掉或补边。",
-      "changed": null
+      "changed": "影片在此次导出后有更改。请重新导出以包含这些更改。"
     },
     "importAudio": "导入音频",
     "importAudioPath": "音频文件路径",
@@ -2885,7 +2885,7 @@
       "firstRun": "选一个音乐模型开始。{name}（{size}，{licence}）适合这台电脑。",
       "firstRunAction": "下载 {name}",
       "installed": "还没有安装音乐模型。请从可用模型中选一个下载。",
-      "filmPick": null
+      "filmPick": "{film} 使用 {name}（{size}，{licence}）制作音乐。"
     },
     "filter": {
       "commercialOnly": "可商用",
@@ -2990,8 +2990,8 @@
         "unknown": "未知",
         "link": "来源"
       },
-      "ready": null,
-      "details": null
+      "ready": "就绪",
+      "details": "详情"
     }
   },
   "galleryProject": {
@@ -3049,7 +3049,7 @@
     "extrasStems": "音频轨道导出为文件"
   },
   "overview": {
-    "cast": "{n, plural, =0 {没有角色} other {角色表中有 # 个}}",
+    "cast": "{n, plural, =0 {没有角色} other {角色 # 个}}",
     "noSound": "还没有声音",
     "sheet": "镜头",
     "sound": "{n, plural, other {# 个音效片段}}",
@@ -3066,7 +3066,7 @@
     },
     "goToShotLabel": "转到镜头 {n}",
     "goToShot": "转到镜头",
-    "progressLength": null
+    "progressLength": "{shots, plural, other {# 个镜头}} · {clips} 个有片段 · {stills} 个仅有静帧 · {stale} 个已过期 · {length}"
   },
   "picker": {
     "adding": "正在添加图片…",
@@ -3076,10 +3076,10 @@
     "notPicture": "请选择 PNG、JPEG 或 WebP 图片。",
     "pastePath": "改为粘贴路径",
     "pathLabel": "图片路径",
-    "searchGallery": "搜索图片库",
-    "shotPicture": null,
+    "searchGallery": "搜索图像图库",
+    "shotPicture": "镜头 {shot} · 图片 {picture}",
     "source": {
-      "gallery": "图片库",
+      "gallery": "图像图库",
       "shot": "来自镜头",
       "computer": "本机"
     },
@@ -3120,7 +3120,7 @@
     },
     "tabsLabel": "项目",
     "settings": {
-      "onOverview": null
+      "onOverview": "概览中的影片设置"
     }
   },
   "templates": {
@@ -3135,7 +3135,7 @@
     "musicVideo": "音乐视频",
     "editor": "编辑我自己的文件",
     "blankMeta": "在概览中规划镜头",
-    "blankNote": "打开概览,在那里写简报并选择镜头列表:预告片、对话场景、音乐视频或自由。"
+    "blankNote": "打开概览，在那里写简介并选择镜头列表：预告片、对话场景、音乐视频或自由。"
   },
   "voicePicker": {
     "automatic": "无声音（自动）",
@@ -3386,11 +3386,11 @@
       "label": "保存到 {path}",
       "change": "更改文件夹…",
       "reset": "使用默认",
-      "group": null,
-      "defaultSummary": null
+      "group": "输出",
+      "defaultSummary": "视频文件夹"
     },
     "header": {
-      "gallery": null
+      "gallery": "图库"
     }
   },
   "guide": {
@@ -3536,7 +3536,7 @@
   },
   "imageUpscale": {
     "action": "放大…",
-    "upscaleThis": null,
+    "upscaleThis": "放大此图像",
     "actionFile": "放大图像…",
     "title": "放大图像",
     "intro": "生成更大、更清晰的副本，并保存到图库。原图保持不变。",
@@ -3559,7 +3559,7 @@
     "madeFrom": "{width} x {height} 的 {scale} 倍",
     "engineMissing": "放大功能在 {engine} 引擎上运行，该引擎尚未安装。",
     "engineNoBuild": "放大功能在 {engine} 上运行，而应用无法在这台电脑上安装它。{reason}",
-    "engineDetails": null
+    "engineDetails": "详情"
   },
   "viewer": {
     "open": "放大查看",
@@ -3901,7 +3901,7 @@
       "exportedPart": "已导出，缺少 {n} 个",
       "making": "制作中",
       "paused": "已暂停",
-      "noBrief": null
+      "noBrief": "还没有简介"
     },
     "cast": {
       "add": "添加角色",
@@ -3920,7 +3920,7 @@
       "noStyle": "未选择风格",
       "none": "还没有角色。让写作助手提议，或自己添加。没有角色的影片也可以。",
       "noneSkipped": "这部影片没有角色。随时可以添加。",
-      "nothingNew": "写作助手没有找到演员表中还没有的角色。",
+      "nothingNew": "写作助手没有找到“角色”中还没有的人物。",
       "ownTitle": "添加 {name} 的图片",
       "pickOne": "选一张。如果都不合适，修改文字后再生成。",
       "pickedNote": "已选。有 {name} 的每个镜头都使用这张图片。",
@@ -3931,7 +3931,7 @@
       "remove": "移除 {name}",
       "skip": "不加角色继续",
       "suggest": "根据简介提议角色",
-      "title": "演员表",
+      "title": "角色",
       "unnamed": "未命名角色",
       "unnamedPlace": "未命名地点",
       "when": "在写镜头之前确定，镜头才能使用它们。",
@@ -3994,7 +3994,7 @@
       "inUse": "用在影片中",
       "openLarge": "放大查看 {name}",
       "dropHint": "把图片拖到这里或粘贴到这里，即可作为自己的图片添加。",
-      "noWriterLoaded": "尚未加载聊天模型。在“概览”的“写作模型”中或在“聊天”中加载一个，就能开始写了。"
+      "noWriterLoaded": "尚未加载聊天模型。在“概览”的“写作模型”中或在“对话”中加载一个，就能开始写了。"
     },
     "shots": {
       "shotN": "镜头 {n}",
@@ -4046,7 +4046,7 @@
         "segment": "镜头 {n}：{seconds} 秒",
         "stuckShort": "每个镜头都已是最长（{cap} 秒）。添加或延长一个镜头，让影片更长。",
         "clipsChange": "{n, plural, other {分配会改变 # 个已有片段的镜头的时长：之后请重新制作它们的片段。}}",
-        "made": null
+        "made": "（已生成 {n} 秒）"
       },
       "needBrief": "请先在概览中写几句关于影片的话。",
       "writingShots": "正在写镜头…",
@@ -4068,10 +4068,10 @@
       "fromShot": "接续镜头 {n}",
       "uncast": "{names} 出现在 {n} 个镜头里，但不在角色里，所以不同镜头里的脸可能会变。",
       "uncastAdd": "{count, plural, other {加入角色}}",
-      "clipMade": null,
-      "whyBrief": null,
+      "clipMade": "片段 {n} 秒",
+      "whyBrief": "请先在“概览”中写简介",
       "whyLead": "“完成剩下的”正在运行",
-      "whyWriter": null,
+      "whyWriter": "需要一个对话模型",
       "redoAsk": "重写所有镜头？",
       "redoLoses": "为现有镜头制作的内容会随它们一起离开影片：{pictures} 张图片和 {clips} 个片段。撤销可全部恢复。",
       "nowLocked": "镜头 {n} 已锁定。",
@@ -4158,7 +4158,7 @@
       },
       "voice": {
         "add": "在 {time} 添加台词",
-        "count": "{n, plural, =0 {影片中还没有来自声音库的台词。} other {影片中有 # 句来自声音库的台词。}}"
+        "count": "{n, plural, =0 {影片中还没有来自语音资料库的台词。} other {影片中有 # 句来自语音资料库的台词。}}"
       }
     },
     "overview": {
@@ -4179,7 +4179,7 @@
         "writerNote": "在你需要时写作：简介、风格、角色、镜头、音乐。",
         "loading": "正在加载…",
         "load": "加载 {model}",
-        "openChat": "打开聊天模型",
+        "openChat": "打开对话模型",
         "pictures": "画面",
         "clips": "片段",
         "noMusicNote": "这部影片没有音乐。",
@@ -4190,9 +4190,9 @@
         "narrator": "旁白声音",
         "narratorAutomatic": "自动:说台词时选择",
         "narratorNote": "朗读没有说话人的台词。每个角色自己的声音在角色中设置。",
-        "openVoice": "打开声音模型",
-        "getModel": null,
-        "getModelFor": null,
+        "openVoice": "打开语音模型",
+        "getModel": "获取模型",
+        "getModelFor": "获取用于“{kind}”的模型",
         "notOffered": "{name}（不再提供）"
       },
       "time": {
@@ -4219,8 +4219,8 @@
         "musicNote": "音乐的时间来自模型自身的数据。",
         "noLength": "影片有时长后",
         "waitLength": "影片有了长度后，这里会显示所需时间。",
-        "waitModel": null,
-        "waitTimes": null,
+        "waitModel": "暂时未知：没有安装图片模型或片段模型。安装后，时间会显示在这里。",
+        "waitTimes": "暂时未知。模型经过计时或估算后，时间会显示在这里。",
         "pricing": "正在计算…",
         "atLeast": "至少 {time}",
         "songMusic": "使用附加的歌曲，无需生成",
@@ -4240,7 +4240,7 @@
         "tidy": "帮我整理一下",
         "tidyNote": "只有你选“用这个”时，写作模型才会改简介。",
         "suggests": "写作模型的建议",
-        "fromChat": "来自你的 Studio 聊天",
+        "fromChat": "来自你的工作室对话",
         "useThis": "用这个",
         "keepMine": "保留我的",
         "length": "时长",
@@ -4250,7 +4250,7 @@
         "otherRange": "影片时长为 5 到 600 秒。",
         "size": "尺寸",
         "sizeNote": "这台电脑用片段模型能做的尺寸。{width} × {height}。",
-        "lengthUnset": null,
+        "lengthUnset": "未选择时长：镜头总长 {length}。",
         "titleWanted": "简介要求有标题卡。在这里给影片起标题，它就会出现在卡片上。",
         "titleOnCard": "标题卡会显示这个名称。请在这里给影片起标题。",
         "titleFromBrief": "片尾字幕卡会显示这个取自简介的名称。如果影片另有标题，请在这里修改。"
@@ -4290,7 +4290,7 @@
           "bridge": "桥段",
           "outro": "尾奏"
         },
-        "autoNoBrief": "有简报后从中选择。"
+        "autoNoBrief": "有简介后从中选择。"
       }
     },
     "export": {
@@ -4337,9 +4337,9 @@
       "check": {
         "title": "检查",
         "stops": "请先修正会阻止导出的项。",
-        "details": null,
-        "fine": null,
-        "notes": null
+        "details": "详情",
+        "fine": "{n, plural, other {# 项检查正常}}",
+        "notes": "{n, plural, other {# 条提示}}"
       },
       "makeFull": "按完整尺寸重做 {n} 个",
       "worthALook": "{n, plural, other {导出前有 # 处值得看一看。}}",
@@ -4435,7 +4435,7 @@
         "name": "片段 {n}",
         "makeFull": "以完整尺寸制作"
       },
-      "goPictures": "前往图片",
+      "goPictures": "前往画面",
       "size": {
         "draft": "草稿",
         "full": "完整尺寸",
@@ -4541,9 +4541,9 @@
         "notCounted": "未计入（时间未知）：{steps}。"
       },
       "name": "完成剩下的",
-      "needsBrief": "请先在概览中写简报:其余内容都由它生成。",
-      "whyBrief": null,
-      "whyDone": null,
+      "needsBrief": "请先在概览中写简介：其余内容都由它生成。",
+      "whyBrief": "请先写简介",
+      "whyDone": "导出前没有剩余工作",
       "whyLead": "“完成剩下的”正在运行"
     },
     "run": {
@@ -4578,7 +4578,7 @@
         "speak": "说出台词",
         "allLeft": "还有 {left, plural, other {# 句台词}}要说。",
         "noVoice": "没有可以说台词的声音。请在“语音 > 模型”中获取一个。",
-        "noLines": "还没有镜头有台词。在镜头中写台词,或从声音库添加一句。",
+        "noLines": "还没有镜头有台词。在镜头中写台词，或从语音资料库添加一句。",
         "inClip": "{n} 句台词由画面中的人物在片段里说出，使用角色中设定的声音。这些片段自身的声音就是对白。",
         "bodyVoice": "旁白（在概览中设定）和画面外角色的台词由语音朗读：每个角色用自己的声音，在角色中设定。"
       },
@@ -4661,7 +4661,7 @@
       "noModel": "暂时无法生成环境声:未安装声音模型,且片段没有可剪的声音。请在 音乐 > 模型 中获取一个。",
       "startFailed": "无法开始生成环境声。请重试。"
     },
-    "doTheRestShort": "完成其余部分",
+    "doTheRestShort": "完成剩下的",
     "clipLines": {
       "unheard": "这个片段可能没有说出它的台词（{n} 句）。听到的是：\"{heard}\"",
       "silent": "这个片段中没有听到说话声，所以可能没有说出它的台词（{n} 句）。",
@@ -4669,13 +4669,13 @@
       "remake": "重新生成片段"
     },
     "clipLook": {
-      "fault": null,
-      "noReason": null,
-      "remake": null
+      "fault": "画面检查认为此片段有问题：{fault}。检查可能出错，重新生成前请先看一看。",
+      "noReason": "画面检查认为此片段有问题。检查可能出错，重新生成前请先看一看。",
+      "remake": "重新生成片段"
     },
     "make": {
       "whyLead": "“完成剩下的”正在运行",
-      "whyLocked": null
+      "whyLocked": "此镜头已锁定"
     },
     "missing": {
       "badge": "文件缺失",
@@ -4738,37 +4738,37 @@
   },
   "history": {
     "op": {
-      "addAudio": null,
-      "addReference": null,
-      "addShot": null,
-      "applyPlan": null,
-      "captions": null,
-      "editAudio": null,
-      "editProject": null,
-      "editReference": null,
-      "editShot": null,
-      "extendShot": null,
-      "importTake": null,
-      "lock": null,
-      "pickTake": null,
-      "removeAudio": null,
-      "removeReference": null,
-      "removeShot": null,
-      "removeTakes": null,
-      "reorder": null,
-      "setEndImage": null,
-      "setLengths": null,
-      "setShotCast": null,
-      "setVocalClip": null
+      "addAudio": "添加声音",
+      "addReference": "添加角色",
+      "addShot": "添加镜头",
+      "applyPlan": "编写镜头",
+      "captions": "更改字幕",
+      "editAudio": "更改声音",
+      "editProject": "更改影片设置",
+      "editReference": "编辑角色",
+      "editShot": "编辑镜头",
+      "extendShot": "延长镜头",
+      "importTake": "导入素材",
+      "lock": "锁定或解锁镜头",
+      "pickTake": "选择版本",
+      "removeAudio": "移除声音",
+      "removeReference": "移除角色",
+      "removeShot": "删除镜头",
+      "removeTakes": "丢弃版本",
+      "reorder": "更改镜头顺序",
+      "setEndImage": "更换结束帧",
+      "setLengths": "更改镜头时长",
+      "setShotCast": "更改镜头中的角色",
+      "setVocalClip": "更改人声"
     },
-    "redoLast": null,
-    "redoWhat": null,
-    "undoLast": null,
-    "undoWhat": null
+    "redoLast": "重做上次撤销的更改",
+    "redoWhat": "重做：{what}",
+    "undoLast": "撤销上次更改",
+    "undoWhat": "撤销：{what}"
   },
   "length": {
-    "both": null,
-    "one": null
+    "both": "计划 {planned} 秒，已生成 {made} 秒",
+    "one": "{seconds} 秒"
   },
   "memoryRefusal": {
     "model": "此模型",

@@ -17,7 +17,7 @@
     "body": "Atenção fundida usa kernels de atenção otimizados quando o backend selecionado os suporta. Pode melhorar a vazão e reduzir a sobrecarga, mas algumas combinações de modelo/backend podem preferir o caminho de atenção padrão por compatibilidade."
   },
   "speculativeNote": {
-    "prose": null
+    "prose": "Acelera código, raciocínio e respostas que repetem o texto de entrada. Em histórias e outros textos livres, pode ser mais lenta do que sem ela."
   },
   "dflash": {
     "tooltip": "DFlash decodificação especulativa: geração 3-5× mais rápida. Com temperatura 0, a resposta é a mesma que sem ela.",
@@ -25,9 +25,9 @@
     "installing": "Instalando...",
     "installButton": "Instalar DFlash",
     "aboutTitle": "Sobre DFlash decodificação especulativa",
-    "body": "DFlash usa um pequeno modelo rascunho para propor múltiplos tokens em paralelo, depois os verifica em uma única passagem direta. Isso dá geração 3-5× mais rápida. Com temperatura 0, a resposta é a mesma que sem o DFlash. No Mac, uma temperatura mais alta não tem efeito com ele: a resposta é sempre a que a temperatura 0 dá.",
+    "body": "DFlash usa um pequeno modelo draft para propor múltiplos tokens em paralelo, depois os verifica em uma única passagem direta. Isso dá geração 3-5× mais rápida. Com temperatura 0, a resposta é a mesma que sem o DFlash. No Mac, uma temperatura mais alta não tem efeito com ele: a resposta é sempre a que a temperatura 0 dá.",
     "requiresLabel": "Requer:",
-    "requiresBody": "Apple Silicon com dflash-mlx, ou uma GPU NVIDIA com vLLM 0.28 ou mais novo. O modelo precisa de um modelo rascunho feito para ele.",
+    "requiresBody": "Apple Silicon com dflash-mlx, ou uma GPU NVIDIA com vLLM 0.28 ou mais novo. O modelo precisa de um modelo draft feito para ele.",
     "currentModelLabel": "Modelo atual:",
     "supportedVia": "Suportado via {model}",
     "compatibilityUnresolved": "Compatibilidade ainda não resolvida.",
@@ -41,9 +41,9 @@
     "treeBudgetTooltip": "DDTree: decodificação especulativa baseada em árvore. 0 = DFlash linear, >0 = explora vários caminhos de draft em paralelo para taxas de aceitação maiores.",
     "treeBudgetLabel": "Orçamento da árvore (DDTree)",
     "reason": {
-      "llamaCpp": null,
-      "install": null,
-      "noDraft": null
+      "llamaCpp": "O DFlash não é compatível com modelos do llama.cpp. Use um modelo MLX ou vLLM.",
+      "install": "Instale o dflash-mlx (Apple Silicon) ou o dflash (CUDA) para ativar.",
+      "noDraft": "Não existe draft DFlash para este modelo. Famílias compatíveis: Qwen3/3.5/3.6, LLaMA 3.1, gpt-oss, Kimi."
     }
   },
   "presets": {
@@ -63,7 +63,7 @@
       "label": "Mín. memória",
       "hint": "Cache q4_0 pequeno"
     },
-    "custom": null
+    "custom": "Configurações personalizadas: nenhuma predefinição corresponde a elas."
   },
   "sliders": {
     "context": "Contexto",
@@ -141,7 +141,7 @@
     "exclusiveLabel": "Observação:",
     "exclusiveBody": "Nenhum outro motor do app consegue carregar este modelo, então ele sempre roda no TensorFold; a caixa de seleção apenas liga e desliga o drafting.",
     "contextCapped": "O TensorFold mantém os próprios caches. O limite de GPU deste Mac é {limitGb} GB; o modelo de {weightsGb} GB e uma margem de {marginGb} GB deixam {budgetGb} GB, e a janela de contexto completa precisaria de {needGb} GB. A janela é limitada a {maxContext} para o TensorFold iniciar.",
-    "cacheNote": "O TensorFold guarda cerca de {cacheGb} GB de cache aqui (os próprios caches e os do modelo de rascunho), mais do que a estimativa padrão mostrada.",
+    "cacheNote": "O TensorFold guarda cerca de {cacheGb} GB de cache aqui (os próprios caches e os do modelo draft), mais do que a estimativa padrão mostrada.",
     "contextCappedVram": "O TensorFold precisa de cerca de {needGb} GB de memória da GPU com a janela de contexto completa, e a placa tem {freeGb} GB livres. A janela é limitada a {maxContext} para o TensorFold iniciar.",
     "families": {
       "title": "Famílias de modelos que atende",
@@ -215,16 +215,16 @@
     "finishedAt": "Concluído: {time}",
     "waitingForOutput": "(aguardando saída)",
     "currentStep": "agora: {step}",
-    "cancel": null,
-    "cancelling": null,
-    "noOutput": null,
-    "resolverOmitted": null,
+    "cancel": "Cancelar",
+    "cancelling": "Cancelando...",
+    "noOutput": "(sem saída)",
+    "resolverOmitted": "[avisos do resolvedor do pip omitidos; o comando de instalação terminou com sucesso]",
     "step": {
-      "noInstaller": null,
-      "buildTurbo": null,
-      "installPython": null,
-      "requestFailed": null,
-      "request": null
+      "noInstaller": "Nenhum instalador configurado",
+      "buildTurbo": "Compilar llama-server-turbo",
+      "installPython": "Instalar pacote Python",
+      "requestFailed": "Falha na requisição de instalação",
+      "request": "Requisição de instalação do ChaosEngineAI"
     }
   },
   "strategyCard": {
@@ -242,7 +242,7 @@
     "badgeCpuOnly": "Build só para CPU",
     "cpuOnlyNote": "O llama-server-turbo foi compilado sem CUDA, então não lista nenhuma GPU e cada token roda na CPU. Recompile-o com o CUDA toolkit instalado para usar a GPU NVIDIA.",
     "rebuildWithCuda": "Recompilar com CUDA",
-    "getTurbo": null
+    "getTurbo": "Como obter"
   },
   "moeOffload": {
     "label": "Especialistas na RAM do sistema",
@@ -271,8 +271,8 @@
     "body": "Carrega o projetor de visão do modelo para que ele possa ler as imagens que você anexar. Deixe desativado em chats de texto: o projetor ocupa memória da GPU, então mais partes de um modelo grande podem rodar na CPU, e as respostas ficaram de 10 a 30 % mais lentas com ele carregado."
   },
   "stopped": {
-    "note": null,
-    "log": null,
-    "hint": null
+    "note": "O serviço da API local está parado.",
+    "log": "Serviço da API parado.",
+    "hint": "Use “Reiniciar” para colocar a API local online de novo."
   }
 }

@@ -1,10 +1,10 @@
 {
   "composer": {
     "placeholderReady": "Введите сообщение… (Enter — отправить, Shift+Enter — новая строка, / — команды)",
-    "placeholderNoModel": "Сначала загрузите модель — выберите её в «Чат > Модели», затем нажмите «Чат».",
+    "placeholderNoModel": "Сначала загрузите модель: нажмите «Выбрать модель» ниже.",
     "send": "Отправить",
     "stop": "Стоп",
-    "stopTooltip": null,
+    "stopTooltip": "Остановить ответ (Esc)",
     "clear": "Очистить",
     "sendDisabledTooltip": "Сначала загрузите модель, чтобы отправлять сообщения",
     "sendLoadingTooltip": "Дождитесь окончания загрузки модели",
@@ -55,7 +55,7 @@
     "result": "Результат",
     "startedAt": "начато {time}",
     "polls": "{count, plural, one {# проверка} few {# проверки} many {# проверок} other {# проверки}}",
-    "outputAlt": null
+    "outputAlt": "результат инструмента"
   },
   "attachments": {
     "pictureOrDocument": "Прикрепить изображение или документ",
@@ -64,7 +64,7 @@
     "tooLarge": "{name} слишком большой: изображение может занимать до {picture} МБ, документ — до {document} МБ.",
     "unreadable": "Не удалось прочитать {name}. Перетащите файл ещё раз или нажмите скрепку.",
     "noThread": "Не удалось создать новый поток. Файлы сохранены и будут прикреплены к следующему открытому потоку.",
-    "pictureAlt": null
+    "pictureAlt": "Вложение {n}"
   },
   "composerRefusal": {
     "noText": "Сначала напишите сообщение",
@@ -127,12 +127,12 @@
         "title": "Модель принимает видео на вход"
       }
     },
-    "renameThread": null,
-    "openChatList": null,
+    "renameThread": "Переименовать этот поток",
+    "openChatList": "Показать все чаты",
     "cancellingLoad": "Отмена...",
-    "plainText": null,
-    "documentInfo": null,
-    "loadingModel": null
+    "plainText": "Обычный текст (.txt)",
+    "documentInfo": "{count, plural, one {# фрагмент} few {# фрагмента} many {# фрагментов} other {# фрагмента}} · {size} КБ",
+    "loadingModel": "Загрузка {name}... {seconds} с"
   },
   "sidebar": {
     "title": "Чаты",
@@ -149,10 +149,10 @@
     "forkBadge": "ветка",
     "modelReadyTooltip": "Модель уже загружена — этот чат ответит мгновенно, без времени на перезагрузку.",
     "readyBadge": "готово",
-    "noChatsYet": null,
-    "unpinThread": null,
-    "pinThread": null,
-    "deleteThread": null,
+    "noChatsYet": "Чатов пока нет",
+    "unpinThread": "Открепить «{title}»",
+    "pinThread": "Закрепить «{title}»",
+    "deleteThread": "Удалить «{title}»",
     "threadDeleted": "Удалено: «{title}»",
     "undo": "Отменить"
   },
@@ -162,11 +162,11 @@
     "sendNextVia": "Отправить следующее через",
     "oneTurnNote": "Переопределение действует только для одного хода.",
     "noWarmModels": "Нет других тёплых моделей. Загрузите вторую модель в «Чат > Модели», чтобы включить быстрое переключение.",
-    "next": null,
-    "sendVia": null,
-    "nextGoesTo": null,
-    "sendThrough": null,
-    "clearToDefault": null
+    "next": "Далее: {name}",
+    "sendVia": "Отправить через...",
+    "nextGoesTo": "Следующее сообщение уйдёт модели {name} (переопределение на один ход)",
+    "sendThrough": "Отправить следующее сообщение через другую тёплую модель",
+    "clearToDefault": "Сбросить переопределение (вернуть модель потока)"
   },
   "compare": {
     "latest": "Последние"
@@ -245,16 +245,16 @@
     "messageDeleted": "Сообщение удалено",
     "messageNotRestored": "Не удалось вернуть сообщение.",
     "failed": {
-      "update": null,
-      "delete": null,
-      "noModel": null,
-      "deleteMessage": null,
-      "variant": null,
-      "delve": null,
-      "fork": null,
-      "upload": null
+      "update": "Не удалось обновить поток.",
+      "delete": "Не удалось удалить чат.",
+      "noModel": "Прежде чем загружать модель, выберите её для этого потока.",
+      "deleteMessage": "Сообщение не удалено",
+      "variant": "Не удалось создать вариант",
+      "delve": "Не удалось выполнить «Глубже»",
+      "fork": "Не удалось создать ветку",
+      "upload": "Не удалось отправить файл"
     },
-    "untitled": null
+    "untitled": "Чат без названия"
   },
   "chatContent": {
     "noText": "{name} не прикреплён: в нём нет текста, который могла бы прочитать модель. Файл пустой, или это скан (изображения страниц).",
@@ -346,132 +346,132 @@
       },
       "entries": {
         "2048": {
-          "title": null,
-          "summary": null
+          "title": "Игра 2048",
+          "summary": "Слияние плиток 4×4. Стрелки и свайпы, плавные сдвиги, отмена хода, рекорд."
         },
         "snake": {
-          "title": null,
-          "summary": null
+          "title": "Игра «Змейка»",
+          "summary": "Змейка на сетке. Стрелки и WASD, растущий хвост, сохранение рекорда."
         },
         "tetris": {
-          "title": null,
-          "summary": null
+          "title": "Tetris",
+          "summary": "Полноценная игра с тетрамино. Стакан 10×20, вращение SRS, следующая фигура, уровни."
         },
         "pong": {
-          "title": null,
-          "summary": null
+          "title": "Pong (2 игрока + ИИ)",
+          "summary": "Pong с двумя ракетками, включаемым ИИ и подкруткой мяча, игра до 10."
         },
         "flappy": {
-          "title": null,
-          "summary": null
+          "title": "Клон Flappy Bird",
+          "summary": "Взмах по нажатию, гравитация, движущиеся трубы, анимация гибели, рекорд."
         },
         "breakout": {
-          "title": null,
-          "summary": null
+          "title": "Breakout / Arkanoid",
+          "summary": "Ракетка и мяч, поле кирпичей, бонусы, 3 жизни, всплески частиц."
         },
         "starfield": {
-          "title": null,
-          "summary": null
+          "title": "Интерактивное звёздное поле с кораблём",
+          "summary": "Параллакс звёзд, управляемый корабль, уклонение от астероидов, очки за выживание."
         },
         "platformer": {
-          "title": null,
-          "summary": null
+          "title": "Уровень платформера (в стиле Mario)",
+          "summary": "Физика прыжка, движущиеся платформы, монеты, ИИ врагов, финишный флаг."
         },
         "game-of-life": {
-          "title": null,
-          "summary": null
+          "title": "Игра «Жизнь» Конвея",
+          "summary": "Песочница клеточных автоматов. Рисование клеток, готовые фигуры, управление скоростью."
         },
         "boids": {
-          "title": null,
-          "summary": null
+          "title": "Симуляция стаи Boids",
+          "summary": "Стая с правилами разделения, выравнивания и сплочения, курсор-хищник, настройка правил."
         },
         "physics-sandbox": {
-          "title": null,
-          "summary": null
+          "title": "Физическая песочница",
+          "summary": "Шары, ящики и пружины, ползунки гравитации и упругости, перетаскивание объектов."
         },
         "ecosystem": {
-          "title": null,
-          "summary": null
+          "title": "Экосистема / симуляция «хищник и жертва»",
+          "summary": "Трава, кролики и лисы, энергия и размножение, живой график численности."
         },
         "solar-system": {
-          "title": null,
-          "summary": null
+          "title": "Солнечная система / гравитация N тел",
+          "summary": "Орбиты N тел, добавление тел перетаскиванием, следы, ускорение времени."
         },
         "fluid-sim": {
-          "title": null,
-          "summary": null
+          "title": "2D-симуляция жидкости",
+          "summary": "Жидкость в реальном времени, перетаскивание добавляет краску и скорость, ползунки вязкости."
         },
         "ant-colony": {
-          "title": null,
-          "summary": null
+          "title": "Муравьиная колония и феромонные тропы",
+          "summary": "Муравьи прокладывают феромонные тропы к еде, следы испаряются, возникает кратчайший путь."
         },
         "double-pendulum": {
-          "title": null,
-          "summary": null
+          "title": "Хаос двойного маятника",
+          "summary": "Точный двухзвенный маятник, затухающий след конца, включаемый рой хаоса."
         },
         "mandelbrot": {
-          "title": null,
-          "summary": null
+          "title": "Исследование множества Мандельброта",
+          "summary": "Масштаб и сдвиг фрактала, ползунок итераций, цветовые схемы, постепенная отрисовка."
         },
         "fireworks": {
-          "title": null,
-          "summary": null
+          "title": "Фейерверк / взрывы из частиц",
+          "summary": "Запуск ракет по клику, частицы с гравитацией, следы, автозапуск."
         },
         "sorting-visualizer": {
-          "title": null,
-          "summary": null
+          "title": "Визуализатор алгоритмов сортировки",
+          "summary": "Анимированные столбцы, 6 алгоритмов, цвета сравнений и обменов, счётчики."
         },
         "maze-pathfinder": {
-          "title": null,
-          "summary": null
+          "title": "Генератор лабиринтов и поиск пути",
+          "summary": "Анимированная генерация и решение A*/BFS, выбор старта и финиша, счётчики."
         },
         "raycaster": {
-          "title": null,
-          "summary": null
+          "title": "Псевдо-3D-движок на рейкастинге",
+          "summary": "Шутер в стиле Wolfenstein, рейкастинг по столбцам, WASD и мини-карта."
         },
         "generative-art": {
-          "title": null,
-          "summary": null
+          "title": "Студия генеративного искусства",
+          "summary": "Режимы: поле потоков, рекурсивные деревья, калейдоскоп; живые ползунки, экспорт."
         },
         "wireframe-3d": {
-          "title": null,
-          "summary": null
+          "title": "Каркасный 3D-движок",
+          "summary": "3D без WebGL: матрицы поворота, перспективная проекция, выбор фигуры."
         },
         "spectrum-analyzer": {
-          "title": null,
-          "summary": null
+          "title": "Анализатор звукового спектра",
+          "summary": "FFT через Web Audio, микрофон или файл, режимы: столбцы, осциллограф, круговой, спектрограмма."
         },
         "drum-machine": {
-          "title": null,
-          "summary": null
+          "title": "Драм-машина / 16-шаговый секвенсор",
+          "summary": "Сетка шагов на 8 дорожек, синтезированные звуки, BPM, сохранение и загрузка паттернов."
         },
         "pixel-art-editor": {
-          "title": null,
-          "summary": null
+          "title": "Редактор пиксель-арта",
+          "summary": "Холст с сеткой, кисть, заливка и пипетка, отмена и повтор, экспорт в PNG."
         },
         "synth-keyboard": {
-          "title": null,
-          "summary": null
+          "title": "Клавишный синтезатор",
+          "summary": "Игра на клавиатуре QWERTY, форма волны, ADSR и фильтр, полифония."
         },
         "whiteboard": {
-          "title": null,
-          "summary": null
+          "title": "Доска для набросков",
+          "summary": "Перо со сглаживанием, фигуры, несколько страниц, отмена и повтор, экспорт в PNG."
         },
         "markdown-editor": {
-          "title": null,
-          "summary": null
+          "title": "Редактор Markdown с живым предпросмотром",
+          "summary": "Редактор из двух панелей, живой рендер HTML, панель инструментов, экспорт в .md/.html."
         },
         "palette-generator": {
-          "title": null,
-          "summary": null
+          "title": "Генератор цветовых палитр",
+          "summary": "Гармонии от базового цвета, закрепляемые образцы, экспорт в CSS/JSON."
         },
         "mind-map": {
-          "title": null,
-          "summary": null
+          "title": "Интеллект-карта / редактор узлов",
+          "summary": "Создание и соединение узлов на холсте, правка подписей, сохранение и загрузка, экспорт."
         },
         "ascii-art": {
-          "title": null,
-          "summary": null
+          "title": "Конвертер в ASCII-арт",
+          "summary": "Изображение в ASCII, шкала яркости, ширина и набор символов, копирование и экспорт."
         }
       }
     },
@@ -500,30 +500,30 @@
     },
     "promptLabel": "Промпт задания",
     "runNeeds": {
-      "models": null,
-      "title": null,
-      "prompt": null
+      "models": "Выберите модель для каждого слота",
+      "title": "Добавьте название",
+      "prompt": "Напишите промпт"
     },
-    "layoutLabel": null,
+    "layoutLabel": "Раскладка",
     "slot": {
-      "thinkingOff": null,
-      "thinking": null,
-      "fileDeleted": null,
-      "loading": null,
-      "generating": null,
-      "tokens": null,
+      "thinkingOff": "Без размышления",
+      "thinking": "Размышление: {effort}",
+      "fileDeleted": "Файл удалён",
+      "loading": "Загрузка...",
+      "generating": "Генерация...",
+      "tokens": "токенов: {count}",
       "effort": {
-        "low": null,
-        "medium": null,
-        "high": null
+        "low": "низкое",
+        "medium": "среднее",
+        "high": "высокое"
       }
     },
     "validation": {
-      "valid": null,
-      "partial": null,
-      "script-error": null,
-      "blank-render": null,
-      "no-html": null
+      "valid": "Корректно",
+      "partial": "Частично",
+      "script-error": "Ошибка скрипта",
+      "blank-render": "Пустой рендер",
+      "no-html": "Нет HTML"
     }
   },
   "samplerPanel": {
@@ -555,19 +555,19 @@
     "schemaOk": "Схема разобрана; будет ограничивать следующий ответ.",
     "panelHint": "Переопределения для каждого чата. llama.cpp применяет все; mlx-lm использует то, что поддерживает (top_p / top_k / min_p), остальное игнорирует. Пустое поле — значение бэкенда по умолчанию.",
     "names": {
-      "topP": null,
-      "topK": null,
-      "minP": null,
-      "repeatPenalty": null,
-      "xtcProbability": null,
-      "xtcThreshold": null,
-      "dryMultiplier": null,
-      "seed": null,
-      "mirostatTau": null,
-      "mirostatEta": null,
-      "mirostat": null
+      "topP": "Круг выбора",
+      "topK": "Сколько лучших оставить",
+      "minP": "Минимальная вероятность",
+      "repeatPenalty": "Штраф за повторы",
+      "xtcProbability": "Шанс разнообразия (XTC)",
+      "xtcThreshold": "Порог разнообразия (XTC)",
+      "dryMultiplier": "Защита от повторов (DRY)",
+      "seed": "Сид",
+      "mirostatTau": "Целевая неожиданность",
+      "mirostatEta": "Скорость подстройки",
+      "mirostat": "Адаптивная выборка"
     },
-    "more": null
+    "more": "Ещё: разнообразие, защита от повторов, адаптивная выборка, JSON-схема"
   },
   "kvChip": {
     "revertTooltip": "Вернуться к настройке сессии",
@@ -576,8 +576,8 @@
     "reloadNote": "При переключении среда выполнения будет перезагружена при необходимости.",
     "memorySaverTitle": "Уменьшает KV-кэш, чтобы длинные чаты умещались в меньшем объёме памяти. Генерация медленнее, чем при стратегии «Нативный».",
     "memorySaver": "экономия памяти",
-    "notInstallable": null,
-    "unavailable": null
+    "notInstallable": "Эту стратегию сейчас нельзя установить",
+    "unavailable": "недоступна"
   },
   "citations": {
     "sourcesLabel": "Источники:",
@@ -595,16 +595,16 @@
   },
   "slashCommands": {
     "menuAriaLabel": "Слэш-команды",
-    "clear": null,
-    "thinkOn": null,
-    "thinkOff": null,
-    "toolsOn": null,
-    "toolsOff": null,
-    "model": null,
-    "cancel": null,
-    "exportMd": null,
-    "exportJson": null,
-    "exportTxt": null
+    "clear": "Очистить черновик сообщения и неотправленные изображения",
+    "thinkOn": "Использовать стандартный режим размышления модели",
+    "thinkOff": "Настроить поток на прямые ответы (без размышления)",
+    "toolsOn": "Включить инструменты агента (веб-поиск, код, калькулятор, чтение файлов)",
+    "toolsOff": "Отключить инструменты агента в этом потоке",
+    "model": "Открыть выбор модели",
+    "cancel": "Остановить текущую генерацию",
+    "exportMd": "Экспортировать этот поток в Markdown",
+    "exportJson": "Экспортировать этот поток в JSON",
+    "exportTxt": "Экспортировать этот поток как обычный текст"
   },
   "compareView": {
     "slot": {
@@ -635,15 +635,15 @@
     "useModel": "Использовать модель",
     "pickNote": "Сейчас ничего не загружается. Сравнение загружает модели по одной и сначала выгружает вашу чат-модель, поэтому каждая модель делит память только с тем, что остаётся загруженным: моделями изображений, видео и звука и другими приложениями.",
     "promptLabel": "Промпт для сравнения",
-    "pickModelHint": null,
-    "noCachePreview": null,
-    "requestFailed": null,
-    "speculative": null,
-    "draft": null,
-    "accepted": null,
-    "loadSeconds": null,
-    "totalSeconds": null,
-    "loadingModel": null
+    "pickModelHint": "Выберите модель выше.",
+    "noCachePreview": "Для этой модели предпросмотр кэша недоступен.",
+    "requestFailed": "Запрос не удался",
+    "speculative": "Декодирование: {mode}",
+    "draft": "черновая модель {model}",
+    "accepted": "принято в среднем {value}",
+    "loadSeconds": "Загрузка {seconds} с",
+    "totalSeconds": "Всего {seconds} с",
+    "loadingModel": "Загрузка модели..."
   },
   "voice": {
     "heardNothing": "Ничего не слышно. Попробуйте ещё раз, поближе к микрофону.",
@@ -748,7 +748,7 @@
       "deny": "Отклонить",
       "edit": "Изменить через чат",
       "frames": "кадров: {count}",
-      "length": null,
+      "length": "длина {seconds} с",
       "fps": "{fps} fps",
       "steps": "шагов: {count}",
       "variations": "дублей: {count}",
@@ -836,7 +836,7 @@
     "title": "Голос в чате: какой голос читает, звонит и диктует",
     "noFallback": "Не задан",
     "changeFor": "Изменить: {use}",
-    "openStudio": "Открыть студию голоса",
+    "openStudio": "Открыть голосовую студию",
     "voicesInChat": "Голоса в чате",
     "readAloud": "Чтение вслух",
     "calls": "Звонки",
@@ -850,18 +850,18 @@
     }
   },
   "launchSummary": {
-    "nativeF16": null,
-    "strategyBits": null,
-    "bits": null,
-    "ctx": null,
-    "max": null,
-    "temp": null,
-    "fusedAttention": null,
-    "speculative": null,
-    "speculativeLower": null,
-    "ddtree": null,
-    "vision": null,
-    "seed": null
+    "nativeF16": "Нативный f16",
+    "strategyBits": "{strategy} {value}-бит",
+    "bits": "{value}-бит",
+    "ctx": "контекст {value}",
+    "max": "макс. {value}",
+    "temp": "темп. {value}",
+    "fusedAttention": "Fused Attention",
+    "speculative": "Спекулятивное декодирование",
+    "speculativeLower": "спекулятивное декодирование",
+    "ddtree": "DDTree {value}",
+    "vision": "Vision",
+    "seed": "сид {value}"
   },
   "engineStopped": {
     "message": "{name}: работа прервалась, модель больше не загружена.",
@@ -871,26 +871,26 @@
     "silent": "Модель долго ничего не присылала, поэтому ответ завершён.",
     "cut": "Соединение с бэкендом закрылось до того, как ответ был готов.",
     "notSaved": "Не удаётся сохранить чаты. Возможно, диск заполнен. Освободите место, прежде чем закрыть приложение.",
-    "notSent": null,
-    "other": null,
-    "noModel": null,
-    "offline": null,
-    "offlineNotStarted": null,
-    "restartFailed": null
+    "notSent": "Бэкенд не отвечает, поэтому сообщение не отправлено. Отправьте его ещё раз, когда приложение снова подключится.",
+    "other": "Ошибка чата: {detail}",
+    "noModel": "Модель не загружена. Выберите модель и повторите попытку.",
+    "offline": "Бэкенд не отвечает, поэтому это сообщение не дошло до модели. Отправьте его ещё раз, когда уведомление вверху страницы исчезнет.",
+    "offlineNotStarted": "Бэкенд не отвечает, поэтому это сообщение не дошло до модели. Перезапустить бэкенд не удалось: {error}",
+    "restartFailed": "Не удалось перезапустить службу API: {error}"
   },
   "runtimeValue": {
-    "olderTurn": null,
-    "tensorfoldMemory": null,
-    "tensorfoldFailed": null,
-    "noDraft": null,
-    "off": null,
-    "speculative": null,
-    "ngram": null,
-    "ddtreeFellBack": null
+    "olderTurn": "Неизвестно (более ранний ход)",
+    "tensorfoldMemory": "Для такого контекста TensorFold нужно больше памяти, использован обычный MLX",
+    "tensorfoldFailed": "TensorFold не запустился, использован обычный MLX",
+    "noDraft": "Запрошено, но нет подходящей черновой модели",
+    "off": "Выкл",
+    "speculative": "Спекулятивное декодирование",
+    "ngram": "N-граммные черновики",
+    "ddtreeFellBack": "Запрошен DDTree, использован DFlash"
   },
   "runtimeWarning": {
-    "noDraft": null,
-    "ran": null,
-    "ranStandard": null
+    "noDraft": "Запрошено: {requested}. Подходящей черновой модели нет",
+    "ran": "Запрошено: {requested}. Использовано: {actual}",
+    "ranStandard": "Запрошено: {requested}. Использовано обычное декодирование"
   }
 }

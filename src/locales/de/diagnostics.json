@@ -3,14 +3,14 @@
   "subtitleSnapshot": "System-Snapshot zur Fehlersuche. Beim Auftreten von Problemen das Markdown kopieren und mit dem Support teilen.",
   "accelerators": {
     "title": "Beschleuniger",
-    "subtitle": null,
-    "subtitleWindows": null
+    "subtitle": "Optionale Beschleunigung für Bild-, Video- und Chat-Inferenz.",
+    "subtitleWindows": "Optionale Beschleunigung für Bild-, Video- und Chat-Inferenz sowie die WSL-Brücke."
   },
   "diskUsage": {
     "title": "Speicherplatznutzung",
     "subtitle": "Welche Modell-Repos den Platz belegen, damit du weißt, was du löschen kannst.",
-    "topTitle": null,
-    "topHint": null,
+    "topTitle": "Größte Modellordner",
+    "topHint": "Zeigt die 20 größten Modellordner in deinen Modellverzeichnissen.",
     "scanning": "Wird gescannt…",
     "rescan": "Erneut scannen",
     "scan": "Speicherplatz scannen",

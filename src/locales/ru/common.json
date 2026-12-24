@@ -99,9 +99,9 @@
     "sectionRun": "Запуск",
     "menuButton": "Меню",
     "leadWaiting": "{n, plural, one {«Остальное» ждёт вас} few {«Остальное» ждёт вас в # проектах} many {«Остальное» ждёт вас в # проектах} other {«Остальное» ждёт вас в # проекта}}",
-    "engineIdle": null,
-    "openServer": null,
-    "openDiagnostics": null
+    "engineIdle": "Простой",
+    "openServer": "Открыть страницу «Сервер»",
+    "openDiagnostics": "Открыть раздел «Диагностика»"
   },
   "actions": {
     "cancel": "Отмена",
@@ -112,9 +112,9 @@
     "download": "Скачать",
     "tryAgain": "Повторить",
     "dismiss": "Закрыть",
-    "copied": null,
-    "copyFailed": null,
-    "more": null
+    "copied": "Скопировано",
+    "copyFailed": "Не удалось скопировать",
+    "more": "Другие действия"
   },
   "status": {
     "loading": "Загрузка…",
@@ -225,23 +225,23 @@
       "noKey": "Сейчас API-ключ не требуется, поэтому любой в вашей сети может пользоваться этим сервером без него."
     },
     "stopConfirm": {
-      "body": null,
-      "title": null,
-      "confirm": null
+      "body": "Движок остановится для всего приложения: чат, изображения, видео, музыка и этот API будут недоступны, пока его снова не запустят.",
+      "title": "Остановить движок?",
+      "confirm": "Остановить движок"
     },
-    "moreActions": null,
-    "stopEngine": null,
+    "moreActions": "Другие действия с сервером",
+    "stopEngine": "Остановить движок…",
     "network": {
-      "title": null,
-      "inUse": null,
-      "lanHint": null,
-      "save": null
+      "title": "Сеть",
+      "inUse": "Работает на порту {port}",
+      "lanHint": "Открывает этот сервер другим устройствам в вашей сети: не отключайте API-ключ.",
+      "save": "Сохранить настройки сети"
     },
     "restartConfirm": {
       "title": "Перезапустить сервер?",
       "body": "Перезапуск прервёт эту работу:\n{list}\n\nНезавершённое пропадёт или его придётся запустить снова. Готовые изображения, клипы и файлы останутся.",
       "unknown": "Не удалось проверить всё, что сейчас может выполняться. Перезапуск прервёт любой незавершённый ответ, рендер, загрузку или установку.",
-      "job": "{kind, select, image {Изображение} video {Видео} music {Музыка или звук} voice {Голос} upscale {Увеличение} benchmark {Тест скорости} conversion {Конвертация} filmExport {Экспорт фильма} shots {Проекты Studio, шоты} castPictures {Проекты Studio, изображения персонажей} spokenLines {Проекты Studio, реплики} ambience {Проекты Studio, фон} load {Загрузка модели} keepGoing {Продолжать} other {Задание}}: {detail}",
+      "job": "{kind, select, image {Изображение} video {Видео} music {Музыка или звук} voice {Голос} upscale {Увеличение} benchmark {Бенчмарк} conversion {Конвертация} filmExport {Экспорт фильма} shots {Проекты Studio, шоты} castPictures {Проекты Studio, изображения персонажей} spokenLines {Проекты Studio, реплики} ambience {Проекты Studio, фон} load {Загрузка модели} keepGoing {Продолжать} other {Задание}}: {detail}",
       "waiting": "Ожидают запуска: {count}",
       "replies": "Ответы в чате или API: {count}",
       "download": "Загрузка: {name}",
@@ -596,8 +596,8 @@
     "ofMaxTokens": "из {max} допустимых",
     "previewNeedsModel": "Выберите модель, чтобы увидеть ожидаемую скорость, расход памяти и пригодность.",
     "expertMaxTokens": "макс. {value} токенов",
-    "expertContextShort": null,
-    "runBenchmarkLabel": null
+    "expertContextShort": "контекст {value}",
+    "runBenchmarkLabel": "Запустить бенчмарк"
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, one {# запуск} few {# запуска} many {# запусков} other {# запуска}}{filterSuffix}",
@@ -683,9 +683,9 @@
       "hint": "Кликните по точке, чтобы выбрать"
     },
     "empty": {
-      "title": null,
-      "body": null,
-      "run": null
+      "title": "Запусков пока нет",
+      "body": "Здесь сохраняется каждый запущенный бенчмарк, чтобы можно было сравнить скорость, память и качество при разных настройках.",
+      "run": "Запустить бенчмарк"
     }
   },
   "fineTuning": {
@@ -703,10 +703,10 @@
   },
   "languagePanel": {
     "title": "Язык и время",
-    "subtitle": null,
+    "subtitle": "Выберите язык приложения и формат времени. Новый выбор применяется и сохраняется сразу.",
     "label": "Язык",
     "systemDefault": "Системный по умолчанию",
-    "helpText": null,
+    "helpText": "Каждый язык показан в собственном написании. Если перевода нет, показывается английский текст.",
     "clockFormatAria": "Формат времени",
     "clockSystem": "Системный",
     "clock12h": "12 часов",
@@ -715,7 +715,7 @@
     "helpImprove": "Помочь с переводами",
     "openOnGithub": "Открыть {locale} на GitHub →",
     "communityNote": "Любительский перевод, выполнен с помощью машины, исправления приветствуются.",
-    "helpImproveHint": null
+    "helpImproveHint": "Заметили неудачный перевод? Откройте файлы этого языка на GitHub и предложите исправление."
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
@@ -824,7 +824,7 @@
     "denseOffload": "С этими настройками модель целиком не помещается на GPU, поэтому llama.cpp запускает часть на CPU. Ответы будут намного медленнее.",
     "expertsOffloadWarn": "Около {layers} из {total} слоёв экспертов будут работать на CPU. Ответы будут заметно медленнее.",
     "expertsOffloadNote": "Около {layers} из {total} слоёв экспертов будут работать на CPU, поэтому ответы будут немного медленнее.",
-    "thisSetupHeading": null
+    "thisSetupHeading": "Эта конфигурация (кэш f16)"
   },
   "reasoningPanel": {
     "label": "Размышление",
@@ -887,9 +887,9 @@
     "extrasFallback": "доп.",
     "installingGpuRuntime": "Установка GPU-среды выполнения...",
     "installGpuRuntime": "Установить GPU-среду выполнения",
-    "gpuRuntimeNeed": null,
-    "gpuRuntimeDetails": null,
-    "gpuRuntimeParts": null
+    "gpuRuntimeNeed": "Для клипов нужен движок видео (около 2,5 ГБ). Он устанавливается один раз в вашу собственную папку, поэтому сохраняется при обновлениях приложения.",
+    "gpuRuntimeDetails": "Подробности",
+    "gpuRuntimeParts": "Движок видео состоит из torch, diffusers и токенизаторов. Кнопка «Перезапустить бэкенд» подключает движок, установленный во время работы приложения."
   },
   "variantPickerButton": {
     "compareButtonTitle": "Сравнить с другой тёплой моделью",
@@ -924,11 +924,11 @@
     },
     "appearance": {
       "title": "Внешний вид",
-      "subtitle": null,
+      "subtitle": "Тема, боковая панель и размер. Изменения применяются сразу и запоминаются.",
       "sidebarStyleAria": "Стиль боковой панели",
       "sidebarCollapsible": "Сворачиваемая",
       "sidebarTabs": "Вкладки",
-      "sidebarCollapsibleHelp": null,
+      "sidebarCollapsibleHelp": "показывает страницы каждой группы под ней, по одному щелчку на страницу.",
       "sidebarTabsHelp": "сохраняет боковую панель компактной: группы ведут себя как одиночные кнопки, переходящие на последнюю использованную вкладку, с панелью под-вкладок над содержимым.",
       "uiScaleAria": "Масштаб интерфейса",
       "uiScaleHelp": "Масштаб интерфейса немедленно меняет плотность хрома приложения. Превью медиа сохраняют свои размеры по соотношению сторон.",
@@ -947,7 +947,7 @@
       "subtitle": "Где ChaosEngineAI хранит чаты, настройки, запуски бенчмарков, документы, рабочие пространства, промпты и проекты фильмов. Выберите папку с облачной синхронизацией (Dropbox, iCloud), чтобы делать резервные копии или пользоваться данными на разных компьютерах. API-ключи и токен доступа агента остаются в вашем профиле пользователя.",
       "browseButton": "Обзор...",
       "resetButton": "Сбросить к значениям по умолчанию",
-      "helpText": null,
+      "helpText": "Изменения вступают в силу после перезапуска бэкенда. Чаты, настройки, документы, рабочие пространства, промпты и проекты фильмов (вместе с клипами) копируются на новое место; старые файлы остаются там, где были. Созданные изображения и видео, экспортированные фильмы и файлы моделей не копируются: они остаются в старой папке, которая после перезапуска будет указана здесь.",
       "looking": "Проверка папки...",
       "inUse": "Эта папка используется сейчас.",
       "otherProgram": "В этой папке есть файлы другой программы с именами, которые использует приложение ({items}). Выберите пустую папку или создайте внутри новую.",
@@ -986,7 +986,7 @@
       "disableButton": "Отключить",
       "removeButton": "Удалить",
       "pathLabel": "Путь к папке",
-      "customName": null
+      "customName": "Свой каталог"
     },
     "defaultFolders": {
       "notThereYet": "Пока не создана"
@@ -1003,7 +1003,7 @@
       "apiKeyStoredPlaceholder": "•••• сохранён ••••",
       "apiKeyPlaceholder": "sk-...",
       "removeButton": "Удалить",
-      "newName": null
+      "newName": "Новый провайдер"
     },
     "huggingFace": {
       "title": "Hugging Face",
@@ -1019,7 +1019,7 @@
       "subtitle": "Позвольте ИИ-агенту (помощнику по программированию или другому MCP-клиенту) создавать здесь изображения, видео, речь и расшифровки.",
       "switch": "Разрешить агентам использовать ChaosEngineAI",
       "hint": "По умолчанию выключено. Агенты выполняют по одной задаче, только на этом компьютере, и им нужен токен ниже. Они могут использовать только уже скачанные вами модели.",
-      "hintOff": null,
+      "hintOff": "По умолчанию выключено. После включения агенты выполняют по одной задаче, только на этом компьютере, и им нужен показанный здесь токен. Они могут использовать только уже скачанные вами модели.",
       "claudeCode": "Claude Code",
       "stdio": "Клиенты, которые умеют только запускать локальные программы (stdio)",
       "otherClients": "Другие клиенты MCP (JSON)",
@@ -1075,12 +1075,12 @@
     },
     "cleanup": {
       "title": "Очистка",
-      "subtitle": null,
+      "subtitle": "Удалите проекты Studio, потоки чата, а также изображения и клипы галереи, которые вам больше не нужны.",
       "note": "Ничего не отмечено. Отметьте то, что хотите удалить, затем подтвердите. Удалённое нельзя вернуть.",
       "refresh": "Обновить список",
       "loading": "Загрузка списка...",
       "loadError": "Не удалось загрузить список: {message}",
-      "groupProjects": null,
+      "groupProjects": "Проекты Studio",
       "groupThreads": "Потоки чата",
       "groupOutputs": "Изображения и клипы галереи",
       "empty": "Здесь пусто.",
@@ -1108,7 +1108,7 @@
     "saveFailed": "Не удалось сохранить настройки.",
     "about": {
       "title": "О программе",
-      "version": null
+      "version": "ChaosEngineAI {version}"
     },
     "help": {
       "title": "Помощь",
@@ -1119,10 +1119,10 @@
       "remove": "Как удалить ChaosEngineAI и его файлы"
     },
     "saveNote": {
-      "saving": null,
-      "saved": null
+      "saving": "Сохранение...",
+      "saved": "Сохранено"
     },
-    "saveAndRestart": null
+    "saveAndRestart": "Сохранить и перезапустить"
   },
   "modelLaunchModal": {
     "defaultTitle": "Выбрать модель",
@@ -1168,14 +1168,14 @@
     "cancelButton": "Отмена",
     "busyConfirm": "Всё равно загрузить",
     "previewNeedsModel": "Выберите модель, чтобы увидеть ожидаемую скорость, расход памяти и пригодность.",
-    "tensorfoldNotOffered": null,
-    "tensorfoldServes": null,
-    "tensorfoldServesNone": null,
-    "alreadyLoaded": null,
-    "reloadWithSettings": null,
-    "loadedBadge": null,
-    "alreadyLoadedHint": null,
-    "localLibrary": null
+    "tensorfoldNotOffered": "TensorFold недоступен для {model}: он работает только с теми конвертациями, на которых проверен, и сверяет точное имя репозитория.",
+    "tensorfoldServes": "Из скачанных вами моделей он работает с такими:",
+    "tensorfoldServesNone": "Среди скачанных вами моделей таких нет.",
+    "alreadyLoaded": "Уже загружена",
+    "reloadWithSettings": "Перезагрузить с этими настройками",
+    "loadedBadge": "Загружена",
+    "alreadyLoadedHint": "Эта модель загружена с этими настройками. Чтобы перезагрузить её, измените одну из настроек запуска.",
+    "localLibrary": "Локальная библиотека"
   },
   "launchSettingsKept": {
     "note": "Когда модель загрузится, эти настройки сохранятся для всех моделей, которые вы загрузите потом, в том числе после перезапуска."
@@ -1562,7 +1562,7 @@
     "aria": "Память: сейчас занято {used} ГБ, веса модели {weights} ГБ, кэш {cache} ГБ, всего {total} ГБ",
     "usedNow": "Занято сейчас: {value} ГБ",
     "weights": "Модель: {value} ГБ",
-    "weightsWithRuntime": null,
+    "weightsWithRuntime": "Модель и среда выполнения: {value} ГБ",
     "cache": "Кэш: {value} ГБ",
     "summary": "Нужно {need} ГБ. Свободно сейчас: {free} ГБ. {label}: {limit} ГБ.",
     "limitMetal": "Лимит GPU",
@@ -1579,7 +1579,7 @@
   "updater": {
     "noUpdatesMessage": "У вас последняя версия ChaosEngineAI.",
     "noUpdatesTitle": "Обновлений нет",
-    "silent": null
+    "silent": "Данные не поступали {seconds} с"
   },
   "updateNotice": {
     "offered": "Доступна версия {version}. У вас {current}. Пока она загружается, можно продолжать работу. Затем приложение перезапустится, чтобы установить её.",
@@ -1623,34 +1623,34 @@
   "beta": "beta",
   "acceleratorCatalog": {
     "nunchaku": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "FLUX/SD3.5/Qwen-Image на CUDA в ≈3 раза быстрее",
+      "appliesTo": "FLUX.1, SD3.5, Qwen-Image, SANA, PixArt-Σ",
+      "sizeOnDiskLabel": "~50 МБ",
+      "shortLabel": "SVDQuant 4-бит"
     },
     "sageattention": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "Вместе с FBCache даёт пайплайнам DiT ещё ~1,4×",
+      "appliesTo": "Любой пайплайн DiT на CUDA для изображений или видео",
+      "sizeOnDiskLabel": "~30 МБ",
+      "shortLabel": "Быстрое внимание DiT"
     },
     "dflash-mlx": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "В ≈1,5–2 раза больше токенов/с в чат-моделях Qwen3.x и DeepSeek",
+      "appliesTo": "Apple Silicon: любая LLM с зарегистрированной черновой моделью",
+      "sizeOnDiskLabel": "~80 МБ",
+      "shortLabel": "Спекулятивное декодирование"
     },
     "dflash-cuda": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "В ≈1,5–2 раза больше токенов/с в чат-моделях Qwen3.x и DeepSeek",
+      "appliesTo": "CUDA: любая LLM с зарегистрированной черновой моделью",
+      "sizeOnDiskLabel": "~9 ГБ (vLLM 0.28+; в Windows через WSL2)",
+      "shortLabel": "Спекулятивное декодирование"
     },
     "triattention": {
-      "speedupClaim": null,
-      "appliesTo": null,
-      "sizeOnDiskLabel": null,
-      "shortLabel": null
+      "speedupClaim": "Длинное видео Wan в реальном времени; сжатие KV в чате только с vLLM 0.18 или старее",
+      "appliesTo": "Wan 2.1 1.3B, длинные генерации с файлом статистики для каждой модели",
+      "sizeOnDiskLabel": "Несколько ГБ вместе с PyTorch (только Linux или WSL2)",
+      "shortLabel": "Сжатие KV"
     }
   },
   "dataNotices": {
@@ -1708,16 +1708,16 @@
     "reloadWindow": "Перезагрузить окно"
   },
   "busyLine": {
-    "connecting": null,
-    "loadingModel": null,
-    "reloadingSettings": null,
-    "reloadingVision": null,
-    "benchmark": null,
-    "converting": null,
-    "savingSettings": null,
-    "restartToApply": null,
-    "stopping": null,
-    "restarting": null
+    "connecting": "Подключение...",
+    "loadingModel": "Загрузка модели...",
+    "reloadingSettings": "Перезагрузка модели с новыми настройками запуска...",
+    "reloadingVision": "Перезагрузка с включённым Vision...",
+    "benchmark": "Выполняется бенчмарк...",
+    "converting": "Конвертация модели...",
+    "savingSettings": "Сохранение настроек...",
+    "restartToApply": "Перезапуск сервера для применения изменений...",
+    "stopping": "Остановка сервера...",
+    "restarting": "Перезапуск сервера..."
   },
   "serverFacts": {
     "keyNotRequired": "Сейчас не требуется: программа, которой доступен этот сервер, может работать с ним без ключа.",

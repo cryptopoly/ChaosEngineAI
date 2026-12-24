@@ -38,7 +38,7 @@
     "terminal": {
       "working": "작업 중…",
       "noOutput": "(캡처된 출력 없음)",
-      "omitted": null
+      "omitted": "... ({count, plural, other {이전 줄 #개}} 생략됨)"
     },
     "attempt": {
       "verifyCuda": "torch.cuda.is_available() 검증",
@@ -54,7 +54,7 @@
   "cudaTorch": {
     "installComplete": "설치 완료 — 로그 확인{index}",
     "installFailed": "{count, plural, =0 {설치 실패 — 로그 확인} other {설치 실패 — 로그 확인 (# 회 시도)}}",
-    "failedNoOutput": null,
-    "neverReturned": null
+    "failedNoOutput": "pip 설치에 실패했습니다. 자세한 내용은 백엔드 로그를 확인하세요.",
+    "neverReturned": "(요청에 대한 응답이 없음)"
   }
 }

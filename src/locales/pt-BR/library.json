@@ -18,7 +18,7 @@
       "allBackends": "Todos os backends"
     },
     "strategy": {
-      "dflashEmptyTooltip": "Nenhum modelo aqui tem um rascunho DFlash. Há rascunhos para certos modelos base: os principais Qwen3, Qwen3-Coder, Qwen3.5, Qwen3.6, Gemma 4, gpt-oss, MiniMax M2 e Kimi K2, e o Llama 3.1 8B Instruct. Um fine-tune geralmente não tem. Baixe um deles em Chat > Modelos para usar o DFlash."
+      "dflashEmptyTooltip": "Nenhum modelo aqui tem um draft DFlash. Há drafts para certos modelos base: os principais Qwen3, Qwen3-Coder, Qwen3.5, Qwen3.6, Gemma 4, gpt-oss, MiniMax M2 e Kimi K2, e o Llama 3.1 8B Instruct. Um fine-tune geralmente não tem. Baixe um deles em Chat > Modelos para usar o DFlash."
     },
     "column": {
       "model": "Modelo",
@@ -339,11 +339,11 @@
       "bestFit": "Melhor opção",
       "bestFitTitle": "A melhor escolha desta família para esta máquina: a versão mais recente que cabe com folga.",
       "estimated": "estimado",
-      "estimatedNote": null,
+      "estimatedNote": "Estimado a partir do tamanho do modelo; não medido.",
       "estimatedShort": "est.",
       "fits": "Cabe",
       "measured": "medido",
-      "measuredNote": null,
+      "measuredNote": "Medido em uma execução real neste tipo de computador.",
       "numbers": "Precisa de cerca de {need} GB dos {usable} GB utilizáveis nesta máquina.",
       "tight": "Apertado",
       "unknown": "Não para esta máquina",
@@ -432,12 +432,12 @@
       },
       "favourite": "Favorito",
       "searchPlaceholderHub": "Procure modelos aqui e no Hugging Face, ou cole owner/repo ou um link huggingface.co...",
-      "newThreadShort": null,
+      "newThreadShort": "Conversar",
       "scan": {
         "again": "Procurar de novo",
         "running": "Procurando...",
         "done": "Busca concluída: {total, plural, one {# modelo de chat} other {# modelos de chat}} no disco, {added} a mais, {gone} a menos.",
-        "away": "Não é possível abrir {folder} agora, então {count, plural, one {o modelo encontrado lá não aparece} other {os # modelos encontrados lá não aparecem}} na lista. Conecte a unidade de novo ou mude a pasta em Configurações."
+        "away": "Não é possível abrir {folder} agora, então {count, plural, one {o modelo encontrado lá não aparece} other {os # modelos encontrados lá não aparecem}} na lista. Conecte a unidade de novo ou mude a pasta em Preferências."
       },
       "subtitleSearch": "{shown} de {total, plural, one {# modelo} other {# modelos}} aqui · {hub, plural, one {# repositório} other {# repositórios}} no Hugging Face · instalados: {installed} · {size} em disco"
     },
@@ -463,7 +463,7 @@
         "downloads": "Downloads",
         "likes": "Curtidas",
         "updated": "Atualizado",
-        "bestShort": null
+        "bestShort": "Melhor tamanho"
       },
       "onDisk": "no disco",
       "noDetails": "Ainda sem detalhes.",
@@ -565,22 +565,22 @@
     "released": "Lançado em {date}"
   },
   "size": {
-    "unknown": null,
-    "onDisk": null,
-    "download": null,
-    "weights": null,
-    "withCompanions": null,
-    "fullRepo": null,
-    "peak": null
+    "unknown": "Desconhecido",
+    "onDisk": "{size} em disco",
+    "download": "Download de {size}",
+    "weights": "{size} de pesos",
+    "withCompanions": "Modelo de {size} GB + complementos",
+    "fullRepo": "Repositório completo: {size}",
+    "peak": "pico de ~{size}"
   },
   "sourceKind": {
-    "file": null,
-    "directory": null,
-    "hfCache": null
+    "file": "Arquivo",
+    "directory": "Diretório",
+    "hfCache": "Cache do HF"
   },
   "familyDetail": {
-    "params": null,
-    "memory": null,
-    "context": null
+    "params": "{n}B parâmetros",
+    "memory": "~{n} GB de RAM",
+    "context": "Contexto de {n}"
   }
 }

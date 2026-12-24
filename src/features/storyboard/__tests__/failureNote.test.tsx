@@ -52,6 +52,8 @@ describe("a failed picture or clip", () => {
     expect(way("out-of-memory", "smaller-size")).toBe("draft");
     expect(way("out-of-memory", "smaller-size", { atFull: false })).toBe("overview");
     expect(way("out-of-memory", "smaller-size", {}, true)).toBe("retry");
+    expect(way("out-of-memory", "smaller-size", { smaller: true }, true)).toBe("overview");  // only a draft was made here
+    expect(way("size-over-cap", "smaller-size", { smaller: true }, true)).toBe("overview");
     expect(way("size-over-cap", "smaller-size", { atFull: false })).toBe("overview");
     expect(way("model-missing", "open-models", { noModel: true })).toBe("models");
     expect(way("engine-missing", "open-models", { noModel: true, waiting: true })).toBe("waiting");
@@ -89,6 +91,15 @@ describe("a failed picture or clip", () => {
     expect(failedRun({ what: "more-stills" } as never, { kind: "still" }, true)).toEqual({ what: "more-stills", draft: false, extra: { count: 1 } });
     expect(failedRun({ what: "redo-clip" } as never, { kind: "clip" }, true)).toEqual({ what: "redo-clip", draft: false });
     expect(failedRun({ what: "both" } as never, { kind: "still" }, true)).toEqual({ what: "still", draft: false });
+  });
+
+  it("does not ask for the same size again when only a draft of it was made here", () => {
+    const oom = { code: "out-of-memory", action: "smaller-size", older: true, key: "k" } as const;
+    const film = (pass: string) => ({ shot: shot([{ ...take("t1", 1, "p", "c"), renderPass: pass } as never], { id: "a", clipSize: "full" } as never) });
+    expect(labels(mount(oom, film("draft")).html())).toEqual(["Go to Overview", "Try again"]);
+    expect(labels(mount(oom, film("final")).html())).toEqual(["Try again"]);
+    const draftRun = { results: [{ shotId: "a", kind: "clip", state: "failed", draft: true }] as never };
+    expect(labels(mount(oom, film("draft"), draftRun).html())).toEqual(["Try again"]);  // the size that failed is the draft's
   });
 
   it("says that an older clip stays, and can be taken off the shot", () => {

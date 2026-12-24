@@ -12,23 +12,27 @@ import { requestSettingsSection } from "../settings/settingsSection";
 import { useVideoTools } from "../videotools/useVideoTools";
 import { VideoToolsPrompt } from "../videotools/VideoToolsPrompt";
 import { failureSentence } from "./failureText";
+import { clipSizeOfTake } from "./flow/pictures/makingLogic";
 import { keptWith } from "./flow/shots/checksLogic";
 import { LipSyncGapContext, LipSyncGapHelp } from "./LipSyncGap";
 import type { ProjectAppTab } from "./ProjectShell";
 import type { TFn } from "./qualityText";
+import { activeTakeOf } from "./storyboardLogic";
 import type { UseStoryboardResult } from "./useStoryboard";
 import { OpenFilmSettings, WaitingModelHelp } from "./WaitingModelHelp";
 
 export type FailureWay = "draft" | "overview" | "models" | "waiting" | "lipSync" | "videoTools" | "words" | "disk" | "retry";
 
-/** The one thing that helps now. `atFull`: a clip that was made at full size. `waiting`, `noModel`: what the step's next
- * make still lacks; with neither, the model or engine came since, and trying again is right. */
+/** The one thing that helps now. `atFull`: a clip that was made at full size. `smaller`: only a draft of it was made here
+ * before. `waiting`, `noModel`: what the step's next make still lacks; with neither, the model or engine came since, and
+ * trying again is right. */
 export function failureWay(
   failure: Pick<StoryboardFailure, "code" | "action" | "older">,
-  now: { atFull: boolean; waiting: boolean; noModel: boolean; lipSync: boolean },
+  now: { atFull: boolean; smaller?: boolean; waiting: boolean; noModel: boolean; lipSync: boolean },
 ): FailureWay {
   switch (failure.action) {
     case "smaller-size":
+      if (now.smaller) return "overview";  // the shot has its draft
       if (failure.older && failure.code === "out-of-memory") return "retry";  // that size was made here before
       return now.atFull ? "draft" : "overview";
     case "open-models":
@@ -93,7 +97,10 @@ export function FailureNote({ failure, story, project, shot, estimate, noModel, 
   const result = batch?.results.find((step) => step.shotId === shot.id && step.kind === failure.kind && step.state === "failed");
   const draft = !picture && (result?.draft ?? (batch?.what === "clip" ? Boolean(batch.draft) : shot.clipSize === "draft"));
   const waiting = estimate?.waiting?.[picture ? "image" : "video"];
-  const way = failureWay(failure, { atFull: !picture && !draft, waiting: Boolean(waiting), noModel, lipSync: Boolean(lipSync?.gap.shotIds.includes(shot.id)) });
+  const atFull = !picture && !draft;
+  const [older, quality] = [failure.older ? activeTakeOf(shot) : null, story.guide?.quality];
+  const smaller = atFull && older !== null && clipSizeOfTake(older, quality?.takes?.[shot.id]?.[older.id], quality) === "draft";
+  const way = failureWay(failure, { atFull, smaller, waiting: Boolean(waiting), noModel, lipSync: Boolean(lipSync?.gap.shotIds.includes(shot.id)) });
   const run = (atDraft: boolean) => {
     const again = failedRun(batch, failure, atDraft, result?.fromTake);
     void story.startBatch(again.what, [shot.id], false, again.draft, again.extra);

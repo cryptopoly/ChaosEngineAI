@@ -17,6 +17,9 @@ from backend_service.helpers.atomic_file import write_atomic
 from backend_service.helpers.hf_cache_paths import _hf_repo_cache_dir, holds_its_own, removable_repo_dir
 
 NOTE_NAME = "chaosengine-selection.json"
+# What was here before a download that is not finished. It is written for every download and goes last of all.
+BEFORE_NAME = "chaosengine-before.json"
+_WEIGHTS = (".gguf", ".safetensors", ".bin", ".pt", ".pth", ".npz")
 # What the Hub library fetches per file without Xet, which the app's downloads switch off (its MAX_HTTP_DOWNLOAD_SIZE).
 _MAX_FILE_BYTES = 50 * 1000 ** 3
 
@@ -157,6 +160,27 @@ def forget(repo: str) -> None:
         pass
 
 
+def read_before(repo_dir: Path) -> dict[str, Any] | None:
+    try:
+        data = json.loads((repo_dir / BEFORE_NAME).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def write_before(repo_dir: Path, had: dict[str, Any]) -> bool:
+    """Keep ``had`` with the repo. False while there is no folder yet: one with only this in it would be listed as a
+    broken model."""
+    if not repo_dir.is_dir():
+        return False
+    write_atomic(repo_dir / BEFORE_NAME, json.dumps(had, indent=2))
+    return True
+
+
+def forget_before(repo_dir: Path) -> None:
+    (repo_dir / BEFORE_NAME).unlink(missing_ok=True)
+
+
 def present_files(repo_dir: Path) -> set[str]:
     """Repo-relative names of the finished files in any snapshot (a link whose blob is missing is not one)."""
     found: set[str] = set()
@@ -176,11 +200,15 @@ def missing_files(repo_dir: Path, selection: dict[str, Any]) -> list[str]:
     return [name for name in selection["files"] if name not in present]
 
 
+def weights_in(repo_dir: Path) -> list[str]:
+    return [name for name in present_files(repo_dir) if name.lower().endswith(_WEIGHTS)]
+
+
 def only_helpers(repo_dir: Path) -> bool:
     """Whether every weights file here belongs beside a model (a drafter, a projector) and none is one."""
     from backend_service.helpers.hub_quants import is_model_file
 
-    files = [name for name in present_files(repo_dir) if name.lower().endswith((".gguf", ".safetensors", ".bin", ".pt", ".pth", ".npz"))]
+    files = weights_in(repo_dir)
     return bool(files) and all(name.lower().endswith(".gguf") and not is_model_file(name) for name in files)
 
 
@@ -221,6 +249,7 @@ def discard_selection_files(repo_dir: Path) -> bool:
     _remove_files(repo_dir, [name for name in note["files"] if name not in kept])
     remove_partials(repo_dir)
     (repo_dir / NOTE_NAME).unlink(missing_ok=True)
+    forget_before(repo_dir)
     return True
 
 
@@ -258,19 +287,41 @@ def revision(repo_dir: Path) -> str | None:
         return None
 
 
-def put_back(repo_dir: Path, before: str | None) -> bool:
-    """Open the version ``before`` again and remove the newer one that a download began over it. False when none was."""
-    newer = revision(repo_dir)
-    snapshots = repo_dir / "snapshots"
-    # By the names that are there: both come from files on disk, and "../.." is no version.
-    versions = {entry.name for entry in snapshots.iterdir() if entry.is_dir()} if snapshots.is_dir() else set()
-    if newer in (None, before) or before not in versions:
+def versions(repo_dir: Path) -> set[str]:
+    try:
+        return {entry.name for entry in (repo_dir / "snapshots").iterdir() if entry.is_dir()}
+    except OSError:
+        return set()
+
+
+def finished_in_newer(repo_dir: Path, note: dict[str, Any], known: list[str]) -> bool:
+    """Whether the picked size lies whole in a version that is not in ``known`` (its projector may be missing)."""
+    from backend_service.helpers.hub_quants import is_model_file
+
+    parts = [name for name in note["files"] if is_model_file(name)]
+    return bool(parts) and any(
+        all((repo_dir / "snapshots" / version / name).is_file() for name in parts) for version in versions(repo_dir) - set(known)
+    )
+
+
+def put_back(repo_dir: Path, before: str | None, known: list[str]) -> bool:
+    """Open the version ``before`` again and remove every version that is not in ``known``: a download began them.
+    False when it began none, or there is nothing older to go back to."""
+    # By the names that are there: the others come from files on disk, and "../.." is no version.
+    there, opened = versions(repo_dir), revision(repo_dir)
+    older, newer = there & set(known), there - set(known)
+    if not older or not newer and opened in (None, *older):
         return False
-    write_atomic(repo_dir / "refs" / "main", before)
-    if newer in versions and holds_its_own(repo_dir, snapshots / newer):
-        names = [path.relative_to(snapshots / newer).as_posix() for path in (snapshots / newer).rglob("*") if not path.is_dir()]
-        _remove_files(repo_dir, names, only=newer)
-        shutil.rmtree(snapshots / newer, ignore_errors=True)
+    if before in older:
+        write_atomic(repo_dir / "refs" / "main", before)
+    elif opened not in older:  # none was named before
+        (repo_dir / "refs" / "main").unlink(missing_ok=True)
+    for version in newer:
+        folder = repo_dir / "snapshots" / version
+        if holds_its_own(repo_dir, folder):
+            names = [path.relative_to(folder).as_posix() for path in folder.rglob("*") if not path.is_dir()]
+            _remove_files(repo_dir, names, only=version)
+            shutil.rmtree(folder, ignore_errors=True)
     return True
 
 

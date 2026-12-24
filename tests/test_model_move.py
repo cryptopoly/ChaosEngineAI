@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 
 from backend_service.app import create_app
 from backend_service.helpers import model_move
+from backend_service.helpers.hub_selection import BEFORE_NAME
 from backend_service.state import ChaosEngineState
 from tests.test_backend_service import FakeRuntime
 from tests.test_setup_routes import TEST_API_TOKEN, _fake_system_snapshot
@@ -367,6 +368,16 @@ class ModelMoveTests(unittest.TestCase):
             job = self._move()
         self.assertEqual(job["phase"], "error")
         self._assert_untouched(before)
+
+    def test_a_word_of_a_download_that_an_earlier_move_brought_goes(self):
+        """The move stopped, the paused download was finished at the old place, and the move is made again."""
+        make_repo(self.hub, "models--a--one", {"model.gguf": b"weights"})
+        make_repo(self.hub, "models--a--two", {"model.gguf": b"weights"})
+        for repo in (self.hub / "models--a--two", self.dest / "models--a--one", self.dest / "models--a--two"):
+            repo.mkdir(parents=True, exist_ok=True)
+            (repo / BEFORE_NAME).write_text("{}")
+        self.assertEqual(self._move(self.new)["phase"], "done")
+        self.assertEqual([(self.dest / name / BEFORE_NAME).exists() for name in ("models--a--one", "models--a--two")], [False, True])
 
     def test_a_cancel_deletes_nothing(self):
         before = tree(self.hub)

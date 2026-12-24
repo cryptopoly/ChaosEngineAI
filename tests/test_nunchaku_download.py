@@ -23,7 +23,7 @@ from backend_service.catalog import IMAGE_MODEL_FAMILIES
 from backend_service.helpers import image_validation
 from backend_service.helpers.companions import NUNCHAKU_BASE_ALLOW_PATTERNS, companion_downloads
 from backend_service.helpers.images import _image_repo_allow_patterns
-from backend_service.models import DownloadModelRequest
+from backend_service.models import DeleteMediaDownloadRequest, DownloadModelRequest
 from backend_service.routes import images as image_routes
 from backend_service.state import ChaosEngineState
 
@@ -282,7 +282,7 @@ class NunchakuRouteTests(unittest.TestCase):
             if base_has_transformer:
                 (base / "transformer" / "diffusion_pytorch_model.safetensors").write_bytes(b"0")
             with mock.patch.object(image_routes, "_hf_repo_snapshot_dir", return_value=base):
-                image_routes.delete_image_download(self._request(state), DownloadModelRequest(repo=SCHNELL_PACK))
+                image_routes.delete_image_download(self._request(state), DeleteMediaDownloadRequest(repo=SCHNELL_PACK))
         return [call.args[0] for call in state.delete_download.call_args_list]
 
     def test_delete_removes_the_base_parts_the_variant_brought(self) -> None:

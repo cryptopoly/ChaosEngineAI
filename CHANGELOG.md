@@ -230,6 +230,9 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - A film with nothing generated in it is exported without the AI tag, and the Export step says so. A clip made in the app from your own picture still counts as generated, and a cloned voice always sets the tag.
 - Video Studio: Use settings also brings back the vocal, its start, Sung vocal and the takes, and names a file that is gone. FPS, sides and frames are limited and rounded when the field is left.
 - Video Studio: a clip refused because too little memory is free offers Run anyway; while a clip runs, the page shows the step and the time left, or its place in the queue.
+- **First start**: Start here offers a chat model on every computer where one fits, and Chat names the same one with a small one beside it for a quick try. Get opens Chat Models at that model's row and shows the percent, or why it failed with Try again. A double click counts once.
+- Settings > About links to the guide, the release notes and the place to report a problem; the guide says how to remove the app and its files. Five chat models lost "24 GB card" in their names; the old names still work.
+- The steps of a film speak the language of the app, no longer English on every page (the sentences the app's own guide writes).
 
 ### Removed
 
@@ -338,6 +341,9 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - Server page: the key card says when no key is needed, a warning shows before network access without the key is saved, the port field keeps what is typed, and Copy gives the name a program has to send. Agent access says when other computers can reach the server.
 - Video Studio: a start picture shows as a small picture, and a line with a button says when its shape is clearly not the clip's. A vocal that would start past its end is refused before the run.
 - Video Studio: a failed clip shows a plain sentence first, with the engine's text behind Technical details; on a graphics card the estimate says graphics memory.
+- **Downloads**: every model download checks the free space first, waits out a lost connection and goes on where it was, and ends with the app. A refused download is no longer called complete, and one that cannot write to its folder says so. The sizes of the full precision chat models were half of what is fetched.
+- **Cancel download** takes only what that download fetched. A model that was complete before stays, and its older version opens again; so does one that was finished in that moment. The app asks before it deletes more than 1 GB of an unfinished download, and deleting a broken copy never touches a complete one in another model folder.
+- English words that show for want of a translation have the right number in every language ("1 shot", not "1 shots").
 
 ### Known limits
 

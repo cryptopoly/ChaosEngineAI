@@ -15,7 +15,7 @@ from unittest import mock
 
 from fastapi.testclient import TestClient
 
-from backend_service.storyboard import bundle, guide
+from backend_service.storyboard import bundle, guide, stages as stages_module
 from backend_service.storyboard.models import SCHEMA_VERSION, Candidate, Project, dump, new_id
 from backend_service.storyboard.ops import OpError
 from backend_service.storyboard.stages import LEGACY_STAGE_IDS, STAGE_IDS
@@ -247,7 +247,7 @@ class StepRuleTests(Case):
         self.assertEqual(LEGACY_STAGE_IDS, {"look": "style", "drafts": "pictures", "final": "clips",
                                             "sound": "timeline", "check": "export"})
         for stage in self.guide(self.new())["stages"]["stages"]:
-            self.assertEqual(set(stage), {"id", "applies", "optional", "status", "message", "action", "short"})
+            self.assertEqual(set(stage), {"id", "applies", "optional", "status", "message", "say", "action", "short"})
 
     def test_overview_is_done_with_a_brief(self):
         project = self.new()
@@ -351,6 +351,23 @@ class StepRuleTests(Case):
         stage = self.stage(text, "pictures")
         self.assertEqual((stage["status"], stage["short"], stage["message"]),
                          ("done", {"code": "done"}, "No shot needs a picture of its own."))
+
+    def test_the_page_has_every_step_sentence_in_the_same_words(self):
+        """The app words the sentences by their keys (``filmSteps.line`` in studio.json)."""
+        def flat(node, path=""):
+            for name, value in node.items():
+                yield from flat(value, f"{path}{name}.") if isinstance(value, dict) else [(path + name, value)]
+
+        catalogue = json.loads((Path(__file__).parents[1] / "src/locales/en/studio.json").read_text(encoding="utf-8"))
+        written = {key: stages_module._COUNT.sub(r"{\1, plural, one {# \2} other {# \3}}", text)
+                   for key, text in stages_module.SENTENCES.items()}
+        self.assertEqual(dict(flat(catalogue["filmSteps"]["line"])), written)
+
+    def test_a_step_says_its_sentence_as_a_key_with_its_numbers_too(self):
+        project = self.new(shots=2)
+        self.assertEqual(self.stage(project, "pictures")["say"], {"key": "pictures.left", "n": 2})
+        self.assertEqual(self.stage(project, "pictures")["message"], "Make a picture for 2 shots and pick one for each.")
+        self.assertEqual(self.stage(project, "overview")["say"], {"key": "overview.noBrief"})
 
     def test_no_words_is_one_count_with_the_rows(self):
         """Review m7: an Extend shot with no words counts, as its row says "No words yet"; one phrase, "no words"."""

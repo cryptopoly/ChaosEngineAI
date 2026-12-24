@@ -3787,6 +3787,77 @@
       "reachCast": "Los personajes la usan como referencia. Los planos reciben el estilo en palabras, porque un personaje ya tiene una imagen que lleva el aspecto.",
       "reachWords": "Los personajes la usan como referencia; los planos reciben el estilo en palabras, como se eligió abajo.",
       "reachOff": "Los personajes la usan como referencia; los planos no usan el estilo, como se eligió abajo."
+    },
+    "line": {
+      "overview": {
+        "done": null,
+        "noBrief": null,
+        "todo": null
+      },
+      "song": {
+        "done": null,
+        "todo": null
+      },
+      "style": {
+        "done": null,
+        "skipped": null,
+        "pickOne": null,
+        "todo": null
+      },
+      "cast": {
+        "none": null,
+        "todo": null,
+        "done": null,
+        "left": null
+      },
+      "shots": {
+        "cut": null,
+        "write": null,
+        "blank": null,
+        "length": null,
+        "done": null
+      },
+      "shotsFirst": null,
+      "pictures": {
+        "making": null,
+        "paused": null,
+        "done": null,
+        "noneNeeded": null,
+        "failed": null,
+        "left": null
+      },
+      "clips": {
+        "making": null,
+        "paused": null,
+        "failed": null,
+        "left": null,
+        "stale": null,
+        "done": null
+      },
+      "lipsync": {
+        "noSong": null,
+        "todo": null,
+        "done": null,
+        "failed": null,
+        "waiting": null,
+        "gaps": null
+      },
+      "timeline": {
+        "song": null,
+        "music": null,
+        "noMusic": null,
+        "score": null,
+        "sound": null,
+        "todo": null,
+        "loud": null
+      },
+      "export": {
+        "stops": null,
+        "part": null,
+        "done": null,
+        "worth": null,
+        "todo": null
+      }
     }
   },
   "flow": {

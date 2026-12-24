@@ -3787,6 +3787,77 @@
       "reachCast": "角色以它为参考。已有角色图片体现风格，因此镜头以文字获得风格。",
       "reachWords": "角色以它为参考；按下方的选择，镜头以文字获得风格。",
       "reachOff": "角色以它为参考；按下方的选择，镜头不使用风格。"
+    },
+    "line": {
+      "overview": {
+        "done": null,
+        "noBrief": null,
+        "todo": null
+      },
+      "song": {
+        "done": null,
+        "todo": null
+      },
+      "style": {
+        "done": null,
+        "skipped": null,
+        "pickOne": null,
+        "todo": null
+      },
+      "cast": {
+        "none": null,
+        "todo": null,
+        "done": null,
+        "left": null
+      },
+      "shots": {
+        "cut": null,
+        "write": null,
+        "blank": null,
+        "length": null,
+        "done": null
+      },
+      "shotsFirst": null,
+      "pictures": {
+        "making": null,
+        "paused": null,
+        "done": null,
+        "noneNeeded": null,
+        "failed": null,
+        "left": null
+      },
+      "clips": {
+        "making": null,
+        "paused": null,
+        "failed": null,
+        "left": null,
+        "stale": null,
+        "done": null
+      },
+      "lipsync": {
+        "noSong": null,
+        "todo": null,
+        "done": null,
+        "failed": null,
+        "waiting": null,
+        "gaps": null
+      },
+      "timeline": {
+        "song": null,
+        "music": null,
+        "noMusic": null,
+        "score": null,
+        "sound": null,
+        "todo": null,
+        "loud": null
+      },
+      "export": {
+        "stops": null,
+        "part": null,
+        "done": null,
+        "worth": null,
+        "todo": null
+      }
     }
   },
   "flow": {

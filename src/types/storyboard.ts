@@ -688,8 +688,10 @@ export interface StoryboardStage {
   applies: boolean;
   optional: boolean;
   status: StoryboardStageStatus;
-  /** The one-sentence next step. */
+  /** The one-sentence next step, in English. */
   message: string;
+  /** The same sentence as a key (`filmSteps.line` in studio.json) with its numbers (absent from an older backend). */
+  say?: { key: string; [value: string]: string | number };
   action: StoryboardGuideAction | null;
   /** The step bar's short status line (absent from an older backend). */
   short?: StoryboardStageShort;

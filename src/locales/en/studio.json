@@ -3787,6 +3787,77 @@
       "reachCast": "Characters use it as a reference. The shots get the style in words, since a character has a picture that carries the look.",
       "reachWords": "Characters use it as a reference; the shots get the style in words, as chosen below.",
       "reachOff": "Characters use it as a reference; the shots leave the style out, as chosen below."
+    },
+    "line": {
+      "overview": {
+        "done": "The film is set up.",
+        "noBrief": "The film is set up; no brief yet. Say what the film is about.",
+        "todo": "Say what the film is, how long and how big, and which models make it."
+      },
+      "song": {
+        "done": "The song is attached.",
+        "todo": "Add the song this film is cut to."
+      },
+      "style": {
+        "done": "The film's style is picked.",
+        "skipped": "No style picture: the shots follow the words.",
+        "pickOne": "Pick the picture the whole film follows.",
+        "todo": "Make style pictures and pick the one the whole film follows (optional)."
+      },
+      "cast": {
+        "none": "This film has no characters.",
+        "todo": "Add the characters and pick one picture of each (optional).",
+        "done": "Every character has a picture.",
+        "left": "Make and pick a picture for {n, plural, one {# character} other {# characters}}."
+      },
+      "shots": {
+        "cut": "Cut the song into shots.",
+        "write": "Write the shots.",
+        "blank": "{n, plural, one {# shot has} other {# shots have}} no words yet.",
+        "length": "The shots run {total} of the film's {target}.",
+        "done": "The shots are written."
+      },
+      "shotsFirst": "Write the shots first.",
+      "pictures": {
+        "making": "The pictures are being made.",
+        "paused": "Making the pictures is paused.",
+        "done": "Every shot has a picture.",
+        "noneNeeded": "No shot needs a picture of its own.",
+        "failed": "{n, plural, one {# picture} other {# pictures}} did not render.",
+        "left": "Make a picture for {n, plural, one {# shot} other {# shots}} and pick one for each."
+      },
+      "clips": {
+        "making": "The clips are being made.",
+        "paused": "Making the clips is paused.",
+        "failed": "{n, plural, one {# clip} other {# clips}} did not render.",
+        "left": "Make a clip for {n, plural, one {# shot} other {# shots}} and pick one for each.",
+        "stale": "{n, plural, one {# shot changed since it was made.} other {# shots changed since they were made.}}",
+        "done": "Every shot has a clip."
+      },
+      "lipsync": {
+        "noSong": "Attach a song to lip-sync its singing.",
+        "todo": "Lip-sync the singing (optional): give each shot its vocal.",
+        "done": "{synced} of {total} shots are lip-synced.",
+        "failed": "{synced} of {total} shots are lip-synced. {n, plural, one {# clip} other {# clips}} did not render.",
+        "waiting": "{synced} of {total} shots are lip-synced. {n, plural, one {# clip} other {# clips}} to make.",
+        "gaps": "{synced} of {total} shots are lip-synced. {n, plural, one {# shot} other {# shots}} can be fixed."
+      },
+      "timeline": {
+        "song": "The film plays the song.",
+        "music": "The music is in.",
+        "noMusic": "This film has no music.",
+        "score": "The film needs its score: about {seconds} s of music under every shot.",
+        "sound": "The sound is in place.",
+        "todo": "Add music, voice or effects (optional).",
+        "loud": "{n, plural, one {# shot plays its} other {# shots play their}} own sound over the song."
+      },
+      "export": {
+        "stops": "{n, plural, one {# point stops} other {# points stop}} the export.",
+        "part": "The film was exported without {n, plural, one {# shot} other {# shots}} that had no clip.",
+        "done": "The film is exported.",
+        "worth": "{n, plural, one {# point is} other {# points are}} worth a look before you export.",
+        "todo": "Nothing stops the export. Export the film."
+      }
     }
   },
   "flow": {

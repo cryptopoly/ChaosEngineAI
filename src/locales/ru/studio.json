@@ -3787,6 +3787,77 @@
       "reachCast": "Персонажи берут его как образец. Шоты получают стиль словами, потому что у персонажа есть изображение, которое задаёт вид.",
       "reachWords": "Персонажи берут его как образец; шоты получают стиль словами, как выбрано ниже.",
       "reachOff": "Персонажи берут его как образец; шоты обходятся без стиля, как выбрано ниже."
+    },
+    "line": {
+      "overview": {
+        "done": null,
+        "noBrief": null,
+        "todo": null
+      },
+      "song": {
+        "done": null,
+        "todo": null
+      },
+      "style": {
+        "done": null,
+        "skipped": null,
+        "pickOne": null,
+        "todo": null
+      },
+      "cast": {
+        "none": null,
+        "todo": null,
+        "done": null,
+        "left": null
+      },
+      "shots": {
+        "cut": null,
+        "write": null,
+        "blank": null,
+        "length": null,
+        "done": null
+      },
+      "shotsFirst": null,
+      "pictures": {
+        "making": null,
+        "paused": null,
+        "done": null,
+        "noneNeeded": null,
+        "failed": null,
+        "left": null
+      },
+      "clips": {
+        "making": null,
+        "paused": null,
+        "failed": null,
+        "left": null,
+        "stale": null,
+        "done": null
+      },
+      "lipsync": {
+        "noSong": null,
+        "todo": null,
+        "done": null,
+        "failed": null,
+        "waiting": null,
+        "gaps": null
+      },
+      "timeline": {
+        "song": null,
+        "music": null,
+        "noMusic": null,
+        "score": null,
+        "sound": null,
+        "todo": null,
+        "loud": null
+      },
+      "export": {
+        "stops": null,
+        "part": null,
+        "done": null,
+        "worth": null,
+        "todo": null
+      }
     }
   },
   "flow": {

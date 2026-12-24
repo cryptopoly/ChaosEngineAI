@@ -24,6 +24,16 @@ class PartialSettingsUpdateTests(unittest.TestCase):
         state.runtime = FakeRuntime()
         return make_test_client(state), state
 
+    def test_max_tokens_below_the_default_stays_as_it_was_chosen(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "settings.json"
+            client, state = self._client(path)
+            chosen = {**client.get("/api/settings").json()["settings"]["launchPreferences"], "maxTokens": 1024}
+            saved = client.patch("/api/settings", json={"launchPreferences": chosen}).json()["settings"]
+            self.assertEqual(saved["launchPreferences"]["maxTokens"], 1024)
+            again, _state = self._client(path)
+            self.assertEqual(again.get("/api/settings").json()["settings"]["launchPreferences"]["maxTokens"], 1024)
+
     def test_an_update_of_one_setting_keeps_the_others_and_a_restart_reads_them(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "settings.json"

@@ -322,9 +322,6 @@ def _normalize_launch_preferences(payload: dict[str, Any] | None) -> dict[str, A
             except (TypeError, ValueError):
                 pass
 
-    if result.get("maxTokens", 0) < defaults["maxTokens"]:
-        result["maxTokens"] = defaults["maxTokens"]
-
     if "temperature" in payload:
         try:
             result["temperature"] = max(0.0, min(2.0, float(payload["temperature"])))

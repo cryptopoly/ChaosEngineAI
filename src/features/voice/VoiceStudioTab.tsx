@@ -10,6 +10,7 @@ import { VoicesScreen } from "./speak/VoicesScreen";
 import { DESIGN_VOICE_ID, defaultVoice } from "./speak/speakLogic";
 import { useVoiceCatalog, type VoiceCatalog } from "./speak/useVoiceCatalog";
 import { useVoice } from "./VoiceContext";
+import { endRecordingOutOfSight } from "./audio";
 import { VoiceSetupCard, laneDescription, setupHasMissing } from "./setup/VoiceSetupCard";
 import { useVoicePackJob } from "./setup/voicePackJob";
 import { TranscribePanel, type OpenRequest as TranscriptRequest } from "./studio/TranscribePanel";
@@ -122,6 +123,8 @@ export function VoiceStudioTab({ voiceRuntime, backendOnline, openRequest, onSen
   const speakVoice = settings.speakVoice ?? "";
 
   const setMode = (next: StudioTask) => {
+    // The other two stay mounted but out of sight: a recording there ends and is kept (SND-01).
+    if (next !== mode) endRecordingOutOfSight();
     setModeState(next);
     writeStudioMode(next);
   };

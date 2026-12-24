@@ -1052,6 +1052,16 @@
       "modelsNeed": "These voices need an Apple Silicon Mac or an NVIDIA GPU.",
       "needsMacOrNvidia": "Needs an Apple Silicon Mac or an NVIDIA GPU."
     },
+    "speakRun": {
+      "kept": "{done} of {total} parts are finished and kept. Continue goes on with the same voice and settings.",
+      "continue": "Continue from part {n}",
+      "saveDone": "Save what is done",
+      "discard": "Discard",
+      "ready": "Audio ready",
+      "useSeed": "Use this seed",
+      "replaced": "The text you had here was replaced.",
+      "bringBack": "Bring it back"
+    },
     "studio": {
       "title": "Voice Studio",
       "openModels": "Open Voice Models",
@@ -1070,6 +1080,16 @@
       "title": "Queue",
       "open": "Open",
       "remove": "Remove"
+    },
+    "recorder": {
+      "waiting": "Waiting for the microphone…",
+      "emptyFile": "{name} is empty.",
+      "endedByLeaving": "The recording ended when this page was left.",
+      "endedByLimit": "The recording ended at its limit of 15 minutes.",
+      "tryAgain": "Try again",
+      "notInLibrary": "This transcript is not in the Library yet.",
+      "clearFinished": "Clear finished from this list",
+      "changesNotSaved": "Your changes are not in the Library yet. They stay here and are tried again."
     },
     "editor": {
       "heading": "Transcript",
@@ -1193,6 +1213,18 @@
       "stepName": "Name",
       "stepModel": "Model"
     },
+    "cloneForm": {
+      "recordHint": "Record, or drop a file here. A recording ends by itself at 30 seconds.",
+      "recordAgainHint": "Record again, or use a file instead.",
+      "chooseFile": "Choose a file",
+      "removeSample": "Remove",
+      "missing": "Still missing: {things}.",
+      "missingBasis": "whose voice it is",
+      "missingConfirm": "the tick under Permission",
+      "missingSample": "a sample of 3 to 30 seconds",
+      "missingName": "the speaker's name",
+      "missingModel": "a cloning model"
+    },
     "cost": {
       "kokoroChip": "fast, under 1 GB",
       "chip": "{peak} GB, {seconds} s per 10 s",
@@ -1285,10 +1317,15 @@
       "no_backup_voice": "The chosen voice could not speak and no backup voice is set.",
       "download_blocked": "The download was refused; the model may need a Hugging Face sign-in.",
       "download_failed": "The download did not finish.",
+      "nothing_to_speak": "There is nothing to speak in this text.",
+      "stt_model_missing": "Type the words of the sample, or download a speech-to-text model that writes them down.",
+      "disk_full": "The disk is full, so this could not be saved.",
+      "library_unwritable": "The folder of the Voice Library could not be written, so this was not saved.",
       "worker_busy": "Another voice job is running.",
       "worker_timeout": "The voice worker took too long to answer.",
       "worker_stopped": "The voice worker stopped unexpectedly.",
-      "unknown": "Voice failed for a reason the app does not recognise."
+      "unknown": "Voice failed for a reason the app does not recognise.",
+      "offline": "The backend is not answering. Try again when the app has reconnected."
     },
     "setup": {
       "chooseParts": "Choose parts",

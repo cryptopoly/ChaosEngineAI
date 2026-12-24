@@ -1052,6 +1052,16 @@
       "modelsNeed": "這些聲音需要搭載 Apple 晶片的 Mac 或 NVIDIA GPU。",
       "needsMacOrNvidia": "需要搭載 Apple 晶片的 Mac 或 NVIDIA GPU。"
     },
+    "speakRun": {
+      "kept": "已完成並保留 {done}/{total} 部分。繼續時使用相同的聲音和設定。",
+      "continue": "從第 {n} 部分繼續",
+      "saveDone": "儲存已完成部分",
+      "discard": "捨棄",
+      "ready": "音訊已就緒",
+      "useSeed": "使用此種子",
+      "replaced": "此處原有的文字已被取代。",
+      "bringBack": "還原"
+    },
     "studio": {
       "title": "語音工作室",
       "openModels": "開啟語音模型",
@@ -1070,6 +1080,16 @@
       "title": "佇列",
       "open": "開啟",
       "remove": "移除"
+    },
+    "recorder": {
+      "waiting": "正在等待麥克風…",
+      "emptyFile": "{name} 是空的。",
+      "endedByLeaving": "離開此頁面時錄音已結束。",
+      "endedByLimit": "錄音已達 15 分鐘上限並結束。",
+      "tryAgain": "重試",
+      "notInLibrary": "此轉寫尚未儲存到資料庫。",
+      "clearFinished": "從此清單清除已完成項目",
+      "changesNotSaved": "您的變更尚未儲存到資料庫。變更保留在此處，稍後會再次嘗試儲存。"
     },
     "editor": {
       "heading": "逐字稿",
@@ -1193,6 +1213,18 @@
       "stepName": "名稱",
       "stepModel": "模型"
     },
+    "cloneForm": {
+      "recordHint": "錄音，或把檔案拖到這裡。錄音到 30 秒會自動結束。",
+      "recordAgainHint": "重新錄製，或改用檔案。",
+      "chooseFile": "選擇檔案",
+      "removeSample": "移除",
+      "missing": "還缺少：{things}。",
+      "missingBasis": "這是誰的聲音",
+      "missingConfirm": "「授權」下的勾選",
+      "missingSample": "3 至 30 秒的樣本",
+      "missingName": "說話者姓名",
+      "missingModel": "複製模型"
+    },
     "cost": {
       "kokoroChip": "快速,小於 1 GB",
       "chip": "{peak} GB,每 10 秒 {seconds} 秒",
@@ -1285,10 +1317,15 @@
       "no_backup_voice": "所選語音無法朗讀，且未設定備用語音。",
       "download_blocked": "下載被拒絕；該模型可能需要登入 Hugging Face。",
       "download_failed": "下載未完成。",
+      "nothing_to_speak": "此文字中沒有可朗讀的內容。",
+      "stt_model_missing": "請輸入樣本中的話，或下載可將其寫下的語音轉文字模型。",
+      "disk_full": "磁碟已滿，無法儲存。",
+      "library_unwritable": "無法寫入語音資料庫的資料夾，因此未儲存。",
       "worker_busy": "另一個語音工作正在執行。",
       "worker_timeout": "語音工作程序回應逾時。",
       "worker_stopped": "語音工作程序意外停止。",
-      "unknown": "語音因應用程式無法辨識的原因而失敗。"
+      "unknown": "語音因應用程式無法辨識的原因而失敗。",
+      "offline": "後端沒有回應。請在應用程式重新連線後重試。"
     },
     "setup": {
       "chooseParts": "選擇元件",

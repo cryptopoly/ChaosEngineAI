@@ -462,6 +462,14 @@
     "clonedVoice": "クローンボイス",
     "readingWith": "{voice} で読み上げ中"
   },
+  "dictation": {
+    "waitingForMic": "マイクを待っています…",
+    "cancel": "キャンセル",
+    "letGoEarly": "マイクがまだオンになっていませんでした。1 回クリックするか、時計が動き出すまでボタンを押し続けてください。",
+    "kept": "録音は残っています。",
+    "tryAgain": "再試行",
+    "discard": "破棄"
+  },
   "voiceCall": {
     "starting": "マイクを起動しています…",
     "listening": "聞いています…",

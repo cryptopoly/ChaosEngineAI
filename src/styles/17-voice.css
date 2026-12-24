@@ -83,6 +83,50 @@
   cursor: pointer;
 }
 
+/* Before the microphone answers: said in words, nothing is recorded yet. */
+.composer-mic__waiting {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--muted-strong);
+  font-size: 0.85rem;
+}
+
+.composer-mic__button--starting,
+.voice-record--starting {
+  border-style: dashed;
+}
+
+/* A recording whose text did not come back: the reason and its buttons, above the microphone. */
+.composer-mic--kept {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.composer-mic__kept {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.composer-mic__kept p {
+  flex: 1 1 240px;
+  max-width: 60ch;
+  margin: 0;
+  color: var(--danger);
+}
+
+.composer-mic__kept span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 @keyframes voice-pulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(var(--danger-rgb), 0.35); }
   50% { box-shadow: 0 0 0 6px rgba(var(--danger-rgb), 0); }
@@ -277,6 +321,10 @@
   border-radius: 3px;
 }
 
+.voice-record--starting .voice-record__dot {
+  opacity: 0.35;
+}
+
 .voice-level {
   width: 140px;
   height: 6px;
@@ -309,9 +357,38 @@
   width: 100%;
 }
 
+/* A new clip takes the focus when its button is gone. */
+.voice-studio__result:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
 /* Clone a voice */
 .voice-clone__statement {
   margin: 8px 0;
+}
+
+/* The sample that is chosen, and what is missing beside Save: a long name or list wraps. */
+.voice-clone__chosen,
+.voice-clone__save {
+  flex-wrap: wrap;
+}
+
+.voice-clone__file {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.voice-clone__save .muted-text {
+  flex: 1 1 240px;
+}
+
+/* One cloning model per line. */
+.voice-clone__model-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
 }
 
 .voice-clone__basis {
@@ -440,6 +517,17 @@
 
 .voice-queue__item--done .voice-queue__status {
   color: var(--success);
+}
+
+.voice-queue__actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 12px;
+}
+
+.voice-queue__error {
+  grid-column: 1 / -1;
 }
 
 .voice-editor {
@@ -605,6 +693,18 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.voice-editor__not-saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.voice-editor__not-saved p {
+  flex: 1 1 240px;
+  margin: 0;
 }
 
 .voice-editor__exports {

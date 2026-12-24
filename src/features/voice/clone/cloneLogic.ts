@@ -25,9 +25,17 @@ export function isSampleFile(name: string): boolean {
   return SAMPLE_EXTENSIONS.some((ext) => lower.endsWith(ext));
 }
 
-/** A voice can be saved once whose voice it is, the speaker's name, the tick, a usable sample and a model are given. */
-export function canSaveVoice(details: NewVoiceDetails, hasSample: boolean, modelKey: string): boolean {
-  return details.basis !== null && details.speakerName.trim().length > 0 && details.confirmed && hasSample && modelKey !== "";
+/** What still keeps Save off, in the order of the form's steps. */
+export type MissingForVoice = "basis" | "confirm" | "sample" | "name" | "model";
+
+export function missingForVoice(details: NewVoiceDetails, hasSample: boolean, modelKey: string): MissingForVoice[] {
+  const missing: MissingForVoice[] = [];
+  if (details.basis === null) missing.push("basis");
+  if (!details.confirmed) missing.push("confirm");
+  if (!hasSample) missing.push("sample");
+  if (details.speakerName.trim().length === 0) missing.push("name");
+  if (modelKey === "") missing.push("model");
+  return missing;
 }
 
 /** A microphone recording must be 3 to 30 seconds (an uploaded file is measured by the backend). */
@@ -36,11 +44,6 @@ export function sampleLengthProblem(seconds: number | null): "short" | "long" | 
   if (seconds < MIN_SAMPLE_S) return "short";
   if (seconds > MAX_SAMPLE_S) return "long";
   return null;
-}
-
-/** Seconds of audio in a 16-bit mono WAV blob size (what the mic capture makes), header excluded. */
-export function wavSeconds(bytes: number, sampleRate = 16_000): number {
-  return Math.max(0, bytes - 44) / (2 * sampleRate);
 }
 
 /** The cloning models to offer: downloaded and able to run here, by name. */

@@ -1052,6 +1052,16 @@
       "modelsNeed": "这些声音需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。",
       "needsMacOrNvidia": "需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。"
     },
+    "speakRun": {
+      "kept": "已完成并保留 {done}/{total} 部分。继续时使用相同的声音和设置。",
+      "continue": "从第 {n} 部分继续",
+      "saveDone": "保存已完成部分",
+      "discard": "放弃",
+      "ready": "音频已就绪",
+      "useSeed": "使用此种子",
+      "replaced": "此处原有的文本已被替换。",
+      "bringBack": "恢复原文"
+    },
     "studio": {
       "title": "语音工作室",
       "openModels": "打开语音模型",
@@ -1070,6 +1080,16 @@
       "title": "队列",
       "open": "打开",
       "remove": "移除"
+    },
+    "recorder": {
+      "waiting": "正在等待麦克风…",
+      "emptyFile": "{name} 是空的。",
+      "endedByLeaving": "离开此页面时录音已结束。",
+      "endedByLimit": "录音已达到 15 分钟上限并结束。",
+      "tryAgain": "重试",
+      "notInLibrary": "此转写尚未保存到资料库。",
+      "clearFinished": "从此列表清除已完成项",
+      "changesNotSaved": "您的更改尚未保存到资料库。更改保留在此处，稍后会再次尝试保存。"
     },
     "editor": {
       "heading": "转写稿",
@@ -1193,6 +1213,18 @@
       "stepName": "名称",
       "stepModel": "模型"
     },
+    "cloneForm": {
+      "recordHint": "录音，或把文件拖到这里。录音到 30 秒会自动结束。",
+      "recordAgainHint": "重新录制，或改用文件。",
+      "chooseFile": "选择文件",
+      "removeSample": "移除",
+      "missing": "还缺少：{things}。",
+      "missingBasis": "这是谁的声音",
+      "missingConfirm": "“授权”下的勾选",
+      "missingSample": "3 到 30 秒的样本",
+      "missingName": "说话者姓名",
+      "missingModel": "克隆模型"
+    },
     "cost": {
       "kokoroChip": "快速，小于 1 GB",
       "chip": "{peak} GB，每 10 秒语音 {seconds} s",
@@ -1285,10 +1317,15 @@
       "no_backup_voice": "所选语音无法朗读，且未设置备用语音。",
       "download_blocked": "下载被拒绝；该模型可能需要登录 Hugging Face。",
       "download_failed": "下载未完成。",
+      "nothing_to_speak": "此文本中没有可朗读的内容。",
+      "stt_model_missing": "请输入样本中的话，或下载可将其写下的语音转文字模型。",
+      "disk_full": "磁盘已满，无法保存。",
+      "library_unwritable": "无法写入语音资料库的文件夹，因此未保存。",
       "worker_busy": "另一个语音任务正在运行。",
       "worker_timeout": "语音工作进程响应超时。",
       "worker_stopped": "语音工作进程意外停止。",
-      "unknown": "语音因应用无法识别的原因而失败。"
+      "unknown": "语音因应用无法识别的原因而失败。",
+      "offline": "后端没有响应。请在应用重新连接后重试。"
     },
     "setup": {
       "chooseParts": "选择组件",

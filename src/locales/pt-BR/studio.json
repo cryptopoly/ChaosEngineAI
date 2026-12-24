@@ -1052,6 +1052,16 @@
       "modelsNeed": "Estas vozes precisam de um Mac com Apple Silicon ou de uma GPU NVIDIA.",
       "needsMacOrNvidia": "Precisa de um Mac com Apple Silicon ou de uma GPU NVIDIA."
     },
+    "speakRun": {
+      "kept": "{done} de {total} partes estão prontas e guardadas. Ao continuar, a voz e as configurações são as mesmas.",
+      "continue": "Continuar da parte {n}",
+      "saveDone": "Salvar o que está pronto",
+      "discard": "Descartar",
+      "ready": "Áudio pronto",
+      "useSeed": "Usar esta seed",
+      "replaced": "O texto que estava aqui foi substituído.",
+      "bringBack": "Trazer de volta"
+    },
     "studio": {
       "title": "Estúdio de voz",
       "openModels": "Abrir Modelos de voz",
@@ -1070,6 +1080,16 @@
       "title": "Fila",
       "open": "Abrir",
       "remove": "Remover"
+    },
+    "recorder": {
+      "waiting": "Aguardando o microfone…",
+      "emptyFile": "{name} está vazio.",
+      "endedByLeaving": "A gravação terminou ao sair desta página.",
+      "endedByLimit": "A gravação terminou no limite de 15 minutos.",
+      "tryAgain": "Tentar de novo",
+      "notInLibrary": "Esta transcrição ainda não está na biblioteca.",
+      "clearFinished": "Tirar os concluídos desta lista",
+      "changesNotSaved": "Suas alterações ainda não estão na biblioteca. Elas ficam aqui e serão salvas em nova tentativa."
     },
     "editor": {
       "heading": "Transcrição",
@@ -1193,6 +1213,18 @@
       "stepName": "Nome",
       "stepModel": "Modelo"
     },
+    "cloneForm": {
+      "recordHint": "Grave ou solte um arquivo aqui. A gravação termina sozinha aos 30 segundos.",
+      "recordAgainHint": "Grave de novo ou use um arquivo.",
+      "chooseFile": "Escolher um arquivo",
+      "removeSample": "Remover",
+      "missing": "Ainda falta: {things}.",
+      "missingBasis": "de quem é a voz",
+      "missingConfirm": "a caixa em Permissão",
+      "missingSample": "uma amostra de 3 a 30 segundos",
+      "missingName": "o nome de quem fala",
+      "missingModel": "um modelo de clonagem"
+    },
     "cost": {
       "kokoroChip": "rápido, abaixo de 1 GB",
       "chip": "{peak} GB, {seconds} s por 10 s",
@@ -1285,10 +1317,15 @@
       "no_backup_voice": "A voz escolhida não pôde falar e nenhuma voz de backup está definida.",
       "download_blocked": "O download foi recusado; o modelo pode exigir login no Hugging Face.",
       "download_failed": "O download não terminou.",
+      "nothing_to_speak": "Não há nada para falar neste texto.",
+      "stt_model_missing": "Digite as palavras da amostra ou baixe um modelo de fala para texto que as escreva.",
+      "disk_full": "O disco está cheio, por isso não foi possível salvar.",
+      "library_unwritable": "Não foi possível gravar na pasta da biblioteca de voz, por isso não foi salvo.",
       "worker_busy": "Outra tarefa de voz está em andamento.",
       "worker_timeout": "O processo de voz demorou demais para responder.",
       "worker_stopped": "O processo de voz parou inesperadamente.",
-      "unknown": "A voz falhou por um motivo que o app não reconhece."
+      "unknown": "A voz falhou por um motivo que o app não reconhece.",
+      "offline": "O backend não está respondendo. Tente de novo quando o app tiver se reconectado."
     },
     "setup": {
       "chooseParts": "Escolher componentes",

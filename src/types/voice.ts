@@ -370,6 +370,8 @@ export interface SpeakBody {
   expression?: number;
   /** Chatterbox V3: how closely a voice sample is followed. */
   guidance?: number;
+  /** The page's own id for this run, for ``cancelSpeak``. A backend that does not know it ignores it. */
+  runId?: string;
 }
 
 /** Answer of ``POST /api/voice/speak``. */
@@ -385,6 +387,8 @@ export interface SpeakResult {
   clonedVoice: boolean;
   libraryId: string | null;
   notes: string[];
+  /** The seed it was made with; null for the quick voices, absent from an older backend. */
+  seed?: number | null;
 }
 
 /**
@@ -413,6 +417,10 @@ export const VOICE_ERROR_CODES = [
   "no_backup_voice",
   "download_blocked",
   "download_failed",
+  "nothing_to_speak",
+  "stt_model_missing",
+  "disk_full",
+  "library_unwritable",
   "worker_busy",
   "worker_timeout",
   "worker_stopped",

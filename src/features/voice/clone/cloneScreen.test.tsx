@@ -43,16 +43,13 @@ const pc = runtime({ lane: "portable", extras: [{ id: "speech-gpu", label: "", i
 
 describe("Clone a voice: four steps in order (UX audit change 5)", () => {
   it("lists Permission, Sample, Name, Model in that order, with Save after the model", () => {
-    const html = withVoice(<NewVoiceForm onCreated={() => {}} />);
+    const html = withVoice(<NewVoiceForm />);
     const at = (text: string) => html.indexOf(text);
     const order = [">1. Permission<", ">2. Sample<", ">3. Name<", "4. Model", ">Save voice<"].map(at);
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     // The permission tick sits with the permission step, before the sample.
     expect(at("This is my own voice, or the speaker has given me permission")).toBeLessThan(at(">2. Sample<"));
-    // As a screen of its own there is no Cancel; a form opened over another screen can pass one.
-    expect(html).not.toContain(">Cancel<");
-    expect(withVoice(<NewVoiceForm onCreated={() => {}} onCancel={() => {}} />)).toContain(">Cancel<");
   });
 
   it("the model step carries the step number when given a title", () => {

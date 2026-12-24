@@ -1052,6 +1052,16 @@
       "modelsNeed": "これらの音声には、Apple シリコンの Mac または NVIDIA GPU が必要です。",
       "needsMacOrNvidia": "Apple シリコンの Mac または NVIDIA GPU が必要です。"
     },
+    "speakRun": {
+      "kept": "{total} パート中 {done} パートが完成し、残してあります。続きは同じ声と設定で作ります。",
+      "continue": "パート {n} から続ける",
+      "saveDone": "完成分を保存",
+      "discard": "破棄",
+      "ready": "音声ができました",
+      "useSeed": "このシードを使う",
+      "replaced": "ここにあったテキストは置き換えられました。",
+      "bringBack": "元に戻す"
+    },
     "studio": {
       "title": "音声スタジオ",
       "openModels": "音声モデルを開く",
@@ -1070,6 +1080,16 @@
       "title": "キュー",
       "open": "開く",
       "remove": "削除"
+    },
+    "recorder": {
+      "waiting": "マイクを待っています…",
+      "emptyFile": "{name} は空です。",
+      "endedByLeaving": "このページを離れたときに録音を終了しました。",
+      "endedByLimit": "録音は上限の 15 分で終了しました。",
+      "tryAgain": "再試行",
+      "notInLibrary": "この文字起こしはまだライブラリにありません。",
+      "clearFinished": "完了したものをこのリストから消す",
+      "changesNotSaved": "変更はまだライブラリに保存されていません。ここに残り、もう一度保存を試みます。"
     },
     "editor": {
       "heading": "文字起こし",
@@ -1193,6 +1213,18 @@
       "stepName": "名前",
       "stepModel": "モデル"
     },
+    "cloneForm": {
+      "recordHint": "録音するか、ここにファイルをドロップしてください。録音は 30 秒で自動的に終わります。",
+      "recordAgainHint": "録音し直すか、代わりにファイルを使います。",
+      "chooseFile": "ファイルを選択",
+      "removeSample": "削除",
+      "missing": "まだ必要なもの: {things}。",
+      "missingBasis": "誰の声か",
+      "missingConfirm": "「許可」のチェック",
+      "missingSample": "3〜30 秒の音声サンプル",
+      "missingName": "話者の名前",
+      "missingModel": "クローン用モデル"
+    },
     "cost": {
       "kokoroChip": "高速、1 GB 未満",
       "chip": "{peak} GB、10 秒あたり {seconds} 秒",
@@ -1285,10 +1317,15 @@
       "no_backup_voice": "選択したボイスが読み上げできず、バックアップボイスも設定されていません。",
       "download_blocked": "ダウンロードが拒否されました。モデルには Hugging Face へのサインインが必要な場合があります。",
       "download_failed": "ダウンロードが完了しませんでした。",
+      "nothing_to_speak": "このテキストには読み上げるものがありません。",
+      "stt_model_missing": "サンプルの言葉を入力するか、それを書き起こす音声認識モデルをダウンロードしてください。",
+      "disk_full": "ディスクがいっぱいのため、保存できませんでした。",
+      "library_unwritable": "ボイスライブラリのフォルダーに書き込めなかったため、保存されませんでした。",
       "worker_busy": "別の音声ジョブが実行中です。",
       "worker_timeout": "音声ワーカーの応答に時間がかかりすぎました。",
       "worker_stopped": "音声ワーカーが予期せず停止しました。",
-      "unknown": "アプリが認識できない理由で音声処理に失敗しました。"
+      "unknown": "アプリが認識できない理由で音声処理に失敗しました。",
+      "offline": "バックエンドが応答していません。アプリが再接続したら、もう一度お試しください。"
     },
     "setup": {
       "chooseParts": "パーツを選ぶ",

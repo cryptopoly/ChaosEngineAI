@@ -203,6 +203,11 @@ export function LibraryCard({
   );
 }
 
+/** The ticked items among those that are shown. */
+export function selectedShown(shown: Array<{ id: string }>, selected: Set<string>): string[] {
+  return shown.filter((item) => selected.has(item.id)).map((item) => item.id);
+}
+
 export function VoiceLibraryTab({ backendOnline, onOpenTranscript, onTabChange, onSpeakAgain }: VoiceLibraryTabProps) {
   const { t } = useTranslation("studio");
   const storyboard = useSendToStoryboard((tab) => onTabChange?.(tab));
@@ -265,6 +270,8 @@ export function VoiceLibraryTab({ backendOnline, onOpenTranscript, onTabChange, 
     const kept = filterByProject(items, projectFilter);
     return [...kept].sort((a, b) => (sort === "oldest" ? a.createdAt - b.createdAt : b.createdAt - a.createdAt));
   }, [items, projectFilter, sort]);
+  // Delete selected takes what can be seen; a tick on an item that a filter hides counts again when it is shown (SND-07).
+  const chosen = selectedShown(shownItems, selected);
 
   const filters = useMemo(
     () =>
@@ -384,9 +391,9 @@ export function VoiceLibraryTab({ backendOnline, onOpenTranscript, onTabChange, 
               layout={layout}
               onLayoutChange={setLayout}
               extra={
-                selected.size > 0 ? (
-                  <button type="button" className="secondary-button danger-button" onClick={() => void remove([...selected])}>
-                    {t("voice.library.deleteSelected", { defaultValue: "Delete selected ({n})", n: selected.size })}
+                chosen.length > 0 ? (
+                  <button type="button" className="secondary-button danger-button" onClick={() => void remove(chosen)}>
+                    {t("voice.library.deleteSelected", { defaultValue: "Delete selected ({n})", n: chosen.length })}
                   </button>
                 ) : null
               }

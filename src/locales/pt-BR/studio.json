@@ -391,11 +391,8 @@
     },
     "fields": {
       "width": "Largura",
-      "widthTooltip": "Resolução horizontal em pixels. Deve ser divisível por 8. Maior = mais nítido + mais lento + mais VRAM. Tente uma predefinição de proporção acima para valores seguros.",
       "height": "Altura",
-      "heightTooltip": "Resolução vertical em pixels. Deve ser divisível por 8. Maior = mais nítido + mais lento + mais VRAM. Tente uma predefinição de proporção acima para valores seguros.",
       "frames": "Quadros",
-      "framesTooltip": "Quantos quadros renderizar. Wan / LTX exigem que (quadros-1) seja divisível por 4 — valores válidos são 1, 5, 9, 13, …, 161. Duração do clipe em segundos = Quadros ÷ FPS.",
       "fps": "FPS",
       "fpsTooltip": "Quadros por segundo para reprodução. 24 é cinematográfico, 30 é mais suave. Não afeta o custo de geração — apenas a velocidade de reprodução do clipe.",
       "steps": "Passos",
@@ -575,6 +572,22 @@
       "modelNotInstalled": "{name}, que criou este clipe, não está instalado, então suas configurações não foram aplicadas. Procure-o em Vídeo > Modelos.",
       "modelNeedsEngine": "{name}, que criou este clipe, precisa do motor {engine}, que não está instalado. Escolha o modelo no Estúdio de vídeo para instalar o motor."
     }
+  },
+  "clipsPage": {
+    "oldVocal": "Este clipe foi salvo antes de o app registrar em que ponto do vocal ele começa e se o vocal é cantado. Confira os dois antes de gerar.",
+    "brokeOff": "O mecanismo parou com um erro antes de o clipe ficar pronto.",
+    "runAnyway": "Executar mesmo assim",
+    "runAnywayHint": "O valor de memória é uma estimativa. Você pode executar mesmo assim: pode ficar lento ou parar no meio.",
+    "timeLeftTake": "cerca de {time} restantes na versão {take} de {takes}",
+    "hours": "{h} h",
+    "hoursMinutes": "{h} h {m} min",
+    "memoryOnCard": "Pico de {peak} de {total} de memória gráfica",
+    "otherShape": "A imagem ({picture}) tem outro formato que o clipe ({clip}), então partes dela podem ser cortadas.",
+    "useShape": "Usar o formato da imagem ({size})",
+    "sideTooltip": "Em pixels. Este modelo aceita múltiplos de {step}: outro número é arredondado quando você sai do campo. Maior é mais nítido, mais lento e usa mais memória.",
+    "framesTooltip": "Quantos quadros criar. Este modelo aceita quantidades como {examples}: outro número é arredondado quando você sai do campo. Duração do clipe em segundos = quadros ÷ FPS.",
+    "vocalLength": "de {seconds} s",
+    "startPastEnd": "O vocal tem só {seconds} s, então o clipe não pode começar aí. Escolha um início anterior."
   },
   "imageGallery": {
     "subtitle": {

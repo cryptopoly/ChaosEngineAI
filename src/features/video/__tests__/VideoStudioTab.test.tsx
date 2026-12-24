@@ -256,6 +256,8 @@ describe("Video Studio more actions", () => {
   });
 
   it("has no Load for a model that is not downloaded, and no items without a model", () => {
+    // An engine that reads the model in each clip's own run has nothing to load before it.
+    expect(videoMenuItems(t, { ...base, selected: { ...base.selected!, canPreload: false } }, actions).map((item) => item.id)).toEqual(["model-card"]);
     expect(videoMenuItems(t, { ...base, isDownloaded: false }, actions).map((item) => item.id)).toEqual(["model-card"]);
     expect(videoMenuItems(t, { ...base, selected: null }, actions)).toEqual([]);
   });
@@ -633,6 +635,10 @@ describe("Video Studio on the split shell (D0173 to D0175)", () => {
     expect(html).toContain("A red kite");
     expect(html).toContain("Use settings");
     expect(html).toContain("Upscale this");
+    // Before the list of models is there, the clip's model would be said not to be installed (VID-07).
+    const useSettings = (over: Partial<VideoStudioTabProps>) => render({ videoOutputs: [clip], ...over }).match(/<button[^>]*>Use settings</)![0];
+    expect(useSettings({ catalogLoading: true })).toContain("disabled");
+    expect(useSettings({ catalogLoading: false })).not.toContain("disabled");
   });
 });
 
@@ -683,5 +689,30 @@ describe("Video Studio model options", () => {
     expect(familySuffix("LTX-2.3 · distilled 4-bit (diffusers)", "LTX-2.3 (diffusers)")).toBe("");
     expect(familySuffix("Turbo 4-bit", "Wan 2.2")).toBe(" — Wan 2.2");
     expect(render()).toMatch(/<label class="video-studio__picker">Model<select/);
+  });
+});
+
+describe("Video Studio says what is set (VID-17, VID-23)", () => {
+  const RESOLUTION = /aria-label="Resolution".*?<\/div>/s;
+
+  it("marks a resolution only when its size is the one that is set, and names any other size", () => {
+    const standard = render({ videoWidth: 896, videoHeight: 512 }).match(RESOLUTION)?.[0] ?? "";
+    expect(standard).toMatch(/aria-pressed="true"[^>]*><span class="preset-pill-label">SD</);
+    expect(standard).not.toContain("clip-size");
+    const own = render({ videoWidth: 768, videoHeight: 512 }).match(RESOLUTION)?.[0] ?? "";
+    expect(own).not.toContain('aria-pressed="true"');
+    expect(own).toContain('data-testid="clip-size">768 × 512</span>');
+  });
+
+  it("calls a graphics card's memory by its name, and the memory of a Mac just memory", () => {
+    expect(render()).toMatch(/Peak [\d.]+ GB of 24 GB graphics memory/);
+    const mac = render({ hostSystem: MAC, videoRuntimeStatus: runtime({ device: "mps", expectedDevice: "mps", deviceMemoryGb: 64 }) });
+    expect(mac).toMatch(/Peak [\d.]+ GB of 64 GB/);
+    expect(mac).not.toContain("graphics memory");
+  });
+
+  it("asks for no negative prompt where the model runs without guidance", () => {
+    expect(render()).toContain("Negative prompt");
+    expect(render({}, { fixedSteps: true })).not.toContain("Negative prompt");
   });
 });

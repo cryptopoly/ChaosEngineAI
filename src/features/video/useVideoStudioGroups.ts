@@ -66,7 +66,7 @@ export function useVideoStudioGroups(p: VideoStudioTabProps, m: VideoStudioModel
       reset: () => p.onVideoUseRandomSeedChange(true),
     },
     {
-      shown: !m.fixedSampler,
+      shown: !m.fixedSteps,
       changed: p.videoNegativePrompt !== DEFAULT_VIDEO_NEGATIVE_PROMPT,
       text: p.videoNegativePrompt !== DEFAULT_VIDEO_NEGATIVE_PROMPT
         && t("studioKit.summary.negativeEdited", { defaultValue: "Negative prompt edited" }),

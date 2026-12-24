@@ -391,11 +391,8 @@
     },
     "fields": {
       "width": "Breite",
-      "widthTooltip": "Horizontale Auflösung in Pixeln. Muss durch 8 teilbar sein. Höher = schärfer + langsamer + mehr VRAM. Probiere ein Seitenverhältnis-Preset oben für sichere Werte.",
       "height": "Höhe",
-      "heightTooltip": "Vertikale Auflösung in Pixeln. Muss durch 8 teilbar sein. Höher = schärfer + langsamer + mehr VRAM. Probiere ein Seitenverhältnis-Preset oben für sichere Werte.",
       "frames": "Bilder",
-      "framesTooltip": "Wie viele Bilder gerendert werden. Wan / LTX erfordern, dass (frames-1) durch 4 teilbar ist — gültige Werte sind 1, 5, 9, 13, …, 161. Cliplänge in Sekunden = Bilder ÷ FPS.",
       "fps": "FPS",
       "fpsTooltip": "Bilder pro Sekunde bei der Wiedergabe. 24 ist cinematisch, 30 ist flüssiger. Beeinflusst nicht die Generierungskosten — nur, wie schnell der Clip abgespielt wird.",
       "steps": "Schritte",
@@ -575,6 +572,22 @@
       "modelNotInstalled": "{name}, womit dieser Clip erzeugt wurde, ist nicht installiert, daher wurden die Einstellungen nicht übernommen. Suche es unter Video > Modelle.",
       "modelNeedsEngine": "{name}, womit dieser Clip erzeugt wurde, braucht die Engine {engine}, die nicht installiert ist. Wähle das Modell im Videostudio, um die Engine zu installieren."
     }
+  },
+  "clipsPage": {
+    "oldVocal": "Dieser Clip wurde gespeichert, bevor die App festhielt, wo im Gesang er beginnt und ob es eine Singstimme ist. Prüfe beides, bevor du generierst.",
+    "brokeOff": "Die Engine ist mit einem Fehler stehen geblieben, bevor der Clip fertig war.",
+    "runAnyway": "Trotzdem ausführen",
+    "runAnywayHint": "Die Speicherangabe ist eine Schätzung. Du kannst es trotzdem ausführen: Es kann langsam sein oder mittendrin abbrechen.",
+    "timeLeftTake": "noch etwa {time} in Take {take} von {takes}",
+    "hours": "{h} Std.",
+    "hoursMinutes": "{h} Std. {m} Min.",
+    "memoryOnCard": "Spitze {peak} von {total} Grafikspeicher",
+    "otherShape": "Das Bild ({picture}) hat eine andere Form als der Clip ({clip}), daher können Teile davon abgeschnitten werden.",
+    "useShape": "Form des Bildes übernehmen ({size})",
+    "sideTooltip": "In Pixeln. Dieses Modell nimmt Vielfache von {step}: Eine andere Zahl wird gerundet, wenn du das Feld verlässt. Größer ist schärfer, langsamer und braucht mehr Speicher.",
+    "framesTooltip": "Wie viele Bilder entstehen. Dieses Modell nimmt Anzahlen wie {examples}: Eine andere Zahl wird gerundet, wenn du das Feld verlässt. Cliplänge in Sekunden = Bilder ÷ FPS.",
+    "vocalLength": "von {seconds} s",
+    "startPastEnd": "Der Gesang ist nur {seconds} s lang, daher kann der Clip dort nicht beginnen. Wähle einen früheren Start."
   },
   "imageGallery": {
     "subtitle": {

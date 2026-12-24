@@ -8,6 +8,7 @@ import { SlowRowNote } from "../../components/SlowRowNote";
 import { formatGb } from "../../utils/format";
 import { variantSeconds } from "../../utils/timeEstimate";
 import { videoRunSteps } from "../../utils/videos";
+import { useClipProgress } from "./clipProgress";
 import type { VideoStudioModel } from "./useVideoStudioModel";
 import type { VideoStudioRun } from "./useVideoStudioRun";
 import type { VideoStudioTabProps } from "./videoStudioProps";
@@ -15,6 +16,7 @@ import type { VideoStudioTabProps } from "./videoStudioProps";
 export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: VideoStudioModel; run: VideoStudioRun }) {
   const { t } = useTranslation("studio");
   const variant = p.selectedVideoVariant;
+  const progress = useClipProgress();
   const { generationSafety } = run;
   const { cardMemoryUnknown } = generationSafety;
   // Fast preview runs the quick sibling, not the chosen model.
@@ -32,7 +34,7 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
         onProcessor={variant?.fit?.onProcessor}
         seconds={variantSeconds(runs, "video", { width: p.videoWidth, height: p.videoHeight, frames: p.videoNumFrames, steps: videoRunSteps(runs, p.videoSteps) })}
         peakGb={variant ? generationSafety.estimatedPeakGb : null}
-        totalGb={variant ? generationSafety.deviceMemoryGb : null}
+        totalGb={variant ? run.memoryTotalGb : null}
         diskMb={null}
         basis={run.estimateBasis}
         risk={variant ? run.videoRiskShown : "safe"}
@@ -40,6 +42,7 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
         ack={generationSafety.cannotRun ? undefined : { checked: run.dangerOverrideAck, onChange: (checked) => run.setDangerAck({ key: run.dangerKey, checked }) }}
         memoryTitle={variant && !cardMemoryUnknown ? run.capacityLine : undefined}
         cardMemoryUnknown={cardMemoryUnknown}
+        onCard={run.onCard}
         action={
           <button
             className="primary-button"
@@ -52,10 +55,11 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
           </button>
         }
       />
-      {p.videoBusy && p.videoBusyLabel ? (
-        <p className="busy-indicator" role="status">
+      {p.videoBusy && (progress || p.videoBusyLabel) ? (
+        // The run's own card reads its phases out; the steps would be read out one by one here.
+        <p className="busy-indicator" role={progress ? undefined : "status"}>
           <span className="busy-dot" />
-          {p.videoBusyLabel}
+          {progress ?? p.videoBusyLabel}
         </p>
       ) : null}
       {variant && !run.backendReportedMemory && !cardMemoryUnknown ? (

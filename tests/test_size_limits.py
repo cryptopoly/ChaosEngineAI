@@ -30,6 +30,7 @@ from backend_service.catalog.size_limits import IMAGE_FAMILY_LIMITS, VIDEO_FAMIL
 from backend_service.helpers.generation_limits import (
     DEFAULT_MAX_SIDE,
     HARD_MAX_SIDE,
+    align_video_frames,
     normalize_image_size,
     normalize_video_size,
     parse_resolution,
@@ -38,6 +39,8 @@ from backend_service.helpers.generation_limits import (
     size_limit_fields,
     size_limits,
     snap_to_multiple,
+    video_grid,
+    video_size_multiple,
 )
 from backend_service.helpers.memory_gate import (
     gate_image_generation,
@@ -45,6 +48,7 @@ from backend_service.helpers.memory_gate import (
     size_extra_gb,
 )
 from backend_service.models import ImageGenerationRequest, VideoGenerationRequest
+from backend_service.sdcpp_video_runtime import h3_shape, requires_sdcpp
 from backend_service.state import ChaosEngineState
 from tests.storyboard_fixtures import on_a_mac
 from tests.test_backend_service import (
@@ -146,6 +150,25 @@ class CatalogAuditTests(unittest.TestCase):
         sdxl = by_id[SDXL]
         self.assertEqual((sdxl["maxSide"], sdxl["nativeSide"]), (2048, 1024))
         self.assertEqual(by_id[FLUX]["maxSide"], 4096)
+
+
+class PageGridTests(unittest.TestCase):
+    """What the page rounds a typed size and length to is what the run keeps (VID-17)."""
+
+    def test_a_clip_on_a_rows_grid_is_made_as_it_is_asked_for(self):
+        rows = [row for family in VIDEO_MODEL_FAMILIES for row in family["variants"]]
+        self.assertTrue(rows)
+        for row in rows:
+            repo, grid = row["repo"], video_grid(row["repo"])
+            with self.subTest(model=row["id"]):
+                for k in (2, 5, 9):
+                    frames = grid["frameStep"] * k + grid["frameOffset"]
+                    side = grid["sizeStep"] * (256 // grid["sizeStep"] + k)
+                    if requires_sdcpp(repo):
+                        self.assertEqual(h3_shape(side, side, frames), (side, side, frames))
+                    else:
+                        self.assertEqual(align_video_frames(repo, frames), (frames, None))
+                        self.assertEqual(side % video_size_multiple(repo), 0)
 
 
 class SizeLimitsReaderTests(unittest.TestCase):

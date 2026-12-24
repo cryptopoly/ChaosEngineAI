@@ -4,12 +4,14 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
 import type { LipSyncScoreStatus } from "../../../api";
+import type { ComponentProps } from "react";
 import { LipSyncAudioPicker } from "../LipSyncAudioPicker";
 import { LipSyncScoreNote } from "../LipSyncScoreAddon";
 import {
   EMPTY_LIP_SYNC,
   lipSyncClip,
   lipSyncEstimateSeconds,
+  lipSyncOfClip,
   lipSyncPayloadFields,
   lipSyncTakeCount,
   type LipSyncBlock,
@@ -54,11 +56,24 @@ describe("lip-sync request fields", () => {
   });
 });
 
+describe("Use settings of a saved clip (VID-07)", () => {
+  it("brings the vocal, its start, Sung vocal and the takes back, and nothing for a clip without one", () => {
+    const vocal = { audioPath: "/v.wav", audioStartSeconds: 12.5, lipSyncSinging: true, lipSyncTakesAsked: 2 };
+    expect(lipSyncOfClip(vocal)).toEqual({ audioPath: "/v.wav", start: 12.5, singing: true, takes: 2 });
+    // The default makes three takes of a sung vocal: the form gets the default back, not the three.
+    const takes = [1, 2, 3].map((take) => ({ take, artifactId: `t${take}`, seed: take, kept: take === 1 }));
+    expect(lipSyncOfClip({ ...vocal, lipSyncTakesAsked: null, lipSyncTakes: takes }).takes).toBeNull();
+    // Saved before the settings were kept: the takes are counted, the start is unknown.
+    expect(lipSyncOfClip({ audioPath: "/v.wav", audioStartSeconds: null, lipSyncTakes: takes })).toEqual({ audioPath: "/v.wav", start: 0, singing: false, takes: 3 });
+    expect(lipSyncOfClip({ audioPath: null })).toEqual(EMPTY_LIP_SYNC);
+  });
+});
+
 describe("LipSyncAudioPicker", () => {
-  const render = (value = EMPTY_LIP_SYNC, numFrames = 121, hasStartImage = true) =>
+  const render = (value = EMPTY_LIP_SYNC, numFrames = 121, hasStartImage = true, vocal?: ComponentProps<typeof LipSyncAudioPicker>["vocal"]) =>
     renderToStaticMarkup(
       <LipSyncAudioPicker block={BLOCK} value={value} onChange={() => undefined} numFrames={numFrames} fps={24}
-        width={768} height={512} hasStartImage={hasStartImage} />,
+        width={768} height={512} hasStartImage={hasStartImage} vocal={vocal} />,
     );
 
   it("offers a vocal file and nothing else until one is chosen", () => {
@@ -75,6 +90,19 @@ describe("LipSyncAudioPicker", () => {
     expect(html).toContain("Default (3)");
     expect(html).toContain("4 (best quality)");
     expect(html).toContain("About 5 min for 3 takes of a 5.0 s clip");
+  });
+
+  it("says how long the vocal is, and at the field that a start is past its end (VID-08)", () => {
+    const from = (start: number, vocal: ComponentProps<typeof LipSyncAudioPicker>["vocal"]) =>
+      render({ audioPath: "/v/vocals.wav", start, singing: false, takes: null }, 121, true, vocal);
+    const inside = from(12, { facts: 30, problem: null });
+    expect(inside).toContain("of 30.0 s");
+    expect(inside).not.toContain("aria-invalid");
+    const past = from(30, { facts: 30, problem: null });
+    expect(past).toContain("aria-invalid");
+    expect(past).toContain("The vocal is only 30.0 s long");
+    expect(from(99, { facts: null, problem: null })).not.toContain("aria-invalid"); // the length is not known here
+    expect(from(0, { facts: null, problem: "Lip sync takes a WAV or FLAC file" })).toContain("Lip sync takes a WAV or FLAC file");
   });
 
   it("warns about a clip outside 3 to 8 s and a missing start image", () => {

@@ -42,6 +42,10 @@ def _artifact_has_audio(payload: dict[str, Any]) -> bool:
     return bool(path) and extension == "mp4" and mp4_has_audio_file(path)
 
 
+def _number(value: Any) -> float | int | None:
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
 def _hydrate_video_artifact(payload: dict[str, Any]) -> dict[str, Any]:
     prompt = str(payload.get("prompt") or "")
     model_name = str(payload.get("modelName") or payload.get("modelId") or "Video model")
@@ -76,6 +80,10 @@ def _hydrate_video_artifact(payload: dict[str, Any]) -> dict[str, Any]:
         "audioPath": str(payload.get("audioPath") or "") or None,  # lip sync: the vocal clip the mouth follows
         # lip sync with several takes (D-110): every take, its seed, sync score and whether it was kept
         "lipSyncTakes": payload.get("lipSyncTakes") if isinstance(payload.get("lipSyncTakes"), list) else None,
+        # what the run was asked for; the start is None for a clip saved before these were kept, the takes for the default
+        "audioStartSeconds": _number(payload.get("audioStartSeconds")),
+        "lipSyncSinging": payload.get("lipSyncSinging") is True,
+        "lipSyncTakesAsked": _number(payload.get("lipSyncTakesAsked")),
         "projectId": str(payload.get("projectId") or "") or None,
         "projectName": str(payload.get("projectName") or "") or None,
         "shotId": str(payload.get("shotId") or "") or None,

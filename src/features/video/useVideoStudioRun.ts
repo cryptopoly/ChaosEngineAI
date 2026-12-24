@@ -14,7 +14,8 @@ import { useBusyAdvice } from "../../hooks/useBusyAdvice";
 import { useSdcppCheck } from "../../hooks/useSdcppInstall";
 import { defaultNumFramesFor } from "../../hooks/videoStateDefaults";
 import { assessVideoGenerationSafety } from "../../utils";
-import { LIP_SYNC_MAX_SECONDS, LIP_SYNC_MIN_SECONDS, lipSyncClip } from "./lipSyncLogic";
+import { LIP_SYNC_MAX_SECONDS, LIP_SYNC_MIN_SECONDS, lipSyncClip, startsPastEnd } from "./lipSyncLogic";
+import { useVocalLength } from "./useClipInputs";
 import type { VideoStudioModel } from "./useVideoStudioModel";
 import { capacityLine as buildCapacityLine } from "./videoCapacity";
 import type { SizeRisk } from "./videoStudioFit";
@@ -72,6 +73,7 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
   // to add "danger risk without explicit acknowledgement" to the chain.
   // Keeping the base chain readable here; see ``generateDisabledReason``
   // reassignment after ``generationSafety``.
+  const vocal = useVocalLength(selectedVideoVariant?.lipSync ? videoLipSync?.audioPath : null);
   let generateDisabledReason: string | null = !model.hasAnyInstalled
     ? props.catalogLoading
       ? t("videoStudio.noModelsCallout.loading", { defaultValue: "Loading the video models…" })
@@ -130,7 +132,7 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
         otherResidentCount: residentChatModelCount,
         fit: selectedVideoVariant?.fit,
         recommendedResolution: selectedVideoVariant?.recommendedResolution,
-        recommendedFrames: selectedVideoVariant ? defaultNumFramesFor(selectedVideoVariant.defaultDurationSeconds) : null,
+        recommendedFrames: selectedVideoVariant ? defaultNumFramesFor(selectedVideoVariant.defaultDurationSeconds, undefined, selectedVideoVariant) : null,
         skipAttentionEstimate: fixedSampler,
       }),
     [
@@ -150,6 +152,8 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
       selectedVideoVariant?.fit,
       selectedVideoVariant?.recommendedResolution,
       selectedVideoVariant?.defaultDurationSeconds,
+      selectedVideoVariant?.frameStep,
+      selectedVideoVariant?.frameOffset,
       videoUseNf4,
     ],
   );
@@ -181,6 +185,11 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
         min: LIP_SYNC_MIN_SECONDS,
         max: LIP_SYNC_MAX_SECONDS,
       });
+    } else if (startsPastEnd(videoLipSync.start, vocal.facts)) {
+      generateDisabledReason = t("clipsPage.startPastEnd", {
+        seconds: vocal.facts?.toFixed(1),
+        defaultValue: "The vocal is only {seconds} s long, so the clip cannot start there. Choose an earlier start.",
+      });
     }
   }
   // The memory comes first: neither a download nor an engine helps a model that takes more than all of it.
@@ -201,7 +210,7 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
       { width: videoWidth, height: videoHeight, frames: videoNumFrames },
       {
         recommendedResolution: selectedVideoVariant?.recommendedResolution,
-        defaultFrames: selectedVideoVariant ? defaultNumFramesFor(selectedVideoVariant.defaultDurationSeconds) : null,
+        defaultFrames: selectedVideoVariant ? defaultNumFramesFor(selectedVideoVariant.defaultDurationSeconds, undefined, selectedVideoVariant) : null,
       },
     )
       ? "safe"
@@ -242,7 +251,16 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
     onVideoNumFramesChange(suggestion.numFrames);
   }
 
-  const busyAdvice = useBusyAdvice(selectedVideoVariant ? generationSafety.estimatedPeakGb : null);
+  // Beside a graphics card the peak is the card's; the computer's own memory holds what is loaded through it (VID-23).
+  const { effectiveDevice, cardMemoryUnknown } = generationSafety;
+  const inSystemMemory = Boolean(selectedVideoVariant?.fit?.systemMemory);
+  const onCard = !inSystemMemory && !cardMemoryUnknown && props.hostSystem?.gpuUnifiedMemory !== true && (effectiveDevice === "cuda" || effectiveDevice === "vulkan");
+  const loadGb = (selectedVideoVariant?.fit?.inParts ? selectedVideoVariant.loadMemoryInPartsGb : null) ?? selectedVideoVariant?.loadMemoryGb ?? null;
+  // Where the card alone rules the run out, a second figure would only confuse.
+  const inRamGb = !onCard ? generationSafety.estimatedPeakGb : generationSafety.riskLevel === "danger" ? null : loadGb;
+  /** What the strip measures the peak against: the card, or all of the RAM for a model that does not load through it. */
+  const memoryTotalGb = inSystemMemory ? props.hostSystem?.totalMemoryGb ?? null : generationSafety.deviceMemoryGb;
+  const busyAdvice = useBusyAdvice(selectedVideoVariant ? inRamGb : null);
 
   return {
     dangerKey,
@@ -259,6 +277,9 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
     estimateBasis,
     handleApplySafeSettings,
     busyAdvice,
+    vocal,
+    onCard,
+    memoryTotalGb,
     riskAt,
   };
 }

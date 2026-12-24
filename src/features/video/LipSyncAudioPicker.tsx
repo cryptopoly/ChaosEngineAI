@@ -14,9 +14,11 @@ import {
   lipSyncClip,
   lipSyncEstimateSeconds,
   lipSyncTakeCount,
+  startsPastEnd,
   type LipSyncBlock,
   type LipSyncInput,
 } from "./lipSyncLogic";
+import type { InputFacts } from "./useClipInputs";
 
 export interface LipSyncAudioPickerProps {
   block: LipSyncBlock | null | undefined;
@@ -27,18 +29,22 @@ export interface LipSyncAudioPickerProps {
   width: number;
   height: number;
   hasStartImage: boolean;
+  /** The file's length, read when it was attached, or why it cannot be used. */
+  vocal?: InputFacts<number | null>;
   warm?: boolean;
   disabled?: boolean;
 }
 
 export function LipSyncAudioPicker({
-  block, value, onChange, numFrames, fps, width, height, hasStartImage, warm = false, disabled,
+  block, value, onChange, numFrames, fps, width, height, hasStartImage, vocal, warm = false, disabled,
 }: LipSyncAudioPickerProps) {
   const { t } = useTranslation("studio");
   const clip = lipSyncClip(numFrames, fps);
   const takes = lipSyncTakeCount(value.takes, value.singing);
   const estimate = lipSyncEstimateSeconds(block, width, height, clip.frames, takes, warm);
   const shown = estimate != null ? formatLipSyncMinutes(estimate) : null;
+  const length = vocal?.facts ?? null;
+  const pastEnd = startsPastEnd(value.start, length);
   const set = (patch: Partial<LipSyncInput>) => onChange({ ...value, ...patch });
 
   return (
@@ -81,11 +87,15 @@ export function LipSyncAudioPicker({
                 step={0.1}
                 value={value.start}
                 disabled={disabled}
+                aria-invalid={pastEnd || undefined}
                 onChange={(event) => {
                   const next = Number(event.target.value);
                   set({ start: Number.isFinite(next) ? Math.max(0, Math.min(3600, next)) : 0 });
                 }}
               />
+              {length != null ? (
+                <span className="muted-text">{t("clipsPage.vocalLength", { seconds: length.toFixed(1), defaultValue: "of {seconds} s" })}</span>
+              ) : null}
             </label>
             <label className="lip-sync-picker__check">
               <input
@@ -119,6 +129,15 @@ export function LipSyncAudioPicker({
               </select>
             </label>
           </div>
+          {vocal?.problem ? <p className="caution-text" role="alert">{vocal.problem}</p> : null}
+          {pastEnd ? (
+            <p className="caution-text" role="alert">
+              {t("clipsPage.startPastEnd", {
+                seconds: length?.toFixed(1),
+                defaultValue: "The vocal is only {seconds} s long, so the clip cannot start there. Choose an earlier start.",
+              })}
+            </p>
+          ) : null}
           <p className="muted-text">
             {t("videoStudio.lipSync.takesHint", {
               defaultValue:

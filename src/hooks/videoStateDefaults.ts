@@ -44,28 +44,40 @@ export function recommendedGuidanceForRepo(repo: string | null | undefined): num
 }
 
 
-// Wan-family pipelines require ``(num_frames - 1) % 4 == 0``. We round to
-// the nearest valid value so the user can type any frame count and we still
-// hand the backend something it can run.
-export function clampNumFrames(value: number): number {
-  if (!Number.isFinite(value)) return DEFAULT_VIDEO_NUM_FRAMES;
-  const clamped = Math.max(1, Math.min(257, Math.round(value)));
-  // Snap to the nearest n where (n - 1) % 4 == 0 (i.e. 1, 5, 9, 13, ...)
-  const remainder = (clamped - 1) % 4;
-  if (remainder === 0) return clamped;
-  const down = clamped - remainder;
-  const up = down + 4;
-  return up - clamped < clamped - down ? up : down;
+/** What the negative prompt starts as: a distilled row runs without guidance, so none is written for it. */
+export function defaultNegativePrompt(variant: { fixedSteps?: boolean; fixedSampler?: boolean } | null | undefined): string {
+  return variant?.fixedSteps || variant?.fixedSampler ? "" : DEFAULT_VIDEO_NEGATIVE_PROMPT;
+}
+
+/** The frame counts a model takes, ``frameStep`` x k + ``frameOffset`` (its catalogue row). */
+export interface FrameGrid {
+  frameStep?: number;
+  frameOffset?: number;
+}
+
+/** The nearest frame count the model takes, up to 257, so the number in the field is the clip that is made. Without a
+ * rule it is Wan's 4k + 1. */
+export function clampNumFrames(value: number, grid?: FrameGrid | null): number {
+  const step = grid?.frameStep ?? 4;
+  const offset = grid?.frameOffset ?? 1;
+  // As the backend: the shortest clip is one step past a single frame; MiniMax H3's 17k + 5 starts at 5.
+  const least = offset > 1 ? offset : offset + step;
+  const wanted = Math.max(least, Math.min(257, Number.isFinite(value) ? value : DEFAULT_VIDEO_NUM_FRAMES));
+  return Math.min(offset + Math.round((wanted - offset) / step) * step, offset + Math.floor((257 - offset) / step) * step);
 }
 
 
 /** FU-475: the frame count the Studio opens at, so the first clip lasts what the row's "{n}s clip" chip says
  * (4.0 s at 24 fps is 97 frames, not the old fixed 33 = 1.4 s). Rows without a duration keep the short default. */
-export function defaultNumFramesFor(durationSeconds: number | null | undefined, fps: number = DEFAULT_VIDEO_FPS): number {
+export function defaultNumFramesFor(
+  durationSeconds: number | null | undefined,
+  fps: number = DEFAULT_VIDEO_FPS,
+  grid?: FrameGrid | null,
+): number {
   if (typeof durationSeconds !== "number" || !Number.isFinite(durationSeconds) || durationSeconds <= 0) {
-    return DEFAULT_VIDEO_NUM_FRAMES;
+    return clampNumFrames(DEFAULT_VIDEO_NUM_FRAMES, grid);
   }
-  return clampNumFrames(durationSeconds * fps + 1);
+  return clampNumFrames(durationSeconds * fps + 1, grid);
 }
 
 

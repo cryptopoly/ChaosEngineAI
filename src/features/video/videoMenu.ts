@@ -26,7 +26,7 @@ export function videoMenuItems(t: TFn, state: VideoMenuState, actions: VideoMenu
   const items: ActionMenuItem[] = [
     { id: "model-card", label: t("studioKit.modelCard", { defaultValue: "Model card" }), onSelect: () => actions.openLink(selected.link) },
   ];
-  if (state.isDownloaded && !state.selectedLoaded) {
+  if (state.isDownloaded && !state.selectedLoaded && selected.canPreload !== false) {
     items.push({
       id: "load",
       label: t("videoStudio.actions.loadIntoMemory", { defaultValue: "Load into memory" }),

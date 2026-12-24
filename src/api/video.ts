@@ -13,7 +13,8 @@
  */
 
 import i18next from "i18next";
-import { apiFetch, deleteJson, fetchJson, postJson } from "./index";
+import { apiFetch, deleteJson, fetchJson, postJson, readErrorDetail } from "./index";
+import { requestFailedText } from "./requestErrors";
 import type { DeleteDownloadResult, DownloadStatus } from "./index";
 import type {
   GenerationProgressSnapshot,
@@ -103,9 +104,32 @@ export async function unloadVideoModel(modelId?: string): Promise<VideoRuntimeSt
   return result.runtime;
 }
 
+/** A clip that was refused or failed: the sentence, and which memory refusal it was (`memory_gate.say`), if it was one. */
+export class ClipError extends Error {
+  constructor(message: string, readonly key: string | null) {
+    super(message);
+  }
+}
+
 export async function generateVideo(payload: VideoGenerationPayload): Promise<VideoGenerationResponse> {
   // No client timeout — video generation legitimately takes minutes on consumer hardware.
-  return await postJson<VideoGenerationResponse>("/api/video/generate", payload, null);
+  const response = await apiFetch("/api/video/generate", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+  });
+  if (response.ok) return (await response.json()) as VideoGenerationResponse;
+  const answer = (await response.clone().json().catch(() => null)) as { detail?: { say?: { key?: unknown } } } | null;
+  const key = answer?.detail?.say?.key;
+  throw new ClipError(await readErrorDetail(response, requestFailedText(response.status)), typeof key === "string" ? key : null);
+}
+
+/** The size of a picked picture as it is seen, and a small copy of it. Throws the reason when the file cannot be used. */
+export async function readClipPicture(path: string): Promise<{ width: number; height: number; previewUrl: string }> {
+  return await postJson("/api/video/inputs/picture", { path });
+}
+
+/** How long a vocal is (null when that cannot be measured here). Throws the reason when the file cannot be used. */
+export async function readVocalSeconds(path: string): Promise<number | null> {
+  return (await postJson<{ seconds: number | null }>("/api/video/inputs/vocal", { path }, 130000)).seconds;
 }
 
 /** Stops the run with this id, waiting or at work, and no other. ``cancelled: false``: there was none to stop. */
@@ -134,7 +158,7 @@ export async function deleteVideoOutput(
   }
 }
 
-/** The start and end pictures of a saved clip that are no longer on disk, as the paths it saved. */
+/** The start and end pictures and the vocal of a saved clip that are no longer on disk, as the paths it saved. */
 export async function getVideoMissingPictures(artifactId: string): Promise<string[]> {
   const result = await fetchJson<{ missingPictures?: string[] }>(`/api/video/outputs/${encodeURIComponent(artifactId)}`);
   return result.missingPictures ?? [];

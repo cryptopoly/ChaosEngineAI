@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { VIDEO_ASPECTS } from "../../../utils/sizePresets";
 import { videoEngineProblem } from "../videoStudioStatus";
-import { framesForSeconds, lengthChoices, offeredAspects, offeredLengths, offeredResolutions, type SizeRisk } from "../videoStudioFit";
+import { clampNumFrames, defaultNumFramesFor } from "../../../hooks/videoStateDefaults";
+import {
+  framesForSeconds, isOtherShape, lengthChoices, offeredAspects, offeredLengths, offeredResolutions, sizeForPicture, snapSide, type SizeRisk,
+} from "../videoStudioFit";
 
 const WIDE = VIDEO_ASPECTS[0];
 const NO_LIMIT = { maxSide: 8192 };
@@ -102,5 +105,52 @@ describe("what stops an installed model", () => {
     expect(videoEngineProblem({ ...fine, engineAvailable: false, engineUnknown: true })).toBe("unknown");
     expect(videoEngineProblem({ ...fine, mlxVideoMissing: true })).toBe("mlxVideo");
     expect(videoEngineProblem({ ...fine, gpuInactive: true })).toBe("gpuInactive");
+  });
+});
+
+describe("numbers typed into the fields (VID-17)", () => {
+  it("rounds a side to the model's own step, inside its limits", () => {
+    expect([777, 501].map((side) => snapSide(side, { maxSide: 4096 }, 64, 832))).toEqual([768, 512]);
+    expect(snapSide(777, { maxSide: 4096 }, 16, 832)).toBe(784);
+    expect(snapSide(20000, { maxSide: 1280 }, 64, 832)).toBe(1280);
+    expect(snapSide(20000, { maxSide: 1000 }, 64, 832)).toBe(960);
+    expect(snapSide(10, { maxSide: 1280 }, 64, 832)).toBe(256);
+    expect(snapSide(Number.NaN, { maxSide: 1280 }, 64, 832)).toBe(832);
+  });
+
+  it("rounds a frame count to one the model takes", () => {
+    const ltx = { frameStep: 8, frameOffset: 1 };
+    const h3 = { frameStep: 17, frameOffset: 5 };
+    expect([100, 50, 1, 9999].map((frames) => clampNumFrames(frames, ltx))).toEqual([97, 49, 9, 257]);
+    expect([100, 1, 9999].map((frames) => clampNumFrames(frames, h3))).toEqual([107, 5, 243]);
+    expect([50, 1, 9999].map((frames) => clampNumFrames(frames))).toEqual([49, 5, 257]);
+    expect(defaultNumFramesFor(4, 24, h3)).toBe(90);
+    expect(offeredLengths({ fps: 24, choices: [2, 4], grid: h3, riskFor: () => "safe" }).tiles.map((tile) => tile.frames)).toEqual([56, 90]);
+  });
+});
+
+describe("the size for a start picture of another shape (VID-11)", () => {
+  const landscape = { width: 768, height: 512 };
+
+  it("offers the picture's shape at the same short edge", () => {
+    expect(sizeForPicture({ width: 768, height: 1344 }, landscape, 480, NO_LIMIT)).toEqual({ width: 512, height: 896 });
+    expect(sizeForPicture({ width: 1024, height: 1024 }, landscape, 480, NO_LIMIT)).toEqual({ width: 512, height: 512 });
+  });
+
+  it("speaks of a shape only when it is clearly another: a tenth off, not a twentieth", () => {
+    const off = (share: number) => isOtherShape({ width: 1500 * (1 + share), height: 1000 }, landscape);
+    expect([0, 0.05, -0.05, 0.15, -0.15].map(off)).toEqual([false, false, false, true, true]);
+    expect(isOtherShape({ width: 6000, height: 300 }, landscape)).toBe(true);
+    expect(isOtherShape({ width: 768, height: 1344 }, { width: Number.NaN, height: 512 })).toBe(false); // a side is being typed
+    expect(isOtherShape({ width: 768, height: 512 }, { width: 76, height: 512 })).toBe(false);
+  });
+
+  it("offers no size where the model makes none that comes closer", () => {
+    expect(sizeForPicture({ width: 6000, height: 300 }, landscape, 480, { maxSide: 1280 })).toBeNull();
+    expect(sizeForPicture({ width: 200, height: 4000 }, landscape, 480, { maxSide: 1280 })).toBeNull();
+  });
+
+  it("takes a smaller size where the model's limit asks for one", () => {
+    expect(sizeForPicture({ width: 900, height: 1600 }, { width: 1280, height: 704 }, 720, { maxSide: 1000 })).toEqual({ width: 512, height: 896 });
   });
 });

@@ -4,6 +4,8 @@
  * `backend_service/lipsync_runtime.py` (`shot_frames`, `estimate_seconds`) and `lipsync_takes.py`.
  */
 
+import type { VideoOutputArtifact } from "../../types";
+
 export const LIP_SYNC_MIN_SECONDS = 3;
 export const LIP_SYNC_MAX_SECONDS = 8;
 export const LIP_SYNC_TAKES_SPEECH = 1;
@@ -32,6 +34,26 @@ export interface LipSyncInput {
 }
 
 export const EMPTY_LIP_SYNC: LipSyncInput = { audioPath: null, start: 0, singing: false, takes: null };
+
+/** The vocal settings a saved clip was made with (Use settings); none for a clip without a vocal. A clip saved before its
+ * record held them (`audioStartSeconds` null) says only how many takes were made. */
+export function lipSyncOfClip(
+  clip: Pick<VideoOutputArtifact, "audioPath" | "audioStartSeconds" | "lipSyncSinging" | "lipSyncTakesAsked" | "lipSyncTakes">,
+): LipSyncInput {
+  if (!clip.audioPath) return EMPTY_LIP_SYNC;
+  const kept = clip.audioStartSeconds != null;
+  return {
+    audioPath: clip.audioPath,
+    start: clip.audioStartSeconds ?? 0,
+    singing: clip.lipSyncSinging === true,
+    takes: (kept ? clip.lipSyncTakesAsked : clip.lipSyncTakes?.length) ?? null,
+  };
+}
+
+/** The clip would start at or past the end of the vocal, and be silent: the backend refuses it too (`check_start`). */
+export function startsPastEnd(start: number, vocalSeconds: number | null | undefined): boolean {
+  return vocalSeconds != null && start >= vocalSeconds;
+}
 
 export function lipSyncTakeCount(takes: number | null | undefined, singing: boolean): number {
   if (takes == null) return singing ? LIP_SYNC_TAKES_SUNG : LIP_SYNC_TAKES_SPEECH;

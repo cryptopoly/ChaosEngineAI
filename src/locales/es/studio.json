@@ -391,11 +391,8 @@
     },
     "fields": {
       "width": "Ancho",
-      "widthTooltip": "Resolución horizontal en píxeles. Debe ser divisible por 8. Mayor = más nítido + más lento + más VRAM. Prueba un preajuste de relación de aspecto arriba para valores seguros.",
       "height": "Alto",
-      "heightTooltip": "Resolución vertical en píxeles. Debe ser divisible por 8. Mayor = más nítido + más lento + más VRAM. Prueba un preajuste de relación de aspecto arriba para valores seguros.",
       "frames": "Fotogramas",
-      "framesTooltip": "Cuántos fotogramas renderizar. Wan / LTX requieren que (fotogramas-1) sea divisible por 4 — valores válidos: 1, 5, 9, 13, …, 161. Duración del clip en segundos = Fotogramas ÷ FPS.",
       "fps": "FPS",
       "fpsTooltip": "Fotogramas por segundo para reproducción. 24 es cinematográfico, 30 es más suave. No afecta el coste de generación — solo la velocidad de reproducción del clip.",
       "steps": "Pasos",
@@ -575,6 +572,22 @@
       "modelNotInstalled": "{name}, que creó este clip, no está instalado, así que no se aplicaron sus ajustes. Búscalo en Video > Modelos.",
       "modelNeedsEngine": "{name}, que creó este clip, necesita el motor {engine}, que no está instalado. Elige el modelo en el Estudio de video para instalar el motor."
     }
+  },
+  "clipsPage": {
+    "oldVocal": "Este clip se guardó antes de que la aplicación anotara en qué punto de la voz empieza y si es cantada. Comprueba ambas cosas antes de generar.",
+    "brokeOff": "El motor se detuvo con un error antes de terminar el clip.",
+    "runAnyway": "Ejecutar de todos modos",
+    "runAnywayHint": "La cifra de memoria es una estimación. Puedes ejecutarlo de todos modos: puede ir lento o detenerse a medias.",
+    "timeLeftTake": "quedan unos {time} en la toma {take} de {takes}",
+    "hours": "{h} h",
+    "hoursMinutes": "{h} h {m} min",
+    "memoryOnCard": "Pico de {peak} de {total} de memoria gráfica",
+    "otherShape": "La imagen ({picture}) tiene otra forma que el clip ({clip}), así que pueden quedar partes cortadas.",
+    "useShape": "Usar la forma de la imagen ({size})",
+    "sideTooltip": "En píxeles. Este modelo acepta múltiplos de {step}: otro número se redondea al salir del campo. Más grande es más nítido, más lento y ocupa más memoria.",
+    "framesTooltip": "Cuántos fotogramas se crean. Este modelo acepta cantidades como {examples}: otro número se redondea al salir del campo. Duración del clip en segundos = fotogramas ÷ FPS.",
+    "vocalLength": "de {seconds} s",
+    "startPastEnd": "La voz solo dura {seconds} s, así que el clip no puede empezar ahí. Elige un inicio anterior."
   },
   "imageGallery": {
     "subtitle": {

@@ -391,11 +391,8 @@
     },
     "fields": {
       "width": "Width",
-      "widthTooltip": "Horizontal resolution in pixels. Must be divisible by 8. Higher = sharper + slower + more VRAM. Try an Aspect ratio preset above for safe values.",
       "height": "Height",
-      "heightTooltip": "Vertical resolution in pixels. Must be divisible by 8. Higher = sharper + slower + more VRAM. Try an Aspect ratio preset above for safe values.",
       "frames": "Frames",
-      "framesTooltip": "How many frames to render. Wan / LTX require (frames-1) to be divisible by 4 — valid values are 1, 5, 9, 13, …, 161. Clip length in seconds = Frames ÷ FPS.",
       "fps": "FPS",
       "fpsTooltip": "Frames per second for playback. 24 is cinematic, 30 is smoother. Doesn't affect generation cost — only how fast the clip plays back.",
       "steps": "Steps",
@@ -575,6 +572,22 @@
       "modelNotInstalled": "{name}, which made this clip, is not installed, so its settings were not applied. Look for it in Video > Models.",
       "modelNeedsEngine": "{name}, which made this clip, needs the {engine} engine, which is not installed. Choose the model in Video Studio to install the engine."
     }
+  },
+  "clipsPage": {
+    "oldVocal": "This clip was saved before the app kept where in the vocal it starts and whether the vocal is sung. Check both before you generate.",
+    "brokeOff": "The engine stopped with an error before the clip was finished.",
+    "runAnyway": "Run anyway",
+    "runAnywayHint": "The memory figure is an estimate. You can run it anyway: it may be slow, or stop half way.",
+    "timeLeftTake": "about {time} left in take {take} of {takes}",
+    "hours": "{h} h",
+    "hoursMinutes": "{h} h {m} min",
+    "memoryOnCard": "Peak {peak} of {total} graphics memory",
+    "otherShape": "The picture ({picture}) has another shape than the clip ({clip}), so parts of it can be cut off.",
+    "useShape": "Use the picture's shape ({size})",
+    "sideTooltip": "In pixels. This model takes multiples of {step}: another number is rounded when you leave the field. Larger is sharper, slower and takes more memory.",
+    "framesTooltip": "How many frames to make. This model takes counts such as {examples}: another number is rounded when you leave the field. Clip length in seconds = frames ÷ FPS.",
+    "vocalLength": "of {seconds} s",
+    "startPastEnd": "The vocal is only {seconds} s long, so the clip cannot start there. Choose an earlier start."
   },
   "imageGallery": {
     "subtitle": {

@@ -228,6 +228,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - Error messages, busy lines, slash commands, Compare and the HTML challenge page follow the chosen language too.
 - Clip editor: a new project no longer matches the colours of its clips. An older one in which nobody chose a colour setting is switched off once; films made in Studio Projects keep Medium.
 - A film with nothing generated in it is exported without the AI tag, and the Export step says so. A clip made in the app from your own picture still counts as generated, and a cloned voice always sets the tag.
+- Video Studio: Use settings also brings back the vocal, its start, Sung vocal and the takes, and names a file that is gone. FPS, sides and frames are limited and rounded when the field is left.
+- Video Studio: a clip refused because too little memory is free offers Run anyway; while a clip runs, the page shows the step and the time left, or its place in the queue.
 
 ### Removed
 
@@ -334,6 +336,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - A failed export names the shot by its place and title, with the technical text folded away.
 - Clip editor: Starts at and Ends at can no longer cross.
 - Server page: the key card says when no key is needed, a warning shows before network access without the key is saved, the port field keeps what is typed, and Copy gives the name a program has to send. Agent access says when other computers can reach the server.
+- Video Studio: a start picture shows as a small picture, and a line with a button says when its shape is clearly not the clip's. A vocal that would start past its end is refused before the run.
+- Video Studio: a failed clip shows a plain sentence first, with the engine's text behind Technical details; on a graphics card the estimate says graphics memory.
 
 ### Known limits
 

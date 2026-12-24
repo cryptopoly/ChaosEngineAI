@@ -36,6 +36,12 @@ export interface VideoModelVariant {
   /** The quality presets of the row, from its own count; and whether its engine sets steps and guidance itself (M4). */
   stepPresets?: import("../utils/stepPresets").StepPresets | null;
   fixedSteps?: boolean;
+  /** False when the engine reads the model in each clip's own run: there is nothing to load before that. */
+  canPreload?: boolean;
+  /** The steps its size and length go in: sides are multiples of ``sizeStep``, frames ``frameStep`` x k + ``frameOffset``. */
+  sizeStep?: number;
+  frameStep?: number;
+  frameOffset?: number;
   id: string;
   familyId: string;
   name: string;
@@ -62,6 +68,10 @@ export interface VideoModelVariant {
   runtimeFootprintMpsGb?: number;
   runtimeFootprintCudaGb?: number;
   runtimeFootprintCpuGb?: number;
+  /** Beside an NVIDIA card: what the computer's own memory holds while the model loads through it. */
+  loadMemoryGb?: number | null;
+  /** The same where the model's parts take turns on the card. */
+  loadMemoryInPartsGb?: number | null;
   recommendedResolution: string;
   defaultDurationSeconds: number;
   note: string;
@@ -241,6 +251,10 @@ export interface VideoOutputArtifact {
   /** Lip sync: the vocal the mouth follows, and every take when several were made (D-110). */
   audioPath?: string | null;
   lipSyncTakes?: Array<{ take: number; artifactId: string; seed: number; kept: boolean; seconds?: number; score?: { score: number; usable: boolean } | null }> | null;
+  /** What the lip-sync run was asked for. The start is null for a clip saved before these were kept, the takes for the default. */
+  audioStartSeconds?: number | null;
+  lipSyncSinging?: boolean;
+  lipSyncTakesAsked?: number | null;
 }
 
 export interface VideoGenerationPayload {

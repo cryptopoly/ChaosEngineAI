@@ -391,11 +391,8 @@
     },
     "fields": {
       "width": "Largeur",
-      "widthTooltip": "Résolution horizontale en pixels. Doit être divisible par 8. Plus haut = plus net + plus lent + plus de VRAM. Essayez un préréglage de format ci-dessus pour des valeurs sûres.",
       "height": "Hauteur",
-      "heightTooltip": "Résolution verticale en pixels. Doit être divisible par 8. Plus haut = plus net + plus lent + plus de VRAM. Essayez un préréglage de format ci-dessus pour des valeurs sûres.",
       "frames": "Images",
-      "framesTooltip": "Nombre d'images à rendre. Wan / LTX exigent que (frames-1) soit divisible par 4 — les valeurs valides sont 1, 5, 9, 13, …, 161. Durée du clip en secondes = Images ÷ FPS.",
       "fps": "FPS",
       "fpsTooltip": "Images par seconde à la lecture. 24 est cinématographique, 30 est plus fluide. N'affecte pas le coût de génération — uniquement la vitesse de lecture du clip.",
       "steps": "Étapes",
@@ -575,6 +572,22 @@
       "modelNotInstalled": "{name}, qui a créé ce clip, n'est pas installé, donc ses réglages n'ont pas été appliqués. Cherchez-le dans Vidéo > Modèles.",
       "modelNeedsEngine": "{name}, qui a créé ce clip, a besoin du moteur {engine}, qui n'est pas installé. Choisissez le modèle dans le Studio vidéo pour installer le moteur."
     }
+  },
+  "clipsPage": {
+    "oldVocal": "Ce clip a été enregistré avant que l'application ne note où il commence dans la voix et si elle est chantée. Vérifiez les deux avant de générer.",
+    "brokeOff": "Le moteur s'est arrêté sur une erreur avant la fin du clip.",
+    "runAnyway": "Lancer quand même",
+    "runAnywayHint": "Le chiffre de mémoire est une estimation. Vous pouvez lancer quand même : cela peut être lent ou s'arrêter en cours de route.",
+    "timeLeftTake": "environ {time} restantes pour la prise {take} sur {takes}",
+    "hours": "{h} h",
+    "hoursMinutes": "{h} h {m} min",
+    "memoryOnCard": "Pic de {peak} sur {total} de mémoire graphique",
+    "otherShape": "L'image ({picture}) n'a pas la même forme que le clip ({clip}) : des parties peuvent être coupées.",
+    "useShape": "Prendre la forme de l'image ({size})",
+    "sideTooltip": "En pixels. Ce modèle accepte les multiples de {step} : un autre nombre est arrondi quand vous quittez le champ. Plus grand : plus net, plus lent et plus de mémoire.",
+    "framesTooltip": "Nombre d'images du clip. Ce modèle accepte des nombres comme {examples} : un autre nombre est arrondi quand vous quittez le champ. Durée du clip en secondes = images ÷ FPS.",
+    "vocalLength": "sur {seconds} s",
+    "startPastEnd": "La voix ne dure que {seconds} s, le clip ne peut donc pas commencer là. Choisissez un début plus tôt."
   },
   "imageGallery": {
     "subtitle": {

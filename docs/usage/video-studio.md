@@ -47,28 +47,35 @@ and **Try again** show there.
 1. Pick the **Model**. The line under it says whether it is installed and the largest size this computer can make. When
    another model suits your computer better, **Better options** opens to the **Recommended** one, with the reason. If the
    engine is missing, its install button is right there.
-2. Write the **Prompt**. Add a **Start image** to begin the clip from a picture, if the model takes one.
+2. Write the **Prompt**. Add a **Start image** to begin the clip from a picture, if the model takes one. When the picture
+   has another shape than the clip, a line says so, and **Use the picture's shape** changes the clip's
+   size, if the model makes one that comes closer.
 3. Pick the **Aspect ratio**, the **Resolution** (480p up to 1440p) and the **Length** (2, 4, 6 or 8 seconds, or
    **Custom**).
 4. Press **Generate video**. The line above the button shows the time and memory it takes.
 
 **More options** holds:
 
-- **FPS**, **Width**, **Height**, **Frames** and the seed.
+- **FPS**, **Width**, **Height**, **Frames** and the seed. A number the model does not take is rounded to the nearest one
+  it does when you leave the field.
 - **Negative prompt**, for models that use one.
 - **End image**: the clip ends on this picture.
 - **Vocal for lip sync**: a WAV or FLAC file the mouth follows. The clip starts from the start image, lasts 3 to 8
-  seconds and keeps this sound. A voice without music follows best. The clip can start later in the vocal, but not
-  after its end.
+  seconds and keeps this sound. A voice without music follows best. The length of the vocal is
+  shown beside **Start in the vocal**: the clip can start later in it, but not after its end.
 
 **Expert** holds the engine settings. On an NVIDIA card these include **Diffusion cache**, **Preview VAE** and **FP8
 layerwise**. See [Cache strategies](../features/cache-strategies.md).
 
 ## While it runs
 
-You see the step, the time and, for most models, a small preview. **Hide** puts the window away and the run goes on;
+You see the step, the time left (from the second step on) and, for most models, a small preview. **Hide** puts the window away and the run goes on;
 **Cancel** stops it. The finished clip plays in the Studio, with **Use settings**, **Upscale this**, **Reveal file** and
-**Open gallery**. If a run fails, the reason and **Try again** show.
+**Open gallery**. **Use settings** puts the clip's prompt, model, size, seed, steps, pictures and vocal back in the form,
+and names a file that is gone.
+
+If a run fails, the reason and **Try again** show, with the engine's own words under **Technical details**. When a run was
+refused because too little memory is free, **Run anyway** starts it all the same: it may be slow, or stop half way.
 
 Load the page again and your run is still there, with **Cancel**, and so are the prompt, the model and the settings.
 **Delete** in the Gallery and the Studio asks first: the file is deleted too and cannot be brought back.

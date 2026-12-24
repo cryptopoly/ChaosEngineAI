@@ -469,6 +469,24 @@ class RouteTests(unittest.TestCase):
         self.assertNotIn("silent", whole.json()["artifact"]["runtimeNote"])
 
     @unittest.skipUnless(_ffmpeg(), "no ffmpeg on this machine")
+    def test_the_record_holds_the_vocal_settings_of_every_take(self) -> None:
+        # VID-07: Use settings can only bring back what the clip's record holds.
+        def fake_run(**kw):
+            _write_mp4(_ffmpeg(), kw["output"], kw["frames"], kw["fps"])
+            return {"width": kw["width"], "height": kw["height"], "timings": {}, "runtimeLabel": "x"}
+
+        def vocal(clip):
+            return clip["audioStartSeconds"], clip["lipSyncSinging"], clip["lipSyncTakesAsked"]
+
+        with mock.patch.object(lip, "_run_cuda", side_effect=fake_run):
+            self.assertEqual(self.post(audioStartSeconds=1.5, lipSyncSinging=True, lipSyncTakes=2).status_code, 200)
+            plain = self.post().json()["artifact"]
+        self.assertEqual(vocal(plain), (0.0, False, None))
+        clips = self.client.get("/api/video/outputs").json()["outputs"]
+        self.assertEqual(len(clips), 3)
+        self.assertEqual([vocal(clip) for clip in clips if clip["artifactId"] != plain["artifactId"]], [(1.5, True, 2)] * 2)
+
+    @unittest.skipUnless(_ffmpeg(), "no ffmpeg on this machine")
     def test_a_sung_shot_makes_three_takes_and_keeps_the_best_scored(self) -> None:
         from backend_service import lipsync_takes
         from backend_service.lip_sync_score import SyncScore

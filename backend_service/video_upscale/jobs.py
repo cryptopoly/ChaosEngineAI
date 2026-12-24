@@ -317,9 +317,9 @@ class UpscaleJobs:
             job.state = "cancelled"
         except Exception as exc:  # noqa: BLE001 - shown in the status
             job.kept_frames = _kept_frames(pipeline.read_manifest(work))
-            job.state, job.error = "cancelled", None
-            if not job.cancel_event.is_set():
-                job.state, job.error = "failed", with_advice(exc, str(exc), upscale=True)[:400]
+            cancelled = job.cancel_event.is_set()
+            job.error = None if cancelled else with_advice(exc, str(exc), upscale=True)[:400]
+            job.state = "cancelled" if cancelled else "failed"  # last: a status read in between is a true one
         finally:
             self.queue.release(ticket)
             job.finished_at = job.finished_at or time.time()
@@ -362,7 +362,12 @@ class UpscaleJobs:
         data = pipeline.read_manifest(self.root() / job_id)
         if data is None:
             return self._finished(job_id)
-        job = UpscaleJob(pipeline.JobSpec.from_dict(data["spec"]))
+        try:
+            job = UpscaleJob(pipeline.JobSpec.from_dict(data["spec"]))
+            job.kept_frames = job.frames_done = _kept_frames(data)
+            job.segments = len(data["segments"])
+        except (ValueError, KeyError, TypeError, AttributeError):
+            return None  # damaged: it stops neither the list nor a new job, which reads every folder
         state = data.get("state") or "interrupted"
         job.state = "interrupted" if state == "running" else state
         job.error = data.get("error")
@@ -370,9 +375,6 @@ class UpscaleJobs:
             job.started_at = (self.root() / job_id / "manifest.json").stat().st_mtime  # when it last wrote progress
         except OSError:
             pass
-        done = [s for s in data["segments"] if s.get("done")]
-        job.frames_done, job.segments = sum(int(s.get("made", 0)) for s in done), len(data["segments"])
-        job.kept_frames = _kept_frames(data)
         return job
 
     def _on_disk(self, known: set[str]) -> list[UpscaleJob]:

@@ -43,6 +43,7 @@ SEGMENT_SECONDS = 10.0
 # folded into the segment before it.
 MIN_TAIL_FRAMES = 16
 MANIFEST_VERSION = 1
+MAX_NAME_BYTES = 255
 PROTOCOLS = "file,pipe"  # same as storyboard.ffmpeg_bin.PROTOCOLS: local files and pipes only
 DEINTERLACE_FILTER = "bwdif"
 # Frame rates stored as fractions so an hour at 29.97 does not drift against the copied sound.
@@ -597,11 +598,19 @@ def _short_message(spec: JobSpec, made: int, expected: int) -> str:
             f"saved. {_ADVICE}")
 
 
+def file_name(stem: str, end: str) -> str:
+    """``stem`` + ``end``, the stem cut where the name is longer than a disk takes: a film is saved at the end of a run of
+    hours. Linux counts bytes; a Mac and Windows count characters, so what fits in bytes fits there."""
+    while stem and len(os.fsencode(stem + end)) > MAX_NAME_BYTES:
+        stem = stem[:-1]
+    return stem + end
+
+
 def free_names(path: Path) -> Iterator[Path]:
     """``film.mp4``, then ``film-2.mp4``, ``film-3.mp4`` and so on."""
     yield path
     for number in itertools.count(2):
-        yield path.with_name(f"{path.stem}-{number}{path.suffix}")
+        yield path.with_name(file_name(path.stem, f"-{number}{path.suffix}"))
 
 
 def _put(src: Path, dst: Path, keep: bool) -> Path:
@@ -629,7 +638,7 @@ def _move_into_place(src: Path, dst: Path, keep: bool = False) -> Path:
     try:
         return _put(src, dst, keep)
     except OSError:
-        side = dst.with_name(f".{dst.name}.{os.getpid()}.part")
+        side = dst.with_name(file_name(f".{dst.name}", f".{os.getpid()}.part"))
         try:
             shutil.copyfile(src, side)
             place = _put(side, dst, keep)

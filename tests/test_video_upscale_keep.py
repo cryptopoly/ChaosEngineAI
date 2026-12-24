@@ -3,12 +3,15 @@ finished is still listed after a restart. Real ffmpeg on tiny clips, a pixel-dou
 
 from __future__ import annotations
 
+import errno
+import json
 import threading
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from backend_service.helpers.job_queue import HeavyJobQueue
+from backend_service.routes import video_upscale as route
 from backend_service.video_upscale import jobs, pipeline
 from tests.test_video_upscale_jobs import FFMPEG, _wait
 from tests.test_video_upscale_routes import _Routes
@@ -105,6 +108,36 @@ class TargetTests(_Keep):
         self.assertTrue(done["output"].endswith("-192x128-2.mp4"))
         self.assertEqual(self.client.get(f"/api/video/upscale/jobs/{job['id']}/file").status_code, 200)
 
+    def test_a_name_as_long_as_a_disk_takes_still_gets_its_number(self):
+        """Linux counts bytes, so a name in Japanese is long much sooner; a Mac and Windows count characters."""
+        for letter in ("a", "\u6620"):
+            out = self.outputs / f"{letter * (251 // len(letter.encode()))}.mp4"
+            films = [self.finish(self.start(self.clip(folder), outputPath=str(out))) for folder in ("a", "b")]
+            names = [Path(film["output"]).name for film in films]
+            self.assertEqual(names[0], out.name)
+            self.assertTrue(names[1].endswith(f"{letter}-2.mp4"), names[1])
+            self.assertLessEqual(len(names[1].encode()), 255)
+
+    def test_a_film_with_a_long_name_gets_a_name_the_disk_takes(self):
+        name = route.resolve_output(None, Path("/films") / ("\u6620" * 80 + ".mp4"), "realesr-general-x4v3", (1920, 1080)).name
+        self.assertTrue(name.endswith("\u6620-realesr-general-x4v3-1920x1080.mp4"), name)
+        self.assertLessEqual(len(name.encode()), 255)
+
+    def test_a_film_with_a_long_name_goes_to_another_drive(self):
+        """A move to another drive copies the film beside its target first, under a longer name."""
+        src, dst = self.root / "made.mp4", self.outputs / f"{'a' * 251}.mp4"
+        src.write_bytes(b"film")
+        real = pipeline.os.replace
+
+        def replace(a, b):
+            if Path(a) == src:
+                raise OSError(errno.EXDEV, "another drive")
+            real(a, b)
+
+        with mock.patch.object(pipeline.os, "replace", side_effect=replace):
+            self.assertEqual(pipeline._move_into_place(src, dst, keep=True), dst)
+        self.assertEqual((dst.read_bytes(), [path.name for path in self.outputs.iterdir()]), (b"film", [dst.name]))
+
     def test_a_film_export_still_replaces_its_own_file(self):
         spec = self.spec("part.mp4")
         Path(spec.output).write_bytes(b"old")
@@ -154,6 +187,37 @@ class FinishedListTests(_Keep):
         with mock.patch.object(jobs, "KEPT_RECORDS", 2):
             self.finish(self.start(self.clip("b")))
         self.assertEqual(len(list(records.glob("*.json"))), 2)
+
+    def test_a_damaged_job_folder_stops_neither_the_list_nor_a_new_job(self):
+        manifests = {"0123456789abcdef": {}, "0123456789abcde0": {"spec": {"input": 1}, "segments": []},
+                     "0123456789abcde1": {"spec": None}, "0123456789abcde2": {"spec": self.spec().as_dict(), "segments": None}}
+        for name, data in manifests.items():
+            (self.root / "cache" / name).mkdir(parents=True)
+            (self.root / "cache" / name / "manifest.json").write_text(
+                json.dumps({"version": pipeline.MANIFEST_VERSION, **data}), encoding="utf-8")
+        self.assertEqual(self.listed(), [])
+        done = self.finish(self.start(self.clip("a")))
+        self.assertEqual([job["id"] for job in self.listed()], [done["id"]])
+
+
+class StateTests(_Keep):
+    def test_a_failed_job_never_reads_as_cancelled(self):
+        seen = []
+
+        class Watched(jobs.UpscaleJob):
+            def __setattr__(self, name, value):
+                super().__setattr__(name, value)
+                if name == "state":
+                    seen.append((value, getattr(self, "error", None)))
+
+        def broken(req, on_frames, is_cancelled):
+            raise RuntimeError("the model is damaged")
+
+        self.manager.runner_factory = lambda: broken
+        with mock.patch.object(jobs, "UpscaleJob", Watched):
+            job = _wait(self.manager.start(self.spec("up.mp4")))
+        self.assertEqual(seen, [("queued", None), ("running", None), ("failed", job.error)])
+        self.assertIn("damaged", job.error)
 
 
 class KeptFramesTests(_Keep):

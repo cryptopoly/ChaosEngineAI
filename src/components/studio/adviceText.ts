@@ -4,6 +4,7 @@
  * the backend (`pictureInput` and `advice` on each catalogue row); nothing here names a model.
  */
 import type { AdviceJob, EngineMissing, ModelAdvicePick, PictureInput } from "../../types";
+import { onlyJustFits } from "../../utils/openingModel";
 import { engineComesWithText, engineMissingText } from "./engineText";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
@@ -13,7 +14,7 @@ interface Advised {
   advice?: ModelAdvicePick[];
   availableLocally?: boolean;
   engineMissing?: EngineMissing | null;
-  fit?: { status: string; overTotal?: boolean } | null;
+  fit?: { status: string; needGb?: number | null; usableGb?: number | null; overTotal?: boolean } | null;
 }
 
 /** "Takes pictures: keeps a character's look (up to 4)", "Starts from a picture", "Words only: ...". */
@@ -82,7 +83,9 @@ export function adviceOptionLabel(t: TFn, name: string, row: Advised, jobs: read
   return row.availableLocally && row.engineMissing && !row.fit?.overTotal
     ? `${label} · ${t("engineMissing.needs", { engine: row.engineMissing.name, defaultValue: "Needs {engine}" })}`
     : row.availableLocally && row.fit?.status === "wont-fit"
-      ? `${label} · ${t("advice.tooLarge", { defaultValue: "Probably too large here" })}`
+      ? `${label} · ${onlyJustFits(row.fit)
+        ? t("picturePages.onlyJustTitle", { defaultValue: "Only just enough memory" })
+        : t("advice.tooLarge", { defaultValue: "Probably too large here" })}`
       : label;
 }
 

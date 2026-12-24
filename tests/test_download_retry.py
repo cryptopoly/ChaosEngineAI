@@ -5,6 +5,7 @@ The download process is the real one, against a Hub of our own on 127.0.0.1; no 
 from __future__ import annotations
 
 import os
+import socket
 import subprocess
 import sys
 import tempfile
@@ -15,7 +16,7 @@ from unittest import mock
 
 from backend_service import voice_clone
 from backend_service.helpers import download_retry
-from backend_service.state import ChaosEngineState
+from backend_service.state import ChaosEngineState, downloads
 from backend_service.state.downloads import stop_downloads
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -103,6 +104,31 @@ class RetryTests(unittest.TestCase):
             self._wait(lambda: self._record()["state"] == "failed", "giving up")
         self.assertEqual(self._record()["error"], download_retry.LOST)
         self.assertIn(f"Download failed: {REPO}: {download_retry.LOST}", self._activity())
+
+    def test_one_file_from_before_is_not_taken_for_the_model_when_the_line_is_gone_at_the_start(self) -> None:
+        # Another page of the app fetched the settings of the model before. The Hub library then answers "is here" when
+        # it cannot ask what else there is.
+        folder = self.cache / "models--acme--Tiny-Chat"
+        (folder / "snapshots" / self.hub.sha(REPO)).mkdir(parents=True)
+        (folder / "snapshots" / self.hub.sha(REPO) / "config.json").write_bytes(b"{}")
+        (folder / "refs").mkdir()
+        (folder / "refs" / "main").write_text(self.hub.sha(REPO))
+        with socket.socket() as nobody:
+            nobody.bind(("127.0.0.1", 0))
+            no_answer = f"http://127.0.0.1:{nobody.getsockname()[1]}"
+        spawn, tries = downloads._spawn_snapshot_download, []
+
+        def first_without_a_line(repo, env, *args, **kwargs):
+            tries.append(repo)
+            return spawn(repo, {**env, "HF_ENDPOINT": no_answer} if len(tries) == 1 else env, *args, **kwargs)
+
+        with mock.patch.object(downloads, "_spawn_snapshot_download", first_without_a_line):
+            self.state.start_download(REPO)
+            self._wait(lambda: self._record()["state"] != "downloading", "the end")
+        self.assertEqual((self._record()["state"], self._record()["error"]), ("completed", None))
+        self.assertEqual(len(tries), 2)
+        found = next(self.cache.glob("models--acme--Tiny-Chat/snapshots/*/model.safetensors"))
+        self.assertEqual(found.read_bytes(), self.weights)
 
     def test_a_refusal_ends_it_at_once(self) -> None:
         for status in (401, 403, 404):

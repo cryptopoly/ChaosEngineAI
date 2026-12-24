@@ -12,7 +12,8 @@ behave as before.
 
 A lost connection (MS-08): the library deletes the file of a fresh download that fails, so its bytes are given a name
 the next try finds, and a process that ends because of the connection says so with its exit code, so the caller can
-tell a try worth repeating from a refusal (gated, not found, disk full).
+tell a try worth repeating from a refusal (gated, not found, disk full). When the Hub does not answer at all, the
+library takes a folder that is there for the whole model, also when it holds one file of it: the process then ends too.
 """
 
 CONNECTION_LOST_EXIT = 75  # EX_TEMPFAIL: "try again later"
@@ -104,4 +105,18 @@ def _end(kind, exc, trace):
         sys.stderr.flush()
         os._exit(75)
 sys.excepthook = _end
+try:
+    from huggingface_hub import HfApi as _Api
+    _repo_info = _Api.repo_info
+except (ImportError, AttributeError):
+    _Api = None
+def _asked(self, *args, **kwargs):
+    try:
+        return _repo_info(self, *args, **kwargs)
+    except Exception as exc:
+        if _connection_lost(exc):
+            _end(type(exc), exc, exc.__traceback__)
+        raise
+if _Api is not None:
+    _Api.repo_info = _asked
 '''

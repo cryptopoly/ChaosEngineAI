@@ -104,6 +104,46 @@ class MovedModelFolderTests(unittest.TestCase):
         self.assertEqual(refused.status_code, 400)
         self.assertTrue((self.old / "hub" / "models--acme--left").is_dir())
 
+    def test_a_model_folder_that_is_gone_is_told(self) -> None:
+        def told(client: TestClient) -> tuple[str | None, list[tuple[str, str]]]:
+            found = client.get("/api/settings/storage/notices").json()["notices"]
+            return (client.get("/api/workspace").json()["settings"]["modelFolderMissing"],
+                    [(n["kind"], n["path"]) for n in found])
+
+        client = self.move()
+        self.assertEqual(told(client), (None, []))
+        new, here = str(self.new), [("missingModelFolder", str(self.new))]
+        self.new.rename(self.base / "unplugged")
+        client = self.start(self.new)
+        self.assertEqual(told(client), (new, here))
+        storage = client.get("/api/settings/storage").json()
+        self.assertEqual((storage["hasModels"], storage["currentHubSizeBytes"]), (False, 0))
+        self.new.mkdir()  # the empty mount point of a drive that held models
+        self.assertEqual(told(self.start(self.new)), (new, here))
+        self.new.rmdir()
+        (self.base / "unplugged").rename(self.new)
+        self.assertEqual(told(client), (None, []))
+
+    def test_a_new_model_folder_without_models_is_not_missing(self) -> None:
+        client = self.start(self.old)
+        self.assertEqual(client.post("/api/settings/storage", json={"hfCachePath": str(self.new)}).status_code, 200)
+        client = self.start(self.new)
+        self.assertIsNone(client.get("/api/settings").json()["settings"]["modelFolderMissing"])
+        self.assertEqual(client.get("/api/settings/storage/notices").json()["notices"], [])
+
+    def test_the_way_back_to_the_default_folder_offers_only_models(self) -> None:
+        client = self.move()
+        storage = client.get("/api/settings/storage").json()
+        self.assertEqual((storage["hasModels"], storage["usesDefault"]), (True, False))
+        # The folder the models left holds a mark of the move and no model: nothing to offer.
+        self.assertTrue((self.old / "hub").is_dir())
+        client.post("/api/settings/storage", json={"hfCachePath": ""})
+        storage = self.start(self.old).get("/api/settings/storage").json()
+        self.assertEqual((storage["hasModels"], storage["usesDefault"]), (False, True))
+        # A move back saves the default folder by its name: still the default.
+        client.post("/api/settings/storage", json={"hfCachePath": str(self.old)})
+        self.assertTrue(client.get("/api/settings/storage").json()["usesDefault"])
+
     def test_the_readers_follow_the_move(self) -> None:
         make_repo(self.new / "hub", "models--acme--tiny", model(100))
         os.environ["HF_HOME"] = str(self.new)

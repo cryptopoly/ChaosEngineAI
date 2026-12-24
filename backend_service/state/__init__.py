@@ -62,7 +62,7 @@ from backend_service.helpers.persistence import (
     _save_library_cache,
     is_busy,
 )
-from backend_service.helpers.hf_cache_paths import model_directory_root
+from backend_service.helpers.hf_cache_paths import _hf_hub_cache_root, model_directory_root
 from backend_service.model_resolution import (
     infer_hf_repo_from_local_path,
     looks_like_repo_id,
@@ -378,7 +378,19 @@ class ChaosEngineState:
             held = [item for item in cached if item.get("directoryPath") == root] if folder.get("enabled", True) else []
             away = bool(held) and not _folder_reachable(root)
             folder["awayModelCount"] = sum(not os.path.exists(str(item.get("path") or "")) for item in held) if away else 0
+        payload["modelFolderMissing"] = self.missing_model_folder()
         return payload
+
+    def missing_model_folder(self) -> str | None:
+        """The model folder chosen in Settings when this process uses it and it cannot be opened: a drive that is not
+        connected, or its empty mount point where models were found before (MS-04)."""
+        chosen = str(self.settings.get("hfCachePath") or "").strip()
+        hub = _hf_hub_cache_root()
+        if not chosen or Path(os.path.expanduser(chosen)) not in (hub, hub.parent):
+            return None
+        cached = (self._library_cache or (0.0, []))[1]
+        held = any(item.get("directoryPath") in (str(hub), str(hub.parent)) for item in cached)
+        return None if _folder_reachable(str(hub) if held else os.path.expanduser(chosen)) else chosen
 
     def _system_snapshot(self) -> dict[str, Any]:
         try:

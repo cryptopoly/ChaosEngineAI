@@ -109,6 +109,13 @@ describe("one draft per chat (CHAT-20)", () => {
     expect(draft.get()).toBe("new one");
   });
 
+  it("puts a first message back into the composer while its chat is not open yet", () => {
+    const draft = new DraftText();
+    expect(draft.putBack("a", false, "question", [])).toBe(false);
+    draft.open("a", false, []);
+    expect(draft.get()).toBe("question");
+  });
+
   it("works without a storage", () => {
     vi.stubGlobal("window", { get localStorage() { throw new Error("denied"); } });
     const draft = new DraftText();

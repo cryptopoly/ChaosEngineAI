@@ -63,7 +63,7 @@ export class DraftText {
    * is on the screen: its pictures are then the page's to put back. */
   putBack(chatId: string | undefined, isNew: boolean, text: string, pictures: string[]): boolean {
     const before = (typed: string) => (typed.trim() ? `${text}\n\n${typed}` : text);
-    if (chatId === this.chatId) {
+    if (this.chatId === undefined || chatId === this.chatId) { // with no chat open, the one it starts opens next
       if (text) this.set(before);
       return false;
     }

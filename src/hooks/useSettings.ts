@@ -310,7 +310,7 @@ export function useSettings(
       return undefined;
     }
     // Both separators, so a typed Windows path is labelled by its last folder (as Browse does), not the whole path.
-    const fallbackLabel = path.split(/[\\/]/).filter(Boolean).pop() || "Custom directory";
+    const fallbackLabel = path.split(/[\\/]/).filter(Boolean).pop() || i18next.t("common:settingsTab.modelDirectories.customName", { defaultValue: "Custom directory" });
     return changeModelDirectories({ action: "add", label: newDirectoryLabel.trim() || fallbackLabel, path }).then((answer) => {
       // Only now, so that a refused path can be corrected; what was typed meanwhile stays.
       setNewDirectoryLabel((current) => (current === newDirectoryLabel ? "" : current));
@@ -571,7 +571,7 @@ export function useSettings(
     if (!pipName) {
       beginInstallLog(strategyId);
       const message = i18next.t("common:actionErrors.noInstaller", { defaultValue: "No installer is configured for {name}.", name: strategyId });
-      addInstallLogStep(strategyId, "manual", "No installer configured", strategyId);
+      addInstallLogStep(strategyId, "manual", i18next.t("runtime:installTerminal.step.noInstaller", { defaultValue: "No installer configured" }), strategyId);
       finishInstallLogStep(strategyId, "manual", "failed", message);
       finishInstallLog(strategyId, "failed");
       setError(message);
@@ -585,7 +585,7 @@ export function useSettings(
       // build it first (clones + compiles the TurboQuant fork).
       if (needsTurboBinary) {
         if (buildTurbo) {
-          addInstallLogStep(strategyId, "llama-server-turbo", "Build llama-server-turbo", "./scripts/build-llama-turbo.sh");
+          addInstallLogStep(strategyId, "llama-server-turbo", i18next.t("runtime:installTerminal.step.buildTurbo", { defaultValue: "Build llama-server-turbo" }), "./scripts/build-llama-turbo.sh");
           // Runs in the background and streams: a CUDA build takes well over 10 minutes.
           const turboResult = await runSystemInstall("llama-server-turbo", (job) =>
             updateInstallLogStep(strategyId, "llama-server-turbo", job));
@@ -613,7 +613,7 @@ export function useSettings(
         return;
       }
 
-      addInstallLogStep(strategyId, "pip", "Install Python package", pipCommandMap[strategyId] ?? `./.venv/bin/python3 -m pip install ${pipName}`);
+      addInstallLogStep(strategyId, "pip", i18next.t("runtime:installTerminal.step.installPython", { defaultValue: "Install Python package" }), pipCommandMap[strategyId] ?? `./.venv/bin/python3 -m pip install ${pipName}`);
       const result = await installPipPackage(pipName);
       finishInstallLogStep(strategyId, "pip", result.ok ? "success" : "failed", result.output);
       if (result.ok) {
@@ -625,7 +625,7 @@ export function useSettings(
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : i18next.t("common:acceleratorCard.installFailed", { defaultValue: "Install failed" });
-      addInstallLogStep(strategyId, "request", "Install request failed", "ChaosEngineAI install request");
+      addInstallLogStep(strategyId, "request", i18next.t("runtime:installTerminal.step.requestFailed", { defaultValue: "Install request failed" }), i18next.t("runtime:installTerminal.step.request", { defaultValue: "ChaosEngineAI install request" }));
       finishInstallLogStep(strategyId, "request", "failed", message);
       finishInstallLog(strategyId, "failed");
       setError(message);

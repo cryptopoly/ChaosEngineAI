@@ -107,12 +107,14 @@ export function ChallengeSlotPanel({
     if (!validation) return null;
     const status = validation.status;
     const message = validationMessage(validation);
+    // The saved label is the backend's English for the status.
+    const statusText = t(`htmlChallenge.validation.${status}`, { defaultValue: htmlValidationLabels[status] });
     return (
       <span
         className={`badge ${validationBadgeClass(status)}`}
-        title={message || validation.label || htmlValidationLabels[status]}
+        title={message || statusText}
       >
-        {validation.label || htmlValidationLabels[status]}
+        {statusText}
       </span>
     );
   };

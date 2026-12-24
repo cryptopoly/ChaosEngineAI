@@ -210,7 +210,7 @@ export function AcceleratorCard(props: AcceleratorCardProps) {
   });
   const manualLabel = t("acceleratorCard.manualSetup", { defaultValue: "Manual setup" });
   // SHELL-22: the catalog's English text goes through the catalogue too, so a translated row reads as one language.
-  const catalogText = (field: "speedupClaim" | "appliesTo" | "sizeOnDiskLabel") =>
+  const catalogText = (field: "speedupClaim" | "appliesTo" | "sizeOnDiskLabel" | "shortLabel") =>
     t(`acceleratorCatalog.${meta.id}.${field}`, { defaultValue: meta[field] });
 
   if (variant === "pill") {
@@ -225,7 +225,7 @@ export function AcceleratorCard(props: AcceleratorCardProps) {
       >
         <span className="accelerator-card-pill-label">
           {installed ? <CheckIcon width={12} height={12} /> : <BoltIcon width={12} height={12} />}{" "}
-          {meta.shortLabel}
+          {catalogText("shortLabel")}
         </span>
         {!installed && !readOnly && actionLabel && (
           <button

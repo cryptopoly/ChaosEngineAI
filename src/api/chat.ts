@@ -12,6 +12,7 @@
  * Extracted from ``api.ts`` as part of the v0.8.0 refactor.
  */
 
+import i18next from "i18next";
 import { apiFetch, fetchJson, patchJson, postJson, readErrorDetail } from "./index";
 import { requestFailedText } from "./requestErrors";
 import { WHOLE_REPLY_MS, watchForSilence } from "./replySilence";
@@ -123,7 +124,7 @@ export async function deleteSession(sessionId: string): Promise<void> {
     method: "DELETE",
   });
   if (!response.ok) {
-    throw new Error(await readErrorDetail(response, `Delete failed with status ${response.status}`));
+    throw new Error(await readErrorDetail(response, i18next.t("errors:request.deleteFailed", { defaultValue: "Delete failed with status {status}", status: String(response.status) })));
   }
 }
 
@@ -263,7 +264,7 @@ export async function generateChatStream(
 
     const reader = response.body?.getReader();
     if (!reader) {
-      callbacks.onError("Streaming not supported", { kind: "cut" });
+      callbacks.onError(i18next.t("errors:request.streamNotSupported", { defaultValue: "Streaming not supported" }), { kind: "cut" });
       return;
     }
 
@@ -387,15 +388,15 @@ export async function generateChatStream(
       }
     }
     // A backend that dies, or a proxy that gives up, closes the stream like this: the reply is not whole (SC-5).
-    if (!ended) callbacks.onError("The stream closed early", { kind: "cut" });
+    if (!ended) callbacks.onError(i18next.t("errors:request.streamClosed", { defaultValue: "The stream closed early" }), { kind: "cut" });
   } catch (err) {
     if (ended) return; // the connection broke after the reply had ended
     if (err instanceof DOMException && err.name === "AbortError") {
       // Stop used to land here too and every stopped reply raised "Chat error: Streaming timed out".
-      if (timedOut) callbacks.onError("Streaming timed out", { kind: "silent" });
+      if (timedOut) callbacks.onError(i18next.t("errors:request.streamTimeout", { defaultValue: "Streaming timed out" }), { kind: "silent" });
       else callbacks.onCancelled?.();
     } else {
-      callbacks.onError(err instanceof Error ? err.message : "Unknown streaming error", { kind: taken ? "cut" : "refused" });
+      callbacks.onError(err instanceof Error ? err.message : i18next.t("errors:request.streamUnknown", { defaultValue: "Unknown streaming error" }), { kind: taken ? "cut" : "refused" });
     }
   } finally {
     silence.stop();
@@ -461,7 +462,7 @@ export async function cancelStudioJob(jobId: string): Promise<StudioJob> {
 export async function fetchStudioJobMedia(jobId: string, track = 0): Promise<Blob> {
   const response = await apiFetch(`/api/chat/studio/jobs/${encodeURIComponent(jobId)}/media?track=${track}`);
   if (!response.ok) {
-    throw new Error(await readErrorDetail(response, `Loading the file failed with status ${response.status}`));
+    throw new Error(await readErrorDetail(response, i18next.t("errors:request.fileFailed", { defaultValue: "Loading the file failed with status {status}", status: String(response.status) })));
   }
   return await response.blob();
 }
@@ -492,7 +493,7 @@ export async function uploadSessionDocument(sessionId: string, file: File): Prom
   if (!response.ok) {
     const refused = await response.clone().json().catch(() => null);
     if (refused?.detail?.code === "noText") throw new DocumentWithoutText(refused.detail.message);
-    throw new Error(await readErrorDetail(response, `Upload failed with status ${response.status}`));
+    throw new Error(await readErrorDetail(response, i18next.t("errors:request.uploadFailed", { defaultValue: "Upload failed with status {status}", status: String(response.status) })));
   }
   const result = await response.json();
   return result.document;
@@ -503,7 +504,7 @@ export async function deleteSessionDocument(sessionId: string, docId: string): P
     method: "DELETE",
   });
   if (!response.ok) {
-    throw new Error(await readErrorDetail(response, `Delete failed with status ${response.status}`));
+    throw new Error(await readErrorDetail(response, i18next.t("errors:request.deleteFailed", { defaultValue: "Delete failed with status {status}", status: String(response.status) })));
   }
 }
 

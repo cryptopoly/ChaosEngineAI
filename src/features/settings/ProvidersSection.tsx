@@ -94,7 +94,7 @@ export function ProvidersSection({ settingsDraft, onSettingsDraftChange, onSaveS
             const id = `remote-${Date.now()}`;
             const next = [
               ...(settingsDraft.remoteProviders ?? []),
-              { id, label: "New provider", apiBase: "https://api.openai.com/v1", apiKey: "", model: "gpt-4o-mini" },
+              { id, label: t("settingsTab.providers.newName", { defaultValue: "New provider" }), apiBase: "https://api.openai.com/v1", apiKey: "", model: "gpt-4o-mini" },
             ];
             onSettingsDraftChange((c) => ({ ...c, remoteProviders: next }));
             saveProviders(id, next);

@@ -11,6 +11,11 @@ export class RequestCancelledError extends Error {
   name = "RequestCancelledError";
 }
 
+/** A request this app gave up on after waiting: told by name, since its words are translated. */
+export function isRequestTimeout(error: unknown): boolean {
+  return error instanceof Error && error.name === "RequestTimeoutError";
+}
+
 export function requestFailedText(status: number): string {
   return i18next.t("errors:request.failed", { defaultValue: "Request failed with status {status}", status: String(status) });
 }

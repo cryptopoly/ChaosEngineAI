@@ -162,15 +162,15 @@ export function compactSettingsSummary(
 }
 
 export function slotSubtitle(state: ChallengeSlotState) {
-  if (state.deleted) return "File deleted";
+  if (state.deleted) return i18next.t("chat:htmlChallenge.slot.fileDeleted", { defaultValue: "File deleted" });
   if (!state.done || state.error) {
-    return state.loading ? "Loading..." : state.text ? "Generating..." : "";
+    return state.loading ? i18next.t("chat:htmlChallenge.slot.loading", { defaultValue: "Loading..." }) : state.text ? i18next.t("chat:htmlChallenge.slot.generating", { defaultValue: "Generating..." }) : "";
   }
   return [
     `${number(state.tokS)} tok/s`,
     `${number(state.responseSeconds)}s`,
     state.loadSeconds > 0 ? `Load ${number(state.loadSeconds)}s` : null,
-    state.totalTokens > 0 ? `${formatCount(state.totalTokens)} tokens` : null,
+    state.totalTokens > 0 ? i18next.t("chat:htmlChallenge.slot.tokens", { defaultValue: "{count} tokens", count: formatCount(state.totalTokens) }) : null,
     state.fileBytes ? formatBytes(state.fileBytes) : null,
   ].filter(Boolean).join(" | ");
 }

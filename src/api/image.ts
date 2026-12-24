@@ -13,6 +13,7 @@
  * Extracted from ``api.ts`` as part of the v0.8.0 refactor.
  */
 
+import i18next from "i18next";
 import { apiFetch, deleteJson, fetchJson, postJson } from "./index";
 import type { DeleteDownloadResult, DownloadStatus } from "./index";
 import type {
@@ -52,7 +53,7 @@ export type ImagePreviewSize = 640 | 2048;
  * ``<img>`` cannot send. Rejects when the backend has no picture to give. */
 export async function fetchImagePreviewBlobUrl(address: string, size: ImagePreviewSize, signal?: AbortSignal): Promise<string> {
   const response = await apiFetch(`${address}?size=${size}`, { method: "GET", signal });
-  if (!response.ok) throw new Error(`No picture (${response.status} ${response.statusText})`);
+  if (!response.ok) throw new Error(i18next.t("errors:request.noPicture", { defaultValue: "No picture ({status})", status: `${response.status} ${response.statusText}` }));
   return URL.createObjectURL(await response.blob());
 }
 

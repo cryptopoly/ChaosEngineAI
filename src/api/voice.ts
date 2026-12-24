@@ -4,6 +4,7 @@
  * Re-exported from ``./index`` alongside the other domain modules.
  */
 
+import i18next from "i18next";
 import { apiFetch, fetchJson, postJson, readErrorDetail } from "./index";
 import { RequestCancelledError, RequestTimeoutError, requestCancelledText, requestFailedText, requestTimeoutText } from "./requestErrors";
 import type {
@@ -128,7 +129,7 @@ export async function transcribeAudio(formData: FormData, signal?: AbortSignal):
     signal,
   });
   if (!response.ok) {
-    throw await readVoiceError(response, `Transcription failed with status ${response.status}`);
+    throw await readVoiceError(response, i18next.t("errors:request.transcriptionFailed", { defaultValue: "Transcription failed with status {status}", status: String(response.status) }));
   }
   return (await response.json()) as TranscribeResult;
 }
@@ -201,7 +202,7 @@ export async function speakStream(
     signal,
   });
   if (!response.ok || !response.body) {
-    throw await readVoiceError(response, `Read aloud failed with status ${response.status}`);
+    throw await readVoiceError(response, i18next.t("errors:request.readAloudFailed", { defaultValue: "Read aloud failed with status {status}", status: String(response.status) }));
   }
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -297,7 +298,7 @@ export async function updateLibraryItem(id: string, patch: VoiceLibraryPatch): P
       body: JSON.stringify(patch),
       signal: controller.signal,
     });
-    if (!response.ok) throw await readVoiceError(response, `Saving failed with status ${response.status}`);
+    if (!response.ok) throw await readVoiceError(response, i18next.t("errors:request.savingFailed", { defaultValue: "Saving failed with status {status}", status: String(response.status) }));
     return (await response.json()) as VoiceLibraryItem;
   } finally {
     clearTimeout(timer);
@@ -324,7 +325,7 @@ export async function saveSpeech(
   if (fields.voiceKind) form.append("voiceKind", fields.voiceKind);
   const response = await apiFetch("/api/voice/library/speech", { method: "POST", body: form });
   if (!response.ok) {
-    throw await readVoiceError(response, `Saving failed with status ${response.status}`);
+    throw await readVoiceError(response, i18next.t("errors:request.savingFailed", { defaultValue: "Saving failed with status {status}", status: String(response.status) }));
   }
   return (await response.json()) as VoiceLibraryItem;
 }
@@ -338,7 +339,7 @@ export async function saveMadeTranscript(made: VoiceLibraryItem, audio: Blob, fi
   form.append("audio", audio, filename);
   const response = await apiFetch("/api/voice/library/transcript", { method: "POST", body: form });
   if (!response.ok) {
-    throw await readVoiceError(response, `Saving failed with status ${response.status}`);
+    throw await readVoiceError(response, i18next.t("errors:request.savingFailed", { defaultValue: "Saving failed with status {status}", status: String(response.status) }));
   }
   return (await response.json()) as VoiceLibraryItem;
 }
@@ -347,7 +348,7 @@ export async function saveMadeTranscript(made: VoiceLibraryItem, audio: Blob, fi
 export async function getLibraryAudio(id: string, format: "" | "mp3" = ""): Promise<Blob> {
   const response = await apiFetch(`/api/voice/library/${id}/audio${format ? `?format=${format}` : ""}`);
   if (!response.ok) {
-    throw await readVoiceError(response, `Loading audio failed with status ${response.status}`);
+    throw await readVoiceError(response, i18next.t("errors:request.audioFailed", { defaultValue: "Loading audio failed with status {status}", status: String(response.status) }));
   }
   return await response.blob();
 }
@@ -359,7 +360,7 @@ export async function encodeMp3(audio: Blob): Promise<Blob> {
   form.append("format", "mp3");
   const response = await apiFetch("/api/voice/encode", { method: "POST", body: form });
   if (!response.ok) {
-    throw await readVoiceError(response, `MP3 export failed with status ${response.status}`);
+    throw await readVoiceError(response, i18next.t("errors:request.mp3Failed", { defaultValue: "MP3 export failed with status {status}", status: String(response.status) }));
   }
   return await response.blob();
 }

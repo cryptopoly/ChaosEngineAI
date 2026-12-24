@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -122,7 +123,7 @@ export function MediaStudioBoosters({
           ...prev,
           [pipPackage]: {
             installing: false,
-            error: "Install command exited non-zero.",
+            error: i18next.t("studio:mediaStudioBoosters.failed", { defaultValue: "Install command exited non-zero." }),
             output: result.output ?? null,
           },
         }));

@@ -4,6 +4,7 @@
  * Face columns, and its detail gains the size picker of that repository.
  */
 
+import { sourceKindText } from "../../utils/library";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { useHubStatsItems } from "../../hooks/useHubStatsItems";
@@ -210,7 +211,7 @@ export function ChatModelRow(props: ChatModelRowProps) {
 
   const badges = (
     <>
-      {source.sourceKind ? <span className="badge muted">{source.sourceKind}</span> : null}
+      {source.sourceKind ? <span className="badge muted">{sourceKindText(source.sourceKind)}</span> : null}
       {source.kind === "download" ? (
         <span className="badge muted">{t("models.chat.sourceDownload", { defaultValue: "Download" })}</span>
       ) : null}

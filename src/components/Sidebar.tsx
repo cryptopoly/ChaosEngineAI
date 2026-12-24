@@ -1,3 +1,4 @@
+import { busyText } from "../utils/busyLabels";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ActiveGeneration, SidebarGroupId, SidebarMode, TabId } from "../types";
@@ -333,7 +334,7 @@ export function Sidebar({
           {/* Offline, the engine and model lines would be the backend's last word (SHELL-18), so they go. */}
           {backendOnline ? (
             <span className="sidebar-footer__engine">
-              {engineLabel === "Idle" ? t("sidebar.engineIdle", { defaultValue: "Idle" }) : engineLabel}
+              {engineLabel === "Idle" ? t("sidebar.engineIdle", { defaultValue: "Idle" }) : busyText(engineLabel)}
             </span>
           ) : null}
           {backendOnline && (busyLines.length === 0 || loadedModelName) ? (

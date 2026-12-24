@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import type { ChatSession, ChatThinkingMode } from "../../types";
 import { downloadExport, type ExportFormat } from "./exportThread";
 
@@ -33,7 +34,9 @@ const hasWholeThread = ({ activeChat }: SlashCommandContext) => (
 export const SLASH_COMMANDS: SlashCommand[] = [
   {
     command: "/clear",
-    description: "Clear the draft message and any pending images",
+    get description() {
+      return i18next.t("chat:slashCommands.clear", { defaultValue: "Clear the draft message and any pending images" });
+    },
     isAvailable: () => true,
     run: (ctx) => {
       ctx.onClearDraft();
@@ -42,7 +45,9 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   },
   {
     command: "/think on",
-    description: "Use the model's default reasoning behavior",
+    get description() {
+      return i18next.t("chat:slashCommands.thinkOn", { defaultValue: "Use the model's default reasoning behavior" });
+    },
     isAvailable: () => true,
     run: (ctx) => {
       ctx.onThinkingModeChange("auto");
@@ -51,7 +56,9 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   },
   {
     command: "/think off",
-    description: "Bias the thread toward direct answers (no thinking)",
+    get description() {
+      return i18next.t("chat:slashCommands.thinkOff", { defaultValue: "Bias the thread toward direct answers (no thinking)" });
+    },
     isAvailable: () => true,
     run: (ctx) => {
       ctx.onThinkingModeChange("off");
@@ -60,7 +67,9 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   },
   {
     command: "/tools on",
-    description: "Enable agent tools (web search, code, calculator, file reader)",
+    get description() {
+      return i18next.t("chat:slashCommands.toolsOn", { defaultValue: "Enable agent tools (web search, code, calculator, file reader)" });
+    },
     isAvailable: () => true,
     run: (ctx) => {
       ctx.onToggleTools(true);
@@ -69,7 +78,9 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   },
   {
     command: "/tools off",
-    description: "Disable agent tools for this thread",
+    get description() {
+      return i18next.t("chat:slashCommands.toolsOff", { defaultValue: "Disable agent tools for this thread" });
+    },
     isAvailable: () => true,
     run: (ctx) => {
       ctx.onToggleTools(false);
@@ -78,7 +89,9 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   },
   {
     command: "/model",
-    description: "Open the model selector",
+    get description() {
+      return i18next.t("chat:slashCommands.model", { defaultValue: "Open the model selector" });
+    },
     isAvailable: () => true,
     run: (ctx) => {
       ctx.onOpenModelSelector("chat", ctx.activeThreadOptionKey);
@@ -87,7 +100,9 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   },
   {
     command: "/cancel",
-    description: "Stop the current generation",
+    get description() {
+      return i18next.t("chat:slashCommands.cancel", { defaultValue: "Stop the current generation" });
+    },
     isAvailable: (ctx) => ctx.chatBusySessionId !== null && ctx.chatBusySessionId === ctx.activeChat?.id,
     run: (ctx) => {
       ctx.onCancelGeneration();
@@ -96,7 +111,9 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   },
   {
     command: "/export md",
-    description: "Export this thread as Markdown",
+    get description() {
+      return i18next.t("chat:slashCommands.exportMd", { defaultValue: "Export this thread as Markdown" });
+    },
     isAvailable: hasWholeThread,
     run: (ctx) => {
       if (ctx.activeChat) downloadExport(ctx.activeChat, "md");
@@ -105,7 +122,9 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   },
   {
     command: "/export json",
-    description: "Export this thread as JSON",
+    get description() {
+      return i18next.t("chat:slashCommands.exportJson", { defaultValue: "Export this thread as JSON" });
+    },
     isAvailable: hasWholeThread,
     run: (ctx) => {
       if (ctx.activeChat) downloadExport(ctx.activeChat, "json");
@@ -114,7 +133,9 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   },
   {
     command: "/export txt",
-    description: "Export this thread as plain text",
+    get description() {
+      return i18next.t("chat:slashCommands.exportTxt", { defaultValue: "Export this thread as plain text" });
+    },
     isAvailable: hasWholeThread,
     run: (ctx) => {
       if (ctx.activeChat) downloadExport(ctx.activeChat, "txt");

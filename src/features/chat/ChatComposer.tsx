@@ -299,7 +299,7 @@ export function ChatComposer({
         <div className="composer-image-previews">
           {pendingImages.map((img, i) => (
             <div key={i} className="composer-image-thumb">
-              <img src={`data:image/png;base64,${img}`} alt={`Attachment ${i + 1}`} />
+              <img src={`data:image/png;base64,${img}`} alt={t("attachments.pictureAlt", { n: String(i + 1), defaultValue: "Attachment {n}" })} />
               <button
                 className="composer-image-remove"
                 type="button"

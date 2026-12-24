@@ -292,7 +292,7 @@ export function ModelLaunchModal({
                   {selectedOption.quantization ? <span className="badge muted">{selectedOption.quantization}</span> : null}
                   {selectedOption.sizeGb ? <span className="badge muted">{sizeLabel(selectedOption.sizeGb)}</span> : null}
                   {selectedOption.contextWindow ? <span className="badge muted">{selectedOption.contextWindow}</span> : null}
-                  <span className={`badge ${selectedOption.source === "library" ? "success" : "accent"}`}>{selectedOption.group}</span>
+                  <span className={`badge ${selectedOption.source === "library" ? "success" : "accent"}`}>{selectedOption.source === "library" ? t("modelLaunchModal.localLibrary", { defaultValue: "Local library" }) : selectedOption.group}</span>
                 </div>
                 <CapabilityBadges capabilities={selectedOption.capabilities} />
               </div>
@@ -354,7 +354,7 @@ export function ModelLaunchModal({
                       </div>
                       <CapabilityBadges capabilities={option.capabilities} />
                     </div>
-                    <span className={`badge ${option.source === "library" ? "success" : "accent"}`}>{option.group}</span>
+                    <span className={`badge ${option.source === "library" ? "success" : "accent"}`}>{option.source === "library" ? t("modelLaunchModal.localLibrary", { defaultValue: "Local library" }) : option.group}</span>
                   </button>
                 ))}
                 {filteredOptions.length === 0 ? (

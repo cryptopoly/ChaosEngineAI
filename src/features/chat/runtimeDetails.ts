@@ -1,6 +1,26 @@
+import i18next from "i18next";
 import type { GenerationMetrics } from "../../types";
 
 export const LEGACY_MESSAGE_VALUE = "Unknown (older turn)";
+const MORE_MEMORY = "TensorFold needs more memory at this window, ran standard MLX";
+const NOT_STARTED = "TensorFold could not start, ran standard MLX";
+const NO_DRAFT = "Requested, no compatible draft";
+
+/** The values below are compared, so they stay as they are and are translated where they are shown. */
+const VALUE_TEXTS: Record<string, () => string> = {
+  [LEGACY_MESSAGE_VALUE]: () => i18next.t("chat:runtimeValue.olderTurn", { defaultValue: "Unknown (older turn)" }),
+  [MORE_MEMORY]: () => i18next.t("chat:runtimeValue.tensorfoldMemory", { defaultValue: "TensorFold needs more memory at this window, ran standard MLX" }),
+  [NOT_STARTED]: () => i18next.t("chat:runtimeValue.tensorfoldFailed", { defaultValue: "TensorFold could not start, ran standard MLX" }),
+  [NO_DRAFT]: () => i18next.t("chat:runtimeValue.noDraft", { defaultValue: "Requested, no compatible draft" }),
+  Off: () => i18next.t("chat:runtimeValue.off", { defaultValue: "Off" }),
+  "Speculative decoding": () => i18next.t("chat:runtimeValue.speculative", { defaultValue: "Speculative decoding" }),
+  "N-gram drafts": () => i18next.t("chat:runtimeValue.ngram", { defaultValue: "N-gram drafts" }),
+  "DDTree requested, fell back to DFlash": () => i18next.t("chat:runtimeValue.ddtreeFellBack", { defaultValue: "DDTree requested, fell back to DFlash" }),
+};
+
+export function runtimeValueText(value: string): string {
+  return VALUE_TEXTS[value]?.() ?? value;
+}
 
 function parseTreeBudget(runtimeNote: string | null | undefined): number | null {
   const match = (runtimeNote ?? "").match(/budget=(\d+)/i);
@@ -21,15 +41,15 @@ export function tensorfoldFellBack(runtimeNote: string | null | undefined): bool
 function tensorfoldFallbackReason(runtimeNote: string | null | undefined): string {
   const note = runtimeNote ?? "";
   if (/needs [\d.]+ GiB/i.test(note)) {
-    return "TensorFold needs more memory at this window, ran standard MLX";
+    return MORE_MEMORY;
   }
-  return "TensorFold could not start, ran standard MLX";
+  return NOT_STARTED;
 }
 
 /** The "Requested, ..." mode line repeats what the warning already says; show only the warning then. */
 export function modeCoveredByWarning(mode: string | null, warning: string | null): boolean {
   if (!mode || !warning) return false;
-  return mode === "Requested, no compatible draft" || mode.startsWith("TensorFold ");
+  return mode === NO_DRAFT || mode === MORE_MEMORY || mode === NOT_STARTED;
 }
 
 function noteHasNoCompatibleDraft(runtimeNote: string | null | undefined): boolean {
@@ -123,7 +143,7 @@ export function resolvedSpeculativeMode(metrics: GenerationMetrics): string {
     return tensorfoldFallbackReason(runtimeNote);
   }
   if (noteHasNoCompatibleDraft(runtimeNote)) {
-    return "Requested, no compatible draft";
+    return NO_DRAFT;
   }
   if (runtimeBudget != null) {
     return `DDTree (${runtimeBudget})`;
@@ -185,26 +205,26 @@ export function runtimeOutcomeWarning(metrics: GenerationMetrics): string | null
 
   if (requestedSpecMode && requestedSpecMode !== "Off") {
     if (tensorfoldFellBack(metrics.runtimeNote)) {
-      return tensorfoldFallbackReason(metrics.runtimeNote);
+      return runtimeValueText(tensorfoldFallbackReason(metrics.runtimeNote));
     }
     if (noteHasNoCompatibleDraft(metrics.runtimeNote)) {
-      return `${requestedSpecMode} requested, no compatible draft`;
+      return i18next.t("chat:runtimeWarning.noDraft", { defaultValue: "{requested} requested, no compatible draft", requested: runtimeValueText(requestedSpecMode) });
     }
     if (/ddtree init failed/i.test(metrics.runtimeNote ?? "")) {
-      return `${requestedSpecMode} requested, ran DFlash`;
+      return i18next.t("chat:runtimeWarning.ran", { defaultValue: "{requested} requested, ran {actual}", requested: runtimeValueText(requestedSpecMode), actual: "DFlash" });
     }
     if (actualSpecMode !== "Off" && actualSpecMode !== requestedSpecMode && requestedSpecMode !== "Speculative decoding") {
-      return `${requestedSpecMode} requested, ran ${actualSpecMode}`;
+      return i18next.t("chat:runtimeWarning.ran", { defaultValue: "{requested} requested, ran {actual}", requested: runtimeValueText(requestedSpecMode), actual: runtimeValueText(actualSpecMode) });
     }
     if (actualSpecMode === "Off") {
-      return `${requestedSpecMode} requested, ran standard decoding`;
+      return i18next.t("chat:runtimeWarning.ranStandard", { defaultValue: "{requested} requested, ran standard decoding", requested: runtimeValueText(requestedSpecMode) });
     }
   }
 
   const requestedCache = requestedCacheLabel(metrics);
   const actualCache = resolvedCacheLabel(metrics);
   if (requestedCache && requestedCache !== actualCache) {
-    return `${requestedCache} requested, ran ${actualCache}`;
+    return i18next.t("chat:runtimeWarning.ran", { defaultValue: "{requested} requested, ran {actual}", requested: requestedCache, actual: actualCache });
   }
 
   return null;

@@ -8,6 +8,7 @@
  * all pure.
  */
 
+import i18next from "i18next";
 import type { ChatModelOption } from "../../types/chat";
 import type { GenerationMetrics, LaunchPreferences } from "../../types";
 import {
@@ -449,7 +450,9 @@ export function normalizeReasoningEffort(value: unknown): HtmlChallengeReasoning
 }
 
 export function reasoningLabel(mode: HtmlChallengeThinkingMode, effort: HtmlChallengeReasoningEffort) {
-  return mode === "off" ? "Thinking off" : `Thinking ${effort}`;
+  if (mode === "off") return i18next.t("chat:htmlChallenge.slot.thinkingOff", { defaultValue: "Thinking off" });
+  const level = i18next.t(`chat:htmlChallenge.slot.effort.${effort}`, { defaultValue: effort });
+  return i18next.t("chat:htmlChallenge.slot.thinking", { defaultValue: "Thinking {effort}", effort: level });
 }
 
 export function challengeGridColumns(count: number, layoutMode: HtmlChallengeLayoutMode) {

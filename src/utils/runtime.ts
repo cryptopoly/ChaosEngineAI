@@ -1,3 +1,5 @@
+import i18next from "i18next";
+import { isRequestTimeout } from "../api/requestErrors";
 import type { AppSettings, RuntimeStatus, TauriBackendInfo, WorkspaceData } from "../types";
 import type { SettingsDraft } from "../types/chat";
 
@@ -17,6 +19,7 @@ export function isTransientNetworkError(err: unknown): boolean {
     // all surface as TypeError.
     return true;
   }
+  if (isRequestTimeout(err)) return true;
   if (err instanceof Error) {
     const msg = err.message.toLowerCase();
     if (msg.includes("failed to fetch")) return true;
@@ -59,7 +62,7 @@ export function syncStoppedBackend(current: WorkspaceData, runtimeInfo: TauriBac
       supportsGeneration: false,
       serverReady: false,
       activeRequests: 0,
-      runtimeNote: "The local API service is stopped.",
+      runtimeNote: i18next.t("runtime:stopped.note", { defaultValue: "The local API service is stopped." }),
     },
     server: {
       ...current.server,
@@ -72,8 +75,8 @@ export function syncStoppedBackend(current: WorkspaceData, runtimeInfo: TauriBac
       loading: null,
       remoteAccessActive: false,
       logTail: [
-        "API service stopped.",
-        "Use Restart to bring the local API back online.",
+        i18next.t("runtime:stopped.log", { defaultValue: "API service stopped." }),
+        i18next.t("runtime:stopped.hint", { defaultValue: "Use Restart to bring the local API back online." }),
         ...(runtimeInfo?.startupError ? [runtimeInfo.startupError] : []),
       ].slice(0, 3),
     },

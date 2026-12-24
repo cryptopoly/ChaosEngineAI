@@ -7,7 +7,9 @@
  * (`fetchMusicAudioBlob`), the same way Voice and the Storyboard do.
  */
 
+import i18next from "i18next";
 import { apiFetch, readErrorDetail, updateSettings } from "./index";
+import { requestFailedText } from "./requestErrors";
 import type { DownloadStatus, DeleteDownloadResult } from "./index";
 import type {
   MusicCatalogResponse,
@@ -66,7 +68,7 @@ async function request<T>(
     if (!response.ok) {
       const copy = response.status === 409 ? await readCopyInfo(response) : null;
       throw new MusicApiError(
-        await readErrorDetail(response, `Request failed with status ${response.status}`),
+        await readErrorDetail(response, requestFailedText(response.status)),
         response.status,
         copy,
       );
@@ -74,7 +76,7 @@ async function request<T>(
     return (await response.json()) as T;
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {
-      throw new MusicApiError(`Request to ${path} timed out or was stopped`, 0);
+      throw new MusicApiError(i18next.t("errors:request.timeoutOrStopped", { defaultValue: "Request to {path} timed out or was stopped", path }), 0);
     }
     throw err;
   } finally {
@@ -197,7 +199,7 @@ export function musicAudioPath(id: string): string {
 export async function fetchMusicAudioBlob(id: string): Promise<Blob> {
   const response = await apiFetch(musicAudioPath(id));
   if (!response.ok) {
-    throw new MusicApiError(await readErrorDetail(response, `Loading audio failed with status ${response.status}`), response.status);
+    throw new MusicApiError(await readErrorDetail(response, i18next.t("errors:request.audioFailed", { defaultValue: "Loading audio failed with status {status}", status: String(response.status) })), response.status);
   }
   return await response.blob();
 }

@@ -5,6 +5,7 @@
  */
 
 /** Silence between paragraphs, and for a ``[pause]`` marker. */
+import i18next from "i18next";
 export const PARAGRAPH_GAP_S = 0.6;
 export const PAUSE_S = 1.2;
 /** Longer paragraphs are cut at sentence ends, so each request stays small. */
@@ -92,7 +93,7 @@ interface Pcm {
 export function readWav(buffer: ArrayBuffer): Pcm {
   const view = new DataView(buffer);
   const tag = (offset: number) => String.fromCharCode(...new Uint8Array(buffer, offset, 4));
-  if (tag(0) !== "RIFF" || tag(8) !== "WAVE") throw new Error("Not a WAV file.");
+  if (tag(0) !== "RIFF" || tag(8) !== "WAVE") throw new Error(i18next.t("studio:voice.wav.notWav", { defaultValue: "Not a WAV file." }));
   let sampleRate = 0;
   let offset = 12;
   while (offset + 8 <= buffer.byteLength) {
@@ -101,7 +102,7 @@ export function readWav(buffer: ArrayBuffer): Pcm {
     if (id === "fmt ") {
       const channels = view.getUint16(offset + 10, true);
       const bits = view.getUint16(offset + 22, true);
-      if (channels !== 1 || bits !== 16) throw new Error("Only mono 16-bit WAV is supported.");
+      if (channels !== 1 || bits !== 16) throw new Error(i18next.t("studio:voice.wav.mono16", { defaultValue: "Only mono 16-bit WAV is supported." }));
       sampleRate = view.getUint32(offset + 12, true);
     } else if (id === "data") {
       const length = Math.min(size, buffer.byteLength - offset - 8);
@@ -110,14 +111,14 @@ export function readWav(buffer: ArrayBuffer): Pcm {
     }
     offset += 8 + size + (size % 2);
   }
-  throw new Error("The WAV file has no audio data.");
+  throw new Error(i18next.t("studio:voice.wav.noAudio", { defaultValue: "The WAV file has no audio data." }));
 }
 
 /** One WAV from several, with ``gaps[i]`` seconds of silence after part ``i``. */
 export function joinWavs(parts: ArrayBuffer[], gaps: number[]): { blob: Blob; durationS: number } {
   const pcm = parts.map(readWav);
   const sampleRate = pcm[0]?.sampleRate ?? 24_000;
-  if (pcm.some((p) => p.sampleRate !== sampleRate)) throw new Error("The parts have different sample rates.");
+  if (pcm.some((p) => p.sampleRate !== sampleRate)) throw new Error(i18next.t("studio:voice.wav.rates", { defaultValue: "The parts have different sample rates." }));
   const gapSamples = gaps.map((g) => Math.round(Math.max(0, g) * sampleRate));
   const total = pcm.reduce((sum, p, i) => sum + p.samples.length + (gapSamples[i] ?? 0), 0);
   const out = new Int16Array(total);

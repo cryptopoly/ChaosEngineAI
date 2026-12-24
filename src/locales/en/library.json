@@ -559,5 +559,17 @@
     "updatedThisMonth": "Updated this month",
     "trackedLatest": "Tracked latest",
     "released": "Released {date}"
+  },
+  "size": {
+    "unknown": "Unknown",
+    "onDisk": "{size} on disk",
+    "download": "{size} download",
+    "weights": "{size} weights",
+    "withCompanions": "{size} GB model + companions"
+  },
+  "sourceKind": {
+    "file": "File",
+    "directory": "Directory",
+    "hfCache": "HF cache"
   }
 }

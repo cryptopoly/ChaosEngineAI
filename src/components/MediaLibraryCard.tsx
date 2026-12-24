@@ -4,6 +4,7 @@
  * player, an error line, then two actions and a menu. What differs per library (the picture or clip, exports,
  * tags, waveform) comes in as slots.
  */
+import i18next from "i18next";
 import type { DragEventHandler, ReactNode, Ref } from "react";
 import { ActionMenu, type ActionMenuItem } from "./ActionMenu";
 
@@ -83,7 +84,7 @@ export function MediaLibraryCard({
   body,
   buttons = [],
   menu = [],
-  menuLabel = "More actions",
+  menuLabel = i18next.t("common:actions.more", { defaultValue: "More actions" }),
   footer,
   className,
   cardRef,

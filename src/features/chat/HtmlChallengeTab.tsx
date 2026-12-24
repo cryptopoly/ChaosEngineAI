@@ -63,6 +63,7 @@ import {
 } from "./html_challenge/challengeApi";
 import { ChallengeModelCard } from "./html_challenge/ChallengeModelCard";
 import { ChallengePickerModal } from "./html_challenge/ChallengePickerModal";
+import { challengePromptText } from "./html_challenge/challengePromptLibrary";
 import { ChallengePromptLibraryModal } from "./html_challenge/ChallengePromptLibraryModal";
 import { ChallengeSetupPanel } from "./html_challenge/ChallengeSetupPanel";
 import { ChallengeSlotPanel } from "./html_challenge/ChallengeSlotPanel";
@@ -727,7 +728,7 @@ export function HtmlChallengeTab({
       <ChallengePromptLibraryModal
         open={promptLibraryOpen}
         onSelect={(entry) => {
-          setTitle(entry.title);
+          setTitle(challengePromptText(entry).title);
           setPrompt(entry.prompt);
           setPromptLibraryOpen(false);
         }}

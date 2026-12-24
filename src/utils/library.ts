@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import type { LibraryItem, ModelFamily, ModelVariant } from "../types";
 import { flattenVariants } from "./models";
 import { identityOfNames, isSameModel, modelIdentity, rowIdentity, saysAllOf, type ModelIdentity, type RowIdentity } from "./modelIdentity";
@@ -23,6 +24,14 @@ export function libraryItemSourceKind(item: LibraryItem): string {
   if (item.sourceKind) return item.sourceKind;
   if (item.path.includes("/models--")) return "HF cache";
   return /\.(gguf|safetensors)$/i.test(item.path) ? "File" : "Directory";
+}
+
+/** The kind of a library item as it is shown: its value is searched as it is. */
+export function sourceKindText(kind: string): string {
+  if (kind === "File") return i18next.t("library:sourceKind.file", { defaultValue: "File" });
+  if (kind === "Directory") return i18next.t("library:sourceKind.directory", { defaultValue: "Directory" });
+  if (kind === "HF cache") return i18next.t("library:sourceKind.hfCache", { defaultValue: "HF cache" });
+  return kind;
 }
 
 export function inferHfRepoFromLocalPath(path: string | null | undefined): string | null {
@@ -131,7 +140,7 @@ export function libraryItemFormat(item: LibraryItem, matchedVariant?: ModelVaria
   if (!item.backend && haystack.includes("gguf")) return "GGUF";
   if (explicit.toLowerCase() === "mlx" || /(^|[^a-z])mlx([^a-z]|$)|mlx-community/.test(haystack)) return "MLX";
   if (matchedVariant?.format) return matchedVariant.format;
-  return explicit || "Unknown";
+  return explicit || i18next.t("library:size.unknown", { defaultValue: "Unknown" });
 }
 
 export function libraryItemQuantization(item: LibraryItem, matchedVariant?: ModelVariant | null): string | null {

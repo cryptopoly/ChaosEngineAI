@@ -12,6 +12,7 @@ import { useDialogFocus } from "../../../hooks/useDialogFocus";
 import { backdropDismiss } from "../../../utils/backdropDismiss";
 import {
   CHALLENGE_PROMPT_CATEGORIES,
+  challengePromptText,
   type ChallengePrompt,
   type ChallengePromptCategoryId,
   challengePromptCountByCategory,
@@ -148,9 +149,9 @@ export function ChallengePromptLibraryModal({
                   onClick={() => onSelect(entry)}
                   title={entry.prompt}
                 >
-                  <span className="challenge-prompt-card-title">{entry.title}</span>
+                  <span className="challenge-prompt-card-title">{challengePromptText(entry).title}</span>
                   <span className="challenge-prompt-card-category">{categoryLabel(entry.category)}</span>
-                  <span className="challenge-prompt-card-summary">{entry.summary}</span>
+                  <span className="challenge-prompt-card-summary">{challengePromptText(entry).summary}</span>
                 </button>
               ))}
             </div>

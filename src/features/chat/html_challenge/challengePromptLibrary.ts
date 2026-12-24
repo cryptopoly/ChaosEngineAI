@@ -9,6 +9,7 @@
  * UI tab badges stay even.
  */
 
+import i18next from "i18next";
 export type ChallengePromptCategoryId =
   | "games"
   | "simulations"
@@ -31,6 +32,14 @@ export interface ChallengePrompt {
   summary: string;
   /** Full prompt text inserted into the challenge textarea. */
   prompt: string;
+}
+
+/** The card's two lines in the person's language. */
+export function challengePromptText(entry: ChallengePrompt): { title: string; summary: string } {
+  return {
+    title: i18next.t(`chat:htmlChallenge.promptLibrary.entries.${entry.id}.title`, { defaultValue: entry.title }),
+    summary: i18next.t(`chat:htmlChallenge.promptLibrary.entries.${entry.id}.summary`, { defaultValue: entry.summary }),
+  };
 }
 
 export const CHALLENGE_PROMPT_CATEGORIES: ChallengePromptCategory[] = [
@@ -324,6 +333,7 @@ export function filterChallengePrompts(
       return true;
     }
     return (
+      Object.values(challengePromptText(entry)).some((text) => text.toLowerCase().includes(normalized)) ||
       entry.title.toLowerCase().includes(normalized) ||
       entry.summary.toLowerCase().includes(normalized) ||
       entry.prompt.toLowerCase().includes(normalized)

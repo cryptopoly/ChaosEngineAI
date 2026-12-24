@@ -1,3 +1,4 @@
+import { isRequestTimeout } from "./api/requestErrors";
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { message } from "@tauri-apps/plugin-dialog";
@@ -46,7 +47,7 @@ export const updateState = {
 
 function fail(at: "check" | "download" | "install", error: unknown, update: Update | null): void {
   const raw = errorText(error);
-  const offline = at !== "install" && (/error sending request|timed out|connection/i.test(raw) || navigator.onLine === false);
+  const offline = at !== "install" && (isRequestTimeout(error) || /error sending request|timed out|connection/i.test(raw) || navigator.onLine === false);
   tell({ step: "failed", at, version: update?.version ?? "", current: update?.currentVersion ?? "", offline, raw });
 }
 
@@ -136,7 +137,7 @@ function download(update: Update, show: (percent: number) => void): Promise<void
     };
     const heard = () => {
       clearTimeout(silence);
-      silence = setTimeout(() => end(() => reject(new Error(`The connection brought nothing for ${SILENT_MS / 1000} s`))), SILENT_MS);
+      silence = setTimeout(() => end(() => reject(Object.assign(new Error(i18next.t("common:updater.silent", { defaultValue: "The connection brought nothing for {seconds} s", seconds: String(SILENT_MS / 1000) })), { name: "RequestTimeoutError" }))), SILENT_MS);
     };
     heard();
     update.download((event) => {

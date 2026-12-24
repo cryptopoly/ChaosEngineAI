@@ -717,6 +717,14 @@
     "gated": {
       "refused": "{name} is gated on Hugging Face. Your account or token is not approved for it yet. Open Hugging Face, request or accept access, add a read-enabled HF token in Settings, then retry.",
       "thisModel": "This model"
+    },
+    "trackedFamily": {
+      "provider": "Community",
+      "imageHeadline": "Community and tracked image models",
+      "videoHeadline": "Tracked video models not in the curated catalog",
+      "imageSummary": "Additional image models tracked by ChaosEngineAI",
+      "videoSummary": "Additional video models tracked by ChaosEngineAI",
+      "updated": "Tracked"
     }
   },
   "voice": {
@@ -1483,6 +1491,12 @@
       "confirm-permission": "Confirm permission",
       "add-hf-token": "Add a Hugging Face token",
       "retry": "Try again"
+    },
+    "wav": {
+      "notWav": "Not a WAV file.",
+      "mono16": "Only mono 16-bit WAV is supported.",
+      "noAudio": "The WAV file has no audio data.",
+      "rates": "The parts have different sample rates."
     }
   },
   "residentChatModelNote": "A loaded chat model holds about {gb} GB of this memory; unloading it frees that.",
@@ -1490,7 +1504,8 @@
   "mediaStudioBoosters": {
     "title": "Performance boosters",
     "forModel": "for {model}",
-    "selectedModelFallback": "the selected model"
+    "selectedModelFallback": "the selected model",
+    "failed": "Install command exited non-zero."
   },
   "torchUpgradePill": {
     "attempt": {

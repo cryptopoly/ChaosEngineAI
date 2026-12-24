@@ -1,4 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import i18next from "i18next";
 import { backendErrorText } from "../utils/backendErrors";
 import { memoryRefusalText } from "../utils/memoryRefusal";
 import { RequestCancelledError, RequestTimeoutError, requestCancelledText, requestFailedText, requestTimeoutText } from "./requestErrors";
@@ -458,7 +459,7 @@ export async function getCachePreview(options: {
       qualityPercent: 0,
       diskSizeGb: 0,
       archSource: "estimate",
-      summary: "Cache preview unavailable \u2014 connect the backend to calculate machine-specific estimates.",
+      summary: i18next.t("errors:request.cachePreview", { defaultValue: "Cache preview unavailable \u2014 connect the backend to calculate machine-specific estimates." }),
     };
   }
 }

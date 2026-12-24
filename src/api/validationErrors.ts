@@ -3,27 +3,29 @@
  * field, e.g. "Steps must be at most 100 (you entered 248)". Anything that is not that shape returns null.
  */
 
-const FIELD_NAMES: Record<string, string> = {
-  steps: "Steps",
-  guidance: "Guidance",
-  width: "Width",
-  height: "Height",
-  numFrames: "Frames",
-  fps: "Frames per second",
-  seed: "Seed",
-  batchSize: "Images",
-  prompt: "Prompt",
-  negativePrompt: "Negative prompt",
-  imageStrength: "Image strength",
-  referenceImagePaths: "Reference images",
-  startImagePath: "Start image",
-  endImagePath: "End image",
+import i18next from "i18next";
+
+const FIELD_NAMES: Record<string, () => string> = {
+  steps: () => i18next.t("errors:validation.field.steps", { defaultValue: "Steps" }),
+  guidance: () => i18next.t("errors:validation.field.guidance", { defaultValue: "Guidance" }),
+  width: () => i18next.t("errors:validation.field.width", { defaultValue: "Width" }),
+  height: () => i18next.t("errors:validation.field.height", { defaultValue: "Height" }),
+  numFrames: () => i18next.t("errors:validation.field.numFrames", { defaultValue: "Frames" }),
+  fps: () => i18next.t("errors:validation.field.fps", { defaultValue: "Frames per second" }),
+  seed: () => i18next.t("errors:validation.field.seed", { defaultValue: "Seed" }),
+  batchSize: () => i18next.t("errors:validation.field.batchSize", { defaultValue: "Images" }),
+  prompt: () => i18next.t("errors:validation.field.prompt", { defaultValue: "Prompt" }),
+  negativePrompt: () => i18next.t("errors:validation.field.negativePrompt", { defaultValue: "Negative prompt" }),
+  imageStrength: () => i18next.t("errors:validation.field.imageStrength", { defaultValue: "Image strength" }),
+  referenceImagePaths: () => i18next.t("errors:validation.field.referenceImagePaths", { defaultValue: "Reference images" }),
+  startImagePath: () => i18next.t("errors:validation.field.startImagePath", { defaultValue: "Start image" }),
+  endImagePath: () => i18next.t("errors:validation.field.endImagePath", { defaultValue: "End image" }),
 };
 
 function fieldName(loc: unknown): string {
   const parts = Array.isArray(loc) ? loc.filter((part) => typeof part === "string") as string[] : [];
   const last = parts[parts.length - 1] ?? "value";
-  if (FIELD_NAMES[last]) return FIELD_NAMES[last];
+  if (FIELD_NAMES[last]) return FIELD_NAMES[last]();
   const spaced = last.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
@@ -31,26 +33,28 @@ function fieldName(loc: unknown): string {
 function describe(item: Record<string, unknown>): string {
   const field = fieldName(item.loc);
   const ctx = (item.ctx ?? {}) as Record<string, unknown>;
-  const entered = item.input !== undefined && typeof item.input !== "object" ? ` (you entered ${String(item.input)})` : "";
+  const entered = item.input !== undefined && typeof item.input !== "object"
+    ? i18next.t("errors:validation.entered", { defaultValue: " (you entered {value})", value: String(item.input) })
+    : "";
   switch (item.type) {
     case "less_than_equal":
-      return `${field} must be at most ${ctx.le}${entered}.`;
+      return i18next.t("errors:validation.atMost", { defaultValue: "{field} must be at most {limit}{entered}.", field, limit: String(ctx.le), entered });
     case "less_than":
-      return `${field} must be less than ${ctx.lt}${entered}.`;
+      return i18next.t("errors:validation.lessThan", { defaultValue: "{field} must be less than {limit}{entered}.", field, limit: String(ctx.lt), entered });
     case "greater_than_equal":
-      return `${field} must be at least ${ctx.ge}${entered}.`;
+      return i18next.t("errors:validation.atLeast", { defaultValue: "{field} must be at least {limit}{entered}.", field, limit: String(ctx.ge), entered });
     case "greater_than":
-      return `${field} must be more than ${ctx.gt}${entered}.`;
+      return i18next.t("errors:validation.moreThan", { defaultValue: "{field} must be more than {limit}{entered}.", field, limit: String(ctx.gt), entered });
     case "string_too_long":
-      return `${field} is too long (at most ${ctx.max_length} characters).`;
+      return i18next.t("errors:validation.textTooLong", { defaultValue: "{field} is too long (at most {limit} characters).", field, limit: String(ctx.max_length) });
     case "string_too_short":
-      return `${field} is too short.`;
+      return i18next.t("errors:validation.textTooShort", { defaultValue: "{field} is too short.", field });
     case "missing":
-      return `${field} is required.`;
+      return i18next.t("errors:validation.required", { defaultValue: "{field} is required.", field });
     case "too_long":
-      return `${field} has too many items (at most ${ctx.max_length}).`;
+      return i18next.t("errors:validation.tooMany", { defaultValue: "{field} has too many items (at most {limit}).", field, limit: String(ctx.max_length) });
     default: {
-      const msg = typeof item.msg === "string" ? item.msg : "is not valid";
+      const msg = typeof item.msg === "string" ? item.msg : i18next.t("errors:validation.notValid", { defaultValue: "is not valid" });
       return `${field}: ${msg}.`;
     }
   }

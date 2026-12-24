@@ -124,6 +124,10 @@ A small GGUF model (about 1.1 GB) runs on every computer that has
 A repository with `.safetensors` files, such as `Qwen/Qwen3-4B`, needs MLX on a
 Mac, or vLLM on Linux with an NVIDIA card (`load Qwen/Qwen3-4B --backend vllm`).
 
+You can also copy a model into one of the model folders: `load <name>` looks there
+once more before it says that a model is not downloaded. To see it in lists at once,
+run `./scripts/chaosengine-cli call POST /api/models/rescan`.
+
 ## OpenAI-compatible endpoint
 
 Once a model is loaded, the same backend exposes

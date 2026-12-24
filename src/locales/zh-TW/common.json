@@ -986,6 +986,9 @@
       "removeButton": "移除",
       "pathLabel": "資料夾路徑"
     },
+    "defaultFolders": {
+      "notThereYet": "尚未建立"
+    },
     "providers": {
       "title": "遠端提供者",
       "subtitle": "在未載入本地模型時，使用相容 OpenAI 格式的雲端 API。金鑰會儲存在這台電腦的使用者設定檔（secrets.json）中，而不是資料目錄。",
@@ -1103,6 +1106,14 @@
     "about": {
       "title": null,
       "version": null
+    },
+    "help": {
+      "title": "說明",
+      "subtitle": "這些頁面會在瀏覽器中開啟。指南為英文。",
+      "guide": "指南",
+      "whatIsNew": "新增內容",
+      "report": "回報問題",
+      "remove": "如何移除 ChaosEngineAI 及其檔案"
     },
     "saveNote": {
       "saving": null,

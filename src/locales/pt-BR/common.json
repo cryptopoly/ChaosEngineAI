@@ -986,6 +986,9 @@
       "removeButton": "Remover",
       "pathLabel": "Caminho da pasta"
     },
+    "defaultFolders": {
+      "notThereYet": "Ainda não existe"
+    },
     "providers": {
       "title": "Provedores remotos",
       "subtitle": "Use uma API na nuvem que fala o formato OpenAI quando nenhum modelo local estiver carregado. As chaves ficam guardadas neste computador, no seu perfil de usuário (secrets.json), e não na pasta de dados.",
@@ -1103,6 +1106,14 @@
     "about": {
       "title": null,
       "version": null
+    },
+    "help": {
+      "title": "Ajuda",
+      "subtitle": "Estas páginas abrem no navegador. O guia está em inglês.",
+      "guide": "Guia",
+      "whatIsNew": "Novidades",
+      "report": "Relatar um problema",
+      "remove": "Como remover o ChaosEngineAI e seus arquivos"
     },
     "saveNote": {
       "saving": null,

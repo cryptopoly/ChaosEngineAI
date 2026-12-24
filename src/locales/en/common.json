@@ -986,6 +986,9 @@
       "removeButton": "Remove",
       "pathLabel": "Folder path"
     },
+    "defaultFolders": {
+      "notThereYet": "Not there yet"
+    },
     "providers": {
       "title": "Remote providers",
       "subtitle": "Use a cloud API that speaks the OpenAI format when no local model is loaded. Keys are stored on this computer, in your user profile (secrets.json), not in the data folder.",
@@ -1103,6 +1106,14 @@
     "about": {
       "title": "About",
       "version": "ChaosEngineAI {version}"
+    },
+    "help": {
+      "title": "Help",
+      "subtitle": "These pages open in your browser. The guide is in English.",
+      "guide": "Guide",
+      "whatIsNew": "What is new",
+      "report": "Report a problem",
+      "remove": "How to remove ChaosEngineAI and its files"
     },
     "saveNote": {
       "saving": "Saving...",

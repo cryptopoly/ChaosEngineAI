@@ -986,6 +986,9 @@
       "removeButton": "Retirer",
       "pathLabel": "Chemin du dossier"
     },
+    "defaultFolders": {
+      "notThereYet": "Pas encore créé"
+    },
     "providers": {
       "title": "Fournisseurs distants",
       "subtitle": "Utilisez une API cloud compatible avec le format OpenAI lorsqu'aucun modèle local n'est chargé. Les clés sont stockées sur cet ordinateur, dans votre profil utilisateur (secrets.json), et non dans le dossier de données.",
@@ -1103,6 +1106,14 @@
     "about": {
       "title": null,
       "version": null
+    },
+    "help": {
+      "title": "Aide",
+      "subtitle": "Ces pages s’ouvrent dans votre navigateur. Le guide est en anglais.",
+      "guide": "Guide",
+      "whatIsNew": "Nouveautés",
+      "report": "Signaler un problème",
+      "remove": "Supprimer ChaosEngineAI et ses fichiers"
     },
     "saveNote": {
       "saving": null,

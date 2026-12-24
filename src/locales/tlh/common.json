@@ -986,6 +986,9 @@
       "removeButton": "yIteq",
       "pathLabel": null
     },
+    "defaultFolders": {
+      "notThereYet": null
+    },
     "providers": {
       "title": "Hop nobwI'",
       "subtitle": null,
@@ -1103,6 +1106,14 @@
     "about": {
       "title": null,
       "version": null
+    },
+    "help": {
+      "title": null,
+      "subtitle": null,
+      "guide": null,
+      "whatIsNew": null,
+      "report": null,
+      "remove": null
     },
     "saveNote": {
       "saving": null,

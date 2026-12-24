@@ -62,6 +62,7 @@ export interface SettingsTabProps {
   cacheLabel?: string;
   onRestartServer: () => void;
   busyAction: string | null;
+  onOpenExternalUrl: (url: string) => void;
 }
 
 // The Settings page used to be one long stack of seven panels — Appearance,
@@ -124,6 +125,7 @@ export function SettingsTab({
   onRestartServer,
   busyAction,
   appVersion,
+  onOpenExternalUrl,
 }: SettingsTabProps) {
   const { t } = useTranslation("common");
   // Section selection lives in component state because it's purely a UI
@@ -151,7 +153,7 @@ export function SettingsTab({
         onSettingsDraftChange={onSettingsDraftChange}
         onSaveSettingsPatch={onSaveSettingsPatch}
       />
-      <AboutPanel appVersion={appVersion} terms={terms} onReadTerms={() => setReadingTerms(true)} />
+      <AboutPanel appVersion={appVersion} terms={terms} onReadTerms={() => setReadingTerms(true)} onOpenExternalUrl={onOpenExternalUrl} />
       {readingTerms ? <TermsDialog mode="read" onClose={() => setReadingTerms(false)} /> : null}
     </div>
   );
@@ -174,6 +176,7 @@ export function SettingsTab({
       onRestartServer={onRestartServer}
       busyAction={busyAction}
       platform={hostSystem?.platform}
+      onOpenExternalUrl={onOpenExternalUrl}
     />
   );
 

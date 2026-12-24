@@ -112,3 +112,26 @@ Once the app is open:
    `{"status": "ok", ...}`.
 
 If any of the above fail, jump to [Troubleshooting](../troubleshooting/faq.md).
+
+## Remove ChaosEngineAI
+
+1. Quit the app, then remove the program:
+    - **macOS:** drag ChaosEngineAI from Applications to the Bin.
+    - **Windows:** Settings > Apps > Installed apps > ChaosEngineAI > Uninstall.
+    - **Linux:** delete the `.AppImage` file. For the `.deb`,
+      `dpkg -l | grep -i chaos` shows the package's name and
+      `sudo apt remove <name>` removes it.
+2. Your own files and the downloaded engines stay on the disk, so that a new
+   installation finds them again. To remove them too, delete these folders.
+   Copy what you want to keep first: this cannot be undone.
+
+| Folder | What is in it |
+|---|---|
+| `~/.chaosengine/` | Chats, projects, pictures, films, voices, music, settings and engines you installed. `secrets.json` in it holds the keys you entered (a Hugging Face token, for example) as plain text. |
+| macOS: `~/Library/Application Support/ChaosEngineAI/`<br>Windows: `%LOCALAPPDATA%\ChaosEngineAI\`<br>Linux: `~/.local/share/ChaosEngineAI/` | The app's unpacked runtime and the GPU runtime, often 2 GB and more. |
+| `~/.cache/huggingface/hub/` | Downloaded models, usually the largest part. Other programs can use the same folder: to remove only some models, delete them in **Settings > Disk usage** before you remove the app. |
+| macOS: `~/Library/WebKit/com.chaosengineai.desktop/` and `~/Library/Caches/com.chaosengineai.desktop/`<br>Windows: `%LOCALAPPDATA%\com.chaosengineai.desktop\`<br>Linux: `~/.local/share/com.chaosengineai.desktop/` | Small files of the window, such as the chosen text size. |
+
+On Windows `~` is your user folder, `%USERPROFILE%`. If you moved the data
+folder or the models, **Settings > Storage** shows where they are: look before
+you remove the app.

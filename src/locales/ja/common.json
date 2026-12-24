@@ -986,6 +986,9 @@
       "removeButton": "削除",
       "pathLabel": "フォルダーのパス"
     },
+    "defaultFolders": {
+      "notThereYet": "まだありません"
+    },
     "providers": {
       "title": "リモートプロバイダー",
       "subtitle": "ローカルモデルが読み込まれていないときに、OpenAI 形式に対応したクラウド API を使用します。キーはデータフォルダーではなく、このコンピューターのユーザープロファイル(secrets.json)に保存されます。",
@@ -1103,6 +1106,14 @@
     "about": {
       "title": null,
       "version": null
+    },
+    "help": {
+      "title": "ヘルプ",
+      "subtitle": "これらのページはブラウザーで開きます。ガイドは英語です。",
+      "guide": "ガイド",
+      "whatIsNew": "新機能",
+      "report": "問題を報告",
+      "remove": "ChaosEngineAI とそのファイルを削除する方法"
     },
     "saveNote": {
       "saving": null,

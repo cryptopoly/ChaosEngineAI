@@ -26,7 +26,7 @@ describe("a restart from Settings > Storage", () => {
         newDirectoryLabel="" onNewDirectoryLabelChange={vi.fn()} newDirectoryPath="" onNewDirectoryPathChange={vi.fn()}
         onPickFolder={vi.fn()} onSaveSettingsPatch={vi.fn()} onPickDirectory={vi.fn()} onAddDirectory={vi.fn()}
         onUpdateDirectoryPath={vi.fn()} onToggleDirectory={vi.fn()} onRemoveDirectory={vi.fn()}
-        backendOnline onRestartServer={onRestartServer} busyAction={null}
+        backendOnline onRestartServer={onRestartServer} busyAction={null} onOpenExternalUrl={vi.fn()}
       />,
     );
   });

@@ -24,7 +24,8 @@ details** of a reply, brings those back. **Export** saves the thread as Markdown
 Enter sends, Shift+Enter starts a new line, `/` lists the slash commands. Below the box:
 
 - **The paperclip** adds documents (PDF, text, Markdown, CSV, JSON, HTML and code files, up to 50 MB) and, when the model can
-  see, pictures (up to 10 MB). You can also drop files on the window. Citations show in the reply.
+  see, pictures (up to 10 MB). You can also drop files on the window. Citations show in the reply. See
+  [Documents and pictures](#documents-and-pictures).
 - **The microphone** dictates into the box. See [Voice](voice.md).
 - **Thinking**: Off, Low, Med or High, for models that can reason before they answer. The reasoning is a fold above
   the reply.
@@ -34,12 +35,31 @@ Enter sends, Shift+Enter starts a new line, `/` lists the slash commands. Below 
 
 **Voice** at the top chooses the voices and dictation, and **Call** starts a hands-free conversation.
 
+## Documents and pictures
+
+The model knows which documents are attached to the chat, so you can ask for a summary without naming one. A small
+document goes along whole. Of a larger one the model gets its beginning and the passages that fit your question, as much
+as the context holds. A document without text, such as a scan, is refused: there is nothing in it to read.
+
+A picture shows small in its message. Click it to see it large. Your next questions go with the pictures you sent last, so
+you can keep asking about them. Older pictures say that the model no longer sees them: attach one again to ask about it.
+**Retry** sends the picture of a message again.
+
+Both are kept with the chat: a fork gets its own copies, and deleting the chat deletes them.
+
+## When a chat gets long
+
+The context holds only so much. When a chat no longer fits, the oldest messages stay on screen but no longer go to the
+model, and the reply says how many. Load the model with a larger **Context**, or start a new chat.
+
+A reply that reached **Max tokens** says that it was cut off, or that the thinking used up the limit before the answer.
+
 ## Turn-level actions
 
 Every reply has:
 
 - **Copy** and **Read aloud**.
-- **Retry.** Asks the same question again. When later messages would go, the app asks first and says how many.
+- **Retry.** Asks the same question again, with its pictures. When later messages would go, the app asks first and says how many.
 - **Fork.** Starts a new thread from that message.
 - **Compare with another warm model.** When a second model is still loaded (warm), the same question goes to it and
   both replies show side by side.

@@ -11,6 +11,8 @@ from e2e_phases import hub_search as _hub_search
 from e2e_phases import launch_settings as _launch_settings
 from e2e_phases import phase_01_engines
 
+_CHAT_FILES = "Attached files: a summary uses the document, one without text is refused, a picture stays with its message"
+
 
 def run(cap: Any, suite: Any) -> Any:
     phase = suite.PhaseResult(phase=1, name="Chat (MLX + GGUF + cache + DFlash + MTPLX + TensorFold)")
@@ -326,7 +328,7 @@ def run(cap: Any, suite: Any) -> Any:
     mlx_only = {
         "MLX native cache", "MLX TurboQuant cache", "MLX DFlash on a hybrid model (FU-135)", "fused attention flag",
         "modern samplers (DRY+XTC)", "unusable settings are corrected with a note", "MLX prompt-cache reuse",
-        "MLX tool block with allowed values reaches the model (B0437)",
+        "MLX tool block with allowed values reaches the model (B0437)", _CHAT_FILES,
     }
     for name, fn in [
         ("MLX native cache", _mlx_native),
@@ -337,6 +339,7 @@ def run(cap: Any, suite: Any) -> Any:
         ("MLX + MTPLX speculative", _mtplx),
         ("MLX tool block with allowed values reaches the model (B0437)",
          lambda: __import__("e2e_phases.mlx_tool_block", fromlist=["check"]).check(suite, cap)),
+        (_CHAT_FILES, lambda: __import__("e2e_phases.chat_files", fromlist=["check"]).check(suite, cap)),
         ("GGUF + Splash DFlash 2 (D0219)", _splash_engine),
         ("vLLM in its own environment, Linux", _vllm_venv_engine),
         ("GGUF with a shared n-gram table", lambda: _hub_search.shared_table_loads(suite, cap)),

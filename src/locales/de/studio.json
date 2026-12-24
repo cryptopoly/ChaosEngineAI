@@ -578,7 +578,7 @@
   },
   "imageGallery": {
     "subtitle": {
-      "count": "{filtered} von {total, plural, one {# gespeicherte Ausgabe} other {# gespeicherten Ausgaben}}",
+      "count": "{filtered, number} von {total, plural, one {# gespeicherte Ausgabe} other {# gespeicherten Ausgaben}}",
       "empty": "Gespeicherte Generierungen, Filter und schnelle Wiederverwendungsaktionen"
     },
     "actions": {
@@ -687,6 +687,32 @@
       "image": "Die Liste der Bildmodelle konnte nicht gelesen werden.",
       "video": "Die Liste der Videomodelle konnte nicht gelesen werden.",
       "retry": "Erneut versuchen"
+    },
+    "onlyJustBlocked": "Der Arbeitsspeicher reicht nur knapp: Setze das Häkchen bei „Trotzdem ausführen“, um fortzufahren.",
+    "busy": {
+      "imageModel": "das Bildmodell",
+      "videoModel": "das Videomodell",
+      "loading": "{name} wird in den Speicher geladen…",
+      "unloading": "{name} wird aus dem Speicher entfernt…",
+      "image": "Das Bild wird generiert…",
+      "clip": "Ein Clip mit {frames} Bildern wird mit {name} generiert…",
+      "gpuStart": "Die Installation des GPU-Pakets wird gestartet…",
+      "gpuPrepare": "Die Installation des GPU-Pakets wird vorbereitet…",
+      "gpuPackage": "Das GPU-Paket wird installiert: {name} ({index}/{total}, {percent} %)",
+      "gpuVerify": "Es wird geprüft, ob CUDA funktioniert…",
+      "gpuDone": "GPU-Paket installiert.",
+      "gpuWorking": "In Arbeit…",
+      "gpuUnread": "Die Installation läuft weiter. Ihr Fortschritt konnte gerade nicht gelesen werden.",
+      "gpuRestart": "Starte das Backend neu, um die GPU-Beschleunigung zu aktivieren.",
+      "mp4": "Der mp4-Encoder wird installiert (imageio, imageio-ffmpeg)…",
+      "packages": "Pakete der Video-Laufzeit werden installiert ({packages})…"
+    },
+    "tracked": "Neueste / Beobachtet",
+    "pictureFiles": "Bilder",
+    "galleryFolder": "Die Galerie zeigt nur den hier eingestellten Ordner.",
+    "promptLength": {
+      "count": "{length, number} von {limit, number} Zeichen.",
+      "over": "Der Prompt ist zu lang: Kürze ihn, um zu generieren."
     }
   },
   "voice": {

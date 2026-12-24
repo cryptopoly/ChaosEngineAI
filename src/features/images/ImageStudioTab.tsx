@@ -136,7 +136,7 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
     setInstallingImageRuntime(true);
     try {
       const result = await onInstallImageRuntime();
-      if (result.ok && result.output.toLowerCase().includes("restart")) {
+      if (result.ok && result.requiresRestart) {
         onRestartServer();
       }
     } finally {

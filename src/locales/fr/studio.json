@@ -578,7 +578,7 @@
   },
   "imageGallery": {
     "subtitle": {
-      "count": "{filtered} sur {total, plural, one {# sortie sauvegardée} other {# sorties sauvegardées}}",
+      "count": "{filtered, number} sur {total, plural, one {# sortie sauvegardée} other {# sorties sauvegardées}}",
       "empty": "Générations sauvegardées, filtres et actions de réutilisation rapides"
     },
     "actions": {
@@ -687,6 +687,32 @@
       "image": "La liste des modèles d’image n’a pas pu être lue.",
       "video": "La liste des modèles vidéo n’a pas pu être lue.",
       "retry": "Réessayer"
+    },
+    "onlyJustBlocked": "Mémoire tout juste suffisante : cochez « Exécuter quand même » pour continuer.",
+    "busy": {
+      "imageModel": "le modèle d’image",
+      "videoModel": "le modèle vidéo",
+      "loading": "Chargement de {name} en mémoire…",
+      "unloading": "Retrait de {name} de la mémoire…",
+      "image": "Génération de l’image…",
+      "clip": "Génération d’un clip de {frames} images avec {name}…",
+      "gpuStart": "Lancement de l’installation du pack GPU…",
+      "gpuPrepare": "Préparation de l’installation du pack GPU…",
+      "gpuPackage": "Installation du pack GPU : {name} ({index}/{total}, {percent} %)",
+      "gpuVerify": "Vérification du fonctionnement de CUDA…",
+      "gpuDone": "Pack GPU installé.",
+      "gpuWorking": "En cours…",
+      "gpuUnread": "L’installation continue. Sa progression n’a pas pu être lue à l’instant.",
+      "gpuRestart": "Redémarrez le backend pour activer l’accélération GPU.",
+      "mp4": "Installation de l’encodeur mp4 (imageio, imageio-ffmpeg)…",
+      "packages": "Installation des paquets du runtime vidéo ({packages})…"
+    },
+    "tracked": "Récents / Suivis",
+    "pictureFiles": "Images",
+    "galleryFolder": "La Galerie n’affiche que le dossier choisi ici.",
+    "promptLength": {
+      "count": "{length, number} caractères sur {limit, number}.",
+      "over": "Le prompt est trop long : raccourcissez-le pour générer."
     }
   },
   "voice": {

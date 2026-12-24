@@ -578,7 +578,7 @@
   },
   "imageGallery": {
     "subtitle": {
-      "count": "{filtered} of {total, plural, one {# saved output} other {# saved outputs}}",
+      "count": "{filtered, number} of {total, plural, one {# saved output} other {# saved outputs}}",
       "empty": "Saved generations, filters, and quick reuse actions"
     },
     "actions": {
@@ -687,6 +687,32 @@
       "image": "The list of image models could not be read.",
       "video": "The list of video models could not be read.",
       "retry": "Try again"
+    },
+    "onlyJustBlocked": "Only just enough memory: tick \"Run anyway\" to go ahead.",
+    "busy": {
+      "imageModel": "the image model",
+      "videoModel": "the video model",
+      "loading": "Loading {name} into memory…",
+      "unloading": "Unloading {name} from memory…",
+      "image": "Generating the image…",
+      "clip": "Generating a clip of {frames} frames with {name}…",
+      "gpuStart": "Starting the GPU bundle install…",
+      "gpuPrepare": "Preparing the GPU bundle install…",
+      "gpuPackage": "Installing the GPU bundle: {name} ({index}/{total}, {percent}%)",
+      "gpuVerify": "Checking that CUDA works…",
+      "gpuDone": "GPU bundle installed.",
+      "gpuWorking": "Working…",
+      "gpuUnread": "The install goes on. Its progress could not be read just now.",
+      "gpuRestart": "Restart the backend to activate GPU acceleration.",
+      "mp4": "Installing the mp4 encoder (imageio, imageio-ffmpeg)…",
+      "packages": "Installing video runtime packages ({packages})…"
+    },
+    "tracked": "Latest / Tracked",
+    "pictureFiles": "Images",
+    "galleryFolder": "The Gallery shows only the folder set here.",
+    "promptLength": {
+      "count": "{length, number} of {limit, number} characters.",
+      "over": "The prompt is too long: shorten it to generate."
     }
   },
   "voice": {

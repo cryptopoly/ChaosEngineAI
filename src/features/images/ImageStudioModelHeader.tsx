@@ -9,7 +9,7 @@ import { MfluxEngineBanner } from "../../components/MfluxEngineBanner";
 import { ModelAdviceLine } from "../../components/studio/ModelAdvice";
 import { EmptyPickNote } from "../../components/studio/EmptyPickNote";
 import { adviceOptionLabel, recommendedFamiliesFirst, recommendedFor } from "../../components/studio/adviceText";
-import { engineStatusText } from "../../components/studio/engineText";
+import { engineMissingText, engineStatusText } from "../../components/studio/engineText";
 import { ModelsUnread } from "../../components/studio/ModelsUnread";
 import { StudioStatusLine } from "../../components/studio/StudioStatusLine";
 import type { UseMfluxInstallReturn } from "../../hooks/useMfluxInstall";
@@ -135,11 +135,12 @@ export function ImageStudioModelHeader({
                 <span className="badge muted">{selectedImageFamily?.name ?? selectedImageVariant.provider}</span>
                 <span className="badge muted">{selectedImageVariant.recommendedResolution}</span>
                 <span className="badge muted">{sizeLabel(selectedImageVariant.sizeGb)}</span>
-                {selectedImageVariant.availableLocally ? <span className="badge success">{t("imageStudio.badges.installed", { defaultValue: "Installed" })}</span> : null}
+                {/* Without its engine the model is on the disk and cannot be used: the state line says so (IMG-18). */}
+                {selectedImageVariant.availableLocally && !engineGap ? <span className="badge success">{t("imageStudio.badges.installed", { defaultValue: "Installed" })}</span> : null}
                 {selectedImageLoaded ? <span className="badge success">{t("imageStudio.badges.loadedInMemory", { defaultValue: "Loaded in memory" })}</span> : null}
-                {selectedImageWillLoadOnGenerate ? <span className="badge subtle">{t("imageStudio.badges.loadsOnFirstGenerate", { defaultValue: "Loads on first generate" })}</span> : null}
+                {selectedImageWillLoadOnGenerate && !engineGap ? <span className="badge subtle">{t("imageStudio.badges.loadsOnFirstGenerate", { defaultValue: "Loads on first generate" })}</span> : null}
               </div>
-              {runtimeNeedsAttention ? null : runtimeBanner}
+              {engineGap ? <p className="muted-text">{engineMissingText(engineGap, engineCheck)}</p> : runtimeNeedsAttention ? null : runtimeBanner}
             </>
           }
         />

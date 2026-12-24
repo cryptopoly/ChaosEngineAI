@@ -239,6 +239,17 @@ describe("Image Studio without a real model or runtime (D0166)", () => {
   });
 });
 
+describe("the length of a prompt (IMG-21)", () => {
+  const note = (length: number) => render({ imagePrompt: "a".repeat(length) }).match(/data-testid="prompt-length">(.*?)<\/p>/)?.[1] ?? null;
+
+  it("shows from 3,500 characters on, and says when it is too long", () => {
+    expect(note(3499)).toBeNull();
+    expect(note(3612)).toBe("3,612 of 4,000 characters.");
+    expect(note(4000)).toBe("4,000 of 4,000 characters.");
+    expect(note(4001)).toContain('<strong role="alert">The prompt is too long: shorten it to generate.</strong>');
+  });
+});
+
 describe("Image Studio while the model's engine is missing (M1, M11)", () => {
   const line = (html: string) => html.match(/<span class="studio-status__text"[^>]*>([^<]*)</)?.[1] ?? "";
 

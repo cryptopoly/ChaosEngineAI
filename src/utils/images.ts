@@ -84,11 +84,16 @@ export function imageDownloadFile(variant: Pick<ImageModelVariant, "ownFile">): 
   return variant.ownFile ?? null;
 }
 
-export function imageRuntimeKind(label?: string | null) {
-  const lowered = (label ?? "").toLowerCase();
-  if (lowered.includes("placeholder")) return "placeholder";
-  if (lowered.includes("diffusers")) return "diffusers";
-  return "other";
+/** Every engine but the stand-in makes real pictures. */
+export function imageRuntimeKind(label?: string | null): "placeholder" | "real" {
+  return (label ?? "").toLowerCase().includes("placeholder") ? "placeholder" : "real";
+}
+
+/** Two engines write a line about themselves on each picture they make; with nothing more it is no note (IMG-15). */
+const ENGINE_LINE = /^(Generated via sd\.cpp subprocess \([^)]*\)\.|MLX native \([^)]*\)(, peak [\d.]+ GB)?(, model kept loaded)?)$/;
+
+export function hasImageNote(note?: string | null): boolean {
+  return Boolean(note) && !ENGINE_LINE.test(note!.trim());
 }
 
 export function imageOrientation(width: number, height: number): Exclude<ImageGalleryOrientationFilter, "all"> {

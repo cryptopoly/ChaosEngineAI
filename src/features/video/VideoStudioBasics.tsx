@@ -9,6 +9,7 @@ import { InfoTooltip } from "../../components/InfoTooltip";
 import { InputImagePicker } from "../../components/InputImagePicker";
 import { WordsOnlyNotice } from "../../components/studio/ModelAdvice";
 import { recommendedFor } from "../../components/studio/adviceText";
+import { PromptLength } from "../../components/studio/PromptLength";
 import { modelsPageRequest } from "../../constants/tabRedirects";
 import { nearestVideoResolution, VIDEO_ASPECTS, type Aspect } from "../../utils/sizePresets";
 import { shapeUse } from "../../utils/shapeUse";
@@ -75,6 +76,7 @@ export function VideoStudioBasics({ p, m, run, sizes, lengths, onCustomLength }:
           </p>
         ) : null}
       </label>
+      <PromptLength text={p.videoPrompt} />
 
       {variant?.acceptsImageInput ? (
         <div className="video-studio__start">

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ImageModelVariant } from "../../types";
-import { assessImageGenerationSafety, imageDiscoverMemoryEstimate } from "../images";
+import { assessImageGenerationSafety, hasImageNote, imageDiscoverMemoryEstimate, imageRuntimeKind } from "../images";
 
 // imageDiscoverMemoryEstimate calls assessImageGenerationSafety with
 // device=null, which falls through to inferDeviceFromHostPlatform().
@@ -329,5 +329,22 @@ describe("assessImageGenerationSafety() on CUDA", () => {
   it("leaves Apple Silicon unchanged", () => {
     const mps = assessImageGenerationSafety({ ...klein, device: "mps", deviceMemoryGb: 64, width: 2048, height: 2048 });
     expect(mps.estimatedPeakGb).toBeCloseTo(16 * 0.75 + (256 * 256) ** 2 * 2 * 4 / 1024 ** 3, 3);
+  });
+});
+
+describe("the Gallery's Runtime filter (IMG-15)", () => {
+  it("counts every engine but the stand-in as real", () => {
+    for (const label of ["Diffusers (cuda)", "stable-diffusion.cpp", "mflux", "", null]) expect(imageRuntimeKind(label), String(label)).toBe("real");
+    expect(imageRuntimeKind("Placeholder engine")).toBe("placeholder");
+  });
+
+  it("takes an engine's line about itself for no note, and what comes with it for one", () => {
+    const sdcpp = "Generated via sd.cpp subprocess (flux1-schnell-Q4_K.gguf).";
+    for (const line of [null, "", sdcpp, "MLX native (flux2-klein, mflux 0.9.1)", "MLX native (z-image, mflux ?), peak 12.4 GB, model kept loaded"]) {
+      expect(hasImageNote(line), String(line)).toBe(false);
+    }
+    for (const note of [`Only 1 of 4 pictures were made: The disk is full. · ${sdcpp}`, "MLX native (z-image, mflux 1); the warm worker failed (x), so this image ran as a one-off process", "Sampler not supported"]) {
+      expect(hasImageNote(note), note).toBe(true);
+    }
   });
 });

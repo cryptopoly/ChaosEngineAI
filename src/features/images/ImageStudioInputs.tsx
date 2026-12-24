@@ -8,6 +8,7 @@ import { InputImagePicker } from "../../components/InputImagePicker";
 import { WordsOnlyNotice } from "../../components/studio/ModelAdvice";
 import { recommendedFor } from "../../components/studio/adviceText";
 import { FirstModelCard } from "../../components/studio/FirstModelCard";
+import { PromptLength } from "../../components/studio/PromptLength";
 import { modelsPageRequest } from "../../constants/tabRedirects";
 import { imageDownloadRepo } from "../../utils";
 import { ImageStudioDownloadCallout } from "./ImageStudioDownloadCallout";
@@ -110,6 +111,7 @@ export function ImageStudioInputs({
           onChange={(event) => onImagePromptChange(event.target.value)}
         />
       </label>
+      <PromptLength text={imagePrompt} />
 
       {(selectedImageVariant?.maxReferenceImages ?? 0) > 0 ? (
         <InputImagePicker

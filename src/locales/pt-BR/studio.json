@@ -578,7 +578,7 @@
   },
   "imageGallery": {
     "subtitle": {
-      "count": "{filtered} de {total, plural, one {# saída salva} other {# saídas salvas}}",
+      "count": "{filtered, number} de {total, plural, one {# saída salva} other {# saídas salvas}}",
       "empty": "Gerações salvas, filtros e ações de reutilização rápida"
     },
     "actions": {
@@ -687,6 +687,32 @@
       "image": "Não foi possível ler a lista de modelos de imagem.",
       "video": "Não foi possível ler a lista de modelos de vídeo.",
       "retry": "Tentar novamente"
+    },
+    "onlyJustBlocked": "Memória no limite: marque \"Executar mesmo assim\" para continuar.",
+    "busy": {
+      "imageModel": "o modelo de imagem",
+      "videoModel": "o modelo de vídeo",
+      "loading": "Carregando {name} na memória…",
+      "unloading": "Removendo {name} da memória…",
+      "image": "Gerando a imagem…",
+      "clip": "Gerando um clipe de {frames} quadros com {name}…",
+      "gpuStart": "Iniciando a instalação do pacote de GPU…",
+      "gpuPrepare": "Preparando a instalação do pacote de GPU…",
+      "gpuPackage": "Instalando o pacote de GPU: {name} ({index}/{total}, {percent}%)",
+      "gpuVerify": "Verificando se o CUDA funciona…",
+      "gpuDone": "Pacote de GPU instalado.",
+      "gpuWorking": "Em andamento…",
+      "gpuUnread": "A instalação continua. Não foi possível ler o progresso agora.",
+      "gpuRestart": "Reinicie o backend para ativar a aceleração por GPU.",
+      "mp4": "Instalando o codificador mp4 (imageio, imageio-ffmpeg)…",
+      "packages": "Instalando pacotes do runtime de vídeo ({packages})…"
+    },
+    "tracked": "Recentes / Acompanhados",
+    "pictureFiles": "Imagens",
+    "galleryFolder": "A Galeria mostra apenas a pasta definida aqui.",
+    "promptLength": {
+      "count": "{length, number} de {limit, number} caracteres.",
+      "over": "O prompt é longo demais: encurte-o para gerar."
     }
   },
   "voice": {

@@ -43,6 +43,7 @@ import { useMfluxInstall } from "./useMfluxInstall";
 import { installSdcpp, useSdcppChanges } from "./useSdcppInstall";
 import { usePromptReminder } from "./usePromptReminder";
 import { plainRunFailure } from "../utils/runFailure";
+import { gpuRestartText, gpuStartLabel, gpuUnreadLabel, loadingModelLabel, trackedFamilyName, unloadingModelLabel } from "../utils/busyLabels";
 import { errorText } from "../utils/errorText";
 import {
   flattenImageVariants,
@@ -51,6 +52,7 @@ import {
   imageVariantEngineMissing,
   imageVariantUsable,
   findImageVariantByRepo,
+  hasImageNote,
   imageRuntimeKind,
   imageOrientation,
   imageArtifactTimestamp,
@@ -230,7 +232,7 @@ export function useImageState(
         ...imageCatalog,
         {
           id: "latest-tracked",
-          name: "Latest / Tracked",
+          name: trackedFamilyName(),
           provider: "Community",
           headline: "Community and tracked image models",
           summary: "Additional image models tracked by ChaosEngineAI",
@@ -257,9 +259,9 @@ export function useImageState(
 
   const filteredImageOutputs = [...imageOutputs].filter((artifact) => {
     if (imageGalleryModelFilter !== "all" && artifact.modelId !== imageGalleryModelFilter) return false;
-    if (imageGalleryRuntimeFilter === "diffusers" && imageRuntimeKind(artifact.runtimeLabel) !== "diffusers") return false;
+    if (imageGalleryRuntimeFilter === "diffusers" && imageRuntimeKind(artifact.runtimeLabel) !== "real") return false;
     if (imageGalleryRuntimeFilter === "placeholder" && imageRuntimeKind(artifact.runtimeLabel) !== "placeholder") return false;
-    if (imageGalleryRuntimeFilter === "warning" && !artifact.runtimeNote) return false;
+    if (imageGalleryRuntimeFilter === "warning" && !hasImageNote(artifact.runtimeNote)) return false;
     if (
       imageGalleryOrientationFilter !== "all" &&
       imageOrientation(artifact.width, artifact.height) !== imageGalleryOrientationFilter
@@ -274,9 +276,9 @@ export function useImageState(
       : imageArtifactTimestamp(right) - imageArtifactTimestamp(left)
   ));
 
-  const imageGalleryRealCount = imageOutputs.filter((artifact) => imageRuntimeKind(artifact.runtimeLabel) === "diffusers").length;
+  const imageGalleryRealCount = imageOutputs.filter((artifact) => imageRuntimeKind(artifact.runtimeLabel) === "real").length;
   const imageGalleryPlaceholderCount = imageOutputs.filter((artifact) => imageRuntimeKind(artifact.runtimeLabel) === "placeholder").length;
-  const imageGalleryWarningCount = imageOutputs.filter((artifact) => Boolean(artifact.runtimeNote)).length;
+  const imageGalleryWarningCount = imageOutputs.filter((artifact) => hasImageNote(artifact.runtimeNote)).length;
 
   // Image catalog selection sync. FU-478: the Studio never opens on a row whose engine is missing (a Nunchaku
   // row with its files on disk but no Nunchaku package): it was "Installed" with Generate live, and refused.
@@ -545,7 +547,7 @@ export function useImageState(
     setImageGenerationArtifacts([]);
     setSelectedImageGenerationArtifactId(null);
     setImageGenerationRunInfo({
-      modelName: selectedVariantForRequest?.name ?? "Image model",
+      modelName: selectedVariantForRequest?.name ?? i18next.t("studio:picturePages.busy.imageModel", { defaultValue: "the image model" }),
       prompt,
       batchSize: overrides?.batchSize ?? imageBatchSize,
       steps: imageRunSteps(selectedVariantForRequest, overrides?.steps ?? imageSteps, imageSampler),
@@ -559,11 +561,7 @@ export function useImageState(
       setImageSeedInput((typed) => (typed === imageSeedInput ? String(seed) : typed));
     }
     setError(null);
-    setImageBusyLabel(
-      requestNeedsPipelineLoad
-        ? `Loading ${selectedVariantForRequest?.name ?? "image model"} into memory...`
-        : "Generating image...",
-    );
+    setImageBusyLabel(i18next.t("studio:picturePages.busy.image", { defaultValue: "Generating the image…" }));
     try {
       const response = await generateImage({
         modelId,
@@ -642,7 +640,7 @@ export function useImageState(
 
   async function handlePreloadImageModel(variant?: ImageModelVariant | null) {
     if (!variant) { setError(i18next.t("studio:runErrors.installedImageModelFirst", { defaultValue: "Choose an installed image model first." })); return; }
-    setImageBusyLabel(`Loading ${variant.name} into memory...`);
+    setImageBusyLabel(loadingModelLabel("image", variant.name));
     try {
       const runtime = await preloadImageModel(variant.id);
       setImageRuntimeStatus(runtime);
@@ -667,7 +665,7 @@ export function useImageState(
   // progress flows through ``imageBusyLabel`` and is picked up by the
   // existing "Installing..." text in ImageStudioTab.
   async function handleInstallImageRuntime(): Promise<InstallResult> {
-    setImageBusyLabel("Starting GPU bundle install...");
+    setImageBusyLabel(gpuStartLabel());
     try {
       let job: GpuBundleJobState;
       try {
@@ -691,10 +689,8 @@ export function useImageState(
         try {
           job = await getGpuBundleStatus();
           setGpuBundleJob(job);  // UI log panel re-renders with latest attempts
-        } catch (err) {
-          setImageBusyLabel(
-            `Install in progress (status fetch hiccup: ${err instanceof Error ? err.message : "unknown"})`,
-          );
+        } catch {
+          setImageBusyLabel(gpuUnreadLabel());
         }
       }
 
@@ -728,16 +724,16 @@ export function useImageState(
 
       setError(null);
       const output = job.requiresRestart
-        ? `${job.message}\n\nRestart the backend to activate GPU acceleration.`
+        ? `${job.message}\n\n${gpuRestartText()}`
         : job.message;
-      return { ok: true, output, capabilities: {} };
+      return { ok: true, output, capabilities: {}, requiresRestart: job.requiresRestart };
     } finally {
       setImageBusyLabel(null);
     }
   }
 
   async function handleUnloadImageModel(variant?: ImageModelVariant | null) {
-    setImageBusyLabel(`Unloading ${(variant?.name ?? loadedImageVariant?.name ?? "image model")} from memory...`);
+    setImageBusyLabel(unloadingModelLabel("image", variant?.name ?? loadedImageVariant?.name));
     try {
       const runtime = await unloadImageModel(variant?.id);
       setImageRuntimeStatus(runtime);

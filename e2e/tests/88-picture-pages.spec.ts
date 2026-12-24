@@ -1,13 +1,17 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { answerAppConfirm, goTo } from "./helpers";
-import { clip, image, mockImageGallery, mockVideoGallery, picture } from "./libraryMocks";
+import { clip, image, mockImageGallery, mockImageModels, mockVideoGallery, picture } from "./libraryMocks";
 
 // The picture and clip pages before v0.10.0: nothing is lost at one click, and a picture is shown whole.
 // Pictures, clips and answers are the test's own; nothing is loaded, made or deleted.
 
 test.setTimeout(120_000);
 test.use({ viewport: { width: 1400, height: 920 } });
+
+const RUNTIME = {
+  activeEngine: "diffusers", realGenerationAvailable: true, message: "ready", device: null, expectedDevice: "cuda", missingDependencies: [], deviceMemoryGb: 24,
+};
 
 const SHAPES: Array<[number, number]> = [[320, 320], [480, 270], [270, 480], [630, 270], [300, 400]];
 
@@ -137,4 +141,71 @@ test("Delete in the Video Gallery asks first, also for a clip shown large (IMG-0
   await expect(cards).toHaveCount(2);
   // The clip that followed it, now second.
   await expect(cards.nth(1).getByRole("button", { name: "More actions" })).toBeFocused();
+});
+
+test("Delete in the result dialog asks too, with several pictures of one run (IMG-05)", async ({ page }) => {
+  const made = pictures(3);
+  const deleted: string[] = [];
+  await mockImageGallery(page, []);
+  await mockImageModels(page, 3);
+  await page.route("**/api/images/runtime", (route) => route.fulfill({ json: { runtime: RUNTIME } }));
+  await page.route("**/api/images/generate", (route) => route.fulfill({ json: { artifacts: made, outputs: made, runtime: RUNTIME } }));
+  await page.route("**/api/images/outputs/img-*", (route) => {
+    if (route.request().method() !== "DELETE") return route.fallback();
+    deleted.push(route.request().url().split("/").pop()!);
+    return route.fulfill({ json: { deleted: deleted[deleted.length - 1] } });
+  });
+  await goTo(page, "Images", "Studio");
+  await page.getByRole("textbox", { name: "Prompt", exact: true }).fill("three pictures");
+  await page.locator(".run-estimate__action button.primary-button").click();
+  const dialog = page.locator(".image-result-modal");
+  const remove = dialog.getByRole("button", { name: "Delete", exact: true });
+  await remove.click();
+  expect(await answerAppConfirm(page, false)).toBe("Delete this image and its file? This cannot be undone.");
+  expect(deleted).toEqual([]);
+  await remove.click();
+  await answerAppConfirm(page, true);
+  await expect.poll(() => deleted).toEqual(["img-0"]);
+  // The dialog stays with the other two.
+  await expect(remove).toBeVisible();
+  await remove.click();
+  await answerAppConfirm(page, true);
+  await expect.poll(() => deleted.length).toBe(2);
+  await expect(remove).toBeVisible();
+});
+
+test("the Runtime filter knows every engine, and a large count has its thousands mark (IMG-15)", async ({ page }) => {
+  const engines = [
+    { runtimeLabel: "Diffusers (cuda)", runtimeNote: null },
+    { runtimeLabel: "stable-diffusion.cpp", runtimeNote: "Generated via sd.cpp subprocess (flux1-schnell-Q4_K.gguf)." },
+    { runtimeLabel: "mflux", runtimeNote: "Only 1 of 2 pictures were made: The engine stopped. · MLX native (z-image, mflux 1)" },
+  ];
+  await mockImageGallery(page, Array.from({ length: 1206 }, (_, index) => ({ ...image(index), ...engines[index % 3] })));
+  await goTo(page, "Images", "Gallery");
+  await expect(page.getByText("1,206 of 1,206 saved outputs")).toBeVisible();
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  const runtime = page.getByRole("combobox", { name: "Runtime" });
+  await expect(runtime.locator("option")).toHaveText(["All runtimes", "Real engine (1,206)", "Placeholder", "With notes (402)"]);
+  await runtime.selectOption("warning");
+  await expect(page.getByText("402 of 1,206 saved outputs")).toBeVisible();
+});
+
+test("Details of a model without its engine says so, not that it is ready (IMG-18)", async ({ page }) => {
+  const gap = { engine: "mflux", name: "mflux", installable: true, noBuild: false, downloadGb: 1.3, message: "" };
+  await mockImageGallery(page, []);
+  await page.route("**/api/images/catalog", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    const row = body.families.flatMap((family: { variants: Array<Record<string, unknown>> }) => family.variants)[0];
+    body.families = [{ ...body.families[0], variants: [{ ...row, availableLocally: true, hasLocalData: true, engine: "mflux", engineMissing: gap }] }];
+    body.latest = [];
+    await route.fulfill({ response, json: body });
+  });
+  await page.route("**/api/images/runtime", (route) => route.fulfill({ json: { runtime: RUNTIME } }));
+  await goTo(page, "Images", "Studio");
+  await page.locator(".image-studio__model").getByRole("button", { name: "Details" }).click();
+  const details = page.getByRole("dialog");
+  await expect(details).toContainText("This model runs on the mflux engine");
+  await expect(details).not.toContainText(/Real local generation|Loads on first generate|installed locally but not loaded/);
+  await expect(details.locator(".badge", { hasText: /^Installed$/i })).toHaveCount(0);
 });

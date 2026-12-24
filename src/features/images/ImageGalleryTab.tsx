@@ -101,7 +101,7 @@ export function ImageGalleryTab({
   onDeleteImageArtifact,
   onUpscaleImage,
 }: ImageGalleryTabProps) {
-  const { t: tStudio } = useTranslation("studio");
+  const { t: tStudio, i18n } = useTranslation("studio");
   const storyboard = useSendToStoryboard((tab) => onActiveTabChange(tab));
   const send = useGallerySend(storyboard);
   const [layout, setLayout] = useState<GalleryLayout>("grid");
@@ -120,7 +120,7 @@ export function ImageGalleryTab({
   const runtimeLabel = tStudio("imageGallery.toolbar.runtime", { defaultValue: "Runtime" });
   const frameLabel = tStudio("imageGallery.toolbar.frame", { defaultValue: "Frame" });
   // The counts the old header block showed as badges now sit on the choices they belong to.
-  const counted = (label: string, count: number) => (count > 0 ? `${label} (${count})` : label);
+  const counted = (label: string, count: number) => (count > 0 ? `${label} (${count.toLocaleString(i18n.language)})` : label);
   const runtimeOptions: Array<{ value: ImageGalleryRuntimeFilter; label: string }> = [
     { value: "all", label: tStudio("imageGallery.toolbar.allRuntimes", { defaultValue: "All runtimes" }) },
     { value: "diffusers", label: counted(tStudio("imageGallery.toolbar.runtimeReal", { defaultValue: "Real engine" }), imageGalleryRealCount) },
@@ -171,7 +171,7 @@ export function ImageGalleryTab({
         subtitle={imageOutputs.length > 0 && imageOutputsLoad === "ready"
           ? tStudio("imageGallery.subtitle.count", {
               defaultValue:
-                "{filtered} of {total, plural, one {# saved output} other {# saved outputs}}",
+                "{filtered, number} of {total, plural, one {# saved output} other {# saved outputs}}",
               filtered: filteredImageOutputs.length,
               total: imageOutputs.length,
             })

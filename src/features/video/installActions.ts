@@ -30,6 +30,7 @@ import type {
 } from "../../api";
 import { formatGpuBundleLabel } from "../../hooks/installLabels";
 import type { VideoRuntimeStatus } from "../../types";
+import { gpuRestartText, gpuStartLabel, gpuUnreadLabel } from "../../utils/busyLabels";
 import { errorText } from "../../utils/errorText";
 
 
@@ -51,7 +52,7 @@ export async function handleInstallVideoGpuRuntime(
   },
 ): Promise<InstallResult> {
   const { setVideoBusyLabel, setGpuBundleJob, setVideoRuntimeStatus, setError } = deps;
-  setVideoBusyLabel("Starting GPU bundle install...");
+  setVideoBusyLabel(gpuStartLabel());
   try {
     let job: GpuBundleJobState;
     try {
@@ -72,10 +73,8 @@ export async function handleInstallVideoGpuRuntime(
       try {
         job = await getGpuBundleStatus();
         setGpuBundleJob(job);
-      } catch (err) {
-        setVideoBusyLabel(
-          `Install in progress (status fetch hiccup: ${err instanceof Error ? err.message : "unknown"})`,
-        );
+      } catch {
+        setVideoBusyLabel(gpuUnreadLabel());
       }
     }
 
@@ -104,9 +103,9 @@ export async function handleInstallVideoGpuRuntime(
 
     setError(null);
     const output = job.requiresRestart
-      ? `${job.message}\n\nRestart the backend to activate GPU acceleration.`
+      ? `${job.message}\n\n${gpuRestartText()}`
       : job.message;
-    return { ok: true, output, capabilities: {} };
+    return { ok: true, output, capabilities: {}, requiresRestart: job.requiresRestart };
   } finally {
     setVideoBusyLabel(null);
   }
@@ -129,8 +128,10 @@ export async function handleInstallVideoOutputDeps(
     && targetPackages.includes("imageio")
     && targetPackages.includes("imageio-ffmpeg");
   const friendlyLabel = isMp4Only
-    ? "Installing mp4 encoder (imageio + imageio-ffmpeg)..."
-    : `Installing video runtime packages (${targetPackages.join(", ")})...`;
+    ? i18next.t("studio:picturePages.busy.mp4", { defaultValue: "Installing the mp4 encoder (imageio, imageio-ffmpeg)…" })
+    : i18next.t("studio:picturePages.busy.packages", {
+        defaultValue: "Installing video runtime packages ({packages})…", packages: targetPackages.join(", "),
+      });
   setVideoBusyLabel(friendlyLabel);
   const failures: string[] = [];
   let lastOutput = "";

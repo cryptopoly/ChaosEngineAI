@@ -578,7 +578,7 @@
   },
   "imageGallery": {
     "subtitle": {
-      "count": "{filtered} / {total, plural, other {# 個已儲存輸出}}",
+      "count": "{filtered, number} / {total, plural, other {# 個已儲存輸出}}",
       "empty": "已儲存的生成、篩選器與快速重用動作"
     },
     "actions": {
@@ -687,6 +687,32 @@
       "image": "無法讀取圖像模型清單。",
       "video": "無法讀取影片模型清單。",
       "retry": "重試"
+    },
+    "onlyJustBlocked": "記憶體剛好夠用：勾選「仍然執行」即可繼續。",
+    "busy": {
+      "imageModel": "圖像模型",
+      "videoModel": "影片模型",
+      "loading": "正在將 {name} 載入記憶體…",
+      "unloading": "正在從記憶體卸載 {name}…",
+      "image": "正在生成圖像…",
+      "clip": "正在用 {name} 生成 {frames} 幀的片段…",
+      "gpuStart": "正在開始安裝 GPU 套件組…",
+      "gpuPrepare": "正在準備安裝 GPU 套件組…",
+      "gpuPackage": "正在安裝 GPU 套件組：{name}（{index}/{total}，{percent}%）",
+      "gpuVerify": "正在檢查 CUDA 是否可用…",
+      "gpuDone": "GPU 套件組已安裝。",
+      "gpuWorking": "正在處理…",
+      "gpuUnread": "安裝仍在繼續。剛才未能讀取其進度。",
+      "gpuRestart": "重新啟動後端以啟用 GPU 加速。",
+      "mp4": "正在安裝 mp4 編碼器（imageio、imageio-ffmpeg）…",
+      "packages": "正在安裝影片執行環境套件（{packages}）…"
+    },
+    "tracked": "最新 / 已追蹤",
+    "pictureFiles": "圖像",
+    "galleryFolder": "圖庫只顯示此處設定的資料夾。",
+    "promptLength": {
+      "count": "{length, number}/{limit, number} 個字元。",
+      "over": "提示詞過長：請縮短後再生成。"
     }
   },
   "voice": {

@@ -70,7 +70,9 @@ export function ImageStudioGenerateStrip({
     : imageSafety.cannotRun
     ? imageSafety.reason ?? undefined
     : imageGenerateBlockedByDanger
-    ? t("imageStudio.generateTitle.dangerBlocked", {
+    ? imageSafety.onlyJust
+      ? t("picturePages.onlyJustBlocked", { defaultValue: "Only just enough memory: tick \"Run anyway\" to go ahead." })
+      : t("imageStudio.generateTitle.dangerBlocked", {
         defaultValue: "Danger-level configuration — tick the acknowledgement in the run estimate to proceed.",
       })
     : imageBusy

@@ -578,7 +578,7 @@
   },
   "imageGallery": {
     "subtitle": {
-      "count": "{total, plural, other {# pollu'ta'bogh mIllogh}}vo' {filtered}",
+      "count": "{total, plural, other {# pollu'ta'bogh mIllogh}}vo' {filtered, number}",
       "empty": "pollu'ta'bogh mIllogh, chevwI', lo'qa'meH leQ je"
     },
     "actions": {
@@ -687,6 +687,32 @@
       "image": null,
       "video": null,
       "retry": null
+    },
+    "onlyJustBlocked": null,
+    "busy": {
+      "imageModel": null,
+      "videoModel": null,
+      "loading": null,
+      "unloading": null,
+      "image": null,
+      "clip": null,
+      "gpuStart": null,
+      "gpuPrepare": null,
+      "gpuPackage": null,
+      "gpuVerify": null,
+      "gpuDone": null,
+      "gpuWorking": null,
+      "gpuUnread": null,
+      "gpuRestart": null,
+      "mp4": null,
+      "packages": null
+    },
+    "tracked": null,
+    "pictureFiles": null,
+    "galleryFolder": null,
+    "promptLength": {
+      "count": null,
+      "over": null
     }
   },
   "voice": {

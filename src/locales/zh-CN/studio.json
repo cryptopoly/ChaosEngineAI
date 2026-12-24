@@ -578,7 +578,7 @@
   },
   "imageGallery": {
     "subtitle": {
-      "count": "{filtered} / {total, plural, other {# 个已保存输出}}",
+      "count": "{filtered, number} / {total, plural, other {# 个已保存输出}}",
       "empty": "已保存的生成、过滤器和快速复用操作"
     },
     "actions": {
@@ -687,6 +687,32 @@
       "image": "无法读取图像模型列表。",
       "video": "无法读取视频模型列表。",
       "retry": "重试"
+    },
+    "onlyJustBlocked": "内存刚刚够用：勾选“仍然运行”即可继续。",
+    "busy": {
+      "imageModel": "图像模型",
+      "videoModel": "视频模型",
+      "loading": "正在将 {name} 加载到内存…",
+      "unloading": "正在从内存中卸载 {name}…",
+      "image": "正在生成图像…",
+      "clip": "正在用 {name} 生成 {frames} 帧的片段…",
+      "gpuStart": "正在开始安装 GPU 组件包…",
+      "gpuPrepare": "正在准备安装 GPU 组件包…",
+      "gpuPackage": "正在安装 GPU 组件包：{name}（{index}/{total}，{percent}%）",
+      "gpuVerify": "正在检查 CUDA 是否可用…",
+      "gpuDone": "GPU 组件包已安装。",
+      "gpuWorking": "正在处理…",
+      "gpuUnread": "安装仍在继续。刚才未能读取其进度。",
+      "gpuRestart": "重启后端以启用 GPU 加速。",
+      "mp4": "正在安装 mp4 编码器（imageio、imageio-ffmpeg）…",
+      "packages": "正在安装视频运行时软件包（{packages}）…"
+    },
+    "tracked": "最新 / 已跟踪",
+    "pictureFiles": "图像",
+    "galleryFolder": "图库只显示此处设置的文件夹。",
+    "promptLength": {
+      "count": "{length, number}/{limit, number} 个字符。",
+      "over": "提示词过长：请缩短后再生成。"
     }
   },
   "voice": {

@@ -578,7 +578,7 @@
   },
   "imageGallery": {
     "subtitle": {
-      "count": "{total, plural, other {# 個の保存済み出力}} のうち {filtered} 個",
+      "count": "{total, plural, other {# 個の保存済み出力}} のうち {filtered, number} 個",
       "empty": "保存された生成物、フィルター、クイック再利用アクション"
     },
     "actions": {
@@ -687,6 +687,32 @@
       "image": "画像モデルの一覧を読み込めませんでした。",
       "video": "動画モデルの一覧を読み込めませんでした。",
       "retry": "もう一度試す"
+    },
+    "onlyJustBlocked": "メモリはぎりぎりです。続行するには「それでも実行する」にチェックを入れてください。",
+    "busy": {
+      "imageModel": "画像モデル",
+      "videoModel": "動画モデル",
+      "loading": "{name} をメモリに読み込み中…",
+      "unloading": "{name} をメモリから解放中…",
+      "image": "画像を生成中…",
+      "clip": "{name} で {frames} フレームのクリップを生成中…",
+      "gpuStart": "GPU バンドルのインストールを開始しています…",
+      "gpuPrepare": "GPU バンドルのインストールを準備しています…",
+      "gpuPackage": "GPU バンドルをインストール中: {name}（{index}/{total}、{percent}%）",
+      "gpuVerify": "CUDA が動作するか確認しています…",
+      "gpuDone": "GPU バンドルをインストールしました。",
+      "gpuWorking": "処理中…",
+      "gpuUnread": "インストールは続いています。いま進行状況を読み込めませんでした。",
+      "gpuRestart": "GPU アクセラレーションを有効にするには、バックエンドを再起動してください。",
+      "mp4": "mp4 エンコーダーをインストール中（imageio、imageio-ffmpeg）…",
+      "packages": "動画ランタイムのパッケージをインストール中（{packages}）…"
+    },
+    "tracked": "最新 / 追跡中",
+    "pictureFiles": "画像",
+    "galleryFolder": "ギャラリーには、ここで設定したフォルダーの内容だけが表示されます。",
+    "promptLength": {
+      "count": "{limit, number} 文字中 {length, number} 文字。",
+      "over": "プロンプトが長すぎます。生成するには短くしてください。"
     }
   },
   "voice": {

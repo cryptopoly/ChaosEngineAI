@@ -65,6 +65,7 @@ import type { DiscoverSort } from "../types/image";
 import type { InputImage } from "../components/InputImagePicker";
 import { runOutOfSight } from "../components/HiddenRun";
 import type { VideoGenerationRunInfo } from "../components/VideoGenerationModal";
+import { trackedFamilyName } from "../utils/busyLabels";
 import { plainRunFailure } from "../utils/runFailure";
 import { loadFailed, loadStarted, type OutputsLoad } from "../utils/outputsLoad";
 import { beginOwnRun, endOwnRun, onWatchedRunEnd } from "../utils/ownRun";
@@ -253,7 +254,7 @@ export function useVideoState(
         ...videoCatalog,
         {
           id: "latest-tracked",
-          name: "Latest / Tracked",
+          name: trackedFamilyName(),
           provider: "Community",
           headline: "Tracked video models not in the curated catalog",
           summary: "Additional video models tracked by ChaosEngineAI",
@@ -673,11 +674,9 @@ export function useVideoState(
       // This call's own settings: the form may have changed meanwhile, with the dialog hidden.
       retry: () => void handleVideoGenerate({ runAnyway }),
     });
-    setVideoBusyLabel(
-      willLoadPipeline
-        ? `Loading ${selectedVideoVariant.name} into memory...`
-        : `Generating ${safeNumFrames}-frame clip with ${selectedVideoVariant.name}...`,
-    );
+    setVideoBusyLabel(i18next.t("studio:picturePages.busy.clip", {
+      defaultValue: "Generating a clip of {frames} frames with {name}…", frames: safeNumFrames, name: selectedVideoVariant.name,
+    }));
     setError(null);
     try {
       const response = await generateVideo({ ...payload, runId });

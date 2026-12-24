@@ -664,6 +664,10 @@
       "sortOldest": "Oldest first"
     }
   },
+  "picturePages": {
+    "deleteImage": "Delete this image and its file? This cannot be undone.",
+    "deleteClip": "Delete this clip and its file? This cannot be undone."
+  },
   "voice": {
     "pack": {
       "installed": "Installed",

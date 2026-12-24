@@ -664,6 +664,10 @@
       "sortOldest": "오래된순"
     }
   },
+  "picturePages": {
+    "deleteImage": "이 이미지와 파일을 삭제할까요? 되돌릴 수 없습니다.",
+    "deleteClip": "이 클립과 파일을 삭제할까요? 되돌릴 수 없습니다."
+  },
   "voice": {
     "pack": {
       "installed": "설치됨",

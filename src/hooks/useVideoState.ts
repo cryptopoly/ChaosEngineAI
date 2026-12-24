@@ -1,5 +1,6 @@
 import i18next from "i18next";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { confirmDeleteOutput } from "../features/image/confirmDelete";
 import { EMPTY_LIP_SYNC, lipSyncPayloadFields, type LipSyncInput } from "../features/video/lipSyncLogic";
 import { VIDEO_RUNTIME_UNREAD } from "../features/video/videoStudioStatus";
 import { useLookAgain } from "./useLookAgain";
@@ -754,6 +755,7 @@ export function useVideoState(
   }
 
   async function handleDeleteVideoOutput(artifactId: string) {
+    if (!(await confirmDeleteOutput("clip"))) return;
     try {
       const { outputs } = await deleteVideoOutput(artifactId);
       setVideoOutputs(outputs);
@@ -762,7 +764,7 @@ export function useVideoState(
       // clear it. If the modal has nothing left to show and isn't busy,
       // close it so we don't leave an empty shell on screen.
       if (videoGenerationArtifact?.artifactId === artifactId) {
-        setVideoGenerationArtifact(null);
+        setVideoGenerationArtifact((current) => (current?.artifactId === artifactId ? null : current));
         if (showVideoGenerationModal && !videoBusy) {
           setShowVideoGenerationModal(false);
         }

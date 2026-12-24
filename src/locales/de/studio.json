@@ -664,6 +664,10 @@
       "sortOldest": "Älteste zuerst"
     }
   },
+  "picturePages": {
+    "deleteImage": "Dieses Bild und seine Datei löschen? Das lässt sich nicht rückgängig machen.",
+    "deleteClip": "Diesen Clip und seine Datei löschen? Das lässt sich nicht rückgängig machen."
+  },
   "voice": {
     "pack": {
       "installed": "Installiert",

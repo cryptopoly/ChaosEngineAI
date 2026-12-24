@@ -664,6 +664,10 @@
       "sortOldest": "ngo' wa'DIch"
     }
   },
+  "picturePages": {
+    "deleteImage": null,
+    "deleteClip": null
+  },
   "voice": {
     "pack": {
       "installed": "jomlu'ta'",

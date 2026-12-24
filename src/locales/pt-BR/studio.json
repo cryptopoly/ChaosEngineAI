@@ -664,6 +664,10 @@
       "sortOldest": "Mais antigas primeiro"
     }
   },
+  "picturePages": {
+    "deleteImage": "Excluir esta imagem e o arquivo dela? Isso não pode ser desfeito.",
+    "deleteClip": "Excluir este clipe e o arquivo dele? Isso não pode ser desfeito."
+  },
   "voice": {
     "pack": {
       "installed": "Instalado",

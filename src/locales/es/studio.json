@@ -664,6 +664,10 @@
       "sortOldest": "Más antiguas primero"
     }
   },
+  "picturePages": {
+    "deleteImage": "¿Eliminar esta imagen y su archivo? No se puede deshacer.",
+    "deleteClip": "¿Eliminar este clip y su archivo? No se puede deshacer."
+  },
   "voice": {
     "pack": {
       "installed": "Instalado",

@@ -10,6 +10,7 @@ import { PageHeaderActions } from "../../components/PageHeaderActions";
 import { GalleryListWait } from "../../components/gallery/GalleryListWait";
 import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/GalleryToolbar";
 import { useGrowingList } from "../../components/gallery/useGrowingList";
+import { useFocusAfterDelete } from "../../components/gallery/useFocusAfterDelete";
 import { useGallerySend } from "../../components/gallery/useGallerySend";
 import type { FilterChip } from "../../components/FilterChips";
 import type { SendItem } from "../storyboard/sendToStoryboardLogic";
@@ -107,6 +108,7 @@ export function ImageGalleryTab({
   const [projectFilter, setProjectFilter] = useState(ALL_PROJECTS);
   const filteredImageOutputs = filterByProject(hookFilteredImageOutputs, projectFilter);
   const { shown, end } = useGrowingList(filteredImageOutputs);
+  const focusAfterDelete = useFocusAfterDelete();
   const projects = useMemo(() => projectOptions(imageOutputs), [imageOutputs]);
   const picked = projects.find((project) => project.id === projectFilter) ?? null;
   const onResetImageGalleryFilters = () => {
@@ -308,7 +310,7 @@ export function ImageGalleryTab({
           </div>
         ) : (
           <div className={`gallery-grid${layout === "list" ? " gallery-grid--list" : ""}`} role="list">
-            {shown.map((artifact) => {
+            {shown.map((artifact, index) => {
               const item = artifact.imagePath ? imageItem(artifact) : null;
               return (
                 <div role="listitem" key={artifact.metadataPath ?? artifact.artifactId}>
@@ -320,7 +322,10 @@ export function ImageGalleryTab({
                     onUseSameSettings={onUseSameImageSettings}
                     onVarySeed={(a) => onVaryImageSeed(a)}
                     onRevealPath={(path) => onRevealPath(path)}
-                    onDelete={(id) => onDeleteImageArtifact(id)}
+                    onDelete={(id) => {
+                      focusAfterDelete(index);
+                      onDeleteImageArtifact(id);
+                    }}
                     onNavigateSettings={() => onActiveTabChange("settings")}
                     menuExtra={[
                       ...(canUpscale(artifact)

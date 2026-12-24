@@ -664,6 +664,10 @@
       "sortOldest": "最旧优先"
     }
   },
+  "picturePages": {
+    "deleteImage": "删除这张图像及其文件吗？此操作无法撤销。",
+    "deleteClip": "删除这个片段及其文件吗？此操作无法撤销。"
+  },
   "voice": {
     "pack": {
       "installed": "已安装",

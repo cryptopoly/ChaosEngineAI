@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({ getImageMissingPictures: vi.fn(), deleteImageOutput: vi.fn() }));
 vi.mock("../../../api", () => api);
+const ask = vi.hoisted(() => ({ appConfirmAction: vi.fn() }));
+vi.mock("../../../utils/appConfirm", () => ask);
 
 import type { InputImage } from "../../../components/InputImagePicker";
 import type { ImageModelVariant, ImageOutputArtifact } from "../../../types";
@@ -42,6 +44,7 @@ function form(imageOutputs: ImageOutputArtifact[] = []) {
 beforeEach(() => {
   api.getImageMissingPictures.mockReset().mockResolvedValue([]);
   api.deleteImageOutput.mockReset().mockResolvedValue({ deleted: "x" });
+  ask.appConfirmAction.mockReset().mockResolvedValue(true);
 });
 
 describe("Use same settings brings back the pictures a result was made from (M6)", () => {
@@ -172,6 +175,26 @@ describe("the gallery's list without the whole list in every answer (M2)", () =>
     });
     return list;
   };
+
+  it("asks first, and leaves the picture alone when the answer is no (IMG-05)", async () => {
+    ask.appConfirmAction.mockResolvedValue(false);
+    expect((await listAfterDelete([picture("b"), picture("a")], "b")).map((item) => item.artifactId)).toEqual(["b", "a"]);
+    expect(api.deleteImageOutput).not.toHaveBeenCalled();
+    expect(ask.appConfirmAction).toHaveBeenCalledWith("Delete this image and its file? This cannot be undone.", "delete");
+  });
+
+  it("keeps the pictures of a run that ended while the question was open", async () => {
+    let dialog = [picture("a")];
+    let shown: string | null = "a";
+    await deleteArtifact("z", {
+      imageGenerationArtifacts: [], showImageGenerationModal: false, imageBusy: true,
+      setImageOutputs: () => undefined, setShowImageGenerationModal: () => undefined, setError: () => undefined,
+      setImageGenerationArtifacts: (next) => { dialog = typeof next === "function" ? next(dialog) : next; },
+      setSelectedImageGenerationArtifactId: (next) => { shown = typeof next === "function" ? next(shown) : next; },
+    });
+    expect(dialog.map((item) => item.artifactId)).toEqual(["a"]);
+    expect(shown).toBe("a");
+  });
 
   it("takes a deleted picture out", async () => {
     expect((await listAfterDelete([picture("b"), picture("a")], "b")).map((item) => item.artifactId)).toEqual(["a"]);

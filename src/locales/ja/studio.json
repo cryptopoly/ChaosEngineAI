@@ -664,6 +664,10 @@
       "sortOldest": "古い順"
     }
   },
+  "picturePages": {
+    "deleteImage": "この画像とそのファイルを削除しますか？この操作は取り消せません。",
+    "deleteClip": "このクリップとそのファイルを削除しますか？この操作は取り消せません。"
+  },
   "voice": {
     "pack": {
       "installed": "インストール済み",

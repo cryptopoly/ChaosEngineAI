@@ -664,6 +664,10 @@
       "sortOldest": "Plus anciens d'abord"
     }
   },
+  "picturePages": {
+    "deleteImage": "Supprimer cette image et son fichier ? Cette action est irréversible.",
+    "deleteClip": "Supprimer ce clip et son fichier ? Cette action est irréversible."
+  },
   "voice": {
     "pack": {
       "installed": "Installé",

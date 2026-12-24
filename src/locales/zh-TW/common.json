@@ -1518,6 +1518,11 @@
       "logPath": "完整記錄：{path}"
     }
   },
+  "savedFile": {
+    "started": "瀏覽器正在儲存 {name}。",
+    "saved": "{name} 已儲存。",
+    "failed": "無法儲存 {name}。請確認「下載」資料夾有空間且可以寫入，然後再試一次。"
+  },
   "secretMask": {
     "note": "金鑰在畫面上已隱藏。「複製」一律複製真正的金鑰。"
   },

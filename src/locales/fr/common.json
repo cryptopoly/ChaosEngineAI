@@ -1518,6 +1518,11 @@
       "logPath": "Journal complet : {path}"
     }
   },
+  "savedFile": {
+    "started": "Votre navigateur enregistre {name}.",
+    "saved": "{name} est enregistré.",
+    "failed": "{name} n’a pas pu être enregistré. Vérifiez que votre dossier Téléchargements a de la place et accepte l’écriture, puis réessayez."
+  },
   "secretMask": {
     "note": "La clé est masquée à l'écran. Copier copie toujours la vraie clé."
   },

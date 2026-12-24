@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { GpuBanner } from "./GpuBanner";
+import { SavedFileNotice } from "./SavedFileNotice";
 import { backendOfflineKind, canRestartBackend } from "./backendOffline";
 import type { useCudaTorchInstall, useGpuStatus, useWorkspace } from "../hooks";
 import { LLAMA_SERVER_TOO_OLD } from "../hooks/useWorkspace";
@@ -94,6 +95,7 @@ export function StatusBanners({
           ) : null}
         </div>
       ) : null}
+      <SavedFileNotice />
       {rebuildOutput ? (
         <div className="notice-banner">
           <pre className="mono-text rebuild-output">{rebuildOutput.slice(-2000)}</pre>

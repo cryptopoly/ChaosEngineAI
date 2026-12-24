@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { updateLibraryItem } from "../../../api";
 import type { VoiceLibraryItem, VoiceLibraryPatch, TranscriptSegment } from "../../../types";
-import { downloadBlob, formatClock } from "../audio";
+import { saveFile } from "../../../utils/saveFile";
+import { formatClock } from "../audio";
 import {
   HAND_OFF_PROMPTS,
   editSegment,
@@ -110,7 +111,7 @@ export function TranscriptEditor({ item, audioUrl, onSaved, onSendToChat }: Tran
   const exportAs = (format: ExportFormat) => {
     const out = exportTranscript(format, { ...item, title, speakers }, segments, name);
     const base = (title || "transcript").replace(/[\\/:*?"<>|]+/g, "_").slice(0, 80);
-    downloadBlob(new Blob([out.text], { type: out.type }), `${base}.${format}`);
+    saveFile(new Blob([out.text], { type: out.type }), `${base}.${format}`);
   };
 
   const handOff = (kind: HandOff) => {

@@ -1518,6 +1518,11 @@
       "logPath": "Registro completo: {path}"
     }
   },
+  "savedFile": {
+    "started": "Tu navegador está guardando {name}.",
+    "saved": "Se ha guardado {name}.",
+    "failed": "No se pudo guardar {name}. Comprueba que la carpeta Descargas tenga espacio y permita escribir en ella, y vuelve a intentarlo."
+  },
   "secretMask": {
     "note": "La clave está oculta en pantalla. Copiar siempre copia la clave real."
   },

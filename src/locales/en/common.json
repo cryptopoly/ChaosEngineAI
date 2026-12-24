@@ -1518,6 +1518,11 @@
       "logPath": "Full log: {path}"
     }
   },
+  "savedFile": {
+    "started": "Your browser is saving {name}.",
+    "saved": "{name} is saved.",
+    "failed": "{name} could not be saved. Check that your Downloads folder has space and can be written to, then try again."
+  },
   "secretMask": {
     "note": "The key is hidden on screen. Copy always copies the real key."
   },

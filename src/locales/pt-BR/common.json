@@ -1518,6 +1518,11 @@
       "logPath": "Log completo: {path}"
     }
   },
+  "savedFile": {
+    "started": "Seu navegador está salvando {name}.",
+    "saved": "{name} foi salvo.",
+    "failed": "Não foi possível salvar {name}. Verifique se a pasta Downloads tem espaço e permite gravação e tente de novo."
+  },
   "secretMask": {
     "note": "A chave fica oculta na tela. Copiar sempre copia a chave real."
   },

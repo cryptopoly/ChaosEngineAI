@@ -524,6 +524,33 @@ class RouteTests(unittest.TestCase):
         self.assertIn("were not scored (the sync score needs MediaPipe); kept take 1", art["runtimeNote"])
 
     @unittest.skipUnless(_ffmpeg(), "no ffmpeg on this machine")
+    def test_finished_takes_are_kept_when_a_later_one_fails(self) -> None:
+        from backend_service import lipsync_takes
+
+        for finished in (2, 1, 0):
+            calls: list[int] = []
+
+            def fake_run(**kw):
+                calls.append(kw["seed"])
+                if len(calls) > finished:
+                    raise RuntimeError("CUDA out of memory. Tried to allocate 2 GiB")
+                _write_mp4(_ffmpeg(), kw["output"], kw["frames"], kw["fps"])
+                return {"width": kw["width"], "height": kw["height"], "timings": {}, "runtimeLabel": "x"}
+
+            with self.subTest(finished=finished), mock.patch.object(lip, "_run_cuda", side_effect=fake_run), \
+                    mock.patch.object(lipsync_takes, "scorer", return_value="no score"):
+                response = self.post(lipSyncTakes=3)
+                self.assertEqual(len(calls), finished + 1)  # what failed once is not tried again
+                if not finished:
+                    self.assertEqual(response.status_code, 500)
+                    continue
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertEqual(len(response.json()["otherArtifacts"]), finished - 1)
+                self.assertEqual(len(response.json()["artifact"]["lipSyncTakes"]), finished)
+                self.assertIn(f"only {finished} of 3 takes were made: There was not enough memory to make this clip.",
+                              response.json()["artifact"]["runtimeNote"])
+
+    @unittest.skipUnless(_ffmpeg(), "no ffmpeg on this machine")
     def test_cancel_between_takes_stops_the_run(self) -> None:
         from backend_service import lipsync_takes
         from backend_service.progress import VIDEO_PROGRESS

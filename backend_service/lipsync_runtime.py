@@ -14,6 +14,7 @@ That file is what the model hears and what is muxed into the finished mp4; the s
 
 from __future__ import annotations
 
+import logging
 import os
 import subprocess
 import sys
@@ -23,6 +24,8 @@ import time
 import uuid
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 CUDA_REPOS: frozenset[str] = frozenset({"OzzyGT/LTX-2.3-Distilled-bnb-nf4"})
 # LTX-2.3 packs only: the landscape study found 2.5 worse at following outside vocals.
@@ -427,11 +430,14 @@ def generate(body: Any, variant: dict[str, Any]) -> dict[str, Any]:
     With more than one take (``lipSyncTakes``, default 3 for a sung vocal and 1 for speech, ``lipsync_takes``) each
     take gets its own seed and the sync score keeps one. Returns the artifact fields the video gallery saves
     (``videoBytes`` included) for the kept take; the other takes ride along in ``otherTakes`` (artifact fields each)
-    and every take is listed in ``lipSyncTakes``. Cancel stops the run between takes as well as inside one. Raises
+    and every take is listed in ``lipSyncTakes``. Cancel stops the run between takes as well as inside one. When a later
+    take fails, the finished ones are kept and the note says so. Raises
     ``LipSyncError``, ``GenerationCancelled`` or ``RuntimeError``.
     """
     from backend_service import lipsync_room, lipsync_takes
+    from backend_service.helpers.clip_failure import with_advice
     from backend_service.helpers.generation_limits import normalize_video_size, size_limits
+    from backend_service.helpers.run_failure import short_reason
     from backend_service.helpers.video_audio import mp4_has_audio_bytes
     from backend_service.progress import PHASE_LOADING, PHASE_SAVING, VIDEO_PROGRESS, GenerationCancelled
     from backend_service.video_runtime.device import _resolve_video_seed
@@ -490,7 +496,9 @@ def generate(body: Any, variant: dict[str, Any]) -> dict[str, Any]:
                     notes.append(lipsync_room.note(room - frames, body.fps))
             run = _run_cuda if engine == "cuda" else _run_mlx
             extra = {} if engine == "cuda" else {"model_name": str(variant["name"])}
-            for index, take_seed in enumerate(seeds):
+
+            def make_take(index: int, take_seed: int) -> None:
+                nonlocal no_score
                 if VIDEO_PROGRESS.is_cancelled():  # Cancel pressed while the previous take was scored or muxed
                     raise GenerationCancelled("Lip sync cancelled by user")
                 label = f"Take {index + 1} of {takes}: " if takes > 1 else ""
@@ -509,9 +517,21 @@ def generate(body: Any, variant: dict[str, Any]) -> dict[str, Any]:
                     VIDEO_PROGRESS.set_phase(PHASE_SAVING, message=f"{label}Scoring the mouth against the vocal")
                     value, problem = lipsync_takes.score(found, scored, made_wav, shown)
                     no_score = no_score or problem
-                scores.append(value)
                 made.append({"seed": take_seed, "data": final.read_bytes(), "result": result,
                              "seconds": round(time.perf_counter() - take_started, 2)})
+                scores.append(value)
+
+            for index, take_seed in enumerate(seeds):
+                try:
+                    make_take(index, take_seed)
+                except Exception as exc:  # noqa: BLE001 - what is finished is not lost with the take that failed
+                    if not made or isinstance(exc, GenerationCancelled) or VIDEO_PROGRESS.is_cancelled():
+                        raise
+                    logger.warning("Lip-sync take %d of %d failed; the finished ones are kept", index + 1, takes, exc_info=exc)
+                    reason = with_advice(exc, "").strip() or short_reason(exc)
+                    notes.append(f"only {len(made)} of {takes} takes were made: {reason.rstrip('.')}")
+                    seeds = seeds[:len(made)]
+                    break
     finally:
         VIDEO_PROGRESS.finish()
     kept = lipsync_takes.pick(scores)

@@ -182,6 +182,37 @@ class GivenTests(_Attached):
                     self.assertIn("The rest did not fit.", self.asked[1]["system_prompt"])
                     self.assertTrue(reply["metrics"]["documentsCut"])
 
+    def test_a_long_message_is_never_refused_for_the_documents_beside_it(self):
+        self.context = self.runtime.loaded_model.contextTokens = 8192
+        for way in WAYS:
+            for share in (0.6, 0.8, 0.9):
+                with self.subTest(way, share=share):
+                    message = (KNOWN * int(8192 * share * 4 / len(KNOWN))).strip()
+                    system_prompt, reply = self.given(way, message, book=BOOK)
+                    self.assertEqual((self.asked[-1]["prompt"], len(self.asked)), (message, 2))
+                    self.assertIn('attached these files to this chat: "book.txt"', system_prompt)
+                    self.assertIn("The rest did not fit.", system_prompt)
+                    self.assertTrue(reply["metrics"]["documentsCut"])
+
+    def test_long_answers_of_the_tools_take_the_place_of_the_documents(self):
+        self.context = self.runtime.loaded_model.contextTokens = 8192
+        call = [{"id": "c1", "function": {"name": "calculator", "arguments": '{"expression": "2+2"}'}}]
+        for way in WAYS:
+            with self.subTest(way), mock.patch.object(self.runtime, "generate", self.runtime.generate), mock.patch(
+                    "backend_service.tools.calculator.CalculatorTool.execute", return_value=KNOWN * 170):
+                self.tool_calls([("", call)] * 3 + [("Four.", None)])
+                chat = self.new_chat()
+                self.attach(chat, book=BOOK)
+                reply, why = self.ask(way, "What is 2+2?", chat, enableTools=True, availableTools=["calculator"])
+                self.assertTrue(reply, why)
+                self.assertEqual((reply["text"], len(reply["toolCalls"])), ("Four.", 3))
+                self.assertEqual([m["text"] for m in self.asked[-1]["history"] if m["role"] == "tool"], [KNOWN * 170] * 3)
+                self.assertTrue(reply["metrics"]["documentsCut"])
+
+    def test_nothing_is_asked_twice_when_no_document_is_left_to_shorten(self):
+        nothing = with_less_of_the_documents("Names\n--- DOCUMENT CONTEXT ---\ntext\n--- END CONTEXT ---", 0)
+        self.assertIsNone(with_less_of_the_documents(nothing, 0))
+
     def test_a_document_of_the_workspace_goes_along_too(self):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder, \
                 mock.patch("backend_service.app.WORKSPACES_DIR", Path(folder)), \

@@ -70,6 +70,17 @@ class _FullContext(_BothWays):
     def thread(self, session_id):
         return next(s for s in self.state.chat_sessions if s["id"] == session_id)["messages"]
 
+    def tool_calls(self, replies):
+        """The model answers with these, one for each time it is asked with tools."""
+        answer, waiting = self.runtime.generate, iter(replies)
+
+        def generate(**ask):
+            answer(**ask)  # refuses as before
+            text, calls = next(waiting)
+            return GenerationResult(text, "stop", 1, 1, 2, 1.0, 1.0, tool_calls=calls)
+
+        self.runtime.generate = generate
+
     def ask(self, way, prompt="hi", session_id=None, **fields):
         self.asked.clear()
         return super().ask(way, prompt, session_id, **{"contextTokens": self.context, "maxTokens": 200, **fields})
@@ -232,17 +243,6 @@ class FullChatTests(_FullContext):
 
 
 class ToolsAndDocumentsTests(_FullContext):
-    def tool_calls(self, replies):
-        """The model answers with these, one for each time it is asked with tools."""
-        answer, waiting = self.runtime.generate, iter(replies)
-
-        def generate(**ask):
-            answer(**ask)  # refuses as before
-            text, calls = next(waiting)
-            return GenerationResult(text, "stop", 1, 1, 2, 1.0, 1.0, tool_calls=calls)
-
-        self.runtime.generate = generate
-
     def test_a_reply_with_tools_goes_on_too(self):
         call = [{"id": "c1", "function": {"name": "calculator", "arguments": '{"expression": "2+2"}'}}]
         for way in WAYS:

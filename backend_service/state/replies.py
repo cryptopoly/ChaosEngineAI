@@ -291,17 +291,19 @@ class SentThread:
         what goes the part that holds less (tables padded with spaces). So three times the excess goes, but never more
         than leaves a third of the context, which fits whatever the text is: a token is at least one byte, and an
         estimated token at most three (nearly four in Syriac, Thaana and N'Ko, which the room kept for the reply makes
-        up for). The documents get at most two thirds of what is left, as in the first request. Pictures of earlier
-        messages go: no estimate knows what a model makes of one."""
+        up for). The documents get at most two thirds of what is left, as in the first request, and no more than the new
+        message and what the tools added leave them. Pictures of earlier messages go: no estimate knows what a model
+        makes of one."""
         added = sum(_estimate_tokens(f"{m.get('text')}{m.get('tool_calls') or ''}") for m in since or ())
         texts = [self._system_prompt or "", self.prompt, *(m["text"] for m in self.history)]
         third = self._context_tokens // 3
         sent = sum(map(_estimate_tokens, texts)) + self._tool_tokens + added
         fits = third if excess is None else max(third, sent - 3 * excess)
         self._with_pictures = False
-        less = with_less_of_the_documents(self._system_prompt, fits * 2 // 3)
+        documents = max(0, min(fits * 2 // 3, fits - _estimate_tokens(self._new) - self._tool_tokens - added))
+        less = with_less_of_the_documents(self._system_prompt, documents)
         if less is not None:
-            self._system_prompt, self._document_tokens = less, fits * 2 // 3
+            self._system_prompt, self._document_tokens = less, documents
         elif not self.history and self.prompt == self._new:
             return False
         self._fit(fits, added)

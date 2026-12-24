@@ -135,6 +135,7 @@ def with_less_of_the_documents(system_prompt: str | None, tokens: int) -> str | 
     that counts more in them than the estimate does. None when there is nothing to leave out."""
     before, begin, rest = (system_prompt or "").partition(_BEGIN)
     text, end, after = rest.rpartition(_END)
-    if not (begin and end) or _estimate_tokens(text) <= tokens:
+    text = text.removesuffix(_CUT)
+    if not (begin and end and text) or _estimate_tokens(text) <= tokens:
         return None
     return f"{before}{begin}{_beginning(text, tokens)}{_CUT}{end}{after}"

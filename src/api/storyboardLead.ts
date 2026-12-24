@@ -115,6 +115,19 @@ export async function fetchLeadReady(projectId: string): Promise<LeadReady> {
   return await request("GET", `${base(projectId)}/ready`);
 }
 
+/** What each size takes on this computer with the clips model of the film (Automatic's pick with none chosen). */
+export interface FilmSizes {
+  model: string | null;
+  modelId: string | null;
+  resolutions: LeadReady["resolutions"];
+}
+
+/** The size marks of a film that is not made yet: what `fetchLeadReady` answers once it is (SF-07). */
+export async function fetchFilmSizes(aspect: string, fps: number, videoModel: string | null): Promise<FilmSizes> {
+  const query = new URLSearchParams({ aspect, fps: String(fps), ...(videoModel ? { videoModel } : {}) });
+  return await request("GET", `/api/storyboard/lead/sizes?${query}`);
+}
+
 /** Start the lead or carry it on; `job` "rest" is "Do the rest for me" in the project header. */
 export async function startLead(projectId: string, grant: LeadGrant, hours: number, job: "lead" | "rest" = "lead"): Promise<LeadSnapshot> {
   return await request("POST", `${base(projectId)}/start`, job === "rest" ? { grant, hours, job } : { grant, hours });

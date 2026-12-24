@@ -80,7 +80,7 @@ def _letter_items(project: Project, timeline: Any, worth: list) -> None:
     unjoined or backwards; captions always go through libass). Plain Latin text is not looked at."""
     from backend_service.storyboard.captions import cues, font_for
     from backend_service.storyboard.cards import card_text, needs_shaping
-    from backend_service.storyboard.fonts import lacks
+    from backend_service.storyboard.fonts import lacks, libass_lacks
 
     export = project.export
     texts = {"title": card_text(project, "title") if export.titleCard else "",
@@ -92,6 +92,10 @@ def _letter_items(project: Project, timeline: Any, worth: list) -> None:
             continue
         found = font_for(text, project.brand.captions.font)
         missing = found.missing if found else "".join(sorted(c for c in set(text) if not c.isspace()))
+        if found and (part == "captions" or needs_shaping(text) or lacks(found.file, text)):  # drawn by libass
+            # Captions are bold: the bold file of macOS' Japanese font (W7) has fewer rare Han characters than W3.
+            drawn = found.file.replace(" W3.", " W7.") if part == "captions" else found.file
+            missing += "".join(c for c in libass_lacks(drawn, text) if c not in missing)
         if missing:
             letters += "".join(c for c in missing if c not in letters)
             boxes.append(part)

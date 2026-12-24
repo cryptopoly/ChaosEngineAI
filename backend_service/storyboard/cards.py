@@ -62,6 +62,17 @@ def card_font_file(project: Project, text: str) -> str | None:
     return found.file if found and Path(found.file).suffix.lower() in (".ttf", ".otf", ".ttc") else None
 
 
+def card_font_family(project: Project, text: str) -> str:
+    """The family of ``card_font_file`` when it is not the one the file opens as, else "": on Linux the Chinese Noto
+    Sans is inside the Japanese one's file."""
+    from backend_service.storyboard import fonts
+    from backend_service.storyboard.captions import font_for
+
+    found = font_for(text, project.brand.captions.font)
+    inner = found is not None and found.family not in fonts.installed_fonts() and fonts.PLAIN_NAME.fullmatch(found.family)
+    return found.family if inner else ""
+
+
 def logo_path(project: Project, folder: Path) -> str | None:
     from backend_service.storyboard.media import MediaError, inside
 
@@ -86,7 +97,8 @@ def plan_entries(project: Project, folder: Path) -> dict[str, Any]:
             continue
         text = card_text(project, which)
         out[f"{which}_card"] = {"text": text, "seconds": settings.cardSeconds, "background": background, "colour": colour,
-                                "font_file": card_font_file(project, text), "logo": logo}
+                                "font_file": card_font_file(project, text), "logo": logo,
+                                "font_family": card_font_family(project, text)}
     if logo and settings.showLogo:
         out["logo"] = {"path": logo, "corner": project.brand.logoCorner}
     return out
@@ -127,10 +139,10 @@ def ass_card(card: Any, width: int, height: int, font_size: int, text_y: int) ->
 
     from backend_service.storyboard import fonts
 
-    family, scale = "", 1.2
+    family, scale = card.font_family, 1.2
     if card.font_file:
         try:
-            family = ImageFont.truetype(card.font_file, 12).getname()[0] or ""
+            family = family or ImageFont.truetype(card.font_file, 12).getname()[0] or ""
         except (OSError, ValueError):
             pass
         scale = fonts.line_height(card.font_file)

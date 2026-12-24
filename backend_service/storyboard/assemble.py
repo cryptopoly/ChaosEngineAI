@@ -409,9 +409,10 @@ def _render_card(card: CardInput, which: str, plan: RenderPlan, work: Path, run_
     """A title or end card as a cached intermediate like a shot's. Returns (file name, frames, made now)."""
     frames = card_frames(card, plan.fps)
     has_text = bool(card.text)
-    # libass for the letters that ``drawtext`` puts in the wrong order, and for one the font lacks (SF-02)
+    # libass for the letters that ``drawtext`` puts in the wrong order, for one the font lacks, and for a font that is
+    # not the first in its file (SF-02)
     by_libass = "ass" in ffmpeg_bin.ffmpeg_filters() and (
-        needs_shaping(card.text) or bool(card.font_file and fonts.lacks(card.font_file, card.text)))
+        needs_shaping(card.text) or bool(card.font_file and (card.font_family or fonts.lacks(card.font_file, card.text))))
     if has_text and not by_libass and "drawtext" not in ffmpeg_bin.ffmpeg_filters():
         warnings.append(f"The {which} card shows no text: this build of ffmpeg has no 'drawtext' filter.")
         has_text = False
@@ -419,7 +420,7 @@ def _render_card(card: CardInput, which: str, plan: RenderPlan, work: Path, run_
         card = dataclasses.replace(card, text="")
     layout: CardLayout = card_layout(card, plan.width, plan.height, text_width(card.font_file, card.text),
                                      card.logo is not None)
-    key = card_cache_key(card, plan, layout, _file_stamp(card.font_file) + (":ass" if by_libass else ""), _file_stamp(card.logo))
+    key = card_cache_key(card, plan, layout, _file_stamp(card.font_file) + (f":ass:{card.font_family}" if by_libass else ""), _file_stamp(card.logo))
     name = f"card-{key[:32]}.mov"
     target = work / name
     if target.is_file() and target.stat().st_size > 0:

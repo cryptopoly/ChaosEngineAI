@@ -211,7 +211,7 @@ def caption_force_style(look: dict[str, str], width: int, height: int) -> str:
     bgr = f"{colour[5:7]}{colour[3:5]}{colour[1:3]}".upper()
     parts = [f"FontName={look['font']}"] if look.get("font") else []
     parts += [
-        "Bold=1", f"Fontsize={fontsize}", f"PrimaryColour=&H00{bgr}", "OutlineColour=&H00000000",
+        "Bold=1", f"Fontsize={fontsize * float(look.get('scale', 1)):.4g}", f"PrimaryColour=&H00{bgr}", "OutlineColour=&H00000000",
         "BackColour=&H80000000", "BorderStyle=1", "Outline=1.4", "Shadow=0.6",
         f"Alignment={_CAPTION_ALIGN[position]}", f"MarginV={0 if position == 'middle' else 22}", "MarginL=24", "MarginR=24",
         "Encoding=-1",  # libass: a line in Arabic or Hebrew runs from the right, with its full stop on the left

@@ -90,7 +90,23 @@ class FontChoiceTests(unittest.TestCase):
             found = fonts.choose(CHINESE, "Noto Sans CJK SC", "DejaVu Sans")
             self.assertEqual((found.family, found.file), ("Noto Sans CJK SC", "/NotoSansCJK-Regular.ttc"))
             self.assertEqual(fonts.installed_fonts(), [faces[0]])
+            self.assertEqual(fonts.font_file("Noto Sans CJK SC"), "/NotoSansCJK-Regular.ttc")  # captions get it by name
+            self.assertIsNone(fonts.font_file("Not There"))
+            with mock.patch.object(captions, "_named_fonts", return_value=("Noto Sans CJK SC", "DejaVu Sans")):
+                film = Project(id="0123456789abcdef", name="Film")
+                self.assertEqual(cards.card_font_family(film, CHINESE), "Noto Sans CJK SC")
+            with mock.patch.object(captions, "_named_fonts", return_value=(faces[0], "DejaVu Sans")):
+                self.assertEqual(cards.card_font_family(film, CHINESE), "")  # what the file opens as
         fonts._choose.cache_clear()
+
+    def test_the_font_that_has_every_script_and_joins_few_comes_last(self):
+        installed = {"Arial Unicode MS": "/Every Letter.ttf", "Telugu One": "/Every Letter.ttf"}
+        with FakeFonts(), mock.patch.object(fonts, "_CACHE", installed):
+            self.assertEqual(fonts.choose(THAI, "Latin Sans").family, "Telugu One")
+            self.assertEqual(fonts.choose(THAI, "Arial Unicode MS").family, "Arial Unicode MS")  # picked in the brand kit
+            fonts._choose.cache_clear()
+            del installed["Telugu One"]
+            self.assertEqual(fonts.choose(THAI, "Latin Sans").family, "Arial Unicode MS")
 
     def test_a_sign_does_not_change_the_font_and_is_missing_only_when_no_font_has_it(self):
         with FakeFonts():
@@ -125,9 +141,46 @@ class FontChoiceTests(unittest.TestCase):
         self.assertLess(fonts.line_height(path), 2.0)
 
 
+class CaptionSizeTests(unittest.TestCase):
+    """libass sizes a line, not its letters: a font taken for its letters gets the size that makes them as large as the
+    platform's caption font's."""
+
+    HEIGHTS = {"/Latin Sans.ttf": 1.2, "/Hangul One.ttf": 0.3, "/Thai One.ttf": 2.4, "/Every Letter.ttf": 1.5}
+
+    def style(self, text, font=None):
+        from backend_service.storyboard.assemble_graphs import caption_force_style
+
+        film = Project(id="0123456789abcdef", name="Film")
+        film.brand.captions.font = font
+        with FakeFonts(), mock.patch.object(captions, "_named_fonts", return_value=("Latin Sans", "Latin Sans")), \
+                mock.patch.object(fonts, "line_height", lambda path: self.HEIGHTS[path]):
+            look = captions.look_for(film, text)
+        return look.font, dict(part.split("=", 1) for part in caption_force_style(captions.check_look(look.as_dict()), 1280, 720).split(","))["Fontsize"]
+
+    def test_the_letters_are_as_large_in_every_font(self):
+        self.assertEqual(self.style("abc"), ("Latin Sans", "18"))
+        with mock.patch.dict(FakeFonts.HAS, {"Every Letter": "abc"}):
+            self.assertEqual(self.style("안녕"), ("Hangul One", "4.5"))  # the lines of this font are a quarter as high
+            self.assertEqual(self.style(THAI), ("Thai One", "36"))
+
+    def test_a_font_picked_in_the_brand_kit_keeps_the_size_it_had(self):
+        self.assertEqual(self.style("안녕", font="Hangul One"), ("Hangul One", "18"))
+        self.assertEqual(self.style(THAI + "안녕", font="Hangul One"), ("Every Letter", "22.5"))
+
+    def test_only_a_plain_number_reaches_the_filter(self):
+        for bad in ("2", "nan", "1.0,Bold=0", "1.000\n", 1.5):
+            with self.assertRaises(ValueError):
+                captions.check_look({"scale": bad})
+
+
 class CardScriptTests(unittest.TestCase):
     def card(self, text):
-        return mock.Mock(text=text, font_file=None, colour="#FFD700")
+        return mock.Mock(text=text, font_file=None, font_family="", colour="#FFD700")
+
+    def test_a_family_inside_a_file_of_several_is_named(self):
+        card = self.card(CHINESE)
+        card.font_family = "Noto Sans CJK SC"
+        self.assertIn("\nStyle: Card,Noto Sans CJK SC,", cards.ass_card(card, 1280, 720, 60, 360))
 
     def test_what_is_drawn_through_libass(self):
         for text in (ARABIC, HINDI, THAI, HEBREW, "Film فيلم", "ꦗꦮ"):
@@ -213,6 +266,22 @@ class LetterCheckTests(unittest.TestCase):
             item = self.ready(p)["font-letters"]
         self.assertEqual(item["data"], {"letters": "漢 字", "parts": "title,captions"})
         self.assertIn("the title card and the captions: 漢 字.", item["message"])
+
+    def test_a_letter_beyond_the_first_plane_that_libass_does_not_draw_is_named(self):
+        def letters(title="", caption="", first_plane=True):
+            p = self.project(titleCard=bool(title), titleText=title, captionsBurn=bool(caption))
+            p.captions = [Caption(id="c1", start=0, end=1, text=caption)] if caption else []
+            with mock.patch.object(fonts, "_first_plane_only", return_value=first_plane):
+                return self.ready(p).get("font-letters", {}).get("data")
+
+        with mock.patch.dict(FakeFonts.HAS, {"Hangul One": "漢𠮷", "Zen W3": "漢𠮷𠮟", "Zen W7": "漢𠮟"}), FakeFonts():
+            self.assertIsNone(letters(title="漢𠮷"))  # its font has it, and this card is not drawn by libass
+            self.assertEqual(letters(title="abc 𠮷"), {"letters": "𠮷", "parts": "title"})  # no other font is asked for it
+            self.assertEqual(letters(caption="漢𠮷"), {"letters": "𠮷", "parts": "captions"})
+            self.assertIsNone(letters(caption="漢𠮷", first_plane=False))
+            with mock.patch.object(fonts, "_CACHE", {"Zen": "/Zen W3.ttf"}):
+                fonts._choose.cache_clear()  # the bold file captions are drawn in has fewer of them
+                self.assertEqual(letters(caption="漢𠮷𠮟", first_plane=False), {"letters": "𠮷", "parts": "captions"})
 
     def test_a_script_some_font_has_is_no_point(self):
         with FakeFonts():

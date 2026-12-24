@@ -1,6 +1,7 @@
 /** Storyboard project schema and API payloads (mirrors backend_service/storyboard/models.py). */
 
 import type { JobProgress } from "./chat";
+import type { Say } from "../utils/saidText";
 
 /** The aspect ratio (called the export preset in the stored project). */
 export type StoryboardExportPreset = "16:9" | "9:16" | "1:1" | "4:5" | "3:4";
@@ -1132,6 +1133,8 @@ export interface StoryboardCutPlan {
   videoModel: string | null;
   sections: (StoryboardSongSection & { shots: number })[];
   note: string;
+  /** The note as keys and figures, one per sentence (`cutNote` words them); an older backend sends none. */
+  noteSay?: Say[];
   rough: boolean;
 }
 

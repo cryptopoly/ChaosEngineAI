@@ -2610,6 +2610,16 @@
       "titleNoSize": "A draft, made smaller than the film, so you can choose shots fast. Choose this shot for final to make it full size."
     }
   },
+  "cutNote": {
+    "beats": "Cuts fall on the nearest beat where one is close; every shot is at most {cap} s, the longest clip the video model makes.",
+    "noBeats": "No beats were found, so each section is split evenly; every shot is at most {cap} s.",
+    "estimates": "The song's sections and beats are estimates: edit them and make the plan again if a cut feels off.",
+    "prompts": "The first {n} shots keep the prompts of the shots already in the project.",
+    "part": "Only the song's first {total} s of {seconds} s are cut."
+  },
+  "castNote": {
+    "styleInWords": "{model} takes no reference pictures, so the style went in as words only."
+  },
   "storyProjects": {
     "card": {
       "edited": "edited {when}",

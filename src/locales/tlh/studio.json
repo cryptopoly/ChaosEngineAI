@@ -2610,6 +2610,16 @@
       "titleNoSize": null
     }
   },
+  "cutNote": {
+    "beats": null,
+    "noBeats": null,
+    "estimates": null,
+    "prompts": null,
+    "part": null
+  },
+  "castNote": {
+    "styleInWords": null
+  },
   "storyProjects": {
     "card": {
       "edited": "{when} choHlu'ta'",

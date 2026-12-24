@@ -2610,6 +2610,16 @@
       "titleNoSize": "Un brouillon créé plus petit que le film, pour choisir vite les plans. Choisissez ce plan pour le final pour le créer en taille réelle."
     }
   },
+  "cutNote": {
+    "beats": "Les coupes tombent sur le temps le plus proche quand il y en a un tout près ; chaque plan dure au plus {cap} s, le clip le plus long que crée le modèle vidéo.",
+    "noBeats": "Aucun temps n’a été trouvé : chaque section est donc découpée à parts égales ; chaque plan dure au plus {cap} s.",
+    "estimates": "Les sections et les temps de la chanson sont des estimations : modifiez-les et refaites le plan si une coupe tombe mal.",
+    "prompts": "{n, plural, one {Le premier plan garde} other {Les # premiers plans gardent}} les invites des plans déjà présents dans le projet.",
+    "part": "Seules les {total} premières secondes de la chanson sur {seconds} s sont découpées."
+  },
+  "castNote": {
+    "styleInWords": "{model} n’accepte pas d’images de référence : le style a donc été donné en mots seulement."
+  },
   "storyProjects": {
     "card": {
       "edited": "modifié {when}",

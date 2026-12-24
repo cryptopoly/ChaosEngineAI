@@ -2610,6 +2610,16 @@
       "titleNoSize": "Ein Entwurf, kleiner als der Film, damit du Shots schnell auswählen kannst. Wähle diesen Shot für Final aus, um ihn in voller Größe zu erstellen."
     }
   },
+  "cutNote": {
+    "beats": "Schnitte liegen auf dem nächsten Beat, wenn einer in der Nähe ist. Jeder Shot dauert höchstens {cap} s, der längste Clip, den das Videomodell erstellt.",
+    "noBeats": "Es wurden keine Beats gefunden, daher wird jeder Abschnitt gleichmäßig geteilt. Jeder Shot dauert höchstens {cap} s.",
+    "estimates": "Die Abschnitte und Beats des Songs sind geschätzt: Bearbeite sie und erstelle den Plan neu, wenn ein Schnitt nicht passt.",
+    "prompts": "{n, plural, one {Der erste Shot behält} other {Die ersten # Shots behalten}} die Prompts der Shots, die schon im Projekt sind.",
+    "part": "Nur die ersten {total} s von {seconds} s des Songs werden geschnitten."
+  },
+  "castNote": {
+    "styleInWords": "{model} nimmt keine Referenzbilder, daher ging der Stil nur in Worten ein."
+  },
   "storyProjects": {
     "card": {
       "edited": "bearbeitet {when}",

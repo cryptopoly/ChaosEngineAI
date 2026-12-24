@@ -2610,6 +2610,16 @@
       "titleNoSize": "Un borrador creado más pequeño que la película, para que elijas planos rápido. Elige este plano para el final para crearlo a tamaño completo."
     }
   },
+  "cutNote": {
+    "beats": "Los cortes caen en el pulso más cercano cuando hay uno cerca; cada plano dura como máximo {cap} s, el clip más largo que crea el modelo de video.",
+    "noBeats": "No se encontraron pulsos, así que cada sección se divide en partes iguales; cada plano dura como máximo {cap} s.",
+    "estimates": "Las secciones y los pulsos de la canción son estimaciones: edítalos y vuelve a hacer el plan si un corte no encaja.",
+    "prompts": "{n, plural, one {El primer plano conserva} other {Los primeros # planos conservan}} los prompts de los planos que ya están en el proyecto.",
+    "part": "Solo se cortan los primeros {total} s de los {seconds} s de la canción."
+  },
+  "castNote": {
+    "styleInWords": "{model} no admite imágenes de referencia, así que el estilo se indicó solo con palabras."
+  },
   "storyProjects": {
     "card": {
       "edited": "editado {when}",

@@ -146,6 +146,7 @@ class JobTests(CandidateCase):
         self.assertTrue(candidates.wait(job.id))
         self.assertEqual(job.references, [])
         self.assertIn("as words only", job.note)
+        self.assertEqual(job.noteSay, {"key": "styleInWords", "model": SDCPP["name"]})
         self.assertEqual(maker.calls[0]["refs"], [])
         self.assertIn("carved wood puppets", maker.calls[0]["prompt"])
         self.assertNotIn(candidate_make.FOLLOW_PICTURE, maker.calls[0]["prompt"])

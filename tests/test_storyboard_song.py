@@ -231,6 +231,8 @@ class CutPlanTests(StoreCase):
         self.assertEqual(plan["totalSeconds"], 25.0)
         self.assertEqual(plan["sections"][-1]["end"], 25.0)
         self.assertIn("first 25 s of 40 s", plan["note"])
+        self.assertEqual([say["key"] for say in plan["noteSay"]], ["beats", "estimates", "part"])
+        self.assertEqual(plan["noteSay"][-1], {"key": "part", "total": 25.0, "seconds": 40.0})
         self.assertEqual(cutplan.plan_cuts(project, 4.0, length_seconds=99.0)["totalSeconds"], 40.0)  # longer: all of it
         applied = self.op(project, "apply_plan", mode="replace", shots=plan["shots"])
         self.assertAlmostEqual(compute_timeline(applied).total, 25.0, places=2)

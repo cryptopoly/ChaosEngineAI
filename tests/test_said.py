@@ -92,6 +92,12 @@ class PageTextTests(unittest.TestCase):
         lines = {text.say["key"]: str(text) for entry in entries for text in entry.reasons.values() if say_of(text)}
         self.assertEqual(page_texts("studio", "settingsReason"), {**as_page(SENTENCES), **lines})
 
+    def test_the_notes_of_the_cut_plan_and_of_the_cast(self):
+        from backend_service.storyboard import candidates, cutplan
+
+        self.assertEqual(page_texts("studio", "cutNote"), as_page(cutplan.SENTENCES))
+        self.assertEqual(page_texts("studio", "castNote"), candidates.SENTENCES)
+
     def test_the_busy_computer(self):
         from backend_service.helpers.busy_advice import SENTENCES
 

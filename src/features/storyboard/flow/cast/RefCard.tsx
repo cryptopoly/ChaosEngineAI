@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardProject, StoryboardReference } from "../../../../types";
 import { IN_EVERY_SHOT } from "../../../../types/storyboard";
+import { saidText } from "../../../../utils/saidText";
 import { isEmptyReference, isInEveryShot } from "../../castLock";
 import { ProjectImage } from "../../ProjectMedia";
 import { CandidateModelNote } from "../../WaitingModelHelp";
@@ -142,7 +143,7 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
               </span>
             )}
           </div>
-          {job.price?.note ? <Callout tone="warn">{job.price.note}</Callout> : null}
+          {job.price?.note ? <Callout tone="warn">{saidText("studio:castNote.", job.price.noteSay, job.price.note)}</Callout> : null}
           <div className="flow-refs__actions">
             {/* The same How many control as Style's (review m13). */}
             <CountChips value={count} onChange={setCount} label={t("flow.style.howMany", { defaultValue: "How many" })} />

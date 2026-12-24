@@ -2610,6 +2610,16 @@
       "titleNoSize": "Um rascunho, feito menor que o filme, para você escolher os planos rápido. Escolha este plano para o final para criá-lo no tamanho total."
     }
   },
+  "cutNote": {
+    "beats": "Os cortes caem na batida mais próxima quando há uma por perto; cada plano tem no máximo {cap} s, o clipe mais longo que o modelo de vídeo cria.",
+    "noBeats": "Nenhuma batida foi encontrada, então cada seção é dividida por igual; cada plano tem no máximo {cap} s.",
+    "estimates": "As seções e as batidas da música são estimativas: edite-as e refaça o plano se um corte parecer fora do lugar.",
+    "prompts": "{n, plural, one {O primeiro plano mantém} other {Os primeiros # planos mantêm}} os prompts dos planos que já estão no projeto.",
+    "part": "Só os primeiros {total} s dos {seconds} s da música são cortados."
+  },
+  "castNote": {
+    "styleInWords": "{model} não aceita imagens de referência, então o estilo foi passado só em palavras."
+  },
   "storyProjects": {
     "card": {
       "edited": "editado {when}",

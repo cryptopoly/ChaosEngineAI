@@ -502,7 +502,7 @@ class SelectionTests(_SelectionCase):
             "files": ["Q8_0/Test-35B-A3B-Q8_0-00001-of-00002.gguf", "Q8_0/never-came.gguf", "mmproj-F16.gguf"],
             "before": [Q4, "mmproj-F16.gguf"],
         })
-        self.assertTrue(hub_selection.discard_selection_files(REPO))
+        self.assertTrue(hub_selection.discard_selection_files(self.repo_dir))
         self.assertTrue(old.exists() and kept.exists())
         self.assertFalse(partial.exists())
         self.assertIsNone(hub_selection.read(REPO))

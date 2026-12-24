@@ -144,6 +144,8 @@ def start_download(
             "downloadedGb": 0.0,
             "totalGb": None,
             **(previous or {}),
+            # Of a paused or failed download, what it said; a finished one is a model by now, so look again.
+            "hadModel": previous.get("hadModel") if previous and previous.get("state") != "completed" else None,
             "state": "downloading",
             "error": None,
             **({"file": model_file} if model_file else {}),
@@ -222,6 +224,11 @@ def _start_reserved(
     for stale_repo in [repo, *(c_repo for c_repo, _ in _counted_companions(repo))]:
         prune_stale_partials(_hf_repo_cache_dir(stale_repo))
     downloaded_gb = _bytes_to_gb(_hf_repo_downloaded_bytes(repo))
+    # A model that was complete here before is not this download's: deleting the download leaves it.
+    with state._lock:
+        had_model = (state._downloads.get(repo) or {}).get("hadModel")
+    if had_model is None:
+        had_model = _is_complete(_hf_repo_cache_dir(repo))
 
     def _failed(friendly_error: str) -> dict[str, Any]:
         failed_status = {
@@ -231,6 +238,7 @@ def _start_reserved(
             "downloadedGb": downloaded_gb,
             "totalGb": total_gb,
             "error": friendly_error,
+            "hadModel": had_model,
             **({"file": model_file} if model_file else {}),
         }
         with state._lock:
@@ -353,6 +361,7 @@ def _start_reserved(
         "downloadedGb": downloaded_gb,
         "totalGb": total_gb,
         "error": None,
+        "hadModel": had_model,
         **({"file": selection["file"], "label": selection["label"]} if selection is not None else {}),
     }
     with state._lock:
@@ -808,45 +817,81 @@ def stop_downloads(state: ChaosEngineState) -> None:
         stop_process(process, wait_s=2.0, after_kill_s=1.0)
 
 
-def _removable_dir(repo: str) -> Path:
+def _removable_dir(repo: str, path: str | None = None) -> Path:
+    """The folder of ``repo`` that may be deleted: the one the app loads it from, or the copy at ``path``."""
     try:
-        return removable_repo_dir(_hf_repo_cache_dir(repo))
+        found = removable_repo_dir(Path(path) if path else _hf_repo_cache_dir(repo))
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from None
+    if found.name.lower() != f"models--{repo.replace('/', '--')}".lower():
+        raise HTTPException(status_code=409, detail=f"{path} is not a folder of {repo}, so the app does not delete it.")
+    return found
 
 
-def delete_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
+def _is_complete(repo_dir: Path) -> bool:
+    """Whether a complete model lies in ``repo_dir``, by the library's own check."""
+    from backend_service.helpers.discovery import _detect_broken_library_item
+
+    return repo_dir.is_dir() and not _detect_broken_library_item(repo_dir, "", "HF cache")[0]
+
+
+def _unfinished_copy(repo: str) -> Path | None:
+    """The copy of ``repo`` in a model folder that is not complete, if there is one."""
+    copies = [root / f"models--{repo.replace('/', '--')}" for root in [_hf_hub_cache_root(), *extra_hub_roots()]]
+    return next((copy for copy in copies if copy.is_dir() and not _is_complete(copy)), None)
+
+
+def delete_download(
+    state: ChaosEngineState, repo: str, path: str | None = None, *, keep_complete: bool = False,
+) -> dict[str, Any]:
+    """Delete what is here of ``repo`` and forget its download.
+
+    A repo can lie in several model folders. ``path`` names the copy that goes; without it that is the one the app
+    loads, so the complete one. ``keep_complete`` is for a caller that deletes downloads, never models: a model that
+    was complete before a download that did not finish stays, and a copy that is not complete goes in its place.
+    """
     if not _HF_REPO_PATTERN.match(repo):
         raise HTTPException(
             status_code=400,
             detail="Invalid repo format. Expected 'owner/model-name'.",
         )
 
-    repo_cache_dir = _removable_dir(repo)
+    repo_cache_dir = _removable_dir(repo, path)
     with state._lock:
         current = state._downloads.get(repo)
         process = state._download_processes.get(repo)
+        keep_complete = keep_complete and not path and current is not None and current.get("state") != "completed"
         if current is not None:
             state._download_cancel[repo] = True
 
     stop_process(process, wait_s=KILL_AFTER_S)
 
-    note = hub_selection.read(repo)
+    if keep_complete:
+        had_model = current.get("hadModel")
+        keep_complete = _is_complete(repo_cache_dir) if had_model is None else had_model
+    unfinished = _unfinished_copy(repo) if keep_complete else None
+    if unfinished is not None:
+        repo_cache_dir, keep_complete = _removable_dir(repo, str(unfinished)), False
+    in_use = repo_cache_dir == _hf_repo_cache_dir(repo).resolve()
+    note = hub_selection.read_note(repo_cache_dir)
     with state._lock:
         removed_local_data = False
         try:
             # An unfinished pick beside a model that was already there: remove only what the pick added.
             only_pick = bool(note and hub_selection.missing_files(repo_cache_dir, note)) and (
-                hub_selection.discard_selection_files(repo)
+                hub_selection.discard_selection_files(repo_cache_dir)
             )
             # One that failed before it wrote anything (no connection, a full disk): nothing but its record goes.
             failed = str(current.get("file") or "") if current and current.get("state") == "failed" else ""
             only_record = bool(failed) and not only_pick and hub_selection.never_started(repo_cache_dir, failed)
+            if keep_complete and not only_pick:
+                only_record = True
+                hub_selection.remove_partials(repo_cache_dir)
             if only_record:
                 pass
             elif only_pick:
                 removed_local_data = True
-            else:
+            elif in_use:
                 unload_repo_from_runtimes(state, repo, repo_cache_dir)
             if not (only_pick or only_record) and repo_cache_dir.exists():
                 import shutil as _shutil

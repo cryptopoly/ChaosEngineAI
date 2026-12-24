@@ -401,6 +401,11 @@ class DownloadModelRequest(BaseModel):
     file: str | None = Field(default=None, min_length=1, max_length=512)
 
 
+class DeleteDownloadRequest(DownloadModelRequest):
+    # The copy to delete, when the repo lies in several model folders.
+    path: str | None = Field(default=None, min_length=1, max_length=4096)
+
+
 class ImageGenerationRequest(BaseModel):
     modelId: str = Field(min_length=1, max_length=256)
     prompt: str = Field(min_length=1, max_length=4000)

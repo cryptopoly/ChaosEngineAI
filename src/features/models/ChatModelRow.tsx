@@ -18,6 +18,7 @@ import {
   ModelCard,
   ModelDetailList,
   ModelDownloadControls,
+  confirmAndDelete,
   confirmAndDeleteDownload,
   fitLabel,
   type ModelLaunchAction,
@@ -50,7 +51,8 @@ export interface ChatModelRowProps {
   onLinkToSharedFolder: (path: string, repo?: string) => void;
   onDownloadModel: (repo: string, file?: string) => void;
   onCancelModelDownload: (repo: string) => void;
-  onDeleteModelDownload: (repo: string) => void;
+  /** ``path``: the folder of the row, when the repository can lie in several model folders. */
+  onDeleteModelDownload: (repo: string, path?: string) => void;
   onDeleteModel: (item: LibraryItem) => void;
   onPrepareCatalogConversion: (variant: ModelVariant) => void;
   onOpenModelSelector: (action: ChatLaunchAction, preselectedKey?: string) => void;
@@ -347,8 +349,8 @@ export function ChatModelRow(props: ChatModelRowProps) {
     });
   }
   if (item) menu.push({ id: "reveal", icon: "reveal", label: fileRevealLabel, onClick: () => onRevealPath(item.path) });
-  // A copy that was cut off goes as its own folder: by repository the complete copy in another model folder could go.
-  const cutOff = source.downloadInferred && status.state === "paused" ? item : null;
+  // A copy that is not complete goes as its own folder: by repository the complete copy in another model folder could go.
+  const ownFolder = Boolean(item?.broken) && source.sourceKind === "HF cache";
 
   const actions = (
     <ModelDownloadControls
@@ -363,8 +365,8 @@ export function ChatModelRow(props: ChatModelRowProps) {
       }
       onPause={() => onCancelModelDownload(transferRepo)}
       onCancel={() =>
-        cutOff
-          ? onDeleteModel(cutOff)
+        ownFolder
+          ? void confirmAndDelete(entry, (folder) => onDeleteModelDownload(transferRepo, folder))
           : void confirmAndDeleteDownload(entry.name, download?.downloadedGb, () => onDeleteModelDownload(transferRepo))
       }
       onDeleteModel={item ? () => onDeleteModel(item) : undefined}

@@ -97,7 +97,7 @@ export function ChatModelsView({ ctx }: { ctx: AppTabContext }) {
       }}
       onDownloadModel={(repo, file) => void handleDownloadModel(repo, file)}
       onCancelModelDownload={(repo) => void handleCancelModelDownload(repo)}
-      onDeleteModelDownload={(repo) => void handleDeleteModelDownload(repo)}
+      onDeleteModelDownload={(repo, path) => void handleDeleteModelDownload(repo, path)}
       onDeleteModel={(item) => void handleDeleteModel(item)}
       onPrepareCatalogConversion={prepareCatalogConversion}
       onOpenModelSelector={openModelSelector}

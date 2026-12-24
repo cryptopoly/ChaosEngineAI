@@ -95,7 +95,7 @@ export interface ChatModelsPageProps {
   /** Pause. */
   onCancelModelDownload: (repo: string) => void;
   /** Cancel an in-flight download or delete a paused / failed one. */
-  onDeleteModelDownload: (repo: string) => void;
+  onDeleteModelDownload: (repo: string, path?: string) => void;
   /** Delete local files; the handler asks for confirmation. */
   onDeleteModel: (item: LibraryItem) => void;
   onPrepareCatalogConversion: (variant: ModelVariant) => void;

@@ -9,6 +9,15 @@ import { buildChatEntries } from "../../../components/models/adapters/chat";
 import { makeLibraryItem } from "../../../components/models/__tests__/chatFixtures";
 import { ChatModelRow } from "../ChatModelRow";
 
+const asked = vi.hoisted(() => ({ answer: true, messages: [] as string[] }));
+vi.mock("../../../utils/appConfirm", async (original) => ({
+  ...(await original<typeof import("../../../utils/appConfirm")>()),
+  appConfirmAction: (message: string) => {
+    asked.messages.push(message);
+    return Promise.resolve(asked.answer);
+  },
+}));
+
 const drawn = vi.hoisted(() => ({ controls: [] as ModelDownloadControlsProps[] }));
 vi.mock("../../../components/models", async (original) => ({
   ...(await original<typeof import("../../../components/models")>()),
@@ -60,27 +69,67 @@ function controlsOf(items: LibraryItem[], shown: LibraryItem, downloads: Record<
 describe("deleting from the row of a copy that is not complete", () => {
   beforeEach(() => {
     drawn.controls.length = 0;
+    asked.messages.length = 0;
+    asked.answer = true;
   });
+  const known = (state: DownloadStatus["state"]): Record<string, DownloadStatus> => ({
+    [REPO]: { repo: REPO, state, progress: 0.2, downloadedGb: 0.2, totalGb: 1, error: state === "failed" ? "No connection" : null },
+  });
+  /** What a click on the delete item did once its question was answered. */
+  const settled = () => new Promise((resolve) => setTimeout(resolve));
 
-  for (const [what, reason, state] of [["a stub without weights", STUB, "broken"], ["a copy that was cut off", CUT_OFF, "paused"]] as const) {
-    for (const [here, there] of [["/cache/hub", "/library"], ["/library", "/cache/hub"]]) {
-      it(`deletes the folder of ${what} in ${here}, not the repository, which is complete in ${there}`, () => {
+  for (const [here, there] of [["/cache/hub", "/library"], ["/library", "/cache/hub"]]) {
+    it(`deletes the folder of a stub in ${here}, not the repository, which is complete in ${there}`, () => {
+      const broken = copy(here, STUB);
+      const row = controlsOf([broken, copy(there, null)], broken);
+      expect(row.state).toBe("broken");
+      row.remove?.();
+      expect(row.onDeleteModelDownload).not.toHaveBeenCalled();
+      expect(row.onDeleteModel.mock.calls).toEqual([[broken]]);
+    });
+
+    // Retry on such a copy that fails, is paused or runs: the copies share one download record.
+    for (const [what, reason, record, state] of [
+      ["a stub whose Retry failed", STUB, "failed", "failed"],
+      ["a stub whose Retry was paused", STUB, "cancelled", "paused"],
+      ["a stub whose Retry runs", STUB, "downloading", "downloading"],
+      ["a copy that was cut off", CUT_OFF, null, "paused"],
+      ["a cut-off copy whose Resume failed", CUT_OFF, "failed", "failed"],
+    ] as const) {
+      it(`${what} in ${here}: asks, names that folder and deletes it, not the complete copy in ${there}`, async () => {
         const broken = copy(here, reason);
-        const row = controlsOf([broken, copy(there, null)], broken);
+        const row = controlsOf([broken, copy(there, null)], broken, record ? known(record) : {});
         expect(row.state).toBe(state);
         row.remove?.();
-        expect(row.onDeleteModelDownload).not.toHaveBeenCalled();
-        expect(row.onDeleteModel.mock.calls).toEqual([[broken]]);
+        await settled();
+        expect(asked.messages).toHaveLength(1);
+        expect(asked.messages[0]).toContain(broken.path);
+        expect(row.onDeleteModelDownload.mock.calls).toEqual([[REPO, broken.path]]);
+        expect(row.onDeleteModel).not.toHaveBeenCalled();
       });
     }
   }
 
-  it("deletes a download the app knows by its repository", () => {
-    const partial = copy("/cache/hub", CUT_OFF);
-    const known: DownloadStatus = { repo: REPO, state: "cancelled", progress: 0.2, downloadedGb: 0.2, totalGb: 1, error: null };
-    const row = controlsOf([partial], partial, { [REPO]: known });
+  it("deletes nothing when the question is answered with no", async () => {
+    asked.answer = false;
+    const broken = copy("/cache/hub", STUB);
+    const row = controlsOf([broken], broken, known("failed"));
     row.remove?.();
-    expect(row.onDeleteModelDownload.mock.calls).toEqual([[REPO]]);
-    expect(row.onDeleteModel).not.toHaveBeenCalled();
+    await settled();
+    expect(asked.messages).toHaveLength(1);
+    expect(row.onDeleteModelDownload).not.toHaveBeenCalled();
+  });
+
+  it("names no folder for a download on the row of a complete copy, or of a folder that is no Hugging Face cache", async () => {
+    // The backend then deletes what the download left and keeps a complete copy.
+    const complete = copy("/library", null);
+    const plain = { ...copy("/library", "MLX directory missing model.safetensors"), path: `/library/${REPO}`, sourceKind: "Directory" };
+    for (const [item, state] of [[complete, "cancelled"], [plain, "failed"]] as const) {
+      drawn.controls.length = 0;
+      const row = controlsOf([item], item, known(state));
+      row.remove?.();
+      await settled();
+      expect(row.onDeleteModelDownload.mock.calls).toEqual([[REPO]]);
+    }
   });
 });

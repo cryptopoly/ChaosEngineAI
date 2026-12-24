@@ -89,8 +89,6 @@ export interface ChatRowSource {
   /** The download shown on this row (live, or inferred from a partial
    * Hugging Face cache entry). */
   download: DownloadStatus | null;
-  /** That download is only read off this row's own partial files: the app knows none of this repository. */
-  downloadInferred: boolean;
   /** Persisted favourite id (the old My Models rule). */
   favoriteRef: string | null;
   /** Key for the launch modal: ``library:<path>`` or ``catalog:<id>``. */
@@ -485,10 +483,10 @@ export function buildChatEntries(
     const item = mergedItemOf.get(variant) ?? null;
     const ownRepo = item ? libraryItemRepo(item) : null;
     if (ownRepo) shownRepos.add(ownRepo.toLowerCase());
-    const known =
+    const download =
       downloadFor(variant.repo) ??
-      (ownRepo && ownRepo.toLowerCase() !== variant.repo.toLowerCase() ? downloadFor(ownRepo) : null);
-    const download = known ?? (item ? inferredPartialDownload(item, ownRepo ?? variant.repo, variant.sizeGb) : null);
+      (ownRepo && ownRepo.toLowerCase() !== variant.repo.toLowerCase() ? downloadFor(ownRepo) : null) ??
+      (item ? inferredPartialDownload(item, ownRepo ?? variant.repo, variant.sizeGb) : null);
     const partial = unfinishedGguf(item, download);
     const displayFormat = partial ? "GGUF" : item ? libraryItemFormat(item, variant) : variant.format;
     const displayQuantization = partial?.label ?? (item ? libraryItemQuantization(item, variant) : variant.quantization);
@@ -546,7 +544,6 @@ export function buildChatEntries(
         compressedGb,
         modifiedAt: item ? parseModified(item.lastModified) : null,
         download,
-        downloadInferred: download !== known,
         favoriteRef: item ? chatFavoriteRef(item, variant) : null,
         launchKey: item ? `library:${item.path}` : `catalog:${variant.id}`,
         canConvert: variant.launchMode === "convert",
@@ -565,8 +562,9 @@ export function buildChatEntries(
     // A download of a catalog repo shows on that catalog row only.
     const ownsDownload = Boolean(ownRepo && !catalogRepos.has(ownRepo.toLowerCase()));
     if (ownRepo && ownsDownload) shownRepos.add(ownRepo.toLowerCase());
-    const known = ownsDownload ? downloadFor(ownRepo) : null;
-    const download = known ?? inferredPartialDownload(item, ownRepo, matched?.sizeGb);
+    const download =
+      (ownsDownload ? downloadFor(ownRepo) : null) ??
+      inferredPartialDownload(item, ownRepo, matched?.sizeGb);
     const partial = unfinishedGguf(item, download);
     const displayFormat = partial ? "GGUF" : libraryItemFormat(item, matched);
     const displayQuantization = partial?.label ?? libraryItemQuantization(item, matched);
@@ -614,7 +612,6 @@ export function buildChatEntries(
         compressedGb: estimateLibraryItemCompressedGb(item, matched),
         modifiedAt: parseModified(item.lastModified),
         download,
-        downloadInferred: download !== known,
         favoriteRef: chatFavoriteRef(item, matched),
         launchKey: `library:${item.path}`,
         canConvert: false,
@@ -686,7 +683,6 @@ export function buildChatEntries(
         compressedGb: null,
         modifiedAt: now,
         download,
-        downloadInferred: false,
         favoriteRef: null,
         launchKey: null,
         canConvert: false,

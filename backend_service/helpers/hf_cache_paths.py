@@ -142,7 +142,7 @@ def _hf_repo_cache_dir(repo_id: str) -> Path:
 
 
 def removable_repo_dir(repo_dir: Path) -> Path:
-    """``repo_dir`` resolved, once it is proved to be one repo's own folder, directly in a model folder of this app.
+    """``repo_dir`` resolved, once it is proved to be one repo's own folder, inside a model folder of this app.
 
     Everything that removes a repo asks here first. ``ValueError`` for a link (what it leads to is not ours to delete),
     for a model folder itself, and for any other place.
@@ -150,7 +150,8 @@ def removable_repo_dir(repo_dir: Path) -> Path:
     real = repo_dir.resolve()
     roots = {os.path.normcase(root.resolve()) for root in [_hf_hub_cache_root(), *extra_hub_roots()]}
     is_link = os.path.normcase(real) != os.path.normcase(repo_dir.parent.resolve() / repo_dir.name)
-    if is_link or os.path.normcase(real.parent) not in roots or not real.name.startswith("models--"):
+    inside = any(os.path.normcase(parent) in roots for parent in real.parents)
+    if is_link or not inside or not real.name.startswith("models--"):
         raise ValueError(
             f"{repo_dir} {'is a link to another folder' if is_link else 'is not a folder of one model'}, so the app does "
             "not delete it. Delete it in your file manager."

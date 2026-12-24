@@ -255,18 +255,22 @@ test.describe("Chat: two copies of one model, one of them not complete", () => {
     await request.patch(`${API_BASE}/api/settings`, { headers: auth, data: { modelDirectories: before } });
   });
 
+  const bothListed = (page: Page) => expect.poll(async () => {
+    await page.request.post(`${API_BASE}/api/models/rescan`, { headers: auth }).catch(() => undefined);
+    const seen = await (await page.request.get(`${API_BASE}/api/workspace`, { headers: auth })).json();
+    return seen.library.filter((one: { path: string }) => one.path.endsWith(folder)).length;
+  }, { timeout: 30_000 }).toBe(2);
+  const rowOf = (page: Page, root: string) =>
+    page.locator(`[data-model-id*="${path.basename(root)}/${folder}"], [data-model-id*="${path.basename(root)}\\\\${folder}"]`);
+
   for (const [kind, item] of [["stub", "Delete model"], ["cutOff", "Delete download"]] as const) {
     for (const [here, there] of [[cache, library], [library, cache]]) {
       test(`${item} on a ${kind} copy in ${path.basename(here)} asks, and the complete copy in ${path.basename(there)} stays`, async ({ page }) => {
         files[kind](here);
         files.complete(there);
-        await expect.poll(async () => {
-          await page.request.post(`${API_BASE}/api/models/rescan`, { headers: auth }).catch(() => undefined);
-          const seen = await (await page.request.get(`${API_BASE}/api/workspace`, { headers: auth })).json();
-          return seen.library.filter((one: { path: string }) => one.path.endsWith(folder)).length;
-        }, { timeout: 30_000 }).toBe(2);
+        await bothListed(page);
         await goTo(page, "Chat", "Models");
-        const row = page.locator(`[data-model-id*="${path.basename(here)}/${folder}"], [data-model-id*="${path.basename(here)}\\\\${folder}"]`);
+        const row = rowOf(page, here);
         await expect(row).toHaveCount(1);
         const remove = await rowMenuItem(row, /^Delete/);
         await expect(remove).toHaveCount(1);
@@ -275,6 +279,39 @@ test.describe("Chat: two copies of one model, one of them not complete", () => {
         expect(await answerAppConfirm(page, true)).toContain(path.join(path.basename(here), folder));
         await expect.poll(() => existsSync(path.join(here, folder))).toBe(false);
         expect(existsSync(path.join(there, folder, "snapshots", "rev", "model.safetensors"))).toBe(true);
+        await expect(row).toHaveCount(0);
+      });
+    }
+  }
+
+  // Retry on the copy that is not complete makes a download the app knows, and both copies share its record. Only that
+  // record is a stand-in, so nothing asks Hugging Face; the files and what deletes them are real.
+  for (const [kind, action] of [["stub", "retry"], ["cutOff", "resume"]] as const) {
+    for (const [here, there] of [[cache, library], [library, cache]]) {
+      test(`Delete download after a failed Retry on a ${kind} copy in ${path.basename(here)} asks, and the complete copy in ${path.basename(there)} stays`, async ({ page }) => {
+        files[kind](here);
+        files.complete(there);
+        await bothListed(page);
+        let downloads: object[] = [];
+        await page.route("**/api/models/download", async (route) => {
+          downloads = [{ repo: route.request().postDataJSON().repo, state: "failed", progress: 0, downloadedGb: 0, totalGb: 1, error: "Hugging Face refused it." }];
+          await route.fulfill({ json: { download: downloads[0] } });
+        });
+        await page.route("**/api/models/download/status", (route) => route.fulfill({ json: { downloads } }));
+        await page.route("**/api/models/download/delete", (route) => {
+          downloads = [];
+          return route.continue();
+        });
+        await goTo(page, "Chat", "Models");
+        const row = rowOf(page, here);
+        await button(row, action).click();
+        await expect(row).toContainText("Hugging Face refused it.");
+        await askToDelete(page, row);
+        expect(await answerAppConfirm(page, true)).toContain(path.join(path.basename(here), folder));
+        await expect.poll(() => existsSync(path.join(here, folder))).toBe(false);
+        expect(existsSync(path.join(there, folder, "snapshots", "rev", "model.safetensors"))).toBe(true);
+        await expect(row).toHaveCount(0);
+        await expect(rowOf(page, there)).toHaveCount(1);
       });
     }
   }

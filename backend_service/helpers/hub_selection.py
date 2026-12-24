@@ -196,14 +196,13 @@ def preferred_model_file(directory: Path, model_files: list[Path]) -> Path | Non
     return None
 
 
-def discard_selection_files(repo: str) -> bool:
+def discard_selection_files(repo_dir: Path) -> bool:
     """Remove only what the picked download added, when the repo holds another model that was there before.
 
     True when it did that, False when the whole repo is this download and may be deleted.
     """
     from backend_service.helpers.hub_quants import is_model_file
 
-    repo_dir = _hf_repo_cache_dir(repo)
     note = read_note(repo_dir)
     if note is None:
         return False
@@ -211,8 +210,8 @@ def discard_selection_files(repo: str) -> bool:
     if not any(is_model_file(name) for name in kept):
         return False
     _remove_files(repo_dir, [name for name in note["files"] if name not in kept])
-    _remove_partials(repo_dir)
-    forget(repo)
+    remove_partials(repo_dir)
+    (repo_dir / NOTE_NAME).unlink(missing_ok=True)
     return True
 
 
@@ -234,7 +233,7 @@ def discard_model_file(repo: str, model_file: str, *, partials: bool) -> bool:
     note = read_note(repo_dir)
     removed = _remove_files(repo_dir, [model_file])
     if partials:
-        _remove_partials(repo_dir)
+        remove_partials(repo_dir)
     if note is not None and note["file"] == model_file:
         forget(repo)
     if read_note(repo_dir) is None and not any(others_in(repo_dir, model_file)) and not any((repo_dir / "blobs").glob("*.incomplete")):
@@ -267,7 +266,7 @@ def _remove_files(repo_dir: Path, names: list[str]) -> bool:
     return removed
 
 
-def _remove_partials(repo_dir: Path) -> None:
+def remove_partials(repo_dir: Path) -> None:
     if not holds_its_own(repo_dir, repo_dir / "blobs"):
         return
     for partial in (repo_dir / "blobs").glob("*.incomplete"):

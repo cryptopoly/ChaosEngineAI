@@ -16,6 +16,7 @@ from backend_service.models import (
     ConvertModelRequest,
     RevealPathRequest,
     DeleteModelRequest,
+    DeleteDownloadRequest,
     DownloadModelRequest,
 )
 from backend_service.helpers.discovery import (
@@ -350,9 +351,10 @@ def cancel_download(request: Request, body: DownloadModelRequest) -> dict[str, A
 
 
 @router.post("/api/models/download/delete")
-def delete_download(request: Request, body: DownloadModelRequest) -> dict[str, Any]:
+def delete_download(request: Request, body: DeleteDownloadRequest) -> dict[str, Any]:
+    """Downloads only: the chat page deletes a complete model by its path (``/api/models/delete``)."""
     state = request.app.state.chaosengine
-    return {"result": state.delete_download(body.repo)}
+    return {"result": state.delete_download(body.repo, body.path, keep_complete=True)}
 
 
 @router.get("/api/models/hub-files")

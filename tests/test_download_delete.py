@@ -3,13 +3,16 @@ not the model folder itself and not its parent."""
 from __future__ import annotations
 
 import os
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from fastapi import HTTPException
+from fastapi.testclient import TestClient
 
+from backend_service.app import create_app
 from backend_service.helpers import hub_selection
 from backend_service.helpers.hf_cache_paths import prune_stale_partials, publish_model_directories, removable_repo_dir
 from backend_service.state import ChaosEngineState
@@ -43,6 +46,7 @@ class DeleteTests(unittest.TestCase):
             benchmarks_path=self.root / "benchmarks.json", chat_sessions_path=self.root / "chats.json",
         )
         publish_model_directories([{"path": str(self.library)}])
+        self.client: TestClient | None = None
 
     def _link(self, at: Path, to: Path) -> None:
         at.parent.mkdir(parents=True, exist_ok=True)
@@ -116,10 +120,98 @@ class DeleteTests(unittest.TestCase):
         self._link(repo_dir / "blobs", self.root / "elsewhere")
         self.assertEqual(prune_stale_partials(repo_dir), 0)
         self.assertFalse(hub_selection._remove_files(repo_dir, ["sub/big.gguf", "../../../../documents/letter.txt"]))
-        hub_selection._remove_partials(repo_dir)
+        hub_selection.remove_partials(repo_dir)
         self.assertTrue(partial.exists() and kept.exists() and self.other.exists())
         self.assertTrue((self.root / "elsewhere" / "sub" / "big.gguf").exists())
         self.assertTrue(hub_selection._remove_files(repo_dir, ["own.gguf"]))
+
+    # -- several copies of one repository ------------------------------------------------------------------------
+
+    def _copy(self, root: Path, kind: str) -> Path:
+        """A new copy of the model: ``complete``, ``stub`` (its settings only) or ``cut-off``."""
+        shutil.rmtree(root / NAME, ignore_errors=True)
+        _put(root / NAME / "snapshots" / "rev" / "config.json")
+        if kind == "complete":
+            _put(root / NAME / "snapshots" / "rev" / "model.safetensors")
+        if kind == "cut-off":
+            _put(root / NAME / "blobs" / "abc.1.incomplete")
+        return root / NAME
+
+    def _known(self, state: str, **more: object) -> None:
+        self.state._downloads[REPO] = {
+            "repo": REPO, "state": state, "progress": 0.0, "downloadedGb": 0.1, "totalGb": 1.0, "error": None, **more,
+        }
+
+    def _ask(self, **body: str):
+        if self.client is None:
+            self.client = TestClient(create_app(state=self.state, api_token="token"), base_url="http://127.0.0.1")
+        return self.client.post("/api/models/download/delete", json={"repo": REPO, **body}, headers={"Authorization": "Bearer token"})
+
+    def test_a_row_deletes_its_own_copy_and_the_record_never_the_complete_copy(self) -> None:
+        for kind in ("stub", "cut-off"):
+            for known in ("failed", "cancelled", "downloading", None):
+                for here, there in ((self.hub, self.library), (self.library, self.hub)):
+                    with self.subTest(kind=kind, known=known, here=here.name):
+                        own, other = self._copy(here, kind), self._copy(there, "complete")
+                        if known:
+                            self._known(known)
+                        answer = self._ask(path=str(own))
+                        self.assertEqual(answer.json()["result"]["state"], "deleted")
+                        self.assertFalse(own.exists())
+                        self.assertTrue((other / "snapshots" / "rev" / "model.safetensors").exists())
+                        self.assertEqual(self.state.download_status(), [])
+
+    def test_of_two_copies_that_are_not_complete_the_one_of_the_row_goes(self) -> None:
+        for here, there in ((self.hub, self.library), (self.library, self.hub)):
+            with self.subTest(here=here.name):
+                own, other = self._copy(here, "cut-off"), self._copy(there, "cut-off")
+                self._known("failed")
+                self._ask(path=str(own))
+                self.assertFalse(own.exists())
+                self.assertTrue((other / "blobs" / "abc.1.incomplete").exists())
+
+    def test_without_a_folder_an_unfinished_download_never_takes_a_complete_copy(self) -> None:
+        # The search results, the details window and the command line name the repository only.
+        for known in ("failed", "cancelled", "downloading"):
+            for here, there in ((self.hub, self.library), (self.library, self.hub)):
+                with self.subTest(known=known, here=here.name):
+                    own, other = self._copy(here, "stub"), self._copy(there, "complete")
+                    self._known(known)
+                    self.assertEqual(self._ask().json()["result"]["state"], "deleted")
+                    self.assertFalse(own.exists())
+                    # The complete one alone: only the record and what the download began go.
+                    partial = _put(other / "blobs" / "new.1.incomplete")
+                    self._known(known)
+                    self.assertEqual(self._ask().json()["result"]["state"], "deleted")
+                    self.assertFalse(partial.exists())
+                    self.assertTrue((other / "snapshots" / "rev" / "model.safetensors").exists())
+                    self.assertEqual(self.state.download_status(), [])
+
+    def test_a_copy_that_is_deleted_ends_no_model_that_runs_from_the_other(self) -> None:
+        own, other = self._copy(self.hub, "stub"), self._copy(self.library, "complete")
+        self.state.runtime = mock.Mock(loaded_model=mock.Mock(ref=REPO, path=str(other)), _warm_pool={})
+        self._known("failed")
+        self._ask(path=str(own))
+        self.state.runtime.unload_model.assert_not_called()
+
+    def test_a_copy_in_a_folder_below_a_model_folder_goes(self) -> None:
+        own = self._copy(self.library / "by-hand" / "chat", "cut-off")
+        self.assertEqual(self._ask(path=str(own)).status_code, 200)
+        self.assertFalse(own.exists())
+        self.assertTrue((self.library / "by-hand" / "chat").exists())
+
+    def test_a_path_that_is_not_a_copy_of_that_model_in_a_model_folder_is_refused(self) -> None:
+        beside = self._copy(self.root / "beside", "stub")
+        another = _put(self.library / "models--org--other" / "snapshots" / "rev" / "model.safetensors")
+        self._link(self.library / NAME, beside)
+        self._known("failed")
+        for path in (beside, self.library / NAME, self.hub, self.hub.parent, self.root, self.library, self.other.parent,
+                     self.library / "models--org--other", self.library / "models--org--other" / "snapshots",
+                     f"{self.library}/x/../../beside/{NAME}", NAME, "."):
+            with self.subTest(path=str(path)):
+                self.assertEqual(self._ask(path=str(path)).status_code, 409)
+        self.assertTrue(beside.exists() and another.exists() and self.other.exists())
+        self.assertEqual(len(self.state.download_status()), 1)
 
 
 if __name__ == "__main__":

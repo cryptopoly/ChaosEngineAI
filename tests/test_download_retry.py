@@ -5,6 +5,7 @@ The download process is the real one, against a Hub of our own on 127.0.0.1; no 
 from __future__ import annotations
 
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -149,6 +150,61 @@ class RetryTests(unittest.TestCase):
                 self.assertEqual(self._record()["state"], "failed")
                 self.hub.refuse.clear()
                 self.state.delete_download(REPO)
+
+    def test_a_retry_beside_a_complete_copy_leaves_that_copy_however_it_ends(self) -> None:
+        # The repository is complete in another model folder, and the download goes there: that is where the app loads it.
+        library = self.cache.parent / "library"
+        complete = library / "models--acme--Tiny-Chat" / "snapshots" / "before" / "model.safetensors"
+        complete.parent.mkdir(parents=True)
+        complete.write_bytes(b"the person's own")
+        with mock.patch.dict(os.environ, {"CHAOSENGINE_EXTRA_HUB_DIRS": str(library)}):
+            for ending in ("refused", "running", "paused"):
+                for names_its_folder in (True, False):
+                    with self.subTest(ending=ending, names_its_folder=names_its_folder):
+                        self._one_file_from_before()
+                        stub = self.cache / "models--acme--Tiny-Chat"
+                        if ending == "refused":
+                            self.hub.refuse[REPO] = 401
+                            self.state.start_download(REPO)
+                            self._wait(lambda: self._record()["state"] == "failed", "the refusal")
+                            self.hub.refuse.clear()
+                        else:
+                            self.hub.hold_after = 40 * MB
+                            self.state.start_download(REPO)
+                            self._wait(lambda: partial_bytes(library) >= 40 * MB, "the first part")
+                            if ending == "paused":
+                                self.state.cancel_download(REPO)
+                        folder = {"path": str(stub)} if names_its_folder else {}
+                        self.assertEqual(self.state.delete_download(REPO, **folder, keep_complete=True)["state"], "deleted")
+                        self.assertFalse(stub.exists())
+                        self.assertEqual(complete.read_bytes(), b"the person's own")
+                        self.assertEqual(self.state._downloads, {})
+                        self.assertEqual(self.state._download_processes, {})
+                        shutil.rmtree(complete.parents[2] / "blobs", ignore_errors=True)
+
+    def test_a_cancelled_download_takes_what_it_fetched_and_leaves_a_model_from_before(self) -> None:
+        # Two weight files without an index: once the first is here, the folder reads as a complete model.
+        self.hub.repos[REPO] = {"config.json": b"{}", "model.safetensors": b"small", "more.safetensors": self.weights}
+        folder = self.cache / "models--acme--Tiny-Chat"
+        self.hub.hold_after = 40 * MB
+        for pause in (False, True):
+            with self.subTest(pause=pause):
+                self.state.start_download(REPO)
+                self._wait(lambda: partial_bytes(self.cache) >= 40 * MB and any(folder.glob("snapshots/*/model.safetensors")), "the first file")
+                if pause:  # what a resumed download fetched before is its own as well
+                    self.state.cancel_download(REPO)
+                    self.state.start_download(REPO)
+                self.assertEqual(self.state.delete_download(REPO, keep_complete=True)["state"], "deleted")
+                self.assertFalse(folder.exists())
+        before = folder / "snapshots" / "before" / "model.safetensors"
+        before.parent.mkdir(parents=True)
+        before.write_bytes(b"the person's own")
+        self.state.start_download(REPO)
+        self._wait(lambda: partial_bytes(self.cache) >= 40 * MB, "the first part")
+        self.assertEqual(self.state.delete_download(REPO, keep_complete=True)["state"], "deleted")
+        self.assertEqual(before.read_bytes(), b"the person's own")
+        self.assertEqual(partial_bytes(self.cache), 0)
+        self.assertEqual(self.state._downloads, {})
 
     def test_the_backend_takes_its_download_processes_along(self) -> None:
         self.hub.hold_after = 40 * MB

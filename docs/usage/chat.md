@@ -16,8 +16,8 @@ Downloads work the same on every **Models** page:
 - When the connection drops, the download says so and tries again by itself for some minutes. **Pause** keeps what is
   there, also over a restart, and **Resume** goes on from it. On **Voice > Models**, **Cancel download** does the same.
 - **Delete download** under the three dots removes a download that is not finished. Above 1 GB it asks first.
-- A model marked as broken has **Delete model** instead. It asks, and removes the folder it names and nothing else, so a
-  second copy in another model folder stays.
+- A model marked as broken has **Delete model** instead. In **Chat > Models** both ask when they remove a folder from your
+  model folders. They remove the folder they name and nothing else, so a complete copy in another model folder stays.
 
 ## Load a model
 

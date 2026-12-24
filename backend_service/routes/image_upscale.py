@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from backend_service.catalog.image_upscale_models import UPSCALE_REPO, upscale_variant
 from backend_service.i18n import localized_detail
+from backend_service.models import RunId
 from backend_service.progress import GenerationCancelled
 
 router = APIRouter()
@@ -37,6 +38,7 @@ class ImageUpscaleRequest(BaseModel):
     artifactId: str | None = Field(default=None, max_length=128)
     path: str | None = Field(default=None, max_length=4096)
     scale: Literal[2, 4] = 2
+    runId: RunId | None = None
 
     @model_validator(mode="after")
     def _one_source(self) -> "ImageUpscaleRequest":
@@ -81,7 +83,7 @@ def upscale_image(request: Request, body: ImageUpscaleRequest) -> dict[str, Any]
     from backend_service.helpers.job_queue import HEAVY_JOBS  # noqa: PLC0415
 
     try:
-        with HEAVY_JOBS.slot("image", "ui", _variant()["id"]):
+        with HEAVY_JOBS.slot("image", "ui", _variant()["id"], run_id=body.runId):
             return _upscale_locked(request, body)
     except GenerationCancelled:
         request.app.state.chaosengine.add_log("images", "info", "Image upscale cancelled by user.")

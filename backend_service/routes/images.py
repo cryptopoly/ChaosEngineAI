@@ -15,6 +15,7 @@ from backend_service.models import (
     ImageGenerationRequest,
     ImageRuntimePreloadRequest,
     ImageRuntimeUnloadRequest,
+    RunCancelRequest,
 )
 from backend_service.helpers.fit import annotate_variants
 from backend_service.helpers.images import (
@@ -130,12 +131,12 @@ def image_generation_progress() -> dict[str, Any]:
     """
     from backend_service.helpers.job_queue import HEAVY_JOBS
 
-    return {"progress": {**IMAGE_PROGRESS.snapshot(), "queue": HEAVY_JOBS.queue_state("image")}}
+    return {"progress": {**IMAGE_PROGRESS.snapshot(), **HEAVY_JOBS.run_state("image")}}
 
 
 @router.post("/api/images/cancel")
-def cancel_image_generation(request: Request) -> dict[str, Any]:
-    """Signal the running image generation to abort at the next step.
+def cancel_image_generation(request: Request, body: RunCancelRequest | None = None) -> dict[str, Any]:
+    """Signal the running image generation to abort at the next step, or with a ``runId`` only that run.
 
     Returns ``{"cancelled": true}`` when a run was in flight and received
     the signal, ``{"cancelled": false}`` when nothing was running (treated
@@ -147,7 +148,7 @@ def cancel_image_generation(request: Request) -> dict[str, Any]:
     from backend_service.helpers.job_queue import HEAVY_JOBS
 
     state = request.app.state.chaosengine
-    signalled = HEAVY_JOBS.cancel_studio("image", IMAGE_PROGRESS.request_cancel)
+    signalled = HEAVY_JOBS.cancel_studio("image", IMAGE_PROGRESS.request_cancel, body.runId if body else None)
     if signalled:
         state.add_log("images", "info", "Cancel signal sent to running image generation.")
     return {"cancelled": signalled}
@@ -323,7 +324,7 @@ def generate_image(request: Request, body: ImageGenerationRequest) -> dict[str, 
     from backend_service.helpers.job_queue import HEAVY_JOBS
 
     try:
-        with HEAVY_JOBS.slot("image", "ui", body.modelId):
+        with HEAVY_JOBS.slot("image", "ui", body.modelId, run_id=body.runId):
             return _generate_image_locked(request, body)
     except GenerationCancelled:
         raise HTTPException(status_code=409, detail=localized_detail(request, "cancelled")) from None
@@ -452,9 +453,12 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
             f"(avail={available_gb:.1f} GB, pressure={pressure_percent:.0f}%).",
         )
         raise HTTPException(status_code=503, detail={**localized_detail(request, refusal["message"]), "say": refusal["say"]})
+    from backend_service.helpers.job_queue import HEAVY_JOBS
     from backend_service.image_runtime import CpuLoadRefused, ImageRuntimeUnavailableError
 
     try:
+        if HEAVY_JOBS.stop_wanted("image"):  # Cancel came while memory was being freed: load nothing
+            raise GenerationCancelled("cancelled")
         artifacts, runtime = _generate_image_artifacts(body, variant, state.image_runtime)
     except GenerationCancelled:
         stalled = IMAGE_PROGRESS.stall_message()

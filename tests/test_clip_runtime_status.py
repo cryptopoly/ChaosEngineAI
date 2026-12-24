@@ -12,6 +12,7 @@ from unittest import mock
 
 import backend_service.video_runtime as video_runtime
 from backend_service import lipsync_runtime
+from backend_service.helpers.hardware_class import HardwareClass
 from tests.test_video_routes import make_client, restore_env
 
 DIFFUSERS = "Lightricks/LTX-Video"
@@ -21,6 +22,12 @@ MLX_VIDEO = "prince-canuma/LTX-2-distilled"
 SDCPP = "leejet/MiniMax-H3-GGUF~fl2va-pruned-q4km"
 ENGINES = {DIFFUSERS: "diffusers", LTX2_MLX: "ltx2-mlx", MLX_VIDEO: "mlx-video", SDCPP: "sd.cpp"}
 MEMORY_GB = 47.5  # what the app reads for this computer; a stand-in engine does not know it
+
+
+def on_computer(kind: str):
+    """This computer with an NVIDIA card (``cuda``), without one (``cpu``) or a Mac (``apple``)."""
+    hardware = HardwareClass(kind=kind, bucket=f"{kind}-24", label=kind, total_gb=64.0, usable_gb=24.0)
+    return mock.patch("backend_service.helpers.hardware_class.host_hardware_class", return_value=hardware)
 
 
 class _Engine:
@@ -61,6 +68,7 @@ class ClipRoutesCase(unittest.TestCase):
         self.manager._mlx_video = _Engine("mlx-video")
         self.manager._sdcpp_video = _Engine("sd.cpp")
         for patch in (
+            on_computer("cuda"),
             mock.patch("backend_service.routes.video._video_variant_available_locally", return_value=True),
             mock.patch("backend_service.routes.video._require_territory"),
             mock.patch("backend_service.routes.video._video_memory_gate"),

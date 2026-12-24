@@ -457,7 +457,7 @@
       "applyTitle": "{label} yIlo'",
       "useSafer": "wIv Qobbe' tIlo' ({label})",
       "browseSmaller": "yab mach tInej",
-      "reasonDangerOver": "Daq motlhDaq ~{model} GB qawHaq poQ yab, 'ach {platform}, {total} GB naQ, ~{working} GB neH Qobbe'. CPU offload lo' jonta' SIbI': Qap chenmoHghach 'ach Hoch mIw QIt law', 'op logh, CPU {offloadDevice} qawHaq je joj vIHtaHmo' yab 'ay'. nom DaneHchugh yab mach yIwIv (LTX-Video ~2 GB) pagh De'wI' qawHaq law'.",
+      "reasonDangerOver": null,
       "reasonDangerNear": "~{model} GB qawHaq poQ yab 'ej ~{peak} GB 'aqroS chenmoHghachvam. {platform}Daq, {total} GB naQ, Qob 'aqroS (~{highRisk} GB) Dung 'ej lo'laHbogh qawHaq (~{working} GB) Sum. CPU offload lo' jonta' chaq; nom DaneHchugh wIv yImachmoH pagh yab mach yIwIv.",
       "reasonCaution": "~{model} GB qawHaq poQ yab. {platform}Daq, {total} GB naQ, Qobbe' 'aqroS (~{comfort} GB) Dung 'ach lo'laHbogh qawHaq (~{working} GB) bIng. yap ghaytan; ngaDHa'chugh wIv yImachmoH."
     },
@@ -4534,6 +4534,10 @@
     "checkAgain": null,
     "both": null,
     "bothNoBuild": null
+  },
+  "needsNvidia": {
+    "text": null,
+    "status": null
   },
   "runErrors": {
     "imageModelFirst": null,

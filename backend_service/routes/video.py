@@ -109,6 +109,15 @@ def _require_territory(variant: dict[str, Any] | None) -> None:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from None
 
 
+def _require_card(variant: dict[str, Any]) -> None:
+    """400 for a row that only an NVIDIA card can run, on a computer without one: before anything is freed or loaded."""
+    from backend_service.helpers.engine_presence import missing_card
+
+    gap = missing_card(variant)
+    if gap:
+        raise HTTPException(status_code=400, detail=f"{variant['name']} cannot run here. {gap['message']}")
+
+
 @router.get("/api/video/runtime")
 def video_runtime_status(request: Request) -> dict[str, Any]:
     """Report the live video runtime capability from diffusers + torch."""
@@ -305,6 +314,7 @@ def preload_video_model(request: Request, body: VideoRuntimePreloadRequest) -> d
             detail=localized_detail(request, f"Unknown video model '{body.modelId}'."),
         )
     _require_territory(variant)
+    _require_card(variant)
 
     if not _video_variant_available_locally(variant):
         validation_error = _video_variant_validation_error(variant)
@@ -575,6 +585,9 @@ def _generate_video_locked(request: Request, body: VideoGenerationRequest) -> di
             detail=f"Unknown video model '{body.modelId}'. The model isn't in the curated catalog.",
         )
     _require_territory(variant)
+    _require_card(variant)
+    if variant.get("fixedSteps"):  # a distilled model runs without guidance: the page's default is neither sent nor saved
+        body = body.model_copy(update={"negativePrompt": None})
     body = _checked_input_images(body, variant)
     if not _video_variant_available_locally(variant):
         validation_error = _video_variant_validation_error(variant)

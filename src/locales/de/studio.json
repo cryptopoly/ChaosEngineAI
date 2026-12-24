@@ -457,7 +457,7 @@
       "applyTitle": "{label} anwenden",
       "useSafer": "Sicherere Einstellungen verwenden ({label})",
       "browseSmaller": "Kleinere Modelle durchsuchen",
-      "reasonDangerOver": "Das Modell benötigt ~{model} GB resident an der Standardposition, aber {platform} mit insgesamt {total} GB hat nur ~{working} GB sicher verfügbar. Die Laufzeit fällt automatisch auf sequentielles CPU-Offload zurück — die Generierung gelingt, aber jeder Schritt wird einige Male langsamer, weil Submodule pro Durchgang zwischen CPU- und {offloadDevice}-Speicher wechseln. Für Generierung mit voller Geschwindigkeit wähle ein kleineres Modell (LTX-Video ist ~2 GB resident) oder einen Rechner mit mehr Speicher.",
+      "reasonDangerOver": "Das Modell benötigt ~{model} GB resident an der Standardposition, aber {platform} mit insgesamt {total} GB hat nur ~{working} GB sicher verfügbar. Die App verschiebt dann bei jedem Schritt Teile des Modells zwischen CPU- und {offloadDevice}-Speicher. Das ist um ein Mehrfaches langsamer, und der Speicher kann trotzdem ausgehen. Wähle ein kleineres Modell oder einen Rechner mit mehr Speicher.",
       "reasonDangerNear": "Das Modell benötigt ~{model} GB resident und dieser Lauf erreicht eine Spitze von ~{peak} GB. Auf {platform} mit insgesamt {total} GB liegt das über der Hochrisiko-Schwelle (~{highRisk} GB) und nahe am geschätzten Working Set (~{working} GB). Die Laufzeit aktiviert möglicherweise CPU-Offload, damit es passt — senke die Einstellungen oder wähle ein kleineres Modell, wenn du Generierung mit voller Geschwindigkeit möchtest.",
       "reasonCaution": "Das Modell benötigt ~{model} GB resident. Auf {platform} mit insgesamt {total} GB liegt das über dem konservativen Komfort-Ziel (~{comfort} GB), aber unter dem geschätzten Working Set (~{working} GB). Die Generierung sollte passen; senke die Einstellungen, falls es instabil wird."
     },
@@ -4534,6 +4534,10 @@
     "checkAgain": "Noch einmal prüfen",
     "both": "{pictures} und {clips} laufen mit der Engine {engine}, die noch nicht installiert ist.",
     "bothNoBuild": "{pictures} und {clips} laufen mit {engine}, das die App auf diesem Computer nicht installieren kann. {reason}"
+  },
+  "needsNvidia": {
+    "text": "Dieses Modell läuft nur auf einer NVIDIA-Grafikkarte, und in diesem Computer wurde keine gefunden. Wähle ein anderes Modell.",
+    "status": "Braucht eine NVIDIA-Grafikkarte"
   },
   "runErrors": {
     "imageModelFirst": "Erst ein Bildmodell auswählen.",

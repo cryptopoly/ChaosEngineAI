@@ -457,7 +457,7 @@
       "applyTitle": "应用 {label}",
       "useSafer": "使用更安全的设置 ({label})",
       "browseSmaller": "浏览更小的模型",
-      "reasonDangerOver": "模型在标准放置下需要约 {model} GB 常驻,但 {platform} 上共有 {total} GB,仅约 {working} GB 可安全使用。运行时将自动回退到顺序 CPU offload — 生成会成功,但每一步会慢几倍,因为子模块每次都要在 CPU 和 {offloadDevice} 内存之间交换。要获得全速生成,请选择更小的模型(LTX-Video 常驻约 2 GB)或内存更大的机器。",
+      "reasonDangerOver": "模型在标准放置下需要约 {model} GB 常驻,但 {platform} 上共有 {total} GB,仅约 {working} GB 可安全使用。这时应用会在每一步把模型的一部分在 CPU 和 {offloadDevice} 内存之间来回移动,速度会慢几倍,而且内存仍可能不足。请选择更小的模型或内存更大的机器。",
       "reasonDangerNear": "模型需要约 {model} GB 常驻,本次运行峰值约 {peak} GB。在 {platform} 上共有 {total} GB,这超过了高风险阈值(约 {highRisk} GB)且接近估算工作集(约 {working} GB)。运行时可能会启用 CPU offload 以使其装下 — 如果你想要全速生成,请降低设置或选择更小的模型。",
       "reasonCaution": "模型需要约 {model} GB 常驻。在 {platform} 上共有 {total} GB,这超过了保守舒适目标(约 {comfort} GB),但仍低于估算工作集(约 {working} GB)。生成应能装下;如果不稳定请降低设置。"
     },
@@ -4534,6 +4534,10 @@
     "checkAgain": "重新检查",
     "both": "{pictures} 和 {clips} 在 {engine} 引擎上运行，该引擎尚未安装。",
     "bothNoBuild": "{pictures} 和 {clips} 在 {engine} 上运行，而应用无法在这台电脑上安装它。{reason}"
+  },
+  "needsNvidia": {
+    "text": "此模型只能在 NVIDIA 显卡上运行，而这台电脑中没有找到。请选择其他模型。",
+    "status": "需要 NVIDIA 显卡"
   },
   "runErrors": {
     "imageModelFirst": "请先选择一个图像模型。",

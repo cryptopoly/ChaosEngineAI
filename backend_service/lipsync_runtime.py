@@ -39,6 +39,7 @@ STEPS = 8  # distilled schedule (CUDA); the Mac path runs 8 + 3 refine passes
 DEFAULT_NEEDS = {"cardGb": 24.0, "freeVramGb": 22.0, "hostRamGb": 37.0}
 # A running worker already holds its CUDA context and its host copy of the weights.
 _WARM_FREE_VRAM_ALLOWANCE_GB = 1.5
+_SAME_END_S = 0.1  # a vocal this much shorter than its clip ends with it
 
 _WORKER_LOG = Path.home() / ".chaosengine" / "logs" / "lipsync-worker.log"
 _WORKER_TIMEOUT_S = 3600.0
@@ -103,6 +104,20 @@ def resolve_audio(raw: str) -> Path:
     if path.suffix.lower() not in AUDIO_EXTENSIONS:
         raise LipSyncError(f"Lip sync takes a WAV or FLAC file, not '{path.suffix}': {path.name}")
     return path
+
+
+def vocal_seconds(path: Path) -> float | None:
+    """How long the vocal is, or None when it cannot be read (the run then says why)."""
+    from backend_service.storyboard.media import probe_seconds
+
+    return probe_seconds(path)
+
+
+def check_start(path: Path, start: float) -> None:
+    """Refuse a start at or past the end of the vocal: the whole run would make a silent clip."""
+    length = vocal_seconds(path)
+    if length is not None and start >= length:
+        raise LipSyncError(f"The vocal is {length:.1f} s long, so the clip cannot start at {start:g} s in it. Choose an earlier start.")
 
 
 def shot_frames(frames: int, fps: int) -> int:
@@ -432,17 +447,17 @@ def generate(body: Any, variant: dict[str, Any]) -> dict[str, Any]:
     seed = _resolve_video_seed(body.seed)
     notes = [note for note in (size_note,) if note]
     if frames != body.numFrames:
-        notes.append(f"frames {body.numFrames} changed to {frames} (8k+1)")
-    notes.append(f"lip sync: the vocal clip from {body.audioStartSeconds:g} s, {seconds:.2f} s long, held fixed while "
-                 f"the picture is made; it is the clip's sound")
+        notes.append(f"frames {body.numFrames} changed to {frames}")
+    notes.append(f"the clip's sound is the vocal from {body.audioStartSeconds:g} s, {seconds:.2f} s long")
+    length = vocal_seconds(Path(body.audioPath))
+    if length is not None and length - body.audioStartSeconds < seconds - _SAME_END_S:
+        notes.append(f"the vocal ends after {length - body.audioStartSeconds:.1f} s of it, the rest is silent")
     prompt = body.prompt
     singing = bool(getattr(body, "lipSyncSinging", False))
     if singing:
         prompt = singing_prompt(body.prompt)
         if prompt != body.prompt:
             notes.append(f"sung vocal: '{SINGING_CUE}' added to the prompt")
-    if engine == "mlx":
-        notes.append("Mac lip sync (ltx-2-mlx a2v) has not been tested yet")
     takes = lipsync_takes.take_count(getattr(body, "lipSyncTakes", None), singing)
     seeds = lipsync_takes.take_seeds(seed, takes)
     found = lipsync_takes.scorer() if takes > 1 else None

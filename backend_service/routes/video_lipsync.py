@@ -8,6 +8,7 @@ frees what else holds memory, runs the honest memory gate and saves the clip to 
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from fastapi import HTTPException, Request
@@ -80,6 +81,7 @@ def generate_lipsync_locked(request: Request, body: Any, variant: dict[str, Any]
     try:
         body = body.model_copy(update={"audioPath": str(lipsync_runtime.resolve_audio(body.audioPath))})
         lipsync_runtime.shot_frames(body.numFrames, body.fps)
+        lipsync_runtime.check_start(Path(body.audioPath), body.audioStartSeconds)
     except lipsync_runtime.LipSyncError as exc:
         raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
 

@@ -457,7 +457,7 @@
       "applyTitle": "Appliquer {label}",
       "useSafer": "Utiliser des paramètres plus sûrs ({label})",
       "browseSmaller": "Parcourir des modèles plus petits",
-      "reasonDangerOver": "Le modèle a besoin d'environ {model} Go résidents à l'emplacement standard, mais {platform} avec {total} Go au total ne dispose en toute sécurité que d'environ {working} Go. Le runtime basculera automatiquement sur le déchargement séquentiel CPU — la génération réussira mais chaque étape sera plusieurs fois plus lente car les sous-modules permutent entre la mémoire CPU et {offloadDevice} à chaque passe. Pour une génération à pleine vitesse, choisissez un modèle plus petit (LTX-Video fait environ 2 Go résidents) ou une machine avec plus de mémoire.",
+      "reasonDangerOver": "Le modèle a besoin d'environ {model} Go résidents à l'emplacement standard, mais {platform} avec {total} Go au total ne dispose en toute sécurité que d'environ {working} Go. L'application déplace alors des parties du modèle entre la mémoire CPU et {offloadDevice} à chaque étape, ce qui est plusieurs fois plus lent et peut malgré tout manquer de mémoire. Choisissez un modèle plus petit ou une machine avec plus de mémoire.",
       "reasonDangerNear": "Le modèle a besoin d'environ {model} Go résidents et ce run culmine autour de {peak} Go. Sur {platform} avec {total} Go au total, c'est au-dessus du seuil de risque élevé (environ {highRisk} Go) et proche de l'ensemble de travail estimé (environ {working} Go). Le runtime peut engager le déchargement CPU pour faire tenir l'ensemble — baissez les paramètres ou choisissez un modèle plus petit si vous voulez une génération à pleine vitesse.",
       "reasonCaution": "Le modèle a besoin d'environ {model} Go résidents. Sur {platform} avec {total} Go au total, c'est au-dessus de la cible de confort conservatrice (environ {comfort} Go) mais en dessous de l'ensemble de travail estimé (environ {working} Go). La génération devrait tenir ; baissez les paramètres si elle devient instable."
     },
@@ -4534,6 +4534,10 @@
     "checkAgain": "Vérifier à nouveau",
     "both": "{pictures} et {clips} fonctionnent avec le moteur {engine}, qui n’est pas encore installé.",
     "bothNoBuild": "{pictures} et {clips} fonctionnent avec {engine}, que l’application ne peut pas installer sur cet ordinateur. {reason}"
+  },
+  "needsNvidia": {
+    "text": "Ce modèle ne fonctionne qu'avec une carte graphique NVIDIA, et aucune n'a été trouvée dans cet ordinateur. Choisissez un autre modèle.",
+    "status": "Nécessite une carte graphique NVIDIA"
   },
   "runErrors": {
     "imageModelFirst": "Choisissez d’abord un modèle d’image.",

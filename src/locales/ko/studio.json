@@ -457,7 +457,7 @@
       "applyTitle": "{label} 적용",
       "useSafer": "더 안전한 설정 사용 ({label})",
       "browseSmaller": "더 작은 모델 둘러보기",
-      "reasonDangerOver": "모델은 표준 배치에서 상주하는 데 ~{model} GB가 필요하지만, 총 {total} GB의 {platform}에는 ~{working} GB만 안전하게 사용 가능합니다. 런타임은 순차적 CPU 오프로드로 자동 폴백합니다 — 생성은 성공하지만 서브모듈이 매 패스마다 CPU와 {offloadDevice} 메모리 간을 스왑하므로 각 스텝이 몇 배 느려집니다. 풀 스피드 생성을 위해서는 더 작은 모델(LTX-Video는 ~2 GB 상주) 또는 더 많은 메모리를 갖춘 머신을 선택하세요.",
+      "reasonDangerOver": "모델은 표준 배치에서 상주하는 데 ~{model} GB가 필요하지만, 총 {total} GB의 {platform}에는 ~{working} GB만 안전하게 사용 가능합니다. 이 경우 앱이 스텝마다 모델의 일부를 CPU와 {offloadDevice} 메모리 사이에서 옮기므로 몇 배 느려지고, 그래도 메모리가 부족할 수 있습니다. 더 작은 모델 또는 더 많은 메모리를 갖춘 머신을 선택하세요.",
       "reasonDangerNear": "모델은 상주하는 데 ~{model} GB가 필요하며 이 실행은 약 ~{peak} GB에서 정점을 찍습니다. 총 {total} GB의 {platform}에서 이는 고위험 임계값(~{highRisk} GB)을 초과하고 추정 작업 세트(~{working} GB)에 근접합니다. 런타임이 CPU 오프로드를 활성화해 맞출 수 있습니다 — 풀 스피드 생성을 원한다면 설정을 낮추거나 더 작은 모델을 선택하세요.",
       "reasonCaution": "모델은 상주하는 데 ~{model} GB가 필요합니다. 총 {total} GB의 {platform}에서 이는 보수적 안정 목표(~{comfort} GB)를 초과하지만 추정 작업 세트(~{working} GB) 아래입니다. 생성은 맞을 수 있으니 불안정해지면 설정을 낮추세요."
     },
@@ -4534,6 +4534,10 @@
     "checkAgain": "다시 확인",
     "both": "{pictures} 및 {clips} 모델은 {engine} 엔진에서 실행되며, 이 엔진은 아직 설치되지 않았습니다.",
     "bothNoBuild": "{pictures} 및 {clips} 모델은 {engine}에서 실행되는데, 앱이 이 컴퓨터에 설치할 수 없습니다. {reason}"
+  },
+  "needsNvidia": {
+    "text": "이 모델은 NVIDIA 그래픽 카드에서만 실행되는데, 이 컴퓨터에서 찾지 못했습니다. 다른 모델을 선택하세요.",
+    "status": "NVIDIA 그래픽 카드 필요"
   },
   "runErrors": {
     "imageModelFirst": "먼저 이미지 모델을 선택하세요.",

@@ -368,6 +368,11 @@ class RouteTests(unittest.TestCase):
         ram = mock.patch("backend_service.helpers.memory_gate.snapshot_memory_signals", return_value=(45.0, 30.0))
         ram.start()
         self.addCleanup(ram.stop)
+        from tests.test_clip_runtime_status import on_computer
+
+        card = on_computer("cuda")
+        card.start()
+        self.addCleanup(card.stop)
         # An earlier test file can leave the shared image progress marked active; the video route then answers 409
         # "An image generation is still running" before lip sync is reached (seen in combined Windows runs).
         from backend_service.progress import IMAGE_PROGRESS
@@ -396,6 +401,16 @@ class RouteTests(unittest.TestCase):
         response = self.post(numFrames=257)
         self.assertEqual(response.status_code, 400)
         self.assertIn("3 to 8 s", response.json()["detail"])
+
+    @unittest.skipUnless(_ffmpeg(), "no ffmpeg on this machine")
+    def test_a_start_at_or_past_the_end_of_the_vocal_is_refused_with_its_length(self) -> None:
+        with mock.patch.object(lip, "generate") as generate, mock.patch("backend_service.routes.video_lipsync._free_memory") as freed:
+            for start in (3.7, 99):
+                response = self.post(audioStartSeconds=start)
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("The vocal is 3.7 s long", response.json()["detail"])
+        generate.assert_not_called()
+        freed.assert_not_called()
 
     def test_not_downloaded_is_409(self) -> None:
         with mock.patch("backend_service.routes.video._video_variant_available_locally", return_value=False):
@@ -426,6 +441,7 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(art["audioPath"], str(self.wav.resolve()))
         self.assertAlmostEqual(art["clipDurationSeconds"], 5.042, places=3)
         self.assertIn("frames 124 changed to 121", art["runtimeNote"])
+        self.assertIn("the vocal ends after 3.7 s of it, the rest is silent", art["runtimeNote"])
         self.assertEqual(seen["seed"], 3)
         self.assertTrue(Path(art["videoPath"]).is_file())
 
@@ -448,6 +464,9 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(art["prompt"], "a woman sings to the camera")  # the gallery keeps the user's prompt
         self.assertIn("sung vocal", art["runtimeNote"])
         self.assertNotIn("sung vocal", spoken.json()["artifact"]["runtimeNote"])
+        with mock.patch.object(lip, "_run_cuda", side_effect=fake_run):
+            whole = self.post(audioPath=str(_write_wav(self.folder / "long.wav", 5.1)), lipSyncTakes=1)
+        self.assertNotIn("silent", whole.json()["artifact"]["runtimeNote"])
 
     @unittest.skipUnless(_ffmpeg(), "no ffmpeg on this machine")
     def test_a_sung_shot_makes_three_takes_and_keeps_the_best_scored(self) -> None:

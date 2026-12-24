@@ -457,7 +457,7 @@
       "applyTitle": "Apply {label}",
       "useSafer": "Use safer settings ({label})",
       "browseSmaller": "Browse smaller models",
-      "reasonDangerOver": "The model needs ~{model} GB resident at the standard placement, but {platform} with {total} GB total only has ~{working} GB safely available. The runtime will fall back to sequential CPU offload automatically -- generation will succeed but each step will be a few times slower because submodules swap between CPU and {offloadDevice} memory each pass. For full-speed generation, pick a smaller model (LTX-Video is ~2 GB resident) or a machine with more memory.",
+      "reasonDangerOver": "The model needs ~{model} GB resident at the standard placement, but {platform} with {total} GB total only has ~{working} GB safely available. The app then moves parts of the model between CPU and {offloadDevice} memory at each step, which is several times slower and can still run out of memory. Pick a smaller model or a machine with more memory.",
       "reasonDangerNear": "The model needs ~{model} GB resident and this run peaks around ~{peak} GB. On {platform} with {total} GB total, that's above the high-risk threshold (~{highRisk} GB) and close to the estimated working set (~{working} GB). The runtime may engage CPU offload to make it fit -- lower the settings or pick a smaller model if you want full-speed generation.",
       "reasonCaution": "The model needs ~{model} GB resident. On {platform} with {total} GB total, that's above the conservative comfort target (~{comfort} GB) but below the estimated working set (~{working} GB). Generation should fit; lower the settings if it becomes unstable."
     },
@@ -4534,6 +4534,10 @@
     "checkAgain": "Check again",
     "both": "{pictures} and {clips} run on the {engine} engine, which is not installed yet.",
     "bothNoBuild": "{pictures} and {clips} run on {engine}, which the app cannot install on this computer. {reason}"
+  },
+  "needsNvidia": {
+    "text": "This model runs only on an NVIDIA graphics card, and none was found in this computer. Choose another model.",
+    "status": "Needs an NVIDIA graphics card"
   },
   "runErrors": {
     "imageModelFirst": "Choose an image model first.",

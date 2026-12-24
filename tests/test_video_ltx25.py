@@ -21,6 +21,7 @@ from backend_service.video_runtime.repos import (
     _bnb_nf4_transformer_class_for_repo,
     is_ltx2_distilled_repo,
 )
+from tests.test_clip_runtime_status import on_computer
 
 
 def _rows() -> dict[str, dict]:
@@ -132,7 +133,7 @@ class GatingTests(unittest.TestCase):
 
         request = mock.MagicMock()
         request.app.state.chaosengine.start_download.return_value = {"id": "d1"}
-        with mock.patch("backend_service.helpers.huggingface._hf_token_value", return_value="hf_x"):
+        with mock.patch("backend_service.helpers.huggingface._hf_token_value", return_value="hf_x"), on_computer("cuda"):
             video_routes.download_video_model(request, mock.MagicMock(modelId=LTX25_NF4_ID, repo=LTX25_REPO))
         request.app.state.chaosengine.start_download.assert_called()
 

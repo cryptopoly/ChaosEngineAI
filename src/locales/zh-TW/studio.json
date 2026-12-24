@@ -457,7 +457,7 @@
       "applyTitle": "套用 {label}",
       "useSafer": "使用較安全的設定 ({label})",
       "browseSmaller": "瀏覽較小型的模型",
-      "reasonDangerOver": "模型在標準放置下需要約 {model} GB 常駐,但 {platform} 上總共 {total} GB,只有約 {working} GB 可安全使用。執行環境會自動回退至循序 CPU 卸載 -- 生成會成功,但每步都會慢上數倍,因為子模組會在每次傳遞時於 CPU 與 {offloadDevice} 記憶體之間交換。若要全速生成,請選擇較小型的模型 (LTX-Video 約 2 GB 常駐) 或記憶體較多的機器。",
+      "reasonDangerOver": "模型在標準放置下需要約 {model} GB 常駐,但 {platform} 上總共 {total} GB,只有約 {working} GB 可安全使用。這時應用程式會在每一步把模型的一部分在 CPU 與 {offloadDevice} 記憶體之間來回移動,速度會慢上數倍,而且記憶體仍可能不足。請選擇較小型的模型或記憶體較多的機器。",
       "reasonDangerNear": "模型需要約 {model} GB 常駐,此次執行峰值約 {peak} GB。在 {platform} 上,總共 {total} GB,這已超過高風險閾值 (約 {highRisk} GB),並接近估計的工作集 (約 {working} GB)。執行環境可能啟用 CPU 卸載以容納 -- 若要全速生成,請降低設定或選擇較小型的模型。",
       "reasonCaution": "模型需要約 {model} GB 常駐。在 {platform} 上,總共 {total} GB,這已超過保守的舒適目標 (約 {comfort} GB),但仍低於估計的工作集 (約 {working} GB)。生成應該可以容納;若變得不穩定請降低設定。"
     },
@@ -4534,6 +4534,10 @@
     "checkAgain": "重新檢查",
     "both": "{pictures} 和 {clips} 在 {engine} 引擎上執行，該引擎尚未安裝。",
     "bothNoBuild": "{pictures} 和 {clips} 在 {engine} 上執行，而應用程式無法在這台電腦上安裝它。{reason}"
+  },
+  "needsNvidia": {
+    "text": "此模型只能在 NVIDIA 顯示卡上執行，而這台電腦中沒有找到。請選擇其他模型。",
+    "status": "需要 NVIDIA 顯示卡"
   },
   "runErrors": {
     "imageModelFirst": "請先選擇影像模型。",

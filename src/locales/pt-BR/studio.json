@@ -457,7 +457,7 @@
       "applyTitle": "Aplicar {label}",
       "useSafer": "Usar configurações mais seguras ({label})",
       "browseSmaller": "Navegar por modelos menores",
-      "reasonDangerOver": "O modelo precisa de ~{model} GB residentes no posicionamento padrão, mas {platform} com {total} GB no total tem apenas ~{working} GB disponíveis com segurança. O runtime fará fallback automático para CPU offload sequencial -- a geração será bem-sucedida mas cada passo será algumas vezes mais lento porque submódulos trocam entre CPU e memória {offloadDevice} a cada passagem. Para geração em velocidade máxima, escolha um modelo menor (LTX-Video é ~2 GB residente) ou uma máquina com mais memória.",
+      "reasonDangerOver": "O modelo precisa de ~{model} GB residentes no posicionamento padrão, mas {platform} com {total} GB no total tem apenas ~{working} GB disponíveis com segurança. O app então move partes do modelo entre a memória da CPU e a de {offloadDevice} a cada passo, o que é várias vezes mais lento e ainda pode ficar sem memória. Escolha um modelo menor ou uma máquina com mais memória.",
       "reasonDangerNear": "O modelo precisa de ~{model} GB residentes e esta execução tem pico em torno de ~{peak} GB. Em {platform} com {total} GB no total, isso está acima do limiar de alto risco (~{highRisk} GB) e próximo do working set estimado (~{working} GB). O runtime pode acionar CPU offload para encaixar -- reduza as configurações ou escolha um modelo menor se quiser geração em velocidade máxima.",
       "reasonCaution": "O modelo precisa de ~{model} GB residentes. Em {platform} com {total} GB no total, isso está acima do alvo conservador de conforto (~{comfort} GB) mas abaixo do working set estimado (~{working} GB). A geração deve caber; reduza as configurações se ficar instável."
     },
@@ -4534,6 +4534,10 @@
     "checkAgain": "Verificar de novo",
     "both": "{pictures} e {clips} rodam no motor {engine}, que ainda não está instalado.",
     "bothNoBuild": "{pictures} e {clips} rodam no {engine}, que o app não consegue instalar neste computador. {reason}"
+  },
+  "needsNvidia": {
+    "text": "Este modelo só funciona com uma placa de vídeo NVIDIA, e nenhuma foi encontrada neste computador. Escolha outro modelo.",
+    "status": "Precisa de uma placa de vídeo NVIDIA"
   },
   "runErrors": {
     "imageModelFirst": "Escolha um modelo de imagem primeiro.",

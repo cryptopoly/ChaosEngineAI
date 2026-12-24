@@ -203,7 +203,7 @@ def _video_model_payloads(
     # ``engineMissing`` on every variant first (M1): the best fit and the advice read it.
     from backend_service.helpers.engine_presence import mark_engine_device, mark_missing_engines
 
-    mark_missing_engines(families)
+    mark_missing_engines(families, hardware=hardware)
     mark_engine_device(families)
     # Hardware fit: ``fit`` on every variant, ``bestFitVariantId`` on every family.
     families = annotate_fit(families, "video", hardware)

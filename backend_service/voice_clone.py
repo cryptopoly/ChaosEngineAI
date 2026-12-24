@@ -389,6 +389,34 @@ def recorded_model(model_key: str | None) -> dict[str, Any] | None:
     return row if row is not None and snapshot_dir(row) is not None else None
 
 
+def sample_length(path: Path) -> dict[str, Any]:
+    """``{"durationS"}`` of a voice sample, read from the file: no speech model is loaded."""
+    from backend_service.voice_client import get_worker  # noqa: PLC0415
+
+    return {"durationS": get_worker().request("length", timeout=300.0, path=str(path)).get("durationS")}
+
+
+def sample_stt_model() -> str:
+    """The speech-to-text model that writes down the words of a sample: the one chosen in Voice, else the default or
+    any other one that is downloaded. Raises with the model to download and its size when there is none: the loaders
+    would fetch it (2.5 GB for the default on a Mac) without a word."""
+    from backend_service import voice_runtime  # noqa: PLC0415
+
+    if not voice_env.is_installed():
+        raise RuntimeError("The voice runtime is not installed. Install it from Voice > Models.")
+    try:
+        _backend, chosen = voice_runtime.resolve_stt_model(voice_runtime.load_settings()["sttModel"])
+    except voice_runtime.UnknownSttModelError:  # a model an older version offered
+        _backend, chosen = voice_runtime.resolve_stt_model("")
+    rows = sorted((row for row in voice_runtime.list_stt_models() if not row.get("gpuFacts")),
+                  key=lambda row: (row["id"] != chosen, not row["default"]))
+    ready = next((row for row in rows if row["installed"]), None)
+    if ready is not None:
+        return str(ready["id"])
+    raise RuntimeError(f"No speech-to-text model is downloaded, so the words of the sample cannot be heard. Type them, "
+                       f"or download {rows[0]['name']} ({rows[0]['sizeGb']:g} GB) under Voice > Models > Speech to text.")
+
+
 def create_voice(
     *,
     speaker_name: str,
@@ -469,6 +497,15 @@ def delete_voice(voice_id: str) -> bool:
 # Speaking
 # ---------------------------------------------------------------------------
 
+class SpeechNotSaved(RuntimeError):
+    """A finished cloned speech that the Library did not take: ``wav``, watermarked and tagged, and what the item's
+    answer would have said."""
+
+    def __init__(self, error: OSError, wav: bytes, made: dict[str, Any]) -> None:
+        super().__init__(voice_errors.not_saved(error).detail)
+        self.save_error, self.wav, self.made = voice_errors.save_error(error), wav, made
+
+
 def pick_clone_model(model_key: str | None) -> dict[str, Any]:
     """The cloning model to run: the one named, else the default if it is downloaded, else any downloaded one.
 
@@ -514,6 +551,8 @@ def speak(
 
     Agents and other computers (``origin`` other than ``ui``) must pass ``permission_confirmed``: their
     confirmation that the speaker's permission covers this use. It is written to the audit log.
+
+    Raises ``SpeechNotSaved``, which holds the speech, when the Library cannot be written.
     """
     from backend_service import voice_client, voice_library, voice_speak  # noqa: PLC0415
 
@@ -534,23 +573,27 @@ def speak(
     duration = rendered.duration_s
     tagged = mark_cloned(rendered.wav, row, voice_id, altered=speed != 1.0 or pitch != 0)
     voice_client.check_cancelled()  # a cancelled speech is not saved
-    with tempfile.TemporaryDirectory(prefix="chaosengine-cloned-") as tmp:
-        out = Path(tmp) / "speech.wav"
-        out.write_bytes(tagged)
-        item = voice_library.create(
-            "speech",
-            {"text": text, "title": f"{voice.get('title')}: {' '.join(text.split())[:40]}",
-             "voice": f"clone:{voice_id}", "voiceName": voice.get("title"), "voiceKind": "clone",
-             "model": row["repo"], "durationS": round(duration, 2),
-             "speed": speed, "clonedVoice": True, "cloneVoiceId": voice_id},
-            audio_file=out,
-            audio_ext=".wav",
-        )
-    safety.audit("speak", origin=origin, voiceId=voice_id, libraryId=item["id"], model=row["key"],
+    fields = {"text": text, "title": f"{voice.get('title')}: {' '.join(text.split())[:40]}",
+              "voice": f"clone:{voice_id}", "voiceName": voice.get("title"), "voiceKind": "clone",
+              "model": row["repo"], "durationS": round(duration, 2),
+              "speed": speed, "clonedVoice": True, "cloneVoiceId": voice_id}
+    item: dict[str, Any] = {}
+    failed: OSError | None = None
+    try:
+        with tempfile.TemporaryDirectory(prefix="chaosengine-cloned-") as tmp:
+            out = Path(tmp) / "speech.wav"
+            out.write_bytes(tagged)
+            item = voice_library.create("speech", fields, audio_file=out, audio_ext=".wav")
+    except OSError as exc:
+        failed = exc
+    safety.audit("speak", origin=origin, voiceId=voice_id, libraryId=item.get("id"), model=row["key"],
                  textLength=len(text), outputSha256=safety.sha256_bytes(tagged),
                  permissionConfirmed=bool(permission_confirmed))
-    return {**item, "seconds": rendered.seconds, "chunks": rendered.chunks, "modelName": row["name"],
+    made = {"seconds": rendered.seconds, "chunks": rendered.chunks, "modelName": row["name"],
             "notes": [*notes, *rendered.notes]}
+    if failed is not None:
+        raise SpeechNotSaved(failed, tagged, {**fields, **made}) from failed
+    return {**item, **made}
 
 
 def clone_plan(

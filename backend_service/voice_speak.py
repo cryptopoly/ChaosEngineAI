@@ -678,7 +678,8 @@ def speak(
     given, else one drawn here. It comes back so that the same speech can be made again; None from Kokoro, which has none.
 
     A cloned voice is saved to the Library (tagged and watermarked) and its ``libraryId`` is set; other
-    voices are not saved here.
+    voices are not saved here. When the Library cannot be written, the speech comes back all the same, with ``saved``
+    false and the reason in ``saveError``.
     """
     text = (text or "").strip()
     if not text:
@@ -697,20 +698,25 @@ def speak(
     if voice.startswith(CLONE_PREFIX):
         from backend_service import voice_clone, voice_library  # noqa: PLC0415
 
-        item = voice_clone.speak(
-            voice[len(CLONE_PREFIX):], text, model, origin=origin, permission_confirmed=permission_confirmed,
-            speed=speed, pitch=pitch, seed=seed, max_chars=MAX_CHARS, style=style, language=language,
-            expression=expression, guidance=guidance,
-        )
-        path = voice_library.audio_path(item["id"])
-        if path is None:
-            raise RuntimeError("The saved speech could not be read back.")
+        saved: dict[str, Any] = {"saved": True}
+        try:
+            item = voice_clone.speak(
+                voice[len(CLONE_PREFIX):], text, model, origin=origin, permission_confirmed=permission_confirmed,
+                speed=speed, pitch=pitch, seed=seed, max_chars=MAX_CHARS, style=style, language=language,
+                expression=expression, guidance=guidance,
+            )
+            path = voice_library.audio_path(item["id"])
+            if path is None:
+                raise RuntimeError("The saved speech could not be read back.")
+            wav = path.read_bytes()
+        except voice_clone.SpeechNotSaved as exc:
+            item, wav, saved = exc.made, exc.wav, {"saved": False, "saveError": exc.save_error}
         notes = ["Labelled as AI-made and watermarked.", *item.get("notes", [])]
         return {
-            "wav": path.read_bytes(), "durationS": item.get("durationS"), "seconds": item.get("seconds"),
+            "wav": wav, "durationS": item.get("durationS"), "seconds": item.get("seconds"),
             "chunks": item.get("chunks"), "voice": voice, "kind": "clone", "model": item.get("model"),
-            "modelName": item.get("modelName"), "clonedVoice": True, "libraryId": item["id"], "notes": notes,
-            "seed": seed,
+            "modelName": item.get("modelName"), "clonedVoice": True, "libraryId": item.get("id"), "notes": notes,
+            "seed": seed, **saved,
         }
 
     plan = build_plan(voice, style, model, language=language, expression=expression, guidance=guidance)

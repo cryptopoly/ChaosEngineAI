@@ -136,7 +136,8 @@ class RouteTests(unittest.TestCase):
     def post(self, **extra):
         data = {"speakerName": "Dan", "basis": "own", "permissionConfirmed": "true", "name": "Me", **extra}
         heard = {"text": "Hello, this is my voice sample.", "durationS": 6.0}
-        with mock.patch.object(voice_runtime, "transcribe_file", return_value=heard):
+        with mock.patch.object(voice_runtime, "transcribe_file", return_value=heard), \
+             mock.patch.object(voice_clone, "sample_stt_model", return_value="an/installed-model"):
             return self.client.post("/api/voice/clone/voices", data=data,
                                     files={"sample": ("sample.wav", make_wav(), "audio/wav")})
 

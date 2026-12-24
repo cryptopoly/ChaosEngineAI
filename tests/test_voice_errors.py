@@ -71,6 +71,13 @@ CASES = [
     ("The voice worker exited. See C:\\Users\\x\\.chaosengine\\voice\\worker.log.", "worker_stopped", "retry", None),
     ("The voice worker did not start. See C:\\Users\\x\\worker.log.", "worker_stopped", "retry", None),
     ("The voice worker stopped: [Errno 32] Broken pipe", "worker_stopped", "retry", None),
+    ("There is nothing to speak in this text.", "nothing_to_speak", "none", None),
+    ("ValueError: There is nothing to speak.", "nothing_to_speak", "none", None),
+    ("No speech-to-text model is downloaded, so the words of the sample cannot be heard. Type them, or download Parakeet "
+     "(2.5 GB) under Voice > Models > Speech to text.", "stt_model_missing", "download-model", None),
+    ("The Voice Library could not be written: [Errno 28] No space left on device", "disk_full", "none", None),
+    ("The Voice Library could not be written: [WinError 112] There is not enough space on the disk", "disk_full", "none", None),
+    ("The Voice Library could not be written: [Errno 13] Permission denied: '/x/1.json'", "library_unwritable", "none", None),
     ("KeyError: 'something nobody planned for'", "unknown", "retry", None),
 ]
 
@@ -214,7 +221,8 @@ class RouteErrorTests(unittest.TestCase):
         fields = {"speakerName": "Dan", "basis": "own", "permissionConfirmed": "true", "name": "Me"}
         for seconds, code in ((1.2, "reference_too_short"), (45.0, "reference_too_long")):
             with self.subTest(seconds=seconds), mock.patch.object(voice_runtime, "transcribe_file",
-                                                                  return_value={"text": "x", "durationS": seconds}):
+                                                                  return_value={"text": "x", "durationS": seconds}), \
+                 mock.patch.object(voice_clone, "sample_stt_model", return_value="an/installed-model"):
                 resp = self.client.post("/api/voice/clone/voices", files={"sample": ("s.wav", b"RIFF", "audio/wav")}, data=fields)
             self.assertVoiceError(resp, 400, code, "change-sample", "voice sample")
 

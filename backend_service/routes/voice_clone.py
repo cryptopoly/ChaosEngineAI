@@ -90,6 +90,8 @@ def create_cloned_voice(
 ) -> dict[str, Any]:
     """Save a voice from its sample (an uploaded file or a microphone recording) with its permission record.
 
+    With ``referenceText`` only the sample's length is read. Without it a downloaded speech-to-text model writes down
+    its words; when there is none the answer is 503 with the code ``stt_model_missing``, and nothing is fetched.
     ``model`` is the cloning model chosen in the form; empty takes the default (never a 422)."""
     from backend_service import voice_clone  # noqa: PLC0415
     from backend_service.helpers.job_queue import HEAVY_JOBS  # noqa: PLC0415
@@ -103,10 +105,12 @@ def create_cloned_voice(
         raise http_error(400, "The voice sample must be a WAV, MP3, M4A, FLAC or OGG file.")
     sample_path, sample_ext = _receive_upload(sample)
     try:
-        def transcribe(path):
-            return transcribe_file(path, "", None)
-
         try:
+            hears = "" if referenceText.strip() else voice_clone.sample_stt_model()  # asked before the wait for a turn
+
+            def transcribe(path: Path) -> dict[str, Any]:
+                return transcribe_file(path, hears, None) if hears else voice_clone.sample_length(path)
+
             with HEAVY_JOBS.slot("voice", "ui" if origin == "ui" else "agent", "voice sample"):
                 return voice_clone.create_voice(
                     speaker_name=speakerName,

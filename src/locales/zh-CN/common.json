@@ -1104,7 +1104,7 @@
     "directoryPickerFailed": "无法打开目录选择器。",
     "saveFailed": "保存设置失败。",
     "about": {
-      "title": null,
+      "title": "关于",
       "version": null
     },
     "help": {

@@ -1104,7 +1104,7 @@
     "directoryPickerFailed": "Impossible d'ouvrir le sélecteur de répertoire.",
     "saveFailed": "Échec de l'enregistrement des réglages.",
     "about": {
-      "title": null,
+      "title": "À propos",
       "version": null
     },
     "help": {
@@ -1113,7 +1113,7 @@
       "guide": "Guide",
       "whatIsNew": "Nouveautés",
       "report": "Signaler un problème",
-      "remove": "Supprimer ChaosEngineAI et ses fichiers"
+      "remove": "Comment supprimer ChaosEngineAI et ses fichiers"
     },
     "saveNote": {
       "saving": null,

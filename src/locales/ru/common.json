@@ -1104,7 +1104,7 @@
     "directoryPickerFailed": "Не удалось открыть окно выбора каталога.",
     "saveFailed": "Не удалось сохранить настройки.",
     "about": {
-      "title": null,
+      "title": "О программе",
       "version": null
     },
     "help": {

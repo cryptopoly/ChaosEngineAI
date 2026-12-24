@@ -1104,7 +1104,7 @@
     "directoryPickerFailed": "無法開啟目錄選擇器。",
     "saveFailed": "儲存設定失敗。",
     "about": {
-      "title": null,
+      "title": "關於",
       "version": null
     },
     "help": {

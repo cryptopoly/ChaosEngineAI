@@ -1104,7 +1104,7 @@
     "directoryPickerFailed": "디렉터리 선택기를 열 수 없습니다.",
     "saveFailed": "환경설정을 저장하지 못했습니다.",
     "about": {
-      "title": null,
+      "title": "앱 정보",
       "version": null
     },
     "help": {

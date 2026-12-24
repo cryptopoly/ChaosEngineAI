@@ -253,6 +253,8 @@ The app checks GitHub Releases for updates on launch. Updates are cryptographica
 
 Then open **Dashboard** and press the button under **Start here** to get a chat model that suits your computer. See [First run](docs/getting-started/first-run.md).
 
+To take the app and its files off your computer again, see [Remove ChaosEngineAI](docs/getting-started/installation.md#remove-chaosengineai).
+
 ---
 
 ## Quick Start (from source)

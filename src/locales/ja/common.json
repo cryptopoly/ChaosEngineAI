@@ -1104,7 +1104,7 @@
     "directoryPickerFailed": "ディレクトリ選択ダイアログを開けませんでした。",
     "saveFailed": "設定の保存に失敗しました。",
     "about": {
-      "title": null,
+      "title": "このアプリについて",
       "version": null
     },
     "help": {

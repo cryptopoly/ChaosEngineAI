@@ -1104,7 +1104,7 @@
     "directoryPickerFailed": "Não foi possível abrir o seletor de diretório.",
     "saveFailed": "Falha ao salvar as configurações.",
     "about": {
-      "title": null,
+      "title": "Sobre",
       "version": null
     },
     "help": {

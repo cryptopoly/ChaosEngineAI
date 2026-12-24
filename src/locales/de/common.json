@@ -1104,7 +1104,7 @@
     "directoryPickerFailed": "Die Verzeichnisauswahl konnte nicht geöffnet werden.",
     "saveFailed": "Einstellungen konnten nicht gespeichert werden.",
     "about": {
-      "title": null,
+      "title": "Über die App",
       "version": null
     },
     "help": {
@@ -1113,7 +1113,7 @@
       "guide": "Anleitung",
       "whatIsNew": "Was ist neu",
       "report": "Problem melden",
-      "remove": "ChaosEngineAI und seine Dateien entfernen"
+      "remove": "So entfernst du ChaosEngineAI und seine Dateien"
     },
     "saveNote": {
       "saving": null,

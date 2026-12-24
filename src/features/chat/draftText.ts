@@ -68,18 +68,26 @@ export class DraftText {
   }
 
   /** A message that was not taken goes back to its chat, before what was typed there meanwhile, and nowhere when that
-   * chat was deleted. False when its place is on the screen: its pictures are then the page's to put back. */
-  putBack(chatId: string | undefined, isNew: boolean, text: string, pictures: string[]): boolean {
-    if (chatId !== undefined && this.deleted.has(chatId)) return true;
+   * chat was deleted. Answers with the pictures that go into the composer now: none when it shows another chat. */
+  putBack(chatId: string | undefined, isNew: boolean, text: string, pictures: string[]): string[] {
+    if (chatId !== undefined && this.deleted.has(chatId)) return [];
     const place = placeOf(chatId, isNew);
+    if (chatId !== undefined && chatId !== this.chatId && place !== chatId) {
+      // It was the first message of a thread that is not on the screen. The thread is empty again and in no list, so
+      // what was typed there after it goes along.
+      text = joined(text, this.keptText(chatId));
+      pictures = [...pictures, ...(this.pictures.get(chatId) ?? [])];
+      this.keepText(chatId, "");
+      this.pictures.delete(chatId);
+    }
     // With no chat open, the one it starts opens next. All new threads have one place.
     if (this.chatId === undefined || chatId === this.chatId || place === this.place) {
       if (text) this.set((typed) => joined(text, typed));
-      return false;
+      return pictures;
     }
     if (text) this.keepText(place, joined(text, this.keptText(place)));
     this.pictures.set(place, [...pictures, ...(this.pictures.get(place) ?? [])]);
-    return true;
+    return [];
   }
 
   /** The chat is deleted. A message of it may still come back. */

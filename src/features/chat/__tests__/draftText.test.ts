@@ -96,15 +96,15 @@ describe("one draft per chat (CHAT-20)", () => {
   it("puts a message that was not taken back into its own chat", () => {
     const draft = new DraftText();
     draft.open("a", false, []);
-    expect(draft.putBack("a", false, "question", ["p"])).toBe(false);
+    expect(draft.putBack("a", false, "question", ["p"])).toEqual(["p"]);
     expect(draft.get()).toBe("question");
     draft.open("b", false, []);
     draft.set("for B");
-    expect(draft.putBack("a", false, "first", ["p"])).toBe(true);
+    expect(draft.putBack("a", false, "first", ["p"])).toEqual([]);
     expect(draft.get()).toBe("for B");
     expect(draft.open("a", false, [])).toEqual(["p"]);
     expect(draft.get()).toBe("first\n\nquestion");
-    expect(draft.putBack("draft-4", true, "new one", [])).toBe(true);
+    expect(draft.putBack("draft-4", true, "new one", ["p"])).toEqual([]);
     draft.open("draft-5", true, ["p"]);
     expect(draft.get()).toBe("new one");
   });
@@ -117,7 +117,7 @@ describe("one draft per chat (CHAT-20)", () => {
     draft.open("draft-1", false, []);
     draft.open("draft-2", true, []);
     draft.set("second idea");
-    expect(draft.putBack("draft-1", true, "first idea", ["p"])).toBe(false); // the page has the pictures to put back
+    expect(draft.putBack("draft-1", true, "first idea", ["p"])).toEqual(["p"]); // for the page to put back
     expect(draft.get()).toBe("first idea\n\nsecond idea");
     draft.set((typed) => `${typed}!`);
     expect([...stored]).toEqual([["chat.draft.new", "first idea\n\nsecond idea!"]]);
@@ -129,10 +129,30 @@ describe("one draft per chat (CHAT-20)", () => {
     draft.open("draft-2", true, []);
     draft.set("second idea");
     draft.open("draft-1", false, ["p2"]);
-    expect(draft.putBack("draft-1", true, "first idea", ["p1"])).toBe(false);
+    expect(draft.putBack("draft-1", true, "first idea", ["p1"])).toEqual(["p1"]);
     expect(draft.open("draft-1", true, ["p1"])).toEqual(["p1", "p2"]); // it is a new thread again
     expect(draft.get()).toBe("first idea\n\nsecond idea");
     expect([...stored]).toEqual([["chat.draft.new", "first idea\n\nsecond idea"]]);
+  });
+
+  it.each([
+    ["a saved chat", "a", false],
+    ["another new thread", "draft-2", true],
+  ])("takes along what was typed after it, when its thread was left for %s", (_next, chatId, isNew) => {
+    const draft = new DraftText();
+    draft.open("draft-1", true, []);
+    draft.open("draft-1", false, []); // its first message is sent
+    draft.set("and another question");
+    draft.open(chatId, isNew, ["p2"]);
+    // The thread is empty again and in no list: nothing opens it any more.
+    const shown = draft.putBack("draft-1", true, "first idea", ["p1"]);
+    expect(shown).toEqual(isNew ? ["p1", "p2"] : []);
+    if (!isNew) {
+      expect(draft.get()).toBe("");
+      expect(draft.open("draft-2", true, [])).toEqual(["p1", "p2"]);
+    }
+    expect(draft.get()).toBe("first idea\n\nand another question");
+    expect([...stored]).toEqual([["chat.draft.new", "first idea\n\nand another question"]]);
   });
 
   it("does not show a picture again that went with a message", () => {
@@ -149,7 +169,7 @@ describe("one draft per chat (CHAT-20)", () => {
     for (const [chatId, isNew] of [["a", false], ["draft-1", true]] as const) {
       draft.open("b", false, []);
       draft.forget(chatId);
-      expect(draft.putBack(chatId, isNew, "my private question", ["p"])).toBe(true);
+      expect(draft.putBack(chatId, isNew, "my private question", ["p"])).toEqual([]);
       expect(stored.size).toBe(0);
       expect(draft.open(chatId, isNew, [])).toEqual([]);
       expect(draft.get()).toBe("");
@@ -158,7 +178,7 @@ describe("one draft per chat (CHAT-20)", () => {
 
   it("puts a first message back into the composer while its chat is not open yet", () => {
     const draft = new DraftText();
-    expect(draft.putBack("a", false, "question", [])).toBe(false);
+    expect(draft.putBack("a", false, "question", ["p"])).toEqual(["p"]);
     draft.open("a", false, []);
     expect(draft.get()).toBe("question");
   });

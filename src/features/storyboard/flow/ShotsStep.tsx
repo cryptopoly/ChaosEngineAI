@@ -9,6 +9,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { proposeStoryboardPlan } from "../../../api/storyboardPlan";
+import { useReducedMotion } from "../../../hooks/useReducedMotion";
 import type { StoryboardProject } from "../../../types";
 import { plannedShotFromProposal } from "../castLock";
 import { ConfirmDialog } from "../ConfirmDialog";
@@ -110,9 +111,10 @@ export function ShotsStep({ story, project, timeline, guide, deps, onTab, onOpen
     focus.onEditRequestHandled();
   }, [wordsOf]); // once per request: the callbacks are not dependencies
 
+  const calm = useReducedMotion();
   const showModelMissing = () => {
     void reload();
-    modelBar.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    modelBar.current?.scrollIntoView?.({ block: "nearest", behavior: calm ? "auto" : "smooth" });
   };
 
   async function write(redo: boolean) {
@@ -310,6 +312,7 @@ export function ShotsStep({ story, project, timeline, guide, deps, onTab, onOpen
               </div>
             ) : null}
             <LengthCard story={story} shots={project.shots} target={target} cap={cap} made={lengthsDiffer(length) ? length.made : null}
+              songFilm={project.song ? length.planned : null}
               actions={<>{writerButton(t("flow.shots.redo", { defaultValue: "Redo all shots" }), true)}{addShot}</>} />
             <ol className="flow-shots__list" ref={list}
               style={{ "--flow-shot-ratio": d.exportPreset.replace(":", " / ") } as CSSProperties}>

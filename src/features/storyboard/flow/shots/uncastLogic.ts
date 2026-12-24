@@ -5,7 +5,8 @@
  * The shots keep only their words, so a name is read from them: a capitalised word used as a name (after a word
  * mid-sentence, or with 's) that the brief names too, or that two or more shots name. A capital after a comma only
  * counts when the brief names it too, since the writer starts clauses there ("neon glow, Rain falls"); a word the
- * text also uses in lower case is a common noun ("Red" beside "red"). The project's own name, the cast, the places
+ * text also uses in lower case is a common noun ("Red" beside "red"). A line ends a sentence even without a full stop,
+ * and a capital in German words says nothing, since every noun has one (SF-12). The project's own name, the cast, the places
  * and the style, and the words around them, are never names. It is a guess: it only ever adds a "worth fixing" line,
  * never stops anything.
  */
@@ -33,11 +34,21 @@ function words(text: string): Set<string> {
   return new Set(text.match(WORD) ?? []);
 }
 
+/** Small German words that English and the Romance languages (as good as) never use. */
+const GERMAN = new Set(["und", "der", "ein", "eine", "einen", "einem", "einer", "eines", "dem", "mit", "auf", "ist", "nicht", "sich",
+  "vom", "zum", "zur", "über", "für", "wird", "aus", "vor", "bei", "nach", "hinter", "neben", "durch"]);
+
+function isGerman(text: string): boolean {
+  const all = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+  return all.filter((word) => GERMAN.has(word)).length >= Math.max(1, all.length * 0.05);
+}
+
 /** The capitalised words of `text` used as a name: after a lower-case word (or a comma, with `afterComma`), or
  * followed by 's. */
 function usedAsName(text: string, afterComma: boolean): Set<string> {
   const out = new Set<string>();
-  const before = afterComma ? /(?:[\p{Ll}\p{N},;]\s+)(\p{Lu}\p{Ll}+)/gu : /(?:[\p{Ll}\p{N}]\s+)(\p{Lu}\p{Ll}+)/gu;
+  if (isGerman(text)) return out;
+  const before = afterComma ? /(?:[\p{Ll}\p{N},;][^\S\r\n]+)(\p{Lu}\p{Ll}+)/gu : /(?:[\p{Ll}\p{N}][^\S\r\n]+)(\p{Lu}\p{Ll}+)/gu;
   for (const match of text.matchAll(before)) out.add(match[1]);
   for (const match of text.matchAll(/(\p{Lu}\p{Ll}+)['’]s\b/gu)) out.add(match[1]);
   return out;
@@ -57,7 +68,7 @@ export function uncastNames(project: Pick<StoryboardProject, "name" | "shots" | 
     for (const word of words(ref.description)) known.add(word);
   }
   // Prompts only: a title is written in title case, so its capitals say nothing.
-  const prompts = project.shots.map((shot) => `${shot.stillPrompt} ${shot.motionPrompt}`);
+  const prompts = project.shots.map((shot) => `${shot.stillPrompt}\n${shot.motionPrompt}`);
   const asName = new Set([...usedAsName(brief, true), ...usedAsName(prompts.join("\n"), false)]);
   const inBrief = words(brief);
   const lower = new Set(([brief, ...prompts].join("\n").match(/(?<!\p{L})\p{Ll}+(?!\p{L})/gu) ?? []));

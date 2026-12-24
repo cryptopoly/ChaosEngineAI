@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 from backend_service.app import create_app
 from backend_service.storyboard import song, song_vocals as sv
 from backend_service.storyboard.ffmpeg_bin import ffmpeg_exe
+from backend_service.storyboard.stages import _shots
 from backend_service.storyboard.timeline import compute_timeline
 from tests.storyboard_fixtures import StoreCase, fake_wav
 from tests.test_storyboard_song import song_args, song_samples, write_wav
@@ -72,6 +73,9 @@ class PlanTests(StoreCase):
         items = [{"shotId": s.id, "audio": str(fake_wav(self.src / f"{s.id}.wav")), "lead": lead, "length": 4.0}
                  for s, lead in zip(project.shots, [0.0, 0.4])]
         done = self.op(project, "set_shot_vocals", items=items)
+        # The step bar says the film's length, not the clips' added up with what overlaps the cuts (SF-21).
+        self.assertGreater(sum(s.seconds for s in done.shots), before)
+        self.assertEqual(_shots(done)["short"], {"code": "shots", "n": 2, "seconds": 8})
         second = done.shots[1]
         self.assertTrue(second.vocalClip.startswith(f"media/{second.id}/vocal-"))
         self.assertEqual((second.seconds, second.trimIn, second.trimOut, second.vocalSinging, second.vocalStart),

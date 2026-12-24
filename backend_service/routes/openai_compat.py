@@ -9,6 +9,7 @@ from backend_service.models import (
     OpenAIChatCompletionRequest,
     OpenAIEmbeddingsRequest,
 )
+from backend_service.routes._while_wanted import while_wanted
 from backend_service.state.openai_compat import ModelNotFound
 
 router = APIRouter()
@@ -21,10 +22,10 @@ def list_openai_models(request: Request) -> dict[str, Any]:
 
 
 @router.post("/v1/chat/completions")
-def openai_chat_completion(request: Request, body: OpenAIChatCompletionRequest):
+async def openai_chat_completion(request: Request, body: OpenAIChatCompletionRequest):
     state = request.app.state.chaosengine
     try:
-        return state.openai_chat_completion(body)
+        return await while_wanted(request, lambda: state.openai_chat_completion(body))
     except ModelNotFound as exc:
         # D0163: OpenAI's own error shape, so clients show the reason rather than a bare 404.
         return JSONResponse(status_code=404, content=exc.openai_body())

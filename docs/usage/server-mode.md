@@ -9,7 +9,7 @@ OpenAI client that lets you change the base URL.
 | Endpoint | Purpose |
 |---|---|
 | `POST /v1/chat/completions` | Standard OpenAI chat completion, streaming or non-streaming. |
-| `GET /v1/models` | List the currently loadable models (warm pool + library). |
+| `GET /v1/models` | The loaded model. |
 | `POST /v1/embeddings` | Run `llama-embedding` against text inputs. |
 
 Plus the native ChaosEngineAI surface (`/api/chat/generate`, `/api/runtime`,
@@ -68,6 +68,24 @@ The OpenAI-compatible endpoint accepts the full ChaosEngineAI sampler chain:
 
 Pass them in the request body. `llama.cpp` uses all of them; MLX models use the
 temperature, `top_p`, `top_k`, `min_p`, `repeat_penalty` and the seed.
+
+## What a request can hold
+
+- **Model name**: upper and lower case count as the same. While a model is loading, a request waits for it.
+- **Instructions**: every `system` and `developer` message reaches the model, joined in order.
+- **Pictures**: `image_url` parts that hold the picture itself (`data:image/png;base64,...`). The server never fetches a
+  web address, and refuses pictures for a model that cannot read images (`400`).
+- **Length**: `max_tokens` or `max_completion_tokens`; more than 32768 is lowered to that.
+- **`tool_choice`**: `none` works with every engine. `required` and a named function make a model on llama.cpp call a
+  tool; the other engines offer the tools (or only the named one) and the model decides.
+- **`response_format`**: `json_schema` and `json_object`. MLX and MTPLX models take them as a wish only. llama.cpp cannot
+  use a schema together with tools (`400`), and `json_object` has no effect beside tools.
+- **Streams**: `stream_options: {"include_usage": true}` adds a last chunk with the token counts. A model's thinking
+  arrives as `reasoning_content`. After ten seconds without news the server sends a comment line, which clients skip.
+- **Embeddings**: `encoding_format` `float` or `base64`. Send text, not token numbers.
+
+JSON mode and JSON schemas on TensorFold need its grammar support; without it the answer is a `400` that says how to add it.
+`n` and `logprobs` have no effect: there is one answer, without probabilities. Closing the connection ends the answer.
 
 ## Integration snippets
 

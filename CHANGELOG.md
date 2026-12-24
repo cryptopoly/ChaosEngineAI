@@ -176,6 +176,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - `scripts/check-upstreams.py` compares every pin with the newest release (D-78); Playwright 1.65.2 for the E2E suite (own lockfile).
 - **Install GPU runtime again** in Settings > Diagnostics, for a runtime that lacks a package or has a broken one. It asks first and names the download and the folder; messages about a missing package name this button.
 - `CHAOSENGINE_BEHIND_PROXY=1` for a backend behind a web server (reverse proxy), and a guide with an example for it: nobody gets the API key without having it, and every caller counts as one from another computer.
+- **API:** embeddings as base64, `max_completion_tokens`, `tool_choice`, JSON mode, a usage chunk (`stream_options.include_usage`), the model's thinking in streams (`reasoning_content`) and a sign of life while the model is silent. With tools on llama.cpp the text arrives word by word.
 
 ### Changed
 
@@ -203,6 +204,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - An agent's film job whose shots all failed ends as failed, and a missing picture or clip model is refused before the start. A finished film's answer has the file's path.
 - `chaosengine-cli load` finds a model that was copied into a model folder since the last scan; `serve` never ends the script or terminal that started it; repeated `--query` adds up; bad input ends with one sentence.
 - Server shows first the address by which other computers reach this one.
+- **API:** a request that cannot be done as asked is refused with the reason, where part of it was dropped before: a picture for a model that cannot see pictures, a picture given as a web address, an unknown role or `tool_choice`, tools together with a JSON schema on llama.cpp, JSON mode on TensorFold without its grammar support.
+- **API:** model names are found whatever their case, `/v1/models` lists the loaded model once and without its folder, and an answer names the model that wrote it.
 
 ### Removed
 
@@ -281,6 +284,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - After an install of the GPU runtime and a restart, Video Studio no longer refuses every clip until the window is reloaded.
 - **Security:** a web server in front of the app could hand out the API key to strangers, because its requests come from this computer. The app now refuses the key to any request that a web server passed on. A web server that adds no header of its own needs the setting above.
 - The connection for local agents no longer breaks when an agent asks for progress, and a long wait no longer holds up a ping or a cancel.
+- **API:** two programs that ask for different models at once no longer cancel each other's load, and a request during a load waits for it. System and developer messages all reach the model, and each picture stays with its own message.
+- **API:** an answer ends when its client has gone, and stopping the server no longer waits for long answers. In Chat, Stop during a tool step on llama.cpp works at once.
 
 ### Known limits
 

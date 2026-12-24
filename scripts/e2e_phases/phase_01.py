@@ -6,6 +6,7 @@ import json
 from typing import Any
 
 from e2e_phases import d0150_rows as _d0150
+from e2e_phases import openai_api as _openai_api
 from e2e_phases import rtx4090_pass as _rtx4090
 from e2e_phases import hub_search as _hub_search
 from e2e_phases import launch_settings as _launch_settings
@@ -349,6 +350,7 @@ def run(cap: Any, suite: Any) -> Any:
         ("CUDA llama-server lane (Windows and Linux)", _llama_cuda),
         ("GGUF llama.cpp", _gguf),
         ("/v1 chat completions stream tool calls on GGUF (FU-258)", lambda: _rtx4090.stream_tool_calls(suite, cap)),
+        ("/v1 chat completions: the usual fields of the usual clients on GGUF", lambda: _openai_api.usual_requests(suite, cap)),
         ("Ternary Bonsai 2.5: answer, thinking split, picture, tool call (D0150; live when installed)",
          lambda: _d0150.bonsai_chat(suite)),
         ("GGUF MTP speculative", _on_llama_cpp(_gguf_mtp)),

@@ -26,6 +26,7 @@ from __future__ import annotations
 import base64
 import binascii
 import tempfile
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -89,9 +90,13 @@ def format_multimodal_prompt(
     history = list(request.get("history") or [])
     prompt = str(request.get("prompt") or "")
     system_prompt = request.get("systemPrompt")
-    messages: list[dict[str, str]] = []
+    messages: list[dict[str, Any]] = []
     if system_prompt:
         messages.append({"role": "system", "content": str(system_prompt)})
+    # Marks the place of a picture of an earlier turn while messages are joined; nobody can write it in a message.
+    place = f"\0{uuid.uuid4().hex}\0"
+    earlier = sum(int(message.get("pictures") or 0) for message in history)
+    keep_places = 0 < earlier <= num_images  # fewer pictures than places: one could not be read
     for message in history:
         role = message.get("role")
         if role == "tool":  # rendered as the MLX text lane does, so the model sees the result
@@ -100,17 +105,24 @@ def format_multimodal_prompt(
             continue
         if role not in {"system", "user", "assistant"}:
             continue
+        places = place * int(message.get("pictures") or 0) if keep_places else ""
         messages.append(
-            {"role": role, "content": _normalize_message_content(message.get("text", ""))}
+            {"role": role, "content": places + _normalize_message_content(message.get("text", ""))}
         )
     if prompt or not (history and history[-1].get("role") == "tool"):
         messages.append({"role": "user", "content": prompt})
     messages = _sanitize_messages(messages)
+    plain = [{**message, "content": message["content"].replace(place, "")} for message in messages]
+    # mlx-vlm keeps such a place in its message and puts the rest of the pictures in the last user message.
+    for message in messages:
+        if pictures := message["content"].count(place):
+            message["content"] = [{"type": "image"}] * pictures + [
+                {"type": "text", "text": message["content"].replace(place, "")}]
 
     try:
         from mlx_vlm.prompt_utils import apply_chat_template  # type: ignore[import-untyped]
     except ImportError:
-        return _fallback_chat_prompt(messages)
+        return _fallback_chat_prompt(plain)
 
     # mlx-vlm renders the processor's own template, or else its tokenizer's.
     template_owner = processor if getattr(processor, "chat_template", None) else tokenizer
@@ -124,7 +136,7 @@ def format_multimodal_prompt(
             **chat_template_switches(template_owner, request),
         )
     except Exception:
-        return _fallback_chat_prompt(messages)
+        return _fallback_chat_prompt(plain)
 
     if isinstance(rendered, str):
         return rendered
@@ -135,7 +147,7 @@ def format_multimodal_prompt(
                 return decoder(rendered)
             except Exception:
                 pass
-    return _fallback_chat_prompt(messages)
+    return _fallback_chat_prompt(plain)
 
 
 def vlm_generate_kwargs(request: dict[str, Any]) -> dict[str, Any]:

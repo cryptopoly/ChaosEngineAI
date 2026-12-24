@@ -123,7 +123,8 @@ failed.
 ## Changes between versions
 
 `/api/` routes are made for the app and can change with any version. `/v1/`
-follows the OpenAI API. There is no rate limit.
+follows the OpenAI API ([what a request can hold](../usage/server-mode.md#what-a-request-can-hold)). There is no rate
+limit.
 
 ## See also
 

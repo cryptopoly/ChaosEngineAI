@@ -318,8 +318,7 @@
       "sharedWith": "lI'lu'ta'bogh rap lo'",
       "warning": "qeS",
       "ggufFile": "GGUF nav",
-      "textEncoder": "text encoder",
-      "catalogSize": "tetlh tInghach"
+      "textEncoder": "text encoder"
     },
     "empty": {
       "availability": "chevwI'vam rurbogh yab {bucket} tu'lu'be'.",
@@ -572,6 +571,9 @@
     "withCompanions": null,
     "fullRepo": null,
     "peak": null
+  },
+  "downloadSize": {
+    "detail": null
   },
   "sourceKind": {
     "file": null,

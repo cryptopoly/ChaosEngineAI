@@ -152,16 +152,29 @@ export function formatImageLicenseLabel(value?: string | null) {
     .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
+/** What getting a picture or clip model downloads, every part it needs together. ``sizeGb`` is mostly the weights in
+ * memory (LTX-Video: 2.0 of a 28.4 GB download) and stands in for a row the catalogue does not list. */
+export function mediaDownloadGb(variant: { downloadGb?: number | null; sizeGb?: number | null }): number | null {
+  return [variant.downloadGb, variant.sizeGb].find((size) => typeof size === "number" && size > 0) ?? null;
+}
+
+/** Whether the size beside a picture or clip model is what it takes on disk: once it is installed. A part of it, or
+ * files it shares with another model, do not say how large its download is. */
+export function showsDiskSize(variant: { availableLocally?: boolean; downloadGb?: number | null }): boolean {
+  return Boolean(variant.availableLocally) || !variant.downloadGb;
+}
+
 export function imagePrimarySizeLabel(variant: ImageModelVariant) {
-  // D-108: before a download, the catalogue's declared size. The sum of every
+  // D-108: before a download, the catalogue's figure. The sum of every
   // weights file in the Hub repo (``coreWeightsGb``) counts all the versions a
   // repo holds, not the files the download pulls (60.4 GB shown for a 3.9 GB
-  // sd.cpp file); the catalogue size was within 10 % of disk on every row.
-  if (typeof variant.onDiskGb === "number" && variant.onDiskGb > 0) {
+  // sd.cpp file).
+  const downloadGb = mediaDownloadGb(variant);
+  if (showsDiskSize(variant) && typeof variant.onDiskGb === "number" && variant.onDiskGb > 0) {
     return i18next.t("library:size.onDisk", { defaultValue: "{size} on disk", size: sizeLabel(variant.onDiskGb) });
   }
-  if (typeof variant.sizeGb === "number" && variant.sizeGb > 0) {
-    return i18next.t("library:size.download", { defaultValue: "{size} download", size: sizeLabel(variant.sizeGb) });
+  if (downloadGb != null) {
+    return i18next.t("library:size.download", { defaultValue: "{size} download", size: sizeLabel(downloadGb) });
   }
   if (typeof variant.coreWeightsGb === "number" && variant.coreWeightsGb > 0) {
     return i18next.t("library:size.weights", { defaultValue: "{size} weights", size: sizeLabel(variant.coreWeightsGb) });
@@ -193,20 +206,23 @@ export function videoPrimarySizeLabel(variant: VideoModelVariant) {
   //      the same onDiskGb (~12 GB total), masking per-quant footprint.
   //   2. onDiskGb — actual bytes on disk once downloaded. Ground truth for
   //      single-repo variants.
-  //   3. curated sizeGb — what the download pulls, companion repos included
-  //      (D-108: within 10 % of disk on every row downloaded on the 4090 PC).
+  //      Both only once it is installed (``showsDiskSize``).
+  //   3. the catalogue's download size — what the download pulls, companion
+  //      repos included.
   //   4. coreWeightsGb — sum of every weight file in the HF repo. Counts all
   //      the versions a repo holds (LTX-Video: 236.4 GB for a 2.0 GB
   //      download), so only for rows with no catalogue size.
   //   5. repoSizeGb — total repo size.
-  if (typeof variant.ggufFileGb === "number" && variant.ggufFileGb > 0) {
+  const downloadGb = mediaDownloadGb(variant);
+  const onDisk = showsDiskSize(variant);
+  if (onDisk && typeof variant.ggufFileGb === "number" && variant.ggufFileGb > 0) {
     return i18next.t("library:size.onDisk", { defaultValue: "{size} on disk", size: sizeLabel(variant.ggufFileGb) });
   }
-  if (typeof variant.onDiskGb === "number" && variant.onDiskGb > 0) {
+  if (onDisk && typeof variant.onDiskGb === "number" && variant.onDiskGb > 0) {
     return i18next.t("library:size.onDisk", { defaultValue: "{size} on disk", size: sizeLabel(variant.onDiskGb) });
   }
-  if (typeof variant.sizeGb === "number" && variant.sizeGb > 0) {
-    return i18next.t("library:size.download", { defaultValue: "{size} download", size: sizeLabel(variant.sizeGb) });
+  if (downloadGb != null) {
+    return i18next.t("library:size.download", { defaultValue: "{size} download", size: sizeLabel(downloadGb) });
   }
   if (typeof variant.coreWeightsGb === "number" && variant.coreWeightsGb > 0) {
     return i18next.t("library:size.weights", { defaultValue: "{size} weights", size: sizeLabel(variant.coreWeightsGb) });

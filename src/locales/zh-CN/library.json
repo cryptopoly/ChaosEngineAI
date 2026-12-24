@@ -318,8 +318,7 @@
       "sharedWith": "与以下模型共享下载",
       "warning": "注意",
       "ggufFile": "GGUF 文件",
-      "textEncoder": "文本编码器",
-      "catalogSize": "目录大小"
+      "textEncoder": "文本编码器"
     },
     "empty": {
       "availability": "当前筛选条件下，“{bucket}”中没有模型。",
@@ -572,6 +571,9 @@
     "withCompanions": "模型 + 配套文件共 {size} GB",
     "fullRepo": "完整仓库 {size}",
     "peak": "峰值约 {size}"
+  },
+  "downloadSize": {
+    "detail": "完整下载大小"
   },
   "sourceKind": {
     "file": "文件",

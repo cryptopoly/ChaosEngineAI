@@ -318,8 +318,7 @@
       "sharedWith": "다운로드를 공유하는 모델",
       "warning": "참고",
       "ggufFile": "GGUF 파일",
-      "textEncoder": "텍스트 인코더",
-      "catalogSize": "카탈로그 크기"
+      "textEncoder": "텍스트 인코더"
     },
     "empty": {
       "availability": "현재 필터에서 \"{bucket}\"에 해당하는 모델이 없습니다.",
@@ -572,6 +571,9 @@
     "withCompanions": "모델 + 함께 쓰는 파일 {size} GB",
     "fullRepo": "전체 저장소 {size}",
     "peak": "최대 약 {size}"
+  },
+  "downloadSize": {
+    "detail": "전체 다운로드 크기"
   },
   "sourceKind": {
     "file": "파일",

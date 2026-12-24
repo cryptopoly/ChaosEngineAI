@@ -18,7 +18,7 @@ import { useSdcppCheck } from "../../hooks/useSdcppInstall";
 import type { DownloadStatus } from "../../api";
 import type { AdviceJob, VideoModelVariant } from "../../types";
 import { modelsPageRequest } from "../../constants/tabRedirects";
-import { downloadProgressLabel, number, videoDownloadRepos, videoDownloadStatusForVariant, videoPrimarySizeLabel, videoSecondarySizeLabel } from "../../utils";
+import { downloadProgressLabel, mediaDownloadGb, number, videoDownloadRepos, videoDownloadStatusForVariant, videoPrimarySizeLabel, videoSecondarySizeLabel } from "../../utils";
 import { pickVideoDownloadStatus } from "./downloadActions";
 import { isGpuBundleActive } from "./installActions";
 import type { VideoStudioModel } from "./useVideoStudioModel";
@@ -208,7 +208,7 @@ export function VideoStudioModelBar({
         <StudioStatusLine
           state={state}
           label={label}
-          sizeGb={variant.onDiskGb ?? variant.sizeGb}
+          sizeGb={(m.isDownloaded ? variant.onDiskGb : null) ?? mediaDownloadGb(variant)}
           facts={[
             makesSound && t("videoStudio.status.makesSound", { defaultValue: "makes sound" }),
             largestSize

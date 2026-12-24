@@ -27,6 +27,8 @@ import {
   videoDiscoverVariantMatchesQuery,
   videoPrimarySizeLabel,
   videoSecondarySizeLabel,
+  mediaDownloadGb,
+  showsDiskSize,
   sizeLabel,
   type VideoDeleteRepoKind,
 } from "../../../utils";
@@ -70,10 +72,11 @@ function firstPositive(values: Array<number | null | undefined>): number | null 
 }
 
 /** Size used by the Size sort (R13): the pinned GGUF file first, then what
- * is on disk, the catalogue size (D-108: what the download pulls), then the
- * Hub repo's weight total and the repo. */
+ * is on disk, the catalogue's download size (D-108), then the Hub repo's
+ * weight total and the repo. */
 export function videoSizeSortKey(variant: VideoModelVariant): number | null {
-  return firstPositive([variant.ggufFileGb, variant.onDiskGb, variant.sizeGb, variant.coreWeightsGb, variant.repoSizeGb]);
+  const here = showsDiskSize(variant) ? [variant.ggufFileGb, variant.onDiskGb] : [];
+  return firstPositive([...here, mediaDownloadGb(variant), variant.coreWeightsGb, variant.repoSizeGb]);
 }
 
 /** Fields an older or newer backend may send that the video type does not

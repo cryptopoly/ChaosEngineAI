@@ -318,8 +318,7 @@
       "sharedWith": "Shares its download with",
       "warning": "Note",
       "ggufFile": "GGUF file",
-      "textEncoder": "Text encoder",
-      "catalogSize": "Catalog size"
+      "textEncoder": "Text encoder"
     },
     "empty": {
       "availability": "No {bucket} models under the current filters.",
@@ -572,6 +571,9 @@
     "withCompanions": "{size} GB model + companions",
     "fullRepo": "{size} full repo",
     "peak": "~{size} peak"
+  },
+  "downloadSize": {
+    "detail": "Full download"
   },
   "sourceKind": {
     "file": "File",

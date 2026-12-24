@@ -15,7 +15,7 @@ import { StudioStatusLine } from "../../components/studio/StudioStatusLine";
 import type { UseMfluxInstallReturn } from "../../hooks/useMfluxInstall";
 import { useSdcppCheck } from "../../hooks/useSdcppInstall";
 import type { AdviceJob, ImageModelFamily, ImageModelVariant, ImageOutputArtifact, ModelAdvicePick } from "../../types";
-import { sizeLabel } from "../../utils";
+import { mediaDownloadGb, sizeLabel } from "../../utils";
 
 interface ImageStudioModelHeaderProps {
   installedCatalog: ImageModelFamily[];
@@ -69,6 +69,9 @@ export function ImageStudioModelHeader({
   const rows = imageCatalog.flatMap((family) => family.variants);
   const tf = t as unknown as (key: string, options: Record<string, unknown>) => string;
   const onDisk = Boolean(selectedImageVariant?.availableLocally) || selectedImageDownloadComplete;
+  const sizeGb = selectedImageVariant
+    ? (selectedImageVariant.availableLocally ? selectedImageVariant.onDiskGb : null) ?? mediaDownloadGb(selectedImageVariant)
+    : null;
   const engineGap = selectedImageVariant?.engineMissing ?? null;
   // The engine would not help a model that takes more than all the memory: the memory warning below says so instead.
   const tooLarge = Boolean(selectedImageVariant?.fit?.overTotal);
@@ -125,7 +128,7 @@ export function ImageStudioModelHeader({
         <StudioStatusLine
           state={!onDisk || engineGap ? "notInstalled" : selectedImageLoaded ? "ready" : "loadsOnFirstRun"}
           label={statusLabel}
-          sizeGb={selectedImageVariant.sizeGb}
+          sizeGb={sizeGb}
           details={
             <>
               <p className="muted-text image-studio__details-line">
@@ -134,7 +137,7 @@ export function ImageStudioModelHeader({
               <div className="chip-row">
                 <span className="badge muted">{selectedImageFamily?.name ?? selectedImageVariant.provider}</span>
                 <span className="badge muted">{selectedImageVariant.recommendedResolution}</span>
-                <span className="badge muted">{sizeLabel(selectedImageVariant.sizeGb)}</span>
+                <span className="badge muted">{sizeLabel(sizeGb ?? 0)}</span>
                 {/* Without its engine the model is on the disk and cannot be used: the state line says so (IMG-18). */}
                 {selectedImageVariant.availableLocally && !engineGap ? <span className="badge success">{t("imageStudio.badges.installed", { defaultValue: "Installed" })}</span> : null}
                 {selectedImageLoaded ? <span className="badge success">{t("imageStudio.badges.loadedInMemory", { defaultValue: "Loaded in memory" })}</span> : null}

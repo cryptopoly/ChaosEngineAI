@@ -100,6 +100,9 @@ export interface ImageModelVariant {
   styleTags: string[];
   taskSupport: ImageModelTask[];
   sizeGb: number;
+  /** What its download fetches, every part together (decimal GB): the figure beside a download. ``sizeGb`` is mostly
+   * the weights in memory. None on a row that comes from the Hub's list. */
+  downloadGb?: number | null;
   /** Resident peak memory at runtime. Useful when on-disk / quantized
    * transformer size materially understates the full pipeline footprint
    * (for example FLUX GGUF: GGUF covers the transformer only, while T5/CLIP,

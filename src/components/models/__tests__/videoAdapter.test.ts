@@ -89,6 +89,16 @@ describe("videoVariantToEntry", () => {
     expect(videoVariantToEntry(q4).sizeLabel).toBe("10.1 GB");
   });
 
+  it("shows the whole download until the model is installed, then what is on disk", () => {
+    // LTX-Video holds 2 GB in memory; its download is 28.4 GB, and a part of it says nothing about that.
+    const before = makeVideoVariant({ sizeGb: 2, downloadGb: 28.4, availableLocally: false, onDiskGb: 9.1, ggufFileGb: null });
+    expect(videoVariantToEntry(before)).toMatchObject({ sizeGb: 28.4, sizeLabel: "28.4 GB", sizeTitle: "28.4 GB download" });
+    const after = videoVariantToEntry({ ...before, availableLocally: true, onDiskGb: 26.5 });
+    expect(after).toMatchObject({ sizeGb: 26.5, sizeTitle: "26.5 GB on disk" });
+    const quant = { ...before, ggufFileGb: 1.3 };
+    expect([videoSizeSortKey(quant), videoSizeSortKey({ ...quant, availableLocally: true })]).toEqual([28.4, 1.3]);
+  });
+
   it("marks only the row the runtime has loaded", () => {
     const [base, q4] = wan14bRows();
     expect(videoVariantToEntry(q4, { loadedVariantId: q4.id }).loaded).toBe(true);

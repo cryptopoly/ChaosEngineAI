@@ -59,6 +59,7 @@ import {
   formatImageAccessError,
   formatImageLicenseLabel,
   isGatedImageAccessError,
+  sizeLabel,
   type VideoDeleteRepoKind,
 } from "../../utils";
 
@@ -479,11 +480,8 @@ export function VideoModelsPage({
             variant.recommendedResolution
               ? { label: t("models.detail.resolution", { defaultValue: "Recommended size" }), value: variant.recommendedResolution }
               : null,
-            typeof variant.sizeGb === "number" && variant.sizeGb > 0
-              ? {
-                  label: t("models.detail.catalogSize", { defaultValue: "Catalog size" }),
-                  value: `${variant.sizeGb.toFixed(1)} GB`,
-                }
+            variant.downloadGb
+              ? { label: t("downloadSize.detail", { defaultValue: "Full download" }), value: sizeLabel(variant.downloadGb) }
               : null,
             license ? { label: t("models.detail.license", { defaultValue: "Licence" }), value: license } : null,
             entry.fit

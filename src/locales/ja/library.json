@@ -318,8 +318,7 @@
       "sharedWith": "次のモデルとダウンロードを共有",
       "warning": "注意",
       "ggufFile": "GGUF ファイル",
-      "textEncoder": "テキストエンコーダ",
-      "catalogSize": "カタログ上のサイズ"
+      "textEncoder": "テキストエンコーダ"
     },
     "empty": {
       "availability": "現在のフィルターでは、「{bucket}」のモデルはありません。",
@@ -572,6 +571,9 @@
     "withCompanions": "{size} GB のモデル + 付属ファイル",
     "fullRepo": "リポジトリ全体 {size}",
     "peak": "ピーク 約 {size}"
+  },
+  "downloadSize": {
+    "detail": "ダウンロードの合計"
   },
   "sourceKind": {
     "file": "ファイル",

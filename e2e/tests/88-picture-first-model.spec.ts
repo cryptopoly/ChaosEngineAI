@@ -25,7 +25,7 @@ async function oneRow(page: Page, area: "images" | "video", row: Row, more: Row[
     const template = body.families.flatMap((family: { variants: Row[] }) => family.variants).find((item: Row) => !item.gated);
     const variant = {
       ...template, id: "test/first", repo: "test/first", name: "First Model", availableLocally: false, hasLocalData: false, localStatusReason: null,
-      territoryGate: null, engine: null, engineMissing: null, fit: fit("fits", 9, 48), slowOn: [], licence: null, sizeGb: 8, onDiskGb: 8, repoSizeGb: 8,
+      territoryGate: null, engine: null, engineMissing: null, fit: fit("fits", 9, 48), slowOn: [], licence: null, sizeGb: 2, downloadGb: 8, onDiskGb: 1, repoSizeGb: 90,
       advice: [{ job: area === "images" ? "pictures" : "clip-from-words", pick: "best", id: "test/first", name: "First Model", reason: "", thin: false, tight: false, installed: false, sizeGb: 8, gated: false, seconds: 30, licence: null }],
       ...row,
     };

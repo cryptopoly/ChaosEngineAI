@@ -318,8 +318,7 @@
       "sharedWith": "Общая загрузка с",
       "warning": "Примечание",
       "ggufFile": "Файл GGUF",
-      "textEncoder": "Текстовый кодировщик",
-      "catalogSize": "Размер по каталогу"
+      "textEncoder": "Текстовый кодировщик"
     },
     "empty": {
       "availability": "При текущих фильтрах в разделе «{bucket}» нет моделей.",
@@ -572,6 +571,9 @@
     "withCompanions": "модель {size} ГБ + дополнительные файлы",
     "fullRepo": "весь репозиторий {size}",
     "peak": "пик ~{size}"
+  },
+  "downloadSize": {
+    "detail": "Полный объём загрузки"
   },
   "sourceKind": {
     "file": "Файл",

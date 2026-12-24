@@ -34,6 +34,20 @@ Enter sends, Shift+Enter starts a new line, `/` lists the slash commands. Below 
 
 **Voice** at the top chooses the voices and dictation, and **Call** starts a hands-free conversation.
 
+## Turn-level actions
+
+Every reply has:
+
+- **Copy** and **Read aloud**.
+- **Retry.** Asks the same question again, with its pictures. When later messages would go, the app asks first and says how many.
+- **Fork.** Starts a new thread from that message.
+- **Compare with another warm model.** When a second model is still loaded (warm), the same question goes to it and
+  both replies show side by side.
+- **Delve.** The model reads its own reply with a critic's eye and proposes a better one.
+- **Delete.**
+
+To answer one turn with another loaded model, use **Send next via** beside the model name. It counts for one turn.
+
 ## Documents and pictures
 
 The model knows which documents are attached to the chat, so you can ask for a summary without naming one. A small
@@ -52,20 +66,6 @@ The context holds only so much. When a chat no longer fits, the oldest messages 
 model, and the reply says how many. Load the model with a larger **Context**, or start a new chat.
 
 A reply that reached **Max tokens** says that it was cut off, or that the thinking used up the limit before the answer.
-
-## Turn-level actions
-
-Every reply has:
-
-- **Copy** and **Read aloud**.
-- **Retry.** Asks the same question again, with its pictures. When later messages would go, the app asks first and says how many.
-- **Fork.** Starts a new thread from that message.
-- **Compare with another warm model.** When a second model is still loaded (warm), the same question goes to it and
-  both replies show side by side.
-- **Delve.** The model reads its own reply with a critic's eye and proposes a better one.
-- **Delete.**
-
-To answer one turn with another loaded model, use **Send next via** beside the model name. It counts for one turn.
 
 ## Tool calls
 

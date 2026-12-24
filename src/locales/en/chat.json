@@ -499,6 +499,9 @@
     "copyCode": "Copy code",
     "copy": "Copy"
   },
+  "replyPicture": {
+    "load": "Load picture from {host}"
+  },
   "busy": {
     "slowerTitle": "Machine is busy",
     "riskyTitle": "Not enough free memory",

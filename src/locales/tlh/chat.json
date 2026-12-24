@@ -499,6 +499,9 @@
     "copyCode": "ngoq yIqon",
     "copy": "yIqon"
   },
+  "replyPicture": {
+    "load": null
+  },
   "busy": {
     "slowerTitle": "vumtaH De'wI'",
     "riskyTitle": "cha'vaD qawHaq yapbe'",

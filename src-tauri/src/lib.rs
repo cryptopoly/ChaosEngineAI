@@ -28,6 +28,7 @@ use probe::port_responding;
 mod lease;
 mod restart;
 use restart::{RestartState, RestartTracker};
+mod window;
 // FU-042: rust-i18n compile-time message catalogs for native menu /
 // tray / updater strings.  The `i18n!()` macro walks
 // `src-tauri/locales/*.yml` so the bundle is materialised once at
@@ -461,9 +462,7 @@ pub fn run() {
 
             // Colour theme (D0269): colour the window before the page loads, so a light
             // window never opens dark. The page keeps it in step afterwards (useTheme.ts).
-            if let Some(window) = app.get_webview_window("main") {
-                apply_window_theme(&window, settings::saved_theme());
-            }
+            apply_window_theme(&window::open(app)?, settings::saved_theme());
 
             // Register the manager in its default (not-yet-started) state
             // immediately so the frontend can query runtime_info without

@@ -499,6 +499,9 @@
     "copyCode": "Copier le code",
     "copy": "Copier"
   },
+  "replyPicture": {
+    "load": "Charger l’image depuis {host}"
+  },
   "busy": {
     "slowerTitle": "La machine est occupée",
     "riskyTitle": "Pas assez de mémoire libre",

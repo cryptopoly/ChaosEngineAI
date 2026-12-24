@@ -14,6 +14,7 @@
   "app": {
     "windows": [
       {
+        "create": false,
         "title": "ChaosEngineAI",
         "width": 1400,
         "height": 920,

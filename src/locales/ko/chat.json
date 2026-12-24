@@ -499,6 +499,9 @@
     "copyCode": "코드 복사",
     "copy": "복사"
   },
+  "replyPicture": {
+    "load": "{host}에서 사진 불러오기"
+  },
   "busy": {
     "slowerTitle": "컴퓨터가 사용 중입니다",
     "riskyTitle": "여유 메모리가 부족합니다",

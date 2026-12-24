@@ -499,6 +499,9 @@
     "copyCode": "コードをコピー",
     "copy": "コピー"
   },
+  "replyPicture": {
+    "load": "{host} から画像を読み込む"
+  },
   "busy": {
     "slowerTitle": "マシンがビジー状態です",
     "riskyTitle": "空きメモリが足りません",

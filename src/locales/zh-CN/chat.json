@@ -499,6 +499,9 @@
     "copyCode": "复制代码",
     "copy": "复制"
   },
+  "replyPicture": {
+    "load": "从 {host} 加载图片"
+  },
   "busy": {
     "slowerTitle": "设备正忙",
     "riskyTitle": "可用内存不足",

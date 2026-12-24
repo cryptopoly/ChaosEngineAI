@@ -4,6 +4,8 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { CodeBlock } from "./CodeBlock";
+import { ReplyLink, ReplyPicture } from "./ReplyLink";
+import { dollarMaths } from "./replyMaths";
 
 interface RichMarkdownProps {
   children: string;
@@ -51,6 +53,8 @@ const COMPONENTS = {
   },
   // Avoid wrapping the CodeBlock in a default <pre> — CodeBlock owns its own container
   pre: ({ children: preChildren }: { children?: ReactNode }) => <>{preChildren}</>,
+  a: ReplyLink,
+  img: ReplyPicture,
 };
 
 /**
@@ -60,7 +64,7 @@ const COMPONENTS = {
 export const RichMarkdown = memo(function RichMarkdown({ children }: RichMarkdownProps) {
   return (
     <Markdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={REHYPE_PLUGINS} components={COMPONENTS}>
-      {children}
+      {dollarMaths(children)}
     </Markdown>
   );
 });

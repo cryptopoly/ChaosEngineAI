@@ -179,6 +179,12 @@ def _takes(shot: Shot) -> int:
     return take_count(shot.vocalTakes, shot.vocalSinging) if shot.vocalClip else 1
 
 
+def _made_takes(settings: dict[str, Any]) -> int:
+    """The takes a clip's time covers, as it was made: its shot's number may have changed since. One when it says none."""
+    takes = settings.get("clipTakes")
+    return takes if _count(takes) else 1
+
+
 def _lip_sync_seconds(variant: dict[str, Any], shot: Shot, width: int, height: int, fps: int) -> float | None:
     """The row's own measured lip-sync figures for this shot, all its takes; None without them, or without a vocal."""
     from backend_service.lipsync_runtime import estimate_seconds
@@ -239,7 +245,7 @@ def _measured(project: Project, kind: str, variant: dict[str, Any], render_pass:
                 continue
             if kind == "clip" and not take.measuredSeconds:
                 continue
-            rate = (float(took) / float(take.measuredSeconds) / _takes(shot) if kind == "clip"  # type: ignore[arg-type]
+            rate = (float(took) / float(take.measuredSeconds) / _made_takes(settings) if kind == "clip"  # type: ignore[arg-type]
                     else float(took) / reference_factor(_take_refs(settings, shot, refs)))
             rate *= _step_scale(variant, kind, size, settings.get("frames") if kind == "clip" else 1,
                                 _made_steps(settings, variant, kind), _steps(variant, kind, render_pass))
@@ -277,7 +283,7 @@ def _scaled_takes(project: Project, kind: str, variant: dict[str, Any], shots: l
             if kind == "still" and there:
                 there *= reference_factor(_take_refs(settings, shot, refs))
             elif there:
-                there *= _length_scale(variant, take.measuredSeconds or frames / fps) * _takes(shot)
+                there *= _length_scale(variant, take.measuredSeconds or frames / fps) * _made_takes(settings)
             if there:
                 (timed if settings.get(f"{kind}Clock") == "slot" else older).append(float(took) / there)
     if kind == "still" and not timed and not older:

@@ -101,7 +101,7 @@ def resume_record(batch: "Batch", batch_id: str, expected_revision: int | None) 
 
     batch.id = batch_id
     if batch.what in _CLIP_WHATS:
-        batch._image_refusal(batch.store.load(batch.project_id))  # look the model up before taking the lock
+        batch._refusals(batch.store.load(batch.project_id))  # look the model up before taking the lock
     LIVE_BATCHES.add(batch_id)
     try:
         project = batch.store.mutate(batch.project_id, expected_revision, change, "batch resume", reversible=False)

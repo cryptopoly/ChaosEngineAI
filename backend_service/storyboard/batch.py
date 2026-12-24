@@ -51,6 +51,7 @@ from pydantic import ValidationError
 
 from backend_service.progress import GenerationCancelled
 from backend_service.storyboard import batch_turn, clip_lines, clip_sound, deps, media, variations
+from backend_service.storyboard.automatic import has_vocal, lip_syncs
 from backend_service.storyboard.deps import clip_outdated
 from backend_service.storyboard.failure import classify
 from backend_service.storyboard.models import (MAX_BATCHES, MAX_TAKES, BatchRecord, BatchResult, ClipLook, ClipSpeech, Project,
@@ -66,11 +67,12 @@ MakeClip = Callable[[Shot, Project, "Path | None"], GenResult]
 # ``stillClock`` / ``clipClock``: "slot" when that time started once the heavy slot was held (older times may include
 # the wait in the queue; the estimate prefers these). ``stillRefs``: how many reference pictures the still was made with.
 # ``stillSteps`` / ``clipSteps``: the steps that half really ran, left out when its engine did not say (``steps`` alone
-# is the still's, from before each half had its own). None of these is in the fingerprint.
+# is the still's, from before each half had its own). ``clipTakes``: the lip-sync takes ``clipSeconds`` covers. None of
+# these is in the fingerprint.
 _SETTING_KEYS = ("model", "seed", "steps", "width", "height", "frames", "fps", "guidance", "stillSeconds", "clipSeconds",
                  "stillModel", "clipModel", "stillSeed", "clipSeed", "style", "cast", "castNote",
                  "stillWidth", "stillHeight", "clipWidth", "clipHeight", "clipFps", "stillClock", "clipClock", "stillRefs",
-                 "stillSteps", "clipSteps")
+                 "stillSteps", "clipSteps", "clipTakes")
 # What a clip-only take keeps of the still, the style and cast it went in with among them (B1512: deps.fingerprint).
 _STILL_KEYS = ("stillModel", "stillSeed", "stillWidth", "stillHeight", "stillRefs", "stillSteps", "style", "cast", "castNote",
                *deps.STILL_NOTES)
@@ -226,7 +228,7 @@ def put_media(folder: Path, shot: Shot, take: Take, kind: str, path: Path, info:
     src = media.resolve_source(str(path), {"image"} if kind == "still" else {"video"})
     rel = f"media/{shot.id}/{take.id}/{kind}{src.suffix.lower()}"
     digest = media.ingest(folder, src, rel)
-    replaced = ("steps", "stillSteps") if kind == "still" else ("clipSteps",)  # never the count of the half this replaces
+    replaced = ("steps", "stillSteps") if kind == "still" else ("clipSteps", "clipTakes")  # never the count of the half this replaces
     settings = {**{k: v for k, v in take.settings.items() if k not in replaced}, **_clean_settings(info.get("settings") or {})}
     if kind == "still":
         take.still, take.hashes = rel, {**take.hashes, "still": digest}
@@ -247,7 +249,7 @@ def other_takes(folder: Path, shot: Shot, made: Take, info: dict[str, Any]) -> N
     """B0606: the lip-sync takes the sync score did not keep (``otherClips``) join the shot as takes it does not use,
     each with the kept take's picture, so the takes strip offers them one click away. Never past ``MAX_TAKES``; a
     file that cannot be read is left in the Video Gallery only."""
-    settings = {k: v for k, v in (info.get("settings") or {}).items() if k not in ("clipSeconds", "clipClock")}
+    settings = {k: v for k, v in (info.get("settings") or {}).items() if k not in ("clipSeconds", "clipClock", "clipTakes")}
     for other in info.get("otherClips") or []:
         if len(shot.takes) >= MAX_TAKES:
             return
@@ -307,13 +309,14 @@ class Batch:
         self._shot_pass: dict[str, str] = {}  # redo kinds: shot id -> the pass of the take being redone
         # Why the project's video model cannot start a clip from an image (None when it can or is unknown).
         self.clip_image_refusal = clip_image_refusal
+        self.clip_vocal_refusal: Callable[[Project], str | None] | None = None  # and why it cannot follow a vocal (SF-01)
         # D0260: speech-to-text on a made clip that was asked to say lines (``clip_lines.Hear``); None checks nothing.
         self.hear: clip_lines.Hear | None = None
         # D0234: a chat model that sees pictures looks at each made clip (``look_check.Look``); None checks nothing.
         self.look: Callable[[Shot, Project, Path], ClipLook | None] | None = None
         # B1476: given (store, project id, [(shot id, take id)]) of this batch's clips left unchecked, at its end.
         self.look_later: Callable[[ProjectStore, str, list[tuple[str, str]]], None] | None = None
-        self._refusal: tuple[str | None, str | None] | None = None  # (video model, reason) cache
+        self._refusal: tuple[Any, tuple[str | None, str | None]] | None = None  # (video model, reasons) cache
         self.cancel_event = threading.Event()
         self.pause_event = threading.Event()
         self.done = threading.Event()
@@ -344,17 +347,15 @@ class Batch:
         else:
             shots = [s for s in project.shots if needs_work(s, self.what) and (self.force or not s.locked)]
         if self.variation:
-            refusal = self._image_refusal(project) if self.what == "more-clips" else None
-            return variations.plan(project, shots, self.what, self.count, self.take_id, refusal)
+            return variations.plan(project, shots, self.what, self.count, self.take_id, lambda s: self._refused(project, s))
         if self.what == "final":
             return self._plan_final(project, shots)
         if self.what in REDO:
             return self._plan_redo(project, shots)
-        refusal = self._image_refusal(project) if self.what in ("clip", "both") else None
         stills, clips = [], []
         for shot in shots:
             # A clip that would ignore its still or its chain is refused, and its still is not made for nothing.
-            blocked = refusal if shot.startFrom in ("generate", "previous-shot") else None
+            blocked = self._refused(project, shot) if self.what in ("clip", "both") else None
             if self.what in ("still", "both"):
                 if self.what == "both" and (still_only(shot) or clip_outdated(shot)) and not shot.redo:
                     pass  # its still is there: only the clip is missing (or behind), made from that still
@@ -368,13 +369,12 @@ class Batch:
 
     def _plan_final(self, project: Project, shots: list[Shot]) -> list[tuple[str, str, str | None]]:
         """A new still for every kept shot that starts from one, then every clip (from the new still)."""
-        refusal = self._image_refusal(project)
         stills, clips = [], []
         for shot in shots:
             if shot.startFrom == "upload":
                 clips.append((shot.id, "clip", "upload shot; import a clip"))
                 continue
-            blocked = refusal if shot.startFrom in ("generate", "previous-shot") else None
+            blocked = self._refused(project, shot)
             if shot.startFrom == "generate":
                 stills.append((shot.id, "still", blocked))
             clips.append((shot.id, "clip", blocked))
@@ -387,7 +387,6 @@ class Batch:
             return [(s.id, "still", f"starts from {s.startFrom}; no still to make" if s.startFrom != "generate"
                      else None if s.active() is not None else "no take yet; make the shot first")
                     for s in shots]
-        refusal = self._image_refusal(project)
         steps = []
         for shot in shots:
             take = shot.active()
@@ -396,7 +395,7 @@ class Batch:
             elif shot.startFrom == "generate" and not (take and take.still):
                 reason = "no still yet; make the shot first"
             else:
-                reason = refusal if shot.startFrom in ("generate", "previous-shot") else None
+                reason = self._refused(project, shot)
             steps.append((shot.id, "clip", reason))
         return steps
 
@@ -417,13 +416,19 @@ class Batch:
             return project
         return project.model_copy(update={"defaults": project.defaults.model_copy(update=changes)})
 
-    def _image_refusal(self, project: Project) -> str | None:
-        if self.clip_image_refusal is None:
-            return None
-        model = project.defaults.videoModel
-        if self._refusal is None or self._refusal[0] != model:
-            self._refusal = (model, self.clip_image_refusal(project))
+    def _refusals(self, project: Project) -> tuple[str | None, str | None]:
+        """Why the project's video model cannot start a clip from a picture, and why it cannot follow a vocal."""
+        sung = has_vocal(project)
+        key = (project.defaults.videoModel, sung)
+        if self._refusal is None or self._refusal[0] != key:
+            self._refusal = (key, (self.clip_image_refusal(project) if self.clip_image_refusal else None,
+                                   self.clip_vocal_refusal(project) if self.clip_vocal_refusal and sung else None))
         return self._refusal[1]
+
+    def _refused(self, project: Project, shot: Shot) -> str | None:
+        """Why no clip of this shot can be made with the project's video model; None when it can."""
+        picture, vocal = self._refusals(project)
+        return (picture if shot.startFrom in ("generate", "previous-shot") else None) or (vocal if lip_syncs(shot) else None)
 
     def start(self, expected_revision: int | None) -> Project:
         """Record the batch and mark its shots queued (revision-checked); then call ``run`` (or ``start_thread``)."""
@@ -431,8 +436,9 @@ class Batch:
         def change(p: Project, folder: Path) -> None:
             steps = self.plan(p)
             if not any(reason is None for _, _, reason in steps):
-                refusal = self._image_refusal(p) if self.what in _CLIP_WHATS else None
-                if refusal and any(reason == refusal for _, _, reason in steps):
+                refusals = self._refusals(p) if self.what in _CLIP_WHATS else ()
+                refusal = next((reason for _, _, reason in steps if reason in refusals), None)
+                if refusal:
                     raise BatchRefused(refusal)
                 if self.variation:
                     raise BatchRefused(variations.nothing(self.what, steps))
@@ -465,7 +471,7 @@ class Batch:
             p.batches = kept
 
         if self.what in _CLIP_WHATS:
-            self._image_refusal(self.store.load(self.project_id))  # look the model up before taking the lock
+            self._refusals(self.store.load(self.project_id))  # look the model up before taking the lock
         LIVE_BATCHES.add(self.id)
         try:
             project = self.store.mutate(self.project_id, expected_revision, change, "batch start", reversible=False)

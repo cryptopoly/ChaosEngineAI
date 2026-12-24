@@ -27,13 +27,14 @@ def has_look_pictures(project: Any) -> bool:
     return has_cast(project) or any(r.images for r in getattr(project.references, "styles", ()))
 
 
-def _lip_syncs(shot: Any) -> bool:
+def lip_syncs(shot: Any) -> bool:
+    """The shot's clip has to follow a vocal; one of the person's own footage has no clip made for it."""
     return bool(getattr(shot, "vocalClip", None)) and shot.startFrom != "upload"
 
 
 def has_vocal(project: Any) -> bool:
     """A clip the film makes has to follow a vocal."""
-    return any(map(_lip_syncs, getattr(project, "shots", ())))
+    return any(map(lip_syncs, getattr(project, "shots", ())))
 
 
 def can_lip_sync(variant: dict[str, Any] | None) -> bool:
@@ -46,7 +47,8 @@ def can_lip_sync(variant: dict[str, Any] | None) -> bool:
     if engine != "cuda":
         return engine is not None
     hardware, need = host_hardware_class(), lipsync_runtime.needs(variant)
-    return (hardware.kind == "cuda" and hardware.total_gb >= need["cardGb"] * 0.95
+    card_gb = hardware.total_gb if hardware.unified else hardware.usable_gb  # a card of its own: ``total_gb`` is the RAM
+    return (hardware.kind == "cuda" and card_gb >= need["cardGb"] * 0.95
             and total_memory_gb() >= need["hostRamGb"])
 
 
@@ -67,15 +69,25 @@ def lip_sync_gap(request: Any, project: Any, variant: dict[str, Any] | None) -> 
     """Why the shots with a vocal that still wait for their clip get none: ``variant``, the film's clips model, cannot
     lip-sync. ``{"shotIds", "model", "chosen", "pick"}``: ``chosen`` when the film names the model, ``pick`` the model to
     use (``installed``) or to get, None when none can lip-sync here. None when nothing is wrong."""
-    waiting = [s.id for s in project.shots if _lip_syncs(s) and not s.locked
+    waiting = [s.id for s in project.shots if lip_syncs(s) and not s.locked
                and not (s.status == "done" and s.active() is not None and s.active().clip)]
-    if not waiting or can_lip_sync(variant):
+    return _gap(request, project, variant, waiting) if waiting else None
+
+
+def lip_sync_refusal(request: Any, project: Any, variant: dict[str, Any] | None) -> str | None:
+    """The same as a sentence for a run of any shot with a vocal, also one that has its clip; None when the model can."""
+    gap = _gap(request, project, variant, [])
+    return lip_sync_sentence(gap) if gap else None
+
+
+def _gap(request: Any, project: Any, variant: dict[str, Any] | None, shot_ids: list[str]) -> dict[str, Any] | None:
+    if can_lip_sync(variant):
         return None
     try:
         pick = lip_sync_model(request.app.state.chaosengine)
     except Exception:  # noqa: BLE001 - what is wrong is said without the way to help it
         pick = None
-    return {"shotIds": waiting, "model": (variant or {}).get("name"), "chosen": project.defaults.videoModel is not None,
+    return {"shotIds": shot_ids, "model": (variant or {}).get("name"), "chosen": project.defaults.videoModel is not None,
             "pick": pick}
 
 

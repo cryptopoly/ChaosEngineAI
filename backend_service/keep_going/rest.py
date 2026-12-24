@@ -783,6 +783,7 @@ def start_clips(app_request: Any, store: Any, project_id: str) -> None:
     from backend_service.routes.storyboard import start_batch
 
     project = store.load(project_id)
+    check_lip_sync(app_request, project, store.folder(project_id))  # a vocal given since the start
     shots = sorted(project.shots, key=lambda s: s.order)
     from backend_service.storyboard.stages import clip_needs_picture
 

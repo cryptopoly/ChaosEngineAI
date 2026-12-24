@@ -212,7 +212,7 @@ def build_batch(request: Request, project_id: str, what: str, shot_ids: list[str
     wiring = studio_generators(request, batch.id, folder)
     batch.make_still, batch.make_clip = wiring["make_still"], wiring["make_clip"]
     batch.unload, batch.last_frame, batch.stop_running = wiring["unload"], wiring["last_frame"], wiring["stop_running"]
-    batch.clip_image_refusal = wiring.get("clip_image_refusal")
+    batch.clip_image_refusal, batch.clip_vocal_refusal = wiring.get("clip_image_refusal"), wiring.get("clip_vocal_refusal")
     batch.hear = wiring.get("hear_clip")
     batch.look = wiring.get("look_clip")  # D0234: the picture check of each made clip
     batch.look_later = wiring.get("look_later")  # B1476: the clips made while the chat model was away, after the batch

@@ -3,6 +3,7 @@
  * Gallery clip's preview, and one line with what the probe read (size, frame rate, length, sound).
  */
 import { useState } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { VideoUpscaleProbe } from "../../api/videoUpscale";
 import { durationText, fileNameOf, fpsText, type VideoSize } from "./upscaleLogic";
@@ -23,6 +24,15 @@ export interface UpscaleSourceFieldProps {
   probe: VideoUpscaleProbe | null;
   probing: boolean;
   probeError: string | null;
+}
+
+/** Why the chosen file cannot be used: the two common reasons in the page's language, any other in the backend's words. */
+export function sourceProblem(error: string, name: string, t: TFunction<"studio">): string {
+  if (error.startsWith("File not found: ")) return t("videoUpscale.again.notFound", { name, defaultValue: "{name} was not found. Check the path." });
+  if (/^Could not read .+ as a video\.$/.test(error)) {
+    return t("videoUpscale.again.notAVideo", { name, defaultValue: "{name} could not be read as a video." });
+  }
+  return error;
 }
 
 export function UpscaleSourceField({
@@ -112,7 +122,7 @@ export function UpscaleSourceField({
       ) : null}
       {probeError ? (
         <>
-          <p className="error-text">{probeError}</p>
+          <p className="error-text">{sourceProblem(probeError, fileNameOf(source?.path ?? pathInput), t)}</p>
           <div className="button-row">
             <button type="button" className="secondary-button small-button" onClick={() => onChoose(pathInput)}>
               {t("videoUpscale.again.readAgain", { defaultValue: "Read it again" })}

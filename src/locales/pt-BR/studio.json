@@ -3195,7 +3195,9 @@
     "again": {
       "cancelledStart": "Cancelado. Nada estava pronto ainda, então Retomar começa do início.",
       "interruptedStart": "Parou quando o app foi fechado. Nada estava pronto ainda, então Retomar começa do início.",
-      "readAgain": "Ler de novo"
+      "readAgain": "Ler de novo",
+      "notFound": "{name} não foi encontrado. Confira o caminho.",
+      "notAVideo": "Não foi possível ler {name} como vídeo."
     },
     "result": {
       "label": "Última ampliação",

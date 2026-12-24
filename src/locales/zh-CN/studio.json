@@ -3195,7 +3195,9 @@
     "again": {
       "cancelledStart": "已取消。还没有完成的部分，因此“继续”会从头开始。",
       "interruptedStart": "应用关闭时已停止。还没有完成的部分，因此“继续”会从头开始。",
-      "readAgain": "重新读取"
+      "readAgain": "重新读取",
+      "notFound": "找不到 {name}。请检查路径。",
+      "notAVideo": "无法将 {name} 作为视频读取。"
     },
     "result": {
       "label": "最新放大结果",

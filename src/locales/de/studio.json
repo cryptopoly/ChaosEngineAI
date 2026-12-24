@@ -3195,7 +3195,9 @@
     "again": {
       "cancelledStart": "Abgebrochen. Es war noch nichts fertig, „Fortsetzen“ beginnt von vorn.",
       "interruptedStart": "Angehalten, als die App geschlossen wurde. Es war noch nichts fertig, „Fortsetzen“ beginnt von vorn.",
-      "readAgain": "Noch einmal lesen"
+      "readAgain": "Noch einmal lesen",
+      "notFound": "{name} wurde nicht gefunden. Prüfe den Pfad.",
+      "notAVideo": "{name} konnte nicht als Video gelesen werden."
     },
     "result": {
       "label": "Letzte Hochskalierung",

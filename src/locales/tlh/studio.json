@@ -3195,7 +3195,9 @@
     "again": {
       "cancelledStart": null,
       "interruptedStart": null,
-      "readAgain": null
+      "readAgain": null,
+      "notFound": null,
+      "notAVideo": null
     },
     "result": {
       "label": null,

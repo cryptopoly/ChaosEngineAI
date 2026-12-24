@@ -3195,7 +3195,9 @@
     "again": {
       "cancelledStart": "已取消。還沒有完成的部分，因此「繼續」會從頭開始。",
       "interruptedStart": "應用程式關閉時已停止。還沒有完成的部分，因此「繼續」會從頭開始。",
-      "readAgain": "重新讀取"
+      "readAgain": "重新讀取",
+      "notFound": "找不到 {name}。請檢查路徑。",
+      "notAVideo": "無法將 {name} 當作影片讀取。"
     },
     "result": {
       "label": "最新放大結果",

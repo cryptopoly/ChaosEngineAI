@@ -11,6 +11,7 @@ vi.mock("../../../hooks/useReducedMotion", () => ({ useReducedMotion: () => moti
 import { UpscaleInstallCard } from "../UpscaleInstallCard";
 import { etaText, progressText, stateText } from "../UpscaleJobCard";
 import { UpscaleResult, stateLabel, upscaleActionIds } from "../UpscaleResult";
+import { sourceProblem } from "../UpscaleSourceField";
 import { upscalerText } from "../upscalerText";
 import { splitResultActions } from "../../../components/studio/StudioResultArea";
 import {
@@ -420,6 +421,12 @@ describe("what the page says about an upscaler", () => {
     expect(fast.notes).toContain("Rauschen");
     expect(upscalerText({ id: "realesr-general-x4v3", label: "Fast", speedNote: "" }, de).speed).toBeNull();
     expect(upscalerText({ id: "seedvr2-3b-mlx", label: "Best", speedNote: "Slow" }, de).label).toContain("Mac");
+  });
+
+  it("says in the page's language why a file cannot be used, and passes any other reason on", () => {
+    expect(sourceProblem("Could not read text.mp4 as a video.", "text.mp4", de)).toBe("text.mp4 konnte nicht als Video gelesen werden.");
+    expect(sourceProblem("File not found: tape.mp4", "tape.mp4", de)).toBe("tape.mp4 wurde nicht gefunden. Prüfe den Pfad.");
+    expect(sourceProblem("Not a file: tapes", "tapes", de)).toBe("Not a file: tapes");
   });
 
   it("falls back to the backend's words for a row it does not know", () => {

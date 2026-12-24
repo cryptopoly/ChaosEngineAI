@@ -3195,7 +3195,9 @@
     "again": {
       "cancelledStart": "Cancelado. Todavía no había nada terminado, así que Reanudar empieza desde el principio.",
       "interruptedStart": "Se detuvo al cerrarse la app. Todavía no había nada terminado, así que Reanudar empieza desde el principio.",
-      "readAgain": "Leer de nuevo"
+      "readAgain": "Leer de nuevo",
+      "notFound": "No se encontró {name}. Revisa la ruta.",
+      "notAVideo": "No se pudo leer {name} como video."
     },
     "result": {
       "label": "Último escalado",

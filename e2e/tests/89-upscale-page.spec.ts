@@ -37,7 +37,7 @@ test("a file that cannot be read turns Start off, and Enter reads the path", asy
 
   await input.fill("C:/clips/text.mp4");
   await input.press("Enter");
-  await expect(page.getByText("Could not read text.mp4 as a video.")).toBeVisible();
+  await expect(page.getByText("text.mp4 could not be read as a video.")).toBeVisible();
   await expect(start).toBeDisabled();
   readable = true; // the drive is back, say
   await page.getByRole("button", { name: "Read it again" }).click();
@@ -63,7 +63,10 @@ test("the strip follows the running job, and a stopped job says what Resume does
   await expect(area).toContainText("The finished parts are kept, so Resume carries on from there.");
 });
 
-for (const [locale, tab] of [["en-US", "Upscale"], ["de-DE", "Hochskalieren"]] as const) {
+for (const [locale, tab, problem] of [
+  ["en-US", "Upscale", "text.mp4 could not be read as a video."],
+  ["de-DE", "Hochskalieren", "text.mp4 konnte nicht als Video gelesen werden."],
+] as const) {
   for (const theme of ["light", "dark"] as const) {
     for (const width of [1100, 390]) {
       test.describe(`${locale}, ${theme}, ${width} px`, () => {
@@ -91,7 +94,7 @@ for (const [locale, tab] of [["en-US", "Upscale"], ["de-DE", "Hochskalieren"]] a
           const input = page.locator(".video-upscale-path-row input");
           await input.fill("/Users/you/Movies/text.mp4");
           await input.press("Enter");
-          await expect(page.getByText("Could not read text.mp4 as a video.")).toBeVisible();
+          await expect(page.locator(".error-text")).toHaveText(problem);
           await expect(page.locator(".video-upscale-job")).toBeVisible();
           expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
           const tag = `${locale.slice(0, 2)}-${theme}-${width}`;

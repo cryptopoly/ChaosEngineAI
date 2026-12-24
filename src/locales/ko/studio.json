@@ -3195,7 +3195,9 @@
     "again": {
       "cancelledStart": "취소되었습니다. 아직 완료된 부분이 없어 ‘재개’하면 처음부터 시작합니다.",
       "interruptedStart": "앱이 닫히면서 중지되었습니다. 아직 완료된 부분이 없어 ‘재개’하면 처음부터 시작합니다.",
-      "readAgain": "다시 읽기"
+      "readAgain": "다시 읽기",
+      "notFound": "{name}을(를) 찾을 수 없습니다. 경로를 확인하세요.",
+      "notAVideo": "{name}을(를) 비디오로 읽을 수 없습니다."
     },
     "result": {
       "label": "최근 업스케일",

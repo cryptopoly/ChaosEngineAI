@@ -3195,7 +3195,9 @@
     "again": {
       "cancelledStart": "Annulé. Rien n'était encore terminé, Reprendre repart donc du début.",
       "interruptedStart": "Arrêté à la fermeture de l'application. Rien n'était encore terminé, Reprendre repart donc du début.",
-      "readAgain": "Relire"
+      "readAgain": "Relire",
+      "notFound": "{name} est introuvable. Vérifiez le chemin.",
+      "notAVideo": "Impossible de lire {name} comme une vidéo."
     },
     "result": {
       "label": "Dernier agrandissement",

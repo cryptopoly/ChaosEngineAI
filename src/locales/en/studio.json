@@ -3195,7 +3195,9 @@
     "again": {
       "cancelledStart": "Cancelled. Nothing was finished yet, so Resume starts from the beginning.",
       "interruptedStart": "Stopped when the app closed. Nothing was finished yet, so Resume starts from the beginning.",
-      "readAgain": "Read it again"
+      "readAgain": "Read it again",
+      "notFound": "{name} was not found. Check the path.",
+      "notAVideo": "{name} could not be read as a video."
     },
     "result": {
       "label": "Latest upscale",

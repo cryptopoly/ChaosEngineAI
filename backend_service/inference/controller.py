@@ -452,6 +452,11 @@ class RuntimeController:
                     return eng, info
         return self.engine, self.loaded_model
 
+    def _answering_model(self, engine: BaseInferenceEngine | None) -> LoadedModelInfo:
+        """The model a request to ``engine`` is answered by: a warm one, or else the active one."""
+        with self._pool_lock:
+            return next((info for warm, info in self._warm_pool.values() if warm is engine), self.loaded_model)
+
     def unload_warm_model_by_ref(self, ref: str) -> bool:
         """Pop a single entry from the warm pool and unload it. No-op if not found.
 
@@ -1031,9 +1036,10 @@ class RuntimeController:
             raise RuntimeError("Load a model before sending prompts.")
 
         target_engine = engine or self.engine
+        answering = self._answering_model(engine)
         guard = guard_chat_request(
-            engine=self.loaded_model.engine,
-            vision_enabled=self.loaded_model.visionEnabled,
+            engine=answering.engine,
+            vision_enabled=answering.visionEnabled,
             images=images,
             samplers=samplers,
             json_schema=json_schema,
@@ -1059,7 +1065,7 @@ class RuntimeController:
             guard.jsonSchema
             and not result.text.strip()
             and not result.tool_calls
-            and self.loaded_model.engine == "llama.cpp"
+            and answering.engine == "llama.cpp"
         ):
             # A reasoning model under a JSON grammar can answer with nothing at all; ask for the
             # JSON in words instead and say so.
@@ -1114,9 +1120,10 @@ class RuntimeController:
             raise RuntimeError("Load a model before sending prompts.")
 
         target_engine = engine or self.engine
+        answering = self._answering_model(engine)
         guard = guard_chat_request(
-            engine=self.loaded_model.engine,
-            vision_enabled=self.loaded_model.visionEnabled,
+            engine=answering.engine,
+            vision_enabled=answering.visionEnabled,
             images=images,
             samplers=samplers,
             json_schema=json_schema,
@@ -1144,7 +1151,7 @@ class RuntimeController:
                 if (
                     not saw_text
                     and guard.jsonSchema
-                    and self.loaded_model.engine == "llama.cpp"
+                    and answering.engine == "llama.cpp"
                 ):
                     retry = target_engine.generate(
                         prompt=prompt,

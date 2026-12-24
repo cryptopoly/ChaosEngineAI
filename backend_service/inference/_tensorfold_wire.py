@@ -114,6 +114,8 @@ def build_messages(
                 entry["content"] = _TOOL_CALL_BLOCK.sub("", text).strip()
         elif role == "tool" and message.get("tool_call_id"):
             entry["tool_call_id"] = str(message["tool_call_id"])
+        elif role == "user" and message.get("images"):  # a picture of an earlier turn stays with it
+            entry["content"] = [{"type": "text", "text": text}, *(_image_part(image) for image in message["images"])]
         messages.append(entry)
     if prompt and images:
         messages.append({

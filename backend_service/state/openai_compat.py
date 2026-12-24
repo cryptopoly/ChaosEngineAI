@@ -38,7 +38,7 @@ from backend_service.models import (
     OpenAIChatCompletionRequest,
     OpenAIEmbeddingsRequest,
 )
-from backend_service.state.chat_turn import _refuse_while_chat_model_away
+from backend_service.state.chat_turn import VISION_OFF_DETAIL, _refuse_while_chat_model_away
 from backend_service.state.replies import ReplyCount, StreamingReply, on_own_thread, reply_failure
 
 
@@ -226,6 +226,31 @@ def _reply_tool_calls(result: Any, tools: list[dict[str, Any]] | None) -> tuple[
     return calls, _strip_tool_call_xml(result.text)
 
 
+def _picture(part: dict[str, Any]) -> str:
+    """The base64 data of an ``image_url`` part. Only a picture inside the request is used: this server never fetches an
+    address a request names."""
+    value = part.get("image_url")
+    url = value.get("url") if isinstance(value, dict) else value
+    head, _, data = url.partition(";base64,") if isinstance(url, str) else ("", "", "")
+    try:
+        if head.startswith("data:") and base64.b64decode(data):
+            return data
+    except ValueError:
+        pass
+    raise HTTPException(status_code=400, detail=(
+        "A picture must be in the request itself, as `data:image/png;base64,...` in `image_url.url`. This server does "
+        "not fetch pictures from an address."))
+
+
+def _refuse_unseen_pictures(answering: Any) -> None:
+    """On the API a picture the model cannot see is an error: there is no note in the reply to say it was left out."""
+    if getattr(answering, "visionEnabled", True):
+        return
+    raise HTTPException(status_code=400, detail=(
+        VISION_OFF_DETAIL if getattr(answering, "visionAvailable", False) is True else
+        f"{answering.name} cannot read images. Send the messages without pictures, or load a model that reads them."))
+
+
 # A request that needs a model takes its turn (AA-17). To the runtime the newest load wins, which is right for a person
 # who picks another model; two programs that ask at the same moment ended each other's loads.
 _AUTOMATIC_LOAD = threading.Lock()
@@ -321,11 +346,12 @@ def _chat_completion(
         # The Settings integration snippets name this when no model is loaded: it means the loaded one, like no name.
         request = request.model_copy(update={"model": None})
 
-    last_user = None
-    last_user_images: list[str] = []
+    last_user: dict[str, Any] | None = None
+    other_images: list[str] = []  # in a tool result, say: these go with the last user message
     history: list[dict[str, Any]] = []
     instructions: list[str] = []  # every system and developer message, in order (AA-07)
     for message in request.messages:
+        images: list[str] = []
         if isinstance(message.content, list):
             text_parts = []
             for part in message.content:
@@ -333,18 +359,18 @@ def _chat_completion(
                     if part.get("type") == "text":
                         text_parts.append(str(part.get("text", "")))
                     elif part.get("type") == "image_url":
-                        url = (part.get("image_url") or {}).get("url", "")
-                        if url.startswith("data:") and ";base64," in url:
-                            last_user_images.append(url.split(";base64,", 1)[1])
+                        images.append(_picture(part))
             content = " ".join(text_parts) if text_parts else ""
         else:
             content = str(message.content) if message.content is not None else ""
 
+        if message.role != "user":
+            other_images.extend(images)
         if message.role in ("system", "developer"):
             instructions.append(content)
         elif message.role == "user":
-            last_user = content
-            history.append({"role": "user", "text": content})
+            last_user = {"role": "user", "text": content, **({"images": images} if images else {})}
+            history.append(last_user)
         elif message.role == "assistant":
             if message.tool_calls:
                 history.append({"role": "assistant", "text": content, "tool_calls": message.tool_calls})
@@ -361,10 +387,16 @@ def _chat_completion(
         raise HTTPException(status_code=400, detail="A user message is required.")
 
     # The turn to answer is the last one. A conversation that ends with a tool result keeps every turn as history
-    # and sends an empty prompt, which the engines turn into no extra user turn (B1337).
+    # and sends an empty prompt, which the engines turn into no extra user turn (B1337). So does one that ends with a
+    # picture and no words: with an empty prompt the engines put pictures on the user turn before.
+    has_pictures = bool(other_images) or any(turn.get("images") for turn in history)
     prompt = ""
-    if history[-1]["role"] == "user":
-        prompt, history = history[-1]["text"], history[:-1]
+    only_picture = bool(last_user.get("images")) and not last_user["text"] and any(
+        turn["role"] == "user" and turn is not last_user for turn in history)
+    # The pictures of the last user message go beside the prompt; those of earlier ones stay in their turn (AA-06).
+    last_user_images = [*(() if only_picture else last_user.pop("images", ())), *other_images]
+    if history[-1] is last_user and not only_picture:
+        prompt, history = last_user["text"], history[:-1]
 
     msg_count = len(request.messages)
 
@@ -377,6 +409,9 @@ def _chat_completion(
         target_engine, target_info = state.runtime.get_engine_for_request(request.model)
     except RuntimeError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    if has_pictures:
+        _refuse_unseen_pictures(target_info)
 
     model_ref = target_info.ref
     model_tag = target_info.name

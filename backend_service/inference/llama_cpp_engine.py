@@ -160,7 +160,15 @@ def _apply_llama_chat_template_fixes(
     target = canonical or model_ref
 
     if is_gemma_family(target):
-        new_messages = fold_system_into_first_user(messages)
+        first = next((m for m in messages if m["role"] == "user"), None)
+        if first is not None and isinstance(first["content"], list):  # it has pictures: only its text takes the fold
+            text, *images = first["content"]
+            messages = [{**m, "content": text["text"]} if m is first else m for m in messages]
+            new_messages = fold_system_into_first_user(messages)
+            folded = next(m for m in new_messages if m["role"] == "user")
+            folded["content"] = [{"type": "text", "text": folded["content"]}, *images]
+        else:
+            new_messages = fold_system_into_first_user(messages)
         if len(new_messages) != len(messages):
             return new_messages, "Chat template auto-fixed: Gemma family — fold system into first user message"
         return new_messages, None
@@ -707,6 +715,11 @@ def _gguf_startup_fallback_note(strategy_name: str) -> str:
 # ---------------------------------------------------------------------------
 
 
+def _with_images(text: str, images: list[str]) -> list[dict[str, Any]]:
+    return [{"type": "text", "text": text},
+            *({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{image}"}} for image in images)]
+
+
 def _chat_messages(
     system_prompt: str | None,
     history: list[dict[str, Any]],
@@ -736,12 +749,12 @@ def _chat_messages(
                 entry["content"] = _TOOL_CALL_BLOCK.sub("", entry["content"]).strip()
         elif role == "tool" and message.get("tool_call_id"):
             entry["tool_call_id"] = str(message["tool_call_id"])
+        elif role == "user" and message.get("images"):
+            entry["content"] = _with_images(entry["content"], message["images"])
         messages.append(entry)
     if images:
         earlier = None if prompt else next((m for m in reversed(messages) if m["role"] == "user"), None)
-        content_parts: list[dict[str, Any]] = [{"type": "text", "text": earlier["content"] if earlier else prompt}]
-        for img_b64 in images:
-            content_parts.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{img_b64}"}})
+        content_parts = _with_images(earlier["content"] if earlier else prompt, images)
         if earlier:
             earlier["content"] = content_parts
         else:

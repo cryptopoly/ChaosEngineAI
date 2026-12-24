@@ -511,6 +511,12 @@ class VideoRuntimeRouteTests(unittest.TestCase):
         for clip_id, extra in (("clip-m", {"startImagePath": str(start), "endImagePath": end}), ("clip-n", {})):
             (folder / f"{clip_id}.json").write_text(json.dumps({"artifactId": clip_id, **extra}), encoding="utf-8")
         self.assertEqual(self.client.get("/api/video/outputs/clip-m").json()["missingPictures"], [end])
+        # VID-07: a vocal that is gone is named the same way. A clip saved before the vocal's settings were kept says so.
+        vocal = str(folder / "vocal.wav")
+        (folder / "clip-v.json").write_text(json.dumps({"artifactId": "clip-v", "audioPath": vocal}), encoding="utf-8")
+        answer = self.client.get("/api/video/outputs/clip-v").json()
+        self.assertEqual(answer["missingPictures"], [vocal])
+        self.assertIsNone(answer["artifact"]["audioStartSeconds"])
         self.assertEqual(self.client.get("/api/video/outputs/clip-n?startImagePath=/etc/none").json()["missingPictures"], [])
 
     def test_poster_is_404_without_ffmpeg_for_unknown_clips_and_outside_the_outputs_folder(self):

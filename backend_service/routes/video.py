@@ -467,7 +467,8 @@ def _found_clip(artifact_id: str) -> tuple[dict[str, Any], Path]:
 def video_output_detail(artifact_id: str) -> dict[str, Any]:
     output, _ = _found_clip(artifact_id)
     from backend_service.helpers.image_artifacts import missing_pictures
-    return {"artifact": output, "missingPictures": missing_pictures(output["startImagePath"], output["endImagePath"])}
+    made_from = (output["startImagePath"], output["endImagePath"], output["audioPath"])  # the vocal is named with them
+    return {"artifact": output, "missingPictures": missing_pictures(*made_from)}
 
 
 @router.get("/api/video/outputs/{artifact_id}/file")

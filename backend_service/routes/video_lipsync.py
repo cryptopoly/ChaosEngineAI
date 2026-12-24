@@ -103,6 +103,8 @@ def generate_lipsync_locked(request: Request, body: Any, variant: dict[str, Any]
             raise HTTPException(status_code=409, detail="cancelled") from None
         state.add_log("video", "error", f"Lip sync failed for {variant['name']}: {type(exc).__name__}: {exc}")
         raise HTTPException(status_code=500, detail=with_advice(exc, f"Lip sync failed for {variant['name']}: {exc}")) from exc
+    # What was asked for, for Use settings: a clip keeps its seed and size already, and these would be lost.
+    fields |= {"audioStartSeconds": body.audioStartSeconds, "lipSyncSinging": body.lipSyncSinging, "lipSyncTakesAsked": body.lipSyncTakes}
     others = fields.pop("otherTakes", None) or []
     saved = []  # the takes the score did not keep stay one click away in the Video Gallery (D-110)
     try:

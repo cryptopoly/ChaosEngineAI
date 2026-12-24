@@ -210,6 +210,8 @@ class RouteTests(unittest.TestCase):
             where = images if kind == "image" else __import__("backend_service.app", fromlist=["app"])
             with self.subTest(kind=kind), HEAVY_JOBS.slot(kind, "ui", "one", run_id="early"), \
                     mock.patch("backend_service.helpers.chat_room.make_room", side_effect=cancel), \
+                    mock.patch("backend_service.helpers.memory_gate.snapshot_memory_signals", return_value=(60.0, 5.0)), \
+                    mock.patch("backend_service.helpers.memory_gate.total_memory_gb", return_value=64.0), \
                     mock.patch.object(images, "_unload_idle_video_runtime_for_image"), \
                     mock.patch.object(video, "_unload_idle_image_runtime_for_video"), \
                     mock.patch.object(video, "_find_video_variant", return_value={**row, "name": "clips"}), \

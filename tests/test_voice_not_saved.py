@@ -116,6 +116,10 @@ class ClonedSpeechTests(StandInWorkerCase):
 
     def test_a_cloned_speech_comes_back_when_it_cannot_be_saved(self) -> None:
         body = {"text": "Good evening.", "voice": f"clone:{self.voice['id']}"}
+        # The tag names the second it was made: the same one for both.
+        now = mock.patch.object(voice_clone.time, "strftime", return_value="2026-12-24T12:00:00+0000")
+        now.start()
+        self.addCleanup(now.stop)
         kept = self.client.post("/api/voice/speak", json=body).json()
         self.assertTrue(kept["saved"] and kept["libraryId"])
         with mock.patch.object(voice_library, "_write", side_effect=FULL):

@@ -132,3 +132,8 @@
 .video-studio .lip-sync-picker__check {
   min-height: 38px;
 }
+
+/* A failure can hold a path or an engine's own long word (VID-12). */
+.clip-failure {
+  overflow-wrap: anywhere;
+}

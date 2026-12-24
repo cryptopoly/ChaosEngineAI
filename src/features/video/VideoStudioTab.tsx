@@ -50,6 +50,7 @@ export function VideoStudioTab(props: VideoStudioTabProps) {
   const lengths = offeredLengths({
     fps: props.videoFps,
     choices: lengthChoices(variant?.defaultDurationSeconds),
+    grid: variant,
     riskFor: (frames) => (variant ? run.riskAt({ width: props.videoWidth, height: props.videoHeight }, frames) : "safe"),
   });
   const runnable = variant ? sizes.tiles.filter((tile) => run.riskAt(tile, props.videoNumFrames) !== "danger") : [];
@@ -122,7 +123,7 @@ export function VideoStudioTab(props: VideoStudioTabProps) {
               open={optionsOpen}
               onToggle={setOptionsOpen}
             >
-              <VideoStudioMoreOptions p={props} m={model} />
+              <VideoStudioMoreOptions p={props} m={model} vocal={run.vocal} />
             </Disclosure>
             ) : undefined
           }

@@ -6,17 +6,22 @@
 import { useTranslation } from "react-i18next";
 import { InfoTooltip } from "../../components/InfoTooltip";
 import { InputImagePicker } from "../../components/InputImagePicker";
-import { clampStudioSide } from "../../components/recommendedSettings";
+import { clampNumFrames } from "../../hooks/videoStateDefaults";
 import { LipSyncAudioPicker } from "./LipSyncAudioPicker";
+import { useClipPicture, type InputFacts } from "./useClipInputs";
 import type { VideoStudioModel } from "./useVideoStudioModel";
-import { displayNumber, onNumericBlur, onNumericChange } from "./videoStudioConstants";
-import { MAX_STUDIO_FRAMES } from "./videoStudioFit";
+import { displayNumber, onNumericChange } from "./videoStudioConstants";
+import { MAX_STUDIO_FRAMES, snapSide } from "./videoStudioFit";
 import type { VideoStudioTabProps } from "./videoStudioProps";
 
-export function VideoStudioMoreOptions({ p, m }: { p: VideoStudioTabProps; m: VideoStudioModel }) {
+const MAX_FPS = 60;
+
+export function VideoStudioMoreOptions({ p, m, vocal }: { p: VideoStudioTabProps; m: VideoStudioModel; vocal: InputFacts<number | null> }) {
   const { t } = useTranslation("studio");
   const variant = p.selectedVideoVariant;
+  const endPicture = useClipPicture(variant?.acceptsEndImage ? p.videoEndImage?.path : null);
   const { videoMaxSide } = m;
+  const sideLimit = { maxSide: videoMaxSide, minSide: variant?.minSide };
 
   return (
     <>
@@ -25,8 +30,8 @@ export function VideoStudioMoreOptions({ p, m }: { p: VideoStudioTabProps; m: Vi
         Apple Silicon's MPS backend (the attention matrix scales with width x height x frames
         squared), so the exact size and frame count stay within reach.
 
-        The Frames step is 4 because Wan-family pipelines require (frames - 1) % 4 == 0; the
-        parent hook snaps again on generate.
+        A number is limited and rounded to what the chosen model takes when its field is left, never
+        while it is typed; the parent hook checks again on generate.
       */}
       <div className="field-grid image-field-grid">
         <label>
@@ -41,18 +46,18 @@ export function VideoStudioMoreOptions({ p, m }: { p: VideoStudioTabProps; m: Vi
             className="text-input"
             type="number"
             min={1}
-            max={60}
+            max={MAX_FPS}
             value={displayNumber(p.videoFps)}
             onChange={(event) => onNumericChange(event, p.onVideoFpsChange)}
-            onBlur={() => onNumericBlur(p.videoFps, p.onVideoFpsChange, 24)}
+            onBlur={() => p.onVideoFpsChange(p.videoFps >= 1 ? Math.min(MAX_FPS, Math.round(p.videoFps)) : 24)}
           />
         </label>
         <label>
           <span className="inline-label-text">
             {t("videoStudio.fields.width", { defaultValue: "Width" })}
-            <InfoTooltip text={t("videoStudio.fields.widthTooltip", {
-              defaultValue:
-                "Horizontal resolution in pixels. Must be divisible by 8. Higher = sharper + slower + more VRAM. Try an Aspect ratio preset above for safe values.",
+            <InfoTooltip text={t("clipsPage.sideTooltip", {
+              step: m.videoSizeStep,
+              defaultValue: "In pixels. This model takes multiples of {step}: another number is rounded when you leave the field. Larger is sharper, slower and takes more memory.",
             })} />
           </span>
           <input
@@ -60,18 +65,18 @@ export function VideoStudioMoreOptions({ p, m }: { p: VideoStudioTabProps; m: Vi
             type="number"
             min={256}
             max={videoMaxSide}
-            step={64}
+            step={m.videoSizeStep}
             value={displayNumber(p.videoWidth)}
             onChange={(event) => onNumericChange(event, p.onVideoWidthChange)}
-            onBlur={() => p.onVideoWidthChange(clampStudioSide(p.videoWidth, { maxSide: videoMaxSide }, 832))}
+            onBlur={() => p.onVideoWidthChange(snapSide(p.videoWidth, sideLimit, m.videoSizeStep, 832))}
           />
         </label>
         <label>
           <span className="inline-label-text">
             {t("videoStudio.fields.height", { defaultValue: "Height" })}
-            <InfoTooltip text={t("videoStudio.fields.heightTooltip", {
-              defaultValue:
-                "Vertical resolution in pixels. Must be divisible by 8. Higher = sharper + slower + more VRAM. Try an Aspect ratio preset above for safe values.",
+            <InfoTooltip text={t("clipsPage.sideTooltip", {
+              step: m.videoSizeStep,
+              defaultValue: "In pixels. This model takes multiples of {step}: another number is rounded when you leave the field. Larger is sharper, slower and takes more memory.",
             })} />
           </span>
           <input
@@ -79,29 +84,29 @@ export function VideoStudioMoreOptions({ p, m }: { p: VideoStudioTabProps; m: Vi
             type="number"
             min={256}
             max={videoMaxSide}
-            step={64}
+            step={m.videoSizeStep}
             value={displayNumber(p.videoHeight)}
             onChange={(event) => onNumericChange(event, p.onVideoHeightChange)}
-            onBlur={() => p.onVideoHeightChange(clampStudioSide(p.videoHeight, { maxSide: videoMaxSide }, 480))}
+            onBlur={() => p.onVideoHeightChange(snapSide(p.videoHeight, sideLimit, m.videoSizeStep, 480))}
           />
         </label>
         <label>
           <span className="inline-label-text">
             {t("videoStudio.fields.frames", { defaultValue: "Frames" })}
-            <InfoTooltip text={t("videoStudio.fields.framesTooltip", {
-              defaultValue:
-                "How many frames to render. Wan / LTX require (frames-1) to be divisible by 4 — valid values are 1, 5, 9, 13, …, 161. Clip length in seconds = Frames ÷ FPS.",
+            <InfoTooltip text={t("clipsPage.framesTooltip", {
+              examples: [2, 3, 4].map((k) => k * (variant?.frameStep ?? 4) + (variant?.frameOffset ?? 1)).join(", "),
+              defaultValue: "How many frames to make. This model takes counts such as {examples}: another number is rounded when you leave the field. Clip length in seconds = frames ÷ FPS.",
             })} />
           </span>
           <input
             className="text-input"
             type="number"
-            min={1}
+            min={variant?.frameOffset || 1}
             max={MAX_STUDIO_FRAMES}
-            step={4}
+            step={variant?.frameStep ?? 4}
             value={displayNumber(p.videoNumFrames)}
             onChange={(event) => onNumericChange(event, p.onVideoNumFramesChange)}
-            onBlur={() => onNumericBlur(p.videoNumFrames, p.onVideoNumFramesChange, 33)}
+            onBlur={() => p.onVideoNumFramesChange(clampNumFrames(p.videoNumFrames, variant))}
           />
         </label>
       </div>
@@ -122,7 +127,7 @@ export function VideoStudioMoreOptions({ p, m }: { p: VideoStudioTabProps; m: Vi
         ) : null}
       </div>
 
-      {!m.fixedSampler ? (
+      {!m.fixedSteps ? (
         <label>
           <span className="inline-label-text">
             {t("video.negativePrompt", { defaultValue: "Negative prompt" })}
@@ -147,7 +152,7 @@ export function VideoStudioMoreOptions({ p, m }: { p: VideoStudioTabProps; m: Vi
         <InputImagePicker
           label={t("inputImage.endLabel")}
           hint={t("inputImage.endHint")}
-          images={p.videoEndImage ? [p.videoEndImage] : []}
+          images={p.videoEndImage ? [{ ...p.videoEndImage, previewUrl: p.videoEndImage.previewUrl ?? endPicture.facts?.previewUrl }] : []}
           max={1}
           onChange={(next) => p.onVideoEndImageChange(next[0] ?? null)}
           gallery={p.imageGallery}
@@ -164,6 +169,7 @@ export function VideoStudioMoreOptions({ p, m }: { p: VideoStudioTabProps; m: Vi
           width={p.videoWidth}
           height={p.videoHeight}
           hasStartImage={Boolean(p.videoStartImage)}
+          vocal={vocal}
           warm={p.videoRuntimeStatus.loadedModelRepo === variant.repo}
           disabled={p.videoBusy}
         />

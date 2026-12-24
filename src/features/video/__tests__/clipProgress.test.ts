@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { formatDuration } from "../../../components/RunEstimateStrip";
+import type { GenerationProgressSnapshot } from "../../../types";
+import { clipProgressLine, markStep, stepSecondsLeft, timeLeftText, type StepMarks } from "../clipProgress";
+
+const t = (_key: string, options: Record<string, unknown>) =>
+  String(options.defaultValue).replace(/\{count, plural[^]*\}\}/, `${options.count} frames`).replace(/\{(\w+)\}/g, (_, name) => String(options[name]));
+
+const START = 1000;
+/** A run of 30 steps, `elapsed` seconds in, whose step `step` was reported `at` seconds in. */
+const seen = (step: number, at: number, elapsed = at, over: Partial<GenerationProgressSnapshot> = {}) => ({
+  active: true, phase: "diffusing", message: "", step, totalSteps: 30, startedAt: START, updatedAt: START + at, elapsedSeconds: elapsed, ...over,
+}) as GenerationProgressSnapshot;
+const marksOf = (...reads: GenerationProgressSnapshot[]) => reads.reduce<StepMarks>(markStep, []);
+
+describe("the time left of a clip (VID-19)", () => {
+  it("is known from the second step on, from the pace of the finished steps", () => {
+    const first = seen(1, 40);
+    expect(stepSecondsLeft(marksOf(first), first)).toBeNull();
+    const second = seen(2, 50);
+    expect(stepSecondsLeft(marksOf(first, second), second)).toBe(280);
+    const later = seen(2, 50, 54); // the same step, four seconds on
+    expect(stepSecondsLeft(marksOf(first, second, later), later)).toBe(276);
+    const stuck = seen(2, 50, 500);
+    expect(stepSecondsLeft(marksOf(first, second, stuck), stuck)).toBe(270);
+  });
+
+  it("starts anew with the next take, and ends with the last step", () => {
+    const next = seen(1, 400);
+    expect(marksOf(seen(28, 360), seen(29, 370), next)).toHaveLength(1);
+    const last = seen(30, 380);
+    expect(stepSecondsLeft(marksOf(seen(29, 370), last), last)).toBeNull();
+    expect(marksOf(seen(29, 370), seen(30, 380), seen(0, 390, 390, { phase: "decoding" }))).toEqual([]);
+  });
+
+  it("is said to the minute, in hours past 90 minutes, and as one take's time where there are several", () => {
+    expect(timeLeftText(t, 283, "Denoising")).toBe("about 5 min left");
+    expect(timeLeftText(t, 23, undefined)).toBe("about 25 s left");
+    expect(timeLeftText(t, 283, "Take 2 of 3: Denoising against the vocal")).toBe("about 5 min left in take 2 of 3");
+    expect(formatDuration(t, 90 * 60)).toBe("90 min");
+    expect(formatDuration(t, 7325)).toBe("2 h 2 min");
+    expect(formatDuration(t, 7200)).toBe("2 h");
+  });
+});
+
+describe("the line under Generate while a clip is made (VID-16)", () => {
+  it("names the phase, and the step with its time left", () => {
+    expect(clipProgressLine(t, seen(3, 60), 97, "about 5 min left")).toBe("Diffusing 97 frames · step 3 of 30 · about 5 min left");
+    expect(clipProgressLine(t, seen(0, 5, 5, { phase: "loading" }), 97, null)).toBe("Loading model into memory");
+    expect(clipProgressLine(t, seen(0, 5, 5, { active: false }), 97, null)).toBeNull();
+  });
+});

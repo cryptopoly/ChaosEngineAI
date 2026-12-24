@@ -43,6 +43,8 @@ export interface RunEstimateStripProps {
   /** The run is on a graphics card whose own memory the app cannot read: ``totalGb`` is not that memory, so it is not named
    * and nothing says that the run fits. */
   cardMemoryUnknown?: boolean;
+  /** The figure is the graphics card's memory, not the computer's: the line says so. */
+  onCard?: boolean;
   /** The model runs on the processor, where no time is known: said in the time's place, also with `hideUnknown`. */
   onProcessor?: boolean;
   /** The run fits only without the chat model, which the app unloads for it and loads again afterwards. */
@@ -71,6 +73,13 @@ function oneDecimal(n: number): string {
 export function formatDuration(t: TFn, seconds: number): string {
   const total = Math.max(1, Math.round(seconds));
   if (total < 60) return t("estimate.duration.seconds", { defaultValue: "{n} s", n: total });
+  if (total > 90 * 60) {
+    const minutes = Math.round(total / 60);
+    const [h, rest] = [Math.floor(minutes / 60), minutes % 60];
+    return rest === 0
+      ? t("clipsPage.hours", { defaultValue: "{h} h", h })
+      : t("clipsPage.hoursMinutes", { defaultValue: "{h} h {m} min", h, m: rest });
+  }
   const m = Math.floor(total / 60);
   const s = total % 60;
   if (s === 0) return t("estimate.duration.minutes", { defaultValue: "{n} min", n: m });
@@ -86,7 +95,7 @@ export function formatDisk(t: TFn, mb: number): string {
   return t("estimate.size.mb", { defaultValue: "{n} MB", n: Math.max(1, Math.round(mb)) });
 }
 
-export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb, totalGb, diskMb, basis, scaledFromMeasured, risk, queue, busy, ack, memoryTitle, cardMemoryUnknown, onProcessor, chatUnloads, action }: RunEstimateStripProps) {
+export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb, totalGb, diskMb, basis, scaledFromMeasured, risk, queue, busy, ack, memoryTitle, cardMemoryUnknown, onCard, onProcessor, chatUnloads, action }: RunEstimateStripProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const share = cardMemoryUnknown ? risk : memoryRisk(peakGb, totalGb, risk);
@@ -106,6 +115,8 @@ export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb,
       ? t("estimate.memoryUnknown", { defaultValue: "Memory: not estimated" })
       : cardMemoryUnknown
       ? t("estimate.memoryPeak", { defaultValue: "Peak {peak}", peak: formatGb(tf, peakGb) })
+      : onCard
+      ? t("clipsPage.memoryOnCard", { defaultValue: "Peak {peak} of {total} graphics memory", peak: formatGb(tf, peakGb), total: formatGb(tf, totalGb) })
       : t("estimate.memory", { defaultValue: "Peak {peak} of {total}", peak: formatGb(tf, peakGb), total: formatGb(tf, totalGb) });
   const diskText =
     diskMb == null

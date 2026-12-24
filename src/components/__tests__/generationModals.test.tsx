@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { ImageOutputArtifact } from "../../types/image";
+import type { ClipFailure } from "../../features/video/clipFailure";
 import type { VideoOutputArtifact } from "../../types/video";
 import { ImageGenerationModal, type ImageGenerationModalProps } from "../ImageGenerationModal";
 import { VideoGenerationModal, type VideoGenerationModalProps } from "../VideoGenerationModal";
@@ -74,9 +75,11 @@ const running = {
   image: () => image(1, { imageBusy: true, imageGenerationStartedAt: 1 }),
   video: () => video(1, { videoBusy: true, videoGenerationStartedAt: 1 }),
 };
+const REFUSED: ClipFailure = { text: "Not enough memory.", raw: null, canRunAnyway: false, hint: false };
 const failed = {
   image: (retry?: () => void, busy = false) => image(1, { imageBusy: busy, imageGenerationError: "Not enough memory.", imageGenerationRunInfo: { ...RUN, retry } }),
-  video: (retry?: () => void, busy = false) => video(1, { videoBusy: busy, videoGenerationError: "Not enough memory.", videoGenerationRunInfo: { ...RUN, retry } }),
+  video: (retry?: () => void, busy = false, why: Partial<ClipFailure> = {}) =>
+    video(1, { videoBusy: busy, videoGenerationError: { ...REFUSED, ...why }, videoGenerationRunInfo: { ...RUN, retry, runAnyway: vi.fn() } }),
 };
 
 describe.each(["image", "video"] as const)("the dialog of a running or failed %s", (kind) => {
@@ -96,5 +99,24 @@ describe.each(["image", "video"] as const)("the dialog of a running or failed %s
     const html = failed[kind](vi.fn(), true);
     expect(buttons(html)).toEqual(["Try again", "Close"]);
     expect(html).toMatch(/<button[^>]*disabled[^>]*>Try again</);
+  });
+});
+
+describe("the dialog of a clip that was refused or broke off", () => {
+  const HINT = "Adjust the prompt, resolution, or frame count";
+
+  it("offers Run anyway beside Try again only where a yes lifts the refusal (VID-09, D0308)", () => {
+    const html = failed.video(vi.fn(), false, { canRunAnyway: true });
+    expect(buttons(html)).toEqual(["Try again", "Run anyway", "Close"]);
+    expect(html).toContain("The memory figure is an estimate.");
+    expect(html).not.toContain(HINT);
+    expect(buttons(failed.video(vi.fn()))).toEqual(["Try again", "Close"]);
+  });
+
+  it("says the sentence first and keeps the engine's words behind Technical details (VID-12)", () => {
+    const html = failed.video(vi.fn(), false, { text: "The engine stopped.", raw: "Traceback line 1", hint: true });
+    expect(html.indexOf("The engine stopped.")).toBeLessThan(html.indexOf("Technical details"));
+    expect(html).toMatch(/<details(?![^>]*\bopen\b)[^>]*><summary>Technical details<\/summary><pre>Traceback line 1<\/pre>/);
+    expect(html).toContain(HINT);
   });
 });

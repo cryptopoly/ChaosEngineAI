@@ -13,9 +13,10 @@ import { PromptLength } from "../../components/studio/PromptLength";
 import { modelsPageRequest } from "../../constants/tabRedirects";
 import { nearestVideoResolution, VIDEO_ASPECTS, type Aspect } from "../../utils/sizePresets";
 import { shapeUse } from "../../utils/shapeUse";
+import { useClipPicture } from "./useClipInputs";
 import type { VideoStudioModel } from "./useVideoStudioModel";
 import type { VideoStudioRun } from "./useVideoStudioRun";
-import { APP_MAX_SIDE, offeredAspects, type LengthTile, type Offered } from "./videoStudioFit";
+import { APP_MAX_SIDE, offeredAspects, sizeForPicture, type LengthTile, type Offered } from "./videoStudioFit";
 import type { VideoStudioTabProps } from "./videoStudioProps";
 
 /** Shapes shown before "More": the rest are a click away, and shown at once when one of them is in use. */
@@ -44,6 +45,8 @@ export function VideoStudioBasics({ p, m, run, sizes, lengths, onCustomLength }:
     p.onVideoWidthChange(size.width);
     p.onVideoHeightChange(size.height);
   };
+  const picture = useClipPicture(variant?.acceptsImageInput ? p.videoStartImage?.path : null);
+  const ownShape = picture.facts && sizeForPicture(picture.facts, { width: p.videoWidth, height: p.videoHeight }, shortEdge, m.videoSizeLimit);
   const framesKnown = Number.isFinite(p.videoNumFrames) && Number.isFinite(p.videoFps) && p.videoFps > 0;
   const activeLength = lengths.tiles.find((tile) => tile.frames === p.videoNumFrames) ?? null;
   const { generationSafety } = run;
@@ -82,11 +85,24 @@ export function VideoStudioBasics({ p, m, run, sizes, lengths, onCustomLength }:
         <div className="video-studio__start">
           <InputImagePicker
             label={t("inputImage.startLabel")}
-            images={p.videoStartImage ? [p.videoStartImage] : []}
+            images={p.videoStartImage ? [{ ...p.videoStartImage, previewUrl: p.videoStartImage.previewUrl ?? picture.facts?.previewUrl }] : []}
             max={1}
             onChange={(next) => p.onVideoStartImageChange(next[0] ?? null)}
             gallery={p.imageGallery}
           />
+          {picture.problem ? <p className="caution-text" role="alert">{picture.problem}</p> : null}
+          {picture.facts && ownShape ? (
+            <p className="caution-text video-studio__other-shape" role="note">
+              {t("clipsPage.otherShape", {
+                picture: `${picture.facts.width} × ${picture.facts.height}`,
+                clip: `${p.videoWidth} × ${p.videoHeight}`,
+                defaultValue: "The picture ({picture}) has another shape than the clip ({clip}), so parts of it can be cut off.",
+              })}{" "}
+              <button type="button" className="secondary-button small-button" disabled={p.videoBusy} onClick={() => setSize(ownShape)}>
+                {t("clipsPage.useShape", { size: `${ownShape.width} × ${ownShape.height}`, defaultValue: "Use the picture's shape ({size})" })}
+              </button>
+            </p>
+          ) : null}
         </div>
       ) : variant && p.videoStartImage ? (
         <WordsOnlyNotice
@@ -158,6 +174,9 @@ export function VideoStudioBasics({ p, m, run, sizes, lengths, onCustomLength }:
               </button>
             );
           })}
+          {!m.activeVideoResolution && p.videoWidth > 0 && p.videoHeight > 0 ? (
+            <span className="muted-text video-studio__length-note" data-testid="clip-size">{p.videoWidth} × {p.videoHeight}</span>
+          ) : null}
         </div>
 
         <div className="preset-row" role="group" aria-label={t("videoStudio.tiles.length", { defaultValue: "Length" })}>

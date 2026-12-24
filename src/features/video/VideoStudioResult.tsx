@@ -16,6 +16,7 @@ import type { VideoOutputArtifact } from "../../types";
 import { number } from "../../utils";
 import { savedPictures } from "../image/savedPictures";
 import { requestUpscale } from "../videoupscale/upscaleSource";
+import { EMPTY_LIP_SYNC, lipSyncOfClip } from "./lipSyncLogic";
 import { clearClipSettings, installedMaker, makerMissingText, peekClipSettings } from "./reuseClip";
 import type { VideoStudioTabProps } from "./videoStudioProps";
 import { useVideoPoster } from "./useVideoPoster";
@@ -136,17 +137,27 @@ export function VideoStudioResult({ p, hasModels }: { p: VideoStudioTabProps; ha
     p.onVideoSeedInputChange(String(artifact.seed));
     p.onVideoStepsChange(artifact.steps);
     p.onVideoGuidanceChange(artifact.guidance);
-    if (typeof artifact.negativePrompt === "string") p.onVideoNegativePromptChange(artifact.negativePrompt);
-    // Its start and end pictures, in place of any the form still holds (M6).
+    p.onVideoNegativePromptChange(artifact.negativePrompt ?? "");
+    // Its start and end pictures and its vocal, in place of any the form still holds (M6, VID-07).
     p.onVideoStartImageChange(null);
     p.onVideoEndImageChange(null);
-    const { startImagePath, endImagePath } = artifact;
+    p.onVideoLipSyncChange?.(EMPTY_LIP_SYNC);
+    const { startImagePath, endImagePath, audioPath } = artifact;
     const { images, gone } = await savedPictures(
-      [startImagePath, endImagePath], p.imageGallery, () => getVideoMissingPictures(artifact.artifactId),
+      [startImagePath, endImagePath, audioPath], p.imageGallery, () => getVideoMissingPictures(artifact.artifactId),
     );
     if (mine !== applied.current) return; // another clip's settings were asked for meanwhile
     p.onVideoStartImageChange(images.find((image) => image.path === startImagePath) ?? null);
     p.onVideoEndImageChange(images.find((image) => image.path === endImagePath) ?? null);
+    const vocalThere = images.some((file) => file.path === audioPath);
+    if (vocalThere) p.onVideoLipSyncChange?.(lipSyncOfClip(artifact));
+    if (vocalThere && artifact.audioStartSeconds == null) {
+      setNote(
+        t("clipsPage.oldVocal", {
+          defaultValue: "This clip was saved before the app kept where in the vocal it starts and whether the vocal is sung. Check both before you generate.",
+        }),
+      );
+    }
     if (gone.length === 0) return;
     setNote(
       t("savedPictures.gone", {

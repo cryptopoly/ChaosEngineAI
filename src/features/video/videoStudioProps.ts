@@ -31,7 +31,7 @@ export interface VideoStudioTabProps {
   /** Filter platform-incompatible variants out of the model dropdown
    * (FU-056 hide-unrecoverable-options policy). Threaded from App.tsx →
    * workspace.system. Optional for test harnesses. */
-  hostSystem?: Pick<SystemStats, "platform" | "arch" | "gpuVramTotalGb">;
+  hostSystem?: Pick<SystemStats, "platform" | "arch" | "gpuVramTotalGb"> & Partial<Pick<SystemStats, "totalMemoryGb" | "gpuUnifiedMemory">>;
   selectedVideoModelId: string;
   onSelectedVideoModelIdChange: (id: string) => void;
   selectedVideoVariant: VideoModelVariant | null;

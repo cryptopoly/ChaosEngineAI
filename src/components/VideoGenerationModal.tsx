@@ -5,6 +5,9 @@ import { useReducedMotion } from "../hooks/useReducedMotion";
 import { HiddenRunReady, useHideableRun } from "./HiddenRun";
 import { LiveProgress, type LiveProgressPhase } from "./LiveProgress";
 import { SoundBadge } from "./SoundBadge";
+import type { ClipFailure } from "../features/video/clipFailure";
+import { ClipFailureNote } from "../features/video/ClipFailureNote";
+import { clipProgressLine, timeLeftText, useSayClipProgress, useStepSecondsLeft } from "../features/video/clipProgress";
 import { fetchVideoOutputBlobUrl } from "../api";
 import { useOwnRunProgress } from "../hooks/useOwnRunProgress";
 import { number, formatImageTimestamp } from "../utils";
@@ -21,13 +24,15 @@ export interface VideoGenerationRunInfo {
   runId?: string;
   /** The same run again, with the settings it was started with. */
   retry?: () => void;
+  /** The same run with the person's yes to it, where only the estimate of its memory stopped it (D0308). */
+  runAnyway?: () => void;
 }
 
 export interface VideoGenerationModalProps {
   showVideoGenerationModal: boolean;
   videoBusy: boolean;
   videoGenerationStartedAt: number | null;
-  videoGenerationError: string | null;
+  videoGenerationError: ClipFailure | null;
   videoGenerationCancelled: boolean;
   videoGenerationCancelling: boolean;
   /** After a cancel: a model is still loaded (the runtime reports one; sd.cpp runs keep none). */
@@ -76,6 +81,9 @@ export function VideoGenerationModal({
   // Hook ordering rule: invoke even when hidden so React's render order
   // stays consistent across mounts/unmounts.
   const realProgress = useOwnRunProgress("video", videoBusy ? videoGenerationStartedAt : null, videoGenerationRunInfo?.runId ?? null);
+  const tf = t as unknown as Parameters<typeof timeLeftText>[0];
+  const timeLeft = timeLeftText(tf, useStepSecondsLeft(realProgress), realProgress?.message);
+  useSayClipProgress(clipProgressLine(tf, realProgress, videoGenerationRunInfo?.numFrames ?? 0, timeLeft));
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [videoLoadError, setVideoLoadError] = useState<string | null>(null);
   const activeUrlRef = useRef<string | null>(null);
@@ -201,6 +209,7 @@ export function VideoGenerationModal({
       accent="image"
       phases={videoPhases}
       realProgress={realProgress}
+      stepNote={timeLeft}
     />
   ) : videoGenerationCancelled ? (
     <div className="callout">
@@ -214,14 +223,7 @@ export function VideoGenerationModal({
       ) : null}
     </div>
   ) : videoGenerationError ? (
-    <div className="callout error" role="alert">
-      <p>{videoGenerationError}</p>
-      <p className="muted-text">
-        {t("video.modal.errorHint", {
-          defaultValue: "Adjust the prompt, resolution, or frame count, then try again. The gallery keeps any earlier successful clips.",
-        })}
-      </p>
-    </div>
+    <ClipFailureNote failure={videoGenerationError} />
   ) : null;
   const buttons = videoBusy ? (
     <>
@@ -246,6 +248,11 @@ export function VideoGenerationModal({
       {videoGenerationError && !videoGenerationCancelled && runInfo?.retry ? (
         <button className="secondary-button" type="button" onClick={runInfo.retry} disabled={pageBusy}>
           {t("video.modal.tryAgain", { defaultValue: "Try again" })}
+        </button>
+      ) : null}
+      {videoGenerationError?.canRunAnyway && !videoGenerationCancelled && runInfo?.runAnyway ? (
+        <button className="secondary-button" type="button" onClick={runInfo.runAnyway} disabled={pageBusy}>
+          {t("clipsPage.runAnyway", { defaultValue: "Run anyway" })}
         </button>
       ) : null}
       <button className="primary-button" type="button" onClick={close}>

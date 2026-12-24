@@ -32,6 +32,8 @@ interface LiveProgressProps {
   measuredOnly?: boolean;
   /** With ``measuredOnly``: the measured text next to the active phase ("12 of 100 questions"). */
   activeDetail?: string | null;
+  /** Shown after the step count of the active phase ("about 2 min left"). */
+  stepNote?: string | null;
 }
 
 function formatElapsed(seconds: number): string {
@@ -63,6 +65,7 @@ export function LiveProgress({
   realProgress,
   measuredOnly = false,
   activeDetail = null,
+  stepNote = null,
 }: LiveProgressProps) {
   const { t } = useTranslation("common");
   const [now, setNow] = useState(() => Date.now());
@@ -246,6 +249,7 @@ export function LiveProgress({
                       current: realProgress!.step,
                       total: realProgress!.totalSteps,
                     })}
+                    {stepNote ? ` · ${stepNote}` : null}
                   </span>
                 ) : realPhase ? (
                   <span className="live-progress__phase-elapsed">

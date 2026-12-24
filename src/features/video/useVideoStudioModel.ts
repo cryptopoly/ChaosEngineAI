@@ -16,7 +16,7 @@ import {
 import type { VideoCacheStrategyId, VideoRuntimeStatus } from "../../types";
 import { defaultVideoVariantFor, videoDownloadStatusForVariant } from "../../utils";
 import { hasNvidiaGpu, imageOrVideoVariantPlatformGate, isVariantCompatibleWithHost } from "../../utils/platform";
-import { VIDEO_ASPECTS, nearestAspect, nearestVideoResolution } from "../../utils/sizePresets";
+import { VIDEO_ASPECTS, VIDEO_RESOLUTIONS, nearestAspect, sizeForShortEdge } from "../../utils/sizePresets";
 import { slowAlternativeName, slowRowInfo } from "../../utils/slowRows";
 import { useVideoStudioInstalls } from "./useVideoStudioInstalls";
 import { MLX_VIDEO_SUPPORTED_REPOS, isLtx2DistilledRepo } from "./videoStudioConstants";
@@ -212,16 +212,23 @@ export function useVideoStudioModel(props: VideoStudioTabProps) {
   const showNf4 = showCudaControls && !rowAlready4Bit;
   // Per-model size limit (``maxSide`` from the catalog; 4096 when the backend sends none).
   const activeVideoAspect = nearestAspect(videoWidth, videoHeight, VIDEO_ASPECTS);
-  const activeVideoResolution = nearestVideoResolution(videoWidth, videoHeight);
+  // A tile is marked only when its size is the one that is set (VID-17): 768 x 512 is not SD's 896 x 512.
+  const activeVideoResolution = VIDEO_RESOLUTIONS.find((item) => {
+    const size = sizeForShortEdge(activeVideoAspect ?? VIDEO_ASPECTS[0], item.shortEdge);
+    return size.width === videoWidth && size.height === videoHeight;
+  }) ?? null;
   const videoMaxSide = selectedVideoVariant?.maxSide && selectedVideoVariant.maxSide > 0
     ? selectedVideoVariant.maxSide
     : DEFAULT_MAX_SIDE;
   const videoSizeLimit = { maxSide: videoMaxSide, maxPixels: selectedVideoVariant?.maxPixels ?? null };
+  const videoSizeStep = selectedVideoVariant?.sizeStep ?? 16;
+  // Once for each model: a side that is being typed is limited when its field is left, and leaves the other one alone.
   useEffect(() => {
     const fitted = fitStudioSize(videoWidth, videoHeight, { maxSide: videoMaxSide });
     if (fitted.width !== videoWidth) onVideoWidthChange(fitted.width);
     if (fitted.height !== videoHeight) onVideoHeightChange(fitted.height);
-  }, [videoMaxSide, videoWidth, videoHeight, onVideoWidthChange, onVideoHeightChange]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [videoMaxSide]);
 
   // "Recommended for this machine": applied through the same setters as the controls
   // below, and only for settings this variant shows (ltx-2-mlx: size, frames and fps).
@@ -338,6 +345,7 @@ export function useVideoStudioModel(props: VideoStudioTabProps) {
     showNf4,
     activeVideoAspect,
     activeVideoResolution,
+    videoSizeStep,
     videoMaxSide,
     videoSizeLimit,
     recommendationAppliers,

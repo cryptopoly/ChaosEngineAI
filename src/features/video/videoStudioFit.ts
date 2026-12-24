@@ -4,7 +4,8 @@
  * the Studio says once why the list stops where it does. The exact fields under More options still
  * take any value the model allows; the backend refuses a run that does not fit.
  */
-import { VIDEO_ASPECTS, VIDEO_RESOLUTIONS, fitsLimit, sizeForShortEdge, type Aspect, type SizeLimit } from "../../utils/sizePresets";
+import { clampNumFrames, type FrameGrid } from "../../hooks/videoStateDefaults";
+import { VIDEO_ASPECTS, VIDEO_RESOLUTIONS, fitsLimit, nearestAspect, sizeForShortEdge, type Aspect, type SizeLimit } from "../../utils/sizePresets";
 
 export type SizeRisk = "safe" | "caution" | "danger";
 
@@ -65,8 +66,40 @@ export function offeredAspects(opts: { shortEdge: number; limit: SizeLimit; acti
   );
 }
 
+/** How far a picture's shape may be off the clip's (log of the ratio) before the page speaks of it: a tenth. */
+const CLEARLY_OTHER_SHAPE = 0.1;
+
+/**
+ * The clip size in a start picture's shape at the same short edge, or a smaller one where the model allows no more.
+ * Null when the shapes are near enough, or when no size the model makes comes closer.
+ */
+export function sizeForPicture(
+  picture: { width: number; height: number },
+  clip: { width: number; height: number },
+  shortEdge: number,
+  limit: SizeLimit,
+): { width: number; height: number } | null {
+  const off = (size: { width: number; height: number }) => Math.abs(Math.log(size.width / size.height / (picture.width / picture.height)));
+  if (!(off(clip) > CLEARLY_OTHER_SHAPE)) return null;
+  const aspect = nearestAspect(picture.width, picture.height, VIDEO_ASPECTS)
+    ?? { id: "picture", label: "", w: picture.width, h: picture.height };
+  for (let edge = shortEdge; edge >= Math.max(256, limit.minSide ?? 0); edge -= 64) {
+    const size = sizeForShortEdge(aspect, edge);
+    if (fitsLimit(size, limit)) return off(size) < off(clip) ? size : null;
+  }
+  return null;
+}
+
 /** Most frames the Studio's Frames field takes. */
 export const MAX_STUDIO_FRAMES = 257;
+
+/** A side the model takes: inside its limits, on a multiple of its own step (`sizeStep` of its row). */
+export function snapSide(value: number, limit: SizeLimit, step: number, fallback: number): number {
+  const max = Math.floor((limit.maxSide && limit.maxSide > 0 ? limit.maxSide : APP_MAX_SIDE) / step) * step;
+  const min = Math.min(max, Math.ceil(Math.max(256, limit.minSide ?? 0) / step) * step);
+  const wanted = Number.isFinite(value) && value > 0 ? value : fallback;
+  return Math.max(min, Math.min(max, Math.round(wanted / step) * step));
+}
 
 /** Frames for a clip of `seconds`: 8k + 1, which every video family here accepts (Wan wants 4k + 1, LTX 8k + 1). */
 export function framesForSeconds(seconds: number, fps: number): number {
@@ -90,11 +123,14 @@ export function offeredLengths(opts: {
   fps: number;
   choices: readonly number[];
   riskFor: (frames: number) => SizeRisk;
+  /** The frame counts the model takes, where 8k + 1 is not one of them (MiniMax H3). */
+  grid?: FrameGrid | null;
 }): { tiles: LengthTile[]; hidden: boolean } {
   if (!Number.isFinite(opts.fps) || opts.fps <= 0) return { tiles: [], hidden: false };
   const all = opts.choices
     .map((seconds) => ({ seconds, frames: framesForSeconds(seconds, opts.fps) }))
-    .filter((tile) => tile.frames <= MAX_STUDIO_FRAMES);
+    .filter((tile) => tile.frames <= MAX_STUDIO_FRAMES)
+    .map((tile) => ({ ...tile, frames: clampNumFrames(tile.frames, opts.grid) }));
   const runnable = all.filter((tile) => opts.riskFor(tile.frames) !== "danger");
   const tiles = runnable.length > 0 ? runnable : all.slice(0, 1);
   return { tiles, hidden: tiles.length < all.length };

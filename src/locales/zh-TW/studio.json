@@ -391,11 +391,8 @@
     },
     "fields": {
       "width": "寬度",
-      "widthTooltip": "水平解析度 (像素)。必須可被 8 整除。越高 = 越銳利 + 越慢 + 越多 VRAM。請嘗試上方的長寬比預設值以取得安全數值。",
       "height": "高度",
-      "heightTooltip": "垂直解析度 (像素)。必須可被 8 整除。越高 = 越銳利 + 越慢 + 越多 VRAM。請嘗試上方的長寬比預設值以取得安全數值。",
       "frames": "幀數",
-      "framesTooltip": "要渲染的幀數。Wan / LTX 需要 (frames-1) 可被 4 整除 — 有效值為 1、5、9、13、…、161。片段長度 (秒) = 幀數 ÷ FPS。",
       "fps": "FPS",
       "fpsTooltip": "播放每秒幀數。24 為電影感,30 較流暢。不影響生成成本 — 僅影響片段的播放速度。",
       "steps": "步數",
@@ -575,6 +572,22 @@
       "modelNotInstalled": "生成此片段的 {name} 未安裝，因此未套用其設定。請在「影片 > 模型」中尋找。",
       "modelNeedsEngine": "生成此片段的 {name} 需要 {engine} 引擎，該引擎尚未安裝。請在影片工作室中選擇該模型來安裝引擎。"
     }
+  },
+  "clipsPage": {
+    "oldVocal": "儲存此片段時，應用程式還沒有記錄它從人聲的哪裡開始，以及人聲是否為演唱。生成前請檢查這兩項。",
+    "brokeOff": "引擎在片段完成之前因錯誤而停止。",
+    "runAnyway": "仍要執行",
+    "runAnywayHint": "記憶體數值是估計值。您仍可執行：可能會很慢，或中途停止。",
+    "timeLeftTake": "第 {take} 個版本（共 {takes} 個）約剩 {time}",
+    "hours": "{h} 小時",
+    "hoursMinutes": "{h} 小時 {m} 分鐘",
+    "memoryOnCard": "顯示記憶體峰值 {peak}，總共 {total}",
+    "otherShape": "圖片（{picture}）與片段（{clip}）的形狀不同，圖片的一部分可能會被裁掉。",
+    "useShape": "使用圖片的形狀（{size}）",
+    "sideTooltip": "單位為像素。此模型使用 {step} 的倍數：離開欄位時，其他數字會被取整。數值越大越清晰，但更慢，也占用更多記憶體。",
+    "framesTooltip": "要生成的幀數。此模型使用 {examples} 這樣的幀數：離開欄位時，其他數字會被取整。片段長度（秒）= 幀數 ÷ FPS。",
+    "vocalLength": "共 {seconds} 秒",
+    "startPastEnd": "人聲只有 {seconds} 秒，片段無法從那裡開始。請選擇更早的起點。"
   },
   "imageGallery": {
     "subtitle": {

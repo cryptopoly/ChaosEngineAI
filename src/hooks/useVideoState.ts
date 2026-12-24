@@ -1,6 +1,7 @@
 import i18next from "i18next";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { confirmDeleteOutput } from "../features/image/confirmDelete";
+import { readClipFailure, type ClipFailure } from "../features/video/clipFailure";
 import { EMPTY_LIP_SYNC, lipSyncPayloadFields, type LipSyncInput } from "../features/video/lipSyncLogic";
 import { VIDEO_RUNTIME_UNREAD } from "../features/video/videoStudioStatus";
 import { useLookAgain } from "./useLookAgain";
@@ -67,7 +68,6 @@ import type { InputImage } from "../components/InputImagePicker";
 import { runOutOfSight } from "../components/HiddenRun";
 import type { VideoGenerationRunInfo } from "../components/VideoGenerationModal";
 import { trackedFamilyName } from "../utils/busyLabels";
-import { plainRunFailure } from "../utils/runFailure";
 import { loadFailed, loadStarted, type OutputsLoad } from "../utils/outputsLoad";
 import { beginOwnRun, endOwnRun, onWatchedRunEnd } from "../utils/ownRun";
 import { useKeptState } from "./useKeptState";
@@ -80,6 +80,7 @@ import {
   DEFAULT_VIDEO_STEPS,
   MAX_VIDEO_SEED,
   clampNumFrames,
+  defaultNegativePrompt,
   defaultNumFramesFor,
   parseRecommendedResolution,
   recommendedGuidanceForRepo,
@@ -196,7 +197,7 @@ export function useVideoState(
   const [videoGenerationStartedAt, setVideoGenerationStartedAt] = useState<number | null>(null);
   // With its dialog hidden (M9) the page is in use during a run, and an install or an unload may end the label first.
   const videoBusy = videoBusyLabel !== null || videoGenerationStartedAt !== null;
-  const [videoGenerationError, setVideoGenerationError] = useState<string | null>(null);
+  const [videoGenerationError, setVideoGenerationError] = useState<ClipFailure | null>(null);
   // Mirrors useImageState — 409 "cancelled" response sets cancelled=true
   // so the modal shows a calm "Cancelled" state. ``cancelling`` shows while
   // the cancel request is in flight, before the generation promise resolves.
@@ -304,12 +305,12 @@ export function useVideoState(
     );
     setVideoWidth(w);
     setVideoHeight(h);
-    setVideoNumFrames(defaultNumFramesFor(selectedVideoVariant.defaultDurationSeconds, DEFAULT_VIDEO_FPS));
+    setVideoNumFrames(defaultNumFramesFor(selectedVideoVariant.defaultDurationSeconds, DEFAULT_VIDEO_FPS, selectedVideoVariant));
     setVideoFps(DEFAULT_VIDEO_FPS);
     // Every catalogue row names the steps and the guidance its makers ask for.
     setVideoSteps(selectedVideoVariant.defaultSteps ?? DEFAULT_VIDEO_STEPS);
     setVideoGuidance(selectedVideoVariant.cfgOverride ?? recommendedGuidanceForRepo(selectedVideoVariant.repo));
-    setVideoNegativePrompt(DEFAULT_VIDEO_NEGATIVE_PROMPT);
+    setVideoNegativePrompt(defaultNegativePrompt(selectedVideoVariant));
     // Intentionally only depend on the variant ID so we don't clobber the
     // user's edits when unrelated catalog fields refresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -589,14 +590,14 @@ export function useVideoState(
     }
 
     // The Studio controls drive every per-run knob. We snap ``numFrames`` to
-    // a Wan-compatible value here as a defensive measure — the input field
-    // already does this on change but a stale value (e.g. 50 from before the
-    // snap landed) would otherwise reach the backend and trip its rounding
-    // warning. We also guard against ``NaN`` on every numeric field because
+    // one the model takes here as a defensive measure — the input field
+    // already does this when it is left but a stale value (e.g. 50 from
+    // before the snap landed) would otherwise reach the backend and trip its
+    // rounding warning. We also guard against ``NaN`` on every numeric field because
     // the Studio inputs now use ``NaN`` to represent "user is mid-edit / field
     // is empty" — any NaN that reaches here must be replaced with a default
     // so the backend doesn't see ``null`` in the JSON payload.
-    const safeNumFrames = clampNumFrames(videoNumFrames);
+    const safeNumFrames = clampNumFrames(videoNumFrames, selectedVideoVariant);
     const safeSteps = Number.isFinite(videoSteps)
       ? Math.max(1, Math.min(100, Math.round(videoSteps)))
       : DEFAULT_VIDEO_STEPS;
@@ -678,6 +679,7 @@ export function useVideoState(
       runId,
       // This call's own settings: the form may have changed meanwhile, with the dialog hidden.
       retry: () => void handleVideoGenerate({ runAnyway }),
+      runAnyway: () => void handleVideoGenerate({ runAnyway: true }),
     });
     setVideoBusyLabel(i18next.t("studio:picturePages.busy.clip", {
       defaultValue: "Generating a clip of {frames} frames with {name}…", frames: safeNumFrames, name: selectedVideoVariant.name,
@@ -692,20 +694,20 @@ export function useVideoState(
       setVideoGenerationArtifact(response.artifact);
     } catch (err) {
       answered = !isTransientNetworkError(err);
-      const message = err instanceof Error ? err.message : i18next.t("studio:runErrors.video", { defaultValue: "Video generation failed." });
       // Backend returns 409 detail="cancelled" for user-cancelled runs; keep
       // the modal visually calm in that case (no red error callout).
-      if (message === "cancelled") {
+      if (err instanceof Error && err.message === "cancelled") {
         setVideoGenerationCancelled(true);
         setVideoGenerationError(null);
         // Whether a model is still loaded decides the dialog's "still loaded" line (sd.cpp keeps none).
         void getVideoRuntime().then(setVideoRuntimeStatus).catch(() => undefined);
       } else {
+        const failure = readClipFailure(err, runAnyway);
         // The Logs tab became Server > Activity (D-88); a backend sentence already ends in a full stop.
-        const detail = i18next.t("studio:runErrors.withActivity", { defaultValue: "{message}. Server > Activity has the backend details.", message: plainRunFailure(message).replace(/[.\s]+$/, "") });
+        const detail = i18next.t("studio:runErrors.withActivity", { defaultValue: "{message}. Server > Activity has the backend details.", message: failure.text.replace(/[.\s]+$/, "") });
         // The dialog, or its place on the page while it is hidden, says it; on another screen the top of the page does.
         if (runOutOfSight("video")) setError(detail);
-        setVideoGenerationError(detail);
+        setVideoGenerationError({ ...failure, text: detail });
         // Resync catalog + runtime in the background. A sidecar crash (e.g. the
         // Wan 2.1 MPS assertion) can leave ``videoRuntimeStatus`` stale, which
         // has been observed to leave the Studio's Generate button in a mystery

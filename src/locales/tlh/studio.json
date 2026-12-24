@@ -391,11 +391,8 @@
     },
     "fields": {
       "width": "juch",
-      "widthTooltip": "pixel juch. 8 'ar nISlu'. tIn = Huv law' + QIt law' + VRAM law'. wIv Qobbe' DaneHchugh chen wIv Dung yIlo'.",
       "height": "'ab",
-      "heightTooltip": "pixel 'ab. 8 'ar nISlu'. tIn = Huv law' + QIt law' + VRAM law'. wIv Qobbe' DaneHchugh chen wIv Dung yIlo'.",
       "frames": "mIllogh mI'",
-      "framesTooltip": "mIllogh 'ar chenmoHlu'. Wan / LTX poQ: (mIllogh mI' - 1) 4 'ar. mI' lugh: 1, 5, 9, 13, …, 161. lup = mIllogh mI' ÷ FPS.",
       "fps": "FPS",
       "fpsTooltip": "lup mIllogh mI' cha'lu'DI'. 24 mIllogh vIH 'a' rur, 30 Hab law'. chenmoHghach poH choHbe', Do cha'ghach neH choH.",
       "steps": "mIw",
@@ -575,6 +572,22 @@
       "modelNotInstalled": null,
       "modelNeedsEngine": null
     }
+  },
+  "clipsPage": {
+    "oldVocal": null,
+    "brokeOff": null,
+    "runAnyway": null,
+    "runAnywayHint": null,
+    "timeLeftTake": null,
+    "hours": null,
+    "hoursMinutes": null,
+    "memoryOnCard": null,
+    "otherShape": null,
+    "useShape": null,
+    "sideTooltip": null,
+    "framesTooltip": null,
+    "vocalLength": null,
+    "startPastEnd": null
   },
   "imageGallery": {
     "subtitle": {

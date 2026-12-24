@@ -62,10 +62,7 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
   const [dangerAck, setDangerAck] = useState<DangerAck>(NO_ACK);
   const dangerKey = ackKey([selectedVideoVariant?.id, videoWidth, videoHeight, videoNumFrames]);
   const dangerOverrideAck = isAcked(dangerAck, dangerKey);
-  const generateButtonLabel =
-    videoBusy && videoBusyLabel?.startsWith("Generating")
-      ? videoBusyLabel
-      : t("videoStudio.generateButton", { defaultValue: "Generate video" });
+  const generateButtonLabel = t("videoStudio.generateButton", { defaultValue: "Generate video" });
   // We compute the disable *reason* (not just the boolean) so the user can see
   // inline why a previous failure might have left the button in a stuck state —
   // the hover-only tooltip wasn't enough ("generate stays disabled after a Wan
@@ -78,7 +75,9 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
   let generateDisabledReason: string | null = !model.hasAnyInstalled
     ? props.catalogLoading
       ? t("videoStudio.noModelsCallout.loading", { defaultValue: "Loading the video models…" })
-      : t("videoStudio.disabled.noneInstalled", { defaultValue: "No video model installed." })
+      : props.videoCatalog.length === 0
+        ? t("picturePages.unread.video", { defaultValue: "The list of video models could not be read." })
+        : t("videoStudio.disabled.noneInstalled", { defaultValue: "No video model installed." })
     : !selectedVideoVariant
     ? t("videoStudio.disabled.noModel", { defaultValue: "Choose a video model first." })
     : !isDownloaded
@@ -187,10 +186,12 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
   // The memory comes first: neither a download nor an engine helps a model that takes more than all of it.
   if (selectedVideoVariant && model.hasAnyInstalled && !videoBusy && generationSafety.cannotRun && generationSafety.reason) generateDisabledReason = generationSafety.reason;
   if (generateDisabledReason === null && dangerBlocked(generationSafety.riskLevel, dangerOverrideAck)) {
-    generateDisabledReason = t("videoStudio.disabled.dangerLevel", {
-      defaultValue:
-        "This configuration is likely to crash the backend. Tick \"Run anyway\" in the run estimate after reviewing the warning, or lower resolution/frames/model.",
-    });
+    generateDisabledReason = generationSafety.onlyJust
+      ? t("picturePages.onlyJustBlocked", { defaultValue: "Only just enough memory: tick \"Run anyway\" to go ahead." })
+      : t("videoStudio.disabled.dangerLevel", {
+          defaultValue:
+            "This configuration is likely to crash the backend. Tick \"Run anyway\" in the run estimate after reviewing the warning, or lower resolution/frames/model.",
+        });
   }
   // One verdict per row (FU-472): a caution the Models page's fit verdict already covers is not repeated here.
   const videoRiskShown =

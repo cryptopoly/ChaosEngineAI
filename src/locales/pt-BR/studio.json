@@ -7,7 +7,6 @@
     "generate": "Gerar imagem",
     "generating": "Gerando imagem…",
     "modelLabel": "Modelo",
-    "noModelsOption": "Nenhum modelo instalado — baixe um em Imagens > Modelos",
     "qualityPreset": "Predefinição de qualidade",
     "previewLabel": "Pré-visualização",
     "diffusionCache": "Cache de difusão",
@@ -148,14 +147,13 @@
       "downloaded": "Baixado"
     },
     "noModelsCallout": {
-      "message": "Você ainda não tem nenhum modelo de imagem baixado. Vá para Imagens > Modelos para navegar e instalar um, depois volte aqui para gerar.",
       "openDiscover": "Abrir modelos de imagens"
     },
     "download": {
       "failedMessage": "{name} não terminou o download corretamente. O ChaosEngineAI encontrou apenas um snapshot local parcial, então ainda não pode carregar o pipeline de imagem real.",
       "pausedMessage": "{name} foi parcialmente baixado. Retome quando estiver pronto e o ChaosEngineAI continuará a partir dos arquivos já em disco.",
       "completeMessage": "{name} terminou de baixar. A varredura de modelos instalados será atualizada automaticamente.",
-      "notInstalledMessage": "{name} não está instalado localmente. Baixe-o na página Modelos para habilitar a geração local.",
+      "notInstalledMessage": "{name} ainda não está instalado.",
       "huggingFace": "Hugging Face",
       "settings": "Configurações",
       "technicalDetails": "Detalhes técnicos",
@@ -354,10 +352,8 @@
       "incomplete": "incompleto"
     },
     "noModelsCallout": {
-      "message": "Nenhum modelo de vídeo instalado ainda. Abra Vídeo > Modelos para baixar um.",
       "openDiscover": "Abrir modelos de vídeo",
-      "loading": "Carregando os modelos de vídeo…",
-      "noCatalog": "Não foi possível listar os modelos de vídeo. Verifique se o backend está em execução."
+      "loading": "Carregando os modelos de vídeo…"
     },
     "stats": {
       "clipDuration": "clipe de {value}s"
@@ -582,7 +578,7 @@
   },
   "imageGallery": {
     "subtitle": {
-      "count": "{filtered} de {total, plural, one {# saída salva} other {# saídas salvas}}",
+      "count": "{filtered, number} de {total, plural, one {# saída salva} other {# saídas salvas}}",
       "empty": "Gerações salvas, filtros e ações de reutilização rápida"
     },
     "actions": {
@@ -662,6 +658,65 @@
       "searchPlaceholder": "Prompt, modelo, runtime",
       "sortNewest": "Mais recentes primeiro",
       "sortOldest": "Mais antigas primeiro"
+    }
+  },
+  "picturePages": {
+    "deleteImage": "Excluir esta imagem e o arquivo dela? Isso não pode ser desfeito.",
+    "deleteClip": "Excluir este clipe e o arquivo dele? Isso não pode ser desfeito.",
+    "run": {
+      "waiting": "Aguardando a vez",
+      "own": "Iniciado antes de esta página ser aberta. Quando terminar, o resultado é salvo na Galeria.",
+      "notOwn": "Foi iniciado por um filme ou um agente: pare-o lá."
+    },
+    "first": {
+      "noImageModel": "Ainda não há modelo de imagem",
+      "noVideoModel": "Ainda não há modelo de vídeo",
+      "imageModel": "Seu primeiro modelo de imagem: {name}",
+      "videoModel": "Seu primeiro modelo de vídeo: {name}",
+      "recommended": "Recomendado para este computador.",
+      "tight": "Funciona aqui com pouca memória de sobra: feche antes os aplicativos grandes.",
+      "engineLater": "Ele também precisa do runtime de GPU: esta página oferece a instalação em seguida.",
+      "others": "Outros modelos",
+      "emptyResult": "Suas imagens aparecem aqui quando houver um modelo de imagem instalado.",
+      "downloading": "{name} está sendo baixado. Enquanto isso, você pode escrever seu prompt."
+    },
+    "onlyJust": "{model} funciona aqui com pouca memória de sobra: precisa de cerca de {size} dos {usable} que um modelo pode usar neste computador. Feche antes os aplicativos grandes.",
+    "onlyJustTitle": "Memória no limite",
+    "onlyJustRun": "Esta execução precisa de cerca de {peak} GB dos {free} GB que um modelo pode usar aqui, então sobra pouco. Feche antes os aplicativos grandes. Se ainda assim falhar, use um tamanho menor ou um modelo menor.",
+    "unread": {
+      "image": "Não foi possível ler a lista de modelos de imagem.",
+      "video": "Não foi possível ler a lista de modelos de vídeo.",
+      "retry": "Tentar novamente"
+    },
+    "onlyJustBlocked": "Memória no limite: marque \"Executar mesmo assim\" para continuar.",
+    "busy": {
+      "imageModel": "o modelo de imagem",
+      "videoModel": "o modelo de vídeo",
+      "loading": "Carregando {name} na memória…",
+      "unloading": "Removendo {name} da memória…",
+      "image": "Gerando a imagem…",
+      "clip": "Gerando um clipe de {frames} quadros com {name}…",
+      "gpuStart": "Iniciando a instalação do pacote de GPU…",
+      "gpuPrepare": "Preparando a instalação do pacote de GPU…",
+      "gpuPackage": "Instalando o pacote de GPU: {name} ({index}/{total}, {percent}%)",
+      "gpuVerify": "Verificando se o CUDA funciona…",
+      "gpuDone": "Pacote de GPU instalado.",
+      "gpuWorking": "Em andamento…",
+      "gpuUnread": "A instalação continua. Não foi possível ler o progresso agora.",
+      "gpuRestart": "Reinicie o backend para ativar a aceleração por GPU.",
+      "mp4": "Instalando o codificador mp4 (imageio, imageio-ffmpeg)…",
+      "packages": "Instalando pacotes do runtime de vídeo ({packages})…"
+    },
+    "tracked": "Recentes / Acompanhados",
+    "pictureFiles": "Imagens",
+    "galleryFolder": "A Galeria mostra a pasta definida aqui, não as anteriores.",
+    "promptLength": {
+      "count": "{length, number} de {limit, number} caracteres.",
+      "over": "O prompt é longo demais: encurte-o para gerar."
+    },
+    "gated": {
+      "refused": "{name} tem acesso restrito no Hugging Face. Sua conta ou seu token ainda não foi aprovado. Abra o Hugging Face, solicite ou aceite o acesso, adicione em Preferências um token com permissão de leitura e tente novamente.",
+      "thisModel": "Este modelo"
     }
   },
   "voice": {
@@ -3088,7 +3143,7 @@
     "video": "Um vídeo",
     "step": "passo {step} de {total}",
     "elapsed": "{minutes} min {seconds} s decorridos",
-    "hint": "Iniciado em outra tela, como o lote de um filme. Aguarde terminar antes de iniciar outro."
+    "hint": "Iniciado antes de esta página ser aberta ou em outra tela, como o lote de um filme. Aguarde terminar antes de iniciar outro."
   },
   "videoUpscale": {
     "statusFailed": "Não foi possível ler o estado do ampliador: {error}",

@@ -220,6 +220,10 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Studio Projects, lip sync**: in a film where a shot has a sung vocal, Automatic takes a clip model that can lip-sync, for all of its clips. When none is ready, the film says so before any picture is made, with the model to get, or makes the clips without lip sync.
 - **Studio Projects**: a picture or clip that failed says why in plain words, with a button that helps and the technical details folded away.
 - **Voice**: an update of the voice add-on has its own row, size and button, and a failed install names the cause: no network, no room, or no version for this computer.
+- **Image and Video Studio without a model** show one card with the next step: which model fits this computer, its size, whether it asks for its terms, and why a download failed, with Try again.
+- **Gallery**: cards show the whole picture or poster frame, and Delete asks first.
+- A reload of the page finds a running picture or clip again, with Cancel, and keeps the prompt, the model and the settings.
+- A picture's expected time is shown only for the kind of computer it was measured on.
 
 ### Removed
 
@@ -228,6 +232,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - The **Logs** tab: Server > Activity replaces it and old ids redirect.
 - **Mochi 1** from the Video Models catalogue: its repository (`genmo/mochi-1-preview`) is no longer on Hugging Face. A copy already downloaded still runs.
 - The install of Wan clips through mlx-video, with the commands `wan-status` and `wan-inventory`: Wan on a Mac runs the way it did. Folders that an earlier version made, `~/.chaosengine/mlx-video-wan` and `~/.chaosengine/mlx-video-wan-raw`, are not used and can be deleted by hand.
+- The five FLUX.1 GGUF rows that ran through diffusers. Pictures and films that name one open the full FLUX.1 model.
 
 ### Security
 
@@ -313,6 +318,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Voice**: Cancel ends the speech or transcript it belongs to and no other, one seed holds for a whole text, and a finished transcript or cloned speech that the Library could not take is kept and can be saved again.
 - **Video**: finished clips and lip-sync takes are kept when a later one fails or the folder takes no file, and a clip that cannot work here (an NVIDIA-only model without the card) is refused before anything is loaded, with the reason.
 - **Upscale**: an upscaled film never takes another one's place, finished ones are still listed after a restart, and Resume goes on when the file is back.
+- Pictures: a batch that fails half-way keeps the finished ones and says what went wrong; a full disk no longer loses a picture; Cancel stops only your own run; a run without enough memory says so in plain words; a damaged reference picture is refused before the run, and one that lies on its side is used upright.
 
 ### Known limits
 

@@ -5,7 +5,7 @@ import { HiddenRunReady, useHideableRun } from "./HiddenRun";
 import { LiveProgress, type LiveProgressPhase } from "./LiveProgress";
 import { OutputImage } from "./OutputImage";
 import { number, findImageVariantById, formatImageTimestamp, formatImageAccessError, isGatedImageAccessError } from "../utils";
-import { useGenerationProgress } from "../hooks/useGenerationProgress";
+import { useOwnRunProgress } from "../hooks/useOwnRunProgress";
 import type { ImageModelFamily, ImageModelVariant, ImageOutputArtifact, TabId } from "../types";
 
 export interface ImageGenerationRunInfo {
@@ -16,6 +16,8 @@ export interface ImageGenerationRunInfo {
   needsPipelineLoad: boolean;
   /** An upscale of an existing picture, not a generation: other words, and tiles instead of steps. */
   upscale?: boolean;
+  /** The page's own id of the run, which the backend may name in its progress. */
+  runId?: string;
   /** The same run again, with the settings it was started with; without it a failure has no Try again. */
   retry?: () => void;
 }
@@ -74,9 +76,9 @@ export function ImageGenerationModal({
   // With the dialog hidden an install or an unload may run too: that is not this run.
   const imageBusy = pageBusy && imageGenerationStartedAt !== null;
   // Hook ordering rule: react requires hooks to run in the same order on every
-  // render, so we always invoke ``useGenerationProgress`` even when the modal
-  // is hidden. The hook itself short-circuits when ``active`` is false.
-  const realProgress = useGenerationProgress("image", imageBusy);
+  // render, so we always invoke ``useOwnRunProgress`` even when the modal
+  // is hidden. The hook itself short-circuits while no run is on.
+  const realProgress = useOwnRunProgress("image", imageBusy ? imageGenerationStartedAt : null, imageGenerationRunInfo?.runId ?? null);
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const close = () => onShowImageGenerationModalChange(false);

@@ -137,12 +137,20 @@ export async function upscaleImage(payload: ImageUpscalePayload): Promise<ImageG
   return await postJson<ImageGenerationResponse>("/api/images/upscale", payload, null);
 }
 
-export async function cancelImageGeneration(): Promise<{ cancelled: boolean }> {
-  return await postJson<{ cancelled: boolean }>("/api/images/cancel", {}, 10000);
+/** Stops the run with this id, waiting or at work, and no other. ``cancelled: false``: there was none to stop. */
+export async function cancelImageGeneration(runId: string | null): Promise<{ cancelled: boolean }> {
+  return await postJson<{ cancelled: boolean }>("/api/images/cancel", runId ? { runId } : {}, 10000);
 }
 
 export async function deleteImageOutput(artifactId: string): Promise<{ deleted: string }> {
-  return await deleteJson<{ deleted: string }>(
-    `/api/images/outputs/${encodeURIComponent(artifactId)}`,
-  );
+  try {
+    return await deleteJson<{ deleted: string }>(
+      `/api/images/outputs/${encodeURIComponent(artifactId)}`,
+    );
+  } catch (err) {
+    // Another window may have deleted it first: what the list no longer has is gone, as was asked.
+    const left = await getImageOutputs().catch(() => null);
+    if (!left || left.some((output) => output.artifactId === artifactId)) throw err;
+    return { deleted: artifactId };
+  }
 }

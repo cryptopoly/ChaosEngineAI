@@ -70,7 +70,7 @@ export function useVideoStudioInstalls(props: VideoStudioTabProps) {
     setInstallingGpuRuntime(true);
     try {
       const result = await onInstallVideoGpuRuntime();
-      if (result.ok && result.output.toLowerCase().includes("restart")) {
+      if (result.ok && result.requiresRestart) {
         onRestartServer();
       }
     } finally {

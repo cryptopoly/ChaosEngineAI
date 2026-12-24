@@ -6,6 +6,7 @@ import { ProjectFilter, ProjectHeader } from "../../components/ProjectFilter";
 import { GalleryListWait } from "../../components/gallery/GalleryListWait";
 import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/GalleryToolbar";
 import { useGrowingList } from "../../components/gallery/useGrowingList";
+import { useFocusAfterDelete } from "../../components/gallery/useFocusAfterDelete";
 import { useGallerySend } from "../../components/gallery/useGallerySend";
 import type { FilterChip } from "../../components/FilterChips";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
@@ -87,6 +88,7 @@ export function VideoGalleryTab({
   const picked = projects.find((project) => project.id === projectFilter) ?? null;
   const expandedArtifact = visibleOutputs.find((artifact) => artifact.artifactId === expandedArtifactId) ?? null;
   const { shown, end } = useGrowingList(visibleOutputs);
+  const focusAfterDelete = useFocusAfterDelete();
   const displayedArtifacts = expandedArtifact ? [expandedArtifact] : shown;
 
   useEffect(() => {
@@ -245,7 +247,10 @@ export function VideoGalleryTab({
                       setExpandedArtifactId((current) => (current === artifactId ? null : artifactId));
                     }}
                     onRevealPath={onRevealPath}
-                    onDelete={onDeleteVideoArtifact}
+                    onDelete={(artifactId) => {
+                      focusAfterDelete(visibleOutputs.indexOf(artifact));
+                      onDeleteVideoArtifact(artifactId);
+                    }}
                     onUseSettings={videoCatalog.length > 0 ? () => useClipSettings(artifact) : undefined}
                     notice={makerMissingId === artifact.artifactId ? makerMissingText(videoCatalog, artifact) : undefined}
                     onUpscale={() => {

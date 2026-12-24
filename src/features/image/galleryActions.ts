@@ -16,7 +16,7 @@
  *   the page says why: another model would make another picture.
  * * ``withNewOutputs`` — the gallery's list with just-made pictures first:
  *   a run answers with its own pictures only, never the whole list.
- * * ``deleteArtifact`` — DELETE the saved output, prune the in-flight
+ * * ``deleteArtifact`` — ask, DELETE the saved output, prune the in-flight
  *   modal's artifact list, and shift the selected artifact id forward.
  *   When the modal becomes empty + idle the modal closes.
  * * ``varyImageSeed`` — full "Vary seed" flow: hydrates the form (with
@@ -36,6 +36,7 @@ import type { Dispatch, SetStateAction } from "react";
 import i18next from "i18next";
 import { deleteImageOutput, getImageMissingPictures } from "../../api";
 import type { InputImage } from "../../components/InputImagePicker";
+import { confirmDeleteOutput } from "./confirmDelete";
 import { IMAGE_QUALITY_PRESETS } from "../../constants";
 import type {
   ImageOutputArtifact,
@@ -126,7 +127,7 @@ interface DeleteArtifactDeps {
   showImageGenerationModal: boolean;
   imageBusy: boolean;
   setImageOutputs: Dispatch<SetStateAction<ImageOutputArtifact[]>>;
-  setImageGenerationArtifacts: (artifacts: ImageOutputArtifact[]) => void;
+  setImageGenerationArtifacts: Dispatch<SetStateAction<ImageOutputArtifact[]>>;
   setSelectedImageGenerationArtifactId: Dispatch<SetStateAction<string | null>>;
   setShowImageGenerationModal: (open: boolean) => void;
   setError: (msg: string | null) => void;
@@ -136,6 +137,7 @@ export async function deleteArtifact(
   artifactId: string,
   deps: DeleteArtifactDeps,
 ): Promise<void> {
+  if (!(await confirmDeleteOutput("image"))) return;
   deps.setError(null);
   try {
     await deleteImageOutput(artifactId);
@@ -147,11 +149,9 @@ export async function deleteArtifact(
     const nextArtifacts = deps.imageGenerationArtifacts.filter(
       (artifact) => artifact.artifactId !== artifactId,
     );
-    deps.setImageGenerationArtifacts(nextArtifacts);
-    deps.setSelectedImageGenerationArtifactId((current) => {
-      if (current && nextArtifacts.some((artifact) => artifact.artifactId === current)) return current;
-      return nextArtifacts[0]?.artifactId ?? null;
-    });
+    // What is there now, not what was there before the question: a hidden run may have ended meanwhile.
+    deps.setImageGenerationArtifacts((current) => current.filter((artifact) => artifact.artifactId !== artifactId));
+    deps.setSelectedImageGenerationArtifactId((current) => (current === artifactId ? nextArtifacts[0]?.artifactId ?? null : current));
     if (deps.showImageGenerationModal && nextArtifacts.length === 0 && !deps.imageBusy) {
       deps.setShowImageGenerationModal(false);
     }

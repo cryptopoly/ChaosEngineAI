@@ -44,6 +44,7 @@ import { useOwnError } from "./useOwnError";
 import { installSdcpp, useSdcppChanges } from "./useSdcppInstall";
 import { usePromptReminder } from "./usePromptReminder";
 import { plainRunFailure } from "../utils/runFailure";
+import { gpuRestartText, gpuStartLabel, gpuUnreadLabel, loadingModelLabel, trackedFamilyName, unloadingModelLabel } from "../utils/busyLabels";
 import { errorText } from "../utils/errorText";
 import {
   flattenImageVariants,
@@ -52,6 +53,7 @@ import {
   imageVariantEngineMissing,
   imageVariantUsable,
   findImageVariantByRepo,
+  hasImageNote,
   imageRuntimeKind,
   imageOrientation,
   imageArtifactTimestamp,
@@ -79,6 +81,8 @@ import type {
 } from "../types/image";
 import type { InputImage } from "../components/InputImagePicker";
 import { loadFailed, loadStarted, type OutputsLoad } from "../utils/outputsLoad";
+import { beginOwnRun, endOwnRun, onWatchedRunEnd } from "../utils/ownRun";
+import { useKeptState } from "./useKeptState";
 
 // Human-friendly label for the GPU bundle install progress. Picks the most
 // actionable sentence from the job state so the "Installing..." text in
@@ -103,46 +107,44 @@ export function useImageState(
   // likes / downloads via the sort dropdown.
   const [imageDiscoverSort, setImageDiscoverSort] = useState<DiscoverSort>("release");
   const [imageDiscoverSearchInput, setImageDiscoverSearchInput] = useState("");
-  const [selectedImageModelId, setSelectedImageModelId] = useState("");
-  const [imagePrompt, setImagePrompt] = useState("");
+  const [selectedImageModelId, setSelectedImageModelId] = useKeptState("chaosengine.imageForm.v1.modelId", "");
+  const [imagePrompt, setImagePrompt] = useKeptState("chaosengine.imageForm.v1.prompt", "");
   const askForPrompt = usePromptReminder(imagePrompt, setError);
-  const [imageNegativePrompt, setImageNegativePrompt] = useState("");
-  const [imageReferences, setImageReferences] = useState<InputImage[]>([]);
-  const [imageReferenceStrength, setImageReferenceStrength] = useState(0.4);
-  const [imageQualityPreset, setImageQualityPreset] = useState<ImageQualityPreset>("balanced");
-  const [imageDraftMode, setImageDraftMode] = useState(false);
-  const [imageSampler, setImageSampler] = useState<ImageSamplerId>("default");
+  const [imageNegativePrompt, setImageNegativePrompt] = useKeptState("chaosengine.imageForm.v1.negativePrompt", "");
+  const [imageReferences, setImageReferences] = useKeptState<InputImage[]>("chaosengine.imageForm.v1.references", []);
+  const [imageReferenceStrength, setImageReferenceStrength] = useKeptState("chaosengine.imageForm.v1.referenceStrength", 0.4);
+  const [imageQualityPreset, setImageQualityPreset] = useKeptState<ImageQualityPreset>("chaosengine.imageForm.v1.qualityPreset", "balanced");
+  const [imageDraftMode, setImageDraftMode] = useKeptState("chaosengine.imageForm.v1.draftMode", false);
+  const [imageSampler, setImageSampler] = useKeptState<ImageSamplerId>("chaosengine.imageForm.v1.sampler", "default");
   // FU-015 / FBCache + TeaCache. Default ``"none"`` keeps the stock
   // pipeline so existing users see no behavioural change after the
   // upgrade. ``"fbcache"`` is the cross-platform recommendation
   // (macOS / Windows / Linux); ``"teacache"`` covers FLUX-family
   // pipelines with calibrated rescale tables.
-  const [imageCacheStrategy, setImageCacheStrategy] =
-    useState<ImageCacheStrategyId>("none");
+  const [imageCacheStrategy, setImageCacheStrategy] = useKeptState<ImageCacheStrategyId>("chaosengine.imageForm.v1.cacheStrategy", "none");
   // ``null`` defers to the strategy default (FBCache 0.12, TeaCache
   // 0.4). UI exposes this only when a non-"none" strategy is picked.
-  const [imageCacheRelL1Thresh, setImageCacheRelL1Thresh] =
-    useState<number | null>(null);
+  const [imageCacheRelL1Thresh, setImageCacheRelL1Thresh] = useKeptState<number | null>("chaosengine.imageForm.v1.cacheRelL1Thresh", null);
   // FU-021: opt-in CFG decay schedule for flow-match models.
-  const [imageCfgDecay, setImageCfgDecay] = useState(false);
+  const [imageCfgDecay, setImageCfgDecay] = useKeptState("chaosengine.imageForm.v1.cfgDecay", false);
   // FU-018: opt-in TAESD preview-decode VAE swap. Off by default —
   // image users typically want full fidelity. When on, the engine
   // swaps ``pipeline.vae`` for the matching tiny VAE for the run, so
   // each step decodes in a fraction of the wall-time at the cost of
   // final image fidelity.
-  const [imagePreviewVae, setImagePreviewVae] = useState(false);
+  const [imagePreviewVae, setImagePreviewVae] = useKeptState("chaosengine.imageForm.v1.previewVae", false);
   // FU-024 FP8 layerwise casting on CUDA SM 8.9+ (Ada/Hopper/Blackwell).
   // Stored as separate state so the toggle state survives Studio tab
   // navigation. Apple Silicon dev boxes never see the gain — backend
   // gates the apply path on device == "cuda" + capability check.
-  const [imageFp8LayerwiseCasting, setImageFp8LayerwiseCasting] = useState(false);
-  const [imageWidth, setImageWidth] = useState(1024);
-  const [imageHeight, setImageHeight] = useState(1024);
-  const [imageSteps, setImageSteps] = useState(24);
-  const [imageGuidance, setImageGuidance] = useState(6);
-  const [imageBatchSize, setImageBatchSize] = useState(1);
-  const [imageUseRandomSeed, setImageUseRandomSeed] = useState(true);
-  const [imageSeedInput, setImageSeedInput] = useState("");
+  const [imageFp8LayerwiseCasting, setImageFp8LayerwiseCasting] = useKeptState("chaosengine.imageForm.v1.fp8LayerwiseCasting", false);
+  const [imageWidth, setImageWidth] = useKeptState("chaosengine.imageForm.v1.width", 1024);
+  const [imageHeight, setImageHeight] = useKeptState("chaosengine.imageForm.v1.height", 1024);
+  const [imageSteps, setImageSteps] = useKeptState("chaosengine.imageForm.v1.steps", 24);
+  const [imageGuidance, setImageGuidance] = useKeptState("chaosengine.imageForm.v1.guidance", 6);
+  const [imageBatchSize, setImageBatchSize] = useKeptState("chaosengine.imageForm.v1.batchSize", 1);
+  const [imageUseRandomSeed, setImageUseRandomSeed] = useKeptState("chaosengine.imageForm.v1.useRandomSeed", true);
+  const [imageSeedInput, setImageSeedInput] = useKeptState("chaosengine.imageForm.v1.seedInput", "");
   const [imageOutputs, setImageOutputs] = useState<ImageOutputArtifact[]>([]);
   const [imageOutputsLoad, setImageOutputsLoad] = useState<OutputsLoad>("loading");
   const [imageGallerySearchInput, setImageGallerySearchInput] = useState("");
@@ -177,6 +179,8 @@ export function useImageState(
   const [imageGenerationArtifacts, setImageGenerationArtifacts] = useState<ImageOutputArtifact[]>([]);
   const [selectedImageGenerationArtifactId, setSelectedImageGenerationArtifactId] = useState<string | null>(null);
   const [imageGenerationRunInfo, setImageGenerationRunInfo] = useState<ImageGenerationRunInfo | null>(null);
+  /** The run in the dialog, a picture or an upscale: the one Cancel stops (IMG-02). */
+  const imageRunIdRef = useRef<string | null>(null);
   // The person is on a screen that does not show the hidden run: its failure is said at the top of the page.
   useEffect(() => {
     if (imageGenerationError && runOutOfSight("image")) setError(plainRunFailure(imageGenerationError));
@@ -229,7 +233,7 @@ export function useImageState(
         ...imageCatalog,
         {
           id: "latest-tracked",
-          name: "Latest / Tracked",
+          name: trackedFamilyName(),
           provider: "Community",
           headline: "Community and tracked image models",
           summary: "Additional image models tracked by ChaosEngineAI",
@@ -256,9 +260,9 @@ export function useImageState(
 
   const filteredImageOutputs = [...imageOutputs].filter((artifact) => {
     if (imageGalleryModelFilter !== "all" && artifact.modelId !== imageGalleryModelFilter) return false;
-    if (imageGalleryRuntimeFilter === "diffusers" && imageRuntimeKind(artifact.runtimeLabel) !== "diffusers") return false;
+    if (imageGalleryRuntimeFilter === "diffusers" && imageRuntimeKind(artifact.runtimeLabel) !== "real") return false;
     if (imageGalleryRuntimeFilter === "placeholder" && imageRuntimeKind(artifact.runtimeLabel) !== "placeholder") return false;
-    if (imageGalleryRuntimeFilter === "warning" && !artifact.runtimeNote) return false;
+    if (imageGalleryRuntimeFilter === "warning" && !hasImageNote(artifact.runtimeNote)) return false;
     if (
       imageGalleryOrientationFilter !== "all" &&
       imageOrientation(artifact.width, artifact.height) !== imageGalleryOrientationFilter
@@ -273,19 +277,16 @@ export function useImageState(
       : imageArtifactTimestamp(right) - imageArtifactTimestamp(left)
   ));
 
-  const imageGalleryRealCount = imageOutputs.filter((artifact) => imageRuntimeKind(artifact.runtimeLabel) === "diffusers").length;
+  const imageGalleryRealCount = imageOutputs.filter((artifact) => imageRuntimeKind(artifact.runtimeLabel) === "real").length;
   const imageGalleryPlaceholderCount = imageOutputs.filter((artifact) => imageRuntimeKind(artifact.runtimeLabel) === "placeholder").length;
-  const imageGalleryWarningCount = imageOutputs.filter((artifact) => Boolean(artifact.runtimeNote)).length;
+  const imageGalleryWarningCount = imageOutputs.filter((artifact) => hasImageNote(artifact.runtimeNote)).length;
 
   // Image catalog selection sync. FU-478: the Studio never opens on a row whose engine is missing (a Nunchaku
   // row with its files on disk but no Nunchaku package): it was "Installed" with Generate live, and refused.
   // A row picked automatically before the backend said is picked again once it has; a row the user picks stays.
   const autoPickedImageIdRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!imageCatalog.length) {
-      setSelectedImageModelId("");
-      return;
-    }
+    if (!imageCatalog.length) return;
     const variants = flattenImageVariants(imageCatalog);
     const current = variants.find((variant) => variant.id === selectedImageModelId);
     const autoPickedCannotRun =
@@ -304,12 +305,16 @@ export function useImageState(
   // image keeps that image's settings (hydrateImageFormFromArtifact sets the skip flag).
   const skipVariantStepsRef = useRef(false);
   const previousHadOwnStepsRef = useRef(false);
+  /** The model the form was left with before the page was loaded again: its settings are the person's (IMG-04). */
+  const keptModelIdRef = useRef(selectedImageModelId);
   useEffect(() => {
     if (!selectedImageVariant) return;
     const hasOwn = typeof selectedImageVariant.defaultSteps === "number" && selectedImageVariant.defaultSteps > 0;
     const previousHadOwn = previousHadOwnStepsRef.current;
     previousHadOwnStepsRef.current = hasOwn;
-    if (skipVariantStepsRef.current) {
+    const kept = keptModelIdRef.current === selectedImageVariant.id;
+    keptModelIdRef.current = "";
+    if (skipVariantStepsRef.current || kept) {
       skipVariantStepsRef.current = false;
       return;
     }
@@ -359,6 +364,7 @@ export function useImageState(
       setImageOutputsLoad(loadFailed);
     }
   }, []);
+  useEffect(() => onWatchedRunEnd("image", () => void refreshImageOutputs()), [refreshImageOutputs]);
 
   // Two reads can be under way at once: an answer that was asked for before the one on the screen is out of date.
   const catalogRead = useRef({ asked: 0, shown: 0 });
@@ -535,6 +541,9 @@ export function useImageState(
       selectedVariantForRequest.availableLocally &&
       imageRuntimeStatus.realGenerationAvailable &&
       imageRuntimeStatus.loadedModelRepo !== selectedVariantForRequest.repo;
+    const runId = beginOwnRun("image");
+    imageRunIdRef.current = runId;
+    let answered = true;
     setShowImageGenerationModal(true);
     setImageGenerationStartedAt(Date.now());
     setImageGenerationError(null);
@@ -543,11 +552,12 @@ export function useImageState(
     setImageGenerationArtifacts([]);
     setSelectedImageGenerationArtifactId(null);
     setImageGenerationRunInfo({
-      modelName: selectedVariantForRequest?.name ?? "Image model",
+      modelName: selectedVariantForRequest?.name ?? i18next.t("studio:picturePages.busy.imageModel", { defaultValue: "the image model" }),
       prompt,
       batchSize: overrides?.batchSize ?? imageBatchSize,
       steps: imageRunSteps(selectedVariantForRequest, overrides?.steps ?? imageSteps, imageSampler),
       needsPipelineLoad: requestNeedsPipelineLoad,
+      runId,
       // This call's own settings: the form may have changed meanwhile, with the dialog hidden.
       retry: () => void submitImageGeneration(overrides, { runAnyway }),
     });
@@ -556,11 +566,7 @@ export function useImageState(
       setImageSeedInput((typed) => (typed === imageSeedInput ? String(seed) : typed));
     }
     setError(null);
-    setImageBusyLabel(
-      requestNeedsPipelineLoad
-        ? `Loading ${selectedVariantForRequest?.name ?? "image model"} into memory...`
-        : "Generating image...",
-    );
+    setImageBusyLabel(i18next.t("studio:picturePages.busy.image", { defaultValue: "Generating the image…" }));
     try {
       const response = await generateImage({
         modelId,
@@ -586,6 +592,7 @@ export function useImageState(
         previewVae: imagePreviewVae,
         fp8LayerwiseCasting: imageFp8LayerwiseCasting,
         ...(runAnyway ? { runAnyway } : {}),
+        runId,
       });
       setImageOutputs((current) => withNewOutputs(response.artifacts, current));
       if (response.runtime) setImageRuntimeStatus(response.runtime);
@@ -595,6 +602,7 @@ export function useImageState(
         setError(i18next.t("studio:runErrors.noPicture", { defaultValue: "Generation completed but returned no image. Check the backend log for this run and try again." }));
       }
     } catch (err) {
+      answered = !isTransientNetworkError(err);
       const message = err instanceof Error ? err.message : i18next.t("studio:runErrors.image", { defaultValue: "Image generation failed." });
       // The backend returns HTTPException(409, detail="cancelled") when the
       // user clicks Cancel and the pipeline aborts. Detect that specific
@@ -612,6 +620,8 @@ export function useImageState(
         setImageGenerationError(detail);
       }
     } finally {
+      // Without an answer (the page goes, the line is cut) the run may go on: it stays the person's own.
+      if (answered) endOwnRun("image", runId);
       setImageBusyLabel(null);
       setImageGenerationStartedAt(null);
       setImageGenerationCancelling(false);
@@ -625,7 +635,7 @@ export function useImageState(
     // responsive even if the modal's busy-state cleanup is slow.
     setImageGenerationCancelling(true);
     try {
-      await cancelImageGeneration();
+      await cancelImageGeneration(imageRunIdRef.current);
     } catch {
       // Transient failure. Leave cancelling=true — the generation promise
       // is still pending and we'd rather the user see the retry path than
@@ -635,7 +645,7 @@ export function useImageState(
 
   async function handlePreloadImageModel(variant?: ImageModelVariant | null) {
     if (!variant) { setError(i18next.t("studio:runErrors.installedImageModelFirst", { defaultValue: "Choose an installed image model first." })); return; }
-    setImageBusyLabel(`Loading ${variant.name} into memory...`);
+    setImageBusyLabel(loadingModelLabel("image", variant.name));
     try {
       const runtime = await preloadImageModel(variant.id);
       setImageRuntimeStatus(runtime);
@@ -660,7 +670,7 @@ export function useImageState(
   // progress flows through ``imageBusyLabel`` and is picked up by the
   // existing "Installing..." text in ImageStudioTab.
   async function handleInstallImageRuntime(): Promise<InstallResult> {
-    setImageBusyLabel("Starting GPU bundle install...");
+    setImageBusyLabel(gpuStartLabel());
     try {
       let job: GpuBundleJobState;
       try {
@@ -684,10 +694,8 @@ export function useImageState(
         try {
           job = await getGpuBundleStatus();
           setGpuBundleJob(job);  // UI log panel re-renders with latest attempts
-        } catch (err) {
-          setImageBusyLabel(
-            `Install in progress (status fetch hiccup: ${err instanceof Error ? err.message : "unknown"})`,
-          );
+        } catch {
+          setImageBusyLabel(gpuUnreadLabel());
         }
       }
 
@@ -721,16 +729,16 @@ export function useImageState(
 
       setError(null);
       const output = job.requiresRestart
-        ? `${job.message}\n\nRestart the backend to activate GPU acceleration.`
+        ? `${job.message}\n\n${gpuRestartText()}`
         : job.message;
-      return { ok: true, output, capabilities: {} };
+      return { ok: true, output, capabilities: {}, requiresRestart: job.requiresRestart };
     } finally {
       setImageBusyLabel(null);
     }
   }
 
   async function handleUnloadImageModel(variant?: ImageModelVariant | null) {
-    setImageBusyLabel(`Unloading ${(variant?.name ?? loadedImageVariant?.name ?? "image model")} from memory...`);
+    setImageBusyLabel(unloadingModelLabel("image", variant?.name ?? loadedImageVariant?.name));
     try {
       const runtime = await unloadImageModel(variant?.id);
       setImageRuntimeStatus(runtime);
@@ -779,6 +787,7 @@ export function useImageState(
     setImageGenerationArtifacts,
     setSelectedImageGenerationArtifactId,
     setImageGenerationRunInfo,
+    imageRunIdRef,
   });
 
   function handleUseSameImageSettings(artifact: ImageOutputArtifact, closeModal = false): void {

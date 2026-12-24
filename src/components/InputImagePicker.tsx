@@ -55,7 +55,7 @@ export function InputImagePicker({ label, hint, images, max, onChange, gallery, 
       const selected = await open({
         multiple: false,
         title: label,
-        filters: [{ name: "Images", extensions: ["png", "jpg", "jpeg", "webp"] }],
+        filters: [{ name: t("picturePages.pictureFiles", { defaultValue: "Images" }), extensions: ["png", "jpg", "jpeg", "webp"] }],
       });
       if (typeof selected === "string" && selected) {
         onChange(addInputImage(images, { path: selected, name: fileNameOf(selected) }, max));

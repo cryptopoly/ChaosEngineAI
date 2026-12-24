@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import type { GpuBundleJobState } from "../api";
 
 
@@ -10,15 +11,17 @@ import type { GpuBundleJobState } from "../api";
  */
 export function formatGpuBundleLabel(job: GpuBundleJobState): string {
   const phase = job.phase;
-  if (phase === "preflight") return job.message || "Preparing GPU bundle install...";
+  if (phase === "preflight") return job.message || i18next.t("studio:picturePages.busy.gpuPrepare", { defaultValue: "Preparing the GPU bundle install…" });
   if (phase === "downloading") {
     const total = job.packageTotal || 1;
     const pct = Math.max(0, Math.min(100, Math.round(job.percent)));
-    const current = job.packageCurrent || job.message || "package";
-    return `Installing GPU bundle: ${current} (${job.packageIndex}/${total}, ${pct}%)`;
+    return i18next.t("studio:picturePages.busy.gpuPackage", {
+      defaultValue: "Installing the GPU bundle: {name} ({index}/{total}, {percent}%)",
+      name: job.packageCurrent || job.message || "…", index: job.packageIndex, total, percent: pct,
+    });
   }
-  if (phase === "verifying") return "Verifying CUDA availability...";
-  if (phase === "done") return job.message || "GPU bundle installed.";
-  if (phase === "error") return job.error || job.message || "GPU bundle install failed.";
-  return job.message || "Working...";
+  if (phase === "verifying") return i18next.t("studio:picturePages.busy.gpuVerify", { defaultValue: "Checking that CUDA works…" });
+  if (phase === "done") return job.message || i18next.t("studio:picturePages.busy.gpuDone", { defaultValue: "GPU bundle installed." });
+  if (phase === "error") return job.error || job.message || i18next.t("studio:gpuInstall.failed", { defaultValue: "GPU bundle install failed." });
+  return job.message || i18next.t("studio:picturePages.busy.gpuWorking", { defaultValue: "Working…" });
 }

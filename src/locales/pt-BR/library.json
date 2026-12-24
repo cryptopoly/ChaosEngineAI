@@ -352,7 +352,6 @@
     },
     "image": {
       "emptyAttention": "Nenhum modelo de imagem precisa de atenção.",
-      "emptyCatalog": "Ainda não há modelos de imagem no catálogo. Verifique se o backend está em execução.",
       "loadingCatalog": "Carregando os modelos de imagem…",
       "emptyDownloading": "Nenhum modelo de imagem está sendo baixado.",
       "emptyInstalled": "Ainda não há modelos de imagem instalados. Escolha um dos modelos disponíveis para baixá-lo."
@@ -374,7 +373,6 @@
     },
     "subtitle": "{shown} de {total, plural, one {# modelo} other {# modelos}} · instalados: {installed}",
     "video": {
-      "emptyCatalog": "Ainda não há modelos de vídeo no catálogo. Verifique se o backend está em execução.",
       "loadingCatalog": "Carregando os modelos de vídeo…",
       "emptyInstalled": "Ainda não há modelos de vídeo instalados. Escolha um dos modelos disponíveis para baixá-lo.",
       "emptyDownloading": "Nenhum modelo de vídeo está sendo baixado.",

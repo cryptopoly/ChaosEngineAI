@@ -136,7 +136,7 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
     setInstallingImageRuntime(true);
     try {
       const result = await onInstallImageRuntime();
-      if (result.ok && result.output.toLowerCase().includes("restart")) {
+      if (result.ok && result.requiresRestart) {
         onRestartServer();
       }
     } finally {
@@ -212,6 +212,10 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
   );
   const sizeSplit = splitSizeOffers(sizeOffers, { width: imageWidth, height: imageHeight });
 
+  // Nothing installed and nothing on its way: the one card is the form, as in Video Studio (IMG-17). Sizes, options and
+  // an engine to install for a model nobody chose do not stand beside it.
+  const formShown = hasInstalledImageModels || modelsChecking || imageCatalog.length === 0 || Boolean(selectedImageDownload);
+
   // One status line under the model (D0173). The engine banner sits behind its Details, unless it has
   // something to act on (no runtime, a CPU-only torch, a restart to finish an install): then it stays in view.
   const runtimeNeedsAttention =
@@ -274,15 +278,17 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
             imageOutputs={imageOutputs}
             runtimeBanner={runtimeBanner}
             runtimeNeedsAttention={runtimeNeedsAttention}
-            imageCatalog={props.imageCatalog}
+            imageCatalog={imageCatalog}
             checking={modelsChecking}
+            onReloadModels={props.onReloadModels}
             hasPictures={imageReferences.length > 0}
             onGetModel={() => onActiveTabChange(modelsPageRequest("image", "available"))}
             mfluxInstall={props.mfluxInstall}
           />
         }
-        inputs={<ImageStudioInputs {...props} hasInstalledImageModels={hasInstalledImageModels || modelsChecking} selectedImageDownload={selectedImageDownload} />}
+        inputs={<ImageStudioInputs {...props} formShown={formShown} selectedImageDownload={selectedImageDownload} />}
         presets={
+          !formShown ? undefined : (
           <div className="control-stack image-studio__presets">
             <ImageStudioShape
               imageWidth={imageWidth}
@@ -323,8 +329,10 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
               />
             ) : null}
           </div>
+          )
         }
         options={
+          !formShown ? undefined : (
           <Disclosure
             id="options"
             title={t("imageStudio.moreOptions", { defaultValue: "More options" })}
@@ -361,8 +369,10 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
               />
             </div>
           </Disclosure>
+          )
         }
         expert={
+          !formShown ? undefined : (
           <Disclosure
             id="expert"
             title={t("disclosure.expert", { defaultValue: "Expert" })}
@@ -422,8 +432,10 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
               />
             </div>
           </Disclosure>
+          )
         }
         estimate={
+          !formShown ? undefined : (
           <ImageStudioGenerateStrip
             selectedImageVariant={selectedImageVariant}
             selectedImageDownloadComplete={selectedImageDownloadComplete}
@@ -440,12 +452,14 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
             busyAdvice={busyAdvice}
             onSubmit={() => onSubmitImageGeneration({ runAnyway: dangerOverrideAck })}
           />
+          )
         }
         results={
           <ImageStudioResults
             recentImageOutputs={recentImageOutputs}
             imageCatalog={imageCatalog}
             imageBusy={imageBusy}
+            hasModels={formShown}
             onUseSameImageSettings={onUseSameImageSettings}
             onVaryImageSeed={onVaryImageSeed}
             onOpenExternalUrl={onOpenExternalUrl}

@@ -32,6 +32,13 @@ describe("why a Studio recommends no model", () => {
     expect(other).toContain(engineMissingText(SDCPP_MISSING));
   });
 
+  it("does not say that nothing fits of one that only just does (FS-13)", () => {
+    const klein = { id: "klein", name: "Klein", fit: { ...fit("wont-fit", 8.9), usableGb: 9.6 } };
+    const html = renderToStaticMarkup(<EmptyPickNote kind="image" rows={[sdxl, klein]} jobs={["pictures"]} />);
+    expect(html).toContain("Klein runs here with little memory to spare: it needs about 8.9 GB of the 9.6 GB a model can use on this computer. Close large apps first.");
+    expect(html).not.toContain("fits this computer well");
+  });
+
   it("is silent when one fits", () => {
     expect(renderToStaticMarkup(<EmptyPickNote kind="image" rows={[{ ...sdxl, fit: fit("fits", 9) }]} jobs={["pictures"]} />)).toBe("");
   });

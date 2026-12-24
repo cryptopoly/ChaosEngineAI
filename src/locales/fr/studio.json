@@ -7,7 +7,6 @@
     "generate": "Générer l'image",
     "generating": "Génération de l'image…",
     "modelLabel": "Modèle",
-    "noModelsOption": "Aucun modèle installé — téléchargez-en un depuis Images > Modèles",
     "qualityPreset": "Préréglage de qualité",
     "previewLabel": "Aperçu",
     "diffusionCache": "Cache de diffusion",
@@ -148,14 +147,13 @@
       "downloaded": "Téléchargé"
     },
     "noModelsCallout": {
-      "message": "Vous n'avez encore aucun modèle d'image téléchargé. Rendez-vous dans Images > Modèles pour parcourir et installer un modèle, puis revenez ici pour générer.",
       "openDiscover": "Ouvrir les modèles d'images"
     },
     "download": {
       "failedMessage": "{name} n'a pas terminé son téléchargement correctement. ChaosEngineAI n'a trouvé qu'un instantané local partiel et ne peut donc pas encore charger le véritable pipeline d'image.",
       "pausedMessage": "{name} est partiellement téléchargé. Reprenez quand vous êtes prêt et ChaosEngineAI continuera à partir des fichiers déjà présents sur le disque.",
       "completeMessage": "{name} a terminé son téléchargement. L'analyse des modèles installés se rafraîchira automatiquement.",
-      "notInstalledMessage": "{name} n'est pas installé localement. Téléchargez-le depuis la page Modèles pour activer la génération locale.",
+      "notInstalledMessage": "{name} n'est pas encore installé.",
       "huggingFace": "Hugging Face",
       "settings": "Paramètres",
       "technicalDetails": "Détails techniques",
@@ -354,10 +352,8 @@
       "incomplete": "incomplet"
     },
     "noModelsCallout": {
-      "message": "Aucun modèle vidéo installé pour le moment. Ouvrez Vidéo > Modèles pour en télécharger un.",
       "openDiscover": "Ouvrir les modèles vidéo",
-      "loading": "Chargement des modèles vidéo…",
-      "noCatalog": "Impossible de lister les modèles vidéo. Vérifiez que le backend est en cours d'exécution."
+      "loading": "Chargement des modèles vidéo…"
     },
     "stats": {
       "clipDuration": "clip de {value} s"
@@ -582,7 +578,7 @@
   },
   "imageGallery": {
     "subtitle": {
-      "count": "{filtered} sur {total, plural, one {# sortie sauvegardée} other {# sorties sauvegardées}}",
+      "count": "{filtered, number} sur {total, plural, one {# sortie sauvegardée} other {# sorties sauvegardées}}",
       "empty": "Générations sauvegardées, filtres et actions de réutilisation rapides"
     },
     "actions": {
@@ -662,6 +658,65 @@
       "searchPlaceholder": "Invite, modèle, runtime",
       "sortNewest": "Plus récents d'abord",
       "sortOldest": "Plus anciens d'abord"
+    }
+  },
+  "picturePages": {
+    "deleteImage": "Supprimer cette image et son fichier ? Cette action est irréversible.",
+    "deleteClip": "Supprimer ce clip et son fichier ? Cette action est irréversible.",
+    "run": {
+      "waiting": "En attente de son tour",
+      "own": "Lancé avant l’ouverture de cette page. Une fois terminé, le résultat est enregistré dans la Galerie.",
+      "notOwn": "Un film ou un agent l’a lancé : arrêtez-le là-bas."
+    },
+    "first": {
+      "noImageModel": "Pas encore de modèle d’image",
+      "noVideoModel": "Pas encore de modèle vidéo",
+      "imageModel": "Votre premier modèle d’image : {name}",
+      "videoModel": "Votre premier modèle vidéo : {name}",
+      "recommended": "Recommandé pour cet ordinateur.",
+      "tight": "Il fonctionne ici avec peu de mémoire en réserve : fermez d’abord les grosses applications.",
+      "engineLater": "Il lui faut aussi le runtime GPU : cette page propose ensuite de l’installer.",
+      "others": "Autres modèles",
+      "emptyResult": "Vos images s’affichent ici dès qu’un modèle d’image est installé.",
+      "downloading": "{name} est en cours de téléchargement. Vous pouvez écrire votre prompt en attendant."
+    },
+    "onlyJust": "{model} fonctionne ici avec peu de mémoire en réserve : il lui faut environ {size} sur les {usable} qu’un modèle peut utiliser sur cet ordinateur. Fermez d’abord les grosses applications.",
+    "onlyJustTitle": "Mémoire tout juste suffisante",
+    "onlyJustRun": "Cette exécution demande environ {peak} Go sur les {free} Go qu’un modèle peut utiliser ici : il reste peu de marge. Fermez d’abord les grosses applications. Si elle échoue malgré tout, choisissez une taille ou un modèle plus petit.",
+    "unread": {
+      "image": "La liste des modèles d’image n’a pas pu être lue.",
+      "video": "La liste des modèles vidéo n’a pas pu être lue.",
+      "retry": "Réessayer"
+    },
+    "onlyJustBlocked": "Mémoire tout juste suffisante : cochez « Exécuter quand même » pour continuer.",
+    "busy": {
+      "imageModel": "le modèle d’image",
+      "videoModel": "le modèle vidéo",
+      "loading": "Chargement de {name} en mémoire…",
+      "unloading": "Retrait de {name} de la mémoire…",
+      "image": "Génération de l’image…",
+      "clip": "Génération d’un clip de {frames} images avec {name}…",
+      "gpuStart": "Lancement de l’installation du pack GPU…",
+      "gpuPrepare": "Préparation de l’installation du pack GPU…",
+      "gpuPackage": "Installation du pack GPU : {name} ({index}/{total}, {percent} %)",
+      "gpuVerify": "Vérification du fonctionnement de CUDA…",
+      "gpuDone": "Pack GPU installé.",
+      "gpuWorking": "En cours…",
+      "gpuUnread": "L’installation continue. Sa progression n’a pas pu être lue à l’instant.",
+      "gpuRestart": "Redémarrez le backend pour activer l’accélération GPU.",
+      "mp4": "Installation de l’encodeur mp4 (imageio, imageio-ffmpeg)…",
+      "packages": "Installation des paquets du runtime vidéo ({packages})…"
+    },
+    "tracked": "Récents / Suivis",
+    "pictureFiles": "Images",
+    "galleryFolder": "La Galerie affiche le dossier choisi ici, pas les précédents.",
+    "promptLength": {
+      "count": "{length, number} caractères sur {limit, number}.",
+      "over": "Le prompt est trop long : raccourcissez-le pour générer."
+    },
+    "gated": {
+      "refused": "{name} est à accès restreint sur Hugging Face. Votre compte ou votre jeton n’y est pas encore autorisé. Ouvrez Hugging Face, demandez ou acceptez l’accès, ajoutez dans Préférences un jeton avec droit de lecture, puis réessayez.",
+      "thisModel": "Ce modèle"
     }
   },
   "voice": {
@@ -3088,7 +3143,7 @@
     "video": "Une vidéo",
     "step": "étape {step} sur {total}",
     "elapsed": "{minutes} min {seconds} s écoulées",
-    "hint": "Lancé depuis un autre écran, comme le lot d'un film. Attendez qu'il se termine avant d'en lancer un autre."
+    "hint": "Lancé avant l'ouverture de cette page, ou depuis un autre écran, comme le lot d'un film. Attendez qu'il se termine avant d'en lancer un autre."
   },
   "videoUpscale": {
     "statusFailed": "Impossible de lire l'état de l'outil d'agrandissement : {error}",

@@ -23,6 +23,8 @@ export interface InstallResult {
   ok: boolean;
   output: string;
   capabilities: Record<string, unknown>;
+  /** The GPU bundle works only after the backend starts again. */
+  requiresRestart?: boolean;
   /** Set when the package installs as a background job (vLLM on Linux, into its own environment). */
   job?: VllmJobState;
 }

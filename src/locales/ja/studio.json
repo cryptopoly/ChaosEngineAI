@@ -7,7 +7,6 @@
     "generate": "画像を生成",
     "generating": "画像を生成中…",
     "modelLabel": "モデル",
-    "noModelsOption": "インストール済みモデルなし — 画像 > モデルからダウンロード",
     "qualityPreset": "品質プリセット",
     "previewLabel": "プレビュー",
     "diffusionCache": "拡散キャッシュ",
@@ -148,14 +147,13 @@
       "downloaded": "ダウンロード済み"
     },
     "noModelsCallout": {
-      "message": "まだ画像モデルがダウンロードされていません。画像 > モデルで閲覧してインストールし、ここに戻って生成してください。",
       "openDiscover": "画像モデルを開く"
     },
     "download": {
       "failedMessage": "{name} のダウンロードが正常に完了しませんでした。ChaosEngineAI は部分的なローカルスナップショットしか見つけられなかったため、実際の画像パイプラインをまだ読み込めません。",
       "pausedMessage": "{name} は部分的にダウンロードされています。再開すると ChaosEngineAI は既にディスク上にあるファイルから続行します。",
       "completeMessage": "{name} のダウンロードが完了しました。インストール済みモデルのスキャンが自動的に更新されます。",
-      "notInstalledMessage": "{name} はローカルにインストールされていません。ローカル生成を有効にするには、モデルページからダウンロードしてください。",
+      "notInstalledMessage": "{name} はまだインストールされていません。",
       "huggingFace": "Hugging Face",
       "settings": "設定",
       "technicalDetails": "技術的な詳細",
@@ -354,10 +352,8 @@
       "incomplete": "未完了"
     },
     "noModelsCallout": {
-      "message": "まだ動画モデルがインストールされていません。動画 > モデルを開いてダウンロードしてください。",
       "openDiscover": "動画モデルを開く",
-      "loading": "動画モデルを読み込み中…",
-      "noCatalog": "動画モデルの一覧を取得できませんでした。バックエンドが実行中か確認してください。"
+      "loading": "動画モデルを読み込み中…"
     },
     "stats": {
       "clipDuration": "{value} 秒のクリップ"
@@ -582,7 +578,7 @@
   },
   "imageGallery": {
     "subtitle": {
-      "count": "{total, plural, other {# 個の保存済み出力}} のうち {filtered} 個",
+      "count": "{total, plural, other {# 個の保存済み出力}} のうち {filtered, number} 個",
       "empty": "保存された生成物、フィルター、クイック再利用アクション"
     },
     "actions": {
@@ -662,6 +658,65 @@
       "searchPlaceholder": "プロンプト、モデル、ランタイム",
       "sortNewest": "新しい順",
       "sortOldest": "古い順"
+    }
+  },
+  "picturePages": {
+    "deleteImage": "この画像とそのファイルを削除しますか？この操作は取り消せません。",
+    "deleteClip": "このクリップとそのファイルを削除しますか？この操作は取り消せません。",
+    "run": {
+      "waiting": "順番を待っています",
+      "own": "このページを開く前に開始されました。終わると、結果はギャラリーに保存されます。",
+      "notOwn": "これは映像またはエージェントが開始したものです。そちらで停止してください。"
+    },
+    "first": {
+      "noImageModel": "画像モデルはまだありません",
+      "noVideoModel": "動画モデルはまだありません",
+      "imageModel": "最初の画像モデル: {name}",
+      "videoModel": "最初の動画モデル: {name}",
+      "recommended": "このコンピューターにおすすめです。",
+      "tight": "ここで動作しますが、メモリの余裕はほとんどありません。先に大きなアプリを閉じてください。",
+      "engineLater": "GPU ランタイムも必要です。このあと、このページでインストールできます。",
+      "others": "ほかのモデル",
+      "emptyResult": "画像モデルをインストールすると、ここに画像が表示されます。",
+      "downloading": "{name} をダウンロードしています。その間にプロンプトを書けます。"
+    },
+    "onlyJust": "{model} はここで動作しますが、メモリの余裕はほとんどありません。このコンピューターでモデルが使える {usable} のうち約 {size} が必要です。先に大きなアプリを閉じてください。",
+    "onlyJustTitle": "メモリはぎりぎりです",
+    "onlyJustRun": "この実行には、ここでモデルが使える {free} GB のうち約 {peak} GB が必要で、余裕はほとんどありません。先に大きなアプリを閉じてください。それでも失敗する場合は、サイズを小さくするか、小さいモデルを使ってください。",
+    "unread": {
+      "image": "画像モデルの一覧を読み込めませんでした。",
+      "video": "動画モデルの一覧を読み込めませんでした。",
+      "retry": "もう一度試す"
+    },
+    "onlyJustBlocked": "メモリはぎりぎりです。続行するには「それでも実行する」にチェックを入れてください。",
+    "busy": {
+      "imageModel": "画像モデル",
+      "videoModel": "動画モデル",
+      "loading": "{name} をメモリに読み込み中…",
+      "unloading": "{name} をメモリから解放中…",
+      "image": "画像を生成中…",
+      "clip": "{name} で {frames} フレームのクリップを生成中…",
+      "gpuStart": "GPU バンドルのインストールを開始しています…",
+      "gpuPrepare": "GPU バンドルのインストールを準備しています…",
+      "gpuPackage": "GPU バンドルをインストール中: {name}（{index}/{total}、{percent}%）",
+      "gpuVerify": "CUDA が動作するか確認しています…",
+      "gpuDone": "GPU バンドルをインストールしました。",
+      "gpuWorking": "処理中…",
+      "gpuUnread": "インストールは続いています。いま進行状況を読み込めませんでした。",
+      "gpuRestart": "GPU アクセラレーションを有効にするには、バックエンドを再起動してください。",
+      "mp4": "mp4 エンコーダーをインストール中（imageio、imageio-ffmpeg）…",
+      "packages": "動画ランタイムのパッケージをインストール中（{packages}）…"
+    },
+    "tracked": "最新 / 追跡中",
+    "pictureFiles": "画像",
+    "galleryFolder": "ギャラリーには、ここで設定したフォルダーが表示されます。以前のフォルダーは表示されません。",
+    "promptLength": {
+      "count": "{limit, number} 文字中 {length, number} 文字。",
+      "over": "プロンプトが長すぎます。生成するには短くしてください。"
+    },
+    "gated": {
+      "refused": "{name} は Hugging Face でゲート付きです。お使いのアカウントまたはトークンはまだ承認されていません。Hugging Face を開いてアクセスを申請または承諾し、設定に読み取り権限のあるトークンを追加してから、もう一度お試しください。",
+      "thisModel": "このモデル"
     }
   },
   "voice": {
@@ -3088,7 +3143,7 @@
     "video": "動画",
     "step": "ステップ {step} / {total}",
     "elapsed": "経過 {minutes} 分 {seconds} 秒",
-    "hint": "映像のバッチなど、別の画面から開始されました。終わるまで待ってから次を開始してください。"
+    "hint": "このページを開く前に、または映像のバッチなど別の画面から開始されました。終わるまで待ってから次を開始してください。"
   },
   "videoUpscale": {
     "statusFailed": "アップスケーラーの状態を読み取れませんでした: {error}",

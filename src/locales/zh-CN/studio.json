@@ -7,7 +7,6 @@
     "generate": "生成图像",
     "generating": "正在生成图像…",
     "modelLabel": "模型",
-    "noModelsOption": "未安装模型 — 从 图像 > 模型 中下载",
     "qualityPreset": "质量预设",
     "previewLabel": "预览",
     "diffusionCache": "扩散缓存",
@@ -148,14 +147,13 @@
       "downloaded": "已下载"
     },
     "noModelsCallout": {
-      "message": "你还没有下载任何图像模型。前往 图像 > 模型 浏览并安装一个模型,然后回到这里生成。",
       "openDiscover": "打开图像模型"
     },
     "download": {
       "failedMessage": "{name} 未正确完成下载。ChaosEngineAI 只发现部分本地快照,因此无法加载真实的图像管线。",
       "pausedMessage": "{name} 已部分下载。准备就绪后恢复,ChaosEngineAI 将从磁盘已有的文件继续。",
       "completeMessage": "{name} 已完成下载。已安装模型扫描将自动刷新。",
-      "notInstalledMessage": "{name} 未在本地安装。从模型页面下载以启用本地生成。",
+      "notInstalledMessage": "{name} 尚未安装。",
       "huggingFace": "Hugging Face",
       "settings": "设置",
       "technicalDetails": "技术细节",
@@ -354,10 +352,8 @@
       "incomplete": "不完整"
     },
     "noModelsCallout": {
-      "message": "尚未安装任何视频模型。打开 视频 > 模型 下载一个。",
       "openDiscover": "打开视频模型",
-      "loading": "正在加载视频模型…",
-      "noCatalog": "无法列出视频模型。请检查后端是否正在运行。"
+      "loading": "正在加载视频模型…"
     },
     "stats": {
       "clipDuration": "{value} 秒片段"
@@ -582,7 +578,7 @@
   },
   "imageGallery": {
     "subtitle": {
-      "count": "{filtered} / {total, plural, other {# 个已保存输出}}",
+      "count": "{filtered, number} / {total, plural, other {# 个已保存输出}}",
       "empty": "已保存的生成、过滤器和快速复用操作"
     },
     "actions": {
@@ -662,6 +658,65 @@
       "searchPlaceholder": "提示词、模型、运行时",
       "sortNewest": "最新优先",
       "sortOldest": "最旧优先"
+    }
+  },
+  "picturePages": {
+    "deleteImage": "删除这张图像及其文件吗？此操作无法撤销。",
+    "deleteClip": "删除这个片段及其文件吗？此操作无法撤销。",
+    "run": {
+      "waiting": "正在排队",
+      "own": "在打开此页面之前启动。完成后，结果会保存到图库。",
+      "notOwn": "这是由影片或代理启动的：请在那里停止。"
+    },
+    "first": {
+      "noImageModel": "还没有图像模型",
+      "noVideoModel": "还没有视频模型",
+      "imageModel": "你的第一个图像模型：{name}",
+      "videoModel": "你的第一个视频模型：{name}",
+      "recommended": "推荐用于这台电脑。",
+      "tight": "可以在这里运行，但内存所剩不多：请先关闭大型应用。",
+      "engineLater": "它还需要 GPU 运行时：接下来此页面会提供安装。",
+      "others": "其他模型",
+      "emptyResult": "安装图像模型后，你的图片会显示在这里。",
+      "downloading": "正在下载 {name}。你可以先写提示词。"
+    },
+    "onlyJust": "{model} 可以在这里运行，但内存所剩不多：模型在这台电脑上可用 {usable}，它约需 {size}。请先关闭大型应用。",
+    "onlyJustTitle": "内存刚刚够用",
+    "onlyJustRun": "此次运行约需 {peak} GB，而模型在这里可用 {free} GB，所剩不多。请先关闭大型应用。如果仍然失败，请使用更小的尺寸或更小的模型。",
+    "unread": {
+      "image": "无法读取图像模型列表。",
+      "video": "无法读取视频模型列表。",
+      "retry": "重试"
+    },
+    "onlyJustBlocked": "内存刚刚够用：勾选“仍然运行”即可继续。",
+    "busy": {
+      "imageModel": "图像模型",
+      "videoModel": "视频模型",
+      "loading": "正在将 {name} 加载到内存…",
+      "unloading": "正在从内存中卸载 {name}…",
+      "image": "正在生成图像…",
+      "clip": "正在用 {name} 生成 {frames} 帧的片段…",
+      "gpuStart": "正在开始安装 GPU 组件包…",
+      "gpuPrepare": "正在准备安装 GPU 组件包…",
+      "gpuPackage": "正在安装 GPU 组件包：{name}（{index}/{total}，{percent}%）",
+      "gpuVerify": "正在检查 CUDA 是否可用…",
+      "gpuDone": "GPU 组件包已安装。",
+      "gpuWorking": "正在处理…",
+      "gpuUnread": "安装仍在继续。刚才未能读取其进度。",
+      "gpuRestart": "重启后端以启用 GPU 加速。",
+      "mp4": "正在安装 mp4 编码器（imageio、imageio-ffmpeg）…",
+      "packages": "正在安装视频运行时软件包（{packages}）…"
+    },
+    "tracked": "最新 / 已跟踪",
+    "pictureFiles": "图像",
+    "galleryFolder": "图库显示此处设置的文件夹，不显示以前的文件夹。",
+    "promptLength": {
+      "count": "{length, number}/{limit, number} 个字符。",
+      "over": "提示词过长：请缩短后再生成。"
+    },
+    "gated": {
+      "refused": "{name} 在 Hugging Face 上是受限模型。你的账户或令牌尚未获得批准。请打开 Hugging Face，申请或接受访问权限，在首选项中添加具有读取权限的令牌，然后重试。",
+      "thisModel": "此模型"
     }
   },
   "voice": {
@@ -3088,7 +3143,7 @@
     "video": "一段视频",
     "step": "第 {step} 步，共 {total} 步",
     "elapsed": "已用时 {minutes} 分 {seconds} 秒",
-    "hint": "由另一个界面启动，例如某部影片的批量任务。请等它完成后再开始新的任务。"
+    "hint": "在打开此页面之前启动，或由另一个界面启动，例如某部影片的批量任务。请等它完成后再开始新的任务。"
   },
   "videoUpscale": {
     "statusFailed": "无法读取放大器状态：{error}",

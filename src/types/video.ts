@@ -249,6 +249,8 @@ export interface VideoGenerationPayload {
   endImagePath?: string;
   /** The person's "Run anyway" for this one run: the backend's memory estimate then does not stop it. */
   runAnyway?: boolean;
+  /** The page's own id of this run; Cancel names it. */
+  runId?: string;
   modelId: string;
   prompt: string;
   negativePrompt?: string;

@@ -53,6 +53,8 @@ export interface ImageModelsPageProps {
   catalog: ImageModelFamily[];
   /** True until the first catalogue request has answered: the empty list then says "Loading" (FU-476). */
   catalogLoading?: boolean;
+  /** Asks for the catalogue again after it could not be read. */
+  onReloadModels?: () => void;
   /** Tracked "latest" rows (``imgState.latestImageDiscoverResults``). */
   latest: ImageModelVariant[];
   searchInput: string;
@@ -191,6 +193,7 @@ function defaultDirFor(sort: DiscoverSort): SortDir {
 export function ImageModelsPage({
   catalog,
   catalogLoading = false,
+  onReloadModels,
   latest,
   searchInput,
   onSearchInputChange,
@@ -541,9 +544,12 @@ export function ImageModelsPage({
       renderRow={renderRow}
       emptyCatalog={catalogLoading
         ? t("models.image.loadingCatalog", { defaultValue: "Loading the image models…" })
-        : t("models.image.emptyCatalog", {
-            defaultValue: "No image models in the catalog yet. Check that the backend is running.",
-          })}
+        : (
+          <>
+            {t("studio:picturePages.unread.image", { defaultValue: "The list of image models could not be read." })}{" "}
+            <button type="button" className="link-button" onClick={onReloadModels}>{t("studio:picturePages.unread.retry", { defaultValue: "Try again" })}</button>
+          </>
+        )}
       emptyByAvailability={{
         installed: t("models.image.emptyInstalled", {
           defaultValue: "No image models installed yet. Pick one from the available models to download it.",

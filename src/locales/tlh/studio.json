@@ -7,7 +7,6 @@
     "generate": "mIllogh yIchenmoH",
     "generating": "mIllogh chenmoHlI'…",
     "modelLabel": "yab",
-    "noModelsOption": "yab jomlu'be'. mIllogh > yab HaStavo' wa' yIlI'",
     "qualityPreset": "patlh wIv",
     "previewLabel": "legh nung",
     "diffusionCache": "diffusion cache",
@@ -148,14 +147,13 @@
       "downloaded": "lI'lu'ta'"
     },
     "noModelsCallout": {
-      "message": "wej mIllogh yab DalI'ta'. mIllogh > yab yIghoS, wa' yInej 'ej yIjom, ghIq naDev yIcheghqa' 'ej yIchenmoH.",
       "openDiscover": "mIllogh yab yIpoSmoH"
     },
     "download": {
       "failedMessage": "{name} lI'ghach rInbe'. nav 'ay' neH Sam ChaosEngineAI, vaj wej mIllogh pipeline chu'laH.",
       "pausedMessage": "{name} 'ay' lI'lu'ta'. bIghuHDI' yItaH 'ej pollu'ta'bogh navvo' ruch ChaosEngineAI.",
       "completeMessage": "{name} lI'ghach rIn. jomlu'ta'bogh yab tetlh chu'moHlu' SIbI'.",
-      "notInstalledMessage": "naDev {name} jomlu'be'. yab HaStavo' yIlI' vaj naDev chenmoHlaH.",
+      "notInstalledMessage": null,
       "huggingFace": "Hugging Face",
       "settings": "SeHlaw",
       "technicalDetails": "De' le'",
@@ -354,10 +352,8 @@
       "incomplete": "naQbe'"
     },
     "noModelsCallout": {
-      "message": "wej mIllogh vIH yab jomlu'. mIllogh vIH > yab yIpoSmoH 'ej wa' yIlI'.",
       "openDiscover": "mIllogh vIH yab yIpoSmoH",
-      "loading": null,
-      "noCatalog": null
+      "loading": null
     },
     "stats": {
       "clipDuration": "{value} lup"
@@ -582,7 +578,7 @@
   },
   "imageGallery": {
     "subtitle": {
-      "count": "{total, plural, other {# pollu'ta'bogh mIllogh}}vo' {filtered}",
+      "count": "{total, plural, other {# pollu'ta'bogh mIllogh}}vo' {filtered, number}",
       "empty": "pollu'ta'bogh mIllogh, chevwI', lo'qa'meH leQ je"
     },
     "actions": {
@@ -662,6 +658,65 @@
       "searchPlaceholder": null,
       "sortNewest": "chu' wa'DIch",
       "sortOldest": "ngo' wa'DIch"
+    }
+  },
+  "picturePages": {
+    "deleteImage": null,
+    "deleteClip": null,
+    "run": {
+      "waiting": null,
+      "own": null,
+      "notOwn": null
+    },
+    "first": {
+      "noImageModel": null,
+      "noVideoModel": null,
+      "imageModel": null,
+      "videoModel": null,
+      "recommended": null,
+      "tight": null,
+      "engineLater": null,
+      "others": null,
+      "emptyResult": null,
+      "downloading": null
+    },
+    "onlyJust": null,
+    "onlyJustTitle": null,
+    "onlyJustRun": null,
+    "unread": {
+      "image": null,
+      "video": null,
+      "retry": null
+    },
+    "onlyJustBlocked": null,
+    "busy": {
+      "imageModel": null,
+      "videoModel": null,
+      "loading": null,
+      "unloading": null,
+      "image": null,
+      "clip": null,
+      "gpuStart": null,
+      "gpuPrepare": null,
+      "gpuPackage": null,
+      "gpuVerify": null,
+      "gpuDone": null,
+      "gpuWorking": null,
+      "gpuUnread": null,
+      "gpuRestart": null,
+      "mp4": null,
+      "packages": null
+    },
+    "tracked": null,
+    "pictureFiles": null,
+    "galleryFolder": null,
+    "promptLength": {
+      "count": null,
+      "over": null
+    },
+    "gated": {
+      "refused": null,
+      "thisModel": null
     }
   },
   "voice": {

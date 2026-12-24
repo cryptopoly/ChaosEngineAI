@@ -9,6 +9,7 @@ import { InfoTooltip } from "../../components/InfoTooltip";
 import { InputImagePicker } from "../../components/InputImagePicker";
 import { WordsOnlyNotice } from "../../components/studio/ModelAdvice";
 import { recommendedFor } from "../../components/studio/adviceText";
+import { PromptLength } from "../../components/studio/PromptLength";
 import { modelsPageRequest } from "../../constants/tabRedirects";
 import { nearestVideoResolution, VIDEO_ASPECTS, type Aspect } from "../../utils/sizePresets";
 import { shapeUse } from "../../utils/shapeUse";
@@ -75,6 +76,7 @@ export function VideoStudioBasics({ p, m, run, sizes, lengths, onCustomLength }:
           </p>
         ) : null}
       </label>
+      <PromptLength text={p.videoPrompt} />
 
       {variant?.acceptsImageInput ? (
         <div className="video-studio__start">
@@ -225,10 +227,12 @@ export function VideoStudioBasics({ p, m, run, sizes, lengths, onCustomLength }:
       ) : null}
 
       {run.videoRiskShown !== "safe" ? (
-        <div className={`callout image-callout ${generationSafety.riskLevel === "danger" ? "error" : "warning"}`} role="alert">
+        <div className={`callout image-callout ${generationSafety.riskLevel === "danger" && !generationSafety.onlyJust ? "error" : "warning"}`} role="alert">
           <p>
             {generationSafety.cannotRun ? null : <><strong>
-              {generationSafety.riskLevel === "danger"
+              {generationSafety.onlyJust
+                ? t("picturePages.onlyJustTitle", { defaultValue: "Only just enough memory" })
+                : generationSafety.riskLevel === "danger"
                 ? t("videoStudio.safety.dangerTitle", { defaultValue: "Likely to crash the backend" })
                 : t("videoStudio.safety.warningTitle", { defaultValue: "Heads up — may struggle on this device" })}
               :

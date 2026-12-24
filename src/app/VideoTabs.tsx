@@ -22,6 +22,7 @@ export function VideoModelsView({ ctx }: { ctx: AppTabContext }) {
     <VideoModelsPage
       catalog={videoState.videoCatalog}
       catalogLoading={!videoState.videoCatalogSettled}
+      onReloadModels={() => void videoState.refreshVideoData()}
       latest={videoState.latestVideoDiscoverResults}
       searchInput={videoState.videoDiscoverSearchInput}
       onSearchInputChange={videoState.setVideoDiscoverSearchInput}
@@ -80,6 +81,7 @@ export function VideoStudioView({ ctx }: { ctx: AppTabContext }) {
     <VideoStudioTab
       videoCatalog={videoState.videoCatalogWithLatest}
       catalogLoading={!videoState.videoCatalogSettled}
+      onReloadModels={() => void videoState.refreshVideoData()}
       residentChatModelGb={workspace.runtime.residentModelGb}
       residentChatModelCount={workspace.runtime.residentModelCount}
       hostSystem={workspace.system}

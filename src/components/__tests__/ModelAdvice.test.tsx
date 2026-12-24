@@ -63,6 +63,9 @@ describe("the recommended model of a job", () => {
     const waits = { ...iris, availableLocally: true, engineMissing: { engine: "mflux", name: "mflux", installable: true, noBuild: false, downloadGb: 1, message: "" } };
     expect(adviceOptionLabel(t, "Iris", { ...waits, fit: { status: "wont-fit" } }, ["pictures"])).toBe("Iris · Needs mflux");
     expect(adviceOptionLabel(t, "Iris", { ...waits, fit: { status: "wont-fit", overTotal: true } }, ["pictures"])).toBe("Iris · Probably too large here");
+    const onDisk = { ...iris, availableLocally: true };
+    expect(adviceOptionLabel(t, "Iris", { ...onDisk, fit: { status: "wont-fit", needGb: 12, usableGb: 9.6 } }, ["pictures"])).toBe("Iris · Probably too large here");
+    expect(adviceOptionLabel(t, "Iris", { ...onDisk, fit: { status: "wont-fit", needGb: 8.9, usableGb: 9.6 } }, ["pictures"])).toBe("Iris · Only just enough memory");
   });
 
   it("names a licence that limits or forbids commercial use", () => {

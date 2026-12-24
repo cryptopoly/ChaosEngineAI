@@ -65,18 +65,6 @@
     "unreadable": null,
     "noThread": null
   },
-  "chatContent": {
-    "noText": null,
-    "badPicture": null,
-    "picture": null,
-    "pictureLarge": null,
-    "pictureUnseen": null,
-    "leftOut": null,
-    "longerThanContext": null,
-    "cutAtLimit": null,
-    "cutThinking": null,
-    "cutContextFull": null
-  },
   "header": {
     "expandChatList": "ja'chuq tetlh yIcha'",
     "chatsLabel": "ja'chuqmey",
@@ -252,6 +240,18 @@
       "fork": null,
       "upload": null
     }
+  },
+  "chatContent": {
+    "noText": null,
+    "badPicture": null,
+    "picture": null,
+    "pictureLarge": null,
+    "pictureUnseen": null,
+    "leftOut": null,
+    "longerThanContext": null,
+    "cutAtLimit": null,
+    "cutThinking": null,
+    "cutContextFull": null
   },
   "htmlChallenge": {
     "titlePlaceholder": "qaD pong",

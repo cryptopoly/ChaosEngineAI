@@ -65,18 +65,6 @@
     "unreadable": "{name}을(를) 읽을 수 없습니다. 다시 놓거나 클립 버튼을 사용하세요.",
     "noThread": "새 스레드를 시작할 수 없습니다. 파일은 보관되며 다음에 여는 스레드에 첨부됩니다."
   },
-  "chatContent": {
-    "noText": "{name}은(는) 첨부되지 않았습니다. 모델이 읽을 수 있는 텍스트가 없습니다. 비어 있거나 스캔한 파일(페이지 이미지)입니다.",
-    "badPicture": "첨부한 이미지를 사용할 수 없어 메시지를 보내지 않았습니다. 최대 10MB의 PNG, JPEG, WebP, GIF 또는 BMP 이미지여야 합니다.",
-    "picture": "이미지 {n}",
-    "pictureLarge": "이미지 {n} 크게 보기",
-    "pictureUnseen": "{count, plural, other {모델은 이 이미지를 더 이상 보지 않습니다. 질문하려면 다시 첨부하세요.}}",
-    "leftOut": "{count, plural, other {컨텍스트가 가득 차서 이전 메시지 {total}개가 모델에 전달되지 않았습니다. 컨텍스트를 늘리거나 새 채팅을 시작하세요.}}",
-    "longerThanContext": "불러온 컨텍스트보다 긴 내용이었습니다({used} / {total} 토큰). 예상보다 메모리를 더 쓰며 답변에 빠진 부분이 있을 수 있습니다. 컨텍스트를 늘리세요.",
-    "cutAtLimit": "{total} 토큰 한도에서 끊겼습니다. 더 긴 답변을 원하면 '최대 토큰'을 올리세요.",
-    "cutThinking": "답변이 없습니다. 사고에 {total} 토큰 한도를 모두 썼습니다. '최대 토큰'을 올리거나 사고를 끄세요.",
-    "cutContextFull": "끊겼습니다. {total} 토큰 컨텍스트가 가득 찼습니다. 컨텍스트를 늘리거나 새 채팅을 시작하세요."
-  },
   "header": {
     "expandChatList": "채팅 목록 펼치기",
     "chatsLabel": "채팅",
@@ -252,6 +240,18 @@
       "fork": null,
       "upload": null
     }
+  },
+  "chatContent": {
+    "noText": "{name}은(는) 첨부되지 않았습니다. 모델이 읽을 수 있는 텍스트가 없습니다. 비어 있거나 스캔한 파일(페이지 이미지)입니다.",
+    "badPicture": "첨부한 이미지를 사용할 수 없어 메시지를 보내지 않았습니다. 최대 10MB의 PNG, JPEG, WebP, GIF 또는 BMP 이미지여야 합니다.",
+    "picture": "이미지 {n}",
+    "pictureLarge": "이미지 {n} 크게 보기",
+    "pictureUnseen": "{count, plural, other {모델은 이 이미지를 더 이상 보지 않습니다. 질문하려면 다시 첨부하세요.}}",
+    "leftOut": "{count, plural, other {컨텍스트가 가득 차서 이전 메시지 {total}개가 모델에 전달되지 않았습니다. 컨텍스트를 늘리거나 새 채팅을 시작하세요.}}",
+    "longerThanContext": "불러온 컨텍스트보다 긴 내용이었습니다({used} / {total} 토큰). 예상보다 메모리를 더 쓰며 답변에 빠진 부분이 있을 수 있습니다. 컨텍스트를 늘리세요.",
+    "cutAtLimit": "{total} 토큰 한도에서 끊겼습니다. 더 긴 답변을 원하면 '최대 토큰'을 올리세요.",
+    "cutThinking": "답변이 없습니다. 사고에 {total} 토큰 한도를 모두 썼습니다. '최대 토큰'을 올리거나 사고를 끄세요.",
+    "cutContextFull": "끊겼습니다. {total} 토큰 컨텍스트가 가득 찼습니다. 컨텍스트를 늘리거나 새 채팅을 시작하세요."
   },
   "htmlChallenge": {
     "titlePlaceholder": "챌린지 제목",

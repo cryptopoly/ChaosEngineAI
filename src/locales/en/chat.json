@@ -65,18 +65,6 @@
     "unreadable": "{name} could not be read. Drop it again, or use the paperclip.",
     "noThread": "A new thread could not be started. Your files are kept and are attached to the next thread you open."
   },
-  "chatContent": {
-    "noText": "{name} was not attached: it has no text the model could read. It is empty, or a scan (pictures of its pages).",
-    "badPicture": "The message was not sent, because an attached picture cannot be used. It must be a PNG, JPEG, WebP, GIF or BMP picture of at most 10 MB.",
-    "picture": "Picture {n}",
-    "pictureLarge": "Show picture {n} large",
-    "pictureUnseen": "{count, plural, one {The model no longer sees this picture. Attach it again to ask about it.} other {The model no longer sees these pictures. Attach them again to ask about them.}}",
-    "leftOut": "{count, plural, one {The context is full, so the model did not get 1 earlier message. A larger context or a new chat helps.} other {The context is full, so the model did not get {total} earlier messages. A larger context or a new chat helps.}}",
-    "longerThanContext": "This was longer than the loaded context ({used} of {total} tokens). It needs more memory than planned, and the answer can miss parts. A larger context helps.",
-    "cutAtLimit": "Cut off at the limit of {total} tokens. Raise Max tokens for longer replies.",
-    "cutThinking": "No answer: the thinking used up the limit of {total} tokens. Raise Max tokens or turn Thinking off.",
-    "cutContextFull": "Cut off: the context of {total} tokens is full. A larger context or a new chat helps."
-  },
   "header": {
     "expandChatList": "Expand chat list",
     "chatsLabel": "Chats",
@@ -252,6 +240,18 @@
       "fork": "Fork failed",
       "upload": "Upload failed"
     }
+  },
+  "chatContent": {
+    "noText": "{name} was not attached: it has no text the model could read. It is empty, or a scan (pictures of its pages).",
+    "badPicture": "The message was not sent, because an attached picture cannot be used. It must be a PNG, JPEG, WebP, GIF or BMP picture of at most 10 MB.",
+    "picture": "Picture {n}",
+    "pictureLarge": "Show picture {n} large",
+    "pictureUnseen": "{count, plural, one {The model no longer sees this picture. Attach it again to ask about it.} other {The model no longer sees these pictures. Attach them again to ask about them.}}",
+    "leftOut": "{count, plural, one {The context is full, so the model did not get 1 earlier message. A larger context or a new chat helps.} other {The context is full, so the model did not get {total} earlier messages. A larger context or a new chat helps.}}",
+    "longerThanContext": "This was longer than the loaded context ({used} of {total} tokens). It needs more memory than planned, and the answer can miss parts. A larger context helps.",
+    "cutAtLimit": "Cut off at the limit of {total} tokens. Raise Max tokens for longer replies.",
+    "cutThinking": "No answer: the thinking used up the limit of {total} tokens. Raise Max tokens or turn Thinking off.",
+    "cutContextFull": "Cut off: the context of {total} tokens is full. A larger context or a new chat helps."
   },
   "htmlChallenge": {
     "titlePlaceholder": "Challenge title",

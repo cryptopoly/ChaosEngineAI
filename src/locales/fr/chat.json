@@ -65,18 +65,6 @@
     "unreadable": "Impossible de lire {name}. Déposez-le à nouveau ou utilisez le trombone.",
     "noThread": "Impossible de démarrer un nouveau fil. Vos fichiers sont conservés et seront joints au prochain fil que vous ouvrirez."
   },
-  "chatContent": {
-    "noText": "{name} n’a pas été joint : il ne contient aucun texte que le modèle puisse lire. Il est vide, ou c’est un scan (des images de ses pages).",
-    "badPicture": "Le message n’a pas été envoyé, car une image jointe est inutilisable. Il faut une image PNG, JPEG, WebP, GIF ou BMP de 10 Mo au maximum.",
-    "picture": "Image {n}",
-    "pictureLarge": "Afficher l’image {n} en grand",
-    "pictureUnseen": "{count, plural, one {Le modèle ne voit plus cette image. Joignez-la à nouveau pour poser une question à son sujet.} other {Le modèle ne voit plus ces images. Joignez-les à nouveau pour poser une question à leur sujet.}}",
-    "leftOut": "{count, plural, one {Le contexte est plein : le modèle n’a pas reçu 1 message précédent. Un contexte plus grand ou un nouveau chat aide.} other {Le contexte est plein : le modèle n’a pas reçu {total} messages précédents. Un contexte plus grand ou un nouveau chat aide.}}",
-    "longerThanContext": "C’était plus long que le contexte chargé ({used} sur {total} tokens). Il faut plus de mémoire que prévu, et la réponse peut omettre des parties. Un contexte plus grand aide.",
-    "cutAtLimit": "Coupée à la limite de {total} tokens. Augmentez « Tokens max » pour des réponses plus longues.",
-    "cutThinking": "Pas de réponse : la réflexion a épuisé la limite de {total} tokens. Augmentez « Tokens max » ou désactivez la réflexion.",
-    "cutContextFull": "Coupée : le contexte de {total} tokens est plein. Un contexte plus grand ou un nouveau chat aide."
-  },
   "header": {
     "expandChatList": "Déplier la liste des discussions",
     "chatsLabel": "Discussions",
@@ -252,6 +240,18 @@
       "fork": null,
       "upload": null
     }
+  },
+  "chatContent": {
+    "noText": "{name} n’a pas été joint : il ne contient aucun texte que le modèle puisse lire. Il est vide, ou c’est un scan (des images de ses pages).",
+    "badPicture": "Le message n’a pas été envoyé, car une image jointe est inutilisable. Il faut une image PNG, JPEG, WebP, GIF ou BMP de 10 Mo au maximum.",
+    "picture": "Image {n}",
+    "pictureLarge": "Afficher l’image {n} en grand",
+    "pictureUnseen": "{count, plural, one {Le modèle ne voit plus cette image. Joignez-la à nouveau pour poser une question à son sujet.} other {Le modèle ne voit plus ces images. Joignez-les à nouveau pour poser une question à leur sujet.}}",
+    "leftOut": "{count, plural, one {Le contexte est plein : le modèle n’a pas reçu 1 message précédent. Un contexte plus grand ou un nouveau chat aide.} other {Le contexte est plein : le modèle n’a pas reçu {total} messages précédents. Un contexte plus grand ou un nouveau chat aide.}}",
+    "longerThanContext": "C’était plus long que le contexte chargé ({used} sur {total} tokens). Il faut plus de mémoire que prévu, et la réponse peut omettre des parties. Un contexte plus grand aide.",
+    "cutAtLimit": "Coupée à la limite de {total} tokens. Augmentez « Tokens max » pour des réponses plus longues.",
+    "cutThinking": "Pas de réponse : la réflexion a épuisé la limite de {total} tokens. Augmentez « Tokens max » ou désactivez la réflexion.",
+    "cutContextFull": "Coupée : le contexte de {total} tokens est plein. Un contexte plus grand ou un nouveau chat aide."
   },
   "htmlChallenge": {
     "titlePlaceholder": "Titre du défi",

@@ -24,11 +24,12 @@ export const PICTURE_TYPE_BY_EXTENSION: Record<string, string> = {
 const MAX_PICTURE_MB = 10;
 const MAX_DOCUMENT_MB = 50;
 
-export type RefusalReason = "noVision" | "unsupported" | "tooLarge" | "unreadable" | "noText";
+export type RefusalReason = "noVision" | "unsupported" | "tooLarge" | "unreadable";
 
 export interface RefusedFile {
   name: string;
-  reason: RefusalReason;
+  /** ``noText``: the backend read a document and found no text in it. */
+  reason: RefusalReason | "noText";
 }
 
 export function fileExtension(name: string): string {
@@ -67,6 +68,11 @@ export function refusalText(refused: RefusedFile[], t: TFunction<"chat">): strin
   return refused
     .map(({ name, reason }) => {
       switch (reason) {
+        case "noText":
+          return t("chatContent.noText", {
+            defaultValue: "{name} was not attached: it has no text the model could read. It is empty, or a scan (pictures of its pages).",
+            name,
+          });
         case "noVision":
           return t("attachments.noVision", {
             defaultValue: "{name} is a picture, and this model cannot see pictures. Attach a document, or load a model with vision.",
@@ -79,11 +85,6 @@ export function refusalText(refused: RefusedFile[], t: TFunction<"chat">): strin
           });
         case "unreadable":
           return t("attachments.unreadable", { defaultValue: "{name} could not be read. Drop it again, or use the paperclip.", name });
-        case "noText":
-          return t("chatContent.noText", {
-            defaultValue: "{name} was not attached: it has no text the model could read. It is empty, or a scan (pictures of its pages).",
-            name,
-          });
         default:
           return t("attachments.unsupported", { defaultValue: "{name} is not a file this chat can read.", name });
       }

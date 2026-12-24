@@ -276,7 +276,8 @@ test.describe("ST-11: typed words save themselves", () => {
     const shotId = (await load(request, film.id)).shots[0].id;
     await op(request, film.id, "set_lines", { shotId, lines: [{ id: "l1", speaker: "", text: "Who is there?" }] });
     await openProject(page, film.name, "Shots");
-    await page.route(`**/api/storyboard/projects/${film.id}/ops`, (route: Route) => route.abort());
+    let closed = false; // no save of the first page gets through, also not one it tries again just before it goes
+    await page.route(`**/api/storyboard/projects/${film.id}/ops`, (route: Route) => (closed ? route.continue() : route.abort()));
     const see = page.getByLabel("What we see in shot 1");
     const lines = page.getByTestId("shot-lines");
     await see.fill("a gate in fog");
@@ -287,7 +288,7 @@ test.describe("ST-11: typed words save themselves", () => {
     });
     await op(request, film.id, "edit_shot", { shotId, stillPrompt: "a blue gate" });
     const { revision } = await op(request, film.id, "set_lines", { shotId, lines: [] });
-    await page.unroute(`**/api/storyboard/projects/${film.id}/ops`);
+    page.once("framenavigated", () => { closed = true; });
     await page.reload();
     const kept = page.locator(".unsaved-text");
     await expect(kept).toHaveCount(2);

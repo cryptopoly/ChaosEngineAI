@@ -619,8 +619,8 @@ test("Export: when the film is written, the stage line stops saying to export it
     const response = await route.fetch();
     const body = await response.json();
     if (job?.state === "done") {
-      const stage = (body.guide.stages.stages as Array<{ id: string; status: string; message: string }>).find((item) => item.id === "export");
-      if (stage) Object.assign(stage, { status: "done", message: "The film is exported." });
+      const stage = (body.guide.stages.stages as Array<{ id: string }>).find((item) => item.id === "export");
+      if (stage) Object.assign(stage, { status: "done", message: "The film is exported.", say: { key: "export.done" } });
     }
     await route.fulfill({ response, json: body });
   });

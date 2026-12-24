@@ -1,6 +1,7 @@
 """Library discovery over the folder layouts users actually keep models in."""
 from __future__ import annotations
 
+import json
 import os
 import tempfile
 import unittest
@@ -143,6 +144,21 @@ class PartialBlobTests(unittest.TestCase):
         self.assertTrue(self._broken()[0])
         self._link("Model-Q4_K_M-00002-of-00002.gguf")
         self.assertEqual(self._broken(), (False, None))
+
+    def test_the_version_that_is_opened_counts_and_not_a_half_one_beside_it(self) -> None:
+        half, self.snap = self.snap, self.repo / "snapshots" / "newer"
+        self.snap.mkdir()
+        first, second = "model-00001-of-00002.safetensors", "model-00002-of-00002.safetensors"
+        for folder in (half, self.snap):
+            (folder / "model.safetensors.index.json").write_text(json.dumps({"weight_map": {"a": first, "b": second}}), encoding="utf-8")
+        for name in (first, second):
+            (self.snap / name).write_bytes(b"x" * 64)
+        (half / first).write_bytes(b"x" * 64)
+        (self.repo / "refs").mkdir()
+        for opened, broken in (("newer", False), (half.name, True), ("gone", True)):
+            with self.subTest(opened=opened):
+                (self.repo / "refs" / "main").write_text(opened, encoding="utf-8")
+                self.assertEqual(self._broken()[0], broken)
 
 
 class UnusableWeightFileTests(unittest.TestCase):

@@ -11,6 +11,7 @@ from typing import Any
 
 from backend_service.helpers.hf_cache_paths import model_directory_root
 from backend_service.helpers.gguf_header import read_gguf_header
+from backend_service.helpers.hub_selection import revision
 from backend_service.helpers.text_gguf import is_aux_gguf, model_gguf_in
 from backend_service.helpers.formatting import (
     _bytes_to_gb,
@@ -400,7 +401,9 @@ def _detect_broken_library_item(child: Path, file_format: str, source_kind: str 
                     return (True, "Hugging Face download is incomplete: partial blob files are still present.")
             except OSError:
                 pass
-            for candidate in _candidate_model_dirs(child):
+            # A version whose download was given up for a newer one stays half: the version that is opened counts.
+            opened = child / "snapshots" / (revision(child) or "?")
+            for candidate in [opened] if opened.is_dir() else _candidate_model_dirs(child):
                 shard_reason = _incomplete_sharded_weight_reason(candidate)
                 if shard_reason:
                     return (True, shard_reason)

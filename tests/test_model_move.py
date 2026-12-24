@@ -379,6 +379,13 @@ class ModelMoveTests(unittest.TestCase):
         self.assertEqual(self._move(self.new)["phase"], "done")
         self.assertEqual([(self.dest / name / BEFORE_NAME).exists() for name in ("models--a--one", "models--a--two")], [False, True])
 
+    def test_a_word_of_a_download_behind_a_link_stays(self):
+        outside = make_repo(self.root / "other drive", "models--org--c", {"c.bin": b"c"})
+        (outside / BEFORE_NAME).write_text("{}")
+        (self.hub / "models--org--c").symlink_to(outside, target_is_directory=True)
+        self.assertEqual(self._move()["phase"], "done")
+        self.assertTrue((outside / BEFORE_NAME).exists())
+
     def test_a_cancel_deletes_nothing(self):
         before = tree(self.hub)
         answers = []

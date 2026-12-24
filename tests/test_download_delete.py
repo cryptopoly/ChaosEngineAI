@@ -315,6 +315,22 @@ class DeleteTests(unittest.TestCase):
                         self.assertEqual([path.name for path in (folder / "blobs").iterdir() if path.name.startswith("new")], [])
                         self.assertEqual(self.state.download_status(), [])
 
+    def test_a_whole_newer_version_stays_although_the_one_begun_first_is_half(self) -> None:
+        for known in ("completed", None):
+            with self.subTest(known=known):
+                folder, old, _ = self._updating()
+                (folder / "blobs" / "new-2.1.incomplete").unlink()
+                (folder / "refs" / "main").write_text("old", encoding="utf-8")  # the whole one is opened, "new" was given up
+                self.state._downloads.clear()
+                if known:
+                    self.state._downloads[REPO] = {"repo": REPO, "state": known, "downloadedGb": 0.1, "folder": str(folder),
+                                                   "hadModel": False, "hadRevision": None, "hadVersions": []}
+                self.assertTrue(downloads._is_complete(folder))
+                self.assertTrue(downloads._had_before(folder)["hadModel"])  # what the download of a third version starts with
+                self._ask("models", repo=REPO, downloadOnly=True)
+                self.assertTrue((old / "model-00002-of-00002.safetensors").exists())
+                self.assertEqual((folder / "refs" / "main").read_text(encoding="utf-8"), "old")
+
     def test_delete_model_deletes_it_while_a_newer_version_is_on_its_way(self) -> None:
         for route, repo in {"images": REPO, "video": "city96/LTX-Video-gguf", "music": "ACE-Step/Ace-Step1.5"}.items():
             with self.subTest(route=route):

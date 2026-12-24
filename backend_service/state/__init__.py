@@ -173,6 +173,7 @@ class ChaosEngineState:
         self.active_requests = 0
         self._loading_state: dict[str, Any] | None = None
         self._downloads: dict[str, dict[str, Any]] = {}
+        self._paused_downloads_read = False  # those of an earlier run, see ``downloads.download_status``
         self._download_cancel: dict[str, bool] = {}
         # Cancellation flags for in-flight chat generations, keyed by session id.
         # Set to True via request_cancel_chat(); the streaming loop in

@@ -190,6 +190,13 @@ export function inferredPartialDownload(
   return { repo, state: "cancelled", progress, downloadedGb, totalGb, error: null };
 }
 
+/** The download of a picked GGUF size that is not finished yet. The scan has no model file to read then and takes the
+ * folder for a Transformers model; what was picked says what it is (MS-17). */
+function unfinishedGguf(item: LibraryItem | null, download: DownloadStatus | null): DownloadStatus | null {
+  if (!isTransfer(download) || (item && !item.broken)) return null;
+  return download.file?.toLowerCase().endsWith(".gguf") ? download : null;
+}
+
 function isTransfer(download: DownloadStatus | null | undefined): download is DownloadStatus {
   return download?.state === "downloading" || download?.state === "cancelled" || download?.state === "failed";
 }
@@ -480,9 +487,10 @@ export function buildChatEntries(
       downloadFor(variant.repo) ??
       (ownRepo && ownRepo.toLowerCase() !== variant.repo.toLowerCase() ? downloadFor(ownRepo) : null) ??
       (item ? inferredPartialDownload(item, ownRepo ?? variant.repo, variant.sizeGb) : null);
-    const displayFormat = item ? libraryItemFormat(item, variant) : variant.format;
-    const displayQuantization = item ? libraryItemQuantization(item, variant) : variant.quantization;
-    const displayBackend = item ? libraryItemBackend(item, variant) : variant.backend;
+    const partial = unfinishedGguf(item, download);
+    const displayFormat = partial ? "GGUF" : item ? libraryItemFormat(item, variant) : variant.format;
+    const displayQuantization = partial?.label ?? (item ? libraryItemQuantization(item, variant) : variant.quantization);
+    const displayBackend = partial ? "llama.cpp" : item ? libraryItemBackend(item, variant) : variant.backend;
     const sourceKind = item ? libraryItemSourceKind(item) : null;
     const fit = readVariantFit(variant);
     // The memory cell shows the figure the fit badge beside it was judged on. The catalogue's older rough
@@ -557,9 +565,10 @@ export function buildChatEntries(
     const download =
       (ownsDownload ? downloadFor(ownRepo) : null) ??
       inferredPartialDownload(item, ownRepo, matched?.sizeGb);
-    const displayFormat = libraryItemFormat(item, matched);
-    const displayQuantization = libraryItemQuantization(item, matched);
-    const displayBackend = libraryItemBackend(item, matched);
+    const partial = unfinishedGguf(item, download);
+    const displayFormat = partial ? "GGUF" : libraryItemFormat(item, matched);
+    const displayQuantization = partial?.label ?? libraryItemQuantization(item, matched);
+    const displayBackend = partial ? "llama.cpp" : libraryItemBackend(item, matched);
     const sourceKind = libraryItemSourceKind(item);
     const ramGb = estimateLibraryItemResidentGb(item, matched);
     entries.push({
@@ -664,9 +673,9 @@ export function buildChatEntries(
         variant: null,
         family: null,
         item,
-        displayFormat: "",
-        displayQuantization: null,
-        displayBackend: "",
+        displayFormat: unfinishedGguf(null, download) ? "GGUF" : "",
+        displayQuantization: download.label ?? null,
+        displayBackend: unfinishedGguf(null, download) ? "llama.cpp" : "",
         sourceKind: null,
         paramsB: null,
         contextWindow: null,

@@ -217,6 +217,23 @@ describe("chat status resolution", () => {
     expect(row.source.download?.progress).toBeCloseTo(23.9 / 67);
   });
 
+  it("calls the download of a picked GGUF size what was picked, though the scan finds no model file yet (MS-17)", () => {
+    const repo = "acme/Tiny-Chat-1B-GGUF";
+    const item = makeLibraryItem({
+      name: repo, path: `/Users/me/.cache/huggingface/hub/models--acme--Tiny-Chat-1B-GGUF`, format: "Transformers", backend: "mlx",
+      quantization: null, sizeGb: 0.1, broken: true, brokenReason: "Hugging Face download is incomplete: partial blob files are still present.",
+    });
+    const paused = { ...transfer(repo, "cancelled"), downloadedGb: 0.1, totalGb: 0.4, file: "Tiny-Chat-1B-F16.gguf", label: "F16" };
+    const row = (library: typeof item[]) => {
+      const { source } = buildChatEntries([], library, { [repo]: paused }, { now: NOW })[0];
+      return [source.displayFormat, source.displayQuantization, source.displayBackend, source.download?.totalGb];
+    };
+    expect(row([item])).toEqual(["GGUF", "F16", "llama.cpp", 0.4]);
+    expect(row([])).toEqual(["GGUF", "F16", "llama.cpp", 0.4]); // not scanned yet
+    // A finished size of the same repository is what the row runs.
+    expect(row([{ ...item, format: "GGUF", backend: "llama.cpp", quantization: "Q4_K_M", broken: false, brokenReason: null }])[1]).toBe("Q4_K_M");
+  });
+
   it("keeps a part-downloaded copy from another uploader as its own row, so Retry resumes that repo (D0164)", () => {
     // The backend's name check says the catalog variant is on disk: the copy's name holds the model name.
     const variant = { ...qwenMlx, sizeGb: 54, availableLocally: true };

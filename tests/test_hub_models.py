@@ -504,6 +504,32 @@ class DownloadLifecycleTests(_SelectionCase):
         self.assertIn("Q8_0/Test-35B-A3B-Q8_0-00002-of-00002.gguf", spawn.call_args.kwargs["allow_patterns"])
         self.assertNotIn(Q4, spawn.call_args.kwargs["allow_patterns"])
 
+    def test_a_paused_size_is_listed_with_its_name_and_total_after_a_restart(self) -> None:
+        # MS-17: the row read "Transformers", with no size name and no total.
+        big = "Q8_0/Test-35B-A3B-Q8_0-00001-of-00002.gguf"
+        self._start(model_file=big)
+        blobs = self.repo_dir / "blobs"
+        blobs.mkdir(parents=True, exist_ok=True)
+        (blobs / "abc.incomplete").write_bytes(b"x" * 4096)
+
+        def after_a_restart() -> list[dict]:
+            self.state._downloads.clear()
+            self.state._paused_downloads_read = False
+            return self.state.download_status()
+
+        (record,) = after_a_restart()
+        self.assertEqual((record["repo"], record["state"], record["file"], record["label"]), (REPO, "cancelled", big, "Q8_0"))
+        self.assertAlmostEqual(record["totalGb"], 58.9, delta=1.5)
+        self.assertGreater(record["downloadedGb"], 0)
+        self.assertEqual(self.state.download_status(), [record])
+
+        # A pick that arrived whole is no download, nor is one whose files are gone.
+        for name in hub_selection.read(REPO)["files"]:
+            self.put(name)
+        self.assertEqual(after_a_restart(), [])
+        (blobs / "abc.incomplete").unlink()
+        self.assertEqual(after_a_restart(), [])
+
     def test_a_full_disk_fails_the_download_before_it_starts(self) -> None:
         status, spawn = self._start(free=GB, model_file=Q4)
         self.assertEqual(status["state"], "failed")

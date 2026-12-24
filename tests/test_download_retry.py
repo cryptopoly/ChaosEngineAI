@@ -20,7 +20,7 @@ from backend_service.state.downloads import stop_downloads
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from e2e_phases.stand_in_hub import StandInHub, wait_for  # noqa: E402
+from e2e_phases.stand_in_hub import StandInHub, partial_bytes, wait_for  # noqa: E402
 
 MB = 1024 * 1024
 REPO = "acme/Tiny-Chat"
@@ -60,7 +60,7 @@ class RetryTests(unittest.TestCase):
         """Start the download, let ``size`` bytes of the weights arrive and drop the line."""
         self.hub.hold_after = size
         self.assertEqual(self.state.start_download(REPO)["state"], "downloading")
-        self._wait(lambda: any(p.stat().st_size >= size for p in self.cache.rglob("*.incomplete")), "the first part")
+        self._wait(lambda: partial_bytes(self.cache) >= size, "the first part")
         self.hub.cut()
         self.hub.hold_after = None
         self.hub._released.set()
@@ -154,7 +154,7 @@ class RetryTests(unittest.TestCase):
 
         worker = threading.Thread(target=fetch)
         worker.start()
-        self._wait(lambda: any(p.stat().st_size >= 40 * MB for p in self.cache.rglob("*.incomplete")), "the first part")
+        self._wait(lambda: partial_bytes(self.cache) >= 40 * MB, "the first part")
         self.hub.cut()
         self.hub.hold_after = None
         self.hub._released.set()

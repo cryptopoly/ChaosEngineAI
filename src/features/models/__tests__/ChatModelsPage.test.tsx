@@ -533,6 +533,16 @@ describe("ChatModelsPage: local files (old My Models tests)", () => {
     expect(row).not.toContain('aria-label="Delete download"');
   });
 
+  it("says how much of which size has arrived, in one sentence", () => {
+    const repo = "org/hub-only-model";
+    const row = (totalGb: number | null, downloadedGb = 0.1) => rowMarkup(render({
+      activeDownloads: { [repo]: { repo, state: "cancelled", progress: 0.2, downloadedGb, totalGb, error: null, file: "m-F16.gguf", label: "F16" } },
+    }), `library:download://${repo}`);
+    expect(row(0.4)).toContain(">F16 · 0.1 / 0.4 GB downloaded.</small>");
+    expect(row(null)).toContain(">F16 · 0.1 GB downloaded</small>");
+    expect(row(0.4, 0)).toContain(">F16 · 0.4 GB total</small>");
+  });
+
   it("renders download-only rows without a reveal button or a download:// path", () => {
     const repo = "org/hub-only-model";
     const markup = render({

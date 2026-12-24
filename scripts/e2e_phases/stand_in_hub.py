@@ -201,6 +201,14 @@ class StandInHub:
             handler.wfile.write(bytes(end - start) if isinstance(content, int) else content[start:end])
 
 
+def partial_bytes(cache: Path) -> int:
+    """The size of the largest unfinished file in a model cache. The Hub library's own files come and go meanwhile."""
+    try:
+        return max((path.stat().st_size for path in cache.glob("models--*/blobs/*.incomplete")), default=0)
+    except OSError:
+        return 0
+
+
 def wait_for(condition: Any, seconds: float = 60.0) -> bool:
     """True once ``condition()`` holds; False when it does not within ``seconds``."""
     until = time.monotonic() + seconds

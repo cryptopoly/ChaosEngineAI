@@ -25,7 +25,7 @@ import {
 } from "../../components/models";
 import type { ChatModelEntry } from "../../components/models/adapters/chat";
 import type { HubSearchState } from "../../hooks/useHubSearch";
-import { downloadSizeTooltip, number, sizeLabel } from "../../utils";
+import { downloadSizeTooltip, knownDownloadTotalGb, number, sizeLabel } from "../../utils";
 import { memoryFitBucket } from "./memoryFit";
 import { HubRepoPanel } from "./hub/HubRepoPanel";
 import { DetailTrigger, HubDirectLoad, statCells } from "./hub/HubRow";
@@ -149,14 +149,14 @@ export function ChatModelRow(props: ChatModelRowProps) {
   const hubStatsItems = useHubStatsItems();
   function downloadDetail(download: DownloadStatus): string {
     const size = downloadSizeTooltip(download);
-    if (download.state === "cancelled") {
-      return size
+    const text = !size
+      ? download.state === "cancelled"
+        ? t("myModels.download.paused", { defaultValue: "Download paused." })
+        : t("myModels.download.inProgress", { defaultValue: "Download in progress." })
+      : (download.downloadedGb ?? 0) > 0 && knownDownloadTotalGb(download) !== null
         ? t("myModels.download.downloadedDetail", { defaultValue: "{size} downloaded.", size })
-        : t("myModels.download.paused", { defaultValue: "Download paused." });
-    }
-    return size
-      ? t("myModels.download.downloadedDetail", { defaultValue: "{size} downloaded.", size })
-      : t("myModels.download.inProgress", { defaultValue: "Download in progress." });
+        : size; // "0.1 GB downloaded", "4.0 GB total": a sentence of its own
+    return download.label ? `${download.label} · ${text}` : text;
   }
 
   function fallbackFitBadge(entry: ChatModelEntry) {

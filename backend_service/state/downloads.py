@@ -45,7 +45,7 @@ from fastapi import HTTPException
 
 from backend_service.helpers import download_retry, download_space, hub_selection, model_move
 from backend_service.helpers.formatting import _bytes_to_gb
-from backend_service.helpers.hf_cache_paths import removable_repo_dir
+from backend_service.helpers.hf_cache_paths import _hf_hub_cache_root, extra_hub_roots, removable_repo_dir
 from backend_service.helpers.huggingface import (
     _HF_REPO_PATTERN,
     _hf_repo_cache_dir,
@@ -616,7 +616,53 @@ def _start_reserved(
     return record
 
 
+def _paused_before(repo_dir: Path) -> dict[str, Any] | None:
+    """The record of a picked size that was not finished when the app last ended, from the note beside its files."""
+    from backend_service.helpers.huggingface import _hf_repo_downloaded_bytes
+
+    note = hub_selection.read_note(repo_dir)
+    repo = repo_dir.name.removeprefix("models--").replace("--", "/", 1)
+    if (
+        note is None
+        or not _HF_REPO_PATTERN.match(repo)
+        or _hf_repo_cache_dir(repo) != repo_dir
+        or not any((repo_dir / "blobs").glob("*.incomplete"))
+        or not hub_selection.missing_files(repo_dir, note)
+    ):
+        return None
+    downloaded_gb = _bytes_to_gb(_hf_repo_downloaded_bytes(repo, hub_selection.patterns_for(note)))
+    size = note.get("bytes")
+    total_gb = _bytes_to_gb(size) if isinstance(size, int) and size > 0 else None
+    return {
+        "repo": repo,
+        "state": "cancelled",
+        "progress": min(0.99, downloaded_gb / total_gb) if total_gb else 0.0,
+        "downloadedGb": downloaded_gb,
+        "totalGb": total_gb,
+        "error": None,
+        "file": note["file"],
+        **({"label": note["label"]} if isinstance(note.get("label"), str) else {}),
+    }
+
+
+def _read_paused(state: ChaosEngineState) -> None:
+    """Once per run: a download that was paused, or cut off with the app, is listed again with its size and total."""
+    if state._paused_downloads_read:
+        return
+    state._paused_downloads_read = True
+    for root in dict.fromkeys([_hf_hub_cache_root(), *extra_hub_roots()]):
+        for note in root.glob(f"models--*/{hub_selection.NOTE_NAME}"):
+            try:
+                record = _paused_before(note.parent)
+            except OSError:
+                continue
+            if record is not None:
+                with state._lock:
+                    state._downloads.setdefault(record["repo"], record)
+
+
 def download_status(state: ChaosEngineState) -> list[dict[str, Any]]:
+    _read_paused(state)
     return list(state._downloads.values())
 
 

@@ -36,6 +36,7 @@ import { leadStatus } from "./lead/leadStatus";
 import { useLead } from "./lead/useLead";
 import { LipSyncGapContext } from "./LipSyncGap";
 import type { PlanChatDeps } from "./planChatDeps";
+import { totalSeconds } from "./planLogic";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
 import { isMusicVideo, MusicVideoListProvider, normalizeProjectTab, setProjectName, shownTab, useMusicVideoList, type ProjectTabId } from "./projectRoute";
 import { ProjectSettingsPopover } from "./ProjectSettingsPopover";
@@ -138,8 +139,11 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   const readyKey = d ? `${d.width}x${d.height}@${d.fps}|${d.imageModel}|${d.finalImageModel}|${d.videoModel}|${deps.chat?.loadedChatModel ?? ""}|${vocals}` : "";
   const ready = useLeadReady(projectId, readyKey, Boolean(project) && !editorProject);
   const lipSync = ready?.lines.find((line) => line.id === "clips")?.lipSync;
-  const pause = leadPause(lead.lead?.run ?? null, ready, Boolean(deps.chat?.loadedChatModel), deps.chat?.chatModels?.length ?? 0);
-  const pauseFacts = { size: d?.resolution ?? "720p", minutes: lead.lead?.run?.stallMinutes };
+  const pause = leadPause(lead.lead?.run ?? null, ready, Boolean(deps.chat?.loadedChatModel), deps.chat?.chatModels?.length ?? 0, lead.lead?.rest);
+  const pauseFacts = {
+    size: d?.resolution ?? "720p", minutes: lead.lead?.run?.stallMinutes,
+    seconds: totalSeconds(project?.shots ?? []), target: project?.plan?.filmSeconds,
+  };
   // A change of size, shape or frame rate puts made shots out of date: asked once, with how many (D0230).
   const [formatAsk, setFormatAsk] = useState<{ patch: FormatPatch; shots: number } | null>(null);
   const changeFormat = (patch: FormatPatch) => {

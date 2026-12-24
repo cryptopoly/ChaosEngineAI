@@ -540,14 +540,19 @@ def making(project: Any) -> bool:
 # -- what the app does itself ---------------------------------------------------------------------------------------
 
 
-def _marks(project: Any, since: float, jobs: list[Any]) -> list[str]:
-    """Takes and music this run made that are in use and not marked yet."""
+def _marks(project: Any, since: float, jobs: list[Any], pauses: list[list[float]] | None = None) -> list[str]:
+    """Takes and music this run made that are in use and not marked yet. What was started while the run was paused is
+    the owner's own work."""
     from backend_service.keep_going import assets as kg_assets
 
     have = set(project.flow.writerPicks)
+    started = {r.takeId: b.createdAt for b in project.batches for r in b.results if r.takeId}
     out: list[str] = []
     for shot in project.shots:
         take = shot.active()
+        at = started.get(take.id, take.createdAt) if take is not None else 0.0
+        if any(stop <= at <= on for stop, on in pauses or []):
+            continue
         if take is not None and take.createdAt >= since and take.id not in have:
             out.append(take.id)
     made = [a for a in kg_assets.made_files(jobs, since) if a.kind == "music"]
@@ -1005,7 +1010,8 @@ class RestAdapter:
         return any(b.state in ("queued", "running") for b in project.batches)
 
     def read(self, *, goal: str, project_id: str | None, outcome: Any = None, last_reply: str = "",
-             jobs: list[Any] | None = None, since: float = 0.0, renders_ok: bool = False) -> View:
+             jobs: list[Any] | None = None, since: float = 0.0, renders_ok: bool = False,
+             pauses: list[list[float]] | None = None) -> View:
         from backend_service.storyboard.store import ProjectNotFound
 
         if not project_id:
@@ -1016,7 +1022,7 @@ class RestAdapter:
             return View(project_id=project_id, before_nudge=(FAILED, FOLDER_GONE))
         except Exception as exc:  # noqa: BLE001 - the project is broken: the run stops and says so
             return View(project_id=project_id, before_nudge=(FAILED, f"The project could not be read: {exc}"))
-        store_ids = _marks(project, since, jobs or [])
+        store_ids = _marks(project, since, jobs or [], pauses)
         steps = plan(project, film, self._can_make, self._can_write, self._can_speak, self._sound_check)
         current = steps["current"]
         signature = {**film.snapshot(), "refs": [(r.id, len(r.candidates), r.picked) for r in project.references.all()],
@@ -1072,6 +1078,8 @@ class RestAdapter:
             base["extra"]["render"] = _step_render(project, next(s for s in steps["steps"] if s["id"] == current))
             return View(**base, act=lambda req: start(req, self.store(), project.id))
         summary = self._summary(project, steps)
+        if current == "shots" and project.shots and not _to_write(project, film) and (target := project.plan.filmSeconds):
+            base["extra"]["lengthOff"] = (abs(film.seconds - target), f"{film.seconds:.0f} s instead of {round(target)} s")
         return View(**base, summary=summary, next_step=self._next_step(project, film, current, jobs or [], since))
 
     # -- style and cast ------------------------------------------------------------------------------------------
@@ -1226,9 +1234,10 @@ class RestAdapter:
                     "of the brief.")
         left = [n for n, s in enumerate(sorted(project.shots, key=lambda s: s.order), start=1) if not _made(s)]
         only = f" Change only shot {_numbers(left)}: the others are made." if len(left) < len(project.shots) else ""
+        more = " or storyboard_shot add for more of the story" if film.seconds < (target or 0) else ": shorten them, add none"
         return (f"The shots run {film.seconds:.0f} s and the film is {round(target or 0)} s: make them add up within "
-                f"a second, with storyboard_shot edit fields.seconds (0.5 to 60 s, a clip is at most about 10 s) or "
-                f"storyboard_shot add for more of the story (project_id {pid}).{only}{_line_floors(project)}{names}")
+                f"a second, with storyboard_shot edit fields.seconds (0.5 to 60 s, a clip is at most about 10 s)"
+                f"{more} (project_id {pid}).{only}{_line_floors(project)}{names}")
 
 
 SONG_SLOTS = 10  # shots of a film cut to its song asked for in one nudge, each with its song time and lyric (B1568)

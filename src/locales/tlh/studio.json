@@ -4185,6 +4185,10 @@
     "rest": {
       "finished": null,
       "pauseShort": null,
+      "pauseWhy": {
+        "length": null,
+        "solved": null
+      },
       "doing": null,
       "doingPlain": null,
       "stop": null,

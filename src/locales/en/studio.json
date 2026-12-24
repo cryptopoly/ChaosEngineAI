@@ -4185,6 +4185,10 @@
     "rest": {
       "finished": "Everything before Export is done. Check the film and export it.",
       "pauseShort": "Paused: a step could not be done.",
+      "pauseWhy": {
+        "length": "Paused: the shots add up to {seconds} s, but the film is to be {target} s. Change the shots’ lengths on Shots, or the film’s length on Overview.",
+        "solved": "Paused: what stopped it is done now. Carry on with the rest."
+      },
       "doing": "Doing the rest · {step}",
       "doingPlain": "Doing the rest",
       "stop": "Stop",

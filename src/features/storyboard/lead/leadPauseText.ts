@@ -14,6 +14,9 @@ export interface PauseFacts {
   size: string;
   /** job_stalled: minutes without progress. */
   minutes?: number;
+  /** length_off: the shots added up, and the length the film is to have. */
+  seconds?: number;
+  target?: number | null;
 }
 
 /** The status line: after "Do the rest · Clips ·". */
@@ -39,6 +42,11 @@ export function pauseShort(t: T, pause: LeadPause, facts: PauseFacts): string {
     case "owner": return t("lead.pause.short.owner", { defaultValue: "Paused: it needs your decision." });
     case "stalled": return t("lead.pause.short.stalled", { defaultValue: "Paused: a render stopped moving." });
     case "failed": return t("lead.pause.short.failed", { defaultValue: "Paused: the chat model failed." });
+    case "solved": return t("flow.rest.pauseWhy.solved", { defaultValue: "Paused: what stopped it is done now. Carry on with the rest." });
+    case "length": return t("flow.rest.pauseWhy.length", {
+      defaultValue: "Paused: the shots add up to {seconds} s, but the film is to be {target} s. Change the shots’ lengths on Shots, or the film’s length on Overview.",
+      seconds: facts.seconds ?? 0, target: facts.target ?? 0,
+    });
     case "step": return t("flow.rest.pauseShort", { defaultValue: "Paused: a step could not be done." });
     default: return t("lead.pause.short.other", { defaultValue: "Paused." });
   }

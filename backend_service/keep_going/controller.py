@@ -44,7 +44,7 @@ from backend_service.keep_going.nudge import (
     unfixed_errors,
     unreadable,
 )
-from backend_service.keep_going.adapters import View, adapter_for
+from backend_service.keep_going.adapters import View, adapter_for, step_of
 from backend_service.keep_going.run import (  # noqa: F401 - re-exported for callers and tests
     ACTIVE,
     CONTEXT_FULL_SHARE,
@@ -275,7 +275,9 @@ class KeepGoing:
             run.stall = []
             run.turn_failures = 0
             run.stop_code = run.stop_reason = run.stop_detail = None
-            run.stopped_at = None
+            if run.stopped_at is not None:
+                run.pauses = [*run.pauses, [run.stopped_at, now]][-100:]
+            run.stopped_at = run.length_off = None
             run.resumes += 1
             run.updated_at = now
             run.grant = _grant(grant_mode, hours, now)
@@ -416,12 +418,14 @@ class KeepGoing:
         # Read the work outside the lock (disk); decide inside it.
         jobs = self.hooks.chat_jobs()
         view = self.adapters(run.adapter).read(goal=run.goal, project_id=project_id, outcome=outcome,
-                                                last_reply=outcome.text, jobs=jobs, since=run.started_at)
+                                                last_reply=outcome.text, jobs=jobs, since=run.started_at,
+                                                pauses=run.pauses)
         with self._lock:
             if run.state != "running":
                 return
             run.project_id = view.project_id or project_id
             run.last_reply = outcome.text[-1500:]
+            run.step = step_of(view)
             run.updated_at = self.clock()
             decision = self._decide(run, outcome, view, jobs)
             if decision is not None:
@@ -487,12 +491,19 @@ class KeepGoing:
             return None
         # Progress since the last nudge: a project edit, a take, audio, a render, a finished chat job.
         snapshot = {"work": view.signature, "jobs": _finished_ids(jobs)}
+        # While the film's length is asked, only shots that came closer to it are progress (SF-13).
+        off, closest = view.extra.get("lengthOff"), run.length_off
+        away = off is not None and closest is not None and off[0] >= closest
+        if off is not None:
+            run.length_off = off[0] if closest is None else min(off[0], closest)
         if run.nudges > 0 and run.snapshot is not None:
-            if snapshot == run.snapshot:
+            if snapshot == run.snapshot or away:
                 run.no_progress += 1
-                run.stall.append(stall_cause(outcome, bad, last))
+                run.stall.append("length" if snapshot != run.snapshot else stall_cause(outcome, bad, last, off is not None))
                 if run.no_progress >= NO_PROGRESS_LIMIT:
-                    return stall_stop(run.stall[-NO_PROGRESS_LIMIT:], NO_PROGRESS_LIMIT, bad, last)
+                    return stall_stop(run.stall[-NO_PROGRESS_LIMIT:], NO_PROGRESS_LIMIT, bad, last, off[1] if off else None)
+            elif off is None and step_of(view) == "shots" and run.stall[-1:] == ["length"]:
+                pass  # words for a shot added while the length is asked: the next look at the length counts on
             else:
                 run.no_progress = 0
                 run.stall = []
@@ -779,13 +790,14 @@ class KeepGoing:
             jobs = self.hooks.chat_jobs()
             view = self.adapters(run.adapter).read(goal=goal, project_id=project_id, outcome=None,
                                                     last_reply=run.last_reply, jobs=jobs, since=run.started_at,
-                                                    renders_ok=renders_ok)
+                                                    renders_ok=renders_ok, pauses=run.pauses)
             include_goal = why == "start" or run.afresh or not self.hooks.goal_in_history(run)
         except Exception as exc:  # noqa: BLE001 - a failed read must not leave the run stuck in "dispatching"
             with self._lock:
                 run.dispatching = False
                 self._stop_locked(run, "turn_failed", f"could not read the run state: {exc}")
             return
+        run.step = step_of(view)
         if view.before_nudge is not None or view.act is not None or view.wait:
             self._app_step(session_id, run, view)
             return
@@ -799,6 +811,7 @@ class KeepGoing:
             run.seen_jobs = sorted(seen | set(_finished_ids(jobs)))[-200:]
             if run.snapshot is None:  # after a Resume: progress counts from here
                 run.snapshot = {"work": view.signature, "jobs": _finished_ids(jobs)}
+                run.length_off = (view.extra.get("lengthOff") or [None])[0]
             prompt = nudge_text(number=number, cap=run.cap, goal=goal, include_goal=include_goal,
                                 summary=view.summary, next_step=view.next_step,
                                 last_error=last_error, finished_jobs=finished_job_lines(finished), why=why,

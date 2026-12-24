@@ -4185,6 +4185,10 @@
     "rest": {
       "finished": "Alles vor dem Export ist erledigt. Sieh dir den Film an und exportiere ihn.",
       "pauseShort": "Pausiert: ein Schritt ließ sich nicht erledigen.",
+      "pauseWhy": {
+        "length": "Pausiert: Die Shots ergeben {seconds} s, der Film soll aber {target} s lang sein. Ändere die Längen unter Shots oder die Filmlänge unter Übersicht.",
+        "solved": "Pausiert: Woran es hing, ist jetzt erledigt. Mach mit dem Rest weiter."
+      },
       "doing": "Erledige den Rest · {step}",
       "doingPlain": "Erledige den Rest",
       "stop": "Stoppen",

@@ -4185,6 +4185,10 @@
     "rest": {
       "finished": "Tudo antes de Exportar está feito. Confira o filme e exporte-o.",
       "pauseShort": "Em pausa: uma etapa não pôde ser feita.",
+      "pauseWhy": {
+        "length": "Em pausa: os planos somam {seconds} s, mas o filme deve ter {target} s. Mude a duração dos planos em Planos ou a do filme em Visão geral.",
+        "solved": "Em pausa: o que o parou já está feito. Continue com o resto."
+      },
       "doing": "Fazendo o resto · {step}",
       "doingPlain": "Fazendo o resto",
       "stop": "Parar",

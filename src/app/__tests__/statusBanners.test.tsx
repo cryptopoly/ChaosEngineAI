@@ -47,6 +47,13 @@ describe("StatusBanners", () => {
     expect(html).toContain("The backend is not answering.");
   });
 
+  it("says that chats cannot be saved for as long as it lasts, beside an error and with nothing to dismiss (CHAT-02)", () => {
+    const html = render({ chatsNotSaved: true, error: "Download failed", onDismissError: () => undefined });
+    expect(html).toMatch(/<div class="notice-banner warn-banner" role="status">Your chats cannot be saved\.[^<]*<\/div>/);
+    expect(html).toContain("Download failed");
+    expect(render({ chatsNotSaved: false })).not.toContain("cannot be saved");
+  });
+
   it("promises a reconnect only while the shell is starting the backend again", () => {
     const restarting = render({
       backendOffline: true,

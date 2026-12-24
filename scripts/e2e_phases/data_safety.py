@@ -1,12 +1,15 @@
-"""E2E phase 0 check for the user's own files: a chat file that cannot be read is kept, and a model folder moves whole.
+"""E2E phase 0 check for the user's own files: a chat file that cannot be read is kept, chats that cannot be saved are
+reported, and a model folder moves whole.
 
-Both change files, and a move acts on the model folder of the backend that is asked. So the check never asks the
+All change files, and a move acts on the model folder of the backend that is asked. So the check never asks the
 backend the suite runs against: it starts one of its own, on a free port, whose home folder, model folder and data
 folder are all inside a temporary folder, and it stops before writing anything if that backend names any other place.
 No model is loaded and nothing is downloaded; the "models" are a few hundred kilobytes of made-up bytes.
 
 * **chat file**: ``chat-sessions.json`` is damaged before the start. A new chat is then saved, and the damaged file must
   still be there, byte for byte, under a new name that ``GET /api/settings/storage/notices`` reports.
+* **chats not saved**: a folder takes the chat file's place, so no save can work. ``chatsNotSaved`` of the workspace must
+  say so for as long as that lasts, and the first save after it must hold what was written meanwhile.
 * **model move**: two models laid out as the Hugging Face cache lays them out move to a new folder. Every file must
   arrive with the same bytes, a link must still be a link, and the old copies must be gone. A file of the user's beside
   the models is neither moved nor deleted, and the answer names it.
@@ -152,7 +155,24 @@ def _scenario(call: Any, backend: Any, base: Path, data: Path, hub: Path, log: P
     if "e2e after the damage" not in (data / "chat-sessions.json").read_text(encoding="utf-8"):
         return "fail", "the chat made after the damage was not saved", {}
 
-    # 2. The model folder.
+    # 2. Chats that cannot be saved.
+    file = data / "chat-sessions.json"
+    unsaved = lambda: call("GET", "/api/workspace").get("chatsNotSaved")  # noqa: E731
+    said = [unsaved()]
+    file.unlink()
+    (file / "in the way").mkdir(parents=True)
+    call("PATCH", f"/api/chat/sessions/{chat}", {"title": "e2e while the disk is full"})
+    said += [unsaved(), unsaved()]
+    (file / "in the way").rmdir()
+    file.rmdir()
+    call("PATCH", f"/api/chat/sessions/{chat}", {"pinned": True})
+    said.append(unsaved())
+    if said != [False, True, True, False]:
+        return "fail", f"chatsNotSaved before, during (twice) and after saves that cannot work: {said}", {}
+    if "e2e while the disk is full" not in file.read_text(encoding="utf-8"):
+        return "fail", "what was written while chats could not be saved is not in the next save", {}
+
+    # 3. The model folder.
     before = _files(hub)
     mine = {"my-notes.txt": before.pop("my-notes.txt")}
     target = base / "new models"

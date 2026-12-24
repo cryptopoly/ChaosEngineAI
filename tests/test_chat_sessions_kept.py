@@ -204,6 +204,38 @@ class FullDiskTests(_Base):
             self.runtime.fail_at = None
             self.assertTrue(self.stream()[-1].get("notSaved"))
 
+    def not_saved(self, page: bool) -> bool:
+        headers = {"Accept": "application/json;page=0"} if page else {}
+        return self.client.get("/api/workspace", headers=headers).json()["chatsNotSaved"]
+
+    def test_the_workspace_says_so_for_as_long_as_it_lasts(self):
+        """CHAT-02: told once with a reply, the user forgot it, wrote on, and lost all of it when the app closed."""
+        full = OSError(errno.ENOSPC, "No space left on device")
+        self.runtime.words = 1
+        self.assertFalse(self.not_saved(page=True))
+        with mock.patch("backend_service.app._save_chat_sessions", side_effect=full):
+            self.stream()
+            self.stream()
+            self.assertEqual([self.not_saved(page) for page in (True, True, False)], [True] * 3)
+        self.stream()
+        self.assertEqual([self.not_saved(page) for page in (True, False)], [False] * 2)
+
+    def test_the_save_is_tried_again_without_a_new_message(self):
+        """Who frees space and then closes the app, as the notice asks, must not lose what was not saved."""
+        full = OSError(errno.ENOSPC, "No space left on device")
+        self.runtime.words = 1
+        with mock.patch("backend_service.app._save_chat_sessions", side_effect=full) as save:
+            self.stream()
+            tried = save.call_count
+            self.assertTrue(self.not_saved(page=True))
+            self.assertEqual(save.call_count, tried)  # not at every poll
+            with mock.patch("backend_service.state.sessions.SAVE_AGAIN_SECONDS", 0):
+                self.assertTrue(self.not_saved(page=True))
+            self.assertEqual(save.call_count, tried + 1)
+        with mock.patch("backend_service.state.sessions.SAVE_AGAIN_SECONDS", 0):
+            self.assertFalse(self.not_saved(page=True))
+        self.assertEqual(len(self.saved()), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

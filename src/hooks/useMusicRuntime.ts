@@ -28,17 +28,20 @@ import type { MusicInstallJob, MusicModelFamily, MusicRuntimeStatus } from "../t
 import { MAX_POLL_FAILURES, flattenVariants, pickDefaultVariant, pollDelay } from "../features/music/musicLogic";
 import type { MusicMode } from "../features/music/musicLogic";
 import { errorText } from "../utils/errorText";
+import { useOwnError } from "./useOwnError";
 
 const INSTALL_POLL_MS = 1500;
 
 export function useMusicRuntime(
   backendOnline: boolean,
-  setErrorProp: (message: string | null) => void,
+  setErrorProp: (message: string | null, only?: string) => void,
   mode: MusicMode = "song",
 ) {
   const errorRef = useRef(setErrorProp);
   errorRef.current = setErrorProp;
   const setError = useCallback((text: string | null) => errorRef.current(text), []);
+  const tellRuntimeError = useOwnError(setErrorProp);
+  const tellCatalogError = useOwnError(setErrorProp);
   const [families, setFamilies] = useState<MusicModelFamily[]>([]);
   const [runtime, setRuntime] = useState<MusicRuntimeStatus | null>(null);
   const [downloads, setDownloads] = useState<Record<string, DownloadStatus>>({});
@@ -59,20 +62,22 @@ export function useMusicRuntime(
       setInstallJob((previous) => (previous?.running ? previous : next.install));
       if (next.sound) setSoundInstallJob((previous) => (previous?.running ? previous : next.sound?.install ?? null));
       if (next.acemusic) setAceMusicInstallJob((previous) => (previous?.running ? previous : next.acemusic?.install ?? null));
+      tellRuntimeError(null);
     } catch (err) {
-      setError(errorText(err));
+      tellRuntimeError(errorText(err));
     }
-  }, [setError]);
+  }, [tellRuntimeError]);
 
   const refreshCatalog = useCallback(async () => {
     try {
       const next = await getMusicCatalog();
       setFamilies(next.families);
       setCatalogLoaded(true);
+      tellCatalogError(null);
     } catch (err) {
-      setError(errorText(err));
+      tellCatalogError(errorText(err));
     }
-  }, [setError]);
+  }, [tellCatalogError]);
 
   const refreshDownloads = useCallback(async () => {
     try {
@@ -207,6 +212,7 @@ export function useMusicRuntime(
   }, [aceMusicInstallRunning, refreshMusicData]);
 
   const startAceMusicPackInstall = useCallback(async () => {
+    setError(null);
     try {
       setAceMusicInstallJob(await startAceMusicInstall());
     } catch (err) {
@@ -215,6 +221,7 @@ export function useMusicRuntime(
   }, [setError]);
 
   const cancelAceMusicPackInstall = useCallback(async () => {
+    setError(null);
     try {
       setAceMusicInstallJob(await cancelAceMusicInstall());
     } catch (err) {
@@ -223,6 +230,7 @@ export function useMusicRuntime(
   }, [setError]);
 
   const startSoundPackInstall = useCallback(async () => {
+    setError(null);
     try {
       setSoundInstallJob(await startSoundInstall());
     } catch (err) {
@@ -231,6 +239,7 @@ export function useMusicRuntime(
   }, [setError]);
 
   const cancelSoundPackInstall = useCallback(async () => {
+    setError(null);
     try {
       setSoundInstallJob(await cancelSoundInstall());
     } catch (err) {
@@ -239,6 +248,7 @@ export function useMusicRuntime(
   }, [setError]);
 
   const startInstall = useCallback(async () => {
+    setError(null);
     try {
       setInstallJob(await startMusicInstall());
     } catch (err) {
@@ -247,6 +257,7 @@ export function useMusicRuntime(
   }, [setError]);
 
   const cancelInstall = useCallback(async () => {
+    setError(null);
     try {
       setInstallJob(await cancelMusicInstall());
     } catch (err) {
@@ -257,6 +268,7 @@ export function useMusicRuntime(
   /** D-34: the AI tag in new files. Lives in the app settings; the runtime reports it back. */
   const setEmbedTag = useCallback(
     async (on: boolean) => {
+      setError(null);
       try {
         await saveMusicEmbedTag(on);
         await refreshRuntime();
@@ -270,6 +282,7 @@ export function useMusicRuntime(
   /** The folder finished tracks are also copied into ("" = the Library only); the backend checks it. */
   const setOutputDirectory = useCallback(
     async (path: string) => {
+      setError(null);
       try {
         await saveMusicSettings({ outputDirectory: path });
         await refreshRuntime();
@@ -282,6 +295,7 @@ export function useMusicRuntime(
 
   const setIdleMinutes = useCallback(
     async (minutes: number) => {
+      setError(null);
       try {
         await saveMusicSettings({ idleUnloadMinutes: minutes });
         await refreshRuntime();
@@ -294,6 +308,7 @@ export function useMusicRuntime(
 
   const startDownload = useCallback(
     async (repo: string) => {
+      setError(null);
       try {
         const row = await downloadMusicModel(repo);
         setDownloads((previous) => ({ ...previous, [row.repo]: row }));
@@ -306,6 +321,7 @@ export function useMusicRuntime(
 
   const pauseDownload = useCallback(
     async (repo: string) => {
+      setError(null);
       try {
         const row = await cancelMusicDownload(repo);
         setDownloads((previous) => ({ ...previous, [row.repo]: row }));
@@ -318,6 +334,7 @@ export function useMusicRuntime(
 
   const deleteDownload = useCallback(
     async (repo: string) => {
+      setError(null);
       try {
         await deleteMusicDownload(repo);
         setDownloads((previous) => {

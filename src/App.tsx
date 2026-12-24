@@ -95,6 +95,7 @@ import {
   useFileActions,
 } from "./hooks";
 import { useMtplxInstall } from "./hooks/useMtplxInstall";
+import { useOwnError } from "./hooks/useOwnError";
 import { isGpuBundleActive } from "./features/video/installActions";
 import { useTensorfoldInstall } from "./hooks/useTensorfoldInstall";
 import type { TensorfoldLaunchControls } from "./components/tensorfoldSupport";
@@ -840,11 +841,13 @@ export default function App() {
     });
   }
 
+  const tellCopyError = useOwnError(setError);
   function copyText(text: string) {
     // SHELL-12: a failed copy says so instead of failing silently.
-    navigator.clipboard.writeText(text).catch(() => {
-      setError(tCommon("actions.copyFailed", { defaultValue: "Could not copy" }));
-    });
+    navigator.clipboard.writeText(text).then(
+      () => tellCopyError(null),
+      () => tellCopyError(tCommon("actions.copyFailed", { defaultValue: "Could not copy" })),
+    );
   }
 
   const { handleDetailsToggle } = useDetailsWindowResize();
@@ -931,6 +934,7 @@ export default function App() {
           rebuildOutput={rebuildOutput}
           setRebuildOutput={setRebuildOutput}
           backendOffline={!loading && !backendOnline}
+          chatsNotSaved={workspace.chatsNotSaved}
           backendInfo={tauriBackend}
           onRestartBackend={() => void settings.handleRestartServer()}
           restartBusy={busy}

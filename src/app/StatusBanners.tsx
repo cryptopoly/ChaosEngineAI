@@ -9,7 +9,7 @@ import type { TauriBackendInfo } from "../types";
 type CudaTorch = ReturnType<typeof useCudaTorchInstall>;
 type WorkspaceHook = ReturnType<typeof useWorkspace>;
 
-/** GPU notice, backend-offline notice, error banner (with llama.cpp rebuild action) and rebuild output. */
+/** GPU notice, backend-offline notice, chats-not-saved notice, error banner (with llama.cpp rebuild action) and rebuild output. */
 export function StatusBanners({
   gpuStatus,
   cudaTorchResult,
@@ -22,6 +22,7 @@ export function StatusBanners({
   rebuildOutput,
   setRebuildOutput,
   backendOffline = false,
+  chatsNotSaved = false,
   backendInfo = null,
   onRestartBackend,
   restartBusy = false,
@@ -32,7 +33,7 @@ export function StatusBanners({
   installingCudaTorch: CudaTorch["installingCudaTorch"];
   handleInstallCudaTorch: CudaTorch["handleInstallCudaTorch"];
   error: WorkspaceHook["error"];
-  /** Clears the error banner (it also clears by itself after a while and when the tab changes). */
+  /** Clears the error banner (it also clears when the tab changes and when the next action begins). */
   onDismissError?: () => void;
   rebuildingLlama: WorkspaceHook["rebuildingLlama"];
   handleRebuildLlamaCpp: WorkspaceHook["handleRebuildLlamaCpp"];
@@ -40,6 +41,8 @@ export function StatusBanners({
   setRebuildOutput: WorkspaceHook["setRebuildOutput"];
   /** The backend stopped answering after the app had loaded. */
   backendOffline?: boolean;
+  /** Chats cannot be saved: said until a save works again, so it has no Dismiss (CHAT-02). */
+  chatsNotSaved?: boolean;
   /** The shell's latest view of the sidecar; says whether a restart is coming. */
   backendInfo?: TauriBackendInfo | null;
   onRestartBackend?: () => void;
@@ -64,6 +67,13 @@ export function StatusBanners({
           which sits inside the closed drawer below 1180 px; most pages kept showing their last data. */}
       {backendOffline ? (
         <BackendOfflineBanner info={backendInfo} onRestart={onRestartBackend} busy={restartBusy} />
+      ) : null}
+      {chatsNotSaved ? (
+        <div className="notice-banner warn-banner" role="status">
+          {tCommon("chat:replyFailed.notSaved", {
+            defaultValue: "Your chats cannot be saved. The disk may be full. Free some space before you close the app.",
+          })}
+        </div>
       ) : null}
       {engineStopped}
       {error ? (

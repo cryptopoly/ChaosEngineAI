@@ -58,6 +58,7 @@ export async function startImageDownload(
   model?: ImageModelVariant | null,
 ): Promise<void> {
   const { setActiveImageDownloads, setError, refreshImageData } = deps;
+  setError(null);
   const file = model ? imageDownloadFile(model) : null;
   const put = (next: (before: DownloadStatus | undefined) => DownloadStatus) =>
     setActiveImageDownloads((prev) => {
@@ -82,6 +83,7 @@ export async function cancelImageDownloadById(
   deps: Pick<DownloadDeps, "setActiveImageDownloads" | "setError">,
 ): Promise<void> {
   const { setActiveImageDownloads, setError } = deps;
+  setError(null);
   try {
     const download = await cancelImageDownload(repo);
     setActiveImageDownloads((prev) => ({ ...prev, [repo]: download }));
@@ -97,6 +99,7 @@ export async function deleteImageDownloadById(
   modelId?: string,
 ): Promise<void> {
   const { setActiveImageDownloads, setError, refreshImageData } = deps;
+  setError(null);
   try {
     await deleteImageDownload(repo, modelId);
     const statuses = await getImageDownloadStatus();

@@ -32,6 +32,7 @@ export function useConversion(
     handleConvertModel: () =>
       performConvertModel({ ...deps, setConversionStartedAt, setConversionError, setShowConversionModal }),
     handleCancelConversion: async () => {
+      deps.setError(null);
       try {
         await cancelConversion();
       } catch (err) {

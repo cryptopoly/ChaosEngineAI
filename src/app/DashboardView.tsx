@@ -31,6 +31,7 @@ export function DashboardView({ ctx }: { ctx: AppTabContext }) {
       setActiveTab(modelsPageRequest("chat"));
     }}
     onStopProcess={async (pid) => {
+      setError(null);
       try {
         await stopModelProcess(pid);
       } catch (err) {
@@ -39,6 +40,7 @@ export function DashboardView({ ctx }: { ctx: AppTabContext }) {
       await refreshWorkspace();
     }}
     onStopIdleProcesses={async () => {
+      setError(null);
       try {
         await stopIdleModelProcesses();
       } catch (err) {

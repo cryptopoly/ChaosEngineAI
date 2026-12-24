@@ -15,6 +15,7 @@ import uvicorn
 
 from backend_service.app import create_app
 from backend_service.mcp_bridge import access
+from backend_service.mcp_bridge.jobs import STORE
 from backend_service.mcp_bridge.tools import TOOLS
 from tests.fixtures.local_http import LocalHTTPServer
 
@@ -81,6 +82,30 @@ class McpRelayTests(unittest.TestCase):
         self.assertFalse(on[2]["result"]["isError"])
         self.assertIn("freeMemoryGb", on[2]["result"]["content"][0]["text"])
         self.assertIn("list_jobs", on[3]["result"]["content"][0]["text"])
+        self.wait_for_a_real_job(port)
+
+    def wait_for_a_real_job(self, port: int) -> None:
+        """AA-02 end to end: the real app, the real relay, and a job that ends once its progress was read."""
+        read = threading.Event()
+        job = STORE.submit("storyboard", "a stand-in", lambda: (read.wait(60) and {} or {"never": "read"}, []))
+        relayed = subprocess.Popen([sys.executable, str(CLI), "--port", str(port), "mcp"], stdin=subprocess.PIPE,
+                                   stdout=subprocess.PIPE)
+        self.addCleanup(relayed.wait, 60)
+        self.addCleanup(relayed.stdout.close)
+        self.addCleanup(relayed.kill)
+        for message in (call(1, "wait_for_job", arguments={"job_id": job.id, "timeout_seconds": 60}, _meta={"progressToken": "p"}),
+                        {"jsonrpc": "2.0", "id": 2, "method": "ping"}):
+            relayed.stdin.write(json.dumps(message).encode() + b"\n")
+        relayed.stdin.close()
+        lines = [json.loads(relayed.stdout.readline())]
+        while not (any("method" in line for line in lines) and any(line.get("id") == 2 for line in lines)):
+            lines.append(json.loads(relayed.stdout.readline()))
+        self.assertFalse(job.done.is_set())  # progress and the ping's answer came while the job was running
+        read.set()
+        lines += map(json.loads, relayed.stdout)
+        self.assertEqual(lines[-1]["id"], 1)
+        self.assertIn('"state": "done"', lines[-1]["result"]["content"][0]["text"])
+        self.assertEqual([line["id"] for line in lines if "id" in line], [2, 1])
 
 
 class ManyCallers(LocalHTTPServer):

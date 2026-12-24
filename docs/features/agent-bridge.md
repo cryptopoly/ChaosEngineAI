@@ -53,7 +53,7 @@ job waits for a running agent job (the progress panel says "Waiting for an agent
 | `storyboard_project` | Film projects (format: `aspect`; `resolution` 480p to 2160p, default 720p; `fps` 24 to 60; `upscale` none, 1440p or 2160p for the export): `create`, `list`, `get` (shots, takes, timeline, revision), `edit`, `plan`, `brand`, `add_ref` / `edit_ref` / `remove_ref` (the cast), `undo`, `redo`, `delete`, `export` (the bundle's `file` name and a `download`), `import` (`project_id` and that `file`, or a `path` in an exports folder). |
 | `storyboard_shot` | `add`, `edit`, `remove`, `reorder`, `lock`, `unlock`, `pick_take`, `redo` (marks a shot for the next generate), `import` (a clip or still: an `upload:` handle or a file in the app's output folders), `end_image`, `vocal` (a sound the shot lip-syncs to). |
 | `storyboard_audio` | `add`, `edit`, `remove` audio clips (`add` takes an `upload:` handle or a file in the app's output folders); anchor one to a shot so it follows the shot. |
-| `storyboard_generate` | New takes for the shots that need work (or `shot_ids`; `what` is `still`, `clip` or `both`): all stills, then all clips. Locked shots are skipped; naming one needs `force`. Returns a job id; `cancel_job` stops the whole batch. |
+| `storyboard_generate` | New takes for the shots that need work (or `shot_ids`; `what` is `still`, `clip` or `both`): all stills, then all clips. Locked shots are skipped; naming one needs `force`. Refused at once when the picture or clip model it needs is not installed. Returns a job id; `cancel_job` stops the whole batch. The job is `failed` when every shot failed; when some were made it is `done`, `output.state` is `failed` and `notes` say which. |
 | `storyboard_batch` | `status`, `pause`, `resume` or `cancel` a running batch. |
 | `storyboard_song` | The song a music video is cut to: `attach`, `get`, `edit`, `remove`, `cut_plan`, `lyric_captions`, `vocals`. |
 | `storyboard_render` | Render the film to MP4 (`preview` is small and fast; `notify` shows a system banner at the end). Returns a job id; the finished output has the film's `path` and `file` name, a `download`, `warnings` and `extras` (captions, stems, each with a `download`). A failed or interrupted render names how many shots are done; call again to resume. |
@@ -171,7 +171,8 @@ calling it answers which scope is missing.
 The stdio relay is `chaosengine-cli mcp`. It forwards each message to the running app. If the app is
 closed it answers "ChaosEngineAI is not running. Start ChaosEngineAI, then try again." The card shows
 the exact command for your install. It reads the token from `CHAOSENGINE_API_TOKEN` if set, otherwise
-from the running app.
+from the running app. Progress is passed on as it arrives, and a `wait_for_job` does not hold up a ping,
+`job_status` or `cancel_job` sent meanwhile; other calls keep the order they were sent in.
 
 ## Troubleshooting
 

@@ -71,6 +71,19 @@
 .voice-speak-split .voice-speak__generate .button-row {
   margin: 0;
 }
+/* The finished parts of a text that did not get to its end. */
+.voice-speak__kept {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-alt);
+}
+.voice-speak__kept p {
+  margin: 0;
+}
 .voice-speak__takes {
   gap: 12px;
   padding: var(--panel-padding);

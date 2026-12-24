@@ -389,6 +389,16 @@ export function quickShortlist(voices: VoiceEntry[]): VoiceEntry[] {
   return picked.length > 0 ? picked : voices.slice(0, SHORTLIST_FALLBACK);
 }
 
+/**
+ * The languages a voice speaks, as plain codes without a region ("en" for American and British English). A voice of a
+ * model with many languages speaks all of them. Null: any, as cloned and designed voices, or not known.
+ */
+export function spokenLanguages(voice: VoiceEntry, models: VoiceModelRow[]): string[] | null {
+  if (voice.kind === "clone" || voice.kind === "design") return null;
+  const codes = voice.language === "auto" ? (chooseModel(voice, models)?.controls?.languages ?? []) : [voice.language];
+  return codes.length > 0 ? [...new Set(codes.map((code) => code.split("-")[0].toLowerCase()))] : null;
+}
+
 /** The language label a quick voice is grouped under. */
 export function quickLanguage(voice: VoiceEntry): string {
   return voice.languageLabel ?? voice.language;
@@ -511,10 +521,12 @@ export function styleGap(styleInfo: StyleState, models: VoiceModelRow[], modelsA
 /** The session's most recent clips stay under Generate; this many, newest first. */
 export const MAX_RECENT_CLIPS = 5;
 
-/** ``item`` first, the list cut to ``max``; ``dropped`` are the ones that fell off (their object URLs can be freed). */
-export function addRecent<T>(list: T[], item: T, max = MAX_RECENT_CLIPS): { list: T[]; dropped: T[] } {
+/** ``item`` first, the list cut to ``max``; ``dropped`` are the ones that fell off (their object URLs can be freed). A
+ * clip that is not in the Library is only here, so it stays. */
+export function addRecent<T extends { libraryId: string | null }>(list: T[], item: T, max = MAX_RECENT_CLIPS): { list: T[]; dropped: T[] } {
   const all = [item, ...list];
-  return { list: all.slice(0, max), dropped: all.slice(max) };
+  const stays = (clip: T, i: number) => i < max || !clip.libraryId;
+  return { list: all.filter(stays), dropped: all.filter((clip, i) => !stays(clip, i)) };
 }
 
 /** What the one button on a voice error does on Speak. */

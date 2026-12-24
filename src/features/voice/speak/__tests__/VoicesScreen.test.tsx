@@ -5,7 +5,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 
 import type { VoiceEntry, VoiceModelRow, VoiceRuntime } from "../../../../types";
 import { VoiceProvider } from "../../VoiceContext";
-import { VOICE_USE_SETTING } from "../speakLogic";
+import { VOICE_USE_SETTING, spokenLanguages } from "../speakLogic";
 import type { VoiceCatalog } from "../useVoiceCatalog";
 import { ChatCost, VoicesScreen } from "../VoicesScreen";
 
@@ -129,6 +129,19 @@ describe("VoicesScreen as the voice catalogue (D-73 S2, D0142)", () => {
     expect(row(html, "Heart")).not.toContain("Delete the voice");
     expect(row(html, "Ryan")).toContain("first audio 2.4 s (4.1 s cold), 3.51 GB");
     expect(row(html, "Ryan")).toContain("Slow for calls");
+  });
+
+  it("offers each language once, with every voice that speaks it counted under it (SND-18)", () => {
+    const british: VoiceEntry = { ...quick("bf_emma", "Emma", "B-"), language: "en-GB", languageLabel: "British English" };
+    const many: VoiceEntry = { ...voices[7], id: "chatterbox", name: "Chatterbox", language: "auto", languageLabel: "23 languages", model: "cb", models: ["cb"] };
+    const models = [{ key: "cb", installed: true, supported: true, download: { state: "idle" }, capabilities: caps, controls: { languages: ["de", "en", "zh"] } }] as unknown as VoiceModelRow[];
+    const html = render(runtime(), "qwen3:Ryan", { ...catalog, models, voices: [...voices, british, many] });
+    const options = [...html.matchAll(/<option value="(\w*)"[^>]*>([^<]*)</g)].map((match) => [match[1], match[2]]);
+    expect(options).toEqual([["", "All languages"], ["zh", "Chinese"], ["en", "English"], ["de", "German"]]);
+    expect(spokenLanguages(british, models)).toEqual(["en"]);
+    expect(spokenLanguages(many, models)).toEqual(["de", "en", "zh"]);
+    expect(spokenLanguages(many, [])).toBeNull();
+    expect(spokenLanguages(voices[9], models)).toBeNull();
   });
 
   it("writes the same settings keys as before, plus the fallback voice", () => {

@@ -118,9 +118,8 @@ class DiffusersVideoEngine:
         self._loaded_path: str | None = None
         self._loaded_variant_key: str | None = None
         self._device: str | None = None
-        # FU-019 / FU-016: notes accumulated during pipeline load (LoRA
-        # fuse, attention backend). Reset on each load; surfaced via
-        # GeneratedVideo.runtimeNote.
+        # FU-019: what did not load as asked (a LoRA that failed). Reset on
+        # each load; surfaced via GeneratedVideo.runtimeNote.
         self._load_notes: list[str] = []
 
     # ---------- public API ----------
@@ -400,9 +399,8 @@ class DiffusersVideoEngine:
                 )
 
             VIDEO_PROGRESS.set_phase(PHASE_SAVING, message="Saving to gallery")
-            # FU-019 / FU-016: surface per-pipeline load notes (LoRA
-            # fuse, attention backend) on every generated mp4 so the
-            # user sees what was applied. Joined with " · " for a
+            # What differs from what was asked for, never what the engine
+            # always does (that is in the log). Joined with " · " for a
             # single-line UI presentation.
             note_parts = [*self._load_notes, *finalize_notes, *kwarg_notes]
             if cache_note:
@@ -796,7 +794,7 @@ class DiffusersVideoEngine:
                 )
                 sage_note = maybe_apply_sage_attention(pipeline)
                 if sage_note:
-                    self._load_notes.append(sage_note)
+                    _LOG.info("video.attention: %s", sage_note)
             except Exception:
                 pass
 
@@ -838,9 +836,7 @@ class DiffusersVideoEngine:
 
             if lora_repo and lora_file and not distill_active:
                 try:
-                    self._load_notes.append(
-                        fuse_catalog_lora(pipeline, lora_repo, lora_file, lora_scale)
-                    )
+                    _LOG.info("video.lora: %s", fuse_catalog_lora(pipeline, lora_repo, lora_file, lora_scale))
                 except Exception as exc:  # noqa: BLE001 — non-fatal
                     self._load_notes.append(
                         f"LoRA load failed ({type(exc).__name__}: {exc}). "

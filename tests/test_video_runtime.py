@@ -7,8 +7,10 @@ class registry routing, preload/unload lifecycle via monkey-patched seams.
 
 from __future__ import annotations
 
+import sys
 import unittest
-from types import SimpleNamespace
+from dataclasses import replace
+from types import ModuleType, SimpleNamespace
 from typing import Any
 from unittest import mock
 
@@ -464,6 +466,40 @@ class GenerateTests(unittest.TestCase):
                 engine.generate(self._config(seed=1))
         self.assertIn("zero frames", str(raised.exception))
 
+    def test_a_clip_says_only_what_was_changed(self):
+        """VID-18: with the page's own settings there is nothing to say, whatever the engine does inside."""
+        for repo, note in (("Lightricks/LTX-Video", None),
+                           ("Wan-AI/Wan2.1-T2V-1.3B-Diffusers", "Made with 21 frames instead of 24.")):
+            engine = DiffusersVideoEngine()
+            self._install_torch_shim(engine)
+            config = replace(self._config(), repo=repo, guidance=5.0, cfgDecay=True)
+            with mock.patch.object(video_runtime, "_find_missing", return_value=[]), \
+                    mock.patch.object(engine, "_ensure_pipeline", return_value=mock.MagicMock()), \
+                    mock.patch.object(engine, "_invoke_pipeline", return_value=[mock.MagicMock()]), \
+                    mock.patch.object(engine, "_encode_frames_to_mp4", return_value=self.FAKE_BYTES):
+                self.assertEqual(engine.generate(config).runtimeNote, note, repo)
+
+    def test_loading_leaves_a_note_only_for_what_did_not_work(self):
+        """VID-18: SageAttention and the LoRA of a 4-step row are there on every such clip; a LoRA that failed is not."""
+        lora = "LoRA: Kijai/WanVideo_comfy/x.safetensors @ scale 1.000"
+        torch = ModuleType("torch")
+        torch.float32 = "float32"
+        pipeline = SimpleNamespace(to=lambda _device: pipeline)
+        for fused, notes in ((lora, []), (OSError("offline"), ["LoRA load failed (OSError: offline). Pipeline continuing without LoRA."])):
+            engine = DiffusersVideoEngine()
+            with mock.patch.dict(sys.modules, {"torch": torch}), \
+                    mock.patch("backend_service.helpers.hf_local.local_snapshot_path", return_value="/models/wan"), \
+                    mock.patch.object(video_runtime, "validate_local_diffusers_snapshot", return_value=None), \
+                    mock.patch.object(engine, "_detect_device", return_value="cpu"), \
+                    mock.patch.object(engine, "_pipeline_class", return_value=SimpleNamespace(from_pretrained=lambda *_a, **_k: pipeline)), \
+                    mock.patch("backend_service.helpers.attention_backend.maybe_apply_sage_attention", return_value="Attention: SageAttention"), \
+                    mock.patch.object(video_runtime, "fuse_catalog_lora", side_effect=[fused]), \
+                    self.assertLogs("backend_service.video_runtime", "INFO") as logged:
+                engine._ensure_pipeline("Wan-AI/Wan2.1-T2V-1.3B-Diffusers", lora_repo="Kijai/WanVideo_comfy", lora_file="x.safetensors")
+            self.assertEqual(engine._load_notes, notes)
+            self.assertTrue(any("SageAttention" in line for line in logged.output))
+            self.assertEqual(any(lora in line for line in logged.output), fused == lora)
+
     def test_generate_happy_path_returns_generated_video_with_real_metadata(self):
         engine = DiffusersVideoEngine()
         generator_cls = self._install_torch_shim(engine)
@@ -678,8 +714,7 @@ class AlignWanNumFramesTests(unittest.TestCase):
         from backend_service.video_runtime import _align_wan_num_frames
         out, note = _align_wan_num_frames("Wan-AI/Wan2.1-T2V-1.3B-Diffusers", 24)
         self.assertEqual(out, 21)
-        self.assertIsNotNone(note)
-        self.assertIn("21", note or "")
+        self.assertEqual(note, "Made with 21 frames instead of 24.")
 
     def test_wan_already_aligned_emits_no_note(self):
         from backend_service.video_runtime import _align_wan_num_frames
@@ -897,7 +932,7 @@ class FinalizeConfigTests(unittest.TestCase):
         self.assertEqual(cfg.numFrames, 21)
         self.assertEqual(cfg.steps, 40)
         self.assertEqual(cfg.guidance, 6.5)
-        self.assertTrue(any("Aligned" in n for n in notes))
+        self.assertEqual(notes, ["Made with 21 frames instead of 24."])
 
     def test_explicit_scheduler_overrides_model_default(self):
         engine = DiffusersVideoEngine()
@@ -919,22 +954,13 @@ class FinalizeConfigTests(unittest.TestCase):
         ))
         self.assertEqual(cfg.scheduler, "unipc")
 
-    def test_finalize_emits_ltx_auto_tune_note(self):
-        # Phase D: surface the LTX kwarg auto-tune so the user knows why
-        # output matches the Lightricks reference even without new sliders.
+    def test_what_ltx_always_runs_with_goes_to_the_log_and_not_on_the_clip(self):
         engine = DiffusersVideoEngine()
-        _, notes = engine._finalize_config(self._config(fps=24))
-        self.assertTrue(any("LTX-Video auto-tuned" in n for n in notes))
-        self.assertTrue(any("frame_rate=24" in n for n in notes))
-        self.assertTrue(any("decode_timestep=0.05" in n for n in notes))
-
-    def test_finalize_no_ltx_note_for_wan(self):
-        engine = DiffusersVideoEngine()
-        _, notes = engine._finalize_config(self._config(
-            repo="Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
-            numFrames=25,
-        ))
-        self.assertFalse(any("LTX-Video auto-tuned" in n for n in notes))
+        with self.assertLogs("backend_service.video_runtime", "INFO") as logged:
+            _, notes = engine._finalize_config(self._config(fps=24))
+        self.assertEqual(notes, [])
+        self.assertIn("frame_rate=24", logged.output[0])
+        self.assertIn("decode_timestep=0.05", logged.output[0])
 
 
 class CfgDecayTests(unittest.TestCase):
@@ -1002,7 +1028,7 @@ class CfgDecayTests(unittest.TestCase):
         callback(pipeline, 0, None, {})
         self.assertEqual(pipeline.guidance_scale, 1.5)
 
-    def test_finalize_emits_cfg_decay_note(self):
+    def test_the_falling_guidance_goes_to_the_log_and_not_on_the_clip(self):
         from backend_service.video_runtime import DiffusersVideoEngine
         engine = DiffusersVideoEngine()
         cfg = VideoGenerationConfig(
@@ -1019,10 +1045,12 @@ class CfgDecayTests(unittest.TestCase):
             guidance=3.0,
             cfgDecay=True,
         )
-        _, notes = engine._finalize_config(cfg)
-        self.assertTrue(any("CFG decay" in n for n in notes))
+        with self.assertLogs("backend_service.video_runtime", "INFO") as logged:
+            _, notes = engine._finalize_config(cfg)
+        self.assertEqual(notes, [])
+        self.assertTrue(any("CFG decay" in line for line in logged.output))
 
-    def test_finalize_no_cfg_decay_note_when_disabled(self):
+    def test_guidance_that_does_not_fall_is_not_logged_as_falling(self):
         from backend_service.video_runtime import DiffusersVideoEngine
         engine = DiffusersVideoEngine()
         cfg = VideoGenerationConfig(
@@ -1039,8 +1067,9 @@ class CfgDecayTests(unittest.TestCase):
             guidance=3.0,
             cfgDecay=False,
         )
-        _, notes = engine._finalize_config(cfg)
-        self.assertFalse(any("CFG decay" in n for n in notes))
+        with self.assertLogs("backend_service.video_runtime", "INFO") as logged:
+            engine._finalize_config(cfg)
+        self.assertFalse(any("CFG decay" in line for line in logged.output))
 
 
 class BuildPipelineKwargsLtxTests(unittest.TestCase):

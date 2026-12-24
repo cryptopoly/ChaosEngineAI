@@ -16,6 +16,15 @@ from __future__ import annotations
 
 from typing import Any
 
+from backend_service.helpers.said import Said
+
+
+def _smaller(card_gb: int) -> Said:
+    """Where the figures for a smaller NVIDIA card come from; the fit line says it (``fitText`` in library.json)."""
+    article = "an" if card_gb == 8 else "a"
+    return Said(f"the smaller setting it uses on {article} {card_gb} GB card", {"key": "musicSetting", "card": card_gb})
+
+
 # Wording the plan asks for (home-studio.md section 6) plus the authors' own disclaimer, short.
 _ACESTEP_LICENCE: dict[str, Any] = {
     "id": "mit",
@@ -352,16 +361,16 @@ MUSIC_MODEL_FAMILIES: list[dict[str, Any]] = [
                         # the same RTX 4090 with the limits it sets for such a card, so a slower card needs longer;
                         # the 600 s points continue the measured line.
                         "smallerCards": [
-                            {"belowGb": 21.0, "basis": "estimated", "source": "the smaller setting it uses on a 16 GB card",
+                            {"belowGb": 21.0, "basis": "estimated", "source": _smaller(16),
                              "measuredOn": "the smaller setting it uses on a 16 GB card",
                              "wallSecondsAt": [[30, 10.2], [60, 18.0], [180, 49.0], [600, 170.0]],
                              "secondsPer10sAudio": 2.8, "peakGb": 13.0, "idleGb": 13.0, "diskGb": 9.2},
-                            {"belowGb": 12.5, "basis": "estimated", "source": "the smaller setting it uses on a 10 GB card",
+                            {"belowGb": 12.5, "basis": "estimated", "source": _smaller(10),
                              "measuredOn": "the smaller setting it uses on a 10 GB card",
                              "wallSecondsAt": [[30, 12.5], [60, 17.7], [180, 46.6], [600, 160.0]],
                              "secondsPer10sAudio": 2.7, "peakGb": 7.1, "idleGb": 4.5, "diskGb": 9.2, "hostPeakGb": 9.0},
                             # Below 9 GB the models take turns on the card, so every song loads them again.
-                            {"belowGb": 9.0, "basis": "estimated", "source": "the smaller setting it uses on an 8 GB card",
+                            {"belowGb": 9.0, "basis": "estimated", "source": _smaller(8),
                              "measuredOn": "the smaller setting it uses on an 8 GB card",
                              "wallSecondsAt": [[30, 53.5], [60, 57.1], [180, 82.8], [600, 175.0]],
                              "secondsPer10sAudio": 4.6, "peakGb": 4.2, "idleGb": 0.9, "diskGb": 8.6, "hostPeakGb": 9.0},

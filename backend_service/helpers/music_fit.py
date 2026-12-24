@@ -10,8 +10,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from backend_service.helpers.fit import _positive, _unknown, classify_share
+from backend_service.helpers.fit import SENTENCES, _positive, _unknown, classify_share
 from backend_service.helpers.hardware_class import HardwareClass
+from backend_service.helpers.said import beside, said
 
 # A 64 GB Mac reports a total a little under 64 (GiB rounding); allow for it.
 _TOTAL_MEMORY_TOLERANCE_GB = 1.0
@@ -32,30 +33,26 @@ def music_need(variant: dict[str, Any], hardware: HardwareClass) -> tuple[float,
     estimates = variant.get("estimates") or {}
     if hardware.kind == "apple":
         if "apple-silicon" not in platforms:
-            return "This model does not run on Apple Silicon."
+            return said(SENTENCES, "musicNotOnApple")
         peak = _positive(estimates.get("peakGb"))
         if peak is None:
-            return "No memory figure for this model."
+            return said(SENTENCES, "musicNoMemory")
         idle = _positive(estimates.get("idleGb"))
-        idle_text = f" ({idle:.1f} GB idle)" if idle else ""
-        if estimates.get("basis") == "measured":
-            return peak, f"Peak memory {peak:.1f} GB while generating{idle_text}", "measured"
-        return peak, f"Peak memory about {peak:.1f} GB while generating{idle_text} (catalog estimate)", "estimated"
+        basis = "measured" if estimates.get("basis") == "measured" else "estimated"
+        key = f"music{basis.capitalize()}{'Idle' if idle else ''}"
+        return peak, said(SENTENCES, key, gb=peak, idle=idle), basis
     if hardware.kind == "cuda":
         if "cuda" not in platforms:
-            return "This model does not run on an NVIDIA GPU."
+            return said(SENTENCES, "musicNotOnNvidia")
         cuda = cuda_figures(estimates, hardware.usable_gb)
         peak = _positive(cuda.get("peakGb"))
         if peak is None:
-            return "No VRAM figure for this model on an NVIDIA GPU yet."
+            return said(SENTENCES, "musicNoVram")
         if cuda.get("basis") == "measured":
-            return peak, f"Peak VRAM {peak:.1f} GB while generating", "measured"
-        return (
-            peak,
-            f"Peak VRAM about {peak:.0f} GB on an NVIDIA GPU ({cuda.get('source') or 'model card'}; not measured here)",
-            "estimated",
-        )
-    return "Needs Apple Silicon (MLX) or an NVIDIA GPU."
+            return peak, said(SENTENCES, "musicVramMeasured", gb=peak), "measured"
+        source = cuda.get("source")
+        return peak, said(SENTENCES, "musicVramSmaller" if source else "musicVramCard", gb=peak, source=source), "estimated"
+    return said(SENTENCES, "musicNeedsEither")
 
 
 def music_fit(variant: dict[str, Any], hardware: HardwareClass) -> dict[str, Any]:
@@ -66,23 +63,24 @@ def music_fit(variant: dict[str, Any], hardware: HardwareClass) -> dict[str, Any
     need_gb, reason, basis = need
     usable = hardware.usable_gb
     if usable <= 0:
-        return _unknown(hardware, "This machine's usable memory could not be read.")
+        return _unknown(hardware, said(SENTENCES, "memoryNotRead"))
     minimum = _positive(variant.get("minMemoryGb"))
     if hardware.kind == "apple" and minimum and hardware.total_gb + _TOTAL_MEMORY_TOLERANCE_GB < minimum:
         status = "wont-fit"
-        reason = f"Needs a Mac with {minimum:.0f} GB or more. {reason}"
+        reason = said(SENTENCES, "musicBiggerMac", gb=minimum, reason=reason)
     else:
         status = classify_share(need_gb, usable)
         if status == "wont-fit" and basis == "measured" and need_gb <= usable:
             status = "tight"  # a measured peak did run on this kind of machine
     if variant.get("unloadsOthers"):
-        reason += ". Everything else is unloaded first"
+        reason = said(SENTENCES, "musicUnloadsAll", reason=reason)
     fit: dict[str, Any] = {
         "status": status,
         "needGb": round(need_gb, 1),
         "usableGb": round(usable, 1),
         "headroomPct": round((usable - need_gb) / usable * 100),
         "reason": reason,
+        **beside(reason),
         "basis": basis,
     }
     if hardware.kind == "apple" and need_gb > hardware.total_gb:

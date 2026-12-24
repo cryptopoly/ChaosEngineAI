@@ -77,6 +77,13 @@ class PageTextTests(unittest.TestCase):
         self.assertEqual(page_texts("studio", "adviceText"), {line.say["key"]: str(line) for line in lines})
         self.assertEqual(len({line.say["key"] for line in lines}), len(lines), "two sentences share a key")
 
+    def test_the_fit_lines(self):
+        from backend_service.helpers.fit import SENTENCES
+
+        page = page_texts("library", "fitText")
+        page.pop("musicSetting")  # it has "a" or "an" before the size: the catalogue's own function writes it
+        self.assertEqual(page, as_page(SENTENCES))
+
 
 if __name__ == "__main__":
     unittest.main()

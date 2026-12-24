@@ -31,6 +31,7 @@ export function musicVariantToEntry(variant: MusicModelVariant, ctx: MusicEntryC
   const installed = isInstalled(variant);
   const engineModel = variant.engineModel;
   const peak = variant.estimates?.peakGb ?? null;
+  const fit = readVariantFit(variant);
   return {
     id: variant.id,
     area: "music",
@@ -58,10 +59,10 @@ export function musicVariantToEntry(variant: MusicModelVariant, ctx: MusicEntryC
     sizeTitle: variant.sizeNote ?? null,
     memory:
       peak != null
-        ? { label: i18next.t("library:size.peak", { defaultValue: "~{size} peak", size: formatGb(peak) }), title: variant.fit?.reason ?? null, peakGb: peak }
+        ? { label: i18next.t("library:size.peak", { defaultValue: "~{size} peak", size: formatGb(peak) }), title: fit?.reason ?? null, peakGb: peak }
         : null,
     releaseSortKey: "",
-    fit: readVariantFit(variant),
+    fit,
     bestFit: Boolean(family && readBestFitVariantId(family) === variant.id),
     shared: null,
     source: variant,

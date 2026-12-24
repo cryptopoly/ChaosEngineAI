@@ -39,7 +39,7 @@ SYSTEM_MAC_16 = {"platform": "Darwin", "arch": "arm64", "totalMemoryGb": 16.0}
 SYSTEM_MAC_64 = {"platform": "Darwin", "arch": "arm64", "totalMemoryGb": 64.0}
 SYSTEM_PC_24GB_VRAM = {"platform": "Windows", "arch": "AMD64", "totalMemoryGb": 32.0, "gpuVramTotalGb": 24.0}
 
-FIT_KEYS = {"status", "needGb", "usableGb", "headroomPct", "reason", "basis"}
+FIT_KEYS = {"status", "needGb", "usableGb", "headroomPct", "reason", "say", "basis"}
 STATUSES = {"fits", "tight", "wont-fit", "unknown"}
 
 
@@ -326,6 +326,7 @@ class MediaFootprintTests(unittest.TestCase):
         self.assertEqual((medium["status"], medium["usableGb"], medium["slow"]), ("tight", 36.0, True))
         self.assertGreater(medium["headroomPct"], 0)
         self.assertIn("without a graphics card, but slowly", medium["reason"])
+        self.assertEqual((medium["say"]["key"], medium["say"]["reason"]["key"]), ("withoutCard", "peakEstimated"))
         self.assertEqual(variant_fit(chat_variant(sizeGb=27.0), "chat", pc)["status"], "wont-fit")
         self.assertEqual(variant_fit(chat_variant(sizeGb=27.0), "chat", pc)["usableGb"], 28.8)
 
@@ -722,6 +723,7 @@ class CatalogPayloadTests(unittest.TestCase):
                 self.assertIn(fit["status"], STATUSES)
                 self.assertIn(fit["basis"], {"measured", "estimated"})
                 self.assertTrue(fit["reason"])
+                self.assertIn(fit["say"]["key"], fit_mod.SENTENCES, fit["reason"])  # the page words it by this
                 if fit["status"] == "unknown":
                     self.assertIsNone(fit["needGb"])
                 else:

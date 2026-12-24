@@ -79,6 +79,7 @@ from backend_service.helpers.network import behind_proxy, same_token
 from backend_service.helpers.cache import (
     compute_cache_preview as compute_cache_preview_impl,
 )
+from backend_service.helpers.hub_selection import BEFORE_NAME
 from backend_service.helpers.persistence import (
     _load_benchmark_runs as _load_benchmark_runs_impl,
     _load_chat_sessions as _load_chat_sessions_impl,
@@ -97,7 +98,13 @@ from backend_service.media_artifacts import (  # noqa: F401 - routes and tests l
 WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
 APP_STARTED_AT = time.time()
 HF_SNAPSHOT_DOWNLOAD_HELPER = (
-    "import json, sys\n"
+    "import json, os, pathlib, sys, threading, time\n"
+    # A backend that is killed can end nobody: without it nothing follows this download, so it ends itself.
+    "def _end_with(parent):\n"
+    "    while os.getppid() == parent:\n"
+    "        time.sleep(1)\n"
+    "    os._exit(1)\n"
+    "threading.Thread(target=_end_with, args=(os.getppid(),), daemon=True).start()\n"
     "from huggingface_hub import snapshot_download\n"
     + HF_RESUME_PATCH
     + "repo_id = sys.argv[1]\n"
@@ -108,7 +115,10 @@ HF_SNAPSHOT_DOWNLOAD_HELPER = (
     "    kwargs['allow_patterns'] = allow_patterns\n"
     "if len(sys.argv) > 3 and sys.argv[3]:\n"
     "    kwargs['revision'] = sys.argv[3]\n"
-    "snapshot_download(**kwargs)\n"
+    "found = snapshot_download(**kwargs)\n"
+    # The model is whole, so what was here before it matters no more, also when the backend does not get to see that.
+    "if os.environ.get('CHAOSENGINE_DOWNLOAD_OF') == repo_id:\n"
+    f"    (pathlib.Path(found).parents[1] / {BEFORE_NAME!r}).unlink(missing_ok=True)\n"
 )
 DEFAULT_PORT = int(os.getenv("CHAOSENGINE_PORT", "8876"))
 DEFAULT_HOST = os.getenv("CHAOSENGINE_HOST", "127.0.0.1")

@@ -402,6 +402,56 @@ class DeleteTests(unittest.TestCase):
             self._begin(spawned=True, ends="completed")
         self.assertFalse((folder / hub_selection.BEFORE_NAME).exists())
 
+    # -- a download that ends while the person stops it ----------------------------------------------------------
+
+    def test_a_cancel_that_comes_after_the_end_deletes_no_whole_model(self) -> None:
+        """The question "Delete the unfinished download?" stood open meanwhile, or the page had not heard of the end."""
+        pages = {"models": REPO, "images": REPO, "video": "city96/LTX-Video-gguf", "music": "ACE-Step/Ace-Step1.5"}
+        for route, repo in pages.items():
+            for known in ("completed", None):
+                for by_path in (False, True) if route == "models" else (False,):
+                    with self.subTest(route=route, known=known, by_path=by_path):
+                        folder = self.hub / f"models--{repo.replace('/', '--')}"
+                        weights = _put(folder / "snapshots" / "rev" / "model.safetensors")
+                        self.state._downloads.clear()
+                        if known:
+                            self.state._downloads[repo] = {"repo": repo, "state": known, "folder": str(folder), "hadModel": False, "hadVersions": []}
+                        what = ({"path": str(folder)} if by_path else {}) if route == "models" else {"downloadOnly": True}
+                        self.assertEqual(self._ask(route, repo=repo, **what).status_code, 200)
+                        self.assertTrue(weights.exists())
+                        self.assertEqual(self.state.download_status(), [])
+
+    def test_a_pause_or_cancel_in_the_moment_of_the_end_leaves_a_whole_model(self) -> None:
+        """The download process ended well, and the app looks only twice a second."""
+        for paused in (True, False):
+            with self.subTest(paused=paused):
+                weights = _put(self.hub / NAME / "snapshots" / "rev" / "model.safetensors")
+                self._known("downloading", folder=str(self.hub / NAME), hadModel=False, hadRevision=None, hadVersions=[])
+                self.state._download_processes[REPO] = mock.Mock(poll=mock.Mock(return_value=0))
+                if paused:
+                    self.state.cancel_download(REPO)
+                    self.state._download_processes.clear()
+                    self.assertIsNone(hub_selection.read_before(self.hub / NAME))
+                self._ask()
+                self.assertTrue(weights.exists())
+
+    def test_a_pause_notes_what_was_here_before_unless_the_model_itself_is_whole(self) -> None:
+        folder = _put(self.hub / NAME / "blobs" / "new.1.incomplete").parents[1]
+        for whole in (False, True):
+            with self.subTest(whole=whole):
+                hub_selection.forget_before(folder)
+                self._known("downloading", folder=str(folder), hadModel=False, hadRevision=None, hadVersions=[], modelWhole=whole)
+                self.state.cancel_download(REPO)
+                self.assertEqual(hub_selection.read_before(folder) is None, whole)
+
+    @unittest.skipIf(os.name == "nt" or not hasattr(os, "geteuid") or os.geteuid() == 0, "needs a folder that refuses this account")
+    def test_a_folder_that_cannot_be_written_is_a_failed_download_with_its_reason(self) -> None:
+        folder = _put(self.hub / NAME / "snapshots" / "rev" / "model.safetensors").parents[2]
+        folder.chmod(0o555)
+        self.addCleanup(folder.chmod, 0o755)
+        self._begin()
+        self.assertIn(f"The app cannot write to {folder}: ", self.state._downloads[REPO]["error"])
+
     def test_every_version_that_was_begun_since_goes(self) -> None:
         """The author published twice meanwhile, or the row is fetched by commit and ``refs/main`` stays."""
         for opened, before in (("newest", "old"), ("old", "old"), ("newest", None)):

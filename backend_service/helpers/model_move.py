@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from backend_service.helpers.hf_cache_paths import hub_dir_for_home
+from backend_service.helpers.hub_selection import BEFORE_NAME
 from backend_service.helpers.persistence import write_json_atomic
 from backend_service.helpers.atomic_file import when_free
 
@@ -223,6 +224,9 @@ def _move(job: MoveJob, source: Path, home: Path, dest: Path, linked_from: list[
 
     job.phase, job.message, job.currentEntry = "verifying", "Checking the copies", None
     _verify(old, new, plan, links)
+    for name in names:  # copied by a move that stopped, and the download it speaks of has ended since
+        if os.path.join(name, BEFORE_NAME) not in plan:
+            Path(new, name, BEFORE_NAME).unlink(missing_ok=True)
 
     with _LOCK:  # from here on a cancel is refused
         _raise_if_cancelled()

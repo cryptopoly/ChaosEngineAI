@@ -227,9 +227,7 @@ def _start_reserved(
     # Where it writes. A copy that turns up in another model folder meanwhile (a drive that is connected later) is not
     # this download's, and nor is a model that was complete here before: deleting the download leaves both.
     folder = str(_hf_repo_cache_dir(repo))
-    with state._lock:
-        known = state._downloads.get(repo) or {}
-    had = (_said_before(known) if known.get("folder") == folder else None) or _had_before(Path(folder))
+    had = _had_before(Path(folder))
     pick = hub_selection.read_note(Path(folder))
     if model_file and pick and pick["file"] != model_file and (
         hub_selection.finished_in_newer(Path(folder), pick, had["hadVersions"] if had["hadModel"] else [])
@@ -376,9 +374,12 @@ def _start_reserved(
     with state._lock:
         if _stopped():
             return _stopped_record()
-        if selection is not None:
-            hub_selection.write(repo, selection)
-        hub_selection.write_before(Path(folder), had)  # a restart forgets the record
+        try:
+            if selection is not None:
+                hub_selection.write(repo, selection)
+            hub_selection.write_before(Path(folder), had)  # a restart forgets the record
+        except OSError as exc:
+            return _failed(f"The app cannot write to {folder}: {exc.strerror or exc}")
         state._downloads[repo] = record
     state.add_log(
         "library",
@@ -433,7 +434,10 @@ def _start_reserved(
                     while process.poll() is None and not _stopped():
                         _note_before()
                         time.sleep(0.5)
-                _note_before()
+                if process.poll() == 0 and fetch_repo == repo:
+                    _is_whole()
+                else:
+                    _note_before()
                 if _stopped():
                     stop_process(process, wait_s=KILL_AFTER_S)
                     return None
@@ -453,6 +457,15 @@ def _start_reserved(
             with state._lock, suppress(OSError):
                 if not noted and state._download_tokens.get(repo) == download_token:
                     noted = hub_selection.write_before(Path(folder), had)
+
+        def _is_whole() -> None:
+            """The model itself is here: what was before it matters no more."""
+            nonlocal noted
+            with state._lock, suppress(OSError):
+                if state._download_tokens.get(repo) == download_token:
+                    noted = True
+                    hub_selection.forget_before(Path(folder))
+                    state._downloads.get(repo, {})["modelWhole"] = True  # what may come now are files of other repos
 
         def _mark_paused() -> None:
             downloaded_gb_local = _bytes_to_gb(_scoped_downloaded_bytes())
@@ -484,6 +497,7 @@ def _start_reserved(
             # cache tree we use for progress tracking, which makes large repos
             # look permanently stuck at 0-1% in the UI.
             env["HF_HUB_DISABLE_XET"] = "1"
+            env["CHAOSENGINE_DOWNLOAD_OF"] = repo
             temp_log = tempfile.NamedTemporaryFile(
                 prefix="chaosengine-download-",
                 suffix=".log",
@@ -538,10 +552,6 @@ def _start_reserved(
                 raise RuntimeError(
                     _read_text_tail(process_log_path) or f"snapshot_download exited with status {returncode}"
                 )
-
-            noted = True
-            with suppress(OSError):
-                hub_selection.forget_before(Path(folder))  # it is whole: what was before matters no more
 
             # Files other repos publish for this model (the Nemotron 3.5 Bolt
             # DFlash drafter, Iris-3B's text encoder) ride along, so the first
@@ -783,6 +793,11 @@ def unload_repo_from_runtimes(
                 pass
 
 
+def _ended_well(process: subprocess.Popen[str] | None) -> bool:
+    """Whether the model is whole although its download was not seen to end: that is looked at twice a second."""
+    return process is not None and process.poll() == 0
+
+
 def cancel_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
     from backend_service.helpers.huggingface import _hf_repo_downloaded_bytes
 
@@ -815,6 +830,13 @@ def cancel_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
         current["state"] = "cancelled"
         current["error"] = None
         current.pop("retrying", None)
+        said, folder = _said_before(current), current.get("folder")
+        if _ended_well(process):
+            for word in said or ():
+                current.pop(word, None)
+        elif said and folder and not current.get("modelWhole"):  # its worker may not have come to it yet
+            with suppress(OSError):
+                hub_selection.write_before(Path(folder), said)
         current["downloadedGb"] = downloaded_gb
         total = current.get("totalGb")
         if isinstance(total, (int, float)) and total > 0:
@@ -929,8 +951,8 @@ def delete_download(
         begun = None if record is None or record.get("state") == "completed" else dict(record)
     here = _hf_repo_cache_dir(repo)
     began_in = Path(begun.get("folder") or here) if begun else None
-    if record is None and keep_complete and path is None and hub_selection.read_before(here):
-        began_in = here  # the app ended meanwhile, and only the files say that a download is not finished
+    if keep_complete and began_in is None:
+        began_in = Path(path or here)  # it ended meanwhile, or the app did: only the files say whether it is finished
     repo_cache_dir = _removable_dir(repo, path or began_in)
     with state._lock:
         current = state._downloads.get(repo)
@@ -940,7 +962,8 @@ def delete_download(
 
     stop_process(process, wait_s=KILL_AFTER_S)
 
-    had = (_said_before(begun) or _had_before(began_in)) if keep_complete and began_in else {}
+    said = None if _ended_well(process) else _said_before(begun)
+    had = (said or _had_before(began_in)) if keep_complete and began_in else {}
     complete = began_in.resolve() if had.get("hadModel") else None  # before this download began to write into it
     unfinished = _unfinished_copy(repo, complete) if complete and not path else None
     if unfinished is not None:

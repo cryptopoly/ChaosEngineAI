@@ -16,7 +16,7 @@ from pathlib import Path
 from unittest import mock
 
 from backend_service import voice_clone
-from backend_service.helpers import download_retry
+from backend_service.helpers import download_retry, hub_selection
 from backend_service.state import ChaosEngineState, downloads
 from backend_service.state.downloads import stop_downloads
 
@@ -205,6 +205,40 @@ class RetryTests(unittest.TestCase):
         self.assertEqual(before.read_bytes(), b"the person's own")
         self.assertEqual(partial_bytes(self.cache), 0)
         self.assertEqual(self.state._downloads, {})
+
+    def test_the_download_process_itself_takes_away_the_word_of_before_when_the_model_is_whole(self) -> None:
+        """The backend may be gone by then. The files of another repo are not all of that one."""
+        folder = self.cache / "models--acme--Tiny-Chat"
+        folder.mkdir(parents=True)
+        for model, left in (("acme/Another", True), (REPO, False)):
+            hub_selection.write_before(folder, {"hadModel": False, "hadRevision": None, "hadVersions": []})
+            process = downloads._spawn_snapshot_download(REPO, {**os.environ, "CHAOSENGINE_DOWNLOAD_OF": model}, None)
+            self.assertEqual(process.wait(60), 0)
+            self.assertEqual((folder / hub_selection.BEFORE_NAME).exists(), left)
+
+    @unittest.skipIf(os.name == "nt", "the desktop app ends the processes of a killed backend there")
+    def test_a_download_does_not_go_on_without_its_backend(self) -> None:
+        self.hub.hold_after = 40 * MB
+        backend = ("import os, subprocess, time; from backend_service.state._helpers import _spawn_snapshot_download as start; "
+                   f"print(start({REPO!r}, dict(os.environ), subprocess.DEVNULL).pid, flush=True); time.sleep(600)")
+        env = {**os.environ, "HF_HUB_DOWNLOAD_TIMEOUT": "600"}  # else it ends by itself when the Hub is silent
+        with subprocess.Popen([sys.executable, "-c", backend], stdout=subprocess.PIPE, text=True, env=env) as killed:
+            self.addCleanup(killed.kill)
+            pid = int(killed.stdout.readline())
+            self._wait(lambda: partial_bytes(self.cache) >= 40 * MB, "the first part")
+            killed.kill()
+
+        def ended() -> bool:
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                return True
+            return False
+
+        gone = wait_for(ended)
+        if not gone:
+            os.kill(pid, 9)
+        self.assertTrue(gone, "the download goes on")
 
     def test_the_backend_takes_its_download_processes_along(self) -> None:
         self.hub.hold_after = 40 * MB

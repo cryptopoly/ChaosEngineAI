@@ -11,6 +11,7 @@ const answer = (job: unknown, elapsedSeconds = 0) => ({ progress: { active: true
 
 function deps(path = "") {
   return {
+    showFinished: true,
     conversionDraft: { modelRef: "", path, hfRepo: "", outputPath: "", quantize: true, qBits: 4, qGroupSize: 64, dtype: "float16", measureQuality: true },
     setConversionDraft: vi.fn(), setError: vi.fn(), setConversionStartedAt: vi.fn(), setConversionError: vi.fn(),
     setShowConversionModal: vi.fn(), setLastConversion: vi.fn(), refreshWorkspace: vi.fn(async () => undefined), activeChatId: "",
@@ -57,7 +58,7 @@ describe("followRunningConversion (MS-15)", () => {
     }
   });
 
-  it("shows the result of one that ended meanwhile, unless another source is picked already", async () => {
+  it("shows the result of one that ended meanwhile, unless another source is picked already or the window had it", async () => {
     status.mockResolvedValue(answer({ request: REQUEST, conversion: RESULT, error: null }));
     const page = deps();
     await followRunningConversion(page);
@@ -66,6 +67,9 @@ describe("followRunningConversion (MS-15)", () => {
     const picked = deps("/models/Other");
     await followRunningConversion(picked);
     expect(picked.setLastConversion).not.toHaveBeenCalled();
+    const again = { ...deps(), showFinished: false };
+    await followRunningConversion(again);
+    expect(again.setLastConversion).not.toHaveBeenCalled();
   });
 
   it("does nothing when nothing was converted or the backend does not answer", async () => {

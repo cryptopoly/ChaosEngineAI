@@ -1,6 +1,7 @@
 import { chmodSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { APIRequestContext, Page, Route } from "@playwright/test";
+import { MAC_LIBRARY } from "./chatMocks";
 import { test, expect } from "./fixtures";
 import { API_BASE, answerAppConfirm, goTo, openApp, openTab, primaryNav, RUN_HOME, SHOTS_DIR, TOKEN } from "./helpers";
 
@@ -223,6 +224,30 @@ test("MS-15: a conversion that runs is shown again after a reload, with Cancel, 
   expect(cancels).toBe(1);
   await failed.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("MS-15: the result of a conversion that ended meanwhile is shown once, not again after Clear", async ({ page }) => {
+  await macThatConverts(page);
+  await patchWorkspace(page, (body) => { body.library = MAC_LIBRARY; body.libraryStatus = "ready"; });
+  const conversion = { sourceLabel: "Mock-Model-4B", sourcePath: JOB.request.path, sourceFormat: "Transformers", outputPath: "/mock/out/Mock-Model-4B-mlx" };
+  await page.route("**/api/models/convert/progress", (route) => route.fulfill({ json: { progress: progress(false), job: { ...JOB, conversion } } }));
+  const other = MAC_LIBRARY[2];
+  await page.route("**/api/models/list-weights*", (route) => route.fulfill({
+    json: { path: other.path, format: "GGUF", files: [{ name: "a.gguf", path: `${other.path}/a.gguf`, sizeGb: 2, role: "main" }], broken: false, brokenReason: null },
+  }));
+  await goTo(page, "Tools", "Conversion");
+  const result = page.getByText(conversion.outputPath);
+  await expect(result.first()).toBeVisible();
+  await page.getByRole("button", { name: "Select a model to convert..." }).click();
+  await page.getByRole("dialog").getByText(other.name).first().click();
+  await expect(result).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await openTab(page, "Chat", "Chat");
+  const asked = page.waitForResponse("**/api/models/convert/progress");
+  await openTab(page, "Tools", "Conversion");
+  await asked;
+  await expect(page.getByRole("heading", { name: "Choose a source" }).first()).toBeVisible();
+  await expect(result).toHaveCount(0);
 });
 
 test("MS-20: without a model to convert the page leads to Chat Models", async ({ page }) => {

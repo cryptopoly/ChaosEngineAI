@@ -161,6 +161,8 @@ export async function performConvertModel(deps: {
  * Its dialog comes back with Cancel, and then with the result. Answers when there is nothing (more) to follow.
  */
 export async function followRunningConversion(deps: {
+  /** Also the result of one that has ended. */
+  showFinished: boolean;
   conversionDraft: ConversionDraft;
   setConversionDraft: (draft: ConversionDraft) => void;
   setError: (msg: string | null) => void;
@@ -176,7 +178,7 @@ export async function followRunningConversion(deps: {
   const { request, conversion, error } = status.job;
   if (conversion || error) {
     // It ended while no window waited for it. A source picked meanwhile keeps its own figures.
-    if (conversion && !deps.conversionDraft.path) deps.setLastConversion(conversion);
+    if (conversion && deps.showFinished && !deps.conversionDraft.path) deps.setLastConversion(conversion);
     return;
   }
   deps.setConversionDraft({

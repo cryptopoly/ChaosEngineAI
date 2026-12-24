@@ -96,7 +96,8 @@ export function smallestFitBytes(detail: HubRepoDetail | null | undefined): numb
 /** Whether this machine can run the repo: its format first, then, once its sizes are known, their fit. */
 export function runsHere(model: HubModel, detail: HubRepoDetail | null | undefined, host: HubHost): boolean {
   if (model.format === "MLX" && !host.appleSilicon) return false;
-  if (model.format === "Transformers" && !host.nvidia) return false;
+  // On a Mac the MLX engine loads many of these; which ones the repository's own answer says.
+  if (model.format === "Transformers" && !host.nvidia && !host.appleSilicon) return false;
   if (model.format === "Other") return false;
   if (!detail || detail.error) return true;
   if (detail.quants.length === 0 && !detail.whole) return false;

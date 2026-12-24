@@ -128,6 +128,8 @@ def shape_result(model: dict[str, Any]) -> dict[str, Any] | None:
         (tag.split(":", 1)[1] for tag in tags if tag.startswith("license:")), None,
     )
     owner, name = repo.split("/", 1)
+    config = model.get("config") if isinstance(model.get("config"), dict) else {}
+    quantized = config.get("quantization_config") if isinstance(config.get("quantization_config"), dict) else {}
     total = gguf.get("total")
     context = gguf.get("context_length")
     return {
@@ -147,6 +149,9 @@ def shape_result(model: dict[str, Any]) -> dict[str, Any] | None:
         "baseModel": base,
         "license": str(license_value) if license_value else None,
         "architecture": gguf.get("architecture") or None,
+        # Only in the record of one repo: what its config.json says of the model and of how its weights are stored.
+        "modelType": str(config.get("model_type") or "") or None,
+        "quantMethod": str(quantized.get("quant_method") or quantized.get("quant_algo") or "") or None,
         "contextLength": int(context) if isinstance(context, int) and context > 0 else None,
         # The Hub reads one file of a repo, which may be a drafter or adapter: a tiny count says nothing.
         "paramsB": round(total / 1e9, 1) if isinstance(total, (int, float)) and total >= 1e8 else None,

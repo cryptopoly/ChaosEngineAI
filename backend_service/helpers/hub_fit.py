@@ -6,6 +6,7 @@ they are known to be large (Qwen4's per-layer n-gram table), so a repo and its c
 """
 from __future__ import annotations
 
+import ast
 import re
 from pathlib import Path
 from typing import Any
@@ -61,6 +62,30 @@ def _snapshot(repo: str) -> Path | None:
     return Path(found) if found else None
 
 
+def _mlx_loads(model_type: str) -> bool:
+    """Whether the Mac engine knows this architecture: from mlx-lm, one of ours, or one it loads through mlx-vlm."""
+    from backend_service import mlx_models
+    from backend_service.helpers.module_files import module_spec
+
+    if module_spec("mlx_lm") is None:  # not there to be asked: as the catalogue, which says a Mac runs its rows
+        return True
+    utils = module_spec("mlx_lm.utils")
+    names = {}
+    try:
+        # mlx-lm loads some under the name of another ("mistral" as "llama"); the table is read, not imported.
+        source = Path(str(utils.origin)).read_text(encoding="utf-8") if utils else ""
+        found = re.search(r"^MODEL_REMAPPING = (\{.*?^\})", source, re.MULTILINE | re.DOTALL)
+        names = ast.literal_eval(found.group(1)) if found else {}
+    except (OSError, SyntaxError, ValueError):
+        pass
+    name = str(names.get(model_type, model_type))
+    return bool(model_type) and (
+        mlx_models._mlx_lm_ships(name)
+        or model_type in mlx_models._VENDORED
+        or (model_type in mlx_models._VLM_ONLY_MODEL_TYPES and mlx_models._mlx_vlm_ships(model_type))
+    )
+
+
 class _Model:
     """What is known about the model a repo holds, shared by all its sizes."""
 
@@ -77,15 +102,29 @@ class _Model:
         self.max_context = known.get("maxContext") or info.get("contextLength")
         self.host_gb = max((float(row.get("hostEmbeddingGb") or 0) for row in kin), default=0.0)
         self.kin_repos = [str(row.get("repo") or "") for row in kin]
+        self.model_type = str(info.get("modelType") or "")
+        self.quant_method = info.get("quantMethod")
 
-    def variant(self, file_format: str, label: str, size_bytes: int, file: str | None) -> dict[str, Any]:
+    def _safetensors_engine(self, hardware: Any) -> str:
+        """The engine for a repo in Transformers format. A Mac loads one through mlx-lm, as the catalogue says of its
+        rows, unless the weights are packed for NVIDIA (FP8, AWQ) or mlx-lm does not know the model (MS-07)."""
+        if hardware.kind != "apple":
+            return "vllm"
+        if self.rows:
+            return str(self.rows[0].get("backend") or "mlx")
+        return "mlx" if not self.quant_method and _mlx_loads(self.model_type) else "vllm"
+
+    def variant(
+        self, file_format: str, label: str, size_bytes: int, file: str | None, hardware: Any = None,
+    ) -> dict[str, Any]:
         row = {
             "id": f"{self.repo}:{file or label}",
             "repo": self.repo,
             "name": self.repo.split("/", 1)[-1],
             "format": file_format,
             # The engine that would run it, which is what says whether this machine can.
-            "backend": {"GGUF": "llama.cpp", "MLX": "mlx", "Transformers": "vllm"}.get(file_format),
+            "backend": self._safetensors_engine(hardware) if file_format == "Transformers" and hardware is not None
+            else {"GGUF": "llama.cpp", "MLX": "mlx"}.get(file_format),
             "quantization": label,
             "sizeGb": size_bytes / _GB,
             "paramsB": self.params_b,
@@ -151,7 +190,7 @@ def whole_repo_fit(repo: str, file_format: str, size_bytes: int, info: dict[str,
     """Fit of a repo that is downloaded as a whole (MLX, safetensors)."""
     model = _Model(repo, info)
     label = "4-bit" if re.search(r"4.?bit", repo, re.IGNORECASE) else "8-bit" if re.search(r"8.?bit", repo, re.IGNORECASE) else ""
-    return variant_fit(model.variant(file_format, label, size_bytes, None), "chat", hardware)
+    return variant_fit(model.variant(file_format, label, size_bytes, None, hardware), "chat", hardware)
 
 
 def best_quant(quants: list[dict[str, Any]], fits: list[dict[str, Any]]) -> str | None:

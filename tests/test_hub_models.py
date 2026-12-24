@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import importlib.machinery
+import importlib.util
 import io
 import json
 import os
@@ -13,7 +15,7 @@ from unittest import mock
 
 from backend_service.helpers import hub_api, hub_search, hub_selection
 from backend_service.helpers.hardware_class import HardwareClass
-from backend_service.helpers.hub_fit import best_quant, quant_fits
+from backend_service.helpers.hub_fit import best_quant, quant_fits, whole_repo_fit
 from backend_service.helpers.hub_quants import default_quant, group_quants, quant_label, selection_files
 from backend_service.helpers.hub_readme import readme_markdown
 from backend_service.helpers.discovery import _snapshot_has_complete_weights
@@ -258,6 +260,53 @@ class FitTests(unittest.TestCase):
         self.assertNotEqual(by_file["Qwen4-35B-A3B-Q4_K_S.gguf"]["basis"], "measured")
 
 
+class TransformersOnAMacTests(unittest.TestCase):
+    """MS-07: the same model was "Best fit" in the catalogue and "Not for this machine" in search."""
+
+    MAC = HardwareClass(kind="apple", bucket="apple-64", label="Apple Silicon, 64 GB", total_gb=64.0, usable_gb=48.0)
+    CARD = FitTests.CARD
+
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.engine = Path(folder.name) / "mlx_lm"
+        (self.engine / "models").mkdir(parents=True)
+        (self.engine / "__init__.py").write_text("raise RuntimeError('looked at, never run')")
+        (self.engine / "utils.py").write_text('MODEL_REMAPPING = {\n    "tiny_old": "tiny",  # same parts\n}\n')
+        (self.engine / "models" / "tiny.py").write_text("")
+
+    def _fit(self, repo: str, hardware: HardwareClass, **config: object) -> str:
+        info = hub_search.shape_result({
+            "id": repo, "tags": ["transformers", "safetensors"], "pipeline_tag": "text-generation", "config": config,
+        })
+        spec = importlib.machinery.ModuleSpec("mlx_lm", None, is_package=True)
+        spec.submodule_search_locations = [str(self.engine)]
+        real = importlib.util.find_spec
+        with mock.patch.object(
+            importlib.util, "find_spec", lambda name, *rest: spec if name == "mlx_lm" else real(name, *rest),
+        ):
+            return whole_repo_fit(repo, "Transformers", 4 * GB, info, hardware)["status"]
+
+    def test_a_model_the_mac_engine_knows_is_judged_as_mlx(self) -> None:
+        for model_type in ("tiny", "tiny_old", "kolibri1"):
+            with self.subTest(model_type=model_type):
+                self.assertEqual(self._fit("a/Tiny", self.MAC, model_type=model_type), "fits")
+
+    def test_one_it_cannot_load_still_needs_an_nvidia_gpu(self) -> None:
+        self.assertEqual(self._fit("a/Other", self.MAC, model_type="other"), "unknown")
+        self.assertEqual(self._fit("a/Other", self.MAC), "unknown")
+        self.assertEqual(
+            self._fit("a/Tiny-FP8", self.MAC, model_type="tiny", quantization_config={"quant_method": "fp8"}),
+            "unknown",
+        )
+
+    def test_a_catalogue_row_is_judged_as_the_catalogue_judges_it(self) -> None:
+        self.assertEqual(self._fit("Qwen/Qwen2.5-7B-Instruct", self.MAC, model_type="other"), "fits")
+
+    def test_an_nvidia_computer_uses_its_own_engine(self) -> None:
+        self.assertEqual(self._fit("a/Other", self.CARD, model_type="other"), "fits")
+
+
 class _SelectionCase(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
@@ -310,7 +359,7 @@ class SelectionTests(_SelectionCase):
         with self.hub():
             with self.assertRaises(hub_selection.SelectionError):
                 hub_selection.plan(REPO, "../secret.gguf")
-        with self.hub(allFiles=[], warning="unavailable"):
+        with self.hub(allFiles=[], warning="unknown"):
             with self.assertRaises(hub_selection.SelectionError):
                 hub_selection.plan(REPO)
             with self.assertRaises(hub_selection.SelectionError):

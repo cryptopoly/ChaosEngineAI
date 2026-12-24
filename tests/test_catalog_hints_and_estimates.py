@@ -64,6 +64,41 @@ class LicenceWordingTests(unittest.TestCase):
         self.assertNotIn("LTX-2 community licence", row["note"])
 
 
+class ChatRowNameTests(unittest.TestCase):
+    """FS-06: "24 GB card" stood in the name of rows recommended to people with other cards; it is in the note now."""
+
+    OLD_NAMES = {
+        "Ternary Bonsai 2 27B GGUF (Q2_0, 24 GB card)": "prism-ml/Ternary-Bonsai-2-27B-gguf",
+        "Ternary Bonsai 2.5 27B GGUF (Q2_0, 24 GB card)": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+        "Qwen3.6 35B A3B GGUF (ggml-org Q4_K_M, 24 GB card)": "ggml-org/Qwen3.6-35B-A3B-GGUF",
+        "Qwen3.6 35B A3B MTP GGUF (UD-IQ4_XS, 24 GB card)": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+        "Nemotron 3.5 Lightning GGUF Q4_0 (24 GB card)": "bartowski/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+    }
+
+    def test_no_name_says_which_card_it_is_for(self) -> None:
+        names = [v["name"] for f in TEXT_MODEL_FAMILIES for v in f["variants"]]
+        self.assertEqual([name for name in names if "GB card" in name], [])
+        self.assertEqual(len(names), len(set(names)))
+        for row_id in self.OLD_NAMES.values():
+            self.assertIn("24 GB card", _row(TEXT_MODEL_FAMILIES, row_id)["note"])
+
+    def test_a_saved_choice_under_the_old_name_still_finds_its_row(self) -> None:
+        from backend_service.state import ChaosEngineState
+
+        for name, row_id in self.OLD_NAMES.items():
+            self.assertEqual(ChaosEngineState._find_catalog_entry(mock.Mock(), name)["id"], row_id)
+            self.assertNotEqual(_row(TEXT_MODEL_FAMILIES, row_id)["name"], name)
+
+
+class QuickTryTests(unittest.TestCase):
+    def test_a_mac_and_a_pc_each_have_a_small_model_for_a_quick_try(self) -> None:
+        rows = [v for f in TEXT_MODEL_FAMILIES for v in f["variants"] if v.get("quickTry")]
+        self.assertEqual([v["backend"] for v in rows], ["mlx", "llama.cpp"])
+        for row in rows:
+            self.assertLess(row["sizeGb"], 2.0)
+            self.assertEqual(row["launchMode"], "direct")
+
+
 class McpLicenceHintTests(unittest.TestCase):
     def test_hints_read_the_licence_object(self) -> None:
         family = {"badges": [], "description": ""}

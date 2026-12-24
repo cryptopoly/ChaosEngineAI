@@ -25,6 +25,12 @@ _CATALOG_REF_ALIASES = {
     # The non-it MLX Gemma variant lacks a chat template and is a poor default
     # for the chat picker. Resolve old saved refs to the instruct checkpoint.
     "mlx-community/gemma-4-26b-a4b-5bit": "mlx-community/gemma-4-26b-a4b-it-5bit",
+    # Names that carried the card size until v0.10.0: a saved choice or a program may still ask by them.
+    "Ternary Bonsai 2 27B GGUF (Q2_0, 24 GB card)": "prism-ml/Ternary-Bonsai-2-27B-gguf",
+    "Ternary Bonsai 2.5 27B GGUF (Q2_0, 24 GB card)": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+    "Qwen3.6 35B A3B GGUF (ggml-org Q4_K_M, 24 GB card)": "ggml-org/Qwen3.6-35B-A3B-GGUF",
+    "Qwen3.6 35B A3B MTP GGUF (UD-IQ4_XS, 24 GB card)": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+    "Nemotron 3.5 Lightning GGUF Q4_0 (24 GB card)": "bartowski/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
 }
 
 

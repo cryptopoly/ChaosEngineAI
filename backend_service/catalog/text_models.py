@@ -774,7 +774,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "format": "MLX",
                 "quantization": "2-bit (ternary)",
                 "capabilities": ["reasoning", "coding", "tool-use", "vision"],
-                "note": "Ternary Qwen3.6-27B as standard MLX 2-bit — stock mlx-lm. About 8 GB peak; fits a 16 GB Mac.",
+                "note": "Ternary Qwen3.6-27B as standard MLX 2-bit — stock mlx-lm.",
                 "contextWindow": "262K",
                 "launchMode": "direct",
                 "backend": "mlx",
@@ -842,7 +842,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 # FU-269: the card says stock llama.cpp reads Q2_0 from b11556; loaded and decoded on b12441 CUDA.
                 "id": "prism-ml/Ternary-Bonsai-2-27B-gguf",
                 "licence": licences.APACHE_2_0,
-                "name": "Ternary Bonsai 2 27B GGUF (Q2_0, 24 GB card)",
+                "name": "Ternary Bonsai 2 27B GGUF (Q2_0)",
                 "repo": "prism-ml/Ternary-Bonsai-2-27B-gguf",
                 "link": "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf",
                 "paramsB": 27.0,
@@ -856,7 +856,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "note": (
                     (
                         "Qwen3.8-based ternary 27B at 7.6 GB (+0.9 GB mmproj for vision), on stock llama.cpp: no fork needed "
-                        "for Q2_0. 8.2 GB of VRAM at 8,192 context for text, about 13.8 GB with the vision projector loaded. "
+                        "for Q2_0. On a 24 GB card it takes 8.2 GB at 8,192 context for text, about 13.8 GB with the vision projector. "
                         "The repo's PQ2_0 and PTQ1_0 files need PrismML's fork and are not offered."
                     )
                 ),
@@ -871,7 +871,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 # PrismML's fork and are not offered, and the ``-mtp`` files are separate full models, not sidecars.
                 "id": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
                 "licence": licences.APACHE_2_0,
-                "name": "Ternary Bonsai 2.5 27B GGUF (Q2_0, 24 GB card)",
+                "name": "Ternary Bonsai 2.5 27B GGUF (Q2_0)",
                 "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
                 "link": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
                 "paramsB": 27.4,
@@ -887,7 +887,8 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                     (
                         "Qwen3.8-based ternary 27B tuned for agents and tool calls, 7.7 GB (+0.6 GB mmproj for vision), on "
                         "upstream llama.cpp b11556 or newer: an older build loads it without a warning and answers with "
-                        "garbage. Reasoning effort is low or medium; its template refuses high."
+                        "garbage. On a 24 GB card it takes 8.9 GB at 8,192 context with vision. Reasoning effort is low or "
+                        "medium; its template refuses high."
                     )
                 ),
                 "contextWindow": "262K",
@@ -1212,7 +1213,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
             {
                 "id": "ggml-org/Qwen3.6-35B-A3B-GGUF",
                 "licence": licences.APACHE_2_0,
-                "name": "Qwen3.6 35B A3B GGUF (ggml-org Q4_K_M, 24 GB card)",
+                "name": "Qwen3.6 35B A3B GGUF (ggml-org Q4_K_M)",
                 "repo": "ggml-org/Qwen3.6-35B-A3B-GGUF",
                 "link": "https://huggingface.co/ggml-org/Qwen3.6-35B-A3B-GGUF",
                 "paramsB": 35.0,
@@ -1239,7 +1240,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
             {
                 "id": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
                 "licence": licences.APACHE_2_0,
-                "name": "Qwen3.6 35B A3B MTP GGUF (UD-IQ4_XS, 24 GB card)",
+                "name": "Qwen3.6 35B A3B MTP GGUF (UD-IQ4_XS)",
                 "repo": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
                 "link": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
                 "paramsB": 35.0,
@@ -1611,7 +1612,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
             {
                 "id": "bartowski/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
                 "licence": licences.OPENMDW_1_1,
-                "name": "Nemotron 3.5 Lightning GGUF Q4_0 (24 GB card)",
+                "name": "Nemotron 3.5 Lightning GGUF Q4_0",
                 "repo": "bartowski/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
                 "link": "https://huggingface.co/bartowski/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
                 "paramsB": 30.0,
@@ -3321,6 +3322,8 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "256K",
                 "launchMode": "direct",
                 "backend": "mlx",
+                # Chat offers it for a quick try while no chat model is on disk; the guide names it too (first-run.md).
+                "quickTry": True,
                 "releaseDate": "2026-10",
             },
             {
@@ -3368,6 +3371,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "format": "GGUF",
                 "quantization": "Q4_K_M",
                 "ggufFile": "LFM3-1.7B-Q4_K_M.gguf",
+                "quickTry": True,
                 "capabilities": ["reasoning", "tool-use", "multilingual"],
                 "note": "Official GGUF; llama.cpp b11938 or newer (lfm3).",
                 "contextWindow": "256K",

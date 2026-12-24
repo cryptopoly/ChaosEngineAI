@@ -82,7 +82,7 @@ def _pick(row: dict[str, Any], rank: dict[str, Any], job: str, which: str, hardw
         "tight": _status(row) == "tight",
         "slow": bool((row.get("fit") or {}).get("slow")),  # without a graphics card, in most of the memory
         "installed": _installed(row),
-        "sizeGb": row.get("sizeGb"),
+        "sizeGb": row.get("downloadGb") or row.get("sizeGb"),  # said beside "Get": what the download fetches
         "gated": bool((licence or {}).get("gated")),
         "engineMissing": row.get("engineMissing"),
         "seconds": _seconds(row, hardware_kind),

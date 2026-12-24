@@ -9,13 +9,14 @@ from unittest import mock
 
 from backend_service import voice_clone
 from backend_service.catalog import IMAGE_MODEL_FAMILIES, MUSIC_MODEL_FAMILIES, VIDEO_MODEL_FAMILIES
-from backend_service.helpers import download_space
+from backend_service.helpers import download_space, shard_index
 from backend_service.helpers.companions import companion_downloads
 from backend_service.helpers.hub_selection import SelectionError
 from backend_service.state import ChaosEngineState
 
 GB = 1024 ** 3
 CHAT = "mlx-community/Some-Model-4bit"
+_list_hub_files = shard_index._list_hub_files  # conftest puts one that fails in its place
 
 
 def _listing(**sizes: int) -> dict:
@@ -51,6 +52,7 @@ class DownloadSpaceTests(unittest.TestCase):
         for patcher in (
             mock.patch.dict(os.environ, {"HF_HUB_CACHE": str(self.hub), "CHAOSENGINE_EXTRA_HUB_DIRS": ""}),
             mock.patch("backend_service.helpers.huggingface._hub_repo_files", side_effect=self._list),
+            mock.patch.object(shard_index, "_list_hub_files", _list_hub_files),
             mock.patch("shutil.disk_usage", side_effect=lambda _path: mock.Mock(free=self.free)),
             mock.patch("backend_service.state.downloads._spawn_snapshot_download", self.spawn),
             mock.patch("backend_service.state.downloads.threading.Thread", worker),
@@ -132,6 +134,41 @@ class DownloadSpaceTests(unittest.TestCase):
             return_value=(["used.safetensors"], 4 * GB, 30 * GB),
         ):
             self.assertEqual(self.state.start_download(CHAT)["state"], "downloading")
+
+    def test_a_picture_model_is_sized_by_the_copy_its_pipeline_opens(self) -> None:
+        repo = "stabilityai/stable-diffusion-xl-base-1.0"
+        self.listings[repo] = _listing(**{
+            "model_index.json": 1, "sd_xl_base_1.0.safetensors": 7 * GB,
+            "unet__diffusion_pytorch_model.safetensors": 10 * GB, "unet__diffusion_pytorch_model.fp16.safetensors": 5 * GB,
+            "unet__diffusion_flax_model.msgpack": 10 * GB, "unet__model.onnx_data": 10 * GB, "unet__openvino_model.bin": 10 * GB,
+        })
+        self.free = 12 * GB
+        status = self.state.start_download(repo)
+        self.assertEqual((status["state"], status["totalGb"]), ("downloading", 10.0))
+        self.worker.call_args.kwargs["target"]()  # the thread's own work, here and now
+        self.assertEqual(
+            sorted(self.spawn.call_args.kwargs["allow_patterns"]), ["model_index.json", "unet/diffusion_pytorch_model.safetensors"],
+        )
+
+    def test_files_of_the_old_rule_are_kept_and_do_not_count(self) -> None:
+        repo = "stabilityai/stable-diffusion-xl-base-1.0"
+        plain, half = "unet/diffusion_pytorch_model.safetensors", "unet/diffusion_pytorch_model.fp16.safetensors"
+        self.listings[repo] = _listing(**{plain: 10 * GB, half: 5 * GB})
+        self._put(repo, half, 5 * GB)
+        self._put(repo, "hash-of-the-plain-one", 4 * GB, partial=True)
+        self.free = 7 * GB
+        status = self.state.start_download(repo)
+        self.assertEqual((status["totalGb"], status["downloadedGb"], status["progress"]), (10.0, 4.0, 0.4))
+        self.assertTrue((self.hub / f"models--{repo.replace('/', '--')}" / "snapshots" / "rev" / half).is_file())
+
+    def test_a_clip_model_counts_what_comes_from_other_repos_in_its_bar(self) -> None:
+        # dgrauet/ltx-2.3-mlx-q4 reads its text encoder from a repo of its own.
+        repo, encoder = "dgrauet/ltx-2.3-mlx-q4", "mlx-community/gemma-3-12b-it-4bit"
+        self.listings[repo] = _listing(**{"connector.safetensors": 6 * GB, "transformer-dev.safetensors": 11 * GB})
+        self.listings[encoder] = _listing(**{"model.safetensors": 8 * GB})
+        self._put(encoder, "model.safetensors", 8 * GB)
+        status = self.state.start_download(repo)
+        self.assertEqual((status["totalGb"], status["downloadedGb"]), (14.0, 8.0))
 
     def test_without_a_file_list_the_known_size_is_used(self) -> None:
         self.free = 5 * GB

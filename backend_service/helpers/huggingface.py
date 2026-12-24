@@ -377,7 +377,8 @@ def _hub_repo_files(repo_id: str) -> dict[str, Any]:
 
 
 def _known_repo_size_gb(repo_id: str, catalog_only: bool = False) -> float | None:
-    """Size of a repo in GB: the cached Hub total (the whole repo), else the catalog row's ``sizeGb``.
+    """Size of a repo in GB: the cached Hub total (the whole repo), else the download the catalog row names: ``downloadGb``
+    of a picture or clip row (its ``sizeGb`` is mostly the weights in memory), else ``sizeGb``.
 
     ``catalog_only`` skips the Hub total, for rows whose download fetches only some of the repo's files.
     """
@@ -403,7 +404,7 @@ def _known_repo_size_gb(repo_id: str, catalog_only: bool = False) -> float | Non
             if str(variant.get("repo") or "") != repo_id:
                 continue
             try:
-                size_gb = float(variant.get("sizeGb") or 0)
+                size_gb = float(variant.get("downloadGb") or variant.get("sizeGb") or 0)
             except (TypeError, ValueError):
                 size_gb = 0.0
             if size_gb > 0:
@@ -414,7 +415,7 @@ def _known_repo_size_gb(repo_id: str, catalog_only: bool = False) -> float | Non
             if str(variant.get("repo") or "") != repo_id:
                 continue
             try:
-                size_gb = float(variant.get("sizeGb") or 0)
+                size_gb = float(variant.get("downloadGb") or variant.get("sizeGb") or 0)
             except (TypeError, ValueError):
                 size_gb = 0.0
             if size_gb > 0:

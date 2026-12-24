@@ -110,7 +110,7 @@ def _row(family: dict[str, Any], variant: dict[str, Any], kind: str) -> dict[str
         "id": variant.get("id"),
         "name": variant.get("name"),
         "family": family.get("name"),
-        "sizeGb": variant.get("sizeGb"),
+        "sizeGb": variant.get("downloadGb") or variant.get("sizeGb"),  # the download, every part together
         "installed": bool(variant.get("availableLocally")),
         "fit": fit.get("status"),
         "fitReason": fit.get("reason"),

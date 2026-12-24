@@ -75,23 +75,12 @@ if TYPE_CHECKING:
     from backend_service.state import ChaosEngineState
 
 
-def _counted_companions(repo: str) -> list[tuple[str, list[str]]]:
-    """The companion repos the progress bar counts: a music row's, and a text row's pinned drafter.
-
-    An image or video row that pins its files sizes the bar with the catalog's download size instead,
-    so its companions are left out here.
-    """
-    from backend_service.helpers.companions import companion_downloads
-
-    if _video_repo_allow_patterns(repo) or _image_repo_allow_patterns(repo):
-        return []
-    return companion_downloads(repo)
-
-
 def _companion_downloaded_bytes(repo: str) -> int:
+    """What is here of the files that come from other repos with this one: the progress bar counts them too."""
+    from backend_service.helpers.companions import companion_downloads
     from backend_service.helpers.huggingface import _hf_repo_downloaded_bytes
 
-    return sum(_hf_repo_downloaded_bytes(c_repo, c_patterns) for c_repo, c_patterns in _counted_companions(repo))
+    return sum(_hf_repo_downloaded_bytes(c_repo, c_patterns) for c_repo, c_patterns in companion_downloads(repo))
 
 
 def report_end(state: ChaosEngineState, record: dict[str, Any]) -> None:
@@ -200,17 +189,16 @@ def _start_reserved(
                 "totalGb": total_gb, "error": None,
             }
 
-    # A video or image row that pins its files (LTX-2.5: 71 GB of a 162 GB repo, FLUX.2 Dev: 112.8 of 177.6 GB)
-    # sizes the bar with the catalog's download size, never the cached Hub total of the whole repo. Catalog GB
-    # are decimal, the bar counts GiB.
+    # A picture or clip model fetches a part of its repo (LTX-2.5: 71 GB of 174, FLUX.2 Dev: 112.8 of 177.6 GB), so the
+    # bar is never sized with the whole repo. Until the file list is read, and without it, the catalogue's download size
+    # stands in; it includes what comes from other repos. Catalogue GB are decimal, the bar counts GiB.
     pinned_catalog_gb: float | None = None
     nunchaku_variant = None if allow_patterns else _nunchaku_variant_for_pack(repo)
     if nunchaku_variant is not None or (
         not allow_patterns and (_video_repo_allow_patterns(repo) or _image_repo_allow_patterns(repo))
     ):
-        # A Nunchaku pack's catalog size covers the pack and the base-repo parts it brings as a companion.
         catalog_gb = (
-            nunchaku_variant.get("sizeGb") if nunchaku_variant is not None
+            nunchaku_variant.get("downloadGb") if nunchaku_variant is not None
             else _known_repo_size_gb(repo, catalog_only=True)
         )
         if isinstance(catalog_gb, (int, float)) and catalog_gb > 0:
@@ -221,7 +209,7 @@ def _start_reserved(
     # carry only the one partial per file that the next run continues from.
     from backend_service.helpers.hf_cache_paths import _hf_repo_cache_dir, prune_stale_partials
 
-    for stale_repo in [repo, *(c_repo for c_repo, _ in _counted_companions(repo))]:
+    for stale_repo in [repo, *(c_repo for c_repo, _ in companion_downloads(repo))]:
         prune_stale_partials(_hf_repo_cache_dir(stale_repo))
     downloaded_gb = _bytes_to_gb(_hf_repo_downloaded_bytes(repo))
     # Where it writes. A copy that turns up in another model folder meanwhile (a drive that is connected later) is not
@@ -330,16 +318,33 @@ def _start_reserved(
         or music_repo_allow_patterns(repo)
         or text_patterns
     )
-    # The preflight counts every file of the repo; a pinned row keeps the catalog size (above). The Hub file
-    # preview lists only the top level, so it cannot be summed against the patterns the way text and music rows are.
-    if pinned_catalog_gb:
-        total_gb = pinned_catalog_gb
+    # Copies of the weights that nothing reads are left out (48 GB of SDXL): of the download, of the check of the free
+    # space and of the bar. Any failure keeps the patterns as they are.
+    from backend_service.helpers.shard_index import listed_bytes, pruned_allow_patterns
+
+    skipped_bytes = 0
+    try:
+        pruned = pruned_allow_patterns(repo, scope_patterns)
+    except Exception:
+        pruned = None
+    if pruned is not None:
+        scope_patterns, kept_bytes, skipped_bytes = pruned
+        total_gb, pinned_catalog_gb = _bytes_to_gb(kept_bytes), None
+    elif pinned_catalog_gb:
+        media_bytes = listed_bytes(repo, scope_patterns)
+        if media_bytes > 0:
+            total_gb, pinned_catalog_gb = _bytes_to_gb(media_bytes), None
+        else:
+            total_gb = pinned_catalog_gb
     # Companion repos (Stable Audio's T5 text encoder, a GGUF's pinned DFlash drafter) are fetched after the
     # model itself, so the bar counts them too: otherwise it read "16.52 of 16.52 GB" with 1.9 GB still to come.
     companion_total_bytes = 0
-    for companion_repo, companion_patterns in [] if nunchaku_variant is not None else _counted_companions(repo):
+    for companion_repo, companion_patterns in [] if pinned_catalog_gb else companion_downloads(repo):
         try:
-            companion_total_bytes += matched_size_bytes(_hub_repo_files(companion_repo).get("files") or [], companion_patterns)
+            listing = _hub_repo_files(companion_repo)
+            companion_total_bytes += matched_size_bytes(
+                listing.get("allFiles") or listing.get("files") or [], companion_patterns,
+            )
         except Exception:
             companion_total_bytes = 0
             break
@@ -386,6 +391,11 @@ def _start_reserved(
         "info",
         f"{'Resuming' if downloaded_gb > 0 else 'Starting'} download: {repo}",
     )
+    if skipped_bytes:
+        state.add_log(
+            "library", "info",
+            f"Skipping {_bytes_to_gb(skipped_bytes):.1f} GB of weight files in {repo} that nothing reads.",
+        )
 
     def _download_worker():
         stop_progress = threading.Event()
@@ -505,42 +515,13 @@ def _start_reserved(
             )
             process_log_path = temp_log.name
             temp_log.close()
-            # Diffusers repos (image + video) get a component-folder
-            # allowlist so we skip legacy single-file checkpoints the
-            # pipelines never load; pinned text GGUFs fetch one quant.
-            # Each helper returns None for repos outside its catalog,
-            # so only one ever applies.
-            effective_allow_patterns = allow_patterns or (
-                _video_repo_allow_patterns(repo)
-                or _image_repo_allow_patterns(repo)
-                or music_repo_allow_patterns(repo)
-                or text_patterns
-            )
-            # Leave out stale shard sets no index file uses (38 GB on
-            # LTX-2.3 distilled). Any failure keeps the patterns as they are.
-            try:
-                from backend_service.helpers.shard_index import pruned_allow_patterns
-
-                pruned = pruned_allow_patterns(repo, effective_allow_patterns)
-            except Exception:
-                pruned = None
-            if pruned is not None:
-                effective_allow_patterns, kept_bytes, skipped_bytes = pruned
-                with state._lock:
-                    current = state._downloads.get(repo)
-                    if current is not None and state._download_tokens.get(repo) == download_token:
-                        current["totalGb"] = _bytes_to_gb(kept_bytes)
-                state.add_log(
-                    "library", "info",
-                    f"Skipping {_bytes_to_gb(skipped_bytes):.1f} GB of weight shards no index uses in {repo}.",
-                )
             # Music repos (third branch after image and video), the GPU dictation repos and text rows that set
             # ``revision`` are pinned to a revision.
             from backend_service.helpers.text_gguf import pinned_revision
             from backend_service.voice_runtime import stt_repo_revision
 
             returncode = _fetch(
-                repo, effective_allow_patterns,
+                repo, scope_patterns,
                 music_repo_revision(repo) or stt_repo_revision(repo) or pinned_revision(repo),
             )
             if returncode is None:

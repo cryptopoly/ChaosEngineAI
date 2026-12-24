@@ -1332,3 +1332,9 @@ VIDEO_MODEL_FAMILIES.append(MINIMAX_H3_FAMILY)
 from backend_service.catalog.size_limits import apply_video_size_limits  # noqa: E402
 
 apply_video_size_limits(VIDEO_MODEL_FAMILIES)
+
+
+# What the download of each variant fetches (downloadGb).
+from backend_service.catalog.download_sizes import apply_download_sizes  # noqa: E402
+
+apply_download_sizes(VIDEO_MODEL_FAMILIES)

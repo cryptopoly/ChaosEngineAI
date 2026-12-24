@@ -56,8 +56,8 @@ class CatalogRowTests(unittest.TestCase):
         """D0310. Its memory was measured on a Mac; elsewhere it is worked out from the 8-bit row, which ran on a card."""
         eight, four = _variant(IMAGE_MODEL_FAMILIES, FLUX3_SDCPP), _variant(IMAGE_MODEL_FAMILIES, FLUX3_SDCPP_Q4)
         self.assertEqual(four["ggufFile"], "flux3-image-klein-Q4_K.gguf")
-        own = {"id", "name", "styleTags", "ggufFile", "sizeGb", "loadMemoryGb", "runtimeFootprintGb", "footprintBasis", "note",
-               "footprintMeasuredOn", "runtimeFootprintMpsGb", "estimatedGenerationSeconds", "estimatedGenerationSecondsCuda",
+        own = {"id", "name", "styleTags", "ggufFile", "sizeGb", "downloadGb", "loadMemoryGb", "runtimeFootprintGb",
+               "footprintBasis", "note", "footprintMeasuredOn", "runtimeFootprintMpsGb", "estimatedGenerationSeconds", "estimatedGenerationSecondsCuda",
                "estimateRef"}
         self.assertEqual({k: v for k, v in four.items() if k not in own}, {k: v for k, v in eight.items() if k not in own})
         self.assertEqual(set(eight) - set(four), {"footprintMeasuredOn"})

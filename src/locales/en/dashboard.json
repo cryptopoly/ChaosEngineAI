@@ -127,7 +127,7 @@
     "suitsSummary": "A chat model that runs well on this computer. About {size} to download.",
     "fitPartly": "Part of it stays in normal memory beside the graphics card, so replies are slower.",
     "tryAgain": "Try again: {name}",
-    "failed": "The download did not finish. {reason}",
+    "failed": "The download failed. {reason}",
     "subtitleNoMusic": "To use Chat, Images, Video or Voice, first download a model for it from that area's Models page."
   }
 }

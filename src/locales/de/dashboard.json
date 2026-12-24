@@ -127,7 +127,7 @@
     "suitsSummary": "Ein Chat-Modell, das auf diesem Computer gut läuft. Etwa {size} zum Herunterladen.",
     "fitPartly": "Ein Teil davon bleibt neben der Grafikkarte im normalen Arbeitsspeicher, daher sind die Antworten langsamer.",
     "tryAgain": "Erneut versuchen: {name}",
-    "failed": "Der Download wurde nicht fertig. {reason}",
+    "failed": "Der Download ist fehlgeschlagen. {reason}",
     "subtitleNoMusic": "Um Chat, Bilder, Video oder Stimme zu nutzen, lade zuerst auf der Modelle-Seite des jeweiligen Bereichs ein Modell herunter."
   }
 }

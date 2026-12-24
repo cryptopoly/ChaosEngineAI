@@ -9,6 +9,21 @@ let asked: string | null = null;
 /** ``id`` is the catalogue row's. Ask before the page opens. */
 export function askForModelRow(id: string): void {
   asked = `catalog:${id}`;
+  dropSecondClick();
+}
+
+/** After a double click on the button that asked, its second click would open whatever row is under the pointer by then. */
+function dropSecondClick(): void {
+  const events = ["mousedown", "click"] as const;
+  const onMouse = (event: MouseEvent) => {
+    if (event.detail > 1) {
+      event.preventDefault();
+      event.stopPropagation();
+    } else if (event.type === "mousedown") {
+      for (const name of events) window.removeEventListener(name, onMouse, true);
+    }
+  };
+  for (const name of events) window.addEventListener(name, onMouse, true);
 }
 
 /** On the page: once the row asked for is drawn, shows it and puts the keyboard on its name. */

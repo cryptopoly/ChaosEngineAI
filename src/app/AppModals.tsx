@@ -69,6 +69,8 @@ export function LaunchModalHost({
       onInstallPackage={handleInstallPackage}
       loadedModel={workspace.runtime.loadedModel ?? null}
       onBrowseModels={() => {
+        // The button goes with the window, and what opened it goes with its page: the next Tab starts on the new page.
+        document.getElementById("main-content")?.focus({ preventScroll: true });
         setPendingLaunch(null);
         setActiveTab(modelsPageRequest("chat", "available"));
       }}

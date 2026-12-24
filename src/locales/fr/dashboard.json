@@ -127,7 +127,7 @@
     "suitsSummary": "Un modèle de chat qui fonctionne bien sur cet ordinateur. Environ {size} à télécharger.",
     "fitPartly": "Une partie reste dans la mémoire ordinaire, hors de la carte graphique : les réponses sont donc plus lentes.",
     "tryAgain": "Réessayer : {name}",
-    "failed": "Le téléchargement ne s’est pas terminé. {reason}",
+    "failed": "Le téléchargement a échoué. {reason}",
     "subtitleNoMusic": "Pour utiliser Chat, Images, Vidéo ou Voix, téléchargez d’abord un modèle depuis la page Modèles de cette section."
   }
 }

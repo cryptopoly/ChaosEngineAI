@@ -99,5 +99,6 @@
 
 .first-model-offer__about .error-text {
   margin-top: 4px;
+  color: var(--danger); /* Chat's empty state greys its paragraphs */
   overflow-wrap: anywhere;
 }

@@ -127,7 +127,7 @@
     "suitsSummary": "在这台电脑上运行良好的对话模型。下载约 {size}。",
     "fitPartly": "有一部分留在普通内存里，不在显卡上，所以回复较慢。",
     "tryAgain": "重试：{name}",
-    "failed": "下载未完成。{reason}",
+    "failed": "下载失败。{reason}",
     "subtitleNoMusic": "要使用对话、图像、视频或语音，请先在对应区域的模型页面下载模型。"
   }
 }

@@ -127,7 +127,7 @@
     "suitsSummary": "Un modelo de chat que funciona bien en este equipo. Unos {size} de descarga.",
     "fitPartly": "Una parte se queda en la memoria normal, fuera de la tarjeta gráfica, así que las respuestas son más lentas.",
     "tryAgain": "Reintentar: {name}",
-    "failed": "La descarga no terminó. {reason}",
+    "failed": "La descarga falló. {reason}",
     "subtitleNoMusic": "Para usar Chat, Imágenes, Video o Voz, primero descarga un modelo desde la página de Modelos de esa área."
   }
 }

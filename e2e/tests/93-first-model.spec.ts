@@ -81,7 +81,7 @@ test("Start here gets the best fit when no ranked model runs here, opens its row
   await expect(offer).toContainText("1.2 / 2.8 GB");
 
   download.set({ state: "failed", progress: 0.42, downloadedGb: 1.2, error: "Check your internet connection, then try again." });
-  await expect(offer.getByRole("alert")).toHaveText("The download did not finish. Check your internet connection, then try again.", { timeout: 20_000 });
+  await expect(offer.getByRole("alert")).toHaveText("The download failed. Check your internet connection, then try again.", { timeout: 20_000 });
   download.set({ state: "downloading", progress: 0.5, downloadedGb: 1.4, error: null });
   await offer.getByRole("button", { name: `Try again: ${FIRST.name}` }).click();
   await expect(offer).toContainText("Downloading 50%", { timeout: 20_000 });
@@ -106,7 +106,54 @@ test("Chat offers the same model and a small one for a quick try, above what was
   await expect(row(page, SMALL.id)).toBeInViewport();
   await expect(row(page, SMALL.id).locator(".models-card__toggle")).toBeFocused();
   expect(download.asked).toHaveLength(1);
+
+  // The reason of a failure looks like one here too: Chat's empty state greys its other paragraphs.
+  download.set({ state: "failed", error: "Check your internet connection, then try again." });
+  await openTab(page, "Chat", "Chat");
+  const reason = small.getByRole("alert");
+  await expect(reason).toHaveText("The download failed. Check your internet connection, then try again.", { timeout: 20_000 });
+  const [colour, danger] = await reason.evaluate((node) => {
+    const probe = node.parentElement!.appendChild(Object.assign(document.createElement("i"), { style: "color: var(--danger)" }));
+    const colours = [getComputedStyle(node).color, getComputedStyle(probe).color];
+    probe.remove();
+    return colours;
+  });
+  expect(colour).toBe(danger);
 });
+
+for (const [width, height] of [[1100, 760], [1440, 900], [390, 844]]) {
+  test(`Get moves the list and not the window at ${width} x ${height}, and a double click on it stays one click`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await smallComputer(page);
+    const download = await pretendDownloads(page);
+    await openApp(page);
+    await openTab(page, "Chat", "Chat");
+    const get = page.getByTestId("quick-try-model").getByRole("button", { name: `Get ${SMALL.name}` });
+    await get.scrollIntoViewIfNeeded();
+    const box = (await get.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.up();
+    const toggle = row(page, SMALL.id).locator(".models-card__toggle");
+    await expect(toggle).toBeFocused();
+    await expect(row(page, SMALL.id)).toBeInViewport();
+    // The wait is over when the row shows its download: the hidden word in that label made the window itself scroll.
+    await expect(row(page, SMALL.id)).toContainText("42%");
+    const windowAt = () => page.evaluate(() => [document.scrollingElement!.scrollTop, document.body.scrollTop, document.scrollingElement!.scrollHeight - innerHeight]);
+    expect(await windowAt()).toEqual([0, 0, 0]);
+    await expect(page.locator(width < 1180 ? ".sidebar-menu-button" : ".sidebar .nav-button").first()).toBeInViewport({ ratio: 1 });
+
+    // The second click of a double click lands on whatever row of the list has come under the pointer.
+    await page.mouse.down({ clickCount: 2 });
+    await page.mouse.up({ clickCount: 2 });
+    await expect(toggle).toBeFocused();
+    await expect(page.locator('.models-card__toggle[aria-expanded="true"]')).toHaveCount(0);
+    expect(download.asked).toHaveLength(1);
+    // The next click is an ordinary one again.
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  });
+}
 
 test("the empty Select model window leads to the models", async ({ page }) => {
   await smallComputer(page);
@@ -117,6 +164,7 @@ test("the empty Select model window leads to the models", async ({ page }) => {
   await window_.getByRole("button", { name: "Browse models" }).click();
   await expect(window_).toBeHidden();
   await expect(title(page)).toHaveText("Chat Models");
+  await expect(page.locator("#main-content")).toBeFocused();
 });
 
 test("after I agree the next Tab is on the page, not at the top of the window", async ({ page }) => {

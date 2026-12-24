@@ -101,7 +101,7 @@ describe("FirstModelOffer", () => {
   it("tells a failure with its reason and offers to try again (FS-04)", () => {
     const markup = offer({ download: { ...DOWNLOAD, state: "failed", error: "Error: Check your internet connection." } });
     expect(markup).toContain(">Try again: Qwen4 35B A3B GGUF</button>");
-    expect(markup).toMatch(/role="alert">The download did not finish\. Check your internet connection\.<\/p>/);
+    expect(markup).toMatch(/role="alert">The download failed\. Check your internet connection\.<\/p>/);
     expect(markup).not.toContain("progressbar");
   });
 });

@@ -76,7 +76,7 @@ export function FirstModelOffer({ pick, quickTry = false, download, primary = fa
         </p>
         {failed ? (
           <p className="error-text" role="alert">
-            {t("firstModel.failed", { defaultValue: "The download did not finish. {reason}", reason: (download.error ?? "").replace(/^Error: /, "") })}
+            {t("firstModel.failed", { defaultValue: "The download failed. {reason}", reason: (download.error ?? "").replace(/^Error: /, "") })}
           </p>
         ) : download ? (
           <ModelDownloadProgress status={resolveModelStatus({ availableLocally: false, hasLocalData: false }, { download })} />

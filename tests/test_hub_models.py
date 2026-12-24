@@ -433,7 +433,7 @@ class SelectionTests(_SelectionCase):
             with self.assertRaises(hub_selection.SelectionError):
                 hub_selection.plan(REPO, "../secret.gguf")
         with self.hub(allFiles=[], warning="unknown"):
-            with self.assertRaises(hub_selection.SelectionError):
+            with self.assertRaisesRegex(hub_selection.SelectionError, "Check your internet connection"):
                 hub_selection.plan(REPO)
             with self.assertRaises(hub_selection.SelectionError):
                 hub_selection.plan(REPO, Q4)

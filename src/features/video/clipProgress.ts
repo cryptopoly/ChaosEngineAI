@@ -60,8 +60,8 @@ export function timeLeftText(t: TFn, seconds: number | null, message: string | u
 export function clipProgressLine(t: TFn, progress: GenerationProgressSnapshot | null, frames: number, timeLeft: string | null): string | null {
   if (progress?.queue?.waiting) {
     return progress.queue.agentAhead
-      ? t("liveProgress.waitingForAgent", { defaultValue: "Waiting for an agent job to finish" })
-      : t("liveProgress.waitingInQueue", { defaultValue: "Waiting for another job to finish (position {position})", position: progress.queue.position });
+      ? t("common:liveProgress.waitingForAgent", { defaultValue: "Waiting for an agent job to finish" })
+      : t("common:liveProgress.waitingInQueue", { defaultValue: "Waiting for another job to finish (position {position})", position: progress.queue.position });
   }
   if (!progress?.active) return null;
   const phase = {

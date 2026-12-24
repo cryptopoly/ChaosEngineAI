@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import i18next from "i18next";
 import { formatDuration } from "../../../components/RunEstimateStrip";
+import { initI18n } from "../../../i18n";
 import type { GenerationProgressSnapshot } from "../../../types";
 import { clipProgressLine, markStep, stepSecondsLeft, timeLeftText, type StepMarks } from "../clipProgress";
 
@@ -50,5 +52,19 @@ describe("the line under Generate while a clip is made (VID-16)", () => {
     expect(clipProgressLine(t, seen(0, 5, 5, { active: false }), 97, null)).toBeNull();
     const waiting = seen(0, 0, 0, { active: false, queue: { waiting: true, position: 2, agentAhead: false } });
     expect(clipProgressLine(t, waiting, 97, null)).toBe("Waiting for another job to finish (position 2)");
+  });
+
+  // The page asks with the studio t, so a key that is only in another namespace would come out in English.
+  it("is in the app's language for every phase and while it waits", async () => {
+    await initI18n({ forceLocale: "de" });
+    const german = i18next.getFixedT("de", "studio") as unknown as typeof t;
+    const line = (over: Partial<GenerationProgressSnapshot>, step = 0) => clipProgressLine(german, seen(step, 60, 60, over), 97, null);
+    const waiting = (agentAhead: boolean) => line({ active: false, queue: { waiting: true, position: 2, agentAhead } });
+    expect(waiting(false)).toBe("Warten, bis ein anderer Auftrag fertig ist (Position 2)");
+    expect(waiting(true)).toBe("Warten, bis ein Agent-Auftrag fertig ist");
+    const said = (["loading", "encoding", "diffusing", "decoding", "saving"] as const).map((phase) => [
+      line({ phase }, 3), clipProgressLine(t, seen(3, 60, 60, { phase }), 97, null),
+    ]);
+    for (const [ours, english] of said) expect(ours).not.toBe(english);
   });
 });

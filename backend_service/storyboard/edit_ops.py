@@ -12,6 +12,7 @@ Split out of ``ops`` like ``board_ops``; ``ops`` imports this module at its end 
 
 from __future__ import annotations
 
+import subprocess
 import time
 from pathlib import Path
 from typing import Annotated
@@ -58,6 +59,31 @@ def _kind(folder: Path, raw: str) -> str | None:
         return media.kind_of(item.src if item is not None else _source(folder, raw, _KINDS))
     except media.MediaError as exc:
         raise OpError(str(exc)) from exc
+
+
+def unreadable(paths: list[str]) -> list[int]:
+    """The places in ``paths`` of the files that cannot be read as what they say they are (an empty or damaged video, a
+    text named .png), so the Editor adds the others and names these (SF-08). Without the video tools only the first
+    bytes and the size are looked at. Nothing is copied."""
+    return [i for i, raw in enumerate(paths) if not _readable(raw)]
+
+
+def _readable(raw: str) -> bool:
+    from backend_service.storyboard import ffmpeg_bin
+
+    try:
+        path = media.resolve_source(raw, _KINDS)
+        kind = media.kind_of(path)
+        if kind == "image":
+            from PIL import Image
+
+            with Image.open(path) as picture:
+                return min(picture.size) > 0
+        return bool(ffmpeg_bin.probe(path)["has_video" if kind == "video" else "has_audio"])
+    except (ffmpeg_bin.FfmpegMissing, subprocess.SubprocessError):
+        return True  # not known here: the op decides
+    except (OSError, ValueError):  # MediaError and "could not read" are ValueErrors; Pillow raises both
+        return False
 
 
 def _title(src_name: str) -> str:

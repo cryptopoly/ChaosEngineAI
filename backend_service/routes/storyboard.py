@@ -25,8 +25,9 @@ from backend_service.storyboard.models import Line, RunAnyway, dump
 from backend_service.voice_clone_safety import CloneRefused, check_film_voices, film_edits_for
 
 router = APIRouter()
-# Letters and digits of any script (a bundle is named after the project: "灯台", "Café"), dots and dashes; no separators.
-_EXPORT_NAME_RE = re.compile(r"^[^\W_][\w.-]{0,120}$")
+# A film is named after its project, in any script ("灯台", "สวัสดี", "Zoë's Song"): it starts with a letter or digit and
+# holds nothing a file system refuses (``timeline._slug``); no separators.
+_EXPORT_NAME_RE = re.compile(r'^[^\W_][^<>:"/\\|?*\x00-\x1f\x7f]{0,120}$')
 
 
 class _Body(BaseModel):
@@ -626,7 +627,12 @@ def generate_captions(project_id: str, body: CaptionsRequest) -> dict[str, Any]:
     """Transcribe the voice clips (or the named ones) and store the result as captions."""
     from backend_service.storyboard import captions
 
-    project, notes = _guard(captions.generate, get_store(), project_id, body.revision, body.clipIds, body.language)
+    try:
+        project, notes = _guard(captions.generate, get_store(), project_id, body.revision, body.clipIds, body.language)
+    except RuntimeError as exc:  # no voice runtime, no speech model, a worker that died: its own words (SF-04)
+        from backend_service.voice_errors import classify
+
+        raise HTTPException(status_code=503, detail={"code": classify(exc).code, "message": str(exc)}) from exc
     return {**_payload(project), "notes": notes}
 
 
@@ -656,10 +662,7 @@ def export_otio(project_id: str) -> dict[str, Any]:
 
     store = get_store()
     project = _guard(store.load, project_id)
-    try:
-        path, warnings = otio_export.write_otio(project, store.folder(project_id))
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    path, warnings = _guard(otio_export.write_otio, project, store.folder(project_id))
     return {"file": f"exports/{path.name}", "warnings": warnings}
 
 

@@ -9,9 +9,11 @@ app's own preflight list keeps working beside this; nothing here blocks a render
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from backend_service.storyboard.models import Project
+from backend_service.storyboard.stages import _n, has_picture
 
 SONG_SLACK = 1.0  # seconds the film and the song may differ before it is worth saying
 AUDIBLE_DB = -40.0  # a clip's own sound at or above this is heard over the song
@@ -68,6 +70,56 @@ def _song_items(project: Project, timeline: Any, worth: list, info: list) -> Non
                           "open-mixer"))
 
 
+_PLAIN_TEXT = re.compile("[\x00-\u024f\u2010-\u2027]*")  # Latin letters and the usual marks: every caption font has them
+_PARTS = {"title": "the title card", "end": "the end card", "captions": "the captions"}
+
+
+def _letter_items(project: Project, timeline: Any, worth: list) -> None:
+    """SF-02: letters of the cards and the burnt-in captions that no font on this computer has (empty boxes in the
+    film), and a card in Arabic, Hebrew, Hindi or Thai that this ffmpeg cannot set (no libass: the letters come out
+    unjoined or backwards; captions always go through libass). Plain Latin text is not looked at."""
+    from backend_service.storyboard.captions import cues, font_for
+    from backend_service.storyboard.cards import card_text, needs_shaping
+
+    export = project.export
+    texts = {"title": card_text(project, "title") if export.titleCard else "",
+             "end": card_text(project, "end") if export.endCard else "",
+             "captions": " ".join(c.text for c in cues(project, timeline)) if export.captionsBurn else ""}
+    letters, boxes, unset = "", [], []
+    for part, text in texts.items():
+        if _PLAIN_TEXT.fullmatch(text):
+            continue
+        found = font_for(text, project.brand.captions.font)
+        missing = found.missing if found else "".join(sorted(c for c in set(text) if not c.isspace()))
+        if missing:
+            letters += "".join(c for c in missing if c not in letters)
+            boxes.append(part)
+        if part != "captions" and needs_shaping(text):
+            unset.append(part)
+    if boxes:
+        shown = " ".join(letters[:12]) + (" …" if len(letters) > 12 else "")
+        worth.append(_item("font-letters", f"No font on this computer has these letters of {_and(boxes)}: {shown}. "
+                                           "They come out as empty boxes.", letters=shown, parts=",".join(boxes)))
+    if unset and _no_libass():
+        worth.append(_item("font-order", f"The video tools in use cannot set the script of {_and(unset)}: its letters may "
+                                         "come out unjoined or in the wrong order.", parts=",".join(unset)))
+
+
+def _and(parts: list[str]) -> str:
+    return " and ".join(_PARTS[p] for p in parts)
+
+
+def _no_libass() -> bool:
+    import subprocess
+
+    from backend_service.storyboard import ffmpeg_bin
+
+    try:
+        return "ass" not in ffmpeg_bin.ffmpeg_filters()
+    except (RuntimeError, OSError, subprocess.SubprocessError):  # no video tools yet: the export asks for them
+        return False
+
+
 def _coverage_items(cov: dict[str, Any] | None, worth: list, info: list) -> None:
     if not cov or (not cov["counts"]["sings"] and cov["source"] is None):
         return  # lip sync never used on this project
@@ -103,8 +155,13 @@ def readiness(project: Project, timeline: Any, cov: dict[str, Any] | None, qual:
     elif not ready:
         stops.append(_item("no-clips", "No shot has a clip yet, so there is nothing to export.", action="make-clips"))
     failed = [s.id for s in shots if s.status == "failed"]
-    if failed:
-        worth.append(_item("failed-shots", f"{_shots(len(failed))} did not render.", failed, "open-storyboard"))
+    # A shot with its picture failed at its clip (the steps' rule, ``stages._clips``): each leads to its own step (SF-09).
+    clips = [s.id for s in shots if s.status == "failed" and has_picture(s)]
+    pictures = [i for i in failed if i not in clips]
+    if pictures:
+        worth.append(_item("failed-shots", f"{_n(len(pictures), 'picture', 'pictures')} did not render.", pictures, "open-storyboard"))
+    if clips:
+        worth.append(_item("failed-shots", f"{_n(len(clips), 'clip', 'clips')} did not render.", clips, "make-clips"))
     missing = [s.id for s in shots if s.id not in set(ready) and s.id not in failed]
     if shots and ready and missing:
         worth.append(_item("missing-clips", f"{len(missing)} of {len(shots)} shots have no clip and are left out.",
@@ -119,6 +176,7 @@ def readiness(project: Project, timeline: Any, cov: dict[str, Any] | None, qual:
     if stale:
         worth.append(_item("stale-shots", f"{_shots(len(stale))} changed since {'it was' if len(stale) == 1 else 'they were'} made.",
                            stale, "remake-stale"))
+    _letter_items(project, timeline, worth)
     _coverage_items(cov, worth, info)
     _song_items(project, timeline, worth, info)
     target = qual["target"]

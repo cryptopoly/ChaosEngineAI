@@ -1,0 +1,336 @@
+"""The steps around the film: a font that has the letters of the cards and captions, file names in every script, the
+export for an editor with a held picture, the check's answers about both, captions without the voice runtime, and own
+files of which some cannot be read (SF-02, 04, 05, 08, 09, 17)."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from backend_service.storyboard import bundle, captions, cards, ffmpeg_bin, fonts, otio_export
+from backend_service.storyboard.models import Caption, Project, RefImage, Shot, Take
+from backend_service.storyboard.readiness import readiness
+from backend_service.storyboard.timeline import _slug, compute_timeline
+from tests.storyboard_fixtures import StoreCase, fake_mp4, fake_wav, png
+
+KOREAN, THAI, ARABIC, HINDI = "안녕 서울", "สวัสดี", "مرحبا بالعالم", "हिन्दी किताब"
+HEBREW, CHINESE = "שלום", "你好 汉语"
+
+
+def _ffmpeg() -> str | None:
+    try:
+        return ffmpeg_bin.ffmpeg_exe()
+    except RuntimeError:
+        return None
+
+
+class FakeFonts:
+    """Four installed families and the letters each has; the files are only names."""
+
+    HAS = {"Latin Sans": "abcdefghijklmnopqrstuvwxyzABCDEFG2026.", "Hangul One": "abc안녕서울", "Thai One": THAI + "abc",
+           "Every Letter": KOREAN + THAI + "abc→"}
+
+    def __enter__(self):
+        self.patches = [
+            mock.patch.object(fonts, "_CACHE", {name: f"/{name}.ttf" for name in self.HAS}),
+            mock.patch.object(fonts, "_lacks", lambda path, drawn: "".join(c for c in drawn if c not in self.HAS[Path(path).stem])),
+        ]
+        for patch in self.patches:
+            patch.start()
+        fonts._choose.cache_clear()
+        return self
+
+    def __exit__(self, *_exc):
+        for patch in self.patches:
+            patch.stop()
+        fonts._choose.cache_clear()
+
+
+class FontChoiceTests(unittest.TestCase):
+    def test_the_first_wanted_family_with_every_letter(self):
+        with FakeFonts():
+            self.assertEqual(fonts.choose("abc", "Hangul One", "Latin Sans").family, "Hangul One")
+            self.assertEqual(fonts.choose("abc", "Not Installed", "Latin Sans").family, "Latin Sans")
+
+    def test_another_installed_family_when_the_wanted_ones_lack_a_letter(self):
+        with FakeFonts():
+            found = fonts.choose(THAI, "Latin Sans", "Hangul One")
+            self.assertEqual((found.family, found.missing), ("Every Letter", ""))  # first by name, and it has them all
+
+    def test_with_none_the_one_that_lacks_the_fewest_and_what_it_lacks(self):
+        with FakeFonts():
+            found = fonts.choose("abc漢", "Latin Sans")
+            self.assertEqual((found.family, found.missing), ("Latin Sans", "漢"))
+
+    def test_a_sign_does_not_change_the_font_and_is_missing_only_when_no_font_has_it(self):
+        with FakeFonts():
+            arrow = fonts.choose("ab → c", "Latin Sans")
+            self.assertEqual((arrow.family, arrow.missing), ("Latin Sans", ""))
+            self.assertEqual(fonts.choose("abc ♪", "Latin Sans").missing, "♪")
+
+    def test_no_font_at_all(self):
+        with mock.patch.object(fonts, "_CACHE", {}):
+            fonts._choose.cache_clear()
+            self.assertIsNone(fonts.choose("abc", "Latin Sans"))
+        fonts._choose.cache_clear()
+
+    def test_an_upright_normal_weight_stands_for_its_family(self):
+        faces = {"Arial Bold.ttf": ("Arial", "Bold"), "Arial.ttf": ("Arial", "Regular"), "Arial Italic.ttf": ("Arial", "Italic"),
+                 "Only Bold.ttf": ("Only", "Bold")}
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in faces:
+                (Path(tmp) / name).write_bytes(b"x")
+            with mock.patch("PIL.ImageFont.truetype", lambda path, size: mock.Mock(getname=lambda: faces[Path(path).name])):
+                found = fonts._scan([Path(tmp)])
+        self.assertEqual({k: Path(v).name for k, v in found.items()}, {"Arial": "Arial.ttf", "Only": "Only Bold.ttf"})
+
+    def test_a_real_font_says_what_it_lacks(self):
+        family = next((f for f in ("Helvetica Neue", "Segoe UI", "DejaVu Sans") if fonts.font_file(f)), None)
+        if family is None:
+            self.skipTest("none of the systems' Latin fonts is installed")
+        path = fonts.font_file(family)
+        self.assertEqual(fonts.lacks(path, "Tea Time"), "")
+        self.assertEqual(fonts.lacks(path, "안녕 a"), "녕안")
+        self.assertGreater(fonts.line_height(path), 0.9)
+        self.assertLess(fonts.line_height(path), 2.0)
+
+
+class CardScriptTests(unittest.TestCase):
+    def card(self, text):
+        return mock.Mock(text=text, font_file=None, colour="#FFD700")
+
+    def test_what_is_drawn_through_libass(self):
+        for text in (ARABIC, HINDI, THAI, HEBREW, "Film فيلم"):
+            self.assertTrue(cards.needs_shaping(text), text)
+        for text in ("Tea Time", KOREAN, CHINESE, "Привет", "Größe"):
+            self.assertFalse(cards.needs_shaping(text), text)
+
+    def test_typed_braces_and_backslashes_stay_text(self):
+        script = cards.ass_card(self.card(r"فيلم {\b1}x\N"), 1280, 720, 60, 360)
+        line = script.splitlines()[-1]
+        self.assertTrue(line.startswith("Dialogue: 0:00:00.00,1:00:00.00,Card,{\\pos(640,360)}"))
+        typed = line.split("(640,360)}", 1)[1]
+        self.assertEqual(typed, "فيلم \\{\\\u2060b1\\}x\\\u2060N")
+        self.assertIn("&H0000D7FF", script)  # ASS colours are BGR
+
+
+class LetterCheckTests(unittest.TestCase):
+    def ready(self, project):
+        from backend_service.storyboard.quality import quality
+
+        out = readiness(project, compute_timeline(project), None, quality(project))
+        return {i["code"]: i for i in out["worthFixing"]}
+
+    def project(self, **export):
+        p = Project(id="0123456789abcdef", name="Film")
+        p.export = p.export.model_copy(update=export)
+        return p
+
+    def test_letters_no_font_has_are_named_with_their_place(self):
+        p = self.project(titleCard=True, titleText="abc漢", endCard=True, endText="abc", captionsBurn=True)
+        p.captions = [Caption(id="c1", start=0, end=1, text="漢字")]
+        with FakeFonts():
+            item = self.ready(p)["font-letters"]
+        self.assertEqual(item["data"], {"letters": "漢 字", "parts": "title,captions"})
+        self.assertIn("the title card and the captions: 漢 字.", item["message"])
+
+    def test_a_script_some_font_has_is_no_point(self):
+        with FakeFonts():
+            self.assertNotIn("font-letters", self.ready(self.project(titleCard=True, titleText=KOREAN)))
+
+    def test_what_is_not_drawn_is_not_checked(self):
+        p = self.project(titleText="漢", captionsSrt=True)
+        p.captions = [Caption(id="c1", start=0, end=1, text="漢字")]
+        with FakeFonts():
+            self.assertNotIn("font-letters", self.ready(p))
+
+    def test_plain_latin_text_never_reads_the_fonts(self):
+        p = self.project(titleCard=True, titleText="Zoë’s “Größe” – 2026…")
+        with mock.patch.object(fonts, "installed_fonts", side_effect=AssertionError("read")):
+            self.assertNotIn("font-letters", self.ready(p))
+
+    def test_a_card_that_these_video_tools_cannot_set(self):
+        p = self.project(titleCard=True, titleText=THAI, endCard=True, endText=KOREAN)
+        with FakeFonts():
+            with mock.patch.object(ffmpeg_bin, "ffmpeg_filters", return_value=frozenset({"drawtext"})):
+                self.assertEqual(self.ready(p)["font-order"]["data"], {"parts": "title"})
+            with mock.patch.object(ffmpeg_bin, "ffmpeg_filters", return_value=frozenset({"drawtext", "ass"})):
+                self.assertNotIn("font-order", self.ready(p))
+            with mock.patch.object(ffmpeg_bin, "ffmpeg_filters", side_effect=ffmpeg_bin.FfmpegMissing()):
+                self.assertNotIn("font-order", self.ready(p))
+
+
+class FailedShotsTests(unittest.TestCase):
+    def test_a_failed_clip_leads_to_clips_and_a_failed_picture_to_pictures(self):
+        from backend_service.storyboard.quality import quality
+
+        with_picture = Take(id="t1", createdAt=0, still="media/a/t1/still.png")
+        p = Project(id="0123456789abcdef", name="Film", shots=[
+            Shot(id="a", status="failed", takes=[with_picture], activeTake="t1"),
+            Shot(id="b", status="failed"), Shot(id="c", status="failed", startFrom="text")])
+        items = [i for i in readiness(p, compute_timeline(p), None, quality(p))["worthFixing"] if i["code"] == "failed-shots"]
+        self.assertEqual([(i["shotIds"], i["action"], i["message"]) for i in items],
+                         [(["b"], "open-storyboard", "1 picture did not render."), (["a", "c"], "make-clips", "2 clips did not render.")])
+
+
+class FileNameTests(unittest.TestCase):
+    def test_letters_of_every_script_stay(self):
+        for name, stem in ((KOREAN, "안녕-서울"), (THAI, THAI), (HINDI, "हिन्दी-किताब"), ("灯台", "灯台"), ("Zoë's Song", "Zoë's-Song"),
+                           ("Größe", "Größe"), ("Привет", "Привет"), ("Tea  shop - two", "Tea-shop-two")):
+            self.assertEqual(_slug(name), stem)
+
+    def test_what_file_systems_refuse_goes(self):
+        self.assertEqual(_slug('a<b>c:d"e/f\\g|h?i*j'), "a-b-c-d-e-f-g-h-i-j")
+        for name in ("CON", "nul", "Com1", "lpt9.x", "COM¹"):
+            self.assertEqual(_slug(name), f"film-{name}")
+        self.assertEqual(_slug("Console"), "Console")
+        self.assertEqual(_slug("name. "), "name")
+        self.assertEqual(_slug("..\u202e/.hidden\n"), "hidden")
+        for name in ("", "🎬", "...", "???"):
+            self.assertEqual(_slug(name), "film")
+
+    def test_length_in_bytes(self):
+        for name in ("가" * 90, "𠀀" * 90, "नि" * 90):
+            self.assertLessEqual(len(f"{_slug(name)}-20261224-101010-stem-shot-sound.partial-abcdef.wav".encode()), 255)
+
+    def test_a_film_in_any_script_is_served_and_listed(self):
+        from backend_service.routes.storyboard import _EXPORT_NAME_RE
+
+        for name in (KOREAN, THAI, HINDI, ARABIC, "Zoë's Song!", "漢" * 60, "CON"):
+            self.assertTrue(_EXPORT_NAME_RE.match(f"{_slug(name)}-20261224-101010-stem-shot-sound.wav"), name)
+        for bad in ("../x.mp4", "a/b.mp4", "a\\b.mp4", ".hidden", "a:b.mp4", ""):
+            self.assertFalse(_EXPORT_NAME_RE.match(bad), bad)
+
+
+class EditorExportTests(StoreCase):
+    def film(self):
+        p = self.store.create("여름 여행", {"width": 320, "height": 180, "fps": 24}, editor=True)
+        with mock.patch("backend_service.storyboard.media.probe_seconds", return_value=4.0):
+            p = self.op(p, "add_media", pictureSeconds=3, paths=[
+                str(fake_mp4(self.src / "a.mp4")), str(png(self.src / "photo.png")), str(fake_mp4(self.src / "b.mp4"))])
+        return self.op(p, "edit_shot", shotId=p.shots[1].id, transition={"type": "crossfade", "seconds": 1.0})
+
+    def test_a_held_picture_is_a_clip_on_its_image(self):
+        p = self.film()
+        path, warnings = otio_export.write_otio(p, self.folder(p))
+        self.assertEqual((path.name, warnings), ("여름-여행.otio", []))
+        tracks = json.loads(path.read_text(encoding="utf-8"))["tracks"]["children"]
+        picture, sound = tracks[0]["children"], tracks[1]["children"]
+        self.assertEqual([i["OTIO_SCHEMA"] for i in picture], ["Clip.1", "Transition.1", "Clip.1", "Clip.1"])
+        still = picture[2]
+        self.assertTrue(still["media_reference"]["target_url"].endswith("/still.png"))
+        self.assertEqual(still["source_range"]["duration"]["value"], 2.5 * 24)  # 3 s, half the fade given to the joint
+        self.assertEqual(still["media_reference"]["available_range"]["duration"]["value"], 3 * 24)
+        self.assertEqual([i["OTIO_SCHEMA"] for i in sound], ["Clip.1", "Gap.1", "Clip.1"])
+        seconds = [sum(i["source_range"]["duration"]["value"] for i in track if "source_range" in i) / 24 for track in (picture, sound)]
+        self.assertEqual(seconds, [compute_timeline(p).total] * 2)  # both tracks as long as the film
+
+    def test_a_film_of_pictures_alone(self):
+        p = self.op(self.new(), "add_media", paths=[str(png(self.src / "photo.png"))])
+        document, _ = otio_export.build_otio(p, self.folder(p))
+        self.assertEqual(len(document["tracks"]["children"][0]["children"]), 1)
+
+    def test_the_bundle_keeps_the_marks_of_a_letter(self):
+        p = self.store.create("ที่นี่ & น้ำ", None)
+        self.assertTrue(bundle.export_bundle(self.store, p.id).name.startswith("ที่นี่-น้ำ-"))
+
+
+class OwnFilesTests(StoreCase):
+    def test_files_that_cannot_be_read_are_told_by_place(self):
+        from backend_service.storyboard.edit_ops import unreadable
+
+        empty = self.src / "empty.mp4"
+        good = png(self.src / "good.png")
+        empty.write_bytes(b"")
+        cut = self.src / "cut.png"
+        cut.write_bytes(good.read_bytes()[:12])
+        text = self.src / "text.png"
+        text.write_text("hello")
+        clip, song = fake_mp4(self.src / "damaged.mp4"), fake_wav(self.src / "damaged.wav")
+        paths = [str(p) for p in (good, empty, cut, text, clip, song, self.src / "gone.mp4")]
+        with mock.patch.object(ffmpeg_bin, "probe", side_effect=ffmpeg_bin.FfmpegMissing()):
+            self.assertEqual(unreadable(paths), [1, 2, 3, 6])  # no video tools: the damaged ones are not known
+        with mock.patch.object(ffmpeg_bin, "probe", side_effect=ValueError("Could not read media file")):
+            self.assertEqual(unreadable(paths), [1, 2, 3, 4, 5, 6])
+        with mock.patch.object(ffmpeg_bin, "probe", return_value={"has_video": True, "has_audio": False}):
+            self.assertEqual(unreadable([str(clip), str(song)]), [1])  # a sound file with no sound in it
+
+
+class RouteTests(unittest.TestCase):
+    def setUp(self):
+        from fastapi.testclient import TestClient
+
+        from backend_service.app import create_app
+        from backend_service.storyboard import store as store_module
+
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.store = store_module.ProjectStore(Path(self.tmp.name) / "storyboards")
+        patch = mock.patch.object(store_module, "default_store", lambda: self.store)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.client = TestClient(create_app(api_token="t"))
+        self.h = {"Authorization": "Bearer t"}
+
+    def test_captions_without_the_voice_runtime_say_so(self):
+        from backend_service.voice_client import VoiceWorkerError
+
+        p = self.store.create("Film", None)
+        said = "The voice runtime is not installed. Install it from Voice > Models."
+        with mock.patch.object(captions, "generate", side_effect=VoiceWorkerError(said)):
+            answer = self.client.post(f"/api/storyboard/projects/{p.id}/captions/generate", json={"revision": p.revision}, headers=self.h)
+        self.assertEqual(answer.status_code, 503)
+        self.assertEqual(answer.json()["detail"], {"code": "runtime_missing", "message": said})
+
+    def test_the_check_before_adding_own_files(self):
+        good = png(Path(self.tmp.name) / "good.png")
+        answer = self.client.post("/api/storyboard/uploads/check", json={"paths": [str(good), "upload:nothing"]}, headers=self.h)
+        self.assertEqual(answer.json(), {"unreadable": [1]})
+        self.assertEqual(self.client.post("/api/storyboard/uploads/check", json={"paths": ["x"] * 101}, headers=self.h).status_code, 422)
+
+
+@unittest.skipIf(_ffmpeg() is None, "no ffmpeg")
+class RealCardTests(StoreCase):
+    """A card in each script, drawn as the export draws it: its letters are not the font's empty boxes."""
+
+    def frame(self, text):
+        from backend_service.storyboard.assemble import render
+        from backend_service.storyboard.render_plan import RenderPlan
+        from backend_service.storyboard.timeline import build_render_plan
+
+        p = self.op(self.new(), "add_media", paths=[str(png(self.src / "photo.png"))], pictureSeconds=0.5)
+        p = self.op(p, "edit_project", export={"titleCard": True, "titleText": text, "cardSeconds": 1})
+        plan = build_render_plan(p, preview=False, folder=self.folder(p))
+        plan["loudness_lufs"] = None
+        result = render(RenderPlan.from_dict(plan))
+        self.assertEqual(result.warnings, [])
+        raw = subprocess.run([_ffmpeg(), "-v", "error", "-ss", "0.4", "-i", result.path, "-frames:v", "1", "-f", "rawvideo",
+                              "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
+        return raw
+
+    def new(self):
+        return self.store.create("Film", {"width": 640, "height": 360, "fps": 24}, editor=True)
+
+    def test_each_script(self):
+        if not {"ass", "drawtext"} <= ffmpeg_bin.ffmpeg_filters():
+            self.skipTest("these video tools draw no text")
+        drawn = 0
+        for text in (KOREAN, THAI, ARABIC, HINDI, HEBREW, CHINESE):
+            found = captions.font_for(text)
+            if found is None or found.missing:
+                continue  # no font for this script on this computer: the check before Export says so
+            with self.subTest(text=text, font=found.family):
+                frame = self.frame(text)
+                self.assertGreater(sum(1 for value in frame if value > 200), 150)
+                self.assertNotEqual(frame, self.frame("\U0010fffd" * len(text)))
+                drawn += 1
+        if not drawn:
+            self.skipTest("no font for any of these scripts is installed")
+
+
+if __name__ == "__main__":
+    unittest.main()

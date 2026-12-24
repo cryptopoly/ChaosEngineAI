@@ -5,11 +5,13 @@
 - ``POST /api/storyboard/uploads/media``: raw bytes of a video, picture or sound dropped on the Editor where no file
   path is known (a browser); answers an ``upload:`` handle that ``add_media`` takes in place of a path. The type is
   read from the bytes and the size cap is enforced while the body arrives, as for picture uploads.
+- ``POST /api/storyboard/uploads/check``: which of the files the Editor is about to add cannot be read, by place in
+  the list; ``add_media`` itself takes all of its files or none.
 """
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
@@ -40,6 +42,18 @@ def preview_copies(project_id: str) -> dict[str, Any]:
     store = get_store()
     project = _guard(store.load, project_id)
     return {"clips": _guard(proxies, project, store.folder(project_id))}
+
+
+class CheckRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    paths: list[Annotated[str, Field(max_length=4096)]] = Field(max_length=100)  # local paths or ``upload:`` handles
+
+
+@router.post("/api/storyboard/uploads/check")
+def check_media(body: CheckRequest) -> dict[str, Any]:
+    from backend_service.storyboard.edit_ops import unreadable
+
+    return {"unreadable": unreadable(body.paths)}
 
 
 @router.post("/api/storyboard/uploads/media")

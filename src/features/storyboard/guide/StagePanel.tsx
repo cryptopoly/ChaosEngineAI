@@ -46,7 +46,7 @@ export interface StagePanelProps {
 
 export function StagePanel({ shown, guide, project, timeline, story, onTab, currentTab, position, prev, next, view, cardActs = false }: StagePanelProps) {
   const { t } = useTranslation("studio");
-  const { names } = useStageNames();
+  const { names, sentence } = useStageNames();
   const action = shown.stage.action ?? null;
   const destination = action ? destinationOf(action, shown.stage.id) : null;
   const gone = useLostPictures(project);
@@ -134,7 +134,7 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
   const message = addFirst
     ? t("guide.byHand.addShot", { defaultValue: "Add your first shot." })
     : worth === null
-      ? shown.stage.message
+      ? sentence(shown.stage)
       : worth > 0
         ? t("flow.export.worthALook", { defaultValue: "{n, plural, one {# point is worth a look before you export.} other {# points are worth a look before you export.}}", n: worth })
         : t("flow.export.nothingStops", { defaultValue: "Nothing stops the export. Export the film." });

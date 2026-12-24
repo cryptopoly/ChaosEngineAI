@@ -102,7 +102,10 @@ export function useStageNames() {
         return looks[look];
     }
   };
-  return { names, shortLine };
+  /** The step's sentence in the person's language; the backend's English one where the page does not know it. */
+  const sentence = ({ say, message }: StoryboardStage): string =>
+    say ? t(`filmSteps.line.${say.key}`, { ...say, defaultValue: message }) : message;
+  return { names, shortLine, sentence };
 }
 
 /** The short line a step shows (m18): Export says To do, not "N to fix", until the clips are made; the step's own
@@ -122,7 +125,7 @@ function CheckMark() {
 
 export function StageRail({ items, selected, onSelect, castCount = 0, staleCount = 0, panel }: StageRailProps) {
   const { t } = useTranslation("studio");
-  const { names, shortLine } = useStageNames();
+  const { names, shortLine, sentence } = useStageNames();
   const list = useRef<HTMLDivElement>(null);
   const tabNames: Record<ProjectTabId, string> = {
     overview: names.overview,
@@ -192,7 +195,7 @@ export function StageRail({ items, selected, onSelect, castCount = 0, staleCount
                   {...common}
                   className={`stage-rail__step stage-rail__step--${look}${current ? " is-current" : ""}${isSelected ? " is-shown" : ""}`}
                   aria-current={current ? "step" : undefined}
-                  title={stage.message}
+                  title={sentence(stage)}
                 >
                   <span className="stage-rail__mark" aria-hidden="true">
                     {look === "done" && !isSelected ? <CheckMark /> : number}

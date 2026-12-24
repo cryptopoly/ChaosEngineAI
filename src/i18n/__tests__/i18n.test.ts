@@ -13,7 +13,7 @@
 import { describe, it, expect } from "vitest";
 import i18next from "i18next";
 import IntlMessageFormat from "intl-messageformat";
-import { EXPERIMENTAL_LOCALES, normaliseLocale, SUPPORTED_LOCALES } from "../index";
+import { EXPERIMENTAL_LOCALES, initI18n, normaliseLocale, SUPPORTED_LOCALES } from "../index";
 
 describe("normaliseLocale", () => {
   it("maps zh-Hant family to zh-TW", () => {
@@ -95,6 +95,24 @@ describe("SUPPORTED_LOCALES", () => {
     expect(normaliseLocale("tlh")).toBe("tlh");
     expect(normaliseLocale("tlh-Latn")).toBe("tlh");
     expect(normaliseLocale("TLH")).toBe("tlh");
+  });
+});
+
+describe("a text with no translation yet", () => {
+  it("is English and counts the English way, also in a language with other forms", async () => {
+    await initI18n({ forceLocale: "en" });
+    const shots = "{n, plural, one {# shot} other {# shots}}";
+    i18next.addResource("en", "common", "test.shots", shots);
+    i18next.addResource("ja", "common", "test.own", "{n, plural, other {#本}}");
+    for (const lng of ["ja", "ru"]) {
+      await i18next.changeLanguage(lng);
+      i18next.addResourceBundle(lng, "common", { test: { shots: null } }, true, true);
+      expect([1, 2, 21].map((n) => i18next.t("test.shots", { n }))).toEqual(["1 shot", "2 shots", "21 shots"]);
+      expect(i18next.t("test.nowhere", { n: 1, defaultValue: shots })).toBe("1 shot");
+    }
+    await i18next.changeLanguage("ja");
+    expect(i18next.t("test.own", { n: 1 })).toBe("1本");
+    await i18next.changeLanguage("en");
   });
 });
 

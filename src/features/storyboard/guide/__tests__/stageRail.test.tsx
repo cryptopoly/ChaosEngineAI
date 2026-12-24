@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type {
@@ -125,6 +126,23 @@ describe("step bar for a film without a song", () => {
     expect(panel(html)).toContain("Write the shots.");
     expect(panel(html)).toMatch(/class="primary-button stage-rail__button">Suggest shots</);
     expect(panel(html).match(/<button/g)).toHaveLength(1);
+  });
+});
+
+describe("the step's sentence", () => {
+  it("is in the person's language with its numbers, on the bar and in the line under it; a key the page does not know stays English", async () => {
+    const say = { key: "pictures.left", n: 2 };
+    const message = "Make a picture for 2 shots and pick one for each.";
+    const known = guideWith("pictures", { pictures: { action: "make-pictures", message, say } });
+    const unknown = guideWith("pictures", { pictures: { action: "make-pictures", message, say: { key: "pictures.newer", n: 2 } } });
+    i18next.addResourceBundle("xx", "studio", { filmSteps: { line: { pictures: { left: "Bilder: {n, plural, one {#} other {# fehlen}}" } } } }, true, true);
+    await i18next.changeLanguage("xx");
+    const [translated, english] = [render(known), render(unknown)];
+    await i18next.changeLanguage("en");
+    expect(translated).toContain('title="Bilder: 2 fehlen"');
+    expect(panel(translated)).toContain("Bilder: 2 fehlen");
+    expect(translated).not.toContain(message);
+    expect(panel(english)).toContain(message);
   });
 });
 

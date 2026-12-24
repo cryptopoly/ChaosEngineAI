@@ -3787,6 +3787,77 @@
       "reachCast": "캐릭터가 이것을 참고합니다. 캐릭터 이미지가 느낌을 전하므로 샷에는 스타일이 글로 들어갑니다.",
       "reachWords": "캐릭터가 이것을 참고합니다. 아래에서 고른 대로 샷에는 스타일이 글로 들어갑니다.",
       "reachOff": "캐릭터가 이것을 참고합니다. 아래에서 고른 대로 샷에는 스타일을 쓰지 않습니다."
+    },
+    "line": {
+      "overview": {
+        "done": null,
+        "noBrief": null,
+        "todo": null
+      },
+      "song": {
+        "done": null,
+        "todo": null
+      },
+      "style": {
+        "done": null,
+        "skipped": null,
+        "pickOne": null,
+        "todo": null
+      },
+      "cast": {
+        "none": null,
+        "todo": null,
+        "done": null,
+        "left": null
+      },
+      "shots": {
+        "cut": null,
+        "write": null,
+        "blank": null,
+        "length": null,
+        "done": null
+      },
+      "shotsFirst": null,
+      "pictures": {
+        "making": null,
+        "paused": null,
+        "done": null,
+        "noneNeeded": null,
+        "failed": null,
+        "left": null
+      },
+      "clips": {
+        "making": null,
+        "paused": null,
+        "failed": null,
+        "left": null,
+        "stale": null,
+        "done": null
+      },
+      "lipsync": {
+        "noSong": null,
+        "todo": null,
+        "done": null,
+        "failed": null,
+        "waiting": null,
+        "gaps": null
+      },
+      "timeline": {
+        "song": null,
+        "music": null,
+        "noMusic": null,
+        "score": null,
+        "sound": null,
+        "todo": null,
+        "loud": null
+      },
+      "export": {
+        "stops": null,
+        "part": null,
+        "done": null,
+        "worth": null,
+        "todo": null
+      }
     }
   },
   "flow": {

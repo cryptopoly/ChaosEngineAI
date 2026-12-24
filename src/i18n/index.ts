@@ -48,7 +48,10 @@ const icuPostProcessor: PostProcessorModule = {
   process(value: string, _key: string | string[], options: Record<string, unknown>, translator: { language?: string }): string {
     if (typeof value !== "string") return value as unknown as string;
     if (!value.includes("{")) return value;
-    const lng = (options.lng as string | undefined) ?? translator.language ?? "en";
+    // The language the text is in, not the one asked for: English shown for want of a translation counts the English way
+    // ("1 shot"; Japanese has no form of its own for one).
+    const resolved = options.i18nResolved as { usedLng?: string } | undefined;
+    const lng = resolved?.usedLng ?? (options.lng as string | undefined) ?? translator.language ?? "en";
     const cacheKey = `${lng}::${value}`;
     let formatter = icuCache.get(cacheKey);
     if (!formatter) {
@@ -297,6 +300,7 @@ export async function initI18n(opts: InitI18nOptions = {}): Promise<typeof i18n>
       // Applied to every t() call by default; opt out per-call with
       // `{ postProcess: false }`.
       postProcess: ["icu"],
+      postProcessPassResolved: true,
       interpolation: {
         // React already escapes its render output; double-escaping breaks CJK.
         escapeValue: false,

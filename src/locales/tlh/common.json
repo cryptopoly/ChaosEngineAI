@@ -1155,6 +1155,9 @@
     "loadedBadge": null,
     "alreadyLoadedHint": null
   },
+  "launchSettingsKept": {
+    "note": null
+  },
   "modelPicker": {
     "weightFileTitle": "ngI' nav yIwIv: {name}",
     "scanning": "nuDlI'...",

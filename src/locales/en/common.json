@@ -1155,6 +1155,9 @@
     "loadedBadge": "Loaded",
     "alreadyLoadedHint": "This model is loaded with these settings. Change a launch setting to reload it."
   },
+  "launchSettingsKept": {
+    "note": "When the model has loaded, these settings are kept for every model you load after it, also after a restart."
+  },
   "modelPicker": {
     "weightFileTitle": "Select weight file: {name}",
     "scanning": "Scanning...",

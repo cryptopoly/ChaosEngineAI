@@ -1155,6 +1155,9 @@
     "loadedBadge": null,
     "alreadyLoadedHint": null
   },
+  "launchSettingsKept": {
+    "note": "モデルの読み込みが終わると、この設定は保存され、その後に読み込むすべてのモデルに使われます。再起動後も同じです。"
+  },
   "modelPicker": {
     "weightFileTitle": "重みファイルを選択:{name}",
     "scanning": "スキャン中...",

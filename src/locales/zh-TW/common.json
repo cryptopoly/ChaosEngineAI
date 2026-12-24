@@ -1155,6 +1155,9 @@
     "loadedBadge": null,
     "alreadyLoadedHint": null
   },
+  "launchSettingsKept": {
+    "note": "模型載入完成後，這些設定會保留，並用於之後載入的所有模型，重新啟動後也一樣。"
+  },
   "modelPicker": {
     "weightFileTitle": "選擇權重檔案: {name}",
     "scanning": "正在掃描...",

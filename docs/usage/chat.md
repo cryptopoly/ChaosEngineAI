@@ -13,6 +13,8 @@ memory**) set most of it; below them are the KV cache type, **Context**, **Max t
 memory**, **Fused attention** and **Speculative decoding**. **Performance preview** shows whether it fits. **Cancel load**
 ends a load at once.
 
+When a load went through, its launch settings are kept: the next model you load starts with them, also after a restart.
+
 ## Threads
 
 Search the list, pin the threads you come back to, and click the name at the top of a thread to rename it. Every

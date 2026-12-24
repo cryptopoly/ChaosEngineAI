@@ -1155,6 +1155,9 @@
     "loadedBadge": null,
     "alreadyLoadedHint": null
   },
+  "launchSettingsKept": {
+    "note": "Une fois le modèle chargé, ces réglages sont conservés pour tous les modèles que vous chargerez ensuite, même après un redémarrage."
+  },
   "modelPicker": {
     "weightFileTitle": "Sélectionner le fichier de poids : {name}",
     "scanning": "Analyse...",

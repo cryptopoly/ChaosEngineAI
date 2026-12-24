@@ -841,6 +841,7 @@ export default function App() {
       handleLoadModel,
       persistSessionChanges,
       sanitizeSpeculativeForModel,
+      keepLaunchSettings: settings.launchSettingsKeeper(),
     });
   }
 

@@ -32,6 +32,8 @@ export interface ConfirmLaunchDeps {
   handleStartThreadWithOption: (option: ChatModelOption) => Promise<void>;
   handleLoadModel: (payload: LoadModelPayload) => Promise<LoadModelActionResult>;
   persistSessionChanges: (sessionId: string, patch: Partial<ChatSession>) => Promise<unknown>;
+  /** Saves the launch settings this load used, for the next start. */
+  keepLaunchSettings: () => Promise<void>;
   sanitizeSpeculativeForModel: (params: {
     backend: string;
     modelRef: string;
@@ -47,7 +49,7 @@ export async function performConfirmLaunch(selectedKey: string, deps: ConfirmLau
   const {
     pendingLaunch, threadModelOptions, launchSettings, previewControls, featuredModels, activeChat,
     setPendingLaunch, setError, setActiveTab, handleStartThreadWithVariant, handleStartThreadWithOption, handleLoadModel,
-    persistSessionChanges, sanitizeSpeculativeForModel,
+    persistSessionChanges, sanitizeSpeculativeForModel, keepLaunchSettings,
   } = deps;
   if (!pendingLaunch) return;
   const option = threadModelOptions.find((o) => o.key === selectedKey);
@@ -84,6 +86,17 @@ export async function performConfirmLaunch(selectedKey: string, deps: ConfirmLau
       if (!proceed) return;
     }
   }
+  const load = async () => {
+    const { ok } = await handleLoadModel({
+      modelRef: option.modelRef,
+      modelName: option.model,
+      canonicalRepo: option.canonicalRepo,
+      source: option.source,
+      backend: option.backend,
+      path: option.path ?? undefined,
+    });
+    if (ok) await keepLaunchSettings();
+  };
   const { action } = pendingLaunch;
   setPendingLaunch(null);
   setError(null);
@@ -97,14 +110,7 @@ export async function performConfirmLaunch(selectedKey: string, deps: ConfirmLau
     // load, so "Start chat" ended on "Load a model first".
     if (variant) await handleStartThreadWithVariant(variant);
     else await handleStartThreadWithOption(option);
-    await handleLoadModel({
-      modelRef: option.modelRef,
-      modelName: option.model,
-      canonicalRepo: option.canonicalRepo,
-      source: option.source,
-      backend: option.backend,
-      path: option.path ?? undefined,
-    });
+    await load();
   } else if (action === "chat") {
     if (activeChat) {
       const sanitizedSpeculative = sanitizeSpeculativeForModel({
@@ -128,23 +134,9 @@ export async function performConfirmLaunch(selectedKey: string, deps: ConfirmLau
         updatedAt: new Date().toLocaleString(),
       });
     }
-    await handleLoadModel({
-      modelRef: option.modelRef,
-      modelName: option.model,
-      canonicalRepo: option.canonicalRepo,
-      source: option.source,
-      backend: option.backend,
-      path: option.path ?? undefined,
-    });
+    await load();
   } else if (action === "server") {
-    await handleLoadModel({
-      modelRef: option.modelRef,
-      modelName: option.model,
-      canonicalRepo: option.canonicalRepo,
-      source: option.source,
-      backend: option.backend,
-      path: option.path ?? undefined,
-    });
+    await load();
   }
 }
 

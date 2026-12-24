@@ -20,6 +20,7 @@ import {
 import { isKnownNonMacHost } from "../utils/platform";
 import { planStrategyInstall } from "../constants/installRequests";
 import { mergeSavedSettings, revertSettings } from "../features/settings/settingsPatch";
+import { changedLaunchSettings } from "../components/launchSettingsSummary";
 import type {
   ConversionResult,
   LaunchPreferences,
@@ -240,7 +241,10 @@ export function useSettings(
     });
   }, [workspace.settings?.modelDirectories]);
 
-  function updateLaunchSetting<K extends keyof LaunchPreferences>(key: K, value: LaunchPreferences[K]) {
+  // The context the person chose, while a model that cannot take it holds it lower.
+  const wantedContext = useRef<number | null>(null);
+  function updateLaunchSetting<K extends keyof LaunchPreferences>(key: K, value: LaunchPreferences[K], heldFrom?: number) {
+    if (key === "contextTokens") wantedContext.current = heldFrom === undefined ? null : wantedContext.current ?? heldFrom;
     setLaunchSettings((current) => ({ ...current, [key]: value }));
   }
 
@@ -285,6 +289,20 @@ export function useSettings(
   function saveModelDirectories(modelDirectories: ModelDirectorySetting[]) {
     setSettingsDraft((current) => ({ ...current, modelDirectories }));
     return saveSettingsPatch({ modelDirectories }, { revert: true });
+  }
+
+  /** For a load from Select model: the answer saves what its settings change in the saved ones, once it succeeded. */
+  function launchSettingsKeeper(): () => Promise<void> {
+    const used = { ...launchSettings, contextTokens: wantedContext.current ?? launchSettings.contextTokens };
+    const changed = changedLaunchSettings(used, savedSettingsRef.current.launchPreferences);
+    return async () => {
+      if (!changed) return;
+      try {
+        await saveSettingsPatch({ launchPreferences: { ...savedSettingsRef.current.launchPreferences, ...changed } });
+      } catch {
+        setError(i18next.t("common:settingsTab.saveFailed", { defaultValue: "Failed to save settings." }));
+      }
+    };
   }
 
   function handleAddDirectory(): Promise<SettingsUpdateResponse> | undefined {
@@ -652,6 +670,7 @@ export function useSettings(
     pickFolder,
     handleSaveSettings,
     saveSettingsPatch,
+    launchSettingsKeeper,
     handleStopServer,
     handleRestartServer,
     handleInstallPackage,

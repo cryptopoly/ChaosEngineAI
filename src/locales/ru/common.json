@@ -1155,6 +1155,9 @@
     "loadedBadge": null,
     "alreadyLoadedHint": null
   },
+  "launchSettingsKept": {
+    "note": "Когда модель загрузится, эти настройки сохранятся для всех моделей, которые вы загрузите потом, в том числе после перезапуска."
+  },
   "modelPicker": {
     "weightFileTitle": "Выбрать файл весов: {name}",
     "scanning": "Сканирование...",

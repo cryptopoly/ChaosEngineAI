@@ -1,6 +1,7 @@
 import i18next from "i18next";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { saidText } from "../saidText";
+import deCommon from "../../locales/de/common.json";
+import { runMessage, saidText } from "../saidText";
 
 const texts = (over: Record<string, string>) => ({ saidTest: over });
 
@@ -51,5 +52,18 @@ describe("a sentence of the backend", () => {
   it("is English where the language has no translation yet, and a name with braces is left alone", async () => {
     await german();
     expect(saidText("studio:saidTest.", { key: "waits", name: "Clip {1}" }, "x")).toBe("Clip {1} waits.");
+  });
+});
+
+describe("the line of a running clip", () => {
+  afterEach(() => i18next.removeResourceBundle("de", "common"));
+
+  it("is in the app's language with its take, and the engine's own words where it has no key", async () => {
+    i18next.addResourceBundle("de", "common", deCommon);
+    await i18next.changeLanguage("de");
+    const say = { key: "takeOf", n: 2, total: 3, rest: { key: "decodingVideo" } };
+    expect(runMessage({ message: "Take 2 of 3: Decoding video", say })).toBe("Take 2 von 3: Video wird dekodiert");
+    expect(runMessage({ message: "Loading FLUX.1-dev", say: { key: "loading", name: "FLUX.1-dev" } })).toBe("FLUX.1-dev wird geladen");
+    expect(runMessage({ message: "Loading checkpoint shards: 50%", say: null })).toBe("Loading checkpoint shards: 50%");
   });
 });

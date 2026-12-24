@@ -28,6 +28,11 @@ function worded(prefix: string, say: unknown): string | null {
   return i18next.t(prefix + key, values);
 }
 
+/** The line of a running picture, clip or track (`backend_service/helpers/run_messages.py`). */
+export function runMessage(progress: { message: string; say?: Say | null }): string {
+  return saidText("common:runPhase.", progress.say, progress.message);
+}
+
 /** `prefix` is the group of the texts, with its dot: "library:fitText.". Several `say`s are said one after the other. */
 export function saidText(prefix: string, say: unknown, english: string): string {
   const parts = (Array.isArray(say) ? say : [say]).map((one) => worded(prefix, one));

@@ -10,6 +10,7 @@ import { cancelMusicGeneration, getMusicProgress } from "../../../../api/music";
 import { PauseIcon, PlayIcon } from "../../../../components/icons/ActionIcons";
 import { MusicIcon } from "../../../../components/icons/SidebarIcons";
 import type { MusicProgressSnapshot } from "../../../../types";
+import { runMessage } from "../../../../utils/saidText";
 import { LicenceAttribution } from "../../../music/aceMusic";
 import { failureOf } from "../../usePlan";
 import { makeScoreTakes, pickScoreTake, TAKE_COUNTS, writeScoreWords, type ScoreInfo, type TakeCount } from "./timelineApi";
@@ -240,7 +241,7 @@ export function MusicCard({ projectId, revision, info, infoError, heldBy, disabl
             <div className="flow-timeline__making" role="status">
               <span>
                 {t("flow.timeline.music.makingTakes", { defaultValue: "{n, plural, one {Making # take…} other {Making # takes…}}", n: making })}
-                {progress?.active && progress.message ? ` ${progress.message}` : ""}
+                {progress?.active && progress.message ? ` ${runMessage(progress)}` : ""}
                 {progress?.active && progress.totalSteps > 0 ? ` (${progress.step}/${progress.totalSteps})` : ""}
               </span>
               <button type="button" className="secondary-button small-button" onClick={() => void cancelMusicGeneration()}>

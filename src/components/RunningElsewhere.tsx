@@ -5,6 +5,7 @@ import { useFocusHandOn } from "../hooks/useFocusHandOn";
 import { useGenerationProgress } from "../hooks/useGenerationProgress";
 import type { GenerationProgressSnapshot } from "../types";
 import { endOwnRun, ownRunIds, watchedRunEnded } from "../utils/ownRun";
+import { runMessage } from "../utils/saidText";
 
 const WATCH_INTERVAL_MS = 2000;
 
@@ -106,7 +107,7 @@ export function RunningElsewhere({ kind, ownRunActive, className = "" }: { kind:
           <>
             {what}
             {" · "}
-            {snapshot.message || snapshot.phase}
+            {runMessage(snapshot) || snapshot.phase}
             {hasSteps ? ` · ${t("runningElsewhere.step", { defaultValue: "step {step} of {total}", step: snapshot.step, total: snapshot.totalSteps })}` : ""}
             {" · "}
             {t("runningElsewhere.elapsed", { defaultValue: "{minutes} min {seconds} s elapsed", minutes, seconds })}

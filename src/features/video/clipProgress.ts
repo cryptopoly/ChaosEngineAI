@@ -56,8 +56,13 @@ export function timeLeftText(t: TFn, seconds: number | null, message: string | u
     : t("board.pause.timeLeft", { defaultValue: "about {time} left", time });
 }
 
-/** The phase, the step and the time left on one line; null while the backend has said nothing of the run yet. */
+/** The phase, the step and the time left on one line, or its place in the queue; null while the backend has said nothing of the run yet. */
 export function clipProgressLine(t: TFn, progress: GenerationProgressSnapshot | null, frames: number, timeLeft: string | null): string | null {
+  if (progress?.queue?.waiting) {
+    return progress.queue.agentAhead
+      ? t("liveProgress.waitingForAgent", { defaultValue: "Waiting for an agent job to finish" })
+      : t("liveProgress.waitingInQueue", { defaultValue: "Waiting for another job to finish (position {position})", position: progress.queue.position });
+  }
   if (!progress?.active) return null;
   const phase = {
     loading: () => t("video.modal.phaseLoading", { defaultValue: "Loading model into memory" }),

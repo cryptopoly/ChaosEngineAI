@@ -48,5 +48,7 @@ describe("the line under Generate while a clip is made (VID-16)", () => {
     expect(clipProgressLine(t, seen(3, 60), 97, "about 5 min left")).toBe("Diffusing 97 frames · step 3 of 30 · about 5 min left");
     expect(clipProgressLine(t, seen(0, 5, 5, { phase: "loading" }), 97, null)).toBe("Loading model into memory");
     expect(clipProgressLine(t, seen(0, 5, 5, { active: false }), 97, null)).toBeNull();
+    const waiting = seen(0, 0, 0, { active: false, queue: { waiting: true, position: 2, agentAhead: false } });
+    expect(clipProgressLine(t, waiting, 97, null)).toBe("Waiting for another job to finish (position 2)");
   });
 });

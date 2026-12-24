@@ -13,7 +13,7 @@ one ``mflux-generate-*`` command per image. Either way the weights live outside
 the backend, and a stuck run is killed without touching it.
 
 The engine is a quiet no-op elsewhere: ``probe()`` reports unavailability and
-the manager falls back to the diffusers pipeline.
+the manager refuses the run with that reason.
 """
 
 from __future__ import annotations

@@ -26,6 +26,7 @@ from backend_service.image_runtime import (
     GeneratedImage,
     ImageGenerationConfig,
     ImageRuntimeManager,
+    ImageRuntimeUnavailableError,
     mflux_engine,
 )
 from backend_service.image_runtime.mflux_engine import MfluxImageEngine, mflux_family_for_repo
@@ -309,9 +310,9 @@ class GenerateTests(unittest.TestCase):
                 MfluxImageEngine().generate(_config("stabilityai/stable-diffusion-3.5-medium"))
 
 
-class ManagerFallbackTests(unittest.TestCase):
-    """A repo with no diffusers pipeline must surface its own error, not a
-    placeholder picture."""
+class ManagerFailureTests(unittest.TestCase):
+    """When the engine of a row fails, its own reason is what comes back: diffusers would need other files, so the person
+    was told to download a model that was there, or got a picture from an engine they had not picked."""
 
     def _manager(self, *, probe: dict, generate_error: Exception | None = None) -> ImageRuntimeManager:
         manager = ImageRuntimeManager()
@@ -322,18 +323,23 @@ class ManagerFallbackTests(unittest.TestCase):
         manager._diffusers.probe.return_value = mock.Mock(realGenerationAvailable=True, to_dict=lambda: {})
         return manager
 
-    def test_a_failed_qwen_2_1_run_is_not_handed_to_diffusers(self) -> None:
-        manager = self._manager(probe={"available": True}, generate_error=RuntimeError("mflux exited with code 1."))
-        with self.assertRaises(RuntimeError) as caught:
-            manager.generate(_config("Qwen/Qwen-Image-2.1"))
-        self.assertIn("mflux exited", str(caught.exception))
-        manager._diffusers.generate.assert_not_called()
+    def test_a_failed_run_is_not_handed_to_diffusers(self) -> None:
+        for repo in ("Qwen/Qwen-Image-2.1", "black-forest-labs/FLUX.1-dev"):
+            for runtime in ("mflux", "sdcpp"):
+                with self.subTest(repo=repo, runtime=runtime):
+                    manager = self._manager(probe={"available": True}, generate_error=RuntimeError("exited with code 1."))
+                    manager._sdcpp = manager._mflux
+                    with self.assertRaisesRegex(RuntimeError, "^exited with code 1"):
+                        manager.generate(replace(_config(repo), runtime=runtime))
+                    manager._diffusers.generate.assert_not_called()
 
-    def test_a_missing_engine_for_qwen_2_1_says_so(self) -> None:
-        manager = self._manager(probe={"available": False, "reason": "mflux is not installed."})
-        with self.assertRaises(RuntimeError) as caught:
-            manager.generate(_config("Qwen/Qwen-Image-2.1"))
-        self.assertIn("not installed", str(caught.exception))
+    def test_a_missing_engine_says_so(self) -> None:
+        for repo in ("Qwen/Qwen-Image-2.1", "black-forest-labs/FLUX.1-dev"):
+            with self.subTest(repo=repo):
+                manager = self._manager(probe={"available": False, "reason": "mflux is not installed."})
+                with self.assertRaisesRegex(ImageRuntimeUnavailableError, "^mflux is not installed.$"):
+                    manager.generate(_config(repo))
+                manager._diffusers.generate.assert_not_called()
 
     def test_cancellation_is_never_swallowed(self) -> None:
         manager = self._manager(probe={"available": True}, generate_error=GenerationCancelled("cancelled"))
@@ -354,13 +360,6 @@ class ManagerFallbackTests(unittest.TestCase):
                         engine.generate.side_effect = lambda config: order.append("generate") or ["image"]
                     manager.generate(replace(_config("black-forest-labs/FLUX.1-dev"), runtime=runtime))
                     self.assertEqual(order, ["unload", "generate"] if held else ["generate"])
-
-    def test_flux_still_falls_back_to_diffusers(self) -> None:
-        manager = self._manager(probe={"available": True}, generate_error=RuntimeError("boom"))
-        manager._diffusers.generate.return_value = ["image"]
-        images, status = manager.generate(_config("black-forest-labs/FLUX.1-dev"))
-        self.assertEqual(images, ["image"])
-        self.assertIn("mflux failed", status["message"])
 
 
 @unittest.skipIf(os.name == "nt", "the installer is a bash script; mflux is Apple Silicon only")

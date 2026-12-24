@@ -57,13 +57,17 @@
     "polls": "{count, plural, one {# Prüfung} other {# Prüfungen}}"
   },
   "attachments": {
-    "unsupported": "{name} ist keine Datei, die dieser Chat lesen kann.",
     "pictureOrDocument": "Bild oder Dokument anhängen",
     "documentOnly": "Dokument anhängen (dieses Modell kann keine Bilder sehen)",
     "noVision": "{name} ist ein Bild, und dieses Modell kann keine Bilder sehen. Hänge ein Dokument an oder lade ein Modell mit Bildverständnis.",
     "tooLarge": "{name} ist zu groß: Ein Bild darf bis zu {picture} MB und ein Dokument bis zu {document} MB groß sein.",
     "unreadable": "{name} konnte nicht gelesen werden. Lege die Datei erneut ab oder nutze die Büroklammer.",
     "noThread": "Ein neuer Thread konnte nicht gestartet werden. Deine Dateien bleiben erhalten und werden an den nächsten Thread angehängt, den du öffnest."
+  },
+  "composerRefusal": {
+    "noText": "Schreibe zuerst eine Nachricht",
+    "damaged": "{name} lässt sich nicht als Bild öffnen. Die Datei ist beschädigt oder kein Bild.",
+    "unsupported": "{name} ist keine Datei, die dieser Chat lesen kann. Er nimmt PDF, Textdateien (TXT, MD, CSV, JSON, HTML), Programmcode und mit einem Modell mit Bildverständnis auch Bilder ({pictures}). Speichere andere Dokumente zuerst als PDF."
   },
   "header": {
     "expandChatList": "Chat-Liste ausklappen",
@@ -430,7 +434,7 @@
     "addModel": "Modell hinzufügen",
     "queued": "{count}/4 in Warteschlange",
     "duplicateNote": "Dasselbe Modell in mehreren Slots ausgewählt; nützlich für Runtime-Profil-A/B-Tests.",
-    "promptPlaceholder": "Prompt zum Vergleichen eingeben...",
+    "promptPlaceholder": "Prompt zum Vergleichen eingeben… (Enter zum Vergleichen, Shift+Enter für neue Zeile)",
     "cancel": "Abbrechen",
     "compareButton": "Vergleichen",
     "loading": "Wird geladen...",
@@ -498,6 +502,9 @@
     "copied": "Kopiert",
     "copyCode": "Code kopieren",
     "copy": "Kopieren"
+  },
+  "replyPicture": {
+    "load": "Bild von {host} laden"
   },
   "busy": {
     "slowerTitle": "Rechner ist ausgelastet",

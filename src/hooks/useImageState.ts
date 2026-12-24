@@ -40,6 +40,7 @@ import type { ImageGenerationRunInfo } from "../components/ImageGenerationModal"
 import { useImageUpscale } from "./useImageUpscale";
 import { useLookAgain } from "./useLookAgain";
 import { useMfluxInstall } from "./useMfluxInstall";
+import { useOwnError } from "./useOwnError";
 import { installSdcpp, useSdcppChanges } from "./useSdcppInstall";
 import { usePromptReminder } from "./usePromptReminder";
 import { plainRunFailure } from "../utils/runFailure";
@@ -85,7 +86,7 @@ import { formatGpuBundleLabel } from "./installLabels";
 
 export function useImageState(
   backendOnline: boolean,
-  setError: (msg: string | null) => void,
+  setError: (msg: string | null, only?: string) => void,
   setActiveTab: (tab: TabId) => void,
   /** Whether the Nunchaku package is installed: ``null`` until the backend has said (FU-478). */
   nunchakuAvailable: boolean | null = null,
@@ -362,6 +363,8 @@ export function useImageState(
   // Two reads can be under way at once: an answer that was asked for before the one on the screen is out of date.
   const catalogRead = useRef({ asked: 0, shown: 0 });
 
+  const tellReadError = useOwnError(setError);
+
   async function refreshImageData() {
     const turn = ++catalogRead.current.asked;
     // The outputs show as soon as they arrive: the catalog takes seconds on a cold start, and until it came the
@@ -404,8 +407,10 @@ export function useImageState(
       // is working. Real backend errors (HTTP 4xx/5xx with detail) still
       // surface as usual.
       if (!isTransientNetworkError(firstError)) {
-        setError(firstError instanceof Error ? firstError.message : i18next.t("studio:runErrors.imageData", { defaultValue: "Could not load image runtime data." }));
+        tellReadError(firstError instanceof Error ? firstError.message : i18next.t("studio:runErrors.imageData", { defaultValue: "Could not load image runtime data." }));
       }
+    } else {
+      tellReadError(null);
     }
   }
 

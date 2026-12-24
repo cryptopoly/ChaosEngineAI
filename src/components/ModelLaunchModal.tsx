@@ -91,7 +91,8 @@ export interface ModelLaunchModalProps {
   isAppleSilicon?: boolean;
   onSelectedKeyChange: (key: string) => void;
   onSearchChange: (value: string) => void;
-  onSettingChange: <K extends keyof LaunchPreferences>(key: K, value: LaunchPreferences[K]) => void;
+  /** ``heldFrom``: the model cannot take that much context, so ``value`` is not what the person chose. */
+  onSettingChange: <K extends keyof LaunchPreferences>(key: K, value: LaunchPreferences[K], heldFrom?: number) => void;
   onConfirm: (selectedKey: string) => void;
   onClose: () => void;
   onInstallPackage: (strategyId: string) => void;
@@ -155,7 +156,7 @@ export function ModelLaunchModal({
     if (!open) return;
     const maxContext = (options.find((option) => option.key === selectedKey) ?? options[0])?.maxContext;
     if (maxContext && settings.contextTokens > maxContext) {
-      onSettingChange("contextTokens", maxContext);
+      onSettingChange("contextTokens", maxContext, settings.contextTokens);
     }
   }, [open, options, selectedKey, settings.contextTokens, onSettingChange]);
 
@@ -188,6 +189,11 @@ export function ModelLaunchModal({
   const launchSettings = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useDialogFocus(dialog, { active: open, onEscape: onClose });
+  // The search field and the picked row go with the list, and the focus went to the page behind (CHAT-22).
+  useEffect(() => {
+    if (!open || showList || dialog.current?.contains(document.activeElement)) return;
+    dialog.current?.querySelector<HTMLElement>("button")?.focus();
+  }, [open, showList]);
 
   if (!open) return null;
 
@@ -247,7 +253,7 @@ export function ModelLaunchModal({
       : null,
   ].filter(Boolean).join(" · ");
   const resetLaunchSettings = () => {
-    const defaults = launchDefaultsFor(selectedOption?.maxContext);
+    const defaults = launchDefaultsFor(); // the model's own limit holds the context after that, as above
     const put = <K extends keyof typeof defaults>(key: K) => onSettingChange(key, defaults[key]);
     LAUNCH_SETTING_KEYS.forEach((key) => put(key));
     onSettingChange("moeCpuLayers", null);
@@ -421,6 +427,13 @@ export function ModelLaunchModal({
                 onSelect={onSelectedKeyChange}
               />
             ) : null}
+            {pickOnlyNote ? null : (
+              <p className="muted-text">
+                {t("launchSettingsKept.note", {
+                  defaultValue: "When the model has loaded, these settings are kept for every model you load after it, also after a restart.",
+                })}
+              </p>
+            )}
             {selectedOption === null ? (
               <p className="muted-text model-select-preview-hint">
                 {t("modelLaunchModal.previewNeedsModel", {

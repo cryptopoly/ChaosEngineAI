@@ -13,18 +13,25 @@ memory**) set most of it; below them are the KV cache type, **Context**, **Max t
 memory**, **Fused attention** and **Speculative decoding**. **Performance preview** shows whether it fits. **Cancel load**
 ends a load at once.
 
+When a load went through, its launch settings are kept: the next model you load starts with them, also after a restart.
+
 ## Threads
 
 Search the list, pin the threads you come back to, and click the name at the top of a thread to rename it. Every
 thread is kept across restarts and remembers the model and settings that wrote it. **Reload these settings**, under **Model
-details** of a reply, brings those back. **Export** saves the thread as Markdown, JSON or text.
+details** of a reply, brings those back. **Export** saves the thread as Markdown, JSON or text in your Downloads folder; the app
+names the file, or says that it could not be saved.
+
+When chats cannot be saved, for example because the disk is full, every page says so until a save works again. Free some
+space before you close the app.
 
 ## Composing
 
-Enter sends, Shift+Enter starts a new line, `/` lists the slash commands. Below the box:
+Enter sends, Shift+Enter starts a new line, `/` lists the slash commands. Each thread keeps what you typed and did not
+send yet, also after a restart. Below the box:
 
 - **The paperclip** adds documents (PDF, text, Markdown, CSV, JSON, HTML and code files, up to 50 MB) and, when the model can
-  see, pictures (up to 10 MB). You can also drop files on the window. Citations show in the reply.
+  see, pictures (up to 10 MB). You can also drop files on the window or paste a picture. Citations show in the reply.
 - **The microphone** dictates into the box. See [Voice](voice.md).
 - **Thinking**: Off, Low, Med or High, for models that can reason before they answer. The reasoning is a fold above
   the reply.
@@ -33,6 +40,11 @@ Enter sends, Shift+Enter starts a new line, `/` lists the slash commands. Below 
 - **Send**, or **Stop** (Esc) while a reply is being written.
 
 **Voice** at the top chooses the voices and dictation, and **Call** starts a hands-free conversation.
+
+## Links, pictures and maths in a reply
+
+A link opens in your browser. A picture from the web is not fetched by itself, because its address can tell the site
+behind it something about your chat: **Load picture** fetches it. Formulas between `$$`, `\(` `\)` or `\[` `\]` are drawn.
 
 ## Turn-level actions
 

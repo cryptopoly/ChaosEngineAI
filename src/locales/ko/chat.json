@@ -57,13 +57,17 @@
     "polls": "{count, plural, other {확인 #회}}"
   },
   "attachments": {
-    "unsupported": "{name}은(는) 이 채팅에서 읽을 수 없는 파일입니다.",
     "pictureOrDocument": "이미지 또는 문서 첨부",
     "documentOnly": "문서 첨부(이 모델은 이미지를 볼 수 없음)",
     "noVision": "{name}은(는) 이미지인데 이 모델은 이미지를 볼 수 없습니다. 문서를 첨부하거나 비전 모델을 불러오세요.",
     "tooLarge": "{name}이(가) 너무 큽니다. 이미지는 최대 {picture}MB, 문서는 최대 {document}MB까지 가능합니다.",
     "unreadable": "{name}을(를) 읽을 수 없습니다. 다시 놓거나 클립 버튼을 사용하세요.",
     "noThread": "새 스레드를 시작할 수 없습니다. 파일은 보관되며 다음에 여는 스레드에 첨부됩니다."
+  },
+  "composerRefusal": {
+    "noText": "먼저 메시지를 입력하세요",
+    "damaged": "{name}을(를) 이미지로 열 수 없습니다. 파일이 손상되었거나 이미지가 아닙니다.",
+    "unsupported": "{name}은(는) 이 채팅에서 읽을 수 없는 파일입니다. PDF, 텍스트 파일(TXT, MD, CSV, JSON, HTML), 프로그램 코드를 받고, 비전 모델에서는 이미지({pictures})도 받습니다. 다른 문서는 먼저 PDF로 저장하세요."
   },
   "header": {
     "expandChatList": "채팅 목록 펼치기",
@@ -430,7 +434,7 @@
     "addModel": "모델 추가",
     "queued": "{count}/4 대기 중",
     "duplicateNote": "여러 슬롯에서 동일한 모델이 선택되었습니다. 런타임 프로필 A/B 테스트에 유용합니다.",
-    "promptPlaceholder": "비교할 프롬프트 입력...",
+    "promptPlaceholder": "비교할 프롬프트 입력… (Enter로 비교, Shift+Enter로 새 줄)",
     "cancel": "취소",
     "compareButton": "비교",
     "loading": "로드 중...",
@@ -498,6 +502,9 @@
     "copied": "복사됨",
     "copyCode": "코드 복사",
     "copy": "복사"
+  },
+  "replyPicture": {
+    "load": "{host}에서 사진 불러오기"
   },
   "busy": {
     "slowerTitle": "컴퓨터가 사용 중입니다",

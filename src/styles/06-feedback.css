@@ -102,6 +102,22 @@
   border: 1px solid var(--border);
 }
 
+.saved-file-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.saved-file-notice span {
+  overflow-wrap: anywhere;
+}
+
+.saved-file-notice .mono-text {
+  display: block;
+  margin-top: 2px;
+}
+
 /* FU-037: per-tab ErrorBoundary fallback. Shown when a React render
    error tears down a tab's tree; the wrapper keeps the rest of the
    workspace usable while exposing the error inline with a copy /

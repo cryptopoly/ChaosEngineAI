@@ -4,6 +4,7 @@ import { EMPTY_LIP_SYNC, lipSyncPayloadFields, type LipSyncInput } from "../feat
 import { VIDEO_RUNTIME_UNREAD } from "../features/video/videoStudioStatus";
 import { useLookAgain } from "./useLookAgain";
 import { useLtx2Install } from "./useLtx2Install";
+import { useOwnError } from "./useOwnError";
 import { installSdcpp, useSdcppChanges } from "./useSdcppInstall";
 import { usePromptReminder } from "./usePromptReminder";
 import {
@@ -82,7 +83,7 @@ import {
 
 export function useVideoState(
   backendOnline: boolean,
-  setError: (msg: string | null) => void,
+  setError: (msg: string | null, only?: string) => void,
   setActiveTab: (tab: TabId) => void,
   externalGpuBundleActive = false,
 ) {
@@ -416,6 +417,8 @@ export function useVideoState(
   // Two reads can be under way at once: an answer that was asked for before the one on the screen is out of date.
   const catalogRead = useRef({ asked: 0, shown: 0 });
 
+  const tellReadError = useOwnError(setError);
+
   async function refreshVideoData() {
     const turn = ++catalogRead.current.asked;
     // The outputs show as soon as they arrive, not after the slower catalog (B1394, as in the image gallery).
@@ -471,8 +474,10 @@ export function useVideoState(
       // errors from background refreshes so a cold-start race doesn't
       // leave a sticky "Failed to fetch" banner on the Chat tab.
       if (!isTransientNetworkError(firstError)) {
-        setError(firstError instanceof Error ? firstError.message : i18next.t("studio:runErrors.videoData", { defaultValue: "Could not load video runtime data." }));
+        tellReadError(firstError instanceof Error ? firstError.message : i18next.t("studio:runErrors.videoData", { defaultValue: "Could not load video runtime data." }));
       }
+    } else {
+      tellReadError(null);
     }
   }
 
@@ -754,6 +759,7 @@ export function useVideoState(
   }
 
   async function handleDeleteVideoOutput(artifactId: string) {
+    setError(null);
     try {
       const { outputs } = await deleteVideoOutput(artifactId);
       setVideoOutputs(outputs);

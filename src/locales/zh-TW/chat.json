@@ -57,13 +57,17 @@
     "polls": "{count, plural, other {# 次檢查}}"
   },
   "attachments": {
-    "unsupported": "{name} 不是此對話能讀取的檔案。",
     "pictureOrDocument": "附加圖片或文件",
     "documentOnly": "附加文件（此模型無法辨識圖片）",
     "noVision": "{name} 是圖片，而此模型無法辨識圖片。請附加文件，或載入支援視覺的模型。",
     "tooLarge": "{name} 太大：圖片上限為 {picture} MB，文件上限為 {document} MB。",
     "unreadable": "無法讀取 {name}。請重新拖放，或使用迴紋針按鈕。",
     "noThread": "無法新增執行緒。檔案已保留，並會附加到您開啟的下一個執行緒。"
+  },
+  "composerRefusal": {
+    "noText": "請先輸入訊息",
+    "damaged": "無法將 {name} 當作圖片開啟。檔案已損壞或不是圖片。",
+    "unsupported": "{name} 不是此對話能讀取的檔案。可使用 PDF、文字檔（TXT、MD、CSV、JSON、HTML）、程式碼，使用支援視覺的模型時還可使用圖片（{pictures}）。其他文件請先另存為 PDF。"
   },
   "header": {
     "expandChatList": "展開對話清單",
@@ -430,7 +434,7 @@
     "addModel": "新增模型",
     "queued": "{count}/4 已排隊",
     "duplicateNote": "多個槽位選擇了同一模型；對執行階段設定檔 A/B 測試很有用。",
-    "promptPlaceholder": "輸入要比較的提示...",
+    "promptPlaceholder": "輸入要比較的提示…(Enter 比較,Shift+Enter 換行)",
     "cancel": "取消",
     "compareButton": "比較",
     "loading": "正在載入...",
@@ -498,6 +502,9 @@
     "copied": "已複製",
     "copyCode": "複製程式碼",
     "copy": "複製"
+  },
+  "replyPicture": {
+    "load": "從 {host} 載入圖片"
   },
   "busy": {
     "slowerTitle": "裝置正忙",

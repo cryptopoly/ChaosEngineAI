@@ -1158,6 +1158,9 @@
     "loadedBadge": null,
     "alreadyLoadedHint": null
   },
+  "launchSettingsKept": {
+    "note": "Sobald das Modell geladen ist, bleiben diese Einstellungen für jedes Modell erhalten, das du danach lädst, auch nach einem Neustart."
+  },
   "modelPicker": {
     "weightFileTitle": "Gewichtsdatei auswählen: {name}",
     "scanning": "Wird gescannt...",
@@ -1529,6 +1532,11 @@
       "reason": "Grund für das Beenden:",
       "logPath": "Vollständiges Log: {path}"
     }
+  },
+  "savedFile": {
+    "started": "Dein Browser speichert {name}.",
+    "saved": "{name} ist gespeichert.",
+    "failed": "{name} konnte nicht gespeichert werden. Prüfe, ob in deinem Ordner „Downloads“ Platz ist und ob du dort schreiben darfst, und versuche es noch einmal."
   },
   "secretMask": {
     "note": "Der Schlüssel ist auf dem Bildschirm verborgen. Kopieren kopiert immer den echten Schlüssel."

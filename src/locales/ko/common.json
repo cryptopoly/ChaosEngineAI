@@ -1158,6 +1158,9 @@
     "loadedBadge": null,
     "alreadyLoadedHint": null
   },
+  "launchSettingsKept": {
+    "note": "모델이 로드되면 이 설정이 저장되어 이후에 로드하는 모든 모델에 적용되며, 다시 시작해도 유지됩니다."
+  },
   "modelPicker": {
     "weightFileTitle": "가중치 파일 선택: {name}",
     "scanning": "스캔 중...",
@@ -1529,6 +1532,11 @@
       "reason": "중지된 이유:",
       "logPath": "전체 로그: {path}"
     }
+  },
+  "savedFile": {
+    "started": "브라우저가 {name}을(를) 저장하고 있습니다.",
+    "saved": "{name}을(를) 저장했습니다.",
+    "failed": "{name}을(를) 저장하지 못했습니다. 다운로드 폴더에 공간이 있고 쓸 수 있는지 확인한 뒤 다시 시도하세요."
   },
   "secretMask": {
     "note": "키는 화면에서 숨겨져 있습니다. 복사하면 항상 실제 키가 복사됩니다."

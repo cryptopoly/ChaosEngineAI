@@ -57,13 +57,17 @@
     "polls": "{count, plural, other {# 回の確認}}"
   },
   "attachments": {
-    "unsupported": "{name} は、このチャットで読み取れないファイルです。",
     "pictureOrDocument": "画像または文書を添付",
     "documentOnly": "文書を添付（このモデルは画像を読み取れません）",
     "noVision": "{name} は画像ですが、このモデルは画像を読み取れません。文書を添付するか、画像対応のモデルを読み込んでください。",
     "tooLarge": "{name} は大きすぎます。画像は {picture} MB、文書は {document} MB までです。",
     "unreadable": "{name} を読み取れませんでした。もう一度ドロップするか、クリップのボタンを使ってください。",
     "noThread": "新しいスレッドを開始できませんでした。ファイルは保持され、次に開くスレッドに添付されます。"
+  },
+  "composerRefusal": {
+    "noText": "先にメッセージを入力してください",
+    "damaged": "{name} を画像として開けません。ファイルが壊れているか、画像ではありません。",
+    "unsupported": "{name} は、このチャットで読み取れないファイルです。使えるのは PDF、テキストファイル（TXT、MD、CSV、JSON、HTML）、プログラムのコード、画像対応のモデルでは画像（{pictures}）です。ほかの文書は先に PDF で保存してください。"
   },
   "header": {
     "expandChatList": "チャットリストを展開",
@@ -430,7 +434,7 @@
     "addModel": "モデルを追加",
     "queued": "{count}/4 キュー中",
     "duplicateNote": "複数のスロットで同じモデルが選択されています。ランタイムプロファイル A/B テストに便利です。",
-    "promptPlaceholder": "比較するプロンプトを入力...",
+    "promptPlaceholder": "比較するプロンプトを入力…(Enter で比較、Shift+Enter で改行)",
     "cancel": "キャンセル",
     "compareButton": "比較",
     "loading": "読み込み中...",
@@ -498,6 +502,9 @@
     "copied": "コピーしました",
     "copyCode": "コードをコピー",
     "copy": "コピー"
+  },
+  "replyPicture": {
+    "load": "{host} から画像を読み込む"
   },
   "busy": {
     "slowerTitle": "マシンがビジー状態です",

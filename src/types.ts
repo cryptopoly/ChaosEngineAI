@@ -118,6 +118,8 @@ export interface WorkspaceData {
   libraryStatus?: "scanning" | "ready";
   settings: AppSettings;
   chatSessions: ChatSession[];
+  /** The chats cannot be written to disk (it may be full): what is new in them is lost when the app closes. */
+  chatsNotSaved?: boolean;
   runtime: RuntimeStatus;
   server: ServerStatus;
   benchmarks: BenchmarkResult[];

@@ -123,6 +123,7 @@ export function useModels(
 
   /** ``file`` picks one quant of a GGUF repo; without it the saved pick or the usual files are fetched. */
   async function handleDownloadModel(repo: string, file?: string) {
+    setError(null);
     try {
       setActiveDownloads((prev) => ({ ...prev, [repo]: pendingDownloadStatus(repo, prev[repo]) }));
       const download = await downloadModel(repo, file);
@@ -134,6 +135,7 @@ export function useModels(
   }
 
   async function handleCancelModelDownload(repo: string) {
+    setError(null);
     try {
       const download = await cancelDownload(repo);
       setActiveDownloads((prev) => ({ ...prev, [repo]: download }));
@@ -143,6 +145,7 @@ export function useModels(
   }
 
   async function handleDeleteModelDownload(repo: string) {
+    setError(null);
     try {
       await deleteModelDownload(repo);
       const statuses = await getDownloadStatus();

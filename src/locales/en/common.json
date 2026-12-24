@@ -1158,6 +1158,9 @@
     "loadedBadge": "Loaded",
     "alreadyLoadedHint": "This model is loaded with these settings. Change a launch setting to reload it."
   },
+  "launchSettingsKept": {
+    "note": "When the model has loaded, these settings are kept for every model you load after it, also after a restart."
+  },
   "modelPicker": {
     "weightFileTitle": "Select weight file: {name}",
     "scanning": "Scanning...",
@@ -1529,6 +1532,11 @@
       "reason": "Why it stopped:",
       "logPath": "Full log: {path}"
     }
+  },
+  "savedFile": {
+    "started": "Your browser is saving {name}.",
+    "saved": "{name} is saved.",
+    "failed": "{name} could not be saved. Check that your Downloads folder has space and can be written to, then try again."
   },
   "secretMask": {
     "note": "The key is hidden on screen. Copy always copies the real key."

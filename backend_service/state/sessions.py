@@ -8,7 +8,7 @@ full session-and-message lifecycle:
   entry, then to the catalog default chat variant.
 * ``promote_session`` — move a session to the top of the recency list.
 * ``persist_sessions`` — write the session list to disk; ``unsaved_notice``
-  tells the user once when that fails.
+  tells the user when that fails, and ``still_unsaved`` for as long as it does.
 * ``unique_session_title`` + ``auto_session_title`` +
   ``normalize_auto_generated_session_titles`` — title disambiguation
   helpers (``Foo`` / ``Foo (2)`` / ``Foo (3)``…).
@@ -159,9 +159,13 @@ def promote_session(state: ChaosEngineState, session: dict[str, Any]) -> None:
     ]
 
 
+SAVE_AGAIN_SECONDS = 20.0
+
+
 def persist_sessions(state: ChaosEngineState) -> None:
     from backend_service.app import _save_chat_sessions
 
+    state._chats_save_tried = time.monotonic()
     give_message_ids(state.chat_sessions)
     failed_before = getattr(state, "_chats_unsaved", False)
     try:
@@ -185,6 +189,19 @@ def unsaved_notice(state: ChaosEngineState) -> dict[str, bool]:
     untold = getattr(state, "_chats_unsaved_untold", False)
     state._chats_unsaved_untold = False
     return {"notSaved": True} if untold else {}
+
+
+def still_unsaved(state: ChaosEngineState) -> bool:
+    """Whether chats cannot be saved, for the notice that stands in the window until they can (CHAT-02). The save is
+    tried again now and then: who frees some space and closes the app has nothing to send first."""
+    if not getattr(state, "_chats_unsaved", False):
+        return False
+    if time.monotonic() - state._chats_save_tried >= SAVE_AGAIN_SECONDS and state._lock.acquire(blocking=False):
+        try:
+            persist_sessions(state)
+        finally:
+            state._lock.release()
+    return state._chats_unsaved
 
 
 def unique_session_title(

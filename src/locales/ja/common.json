@@ -1158,6 +1158,9 @@
     "loadedBadge": null,
     "alreadyLoadedHint": null
   },
+  "launchSettingsKept": {
+    "note": "モデルの読み込みが終わると、この設定は保存され、その後に読み込むすべてのモデルに使われます。再起動後も同じです。"
+  },
   "modelPicker": {
     "weightFileTitle": "重みファイルを選択:{name}",
     "scanning": "スキャン中...",
@@ -1529,6 +1532,11 @@
       "reason": "停止した理由:",
       "logPath": "完全なログ: {path}"
     }
+  },
+  "savedFile": {
+    "started": "ブラウザーが {name} を保存しています。",
+    "saved": "{name} を保存しました。",
+    "failed": "{name} を保存できませんでした。「ダウンロード」フォルダーに空きがあり、書き込めることを確認してから、もう一度お試しください。"
   },
   "secretMask": {
     "note": "キーは画面上では非表示です。コピーすると常に実際のキーがコピーされます。"

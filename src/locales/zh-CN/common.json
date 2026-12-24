@@ -1158,6 +1158,9 @@
     "loadedBadge": null,
     "alreadyLoadedHint": null
   },
+  "launchSettingsKept": {
+    "note": "模型加载完成后，这些设置会保留，并用于之后加载的所有模型，重启后也一样。"
+  },
   "modelPicker": {
     "weightFileTitle": "选择权重文件：{name}",
     "scanning": "正在扫描...",
@@ -1529,6 +1532,11 @@
       "reason": "停止原因：",
       "logPath": "完整日志：{path}"
     }
+  },
+  "savedFile": {
+    "started": "浏览器正在保存 {name}。",
+    "saved": "{name} 已保存。",
+    "failed": "无法保存 {name}。请确认“下载”文件夹有空间且可以写入，然后重试。"
   },
   "secretMask": {
     "note": "密钥在屏幕上已隐藏。复制时始终复制真实密钥。"

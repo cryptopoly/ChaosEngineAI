@@ -42,6 +42,7 @@ function deps(extra: Partial<ConfirmLaunchDeps> = {}) {
     handleLoadModel: vi.fn(async () => { calls.push("load"); return { ok: true }; }),
     persistSessionChanges: vi.fn(async () => undefined),
     sanitizeSpeculativeForModel: () => ({ speculativeDecoding: false, treeBudget: 0 }),
+    keepLaunchSettings: vi.fn(async () => { calls.push("keep"); }),
     ...extra,
   } as unknown as ConfirmLaunchDeps;
   return { all, calls };
@@ -53,7 +54,7 @@ describe("performConfirmLaunch, Chat in a new thread", () => {
   it("a local model that is not a catalogue row gets a new thread first, then loads", async () => {
     const { all, calls } = deps();
     await performConfirmLaunch(local.key, all);
-    expect(calls).toEqual(["thread:option", "load"]);
+    expect(calls).toEqual(["thread:option", "load", "keep"]);
     expect(all.handleStartThreadWithOption).toHaveBeenCalledWith(local);
     expect(all.handleLoadModel).toHaveBeenCalledWith(expect.objectContaining({
       modelRef: local.modelRef, canonicalRepo: local.canonicalRepo, path: local.path, backend: "mlx", source: "library",
@@ -66,8 +67,20 @@ describe("performConfirmLaunch, Chat in a new thread", () => {
     const family = { id: "qwen", name: "Qwen", variants: [variant] } as unknown as ModelFamily;
     const { all, calls } = deps({ featuredModels: [family] });
     await performConfirmLaunch(local.key, all);
-    expect(calls).toEqual(["thread:variant", "load"]);
+    expect(calls).toEqual(["thread:variant", "load", "keep"]);
     expect(all.handleLoadModel).toHaveBeenCalledWith(expect.objectContaining({ modelRef: local.modelRef, path: local.path }));
+  });
+});
+
+describe("performConfirmLaunch, the launch settings", () => {
+  it.each(["chat", "server", "thread"] as const)("are kept once the load for %s succeeded, and not when it failed", async (action) => {
+    const good = deps({ pendingLaunch: { action } });
+    await performConfirmLaunch(local.key, good.all);
+    expect(good.calls.slice(-2)).toEqual(["load", "keep"]);
+    const bad = deps({ pendingLaunch: { action }, handleLoadModel: vi.fn(async () => ({ ok: false, error: "out of memory" })) });
+    await performConfirmLaunch(local.key, bad.all);
+    expect(bad.all.handleLoadModel).toHaveBeenCalled();
+    expect(bad.calls).not.toContain("keep");
   });
 });
 

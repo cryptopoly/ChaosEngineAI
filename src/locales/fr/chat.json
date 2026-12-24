@@ -57,13 +57,17 @@
     "polls": "{count, plural, one {# vérification} other {# vérifications}}"
   },
   "attachments": {
-    "unsupported": "{name} n’est pas un fichier que ce chat peut lire.",
     "pictureOrDocument": "Joindre une image ou un document",
     "documentOnly": "Joindre un document (ce modèle ne voit pas les images)",
     "noVision": "{name} est une image, et ce modèle ne voit pas les images. Joignez un document ou chargez un modèle avec vision.",
     "tooLarge": "{name} est trop volumineux : une image peut faire jusqu’à {picture} Mo et un document jusqu’à {document} Mo.",
     "unreadable": "Impossible de lire {name}. Déposez-le à nouveau ou utilisez le trombone.",
     "noThread": "Impossible de démarrer un nouveau fil. Vos fichiers sont conservés et seront joints au prochain fil que vous ouvrirez."
+  },
+  "composerRefusal": {
+    "noText": "Écrivez d’abord un message",
+    "damaged": "{name} ne s’ouvre pas comme une image. Le fichier est endommagé ou n’est pas une image.",
+    "unsupported": "{name} n’est pas un fichier que ce chat peut lire. Il accepte les PDF, les fichiers texte (TXT, MD, CSV, JSON, HTML), le code source et, avec un modèle avec vision, les images ({pictures}). Enregistrez d’abord les autres documents en PDF."
   },
   "header": {
     "expandChatList": "Déplier la liste des discussions",
@@ -430,7 +434,7 @@
     "addModel": "Ajouter un modèle",
     "queued": "{count}/4 en file",
     "duplicateNote": "Même modèle sélectionné dans plusieurs slots ; utile pour les tests A/B de profil d'exécution.",
-    "promptPlaceholder": "Saisir une invite à comparer...",
+    "promptPlaceholder": "Saisir une invite à comparer… (Entrée pour comparer, Maj+Entrée pour une nouvelle ligne)",
     "cancel": "Annuler",
     "compareButton": "Comparer",
     "loading": "Chargement...",
@@ -498,6 +502,9 @@
     "copied": "Copié",
     "copyCode": "Copier le code",
     "copy": "Copier"
+  },
+  "replyPicture": {
+    "load": "Charger l’image depuis {host}"
   },
   "busy": {
     "slowerTitle": "La machine est occupée",

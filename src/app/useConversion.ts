@@ -49,6 +49,7 @@ export function useConversion(
       }
     },
     handleCancelConversion: async () => {
+      deps.setError(null);
       try {
         await cancelConversion();
       } catch (err) {

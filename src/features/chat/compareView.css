@@ -6,6 +6,18 @@
   gap: 12px;
 }
 
+/* The prompt takes several lines, as in Chat; its button stands at the last one. */
+.compare-view__prompt {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.compare-view__prompt .text-area {
+  flex: 1;
+  min-width: 0;
+}
+
 .compare-view__results {
   flex: 1;
   min-height: 420px;

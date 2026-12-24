@@ -1158,6 +1158,9 @@
     "loadedBadge": null,
     "alreadyLoadedHint": null
   },
+  "launchSettingsKept": {
+    "note": "Quando o modelo terminar de carregar, estas configurações ficam guardadas para todos os modelos que você carregar depois, mesmo após reiniciar."
+  },
   "modelPicker": {
     "weightFileTitle": "Selecionar arquivo de pesos: {name}",
     "scanning": "Escaneando...",
@@ -1529,6 +1532,11 @@
       "reason": "Por que parou:",
       "logPath": "Log completo: {path}"
     }
+  },
+  "savedFile": {
+    "started": "Seu navegador está salvando {name}.",
+    "saved": "{name} foi salvo.",
+    "failed": "Não foi possível salvar {name}. Verifique se a pasta Downloads tem espaço e permite gravação e tente de novo."
   },
   "secretMask": {
     "note": "A chave fica oculta na tela. Copiar sempre copia a chave real."

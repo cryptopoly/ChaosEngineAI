@@ -19,7 +19,7 @@ export type StudioMode = "music" | "sounds";
 
 export function useMusicState(
   backendOnline: boolean,
-  setError: (message: string | null) => void,
+  setError: (message: string | null, only?: string) => void,
   setActiveTab: (request: TabRequest) => void,
 ) {
   // The song / instrumental switch, mirrored from the Studio form so the default model follows it (D0284).

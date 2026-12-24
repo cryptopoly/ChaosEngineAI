@@ -23,10 +23,7 @@ export function ComposerWithDraft({ draft, slashContext, onDraftMessageChange, .
     setSlashIndex((current) => (current >= slashMatches.length ? 0 : current));
   }, [slashMatches]);
   const runSlashCommand = useCallback((cmd: SlashCommand) => {
-    const keepDraft = cmd.run(slashContext);
-    if (!keepDraft) {
-      onDraftMessageChange("");
-    }
+    if (cmd.run(slashContext)) onDraftMessageChange("");
   }, [slashContext, onDraftMessageChange]);
   return (
     <ChatComposer

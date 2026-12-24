@@ -45,6 +45,17 @@ class PartialSettingsUpdateTests(unittest.TestCase):
             self.assertEqual(settings["locale"], "de")
             self.assertEqual(again.get("/api/settings/storage").json()["lmstudioDir"], str(shared.resolve()))
 
+    def test_a_small_max_tokens_is_kept_as_it_was_set(self):
+        """The slider starts at 256 and the Max speed preset sets 2,048; both came back as 4,096."""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "settings.json"
+            client, _ = self._client(path)
+            saved = client.patch("/api/settings", json={"launchPreferences": {"maxTokens": 300, "contextTokens": 2048}})
+            self.assertEqual(saved.json()["settings"]["launchPreferences"]["maxTokens"], 300)
+            again, _ = self._client(path)
+            launch = again.get("/api/settings").json()["settings"]["launchPreferences"]
+            self.assertEqual((launch["maxTokens"], launch["contextTokens"]), (300, 2048))
+
     def test_a_new_model_folder_or_none_asks_for_a_restart_when_the_shell_named_the_old_one(self):
         """The shell starts the backend with HF_HOME, and at times HF_HUB_CACHE, set to the saved folder."""
         with tempfile.TemporaryDirectory() as tmp:

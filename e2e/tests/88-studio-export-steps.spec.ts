@@ -194,6 +194,11 @@ test.describe("the keyboard keeps its place (SF-16)", () => {
     const panel = page.locator(".captions-panel");
     await panel.locator("summary").click();
     const remove = panel.getByRole("button", { name: "Remove" });
+    // Typed, then Tab: the row is drawn anew once its words are saved, and the keyboard is still on its Remove.
+    await panel.getByRole("textbox", { name: "Caption text" }).first().fill("First line");
+    await page.keyboard.press("Tab");
+    await expect.poll(async () => ((await read(request, film.now.id)) as unknown as { captions: Array<{ text: string }> }).captions[0].text).toBe("First line");
+    await expect(remove.first()).toBeFocused();
     await remove.nth(1).focus();
     await page.keyboard.press("Enter");
     await expect(remove).toHaveCount(2);

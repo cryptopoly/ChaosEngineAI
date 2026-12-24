@@ -122,17 +122,18 @@ export function useKeptFocus(root: RefObject<HTMLElement>, { saving, open }: { s
   useEffect(() => {
     const host = root.current;
     if (!host) return;
-    const onFocus = (event: FocusEvent) => {
-      const el = event.target as HTMLElement;
+    const hold = (el: HTMLElement, keyboard: boolean) => {
       const from = last.current;
       const modal = el.closest('[aria-modal="true"]');
       last.current = host.contains(el)
-        ? { el, modal, keyboard: el.matches(":focus-visible"), opener: modal && from ? (from.modal === modal ? from.opener : from) : null, gap: null }
+        ? { el, modal, keyboard, opener: modal && from ? (from.modal === modal ? from.opener : from) : null, gap: null }
         : null;
     };
+    const onFocus = (event: FocusEvent) => hold(event.target as HTMLElement, (event.target as HTMLElement).matches(":focus-visible"));
     // Left on purpose (a click on the page, Escape in a field): nothing to give back. Told apart once React is done.
     const onBlur = (event: FocusEvent) => {
-      if (event.relatedTarget) return; // to another control, which tells for itself
+      // To another control: held already now, since a field that saves as it is left can switch that control off first.
+      if (event.relatedTarget) return hold(event.relatedTarget as HTMLElement, Boolean(last.current?.keyboard));
       const left = last.current;
       queueMicrotask(() => {
         if (left && last.current === left && !isOff(left.el)) last.current = null;

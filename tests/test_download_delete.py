@@ -2,9 +2,11 @@
 not the model folder itself and not its parent."""
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -15,7 +17,7 @@ from fastapi.testclient import TestClient
 from backend_service.app import create_app
 from backend_service.helpers import hub_selection
 from backend_service.helpers.hf_cache_paths import prune_stale_partials, publish_model_directories, removable_repo_dir
-from backend_service.state import ChaosEngineState
+from backend_service.state import ChaosEngineState, downloads
 
 REPO = "org/model"
 NAME = "models--org--model"
@@ -137,15 +139,32 @@ class DeleteTests(unittest.TestCase):
             _put(root / NAME / "blobs" / "abc.1.incomplete")
         return root / NAME
 
+    def _begin(self) -> Path:
+        """Press Download while no model folder but the main one is there; the connection fails after a first piece."""
+        def spawn(repo: str, _env, log, **_kwargs):
+            _put(self.hub / NAME / "blobs" / "new.1.incomplete")
+            log.write("refused")
+            return mock.Mock(returncode=1, poll=mock.Mock(return_value=1))
+
+        with mock.patch.object(downloads, "_spawn_snapshot_download", side_effect=spawn), \
+                mock.patch("backend_service.helpers.huggingface._hf_repo_preflight_size_gb", return_value=1.0), \
+                mock.patch("backend_service.helpers.huggingface._hub_repo_files", return_value={"files": [], "allFiles": []}):
+            self.state.start_download(REPO, allow_patterns=["*"])
+            deadline = time.monotonic() + 30
+            while self.state._downloads[REPO]["state"] == "downloading" and time.monotonic() < deadline:
+                time.sleep(0.01)
+        self.assertEqual(self.state._downloads[REPO]["state"], "failed")
+        return self.hub / NAME
+
     def _known(self, state: str, **more: object) -> None:
         self.state._downloads[REPO] = {
             "repo": REPO, "state": state, "progress": 0.0, "downloadedGb": 0.1, "totalGb": 1.0, "error": None, **more,
         }
 
-    def _ask(self, **body: str):
+    def _ask(self, route: str = "models", **body: str):
         if self.client is None:
             self.client = TestClient(create_app(state=self.state, api_token="token"), base_url="http://127.0.0.1")
-        return self.client.post("/api/models/download/delete", json={"repo": REPO, **body}, headers={"Authorization": "Bearer token"})
+        return self.client.post(f"/api/{route}/download/delete", json={"repo": REPO, **body}, headers={"Authorization": "Bearer token"})
 
     def test_a_row_deletes_its_own_copy_and_the_record_never_the_complete_copy(self) -> None:
         for kind in ("stub", "cut-off"):
@@ -186,6 +205,64 @@ class DeleteTests(unittest.TestCase):
                     self.assertFalse(partial.exists())
                     self.assertTrue((other / "snapshots" / "rev" / "model.safetensors").exists())
                     self.assertEqual(self.state.download_status(), [])
+
+    def test_a_complete_copy_that_turns_up_after_the_download_began_stays(self) -> None:
+        """The drive with the models is connected, or its folder added, while the same model is being fetched."""
+        for known in ("failed", "cancelled", "downloading"):
+            for route in ("models", "images"):
+                with self.subTest(known=known, route=route):
+                    shutil.rmtree(self.library / NAME, ignore_errors=True)
+                    began = self._begin()
+                    other = self._copy(self.library, "complete")
+                    self.state._downloads[REPO]["state"] = known
+                    self.assertEqual(self._ask(route).json()["result"]["state"], "deleted")
+                    self.assertFalse(began.exists())
+                    self.assertTrue((other / "snapshots" / "rev" / "model.safetensors").exists())
+                    self.assertEqual(self.state.download_status(), [])
+
+    def test_a_download_that_goes_on_in_another_folder_looks_there_anew(self) -> None:
+        began = self._begin()
+        other = self._copy(self.library, "complete")
+        self._begin()  # Retry: the app loads the model from the complete copy by now, and writes there
+        self.assertEqual((self.state._downloads[REPO]["folder"], self.state._downloads[REPO]["hadModel"]), (str(other), True))
+        self._ask()
+        self.assertFalse(began.exists())
+        self.assertTrue((other / "snapshots" / "rev" / "model.safetensors").exists())
+
+    def test_what_a_retry_wrote_beside_a_complete_model_goes_with_the_broken_copy(self) -> None:
+        for by_path in (True, False):
+            with self.subTest(by_path=by_path):
+                stub, other = self._copy(self.hub, "stub"), self._copy(self.library, "complete")
+                partial = _put(other / "blobs" / "new.1.incomplete")
+                self._known("cancelled", folder=str(other), hadModel=True)
+                self._ask(**({"path": str(stub)} if by_path else {}))
+                self.assertFalse(stub.exists() or partial.exists())
+                self.assertTrue((other / "snapshots" / "rev" / "model.safetensors").exists())
+
+    def test_a_pick_that_was_cut_off_at_its_side_file_goes_whole_also_after_a_restart(self) -> None:
+        note = {"file": "big.gguf", "label": "Q4", "files": ["big.gguf", "mmproj.gguf"], "bytes": 100, "before": []}
+        for had, kept in ((False, False), (True, True), (None, True)):  # a note from before says nothing: keep it
+            with self.subTest(had=had):
+                shutil.rmtree(self.hub / NAME, ignore_errors=True)
+                model = _put(self.hub / NAME / "snapshots" / "rev" / "big.gguf")
+                partial = _put(self.hub / NAME / "blobs" / "side.1.incomplete")
+                (self.hub / NAME / hub_selection.NOTE_NAME).write_text(json.dumps({**note, "hadModel": had}), encoding="utf-8")
+                self.state._paused_downloads_read = False
+                self.assertEqual([row["state"] for row in self.state.download_status()], ["cancelled"])
+                self._ask()
+                self.assertEqual((model.exists(), partial.exists()), (kept, False))
+
+    def test_a_drafter_alone_is_no_model_that_was_there_before(self) -> None:
+        _put(self.hub / NAME / "snapshots" / "rev" / "mtp-model.gguf")
+        self.assertFalse(downloads._had_model(self.hub / NAME))
+        _put(self.hub / NAME / "snapshots" / "rev" / "model.gguf")
+        self.assertTrue(downloads._had_model(self.hub / NAME))
+
+    def test_a_link_from_one_model_folder_to_another_is_refused(self) -> None:
+        other = self._copy(self.hub, "complete")
+        self._link(self.library / NAME, other)
+        self.assertEqual(self._ask(path=str(self.library / NAME)).status_code, 409)
+        self.assertTrue((other / "snapshots" / "rev" / "model.safetensors").exists())
 
     def test_a_copy_that_is_deleted_ends_no_model_that_runs_from_the_other(self) -> None:
         own, other = self._copy(self.hub, "stub"), self._copy(self.library, "complete")

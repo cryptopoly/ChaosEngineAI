@@ -224,11 +224,14 @@ def _start_reserved(
     for stale_repo in [repo, *(c_repo for c_repo, _ in _counted_companions(repo))]:
         prune_stale_partials(_hf_repo_cache_dir(stale_repo))
     downloaded_gb = _bytes_to_gb(_hf_repo_downloaded_bytes(repo))
-    # A model that was complete here before is not this download's: deleting the download leaves it.
+    # Where it writes. A copy that turns up in another model folder meanwhile (a drive that is connected later) is not
+    # this download's, and nor is a model that was complete here before: deleting the download leaves both.
+    folder = str(_hf_repo_cache_dir(repo))
     with state._lock:
-        had_model = (state._downloads.get(repo) or {}).get("hadModel")
+        known = state._downloads.get(repo) or {}
+    had_model = known.get("hadModel") if known.get("folder") == folder else None
     if had_model is None:
-        had_model = _is_complete(_hf_repo_cache_dir(repo))
+        had_model = _had_model(Path(folder))
 
     def _failed(friendly_error: str) -> dict[str, Any]:
         failed_status = {
@@ -238,6 +241,7 @@ def _start_reserved(
             "downloadedGb": downloaded_gb,
             "totalGb": total_gb,
             "error": friendly_error,
+            "folder": folder,
             "hadModel": had_model,
             **({"file": model_file} if model_file else {}),
         }
@@ -361,6 +365,7 @@ def _start_reserved(
         "downloadedGb": downloaded_gb,
         "totalGb": total_gb,
         "error": None,
+        "folder": folder,
         "hadModel": had_model,
         **({"file": selection["file"], "label": selection["label"]} if selection is not None else {}),
     }
@@ -368,7 +373,7 @@ def _start_reserved(
         if _stopped():
             return _stopped_record()
         if selection is not None:
-            hub_selection.write(repo, selection)
+            hub_selection.write(repo, selection | {"hadModel": had_model})
         state._downloads[repo] = record
     state.add_log(
         "library",
@@ -649,6 +654,7 @@ def _paused_before(repo_dir: Path) -> dict[str, Any] | None:
         "downloadedGb": downloaded_gb,
         "totalGb": total_gb,
         "error": None,
+        "folder": str(repo_dir),
         "file": note["file"],
         **({"label": note["label"]} if isinstance(note.get("label"), str) else {}),
     }
@@ -817,7 +823,7 @@ def stop_downloads(state: ChaosEngineState) -> None:
         stop_process(process, wait_s=2.0, after_kill_s=1.0)
 
 
-def _removable_dir(repo: str, path: str | None = None) -> Path:
+def _removable_dir(repo: str, path: str | Path | None = None) -> Path:
     """The folder of ``repo`` that may be deleted: the one the app loads it from, or the copy at ``path``."""
     try:
         found = removable_repo_dir(Path(path) if path else _hf_repo_cache_dir(repo))
@@ -835,6 +841,21 @@ def _is_complete(repo_dir: Path) -> bool:
     return repo_dir.is_dir() and not _detect_broken_library_item(repo_dir, "", "HF cache")[0]
 
 
+def _had_model(repo_dir: Path) -> bool:
+    """Whether ``repo_dir`` held a complete model before a download into it that begins now or goes on."""
+    note = hub_selection.read_note(repo_dir)
+    if note and isinstance(note.get("hadModel"), bool) and hub_selection.missing_files(repo_dir, note):
+        return note["hadModel"]
+    return _is_complete(repo_dir) and not hub_selection.only_helpers(repo_dir)
+
+
+def _drop_unfinished(repo_dir: Path) -> None:
+    """Remove what a download that did not finish added to a complete model."""
+    note = hub_selection.read_note(repo_dir)
+    if not (note and hub_selection.missing_files(repo_dir, note) and hub_selection.discard_selection_files(repo_dir)):
+        hub_selection.remove_partials(repo_dir)
+
+
 def _unfinished_copy(repo: str) -> Path | None:
     """The copy of ``repo`` in a model folder that is not complete, if there is one."""
     copies = [root / f"models--{repo.replace('/', '--')}" for root in [_hf_hub_cache_root(), *extra_hub_roots()]]
@@ -846,9 +867,10 @@ def delete_download(
 ) -> dict[str, Any]:
     """Delete what is here of ``repo`` and forget its download.
 
-    A repo can lie in several model folders. ``path`` names the copy that goes; without it that is the one the app
-    loads, so the complete one. ``keep_complete`` is for a caller that deletes downloads, never models: a model that
-    was complete before a download that did not finish stays, and a copy that is not complete goes in its place.
+    A repo can lie in several model folders. ``path`` names the copy that goes; without it that is the folder an
+    unfinished download writes to, else the one the app loads, so the complete one. ``keep_complete`` is for a caller
+    that deletes downloads, never models: a model that was complete before a download that did not finish stays, and a
+    copy that is not complete goes in its place.
     """
     if not _HF_REPO_PATTERN.match(repo):
         raise HTTPException(
@@ -856,27 +878,34 @@ def delete_download(
             detail="Invalid repo format. Expected 'owner/model-name'.",
         )
 
-    repo_cache_dir = _removable_dir(repo, path)
+    with state._lock:
+        record = state._downloads.get(repo)
+        # Not finished, with the folder it writes to and whether a complete model lay there before it.
+        begun = None if record is None or record.get("state") == "completed" else dict(record)
+    began_in = Path(begun.get("folder") or _hf_repo_cache_dir(repo)) if begun else None
+    repo_cache_dir = _removable_dir(repo, path or began_in)
     with state._lock:
         current = state._downloads.get(repo)
         process = state._download_processes.get(repo)
-        keep_complete = keep_complete and not path and current is not None and current.get("state") != "completed"
         if current is not None:
             state._download_cancel[repo] = True
 
     stop_process(process, wait_s=KILL_AFTER_S)
 
-    if keep_complete:
-        had_model = current.get("hadModel")
-        keep_complete = _is_complete(repo_cache_dir) if had_model is None else had_model
-    unfinished = _unfinished_copy(repo) if keep_complete else None
+    complete = None  # the copy that was complete before this download began to write into it
+    if keep_complete and began_in and (_had_model(began_in) if begun.get("hadModel") is None else begun["hadModel"]):
+        complete = began_in.resolve()
+    unfinished = _unfinished_copy(repo) if complete and not path else None
     if unfinished is not None:
-        repo_cache_dir, keep_complete = _removable_dir(repo, str(unfinished)), False
+        repo_cache_dir = _removable_dir(repo, unfinished)
+    keep_complete = complete == repo_cache_dir and not path
     in_use = repo_cache_dir == _hf_repo_cache_dir(repo).resolve()
     note = hub_selection.read_note(repo_cache_dir)
     with state._lock:
         removed_local_data = False
         try:
+            if complete and complete != repo_cache_dir:
+                _drop_unfinished(complete)  # another copy goes, and of this one only what the download added
             # An unfinished pick beside a model that was already there: remove only what the pick added.
             only_pick = bool(note and hub_selection.missing_files(repo_cache_dir, note)) and (
                 hub_selection.discard_selection_files(repo_cache_dir)
@@ -932,6 +961,10 @@ def delete_model_file(state: ChaosEngineState, repo: str, model_file: str) -> di
     process = None
     with state._lock:
         current = state._downloads.get(repo)
+        began_in = current.get("folder") if _own(current) and current.get("state") != "completed" else None
+    if began_in and Path(began_in) != _hf_repo_cache_dir(repo):
+        return delete_download(state, repo)  # the download is in another folder than the models
+    with state._lock:
         finished, unfinished = hub_selection.others_in(repo_cache_dir, model_file)
         unfinished = unfinished or bool(current and not _own(current) and current.get("state") != "completed")
         if _own(current) and (finished or unfinished):

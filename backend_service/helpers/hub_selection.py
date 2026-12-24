@@ -175,6 +175,14 @@ def missing_files(repo_dir: Path, selection: dict[str, Any]) -> list[str]:
     return [name for name in selection["files"] if name not in present]
 
 
+def only_helpers(repo_dir: Path) -> bool:
+    """Whether every GGUF file here belongs beside a model (a drafter, a projector) and none is one."""
+    from backend_service.helpers.hub_quants import is_model_file
+
+    files = [name for name in present_files(repo_dir) if name.lower().endswith(".gguf")]
+    return bool(files) and not any(map(is_model_file, files))
+
+
 def never_started(repo_dir: Path, model_file: str) -> bool:
     """Whether a picked download left nothing here, and the repo holds another model that was there before it."""
     from backend_service.helpers.hub_quants import is_model_file

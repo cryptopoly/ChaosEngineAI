@@ -121,7 +121,7 @@ function fakeMusic(sound: MusicModelVariant, over: Record<string, unknown> = {},
     startInstall: asyncNoop,
     cancelInstall: asyncNoop,
     openStudio: noop,
-    library: { items: [], diskBytes: 0, loaded: true, refreshLibrary: asyncNoop, renameItem: asyncNoop, setTags: asyncNoop, deleteItems: async () => [] },
+    library: { items: [], unsaved: [], diskBytes: 0, loaded: true, refreshLibrary: asyncNoop, renameItem: asyncNoop, setTags: asyncNoop, deleteItems: async () => [] },
     studio: {
       form: { mode: "song", caption: "", lyrics: "", seconds: 60, customLength: false, bpm: null, key: null, variations: 1, seed: null },
       setForm: noop, replaceForm: noop, estimate: null,

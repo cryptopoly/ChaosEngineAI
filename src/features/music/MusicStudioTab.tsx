@@ -47,6 +47,7 @@ import {
 } from "./musicLogic";
 import { MusicListsFailed, useMusicLists } from "./musicLists";
 import { unsupportedText } from "./musicUnsupported";
+import { UnsavedTracks } from "./UnsavedTracks";
 import { MusicStudioHeader, musicReady, noSongHere } from "./MusicStudioHeader";
 import {
   MUSIC_EXPERT_DEFAULTS,
@@ -538,7 +539,12 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
       libraryDir={runtime?.libraryDir ?? null}
       storyboard={storyboard}
       onRevealPath={onRevealPath}
-      status={status}
+      status={
+        <>
+          <UnsavedTracks library={music.library} kind="track" onSaved={studio.addSaved} />
+          {status}
+        </>
+      }
       emptyText={
         running
           ? t("musicStudio.result.emptyRunning", { defaultValue: "Your track shows here when it is done." })

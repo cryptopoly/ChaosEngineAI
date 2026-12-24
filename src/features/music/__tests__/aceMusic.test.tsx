@@ -38,7 +38,7 @@ function state(ace: MusicSoundRuntime, over: Record<string, unknown> = {}): UseM
     variants: [ACE], downloads: {}, installJob: IDLE, aceMusicInstallJob: ace.install, catalogLoaded: true, selectedVariant: ACE,
     installedVariants: [ACE], hasInstalledModel: true, soundVariants: [], soundVariant: null, studioMode: "music",
     studio: { running: false, form: { mode: "song" } }, sounds: { running: false },
-    library: { items: [], diskBytes: 0, loaded: true },
+    library: { items: [], unsaved: [], diskBytes: 0, loaded: true },
     ...over,
   } as unknown as UseMusicState;
 }
@@ -78,7 +78,7 @@ describe("ACE Music in the Studio", () => {
     const item = { id: "t1", kind: "track", title: "A", caption: "b", lyrics: "", tags: [], createdAt: 1, updatedAt: 1, audio: "t1.flac", model: ACE.id };
     const render = (items: unknown[]) =>
       renderToStaticMarkup(
-        <MusicLibraryTab music={state(pack(), { library: { items, diskBytes: 1, loaded: true } })} backendOnline onTabChange={noop} onOpenExternalUrl={noop} />,
+        <MusicLibraryTab music={state(pack(), { library: { items, unsaved: [], diskBytes: 1, loaded: true } })} backendOnline onTabChange={noop} onOpenExternalUrl={noop} />,
       );
     expect(render([item])).toContain("https://acemusic.ai");
     expect(render([{ ...item, model: "ACE-Step/Ace-Step1.5" }])).not.toContain("https://acemusic.ai");

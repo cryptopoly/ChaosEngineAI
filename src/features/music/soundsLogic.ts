@@ -194,6 +194,7 @@ export type SoundRunAction =
   | { type: "cancelRequested" }
   | { type: "succeeded"; results: MusicResult[] }
   | { type: "failed"; message: string; status: number | null; copy?: MusicWeightCopyInfo | null }
+  | { type: "saved"; result: MusicResult }
   | { type: "dismiss" }
   | { type: "forget"; ids: string[] };
 
@@ -211,6 +212,8 @@ export function soundRunReducer(state: SoundRunState, action: SoundRunAction): S
     case "failed":
       if (!state.running) return state;
       return { ...state, running: false, startedAt: null, cancelling: false, error: classifyMusicError(action.message, action.status, action.copy ?? null) };
+    case "saved":
+      return { ...state, results: [action.result, ...state.results].slice(0, MAX_SOUND_RESULTS) };
     case "dismiss":
       return state.running ? state : { ...state, error: null };
     case "forget":

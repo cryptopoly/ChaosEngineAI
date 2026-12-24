@@ -35,6 +35,7 @@ import {
   type SoundForm,
   type SoundIssue,
 } from "./soundsLogic";
+import { UnsavedTracks } from "./UnsavedTracks";
 import { SOUND_OPTION_DEFAULTS, SoundsOptionsBody, soundOptionsChanged, soundOptionsSummary } from "./SoundsStudioOptions";
 
 export interface SoundsStudioProps {
@@ -320,7 +321,12 @@ export function SoundsStudio({ music, backendOnline, onTabChange, header, onReve
       libraryDir={runtime?.libraryDir ?? null}
       storyboard={storyboard}
       onRevealPath={onRevealPath}
-      status={status}
+      status={
+        <>
+          <UnsavedTracks library={music.library} kind="sound" onSaved={studio.addSaved} />
+          {status}
+        </>
+      }
       emptyText={
         running
           ? t("musicStudio.sounds.emptyRunning", { defaultValue: "Your sound shows here when it is done." })

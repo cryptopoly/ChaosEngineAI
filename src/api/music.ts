@@ -189,6 +189,15 @@ export async function deleteMusicLibraryItems(ids: string[]): Promise<string[]> 
   return (await request<{ deleted: string[] }>("POST", "/api/music/library/delete", { ids })).deleted;
 }
 
+/** Save a finished track the library could not take before; an error (507) when it still cannot. */
+export async function saveUnsavedMusicItem(id: string): Promise<MusicLibraryItem> {
+  return await request<MusicLibraryItem>("POST", `/api/music/library/unsaved/${encodeURIComponent(id)}/save`);
+}
+
+export async function deleteUnsavedMusicItem(id: string): Promise<void> {
+  await request<{ deleted: boolean }>("DELETE", `/api/music/library/unsaved/${encodeURIComponent(id)}`);
+}
+
 export function musicAudioPath(id: string): string {
   return `/api/music/library/${encodeURIComponent(id)}/audio`;
 }

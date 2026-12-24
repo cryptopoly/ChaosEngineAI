@@ -2806,7 +2806,15 @@
     "packNeeded": "{name} 需要音樂元件包",
     "packBody": "它用於執行 ACE-Step 模型。約 {size} GB，只需安裝一次。",
     "tooLargeOther": "{name} 需要的記憶體超過了這台電腦能提供的記憶體。{other} 適合這台電腦。",
-    "tooLargeNone": "{name} 需要的記憶體超過了這台電腦能提供的記憶體。沒有適合這台電腦的歌曲模型。"
+    "tooLargeNone": "{name} 需要的記憶體超過了這台電腦能提供的記憶體。沒有適合這台電腦的歌曲模型。",
+    "unsaved": {
+      "title": "{title} 已完成，但無法儲存。",
+      "diskFull": "磁碟已滿。請先騰出空間，再重新儲存。",
+      "notWritable": "應用程式無法寫入音樂庫的資料夾。",
+      "kept": "在你儲存或刪除之前，它會一直保留。",
+      "again": "重新儲存",
+      "still": "仍未儲存。"
+    }
   },
   "videoTools": {
     "title": "需要影片工具",

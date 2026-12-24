@@ -323,6 +323,13 @@ export interface MusicLibraryListResponse {
   items: MusicLibraryItem[];
   count: number;
   diskBytes: number;
+  /** Absent from an older backend. */
+  unsaved?: MusicUnsavedItem[];
+}
+
+/** A finished track or sound the library could not take. The backend keeps its audio until it is saved or deleted. */
+export interface MusicUnsavedItem extends MusicLibraryItem {
+  saveError: { code: "disk-full" | "not-writable" | "other"; text: string };
 }
 
 /** One finished track in the Studio's session list. */

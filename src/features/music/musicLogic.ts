@@ -352,6 +352,8 @@ export type GenerationAction =
   | { type: "cancelRequested" }
   | { type: "succeeded"; results: MusicResult[] }
   | { type: "failed"; error: MusicErrorInfo }
+  /** A finished track that could not be saved at first is in the Library now. */
+  | { type: "saved"; result: MusicResult }
   | { type: "dismiss" }
   | { type: "forget"; ids: string[] };
 
@@ -379,6 +381,8 @@ export function generationReducer(state: GenerationState, action: GenerationActi
       if (state.phase !== "running") return state;
       // A cancel is not an error: back to idle with the cancelled note kept for one line.
       return { ...state, phase: "error", startedAt: null, cancelling: false, error: action.error };
+    case "saved":
+      return { ...state, results: [action.result, ...state.results].slice(0, MAX_SESSION_RESULTS) };
     case "dismiss":
       return state.phase === "running" ? state : { ...state, phase: "idle", error: null };
     case "forget":

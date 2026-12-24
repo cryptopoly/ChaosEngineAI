@@ -2806,7 +2806,15 @@
     "packNeeded": "{name} precisa do pacote de música",
     "packBody": "Ele executa os modelos ACE-Step. Cerca de {size} GB, instalado uma única vez.",
     "tooLargeOther": "{name} precisa de mais memória do que este computador pode oferecer. {other} cabe neste computador.",
-    "tooLargeNone": "{name} precisa de mais memória do que este computador pode oferecer. Nenhum modelo de músicas cabe neste computador."
+    "tooLargeNone": "{name} precisa de mais memória do que este computador pode oferecer. Nenhum modelo de músicas cabe neste computador.",
+    "unsaved": {
+      "title": "{title} ficou pronto, mas não pôde ser salvo.",
+      "diskFull": "O disco está cheio. Libere espaço e salve de novo.",
+      "notWritable": "O app não consegue gravar na pasta da biblioteca.",
+      "kept": "Ele fica guardado até você salvar ou excluir.",
+      "again": "Salvar de novo",
+      "still": "Ainda não foi salvo."
+    }
   },
   "videoTools": {
     "title": "Ferramentas de vídeo são necessárias",

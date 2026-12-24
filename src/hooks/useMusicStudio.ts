@@ -117,6 +117,11 @@ export function useMusicStudio({ backendOnline, variant, runtime, refreshRuntime
 
   const dismissError = useCallback(() => dispatch({ type: "dismiss" }), []);
   const forgetResults = useCallback((ids: string[]) => dispatch({ type: "forget", ids }), []);
+  /** A track that could not be saved when it was made is in the Library now: it joins this session's results. */
+  const addSaved = useCallback(
+    (item: MusicLibraryItem) => dispatch({ type: "saved", result: { item, jobSeconds: item.jobSeconds ?? null, seed: item.seed ?? 0 } }),
+    [],
+  );
 
-  return { form, setForm, replaceForm, estimate, generation, running, progress, generate, cancel, dismissError, forgetResults };
+  return { form, setForm, replaceForm, estimate, generation, running, progress, generate, cancel, dismissError, forgetResults, addSaved };
 }

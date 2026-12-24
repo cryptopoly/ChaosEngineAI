@@ -4,8 +4,8 @@
  * waits for the backend.
  */
 import { useCallback, useRef, useState } from "react";
-import { deleteMusicLibraryItems, getMusicLibrary, updateMusicLibraryItem } from "../api";
-import type { MusicLibraryItem } from "../types";
+import { deleteMusicLibraryItems, deleteUnsavedMusicItem, getMusicLibrary, saveUnsavedMusicItem, updateMusicLibraryItem } from "../api";
+import type { MusicLibraryItem, MusicUnsavedItem } from "../types";
 import { errorText } from "../utils/errorText";
 
 export function useMusicLibrary(setErrorProp: (message: string | null) => void) {
@@ -13,6 +13,8 @@ export function useMusicLibrary(setErrorProp: (message: string | null) => void) 
   errorRef.current = setErrorProp;
   const setError = useCallback((text: string | null) => errorRef.current(text), []);
   const [items, setItems] = useState<MusicLibraryItem[]>([]);
+  /** Finished tracks the library could not take; the backend keeps them. */
+  const [unsaved, setUnsaved] = useState<MusicUnsavedItem[]>([]);
   const [diskBytes, setDiskBytes] = useState(0);
   const [loaded, setLoaded] = useState(false);
 
@@ -20,6 +22,7 @@ export function useMusicLibrary(setErrorProp: (message: string | null) => void) 
     try {
       const result = await getMusicLibrary();
       setItems(result.items);
+      setUnsaved(result.unsaved ?? []);
       setDiskBytes(result.diskBytes);
       setLoaded(true);
     } catch (err) {
@@ -58,5 +61,27 @@ export function useMusicLibrary(setErrorProp: (message: string | null) => void) 
     [setError, refreshLibrary],
   );
 
-  return { items, diskBytes, loaded, refreshLibrary, renameItem: (id: string, title: string) => patchItem(id, { title }), setTags: (id: string, tags: string[]) => patchItem(id, { tags }), deleteItems };
+  /** The saved item, or null when it still cannot be saved: the list then has the reason of this try. */
+  const saveUnsaved = useCallback(
+    async (id: string) => {
+      const saved = await saveUnsavedMusicItem(id).catch(() => null);
+      await refreshLibrary();
+      return saved;
+    },
+    [refreshLibrary],
+  );
+
+  const deleteUnsaved = useCallback(
+    async (id: string) => {
+      try {
+        await deleteUnsavedMusicItem(id);
+      } catch (err) {
+        setError(errorText(err));
+      }
+      await refreshLibrary();
+    },
+    [setError, refreshLibrary],
+  );
+
+  return { items, unsaved, saveUnsaved, deleteUnsaved, diskBytes, loaded, refreshLibrary, renameItem: (id: string, title: string) => patchItem(id, { title }), setTags: (id: string, tags: string[]) => patchItem(id, { tags }), deleteItems };
 }

@@ -2806,7 +2806,15 @@
     "packNeeded": "{name} necesita el paquete de música",
     "packBody": "Ejecuta los modelos ACE-Step. Unos {size} GB, se instala una sola vez.",
     "tooLargeOther": "{name} necesita más memoria de la que este equipo puede darle. {other} sí cabe en este equipo.",
-    "tooLargeNone": "{name} necesita más memoria de la que este equipo puede darle. Ningún modelo de canciones cabe en este equipo."
+    "tooLargeNone": "{name} necesita más memoria de la que este equipo puede darle. Ningún modelo de canciones cabe en este equipo.",
+    "unsaved": {
+      "title": "{title} está listo, pero no se ha podido guardar.",
+      "diskFull": "El disco está lleno. Libera espacio y vuelve a guardarlo.",
+      "notWritable": "La aplicación no puede escribir en la carpeta de la biblioteca.",
+      "kept": "Se conserva hasta que lo guardes o lo elimines.",
+      "again": "Guardar de nuevo",
+      "still": "Sigue sin guardarse."
+    }
   },
   "videoTools": {
     "title": "Se necesitan herramientas de video",

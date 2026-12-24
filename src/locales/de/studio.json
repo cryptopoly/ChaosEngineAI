@@ -2806,7 +2806,15 @@
     "packNeeded": "{name} braucht das Musikpaket",
     "packBody": "Es führt die ACE-Step-Modelle aus. Etwa {size} GB, wird einmal installiert.",
     "tooLargeOther": "{name} braucht mehr Speicher, als dieser Rechner dafür hat. {other} passt auf diesen Rechner.",
-    "tooLargeNone": "{name} braucht mehr Speicher, als dieser Rechner dafür hat. Kein Songmodell passt auf diesen Rechner."
+    "tooLargeNone": "{name} braucht mehr Speicher, als dieser Rechner dafür hat. Kein Songmodell passt auf diesen Rechner.",
+    "unsaved": {
+      "title": "{title} ist fertig, konnte aber nicht gespeichert werden.",
+      "diskFull": "Der Datenträger ist voll. Mach etwas Platz frei und speichere dann noch einmal.",
+      "notWritable": "Die App kann nicht in den Ordner der Bibliothek schreiben.",
+      "kept": "Das Ergebnis bleibt erhalten, bis du es speicherst oder löschst.",
+      "again": "Erneut speichern",
+      "still": "Noch immer nicht gespeichert."
+    }
   },
   "videoTools": {
     "title": "Videotools werden benötigt",

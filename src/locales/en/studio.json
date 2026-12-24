@@ -2806,7 +2806,15 @@
     "packNeeded": "{name} needs the music pack",
     "packBody": "It runs the ACE-Step models. About {size} GB, installed once.",
     "tooLargeOther": "{name} needs more memory than this computer has for it. {other} fits this computer.",
-    "tooLargeNone": "{name} needs more memory than this computer has for it. No song model fits this computer."
+    "tooLargeNone": "{name} needs more memory than this computer has for it. No song model fits this computer.",
+    "unsaved": {
+      "title": "{title} is finished but could not be saved.",
+      "diskFull": "The disk is full. Free some space, then save it again.",
+      "notWritable": "The app cannot write to the library's folder.",
+      "kept": "It is kept until you save or delete it.",
+      "again": "Save again",
+      "still": "Still not saved."
+    }
   },
   "videoTools": {
     "title": "Video tools are needed",

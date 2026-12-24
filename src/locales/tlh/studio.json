@@ -2806,7 +2806,15 @@
     "packNeeded": null,
     "packBody": null,
     "tooLargeOther": null,
-    "tooLargeNone": null
+    "tooLargeNone": null,
+    "unsaved": {
+      "title": null,
+      "diskFull": null,
+      "notWritable": null,
+      "kept": null,
+      "again": null,
+      "still": null
+    }
   },
   "videoTools": {
     "title": "mIllogh vIH jan poQlu'",

@@ -100,6 +100,9 @@ function fakeMusic(over: Record<string, unknown> = {}): UseMusicState {
     pauseDownload: asyncNoop,
     deleteDownload: asyncNoop,
     library: {
+      unsaved: [],
+      saveUnsaved: asyncNoop,
+      deleteUnsaved: asyncNoop,
       items: [] as MusicLibraryItem[], diskBytes: 0, loaded: true, refreshLibrary: asyncNoop,
       renameItem: asyncNoop, setTags: asyncNoop, deleteItems: async () => [] as string[],
     },

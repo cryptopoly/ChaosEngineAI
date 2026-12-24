@@ -2806,7 +2806,15 @@
     "packNeeded": "{name} 需要音乐组件包",
     "packBody": "它用于运行 ACE-Step 模型。约 {size} GB，只需安装一次。",
     "tooLargeOther": "{name} 需要的内存超过了这台电脑能提供的内存。{other} 适合这台电脑。",
-    "tooLargeNone": "{name} 需要的内存超过了这台电脑能提供的内存。没有适合这台电脑的歌曲模型。"
+    "tooLargeNone": "{name} 需要的内存超过了这台电脑能提供的内存。没有适合这台电脑的歌曲模型。",
+    "unsaved": {
+      "title": "{title} 已完成，但未能保存。",
+      "diskFull": "磁盘已满。请先腾出空间，再重新保存。",
+      "notWritable": "应用无法写入音乐库的文件夹。",
+      "kept": "在你保存或删除之前，它会一直保留。",
+      "again": "重新保存",
+      "still": "仍未保存。"
+    }
   },
   "videoTools": {
     "title": "需要视频工具",

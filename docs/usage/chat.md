@@ -13,6 +13,20 @@ memory**) set most of it; below them are the KV cache type, **Context**, **Max t
 memory**, **Fused attention** and **Speculative decoding**. **Performance preview** shows whether it fits. **Cancel load**
 ends a load at once.
 
+## Download a model
+
+Type a name in the search field of **Chat > Models**; results from Hugging Face join the list, and half a word is enough.
+Pasting a huggingface.co link opens that model. A size that will not run on your computer asks before it downloads, with
+its size and the free disk space.
+
+Downloads work the same on every **Models** page:
+
+- A model that does not fit on the disk is refused at once, with the space it needs and the space that is free. The app
+  always leaves 1 GB free.
+- When the connection drops, the download says so and tries again by itself for some minutes. **Pause** keeps what is
+  there, also over a restart, and **Resume** goes on from it. On **Voice > Models**, **Cancel download** does the same.
+- **Delete download** under the three dots removes a download that is not finished. Above 1 GB it asks first.
+
 ## Threads
 
 Search the list, pin the threads you come back to, and click the name at the top of a thread to rename it. Every

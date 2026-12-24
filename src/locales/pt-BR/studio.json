@@ -4746,5 +4746,8 @@
   "exportFailure": {
     "shot": "A exportação parou em \"{shot}\". Nada foi gravado.",
     "unreadable": "A exportação parou em \"{shot}\": não foi possível ler o arquivo. Tire o plano do filme ou use outro arquivo e exporte novamente."
+  },
+  "ownFilm": {
+    "noTag": "Nada neste filme foi gerado, então nenhuma etiqueta de IA é gravada."
   }
 }

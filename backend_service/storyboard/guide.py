@@ -110,7 +110,7 @@ def film_key(project: Project) -> str:
     data = {"timeline": compute_timeline(project, ready_only=True).as_dict(), "takes": takes,
             "export": export.model_dump(mode="json"), "name": project.name,
             # the sound as mixed (status is left out: the timeline already drops a missing clip)
-            "audio": [a.model_dump(mode="json", exclude={"status"}) for a in project.audio],
+            "audio": [a.model_dump(mode="json", exclude={"status": True, "source": {"generated"}}) for a in project.audio],
             "captions": [c.model_dump(mode="json") for c in project.captions] if captions else None,
             "captionLook": project.brand.captions.model_dump(mode="json") if export.captionsBurn else None,
             "logo": [project.brand.logo.model_dump(mode="json") if project.brand.logo else None,
@@ -121,6 +121,7 @@ def film_key(project: Project) -> str:
 
 
 def build(project: Project, timeline: Any = None, folder: Path | None = None) -> dict[str, Any]:
+    from backend_service.storyboard import made_here
     from backend_service.storyboard.coverage import coverage
     from backend_service.storyboard.deps import picture_unsure
     from backend_service.storyboard.line_fit import late
@@ -145,6 +146,8 @@ def build(project: Project, timeline: Any = None, folder: Path | None = None) ->
             "titleAsk": title_ask(project),
             # B1548: compared with the key an export recorded, so Export says when the film changed since
             "filmKey": film_key(project),
+            # VID-06: with nothing generated in the film, its export carries no AI tag (Export says so)
+            "machineGenerated": made_here.in_film(project, folder) if folder else None,
             # D0257: spoken lines that still run past their shot or past the film's end (Timeline and Export warn)
             "lines": late(project, timeline),
             # B1525 fix D: shots whose clip came from words alone while the film has a look (Export warns)

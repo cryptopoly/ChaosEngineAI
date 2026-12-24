@@ -66,7 +66,8 @@ export type LocalLine =
   | { id: "loudness"; lufs: number | null }
   | { id: "colour"; match: StoryboardColourMatch; look: StoryboardColourLook; grain: StoryboardColourGrain }
   | { id: "captions"; count: number; how: "srt+burn" | "srt" | "burn" | "none" }
-  | { id: "aiTag"; on: boolean; cloned: boolean }
+  /** `own`: nothing in the film was generated, so its export has no tag whatever the switch says (VID-06). */
+  | { id: "aiTag"; on: boolean; cloned: boolean; own: boolean }
   | { id: "preview" };
 
 export interface LocalFacts {
@@ -75,6 +76,8 @@ export interface LocalFacts {
   method: "fast" | "lanczos";
   previewStale: boolean;
   clonedVoice: boolean;
+  /** Whether anything in the film was generated (the guide's `machineGenerated`); true while that is not known. */
+  generated: boolean;
   /** Captions inside the film (`filmCaptionCount`). */
   captions: number;
 }
@@ -90,7 +93,8 @@ export function localLines(project: Pick<StoryboardProject, "export">, facts: Lo
   const srt = Boolean(project.export?.captionsSrt);
   const burn = Boolean(project.export?.captionsBurn);
   lines.push({ id: "captions", count: facts.captions, how: srt && burn ? "srt+burn" : srt ? "srt" : burn ? "burn" : "none" });
-  lines.push({ id: "aiTag", on: facts.clonedVoice || Boolean(project.export?.aiLabel?.embedTag), cloned: facts.clonedVoice });
+  const own = !facts.generated && !facts.clonedVoice;
+  lines.push({ id: "aiTag", on: facts.clonedVoice || (!own && Boolean(project.export?.aiLabel?.embedTag)), cloned: facts.clonedVoice, own });
   if (facts.previewStale) lines.push({ id: "preview" });
   return lines;
 }

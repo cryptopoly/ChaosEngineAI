@@ -27,6 +27,7 @@ from backend_service.storyboard.ops import (
     MUSIC_GAIN_DB,
     OpError,
     _Args,
+    _generated,
     _import,
     _seconds,
     _shot,
@@ -126,7 +127,8 @@ def add_media(p: Project, folder: Path, a: AddMedia) -> None:
             p.audio.append(AudioClip(
                 id=clip_id, kind="music", start=round(music_at, 4), gainDb=MUSIC_GAIN_DB, duck=True,
                 fadeOut=MUSIC_FADE_OUT,
-                source=AudioSource(path=rel, hash=digest, measuredSeconds=seconds, label=_title(name or src.name))))
+                source=AudioSource(path=rel, hash=digest, measuredSeconds=seconds, generated=_generated(folder, rel),
+                                   label=_title(name or src.name))))
             music_at += seconds or 0.0
             continue
         shot = Shot(id=new_id("s"), startFrom="upload", status="done")
@@ -143,6 +145,7 @@ def add_media(p: Project, folder: Path, a: AddMedia) -> None:
             take.measuredSeconds = _seconds(folder, take.clip)
             if take.measuredSeconds:
                 shot.seconds = min(60.0, max(0.5, take.measuredSeconds))
+        take.generated = _generated(folder, take.clip or take.still)  # type: ignore[arg-type]
         shot.title = _title(name or src.name)
         shot.takes = [take]
         shot.activeTake = take.id

@@ -4746,5 +4746,8 @@
   "exportFailure": {
     "shot": "L’export s’est arrêté à « {shot} ». Rien n’a été écrit.",
     "unreadable": "L’export s’est arrêté à « {shot} » : son fichier est illisible. Retirez le plan du film ou donnez-lui un autre fichier, puis exportez à nouveau."
+  },
+  "ownFilm": {
+    "noTag": "Rien dans ce film n’a été généré : aucune balise IA n’est donc écrite."
   }
 }

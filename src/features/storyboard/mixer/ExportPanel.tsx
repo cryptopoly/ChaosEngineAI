@@ -124,6 +124,8 @@ export interface EditorExportState {
 
 export interface ExportPanelProps {
   project: StoryboardProject;
+  /** Whether anything in the film was generated (the guide's `machineGenerated`): without that there is no AI tag. */
+  generated?: boolean;
   /** "Play film", beside Export MP4: watch, then export (STUDIO-22). */
   play?: React.ReactNode;
   /** The project bundle, at the panel's foot so every way out of the film is in one card (STUDIO-21). */
@@ -191,7 +193,7 @@ export function ExportPanel(props: ExportPanelProps) {
         onLoudness={props.onLoudness}
       />
       {props.brand}
-      <ExportExtras project={project} disabled={disabled || rendering} onAiLabel={props.onAiLabel} onCaptionOptions={props.onCaptionOptions} />
+      <ExportExtras project={project} generated={props.generated} disabled={disabled || rendering} onAiLabel={props.onAiLabel} onCaptionOptions={props.onCaptionOptions} />
       {/* An export's time is not known before or after a run, so the strip holds only the buttons (ST-19). */}
       <RunEstimateStrip
         hideUnknown

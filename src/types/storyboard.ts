@@ -722,6 +722,8 @@ export interface StoryboardGuide {
   unheard?: string[];
   /** B1548: what an export of the film now would write, to compare with the key an export recorded. */
   filmKey?: string;
+  /** Whether anything an export would write now was generated (VID-06); without that its file has no AI tag. */
+  machineGenerated?: boolean | null;
   /** ST-15: title cards with no title to show; null or missing when none. */
   titleAsk?: StoryboardTitleAsk | null;
 }

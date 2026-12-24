@@ -4746,5 +4746,8 @@
   "exportFailure": {
     "shot": "The export stopped at \"{shot}\". Nothing was written.",
     "unreadable": "The export stopped at \"{shot}\": its file cannot be read. Take the shot out of the film or give it another file, then export again."
+  },
+  "ownFilm": {
+    "noTag": "Nothing in this film was generated, so no AI tag is written."
   }
 }

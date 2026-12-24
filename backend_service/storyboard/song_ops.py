@@ -31,7 +31,7 @@ from backend_service.storyboard.models import (
     VocalCoverage,
     new_id,
 )
-from backend_service.storyboard.ops import OpError, _Args, _import, _seconds, _shot
+from backend_service.storyboard.ops import OpError, _Args, _generated, _import, _seconds, _shot
 
 Beat = Annotated[float, Field(ge=0, le=MAX_SONG_SECONDS)]
 
@@ -108,7 +108,7 @@ def set_song(p: Project, folder: Path, a: SetSong) -> None:
         if old is not None:
             _drop_clip(p, old.clipId)  # the old song's clip and its lyric captions go with it
         clip_id = new_id("a")
-        source = AudioSource(path=rel, hash=digest, measuredSeconds=_seconds(folder, rel) or a.seconds,
+        source = AudioSource(path=rel, hash=digest, measuredSeconds=_seconds(folder, rel) or a.seconds, generated=_generated(folder, rel),
                              label=a.title or "Song")
         p.audio.append(AudioClip(id=clip_id, kind="music", source=source, start=0.0, duck=True))  # under voice (FU-212)
     # Without addToMixer an earlier song's clip stays on the mixer as an ordinary music clip.

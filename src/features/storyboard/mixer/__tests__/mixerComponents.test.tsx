@@ -327,6 +327,18 @@ describe("AiLabelNotice and ExportPanel", () => {
     expect(html).toContain("Retry");
   });
 
+  it("says that a film with nothing generated in it gets no AI tag, and a cloned voice still does (VID-06)", () => {
+    const own = panel({ generated: false });
+    expect(own).toContain("No AI tag · No captions");
+    expect(own).toContain("Nothing in this film was generated, so no AI tag is written.");
+    expect(panel({ generated: true })).toContain(">AI tag · No captions");
+    const cloned = project();
+    cloned.audio[0].source.clonedVoice = true;
+    const html = panel({ generated: false, project: cloned });
+    expect(html).toContain(">AI tag · No captions");
+    expect(html).toContain("so the AI tag is always written.");
+  });
+
   it("names the shot that stopped the export by its place and title now (VID-04)", () => {
     const failed = (failedShot: StoryboardRenderJob["failedShot"]): StoryboardRenderJob =>
       ({ renderId: "r", projectId: "abc", preview: false, state: "failed", progress: 0.2, message: "shots", error: "ShotRenderError: moov atom not found", failedShot });

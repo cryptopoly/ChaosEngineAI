@@ -4746,5 +4746,8 @@
   "exportFailure": {
     "shot": "Der Export ist bei „{shot}“ stehen geblieben. Es wurde nichts geschrieben.",
     "unreadable": "Der Export ist bei „{shot}“ stehen geblieben: Die Datei ist nicht lesbar. Nimm den Shot aus dem Film oder gib ihm eine andere Datei und exportiere dann noch einmal."
+  },
+  "ownFilm": {
+    "noTag": "In diesem Film wurde nichts generiert, daher wird kein KI-Tag geschrieben."
   }
 }

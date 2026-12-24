@@ -4746,5 +4746,8 @@
   "exportFailure": {
     "shot": "La exportación se detuvo en «{shot}». No se escribió nada.",
     "unreadable": "La exportación se detuvo en «{shot}»: no se puede leer su archivo. Quita el plano de la película o dale otro archivo y exporta de nuevo."
+  },
+  "ownFilm": {
+    "noTag": "Nada de esta película se ha generado, así que no se escribe ninguna etiqueta de IA."
   }
 }

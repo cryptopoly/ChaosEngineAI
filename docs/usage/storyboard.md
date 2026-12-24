@@ -224,6 +224,7 @@ and its fixes lead to the **Editor**.
 - **Title and end cards**, 1 to 5 seconds each. Cards and burnt-in captions are drawn in a font on this computer that has
   the letters of their text, in any script. When no font has a letter, **Check** names it before you export.
 - **Colour** matches each shot to its scene, with a grade and grain. Your clips are not changed; turn it off any time.
+  A film of your own files starts with the matching off.
 - **Captions and extras**: the AI tag, an **SRT file**, **Burn in** (captions drawn into the picture) and **Audio lanes
   as separate files**.
 - **Export MP4.** When it finishes you see the size and length, with **Reveal file**, and the other files it wrote.
@@ -240,11 +241,18 @@ time.
 the model names and a hash of the project's id and name. It holds no prompts and no folder names. A film that uses a
 cloned voice always gets the tag.
 
+A film with nothing generated in it gets no tag: no picture, clip, voice, music or sound in it was made by a model.
+**Check** and **Captions and extras** say so. A file the app made counts wherever you add it from, as long as it still
+carries the app's own mark or comes from one of the app's libraries.
+
 ### Resuming a long export
 
 While an export runs the app asks the system not to sleep, and a long one ends with a system banner. If the app is
 closed mid-export, or you cancel it, the step shows how many shots are done, and **Resume export**. It reuses every
 finished shot and makes only the rest.
+
+An export that stops at one shot names it by its place and title, and says when its file cannot be read. **Technical
+details** holds the raw text.
 
 ### Exporting for an editor
 
@@ -285,8 +293,8 @@ shots out, their pictures too, and makes the others.
 film's order from where the cards are: left to right, then top to bottom. **Add pictures** turns pictures into shots,
 characters, places or styles. **Keys** lists the keyboard.
 
-**Editor** is the quick cut: trim a clip, **Split at playhead**, choose how it comes in (a cut or a crossfade), move it
-earlier or later, add files and music, and export. **Save as variant** makes a copy of the film to try another cut; it
+**Editor** is the quick cut: trim a clip (its start stays before its end), **Split at playhead**, choose how it comes in
+(a cut or a crossfade), move it earlier or later, add files and music, and export. **Save as variant** makes a copy of the film to try another cut; it
 uses the same files, so it takes no extra space.
 
 **Undo** and **Redo** cover all edits, on every step. Takes made since stay in the folder.

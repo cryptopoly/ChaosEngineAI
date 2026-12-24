@@ -4,7 +4,7 @@ import { deflateSync } from "node:zlib";
 import type { Page, Route } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { goTo, showExperimentalTabs } from "./helpers";
-import { LTX_PC, clip, mockVideoStudio, type VideoWorld } from "./videoMocks";
+import { LTX_PC, WAN_SMALL, clip, mockVideoStudio, type VideoWorld } from "./videoMocks";
 
 // Video Studio says before, during and after a clip what is true, and Use settings brings back all of it: the vocal
 // and its settings (VID-07), Run anyway (VID-09), a sentence before the log (VID-12), the progress and the time left
@@ -89,7 +89,8 @@ async function openStudio(page: Page, world: VideoWorld = {}, missing: () => str
   ));
   await showExperimentalTabs(page);
   await goTo(page, "Video", "Studio");
-  await expect(prompt(page)).toBeVisible({ timeout: 30_000 });
+  // The list of models is there and one is chosen.
+  await expect(page.locator(".run-estimate")).toContainText("Peak", { timeout: 60_000 });
 }
 
 const prompt = (page: Page) => page.locator(".video-studio textarea").first();
@@ -213,4 +214,29 @@ test("a number is limited and rounded when its field is left, with the model's o
   await type("Frames", "100", "97");
   await expect(page.getByTestId("clip-size")).toHaveText("768 × 512");
   await expect(page.getByRole("group", { name: "Resolution" }).locator('[aria-pressed="true"]')).toHaveCount(0);
+});
+
+test.describe("beside a graphics card the line names its memory (VID-23)", () => {
+  let asked: string[] = [];
+  test.beforeEach(async ({ page }) => {
+    asked = [];
+    await page.route("**/api/busy-advice*", (route) => {
+      asked.push(new URL(route.request().url()).searchParams.get("footprintGb") ?? "");
+      return route.fulfill({ json: { advice: null } });
+    });
+  });
+
+  test("the RAM is asked about only for what the model keeps there", async ({ page }) => {
+    await openStudio(page, { vramGb: 24, installed: [LTX_PC] });
+    await expect(page.locator(".run-estimate")).toContainText("Peak 22.5 GB of 24 GB graphics memory");
+    await expect.poll(() => asked).toContain("26");
+    expect(asked).not.toContain("22.5");
+  });
+
+  test("where the card alone rules the model out there is no second figure", async ({ page }) => {
+    await openStudio(page, { vramGb: 12, installed: [WAN_SMALL], clips: 0 });
+    await expect(page.locator(".run-estimate")).toContainText(/Peak [\d.]+ GB of 12 GB graphics memory/);
+    expect(asked).not.toContain("15"); // what this model keeps in RAM; another row can be asked about before this one is chosen
+    expect(asked).not.toContain("16.7");
+  });
 });

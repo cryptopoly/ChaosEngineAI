@@ -255,7 +255,9 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
   const { effectiveDevice, cardMemoryUnknown } = generationSafety;
   const inSystemMemory = Boolean(selectedVideoVariant?.fit?.systemMemory);
   const onCard = !inSystemMemory && !cardMemoryUnknown && props.hostSystem?.gpuUnifiedMemory !== true && (effectiveDevice === "cuda" || effectiveDevice === "vulkan");
-  const inRamGb = onCard || inSystemMemory ? selectedVideoVariant?.loadMemoryGb ?? null : generationSafety.estimatedPeakGb;
+  const loadGb = (selectedVideoVariant?.fit?.inParts ? selectedVideoVariant.loadMemoryInPartsGb : null) ?? selectedVideoVariant?.loadMemoryGb ?? null;
+  // Where the card alone rules the run out, a second figure would only confuse.
+  const inRamGb = !onCard ? generationSafety.estimatedPeakGb : generationSafety.riskLevel === "danger" ? null : loadGb;
   /** What the strip measures the peak against: the card, or all of the RAM for a model that does not load through it. */
   const memoryTotalGb = inSystemMemory ? props.hostSystem?.totalMemoryGb ?? null : generationSafety.deviceMemoryGb;
   const busyAdvice = useBusyAdvice(selectedVideoVariant ? inRamGb : null);

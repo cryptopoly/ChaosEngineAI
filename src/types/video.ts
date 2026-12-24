@@ -70,6 +70,8 @@ export interface VideoModelVariant {
   runtimeFootprintCpuGb?: number;
   /** Beside an NVIDIA card: what the computer's own memory holds while the model loads through it. */
   loadMemoryGb?: number | null;
+  /** The same where the model's parts take turns on the card. */
+  loadMemoryInPartsGb?: number | null;
   recommendedResolution: string;
   defaultDurationSeconds: number;
   note: string;

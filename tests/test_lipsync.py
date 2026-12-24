@@ -368,6 +368,11 @@ class RouteTests(unittest.TestCase):
         ram = mock.patch("backend_service.helpers.memory_gate.snapshot_memory_signals", return_value=(45.0, 30.0))
         ram.start()
         self.addCleanup(ram.stop)
+        from tests.test_clip_runtime_status import on_computer
+
+        card = on_computer("cuda")
+        card.start()
+        self.addCleanup(card.stop)
         # An earlier test file can leave the shared image progress marked active; the video route then answers 409
         # "An image generation is still running" before lip sync is reached (seen in combined Windows runs).
         from backend_service.progress import IMAGE_PROGRESS
@@ -396,6 +401,16 @@ class RouteTests(unittest.TestCase):
         response = self.post(numFrames=257)
         self.assertEqual(response.status_code, 400)
         self.assertIn("3 to 8 s", response.json()["detail"])
+
+    @unittest.skipUnless(_ffmpeg(), "no ffmpeg on this machine")
+    def test_a_start_at_or_past_the_end_of_the_vocal_is_refused_with_its_length(self) -> None:
+        with mock.patch.object(lip, "generate") as generate, mock.patch("backend_service.routes.video_lipsync._free_memory") as freed:
+            for start in (3.7, 99):
+                response = self.post(audioStartSeconds=start)
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("The vocal is 3.7 s long", response.json()["detail"])
+        generate.assert_not_called()
+        freed.assert_not_called()
 
     def test_not_downloaded_is_409(self) -> None:
         with mock.patch("backend_service.routes.video._video_variant_available_locally", return_value=False):
@@ -426,6 +441,7 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(art["audioPath"], str(self.wav.resolve()))
         self.assertAlmostEqual(art["clipDurationSeconds"], 5.042, places=3)
         self.assertIn("frames 124 changed to 121", art["runtimeNote"])
+        self.assertIn("the vocal ends after 3.7 s of it, the rest is silent", art["runtimeNote"])
         self.assertEqual(seen["seed"], 3)
         self.assertTrue(Path(art["videoPath"]).is_file())
 
@@ -448,6 +464,9 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(art["prompt"], "a woman sings to the camera")  # the gallery keeps the user's prompt
         self.assertIn("sung vocal", art["runtimeNote"])
         self.assertNotIn("sung vocal", spoken.json()["artifact"]["runtimeNote"])
+        with mock.patch.object(lip, "_run_cuda", side_effect=fake_run):
+            whole = self.post(audioPath=str(_write_wav(self.folder / "long.wav", 5.1)), lipSyncTakes=1)
+        self.assertNotIn("silent", whole.json()["artifact"]["runtimeNote"])
 
     @unittest.skipUnless(_ffmpeg(), "no ffmpeg on this machine")
     def test_a_sung_shot_makes_three_takes_and_keeps_the_best_scored(self) -> None:
@@ -503,6 +522,33 @@ class RouteTests(unittest.TestCase):
         art = response.json()["artifact"]
         self.assertEqual(art["seed"], 3)
         self.assertIn("were not scored (the sync score needs MediaPipe); kept take 1", art["runtimeNote"])
+
+    @unittest.skipUnless(_ffmpeg(), "no ffmpeg on this machine")
+    def test_finished_takes_are_kept_when_a_later_one_fails(self) -> None:
+        from backend_service import lipsync_takes
+
+        for finished in (2, 1, 0):
+            calls: list[int] = []
+
+            def fake_run(**kw):
+                calls.append(kw["seed"])
+                if len(calls) > finished:
+                    raise RuntimeError("CUDA out of memory. Tried to allocate 2 GiB")
+                _write_mp4(_ffmpeg(), kw["output"], kw["frames"], kw["fps"])
+                return {"width": kw["width"], "height": kw["height"], "timings": {}, "runtimeLabel": "x"}
+
+            with self.subTest(finished=finished), mock.patch.object(lip, "_run_cuda", side_effect=fake_run), \
+                    mock.patch.object(lipsync_takes, "scorer", return_value="no score"):
+                response = self.post(lipSyncTakes=3)
+                self.assertEqual(len(calls), finished + 1)  # what failed once is not tried again
+                if not finished:
+                    self.assertEqual(response.status_code, 500)
+                    continue
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertEqual(len(response.json()["otherArtifacts"]), finished - 1)
+                self.assertEqual(len(response.json()["artifact"]["lipSyncTakes"]), finished)
+                self.assertIn(f"only {finished} of 3 takes were made: There was not enough memory to make this clip.",
+                              response.json()["artifact"]["runtimeNote"])
 
     @unittest.skipUnless(_ffmpeg(), "no ffmpeg on this machine")
     def test_cancel_between_takes_stops_the_run(self) -> None:

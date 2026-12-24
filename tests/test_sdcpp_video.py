@@ -488,7 +488,7 @@ class SdCppEngineGenerateTests(unittest.TestCase):
         self.assertEqual(result.extension, "webm")
         self.assertEqual(result.mimeType, "video/webm")
         self.assertEqual(result.runtimeLabel, "stable-diffusion.cpp")
-        self.assertIsNotNone(result.runtimeNote)
+        self.assertIsNone(result.runtimeNote)  # a clip made as asked carries no note
         self.assertIn("/tmp/wan.gguf", captured["args"])
         self.assertIn("a corgi running", captured["args"])
 

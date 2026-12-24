@@ -457,7 +457,7 @@
       "applyTitle": "{label} anwenden",
       "useSafer": "Sicherere Einstellungen verwenden ({label})",
       "browseSmaller": "Kleinere Modelle durchsuchen",
-      "reasonDangerOver": "Das Modell benötigt ~{model} GB resident an der Standardposition, aber {platform} mit insgesamt {total} GB hat nur ~{working} GB sicher verfügbar. Die Laufzeit fällt automatisch auf sequentielles CPU-Offload zurück — die Generierung gelingt, aber jeder Schritt wird einige Male langsamer, weil Submodule pro Durchgang zwischen CPU- und {offloadDevice}-Speicher wechseln. Für Generierung mit voller Geschwindigkeit wähle ein kleineres Modell (LTX-Video ist ~2 GB resident) oder einen Rechner mit mehr Speicher.",
+      "reasonDangerOver": "Das Modell benötigt ~{model} GB resident an der Standardposition, aber {platform} mit insgesamt {total} GB hat nur ~{working} GB sicher verfügbar. Die App verschiebt dann bei jedem Schritt Teile des Modells zwischen CPU- und {offloadDevice}-Speicher. Das ist um ein Mehrfaches langsamer, und der Speicher kann trotzdem ausgehen. Wähle ein kleineres Modell oder einen Rechner mit mehr Speicher.",
       "reasonDangerNear": "Das Modell benötigt ~{model} GB resident und dieser Lauf erreicht eine Spitze von ~{peak} GB. Auf {platform} mit insgesamt {total} GB liegt das über der Hochrisiko-Schwelle (~{highRisk} GB) und nahe am geschätzten Working Set (~{working} GB). Die Laufzeit aktiviert möglicherweise CPU-Offload, damit es passt — senke die Einstellungen oder wähle ein kleineres Modell, wenn du Generierung mit voller Geschwindigkeit möchtest.",
       "reasonCaution": "Das Modell benötigt ~{model} GB resident. Auf {platform} mit insgesamt {total} GB liegt das über dem konservativen Komfort-Ziel (~{comfort} GB), aber unter dem geschätzten Working Set (~{working} GB). Die Generierung sollte passen; senke die Einstellungen, falls es instabil wird."
     },
@@ -3166,7 +3166,7 @@
       "beforeAlt": "Erstes Bild des Originalvideos",
       "afterAlt": "Erstes Bild des hochskalierten Videos",
       "loading": "Erstes Bild wird geladen …",
-      "playMissing": "Die App kann diesen Film nicht mehr selbst abspielen (sie wurde seitdem neu gestartet). Nutze „Ergebnis öffnen“ oder „Im Ordner anzeigen“.",
+      "playMissing": "Die App kann diesen Film nicht selbst abspielen: Er wurde verschoben oder gelöscht, oder sein Ordner ist nicht mehr der eingestellte. Versuche „Ergebnis öffnen“ oder „Im Ordner anzeigen“.",
       "playFailed": "Der Film konnte nicht geladen werden: {error}"
     },
     "deinterlaceUnavailable": "Das Entfernen des Zeilensprungs ist nicht verfügbar: Die Videotools auf diesem Computer können es nicht.",
@@ -3209,6 +3209,30 @@
       "phaseCheck": "Es wird geprüft, ob es auf der Grafikkarte läuft …",
       "sizeTooBig": "Der Qualitäts-Hochskalierer macht höchstens {width} × {height}; 4K wird nicht angeboten. Wähle eine kleinere Größe oder den schnellen Hochskalierer.",
       "sizeNeedsMore": "{width} × {height} braucht für den Qualitäts-Hochskalierer eine Grafikkarte mit {need} GB."
+    },
+    "rows": {
+      "fast": {
+        "label": "Schnell",
+        "speed": "Dutzende Bilder pro Sekunde auf einer neueren NVIDIA-Karte.",
+        "notes": "Gut gegen Klötzchen und Rauschen. Glättet feine Strukturen, und stark verrauschte Bänder können flimmern."
+      },
+      "strong": {
+        "label": "Schnell, stärkere Bereinigung",
+        "speed": "Einige Bilder pro Sekunde auf einer neueren NVIDIA-Karte.",
+        "notes": "Die stärkste Bereinigung stark komprimierter Videos. Das Bild kann wächsern wirken, und feine Strukturen können flackern."
+      },
+      "mac": {
+        "label": "Beste Qualität (langsam, Mac)",
+        "speed": "Langsam: mehrere Sekunden pro Bild, bei 4K mehr; eine Stunde Band dauert also Tage. Probiere erst einen kurzen Teil.",
+        "notes": "Baut glaubhafte Gesichter und Strukturen wieder auf, wo die schnellen nur glätten. Es erfindet Details, daher kann ein Gesicht oder eine Einblendung falsch werden, und feine Strukturen können flackern."
+      }
+    },
+    "again": {
+      "cancelledStart": "Abgebrochen. Es war noch nichts fertig, „Fortsetzen“ beginnt von vorn.",
+      "interruptedStart": "Angehalten, als die App geschlossen wurde. Es war noch nichts fertig, „Fortsetzen“ beginnt von vorn.",
+      "readAgain": "Noch einmal lesen",
+      "notFound": "{name} wurde nicht gefunden. Prüfe den Pfad.",
+      "notAVideo": "{name} konnte nicht als Video gelesen werden."
     },
     "result": {
       "label": "Letzte Hochskalierung",
@@ -4550,6 +4574,10 @@
     "checkAgain": "Noch einmal prüfen",
     "both": "{pictures} und {clips} laufen mit der Engine {engine}, die noch nicht installiert ist.",
     "bothNoBuild": "{pictures} und {clips} laufen mit {engine}, das die App auf diesem Computer nicht installieren kann. {reason}"
+  },
+  "needsNvidia": {
+    "text": "Dieses Modell läuft nur auf einer NVIDIA-Grafikkarte, und in diesem Computer wurde keine gefunden. Wähle ein anderes Modell.",
+    "status": "Braucht eine NVIDIA-Grafikkarte"
   },
   "runErrors": {
     "imageModelFirst": "Erst ein Bildmodell auswählen.",

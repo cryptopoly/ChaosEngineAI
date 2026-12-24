@@ -457,7 +457,7 @@
       "applyTitle": "Appliquer {label}",
       "useSafer": "Utiliser des paramètres plus sûrs ({label})",
       "browseSmaller": "Parcourir des modèles plus petits",
-      "reasonDangerOver": "Le modèle a besoin d'environ {model} Go résidents à l'emplacement standard, mais {platform} avec {total} Go au total ne dispose en toute sécurité que d'environ {working} Go. Le runtime basculera automatiquement sur le déchargement séquentiel CPU — la génération réussira mais chaque étape sera plusieurs fois plus lente car les sous-modules permutent entre la mémoire CPU et {offloadDevice} à chaque passe. Pour une génération à pleine vitesse, choisissez un modèle plus petit (LTX-Video fait environ 2 Go résidents) ou une machine avec plus de mémoire.",
+      "reasonDangerOver": "Le modèle a besoin d'environ {model} Go résidents à l'emplacement standard, mais {platform} avec {total} Go au total ne dispose en toute sécurité que d'environ {working} Go. L'application déplace alors des parties du modèle entre la mémoire CPU et {offloadDevice} à chaque étape, ce qui est plusieurs fois plus lent et peut malgré tout manquer de mémoire. Choisissez un modèle plus petit ou une machine avec plus de mémoire.",
       "reasonDangerNear": "Le modèle a besoin d'environ {model} Go résidents et ce run culmine autour de {peak} Go. Sur {platform} avec {total} Go au total, c'est au-dessus du seuil de risque élevé (environ {highRisk} Go) et proche de l'ensemble de travail estimé (environ {working} Go). Le runtime peut engager le déchargement CPU pour faire tenir l'ensemble — baissez les paramètres ou choisissez un modèle plus petit si vous voulez une génération à pleine vitesse.",
       "reasonCaution": "Le modèle a besoin d'environ {model} Go résidents. Sur {platform} avec {total} Go au total, c'est au-dessus de la cible de confort conservatrice (environ {comfort} Go) mais en dessous de l'ensemble de travail estimé (environ {working} Go). La génération devrait tenir ; baissez les paramètres si elle devient instable."
     },
@@ -3166,7 +3166,7 @@
       "beforeAlt": "Première image de la vidéo d'origine",
       "afterAlt": "Première image de la vidéo agrandie",
       "loading": "Chargement de la première image…",
-      "playMissing": "L'application ne peut plus lire ce film elle-même (elle a été redémarrée depuis). Utilisez Ouvrir le résultat ou Afficher dans le dossier.",
+      "playMissing": "L'application ne peut pas lire cette vidéo elle-même : elle a été déplacée ou supprimée, ou son dossier n'est plus celui en usage. Essayez Ouvrir le résultat ou Afficher dans le dossier.",
       "playFailed": "Impossible de charger le film : {error}"
     },
     "deinterlaceUnavailable": "Le désentrelacement n'est pas disponible : les outils vidéo de cet ordinateur ne le gèrent pas.",
@@ -3209,6 +3209,30 @@
       "phaseCheck": "Vérification du fonctionnement sur la carte graphique…",
       "sizeTooBig": "L’agrandisseur qualité produit au plus {width} × {height} ; la 4K n’est pas proposée. Choisissez une taille plus petite ou l’agrandisseur rapide.",
       "sizeNeedsMore": "{width} × {height} demande une carte graphique de {need} Go pour l’agrandisseur qualité."
+    },
+    "rows": {
+      "fast": {
+        "label": "Rapide",
+        "speed": "Des dizaines d'images par seconde sur une carte NVIDIA récente.",
+        "notes": "Efficace contre les blocs et le bruit. Il lisse la texture fine, et une cassette très bruitée peut scintiller."
+      },
+      "strong": {
+        "label": "Rapide, nettoyage plus fort",
+        "speed": "Quelques images par seconde sur une carte NVIDIA récente.",
+        "notes": "Le nettoyage le plus fort pour une vidéo très compressée. Le rendu peut paraître cireux, et la texture fine peut vaciller."
+      },
+      "mac": {
+        "label": "Meilleure qualité (lent, Mac)",
+        "speed": "Lent : plusieurs secondes par image, davantage en 4K, une heure de cassette prend donc des jours. Essayez d'abord un court passage.",
+        "notes": "Reconstruit des visages et des textures crédibles là où les rapides ne font que lisser. Il invente des détails : un visage ou un sous-titre peut être faux, et la texture fine peut vaciller."
+      }
+    },
+    "again": {
+      "cancelledStart": "Annulé. Rien n'était encore terminé, Reprendre repart donc du début.",
+      "interruptedStart": "Arrêté à la fermeture de l'application. Rien n'était encore terminé, Reprendre repart donc du début.",
+      "readAgain": "Relire",
+      "notFound": "{name} est introuvable. Vérifiez le chemin.",
+      "notAVideo": "Impossible de lire {name} comme une vidéo."
     },
     "result": {
       "label": "Dernier agrandissement",
@@ -4550,6 +4574,10 @@
     "checkAgain": "Vérifier à nouveau",
     "both": "{pictures} et {clips} fonctionnent avec le moteur {engine}, qui n’est pas encore installé.",
     "bothNoBuild": "{pictures} et {clips} fonctionnent avec {engine}, que l’application ne peut pas installer sur cet ordinateur. {reason}"
+  },
+  "needsNvidia": {
+    "text": "Ce modèle ne fonctionne qu'avec une carte graphique NVIDIA, et aucune n'a été trouvée dans cet ordinateur. Choisissez un autre modèle.",
+    "status": "Nécessite une carte graphique NVIDIA"
   },
   "runErrors": {
     "imageModelFirst": "Choisissez d’abord un modèle d’image.",

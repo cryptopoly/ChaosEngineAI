@@ -246,12 +246,10 @@ def _align_wan_num_frames(repo: str, requested: int) -> tuple[int, str | None]:
     if "Wan" not in repo:
         return requested, None
     if requested < 5:
-        return 5, "Wan requires num_frames >= 5; clamped."
+        return 5, f"Made with 5 frames instead of {requested}."
     aligned = ((requested - 1) // 4) * 4 + 1
     if aligned != requested:
-        return aligned, (
-            f"Aligned num_frames {requested} → {aligned} (Wan requires 4k+1)."
-        )
+        return aligned, f"Made with {aligned} frames instead of {requested}."
     return aligned, None
 
 

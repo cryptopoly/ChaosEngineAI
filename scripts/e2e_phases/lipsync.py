@@ -121,6 +121,10 @@ def run(cap: Any, suite: Any):
         if code != 200:
             return "fail", f"HTTP {code}: {str(res)[:300]}", {}
         art = res["artifact"]
+        # The page takes this as the engine's state (VID-01): all of the status, with the engine that ran.
+        status, whole = res.get("runtime") or {}, api("GET", "/api/video/runtime")[1]["runtime"]
+        if set(whole) - set(status) or not str(status.get("activeEngine")).startswith("lipsync-"):
+            return "fail", f"the answer's runtime status is not whole or names another engine: {status}", {}
         if not art.get("hasAudio"):
             return "fail", "the clip has no sound track", {}
         if abs(float(art.get("clipDurationSeconds") or 0) - 121 / 24) > 0.01:

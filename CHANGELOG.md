@@ -308,6 +308,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Documents in chat**: "Summarise the attached document" sent the model nothing of the document. A scan or an empty file is now refused with the reason when it is attached.
 - **Studio Projects**: a click on a shot during a run is no longer lost, the time for sung clips counts every take, and Do the rest stops when the shots move away from the film's length.
 - **Voice**: Cancel ends the speech or transcript it belongs to and no other, one seed holds for a whole text, and a finished transcript or cloned speech that the Library could not take is kept and can be saved again.
+- **Video**: finished clips and lip-sync takes are kept when a later one fails or the folder takes no file, and a clip that cannot work here (an NVIDIA-only model without the card) is refused before anything is loaded, with the reason.
+- **Upscale**: an upscaled film never takes another one's place, finished ones are still listed after a restart, and Resume goes on when the file is back.
 
 ### Known limits
 

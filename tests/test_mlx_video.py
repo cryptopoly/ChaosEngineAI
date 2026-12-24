@@ -405,7 +405,7 @@ class MlxVideoGenerateE2ETests(unittest.TestCase):
         self.assertEqual(video.fps, 16)
         self.assertEqual(video.frameCount, 24)
         self.assertEqual(video.runtimeLabel, "mlx-video (MLX native)")
-        self.assertIn("fixed 8+3", video.runtimeNote or "")
+        self.assertIsNone(video.runtimeNote)  # a clip made as asked carries no note
         self.assertEqual(video.effectiveSteps, 11)
         self.assertEqual(video.effectiveGuidance, 1.0)
 

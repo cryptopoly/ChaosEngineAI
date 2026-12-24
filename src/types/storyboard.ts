@@ -388,6 +388,7 @@ export type StoryboardFailureCode =
   | "model-missing"
   | "engine-missing"
   | "model-too-large"
+  | "needs-nvidia"
   | "lipsync-model"
   | "download-blocked"
   | "video-tools-missing"

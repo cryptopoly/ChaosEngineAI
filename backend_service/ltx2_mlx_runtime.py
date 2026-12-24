@@ -22,6 +22,7 @@ encoder, so it needs no companion repo. Generation never downloads anything.
 
 from __future__ import annotations
 
+import logging
 import os
 import platform
 import re
@@ -41,6 +42,8 @@ from backend_service.video_runtime.types import (
     VideoGenerationConfig,
     VideoRuntimeStatus,
 )
+
+logger = logging.getLogger(__name__)
 
 LTX2_VENV_DIR = Path.home() / ".chaosengine" / "ltx2-venv"
 LTX2_VERSION_FILE = Path.home() / ".chaosengine" / "bin" / "ltx2-mlx.version"
@@ -379,11 +382,9 @@ class Ltx2MlxVideoEngine:
         width, height = align_size(config.width, config.height)
         seed = _resolve_video_seed(config.seed)
         label = generation_label(config.repo)
-        notes = [f"{label} distilled ({DISTILLED_STEPS} passes, no guidance; steps and guidance do not apply)"]
+        notes: list[str] = []
         if (width, height) != (config.width, config.height):
             notes.append(f"size {config.width}x{config.height} changed to {width}x{height} (multiples of {SIZE_MULTIPLE})")
-        if config.negativePrompt.strip():
-            notes.append("the negative prompt is ignored by the distilled pipeline")
 
         VIDEO_PROGRESS.begin(
             run_label=f"{config.modelName} · {config.numFrames}f @ {width}x{height} · ltx-2-mlx",
@@ -402,13 +403,11 @@ class Ltx2MlxVideoEngine:
                         timings = self._run_warm(args, output)
                         _remember_warm_repo(config.repo)
                     except WarmFallback as exc:
-                        notes.append(f"the warm worker failed ({exc}), so this clip ran as a one-off process")
+                        logger.warning("The warm worker failed, so this clip runs as a one-off process: %s", exc)
                         timings = None
                 if timings is None:
                     self._run(args, output)
                     timings = dict(self._cli_timings or {}) or None
-                elif timings.get("warm"):
-                    notes.append("pipeline kept loaded from the previous clip")
                 data = output.read_bytes()
         finally:
             VIDEO_PROGRESS.finish()
@@ -424,7 +423,7 @@ class Ltx2MlxVideoEngine:
             width=width,
             height=height,
             runtimeLabel=f"{label} (MLX native)",
-            runtimeNote="; ".join(notes) + ".",
+            runtimeNote="; ".join(notes) or None,
             effectiveSteps=DISTILLED_STEPS,
             effectiveGuidance=1.0,
             timings=timings,

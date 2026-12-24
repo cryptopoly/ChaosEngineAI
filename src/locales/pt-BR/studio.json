@@ -457,7 +457,7 @@
       "applyTitle": "Aplicar {label}",
       "useSafer": "Usar configurações mais seguras ({label})",
       "browseSmaller": "Navegar por modelos menores",
-      "reasonDangerOver": "O modelo precisa de ~{model} GB residentes no posicionamento padrão, mas {platform} com {total} GB no total tem apenas ~{working} GB disponíveis com segurança. O runtime fará fallback automático para CPU offload sequencial -- a geração será bem-sucedida mas cada passo será algumas vezes mais lento porque submódulos trocam entre CPU e memória {offloadDevice} a cada passagem. Para geração em velocidade máxima, escolha um modelo menor (LTX-Video é ~2 GB residente) ou uma máquina com mais memória.",
+      "reasonDangerOver": "O modelo precisa de ~{model} GB residentes no posicionamento padrão, mas {platform} com {total} GB no total tem apenas ~{working} GB disponíveis com segurança. O app então move partes do modelo entre a memória da CPU e a de {offloadDevice} a cada passo, o que é várias vezes mais lento e ainda pode ficar sem memória. Escolha um modelo menor ou uma máquina com mais memória.",
       "reasonDangerNear": "O modelo precisa de ~{model} GB residentes e esta execução tem pico em torno de ~{peak} GB. Em {platform} com {total} GB no total, isso está acima do limiar de alto risco (~{highRisk} GB) e próximo do working set estimado (~{working} GB). O runtime pode acionar CPU offload para encaixar -- reduza as configurações ou escolha um modelo menor se quiser geração em velocidade máxima.",
       "reasonCaution": "O modelo precisa de ~{model} GB residentes. Em {platform} com {total} GB no total, isso está acima do alvo conservador de conforto (~{comfort} GB) mas abaixo do working set estimado (~{working} GB). A geração deve caber; reduza as configurações se ficar instável."
     },
@@ -3166,7 +3166,7 @@
       "beforeAlt": "Primeiro quadro do vídeo original",
       "afterAlt": "Primeiro quadro do vídeo ampliado",
       "loading": "Carregando o primeiro quadro…",
-      "playMissing": "O app não consegue mais reproduzir este filme sozinho (ele foi reiniciado desde então). Use “Abrir o resultado” ou “Mostrar na pasta”.",
+      "playMissing": "O app não consegue reproduzir este vídeo sozinho: ele foi movido ou excluído, ou a pasta dele não é mais a que está em uso. Tente “Abrir o resultado” ou “Mostrar na pasta”.",
       "playFailed": "Não foi possível carregar o filme: {error}"
     },
     "deinterlaceUnavailable": "O desentrelaçamento não está disponível: as ferramentas de vídeo deste computador não conseguem fazê-lo.",
@@ -3209,6 +3209,30 @@
       "phaseCheck": "Verificando se roda na placa de vídeo…",
       "sizeTooBig": "O ampliador de qualidade vai no máximo até {width} × {height}; 4K não é oferecido. Escolha um tamanho menor ou o ampliador rápido.",
       "sizeNeedsMore": "{width} × {height} precisa de uma placa de vídeo com {need} GB para o ampliador de qualidade."
+    },
+    "rows": {
+      "fast": {
+        "label": "Rápido",
+        "speed": "Dezenas de quadros por segundo em uma placa NVIDIA recente.",
+        "notes": "Bom contra blocos e ruído. Suaviza a textura fina, e uma fita com muito ruído pode tremular."
+      },
+      "strong": {
+        "label": "Rápido, limpeza mais forte",
+        "speed": "Alguns quadros por segundo em uma placa NVIDIA recente.",
+        "notes": "A limpeza mais forte para vídeo muito comprimido. Pode parecer cera, e a textura fina pode piscar."
+      },
+      "mac": {
+        "label": "Melhor qualidade (lento, Mac)",
+        "speed": "Lento: vários segundos por quadro, mais em 4K, então uma hora de fita leva dias. Teste antes com um trecho curto.",
+        "notes": "Reconstrói rostos e texturas convincentes onde os rápidos só suavizam. Ele inventa detalhes, então um rosto ou uma legenda pode sair errado, e a textura fina pode piscar."
+      }
+    },
+    "again": {
+      "cancelledStart": "Cancelado. Nada estava pronto ainda, então Retomar começa do início.",
+      "interruptedStart": "Parou quando o app foi fechado. Nada estava pronto ainda, então Retomar começa do início.",
+      "readAgain": "Ler de novo",
+      "notFound": "{name} não foi encontrado. Confira o caminho.",
+      "notAVideo": "Não foi possível ler {name} como vídeo."
     },
     "result": {
       "label": "Última ampliação",
@@ -4550,6 +4574,10 @@
     "checkAgain": "Verificar de novo",
     "both": "{pictures} e {clips} rodam no motor {engine}, que ainda não está instalado.",
     "bothNoBuild": "{pictures} e {clips} rodam no {engine}, que o app não consegue instalar neste computador. {reason}"
+  },
+  "needsNvidia": {
+    "text": "Este modelo só funciona com uma placa de vídeo NVIDIA, e nenhuma foi encontrada neste computador. Escolha outro modelo.",
+    "status": "Precisa de uma placa de vídeo NVIDIA"
   },
   "runErrors": {
     "imageModelFirst": "Escolha um modelo de imagem primeiro.",

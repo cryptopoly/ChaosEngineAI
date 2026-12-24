@@ -11,7 +11,7 @@ const failure = (code: string, action: string, extra: Partial<StoryboardFailure>
 
 /** Every code of `backend_service/storyboard/failure.py`. */
 const FAILURE_CODES: readonly StoryboardFailureCode[] = [
-  "out-of-memory", "model-missing", "engine-missing", "model-too-large", "lipsync-model", "download-blocked", "video-tools-missing", "size-over-cap",
+  "out-of-memory", "model-missing", "engine-missing", "model-too-large", "needs-nvidia", "lipsync-model", "download-blocked", "video-tools-missing", "size-over-cap",
   "references-unsupported", "no-prompt", "disk-full", "cancelled", "unknown",
 ];
 

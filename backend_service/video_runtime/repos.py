@@ -32,6 +32,15 @@ def is_ltx2_distilled_repo(repo: str) -> bool:
     return LTX2_DIFFUSERS_REPOS.get(repo, False)
 
 
+def can_preload(repo: str | None) -> bool:
+    """False for the engines that read a model inside each clip's own run: nothing can be loaded before."""
+    from backend_service.ltx2_mlx_runtime import _is_ltx2_mlx_repo
+    from backend_service.mlx_video_runtime import _is_mlx_video_repo
+    from backend_service.sdcpp_video_runtime import requires_sdcpp
+
+    return not (requires_sdcpp(repo) or _is_ltx2_mlx_repo(repo) or _is_mlx_video_repo(repo))
+
+
 # Maps a Hugging Face repo id to the diffusers pipeline class that loads it.
 # The class name is looked up dynamically on the ``diffusers`` module so we
 # don't blow up at import time if the installed diffusers is older than

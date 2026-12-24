@@ -12,6 +12,7 @@ import type { UseMfluxInstallReturn } from "../../hooks/useMfluxInstall";
 import type { VideoUpscaleAddonModel, VideoUpscaleModel, VideoUpscaleQualityModel, VideoUpscaleQualityStatus } from "../../api/videoUpscale";
 import { UpscaleQualityDetails, qualityNotOffered } from "./UpscaleQualityTier";
 import { qualityOption, type UpscaleTier } from "./upscaleLogic";
+import { upscalerText } from "./upscalerText";
 
 export interface UpscaleTilesProps {
   models: VideoUpscaleModel[];
@@ -50,6 +51,7 @@ export function UpscaleTiles({
   const qualityChosen = tier === "quality" && qualityOffered;
   const notOffered = quality ? qualityNotOffered(quality, t) : null;
   const selected = models.find((model) => model.id === modelId) ?? null;
+  const notes = selected ? upscalerText(selected, t).notes : null;
 
   return (
     <div className="control-stack video-upscale-tiles">
@@ -58,6 +60,7 @@ export function UpscaleTiles({
         {offered.map((model) => {
           const option = qualityOption(model);
           const checked = !qualityChosen && modelId === model.id;
+          const text = upscalerText(model, t);
           return (
             <button
               key={model.id}
@@ -69,9 +72,9 @@ export function UpscaleTiles({
               title={model.fit?.reason || undefined}
               onClick={() => onFast(model.id)}
             >
-              <strong>{model.label}</strong>
+              <strong>{text.label}</strong>
               <span>{model.name}</span>
-              {model.speedNote ? <span>{model.speedNote}</span> : null}
+              {text.speed ? <span>{text.speed}</span> : null}
               <FitBadge fit={model.fit} />
               {!option.installed ? <span>{t("videoUpscale.quality.notInstalled", { defaultValue: "Not downloaded yet" })}</span> : null}
             </button>
@@ -95,7 +98,7 @@ export function UpscaleTiles({
         <p key={model.id} className="muted-text">
           {t("videoUpscale.quality.notOffered", {
             defaultValue: "{label} is not offered: it needs more graphics memory than this computer has.",
-            label: model.label,
+            label: upscalerText(model, t).label,
           })}
         </p>
       ))}
@@ -111,7 +114,7 @@ export function UpscaleTiles({
         />
       ) : (
         <>
-          {selected?.notes ? <p className="muted-text">{selected.notes}</p> : null}
+          {notes ? <p className="muted-text">{notes}</p> : null}
           {optionalDownloads.map((model) => (
             <div key={model.id} className="control-stack">
               {mfluxReady ? (
@@ -119,13 +122,13 @@ export function UpscaleTiles({
                   <button type="button" className="secondary-button" disabled={installRunning}
                     onClick={() => onDownloadOptional?.(model.id)}>
                     {t("videoUpscale.quality.downloadOptional", {
-                      defaultValue: "Download {label} ({size} GB)", label: model.label, size: (model.downloadMb / 1000).toFixed(1),
+                      defaultValue: "Download {label} ({size} GB)", label: upscalerText(model, t).label, size: (model.downloadMb / 1000).toFixed(1),
                     })}
                   </button>
                 </div>
               ) : (
                 <>
-                  <strong>{model.label}</strong>
+                  <strong>{upscalerText(model, t).label}</strong>
                   {mflux ? <MfluxEngineBanner modelNeedsMflux install={mflux} /> : null}
                 </>
               )}

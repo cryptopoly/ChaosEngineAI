@@ -23,6 +23,8 @@ export function failureSentence(t: TFn, failure: FailureLike | null | undefined)
         : t("board.failure.engineMissing", { defaultValue: "The engine this shot's model runs on is not installed." });
     case "model-too-large":
       return t("board.failure.modelTooLarge", { defaultValue: "The downloaded model is probably too large for this computer, so Automatic leaves it out. Choose it under Models on Overview to use it anyway, or get a smaller one." });
+    case "needs-nvidia":
+      return t("needsNvidia.text", { defaultValue: "This model runs only on an NVIDIA graphics card, and none was found in this computer. Choose another model." });
     case "lipsync-model":
       return t("board.failure.lipsyncModel", { defaultValue: "The video model in this project cannot lip-sync this shot's vocal." });
     case "download-blocked":

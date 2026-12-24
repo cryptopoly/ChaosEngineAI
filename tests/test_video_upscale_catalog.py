@@ -59,6 +59,12 @@ class CatalogTests(unittest.TestCase):
         self.assertTrue(all("fit" in row for row in rows))
         self.assertTrue(all("fit" not in row for row in catalog.VIDEO_UPSCALE_MODELS))
 
+    def test_a_speed_of_nvidia_cards_is_said_on_nvidia_computers_only(self):
+        for hardware, said in ((CUDA_24, True), (MAC_16, False)):
+            notes = {row["id"]: row["speedNote"] for row in catalog.catalog_with_fit(hardware)}
+            for model in ("realesr-general-x4v3", "realesrgan-x4plus"):
+                self.assertEqual("NVIDIA" in notes[model], said, (hardware.kind, model))
+
 
 class ReleaseAuditTests(unittest.TestCase):
     def test_audit_reports_rows_without_a_hash(self):

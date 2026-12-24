@@ -457,7 +457,7 @@
       "applyTitle": "Apply {label}",
       "useSafer": "Use safer settings ({label})",
       "browseSmaller": "Browse smaller models",
-      "reasonDangerOver": "The model needs ~{model} GB resident at the standard placement, but {platform} with {total} GB total only has ~{working} GB safely available. The runtime will fall back to sequential CPU offload automatically -- generation will succeed but each step will be a few times slower because submodules swap between CPU and {offloadDevice} memory each pass. For full-speed generation, pick a smaller model (LTX-Video is ~2 GB resident) or a machine with more memory.",
+      "reasonDangerOver": "The model needs ~{model} GB resident at the standard placement, but {platform} with {total} GB total only has ~{working} GB safely available. The app then moves parts of the model between CPU and {offloadDevice} memory at each step, which is several times slower and can still run out of memory. Pick a smaller model or a machine with more memory.",
       "reasonDangerNear": "The model needs ~{model} GB resident and this run peaks around ~{peak} GB. On {platform} with {total} GB total, that's above the high-risk threshold (~{highRisk} GB) and close to the estimated working set (~{working} GB). The runtime may engage CPU offload to make it fit -- lower the settings or pick a smaller model if you want full-speed generation.",
       "reasonCaution": "The model needs ~{model} GB resident. On {platform} with {total} GB total, that's above the conservative comfort target (~{comfort} GB) but below the estimated working set (~{working} GB). Generation should fit; lower the settings if it becomes unstable."
     },
@@ -3166,7 +3166,7 @@
       "beforeAlt": "First frame of the original video",
       "afterAlt": "First frame of the upscaled video",
       "loading": "Loading the first frame…",
-      "playMissing": "The app can no longer play this video itself (it was restarted since). Use Open the result or Show in folder.",
+      "playMissing": "The app cannot play this video itself: it was moved or deleted, or its folder is no longer the one in use. Try Open the result or Show in folder.",
       "playFailed": "Could not load the video: {error}"
     },
     "deinterlaceUnavailable": "Deinterlacing is not available: the video tools on this computer cannot do it.",
@@ -3209,6 +3209,30 @@
       "phaseCheck": "Checking that it runs on the graphics card…",
       "sizeTooBig": "The quality upscaler makes at most {width} × {height}; 4K is not offered. Choose a smaller size or the fast upscaler.",
       "sizeNeedsMore": "{width} × {height} needs a graphics card with {need} GB for the quality upscaler."
+    },
+    "rows": {
+      "fast": {
+        "label": "Fast",
+        "speed": "Tens of frames a second on a recent NVIDIA card.",
+        "notes": "Good against blocks and noise. It smooths fine texture, and very noisy tape can shimmer."
+      },
+      "strong": {
+        "label": "Fast, stronger clean-up",
+        "speed": "A few frames a second on a recent NVIDIA card.",
+        "notes": "The strongest clean-up of heavily compressed video. It can look waxy, and fine texture can flicker."
+      },
+      "mac": {
+        "label": "Best quality (slow, Mac)",
+        "speed": "Slow: several seconds a frame, more at 4K, so an hour of tape takes days. Try a short part first.",
+        "notes": "Rebuilds believable faces and texture where the fast ones only smooth. It invents detail, so a face or a caption can come out wrong, and fine texture can flicker."
+      }
+    },
+    "again": {
+      "cancelledStart": "Cancelled. Nothing was finished yet, so Resume starts from the beginning.",
+      "interruptedStart": "Stopped when the app closed. Nothing was finished yet, so Resume starts from the beginning.",
+      "readAgain": "Read it again",
+      "notFound": "{name} was not found. Check the path.",
+      "notAVideo": "{name} could not be read as a video."
     },
     "result": {
       "label": "Latest upscale",
@@ -4550,6 +4574,10 @@
     "checkAgain": "Check again",
     "both": "{pictures} and {clips} run on the {engine} engine, which is not installed yet.",
     "bothNoBuild": "{pictures} and {clips} run on {engine}, which the app cannot install on this computer. {reason}"
+  },
+  "needsNvidia": {
+    "text": "This model runs only on an NVIDIA graphics card, and none was found in this computer. Choose another model.",
+    "status": "Needs an NVIDIA graphics card"
   },
   "runErrors": {
     "imageModelFirst": "Choose an image model first.",

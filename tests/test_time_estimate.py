@@ -208,7 +208,7 @@ class CatalogRefTest(unittest.TestCase):
             here = hc.hardware_class(facts)
             with mock.patch.object(hc, "host_hardware_class", return_value=here), \
                     mock.patch("backend_service.helpers.images.is_apple_silicon", return_value=name == "mac"), \
-                    mock.patch("backend_service.helpers.engine_presence.on_vulkan", return_value=False):
+                    mock.patch("backend_service.helpers.engine_presence.sdcpp_device", return_value={"mac": "mps", "card": "cuda"}[name]):
                 rows = {v["id"]: v for f in _image_model_payloads([], here, live=False) for v in f["variants"]}
                 self.assertEqual({i: rows[i]["estimatedGenerationSeconds"] for i in known[name]}, known[name])
                 for row_id, seconds in known[name].items():

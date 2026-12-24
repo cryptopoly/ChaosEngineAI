@@ -15,6 +15,12 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 
 
 class SungFilmCheckTests(SungFilmCase):
+    def setUp(self):
+        super().setUp()
+        patch = mock.patch("backend_service.helpers.video.is_apple_silicon", return_value=True)  # the list shows a Mac's models
+        patch.start()
+        self.addCleanup(patch.stop)
+
     def run_check(self):
         if str(SCRIPTS) not in sys.path:
             sys.path.insert(0, str(SCRIPTS))

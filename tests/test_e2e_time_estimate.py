@@ -28,7 +28,8 @@ class PictureTimeCheckTests(unittest.TestCase):
     def _check(self, kind: str, change=lambda rows: None) -> list[tuple[str, str]]:
         here = hc.hardware_class(COMPUTERS[kind])
         with mock.patch.object(hc, "host_hardware_class", return_value=here), \
-                mock.patch("backend_service.helpers.images.is_apple_silicon", return_value=kind == "apple"):
+                mock.patch("backend_service.helpers.images.is_apple_silicon", return_value=kind == "apple"), \
+                mock.patch("backend_service.helpers.engine_presence.sdcpp_device", return_value={"apple": "mps"}.get(kind, kind)):
             families = _image_model_payloads([], here, live=False)
         rows = {row["id"]: row for family in families for row in family["variants"]}
         for row in rows.values():

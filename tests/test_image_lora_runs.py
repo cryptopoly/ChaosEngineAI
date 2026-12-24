@@ -106,7 +106,8 @@ class LoraRunTests(unittest.TestCase):
         self.assertIn(f"without the LoRA {ROW['loraFile']}", note)
         self.assertIn("peft", note)
 
-    @unittest.skipUnless(importlib.util.find_spec("diffusers"), "diffusers is not installed here")
+    @unittest.skipUnless(importlib.util.find_spec("diffusers") and importlib.util.find_spec("transformers"),
+                         "diffusers takes a LoRA only with transformers beside it")
     def test_the_answer_is_the_one_of_the_diffusers_that_is_installed(self):
         """The pipeline above is a stand-in: here the real one says whether it takes a LoRA."""
         from diffusers.loaders import FluxLoraLoaderMixin

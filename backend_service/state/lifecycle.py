@@ -38,6 +38,7 @@ from typing import TYPE_CHECKING, Any
 from fastapi import HTTPException
 
 from backend_service.helpers.formatting import _parse_context_label
+from backend_service.helpers.model_delete import NotDeletable, deletable_path
 from backend_service.inference._ended_engine import forget_ended_engine
 from backend_service.model_resolution import infer_hf_repo_from_local_path, looks_like_repo_id, names_a_location
 from backend_service.models import ConvertModelRequest, LoadModelRequest
@@ -531,45 +532,17 @@ def reveal_model_path(state: ChaosEngineState, path: str) -> dict[str, Any]:
 def delete_model_path(state: ChaosEngineState, path: str) -> dict[str, Any]:
     """Delete a local model file or directory on disk. The state lock is not held meanwhile: a large model on a slow
     disk takes a while, and the unload waits for its engine to end."""
-    target = Path(path).expanduser()
-    try:
-        resolved = target.resolve(strict=True)
-    except (OSError, RuntimeError):
-        raise HTTPException(status_code=404, detail=f"Path not found: {path}")
+    from backend_service.app import DATA_LOCATION
 
-    allowed = False
-    for directory in state.settings.get("modelDirectories", []):
-        if not directory.get("enabled", True):
-            continue
-        root_raw = str(directory.get("path") or "").strip()
-        if not root_raw:
-            continue
-        try:
-            root = Path(os.path.expanduser(root_raw)).resolve()
-        except (OSError, RuntimeError):
-            continue
-        if resolved == root:
-            raise HTTPException(
-                status_code=400,
-                detail=(
-                    "Refusing to delete a configured model directory. "
-                    "Only files/subdirectories inside it may be removed."
-                ),
-            )
-        try:
-            resolved.relative_to(root)
-            allowed = True
-            break
-        except ValueError:
-            continue
-    if not allowed:
-        raise HTTPException(
-            status_code=400,
-            detail=(
-                f"Refusing to delete {resolved}: not inside any "
-                f"configured model directory."
-            ),
+    try:
+        resolved = deletable_path(
+            path, state.settings.get("modelDirectories"),
+            private=(DATA_LOCATION.data_dir, DATA_LOCATION.bootstrap_dir),
         )
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail=f"Path not found: {path}")
+    except NotDeletable as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
     try:
         loaded = getattr(state.runtime, "loaded_model", None)

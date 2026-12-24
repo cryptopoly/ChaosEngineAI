@@ -240,7 +240,7 @@ export function StorageSection({
               <div className="list-row directory-row" key={directory.id}>
                 <div className="directory-row-info">
                   <strong>{directory.label}</strong>
-                  <p className="mono-text">{directory.path}</p>
+                  <p className="mono-text">{directory.realPath ?? directory.path}</p>
                 </div>
                 <div className="directory-row-actions">
                   <span className={`badge ${directory.exists ? "success" : "warning"}`}>
@@ -258,7 +258,7 @@ export function StorageSection({
                     className="secondary-button small-button"
                     type="button"
                     onClick={async () => {
-                      const picked = await onPickDirectory(directory.path);
+                      const picked = await onPickDirectory(directory.realPath ?? directory.path);
                       if (picked) void run(`dir:${directory.id}`, () => onUpdateDirectoryPath(directory.id, picked));
                     }}
                   >

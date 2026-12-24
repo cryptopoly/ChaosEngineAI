@@ -5,9 +5,11 @@ each section existing) and the redaction rules (API tokens must not
 leak into the shared snapshot).
 """
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from fastapi.testclient import TestClient
 
@@ -317,20 +319,32 @@ class StorageChildrenTests(unittest.TestCase):
         ):
             (blobs / "ab" / name).write_bytes(b"x" * size)
             (blobs / "ab" / f"{name}.refs").write_text(ref + "\n")
-        entries = self.client.get(
-            "/api/diagnostics/storage-children", params={"path": str(blobs)}
-        ).json()["entries"]
+        with mock.patch.dict(os.environ, {"HF_HUB_CACHE": str(self.models)}):
+            entries = self.client.get(
+                "/api/diagnostics/storage-children", params={"path": str(blobs)}
+            ).json()["entries"]
         self.assertEqual(
             [(e["repoLabel"], e["sizeBytes"]) for e in entries],
             [("org/big (2 files)", 400), ("other/small (1 file)", 50)],
         )
         self.assertEqual([e["hfRepo"] for e in entries], ["org/big", "other/small"])
         self.assertTrue(all(e["deletable"] for e in entries))
+        # The same store in a folder that is not the cache: the button would free the cache's copy instead.
+        elsewhere = self.client.get(
+            "/api/diagnostics/storage-children", params={"path": str(blobs)}
+        ).json()["entries"]
+        self.assertEqual({(e["hfRepo"], e["deletable"]) for e in elsewhere}, {(None, False)})
+
+    def test_a_copy_outside_the_cache_is_deleted_by_its_path(self):
+        def repo_of_the_row():
+            return next(e["hfRepo"] for e in self.client.get("/api/diagnostics/storage-top").json()["entries"]
+                        if e["repoLabel"] == "org/repo")
+
+        self.assertIsNone(repo_of_the_row())
+        with mock.patch.dict(os.environ, {"HF_HUB_CACHE": str(self.models)}):
+            self.assertEqual(repo_of_the_row(), "org/repo")
 
     def test_delete_hf_repo_frees_it_and_keeps_other_repos(self):
-        import os
-        from unittest import mock
-
         hub = self.models / "hub"
         for name, size in (("org--gone", 300), ("org--kept", 100)):
             repo = hub / f"models--{name}"

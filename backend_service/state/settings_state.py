@@ -60,9 +60,12 @@ def settings_payload(
     directories: list[dict[str, Any]] = []
     for directory in state.settings["modelDirectories"]:
         expanded = model_directory_root(directory)
+        moved = expanded != Path(os.path.expanduser(directory["path"]))
         directories.append(
             {
                 **directory,
+                # Where the built-in entry really is, once the models were moved.
+                "realPath": str(expanded) if moved else None,
                 "exists": expanded.exists(),
                 "modelCount": model_counts.get(directory["id"], 0),
             }

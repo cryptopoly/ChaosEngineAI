@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from backend_service.i18n import localized_detail
 from backend_service.helpers.finetuning import list_adapters
+from backend_service.helpers.hf_cache_paths import model_directory_roots
 
 router = APIRouter(prefix="/api", tags=["finetuning"])
 
@@ -57,11 +58,7 @@ def get_adapters(request: Request) -> dict[str, Any]:
         # Fall back to home Models dir
         data_dir = Path.home() / "Models"
 
-    model_dirs = [
-        Path(str(entry.get("path") or "")).expanduser()
-        for entry in state.settings.get("modelDirectories") or []
-        if isinstance(entry, dict) and entry.get("enabled", True) and str(entry.get("path") or "").strip()
-    ]
+    model_dirs = [root for _entry, root in model_directory_roots(state.settings.get("modelDirectories"))]
     adapters = list_adapters(data_dir, model_dirs)
     return {"adapters": adapters, "count": len(adapters)}
 

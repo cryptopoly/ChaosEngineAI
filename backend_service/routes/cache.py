@@ -16,7 +16,7 @@ _REPO_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*")
 
 def _allowed_model_path(request: Request, model_path: str | None) -> bool:
     """True when ``model_path`` sits inside an enabled model directory or the Hugging Face cache."""
-    from backend_service.helpers.hf_cache_paths import _hf_hub_cache_root
+    from backend_service.helpers.hf_cache_paths import _hf_hub_cache_root, model_directory_roots
 
     if not model_path:
         return False
@@ -24,12 +24,8 @@ def _allowed_model_path(request: Request, model_path: str | None) -> bool:
         target = Path(os.path.expanduser(model_path)).resolve()
     except (OSError, RuntimeError):
         return False
-    roots: list[Path] = [_hf_hub_cache_root()]
-    for directory in request.app.state.chaosengine.settings.get("modelDirectories") or []:
-        raw = str(directory.get("path") or "")
-        if directory.get("enabled", True) and raw:
-            roots.append(Path(os.path.expanduser(raw)))
-    for root in roots:
+    directories = request.app.state.chaosengine.settings.get("modelDirectories")
+    for root in (_hf_hub_cache_root(), *(folder for _entry, folder in model_directory_roots(directories))):
         try:
             resolved_root = root.resolve()
         except (OSError, RuntimeError):

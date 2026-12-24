@@ -214,6 +214,7 @@ def diagnostics_log_tail(lines: int = _LOG_TAIL_DEFAULT_LINES) -> dict[str, Any]
 def _storage_entry(child: Path, source_label: str, *, dirs_only: bool) -> dict[str, Any] | None:
     """One Disk usage row for ``child``, or None when it is empty or unreadable."""
     from backend_service.helpers.discovery import _path_size_bytes
+    from backend_service.helpers.hf_cache_paths import _hf_hub_cache_root
 
     try:
         is_dir = child.is_dir()
@@ -229,7 +230,10 @@ def _storage_entry(child: Path, source_label: str, *, dirs_only: bool) -> dict[s
     if repo_label.startswith("models--"):
         # HF cache layout: ``models--{org}--{repo}`` -> ``{org}/{repo}``
         repo_label = repo_label[len("models--"):].replace("--", "/", 1)
-    hf_repo = repo_label if child.name.startswith("models--") and "/" in repo_label else None
+    # ``hf-repo/delete`` works on the main cache only: a copy in another folder is deleted by its path, or the one in the
+    # cache would go in its place.
+    in_cache = child.name.startswith("models--") and child.parent == _hf_hub_cache_root().resolve()
+    hf_repo = repo_label if in_cache and "/" in repo_label else None
     return {
         "path": str(child),
         "hfRepo": hf_repo,
@@ -258,18 +262,14 @@ def diagnostics_storage_top(request: Request, limit: int = 20) -> dict[str, Any]
     equivalent — surfaces what's actually consuming disk when third-party
     scanners get tripped up by the HF cache layout.
     """
+    from backend_service.helpers.hf_cache_paths import model_directory_roots
+
     limit = max(1, min(int(limit or 20), 200))
     state: ChaosEngineState = request.app.state.chaosengine
 
-    directories = state.settings.get("modelDirectories") or []
+    folders = [(directory, root.resolve()) for directory, root in model_directory_roots(state.settings.get("modelDirectories"))]
     entries: list[dict[str, Any]] = []
-    for directory in directories:
-        if not directory.get("enabled", True):
-            continue
-        raw_path = str(directory.get("path") or "")
-        if not raw_path:
-            continue
-        root = Path(os.path.expanduser(raw_path)).resolve()
+    for directory, root in folders:
         try:
             if not root.is_dir():
                 continue
@@ -291,10 +291,7 @@ def diagnostics_storage_top(request: Request, limit: int = 20) -> dict[str, Any]
         "entries": entries[:limit],
         "totalBytes": total_bytes,
         "totalGb": _bytes_to_gb(total_bytes),
-        "scannedDirectories": [
-            str(Path(os.path.expanduser(d.get("path") or "")).resolve())
-            for d in directories if d.get("enabled", True) and d.get("path")
-        ],
+        "scannedDirectories": [str(root) for _directory, root in folders],
     }
 
 
@@ -306,6 +303,9 @@ def _shared_blobs_by_repo(blobs_root: Path, source_label: str) -> list[dict[str,
     (``models--org--name/blobs/<hash>``) that fetched it. A blob several repos
     share is counted once, under the first repo listed.
     """
+    from backend_service.helpers.hf_cache_paths import _hf_hub_cache_root
+
+    in_cache = blobs_root.parent == _hf_hub_cache_root().resolve()  # the only store ``hf-repo/delete`` can free
     groups: dict[str, dict[str, Any]] = {}
     try:
         shards = [d for d in blobs_root.iterdir() if d.is_dir()]
@@ -345,8 +345,8 @@ def _shared_blobs_by_repo(blobs_root: Path, source_label: str) -> list[dict[str,
             "sourceKind": source_label,
             "lastModified": g["mtime"],
             "expandable": False,
-            "deletable": g["kind"] == "models" and "/" in label,
-            "hfRepo": label if g["kind"] == "models" and "/" in label else None,
+            "deletable": in_cache and g["kind"] == "models" and "/" in label,
+            "hfRepo": label if in_cache and g["kind"] == "models" and "/" in label else None,
         }
         for label, g in groups.items()
     ]
@@ -396,13 +396,12 @@ def diagnostics_storage_children(request: Request, path: str) -> dict[str, Any]:
     ``path`` must sit inside an enabled model directory; anything else is
     refused so the endpoint cannot be used to list arbitrary folders.
     """
+    from backend_service.helpers.hf_cache_paths import model_directory_roots
+
     state: ChaosEngineState = request.app.state.chaosengine
     target = Path(os.path.expanduser(path)).resolve()
-    for directory in state.settings.get("modelDirectories") or []:
-        raw_path = str(directory.get("path") or "")
-        if not directory.get("enabled", True) or not raw_path:
-            continue
-        root = Path(os.path.expanduser(raw_path)).resolve()
+    for directory, folder in model_directory_roots(state.settings.get("modelDirectories")):
+        root = folder.resolve()
         if target == root or root in target.parents:
             source_label = str(directory.get("label") or directory.get("id") or "")
             break

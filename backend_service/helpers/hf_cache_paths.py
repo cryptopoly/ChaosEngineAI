@@ -71,6 +71,22 @@ def model_directory_root(directory: dict) -> Path:
     return Path(os.path.expanduser(raw_path)).expanduser()
 
 
+def model_directory_roots(directories: Iterable[Any] | None, *, enabled_only: bool = True) -> list[tuple[dict[str, Any], Path]]:
+    """The folders of the ``modelDirectories`` setting, each with the real folder it stands for.
+
+    Whatever lists, reads, measures or deletes models takes its folders from here: the raw path of the built-in entry
+    is not where a moved cache is (MS-01). An entry without a full path names no folder.
+    """
+    roots = []
+    for directory in directories or []:
+        if not isinstance(directory, dict) or (enabled_only and not directory.get("enabled", True)):
+            continue
+        root = model_directory_root(directory)
+        if str(directory.get("path") or "").strip() and root.is_absolute():
+            roots.append((directory, root))
+    return roots
+
+
 # The enabled library folders, for this process and the workers it starts (they inherit the environment).
 _EXTRA_HUB_DIRS_ENV = "CHAOSENGINE_EXTRA_HUB_DIRS"
 _WEIGHT_SUFFIXES = frozenset({

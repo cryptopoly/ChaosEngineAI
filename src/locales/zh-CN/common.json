@@ -426,7 +426,6 @@
     "converting": "转换中...",
     "convertToMlx": "转换为 MLX",
     "clear": "清除",
-    "addDirsHint": "请先在首选项中添加模型目录,然后在此处会显示找到的转换源。",
     "params": "参数",
     "unknown": "未知",
     "diskBefore": "转换前磁盘",
@@ -485,6 +484,10 @@
     "bitsPerWeightValue": "{bits}（由转换器测得）",
     "sizeOnDisk": "磁盘占用",
     "pickSourceFirst": "请先选择源模型"
+  },
+  "conversionStart": {
+    "needsModel": "还没有可转换的模型。请先下载一个非 MLX 格式的对话模型。",
+    "openChatModels": "打开对话模型"
   },
   "benchmarkTab": {
     "progress": {
@@ -1325,6 +1328,9 @@
       "status": "状态",
       "action": "操作"
     }
+  },
+  "acceleratorCheck": {
+    "checking": "正在检查…"
   },
   "modelStoragePanel": {
     "phase": {

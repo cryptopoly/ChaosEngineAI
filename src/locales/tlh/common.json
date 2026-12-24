@@ -426,7 +426,6 @@
     "converting": "choHlI'...",
     "convertToMlx": "MLX yIchoH",
     "clear": "yIchImmoH",
-    "addDirsHint": "SeHlawDaq yab nav ghom yIchel; ghIq pa' tu'lu'bogh choH Hal naDev nargh.",
     "params": "param",
     "unknown": "Sovbe'lu'",
     "diskBefore": "polmeH Daq nung",
@@ -485,6 +484,10 @@
     "bitsPerWeightValue": null,
     "sizeOnDisk": null,
     "pickSourceFirst": null
+  },
+  "conversionStart": {
+    "needsModel": null,
+    "openChatModels": null
   },
   "benchmarkTab": {
     "progress": {
@@ -1325,6 +1328,9 @@
       "status": "Dotlh",
       "action": "ta'"
     }
+  },
+  "acceleratorCheck": {
+    "checking": null
   },
   "modelStoragePanel": {
     "phase": {

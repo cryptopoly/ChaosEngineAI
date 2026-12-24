@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { AcceleratorCard } from "../../components/AcceleratorCard";
-import { ACCELERATOR_CATALOG, isAcceleratorShownOnHost } from "../../components/acceleratorCatalog";
+import { ACCELERATOR_CATALOG, isAcceleratorShownOnHost, isPlatformCompatible } from "../../components/acceleratorCatalog";
 import { installPipPackage, refreshCapabilities } from "../../api";
 import type { NativeBackendStatus } from "../../types/server";
 import type { SystemStats } from "../../types/system";
@@ -135,8 +135,11 @@ export function AcceleratorsBoostPack({ backendOnline, hostSystem }: Accelerator
     [installStates, probe, t],
   );
 
-  // Catalog order, minus the rows this host cannot run (hardware, or native Windows).
-  const rows = ACCELERATOR_CATALOG.filter((meta) => isAcceleratorShownOnHost(meta, hostSystem));
+  // Catalog order, minus the rows this host cannot run (hardware, or native Windows). A PC without an NVIDIA card has
+  // none, and then there is no table to click Install in (MS-16).
+  const rows = ACCELERATOR_CATALOG.filter((meta) => isAcceleratorShownOnHost(meta, hostSystem)
+    && (!capabilities || isPlatformCompatible(meta, capabilities)));
+  if (rows.length === 0) return null;
 
   return (
     <section className="accelerators-boost-pack" style={{ marginTop: 18 }}>
@@ -184,6 +187,7 @@ export function AcceleratorsBoostPack({ backendOnline, hostSystem }: Accelerator
                 key={meta.id}
                 meta={meta}
                 capabilities={capabilities}
+                checking={!capabilities && !capError}
                 variant="row"
                 installing={state.installing}
                 installError={state.error}

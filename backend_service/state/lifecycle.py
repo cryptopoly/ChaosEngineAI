@@ -489,34 +489,45 @@ _CONVERTING = threading.Lock()
 
 def convert_model(state: ChaosEngineState, request: ConvertModelRequest) -> dict[str, Any]:
     with _CONVERTING:
-        runtime_target, _ = state._resolve_model_target(
-            model_ref=request.modelRef,
-            path=request.path,
-            backend="auto",
-        )
-        conversion = state.runtime.convert_model(
-            source_ref=runtime_target if request.path is None else request.modelRef,
-            source_path=request.path,
-            output_path=request.outputPath,
-            hf_repo=request.hfRepo,
-            quantize=request.quantize,
-            q_bits=request.qBits,
-            q_group_size=request.qGroupSize,
-            dtype=request.dtype,
-            measure_quality=request.measureQuality,
-        )
-        conversion = state._conversion_details(request=request, conversion=conversion)
-        state.add_log(
-            "conversion",
-            "info",
-            f"Converted {conversion['sourceLabel']} to MLX at {conversion['outputPath']}.",
-        )
-        state.add_activity("Model converted", f"{conversion['sourceLabel']} -> {Path(conversion['outputPath']).name}")
+        job: dict[str, Any] = {"request": request.model_dump(), "conversion": None, "error": None}
+        state.conversion_job = job
+        try:
+            job["conversion"] = conversion = _run_conversion(state, request)
+        except Exception as exc:
+            job["error"] = str(exc) or type(exc).__name__
+            raise
     return {
         "conversion": conversion,
         "library": state._library(force=True),
         "runtime": state.runtime.status(active_requests=state.active_requests, requests_served=state.requests_served),
     }
+
+
+def _run_conversion(state: ChaosEngineState, request: ConvertModelRequest) -> dict[str, Any]:
+    runtime_target, _ = state._resolve_model_target(
+        model_ref=request.modelRef,
+        path=request.path,
+        backend="auto",
+    )
+    conversion = state.runtime.convert_model(
+        source_ref=runtime_target if request.path is None else request.modelRef,
+        source_path=request.path,
+        output_path=request.outputPath,
+        hf_repo=request.hfRepo,
+        quantize=request.quantize,
+        q_bits=request.qBits,
+        q_group_size=request.qGroupSize,
+        dtype=request.dtype,
+        measure_quality=request.measureQuality,
+    )
+    conversion = state._conversion_details(request=request, conversion=conversion)
+    state.add_log(
+        "conversion",
+        "info",
+        f"Converted {conversion['sourceLabel']} to MLX at {conversion['outputPath']}.",
+    )
+    state.add_activity("Model converted", f"{conversion['sourceLabel']} -> {Path(conversion['outputPath']).name}")
+    return conversion
 
 
 def reveal_model_path(state: ChaosEngineState, path: str) -> dict[str, Any]:

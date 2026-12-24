@@ -1,8 +1,9 @@
 /** Models > Conversion: its two dialogs, the running conversion, and what its buttons do. */
 import i18next from "i18next";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { cancelConversion } from "../api";
 import {
+  followRunningConversion,
   performConvertModel,
   pickConversionOutputDir,
   prepareCatalogConversion,
@@ -18,6 +19,7 @@ export function useConversion(
     & Parameters<typeof prepareCatalogConversion>[1]
     & Parameters<typeof pickConversionOutputDir>[0],
 ) {
+  const following = useRef(false);
   const [showConversionPicker, setShowConversionPicker] = useState(false);
   const [showConversionModal, setShowConversionModal] = useState(false);
   const [conversionError, setConversionError] = useState<string | null>(null);
@@ -31,6 +33,16 @@ export function useConversion(
     prepareLibraryConversion: (item: LibraryItem, resolvedPath?: string) => prepareLibraryConversion(item, resolvedPath, deps),
     handleConvertModel: () =>
       performConvertModel({ ...deps, setConversionStartedAt, setConversionError, setShowConversionModal }),
+    /** For the page as it opens: nothing happens when this window follows a conversion already. */
+    showRunningConversion: async () => {
+      if (following.current || conversionStartedAt !== null) return;
+      following.current = true;
+      try {
+        await followRunningConversion({ ...deps, setConversionStartedAt, setConversionError, setShowConversionModal });
+      } finally {
+        following.current = false;
+      }
+    },
     handleCancelConversion: async () => {
       try {
         await cancelConversion();

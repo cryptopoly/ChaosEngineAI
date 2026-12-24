@@ -426,7 +426,6 @@
     "converting": "Convertendo...",
     "convertToMlx": "Converter para MLX",
     "clear": "Limpar",
-    "addDirsHint": "Adicione diretórios de modelos em Preferências primeiro, então as fontes de conversão encontradas lá aparecerão aqui.",
     "params": "Parâmetros",
     "unknown": "Desconhecido",
     "diskBefore": "Disco antes",
@@ -485,6 +484,10 @@
     "bitsPerWeightValue": "{bits} (medido pelo conversor)",
     "sizeOnDisk": "Tamanho em disco",
     "pickSourceFirst": "Escolha uma origem primeiro"
+  },
+  "conversionStart": {
+    "needsModel": "Ainda não há nenhum modelo para converter. Baixe primeiro um modelo de chat que não esteja no formato MLX.",
+    "openChatModels": "Abrir modelos de chat"
   },
   "benchmarkTab": {
     "progress": {
@@ -1325,6 +1328,9 @@
       "status": "Status",
       "action": "Ação"
     }
+  },
+  "acceleratorCheck": {
+    "checking": "Verificando…"
   },
   "modelStoragePanel": {
     "phase": {

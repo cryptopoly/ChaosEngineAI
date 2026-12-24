@@ -426,7 +426,6 @@
     "converting": "変換中...",
     "convertToMlx": "MLX に変換",
     "clear": "クリア",
-    "addDirsHint": "まず設定でモデルディレクトリを追加してください。見つかった変換ソースがここに表示されます。",
     "params": "パラメータ",
     "unknown": "不明",
     "diskBefore": "変換前ディスク",
@@ -485,6 +484,10 @@
     "bitsPerWeightValue": "{bits} (コンバーターによる測定値)",
     "sizeOnDisk": "ディスク上のサイズ",
     "pickSourceFirst": "先にソースを選択してください"
+  },
+  "conversionStart": {
+    "needsModel": "変換できるモデルがまだありません。まず、MLX 形式ではないチャットモデルをダウンロードしてください。",
+    "openChatModels": "チャットモデルを開く"
   },
   "benchmarkTab": {
     "progress": {
@@ -1325,6 +1328,9 @@
       "status": "ステータス",
       "action": "操作"
     }
+  },
+  "acceleratorCheck": {
+    "checking": "確認中…"
   },
   "modelStoragePanel": {
     "phase": {

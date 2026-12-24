@@ -143,7 +143,7 @@ function hardCoded(html: string): string[] {
 function renderAll(): string {
   const noop = () => undefined;
   const actions = (os: Record<string, unknown>) => (
-    <DiagnosticsRecoveryActions os={os} backendOnline onRestartServer={noop} busyAction={null} onRefresh={async () => undefined} />
+    <DiagnosticsRecoveryActions os={os} nvidia backendOnline onRestartServer={noop} busyAction={null} onRefresh={async () => undefined} />
   );
   return [
     <DiagnosticsPanel key="offline" backendOnline={false} onRestartServer={noop} busyAction={null} />,

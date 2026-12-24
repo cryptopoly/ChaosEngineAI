@@ -171,6 +171,8 @@ class ChaosEngineState:
         self.runtime.events = self.model_events
         self.requests_served = 0
         self.active_requests = 0
+        # What was asked of the last conversion and how it ended, for a window opened while it runs (MS-15).
+        self.conversion_job: dict[str, Any] | None = None
         self._loading_state: dict[str, Any] | None = None
         self._downloads: dict[str, dict[str, Any]] = {}
         self._download_cancel: dict[str, bool] = {}

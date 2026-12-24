@@ -426,7 +426,6 @@
     "converting": "Conversion...",
     "convertToMlx": "Convertir en MLX",
     "clear": "Effacer",
-    "addDirsHint": "Ajoutez d'abord des répertoires de modèles dans Préférences, puis les sources de conversion qui s'y trouvent apparaîtront ici.",
     "params": "Paramètres",
     "unknown": "Inconnu",
     "diskBefore": "Disque avant",
@@ -485,6 +484,10 @@
     "bitsPerWeightValue": "{bits} (mesuré par le convertisseur)",
     "sizeOnDisk": "Taille sur disque",
     "pickSourceFirst": "Choisissez d'abord une source"
+  },
+  "conversionStart": {
+    "needsModel": "Il n'y a pas encore de modèle à convertir. Téléchargez d'abord un modèle de discussion qui n'est pas au format MLX.",
+    "openChatModels": "Ouvrir les modèles de discussion"
   },
   "benchmarkTab": {
     "progress": {
@@ -1325,6 +1328,9 @@
       "status": "Statut",
       "action": "Action"
     }
+  },
+  "acceleratorCheck": {
+    "checking": "Vérification…"
   },
   "modelStoragePanel": {
     "phase": {

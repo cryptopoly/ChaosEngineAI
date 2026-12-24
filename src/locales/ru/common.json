@@ -426,7 +426,6 @@
     "converting": "Конвертация...",
     "convertToMlx": "Конвертировать в MLX",
     "clear": "Очистить",
-    "addDirsHint": "Сначала добавьте каталоги моделей в Настройках, и найденные в них источники конвертации появятся здесь.",
     "params": "Параметры",
     "unknown": "Неизвестно",
     "diskBefore": "Диск до",
@@ -485,6 +484,10 @@
     "bitsPerWeightValue": "{bits} (измерено конвертером)",
     "sizeOnDisk": "Размер на диске",
     "pickSourceFirst": "Сначала выберите источник"
+  },
+  "conversionStart": {
+    "needsModel": "Пока нет модели для конвертации. Сначала скачайте модель чата не в формате MLX.",
+    "openChatModels": "Открыть модели чата"
   },
   "benchmarkTab": {
     "progress": {
@@ -1325,6 +1328,9 @@
       "status": "Статус",
       "action": "Действие"
     }
+  },
+  "acceleratorCheck": {
+    "checking": "Проверка…"
   },
   "modelStoragePanel": {
     "phase": {

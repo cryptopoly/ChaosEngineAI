@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import type { StoryboardTooLong } from "../../../api/storyboard";
 import type { StoryboardShot, VariationCount } from "../../../types";
 import { useLeadHold } from "../lead/LeadHold";
+import { FailureNote } from "../FailureNote";
 import { LipSyncGapContext, LipSyncGapNote } from "../LipSyncGap";
 import type { TFn } from "../qualityText";
 import { isBatchRunning, modelsMissingReason, runLostFiles } from "../storyboardLogic";
@@ -52,7 +53,7 @@ export function tooLongAt(tooLong: StoryboardTooLong | null | undefined, shots: 
   return { ids, numbers, longest: tooLong.longest, width: tooLong.width, height: tooLong.height };
 }
 
-export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowStepProps) {
+export function ClipsStep({ story, project, guide, deps, focus, onTab, onOpenShot }: FlowStepProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const hold = useLeadHold();
@@ -236,7 +237,9 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
         const source = pickedPicture(shot, gone);
         return (
           <ClipRow key={shot.id} project={project} shot={shot} number={index + 1} quality={quality}
-            slots={makingSlots(runs, shot, "clip")} failure={failure}
+            slots={makingSlots(runs, shot, "clip")}
+            failure={failure ? <FailureNote failure={failure} story={story} project={project} shot={shot} estimate={estimates.draft ?? estimates.full} noModel={noModel !== null}
+              off={off ?? (canMakeClip(shot, gone) ? null : t("flow.clips.row.noPicture", { defaultValue: "No picked picture yet." }))} onOpenAppTab={deps.onOpenAppTab} onWords={() => onOpenShot(shot.id, "words")} /> : null}
             count={counts[shot.id] ?? 2} onCount={(n) => setCounts((c) => ({ ...c, [shot.id]: n }))}
             makeOff={off ?? (unsung.has(shot.id) ? t("lipSyncModel.row", { defaultValue: "The film's clip model cannot lip-sync this shot's vocal." }) : null)}
             perClip={own(shot)} perFullClip={perFull.get(shot.id) ?? null} hold={hold} busy={story.busy} noClock={clockInBar} pictureLost={gone.has(shot.id)}

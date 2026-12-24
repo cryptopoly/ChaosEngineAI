@@ -2373,6 +2373,12 @@
       "engineMissing": "Die Engine, mit der das Modell dieses Shots läuft, ist nicht installiert.",
       "modelTooLarge": "Das heruntergeladene Modell ist wahrscheinlich zu groß für diesen Computer, deshalb lässt „Automatisch“ es aus. Wähle es unter „Modelle“ in der Übersicht, um es trotzdem zu nutzen, oder hole dir ein kleineres."
     },
+    "failureHelp": {
+      "draft": "In Entwurfsgröße erzeugen",
+      "disk": "Zeigen, was Platz belegt",
+      "olderPicture": "Das neue Bild wurde nicht erzeugt; das im Film bleibt.",
+      "olderClip": "Der neue Clip wurde nicht erzeugt; der im Film bleibt."
+    },
     "quality": {
       "tag": "Entwurf {size}",
       "tagNoSize": "Entwurf",
@@ -3044,12 +3050,12 @@
   "lipSyncModel": {
     "cannot": "{n, plural, one {# Shot hat} other {# Shots haben}} Gesang für die Lippensynchronisation, und {model} kann das nicht.",
     "none": "{n, plural, one {# Shot hat} other {# Shots haben}} Gesang für die Lippensynchronisation, und kein Clipmodell, das das kann, ist bereit.",
-    "nobody": "Keines, das es kann, läuft auf diesem Computer. Ohne Gesang werden diese Shots als gewöhnliche Clips gemacht.",
-    "use": "{model} kann es. Es macht dann alle Clips dieses Films.",
-    "get": "{model} kann es, nach einem Download von {size}. Es macht dann alle Clips dieses Films.",
-    "getPlain": "{model} kann es, sobald es heruntergeladen ist. Es macht dann alle Clips dieses Films.",
+    "nobody": "Keines, das es kann, läuft auf diesem Computer. Ohne Gesang werden diese Shots als gewöhnliche Clips erzeugt.",
+    "use": "{model} kann es. Es erzeugt dann alle Clips dieses Films.",
+    "get": "{model} kann es, nach einem Download von {size}. Es erzeugt dann alle Clips dieses Films.",
+    "getPlain": "{model} kann es, sobald es heruntergeladen ist. Es erzeugt dann alle Clips dieses Films.",
     "without": "Ohne Lippensynchronisation filmen",
-    "withoutHint": "Nimmt diesen Shots den Gesang, damit sie als gewöhnliche Clips gemacht werden. „Rückgängig“ bringt ihn zurück.",
+    "withoutHint": "Nimmt diesen Shots den Gesang, damit sie als gewöhnliche Clips erzeugt werden. „Rückgängig“ bringt ihn zurück.",
     "row": "Das Clipmodell des Films kann den Gesang dieses Shots nicht lippensynchron umsetzen."
   },
   "emptyPick": {
@@ -4061,7 +4067,6 @@
         "label": "Shot {n}: {title}",
         "seconds": "{n} s",
         "edit": "Weitere Einstellungen",
-        "retry": "Erneut versuchen",
         "words": "Worte bearbeiten",
         "allTakes": "Alle Bilder und Clips ({n})",
         "unsure": "Dieses Bild passt vielleicht nicht zu den Worten des Shots oder zum Bildmodell: Sie könnten sich danach geändert haben.",

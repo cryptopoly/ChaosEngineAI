@@ -32,7 +32,7 @@ const rows = (draftIds: string[]) => restRows({ current: "clips", steps: [{ id: 
 
 describe("a film with a vocal its clips model cannot follow", () => {
   beforeAll(async () => {
-    await initI18n("en");
+    await initI18n({ forceLocale: "en" });
   });
 
   it("stops Do the rest only when the run would make such a clip, and says one thing about the clips model", () => {

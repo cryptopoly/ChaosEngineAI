@@ -2373,6 +2373,12 @@
       "engineMissing": "El motor del modelo de este plano no está instalado.",
       "modelTooLarge": "El modelo descargado probablemente es demasiado grande para este equipo, así que «Automático» lo deja fuera. Elígelo en Modelos, en Resumen, para usarlo de todos modos, o consigue uno más pequeño."
     },
+    "failureHelp": {
+      "draft": "Crearlo en tamaño borrador",
+      "disk": "Ver qué ocupa espacio",
+      "olderPicture": "La nueva imagen no se creó; la de la película se queda.",
+      "olderClip": "El nuevo clip no se creó; el de la película se queda."
+    },
     "quality": {
       "tag": "Borrador {size}",
       "tagNoSize": "Borrador",
@@ -3044,12 +3050,12 @@
   "lipSyncModel": {
     "cannot": "{n, plural, one {# plano tiene} other {# planos tienen}} una voz para sincronizar con los labios, y {model} no puede hacerlo.",
     "none": "{n, plural, one {# plano tiene} other {# planos tienen}} una voz para sincronizar con los labios, y no hay listo ningún modelo de clip que pueda hacerlo.",
-    "nobody": "Ninguno de los que pueden funciona en este equipo. Sin su voz, estos planos se hacen como clips normales.",
-    "use": "{model} sí puede. Entonces hace todos los clips de esta película.",
-    "get": "{model} sí puede, tras una descarga de {size}. Entonces hace todos los clips de esta película.",
-    "getPlain": "{model} sí puede, una vez descargado. Entonces hace todos los clips de esta película.",
+    "nobody": "Ninguno de los que pueden funciona en este equipo. Sin su voz, estos planos se crean como clips normales.",
+    "use": "{model} sí puede. Entonces crea todos los clips de esta película.",
+    "get": "{model} sí puede, tras una descarga de {size}. Entonces crea todos los clips de esta película.",
+    "getPlain": "{model} sí puede, una vez descargado. Entonces crea todos los clips de esta película.",
     "without": "Rodar sin sincronía labial",
-    "withoutHint": "Quita la voz de estos planos para hacerlos como clips normales. Deshacer la devuelve.",
+    "withoutHint": "Quita la voz de estos planos para crearlos como clips normales. Deshacer la devuelve.",
     "row": "El modelo de clip de la película no puede sincronizar con los labios la voz de este plano."
   },
   "emptyPick": {
@@ -4061,7 +4067,6 @@
         "label": "Plano {n}: {title}",
         "seconds": "{n} s",
         "edit": "Más ajustes",
-        "retry": "Reintentar",
         "words": "Editar las palabras",
         "allTakes": "Todas las imágenes y clips ({n})",
         "unsure": "Puede que esta imagen no coincida con las palabras del plano o con el modelo de imagen: quizá cambiaron después de hacerla.",

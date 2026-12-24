@@ -39,6 +39,19 @@ class FailureCodeTests(unittest.TestCase):
             "[Errno 28] No space left on device": ("disk-full", "free-disk"),
             "cancelled": ("cancelled", "retry"),
             "401 Client Error: gated repo": ("download-blocked", "open-models"),
+            "[METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory)":
+                ("out-of-memory", "smaller-size"),
+            "[metal::malloc] Attempting to allocate 40802189312 bytes which is greater than the maximum allowed buffer size":
+                ("out-of-memory", "smaller-size"),
+            "The clip worker stopped (exit code -9)": ("out-of-memory", "smaller-size"),
+            "sd.cpp exited with code -9.\nLast output:": ("out-of-memory", "smaller-size"),
+            "The paging file is too small for this operation to complete. (os error 1455)": ("out-of-memory", "smaller-size"),
+            "Unable to allocate 3.10 GiB for an array": ("out-of-memory", "smaller-size"),
+            "Not enough disk space: 1.2 GB free": ("disk-full", "free-disk"),
+            "The LTX-2.3 MLX engine is not installed. Install it from the Video Studio": ("engine-missing", "open-models"),
+            "stable-diffusion.cpp is not installed. Install it from": ("engine-missing", "open-models"),
+            "LTX-2.3 is not downloaded. Download it under Video > Models first.": ("model-missing", "open-models"),
+            "sd.cpp exited with code -11.\nLast output:": ("unknown", "retry"),
             "KeyError: 'transformer'": ("unknown", "retry"),
         }
         for text, (code, action) in cases.items():
@@ -121,6 +134,36 @@ class BatchFailureTests(StoreCase):
         self.assertEqual([(f["shotId"], f["code"], f["action"]) for f in failures],
                          [(project.shots[0].id, "out-of-memory", "smaller-size")])
         self.assertEqual(failures[0]["batchId"], project.batches[-1].id)
+
+    def test_a_failed_new_take_is_told_on_a_shot_that_keeps_an_older_one(self):
+        """A failed "More clips" left no word: the run bar went away and the rows looked as before."""
+        gens = FakeGenerators(self.src)
+
+        def run(what, still=gens.make_still, clip=gens.make_clip):
+            batch = Batch(self.store, pid, what, still, clip, gens.unload, gens.last_frame)
+            batch.start(None)
+            batch.run()
+            return self.store.load(pid)
+
+        def full(*_):
+            raise OSError(28, "No space left on device")
+
+        def told(project):
+            return [(f["shotId"], f["kind"], f["code"], f.get("older")) for f in guide.failures(project)]
+
+        project = self.new(shots=2)
+        pid, first = project.id, project.shots[0].id
+        run("both")
+        project = run("more-clips", clip=full)
+        self.assertEqual(told(project), [(s.id, "clip", "disk-full", True) for s in project.shots])
+        self.assertEqual({s.status for s in project.shots}, {"done"})
+        # The person can take it off the shot; a new take of that kind does too, whoever makes it.
+        key = guide.failures(project)[0]["key"]
+        project = self.op(project, "set_flow", checksKept=[key])
+        self.assertEqual([f[0] for f in told(project)], [project.shots[1].id])
+        project = run("more-clips", still=full)
+        self.assertEqual(told(project), [])
+        self.assertEqual([f[1:] for f in told(run("more-stills", still=full)) if f[0] == first], [("still", "disk-full", True)])
 
     def test_each_half_records_its_own_size(self):
         project = self.new(shots=1)

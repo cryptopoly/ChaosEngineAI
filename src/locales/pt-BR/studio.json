@@ -2373,6 +2373,12 @@
       "engineMissing": "O motor do modelo deste plano não está instalado.",
       "modelTooLarge": "O modelo baixado provavelmente é grande demais para este computador, então “Automático” o deixa de fora. Escolha-o em Modelos, na Visão geral, para usá-lo mesmo assim, ou baixe um menor."
     },
+    "failureHelp": {
+      "draft": "Criá-lo em tamanho de rascunho",
+      "disk": "Ver o que ocupa espaço",
+      "olderPicture": "A nova imagem não foi criada; a do filme continua.",
+      "olderClip": "O novo clipe não foi criado; o do filme continua."
+    },
     "quality": {
       "tag": "Rascunho {size}",
       "tagNoSize": "Rascunho",
@@ -3044,12 +3050,12 @@
   "lipSyncModel": {
     "cannot": "{n, plural, one {# plano tem} other {# planos têm}} um vocal para sincronizar com os lábios, e {model} não consegue fazer isso.",
     "none": "{n, plural, one {# plano tem} other {# planos têm}} um vocal para sincronizar com os lábios, e nenhum modelo de clipe que consiga fazer isso está pronto.",
-    "nobody": "Nenhum que consiga roda neste computador. Sem o vocal, estes planos são feitos como clipes comuns.",
-    "use": "{model} consegue. Ele então faz todos os clipes deste filme.",
-    "get": "{model} consegue, depois de um download de {size}. Ele então faz todos os clipes deste filme.",
-    "getPlain": "{model} consegue, depois de baixado. Ele então faz todos os clipes deste filme.",
+    "nobody": "Nenhum que consiga roda neste computador. Sem o vocal, estes planos são criados como clipes comuns.",
+    "use": "{model} consegue. Ele então cria todos os clipes deste filme.",
+    "get": "{model} consegue, depois de um download de {size}. Ele então cria todos os clipes deste filme.",
+    "getPlain": "{model} consegue, depois de baixado. Ele então cria todos os clipes deste filme.",
     "without": "Filmar sem sincronia labial",
-    "withoutHint": "Tira o vocal destes planos, que então são feitos como clipes comuns. Desfazer o traz de volta.",
+    "withoutHint": "Tira o vocal destes planos, que então são criados como clipes comuns. Desfazer o traz de volta.",
     "row": "O modelo de clipe do filme não consegue sincronizar os lábios com o vocal deste plano."
   },
   "emptyPick": {
@@ -4061,7 +4067,6 @@
         "label": "Plano {n}: {title}",
         "seconds": "{n} s",
         "edit": "Mais ajustes",
-        "retry": "Tentar novamente",
         "words": "Editar as palavras",
         "allTakes": "Todas as imagens e clipes ({n})",
         "unsure": "Esta imagem pode não combinar com as palavras do plano ou com o modelo de imagem: eles podem ter mudado depois que ela foi feita.",

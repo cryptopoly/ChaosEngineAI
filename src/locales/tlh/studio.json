@@ -2373,6 +2373,12 @@
       "engineMissing": null,
       "modelTooLarge": null
     },
+    "failureHelp": {
+      "draft": null,
+      "disk": null,
+      "olderPicture": null,
+      "olderClip": null
+    },
     "quality": {
       "tag": null,
       "tagNoSize": null,
@@ -4061,7 +4067,6 @@
         "label": null,
         "seconds": null,
         "edit": null,
-        "retry": null,
         "words": null,
         "allTakes": null,
         "unsure": null,

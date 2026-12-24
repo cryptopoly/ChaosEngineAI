@@ -414,6 +414,10 @@ export interface StoryboardFailure {
   /** `engine-missing`: the engine's name. */
   engine?: string;
   batchId?: string;
+  /** The shot has an older take of this kind in the film: the new one failed. */
+  older?: boolean;
+  /** Set when the note can be taken off the shot: in `flow.checksKept`. */
+  key?: string;
 }
 
 export interface StoryboardBatchRecord {

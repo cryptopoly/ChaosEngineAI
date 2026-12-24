@@ -2373,6 +2373,12 @@
       "engineMissing": "The engine this shot's model runs on is not installed.",
       "modelTooLarge": "The downloaded model is probably too large for this computer, so Automatic leaves it out. Choose it under Models on Overview to use it anyway, or get a smaller one."
     },
+    "failureHelp": {
+      "draft": "Make it at draft size",
+      "disk": "See what takes up space",
+      "olderPicture": "The new picture was not made; the one in the film stays.",
+      "olderClip": "The new clip was not made; the one in the film stays."
+    },
     "quality": {
       "tag": "Draft {size}",
       "tagNoSize": "Draft",
@@ -4061,7 +4067,6 @@
         "label": "Shot {n}: {title}",
         "seconds": "{n} s",
         "edit": "More settings",
-        "retry": "Try again",
         "words": "Edit the words",
         "allTakes": "All pictures and clips ({n})",
         "unsure": "This picture may not match the shot's words or the picture model: they may have changed after it was made.",

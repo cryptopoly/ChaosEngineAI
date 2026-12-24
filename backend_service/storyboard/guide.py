@@ -1,7 +1,7 @@
 """The guide block every project payload carries (``routes/storyboard._payload``, ``GET .../guide``).
 
 One place that builds, from the project and its timeline: ``quality`` (draft or final, sizes, stale for the format;
-``quality.py``), ``coverage`` (lip sync per shot, None without a song; ``coverage.py``), ``failures`` (each failed
+``quality.py``), ``coverage`` (lip sync per shot, None without a song; ``coverage.py``), ``failures`` (each
 shot's latest failure as a code, sentence and action; ``failure.py``), ``readiness`` (the three export groups;
 ``readiness.py``), ``stages`` (the stage rail; ``stages.py``), ``cast`` (each shot's effective reference ids,
 ``cast.effective_references``) and ``length`` (what the export writes against the shots planned and the length
@@ -18,15 +18,32 @@ from backend_service.storyboard.models import Project
 
 
 def failures(project: Project) -> list[dict[str, Any]]:
-    """For every shot that is failed now, its latest failed step (newest batch first), in shot order."""
+    """For every shot, its latest failed step with nothing made or being made since for that half, in shot order: also a
+    failed new take of a shot that keeps an older one (``older``), which changes nothing else on it. That one is left out
+    once a take came in another way, or the person took it off the shot (its ``key`` in ``Flow.checksKept``)."""
     from backend_service.storyboard.failure import result_failure
 
-    failed = {s.id for s in project.shots if s.status == "failed"}
-    found: dict[str, dict[str, Any]] = {}
+    kept, shots, found, settled = set(project.flow.checksKept), {s.id: s for s in project.shots}, {}, set()
     for record in reversed(project.batches):
+        steps: dict[tuple[str, str], Any] = {}
         for result in record.results:
-            if result.state == "failed" and result.shotId in failed and result.shotId not in found:
-                found[result.shotId] = {**result_failure(result), "batchId": record.id}
+            half = (result.shotId, result.kind)
+            waits = result.state in ("queued", "running") and record.state in ("queued", "running", "paused")
+            if half not in settled and (waits or result.state in ("done", "failed")):
+                steps[half] = None if waits else result if result.state == "failed" else steps.get(half)
+        settled.update(steps)
+        for (shot_id, kind), result in steps.items():
+            shot = shots.get(shot_id)
+            if result is None or shot is None or shot_id in found:
+                continue
+            older, key = shot.active() is not None and bool(getattr(shot.active(), kind)), f"failed:{record.id}-{shot_id}-{kind}"
+            since = record.finishedAt or record.createdAt
+            if not older and shot.status != "failed" or result.code == "lipsync-model" and not shot.vocalClip:
+                continue  # put right since (``clear_vocals``)
+            if older and (key in kept or any(getattr(t, kind) and t.createdAt > since for t in shot.takes)):
+                continue
+            found[shot_id] = {**result_failure(result), "batchId": record.id, **({"older": True} if older else {}),
+                              **({"key": key} if older and shot.status != "failed" else {})}
     return [found[s.id] for s in project.shots if s.id in found]
 
 

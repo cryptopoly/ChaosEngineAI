@@ -2373,6 +2373,12 @@
       "engineMissing": "Le moteur du modèle de ce plan n’est pas installé.",
       "modelTooLarge": "Le modèle téléchargé est probablement trop grand pour cet ordinateur : « Automatique » l’écarte. Choisissez-le sous Modèles dans la Vue d’ensemble pour l’utiliser quand même, ou prenez-en un plus petit."
     },
+    "failureHelp": {
+      "draft": "Le créer en taille brouillon",
+      "disk": "Voir ce qui prend de la place",
+      "olderPicture": "La nouvelle image n’a pas été créée ; celle du film reste.",
+      "olderClip": "Le nouveau clip n’a pas été créé ; celui du film reste."
+    },
     "quality": {
       "tag": "Brouillon {size}",
       "tagNoSize": "Brouillon",
@@ -3044,12 +3050,12 @@
   "lipSyncModel": {
     "cannot": "{n, plural, one {# plan a} other {# plans ont}} une voix à synchroniser sur les lèvres, et {model} ne sait pas le faire.",
     "none": "{n, plural, one {# plan a} other {# plans ont}} une voix à synchroniser sur les lèvres, et aucun modèle de clip capable de le faire n’est prêt.",
-    "nobody": "Aucun modèle qui sait le faire ne fonctionne sur cet ordinateur. Sans leur voix, ces plans sont faits comme des clips ordinaires.",
-    "use": "{model} sait le faire. Il fait alors tous les clips de ce film.",
-    "get": "{model} sait le faire, après un téléchargement de {size}. Il fait alors tous les clips de ce film.",
-    "getPlain": "{model} sait le faire, une fois téléchargé. Il fait alors tous les clips de ce film.",
+    "nobody": "Aucun modèle qui sait le faire ne fonctionne sur cet ordinateur. Sans leur voix, ces plans sont créés comme des clips ordinaires.",
+    "use": "{model} sait le faire. Il crée alors tous les clips de ce film.",
+    "get": "{model} sait le faire, après un téléchargement de {size}. Il crée alors tous les clips de ce film.",
+    "getPlain": "{model} sait le faire, une fois téléchargé. Il crée alors tous les clips de ce film.",
     "without": "Filmer sans synchro labiale",
-    "withoutHint": "Retire la voix de ces plans, qui sont alors faits comme des clips ordinaires. Annuler la rétablit.",
+    "withoutHint": "Retire la voix de ces plans, qui sont alors créés comme des clips ordinaires. Annuler la rétablit.",
     "row": "Le modèle de clip du film ne peut pas synchroniser la voix de ce plan sur les lèvres."
   },
   "emptyPick": {
@@ -4061,7 +4067,6 @@
         "label": "Plan {n} : {title}",
         "seconds": "{n} s",
         "edit": "Plus de réglages",
-        "retry": "Réessayer",
         "words": "Modifier les mots",
         "allTakes": "Toutes les images et clips ({n})",
         "unsure": "Cette image ne correspond peut-être pas aux mots du plan ou au modèle d’image : ils ont pu changer après sa création.",

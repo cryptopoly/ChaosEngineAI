@@ -347,6 +347,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - English words that show for want of a translation have the right number in every language ("1 shot", not "1 shots").
 - A model whose first download was given up for a newer version is no longer called broken once the newer version is complete, and **Cancel download** no longer deletes it.
 - A film's brief in Russian ("10 шотов по 5 секунд") or Korean ("20초짜리 컷") that gives the length of a shot is no longer read as the length of the film.
+- Splash started about 1 time in 64 with a key it took for an option; the model then ran on llama.cpp instead. The same for TensorFold builds that take the key on the command line.
 
 ### Known limits
 

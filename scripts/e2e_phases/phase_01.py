@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import time
+import uuid
 from typing import Any
 
 from e2e_phases import d0150_rows as _d0150
@@ -276,13 +278,10 @@ def run(cap: Any, suite: Any) -> Any:
             return "fail", f"the corrections were not reported in the runtimeNote: {note[:200]}", {}
         return "pass", "", {"note": note[:160]}
 
-    # 1i. MLX persistent prompt-cache reuse (tier 4; hybrid models via the
-    # FU-090 recurrent checkpoint — the default Qwen3.6-35B-A3B pick is a
-    # hybrid GDN model, so this now exercises that path). New-feature gate +
-    # regression guard: two same-session turns; turn-2 must reprocess far
-    # fewer prompt tokens than turn-1 (the cache reuses the prefix + prefills
-    # only the new suffix). Without reuse, turn-2 promptTokens would EXCEED
-    # turn-1 because the conversation grows.
+    # 1i. MLX persistent prompt-cache reuse (tier 4; hybrid models via the FU-090 recurrent checkpoint). A long first
+    # question, then a short one in the same chat: the second reads only what is new, so its answer comes much sooner.
+    # Time is the signal: ``promptTokens`` counts the whole prompt since B0230, read again or not. A turn in another chat
+    # goes first, so that the first start of the engine does not count for the long one.
     def _mlx_prompt_cache_reuse():
         pick = _pick_fast_mlx()
         if not pick:
@@ -290,41 +289,38 @@ def run(cap: Any, suite: Any) -> Any:
         ref, path = pick
         rc, loaded, err = suite._cli_json(
             "load", ref, "--backend", "mlx", "--cache-strategy", "native",
-            "--context", "8192", "--path", path, "--timeout", "1800", timeout=1860.0,
+            "--context", "16384", "--path", path, "--timeout", "1800", timeout=1860.0,
         )
         if rc != 0 or not isinstance(loaded, dict) or loaded.get("state") != "loaded":
             return "fail", f"load failed: {err[:160] if err else loaded}", {}
 
-        def _turn(prompt: str):
+        def _turn(session: str, prompt: str):
             body = json.dumps({
-                "sessionId": "e2e-cache-reuse", "prompt": prompt, "modelRef": ref,
-                "backend": "mlx", "cacheStrategy": "native", "maxTokens": 24,
+                "sessionId": session, "prompt": prompt, "modelRef": ref,
+                "backend": "mlx", "cacheStrategy": "native", "maxTokens": 8,
                 "thinkingMode": "off",
             })
+            began = time.monotonic()
             rc, g, err = suite._cli_json("call", "POST", "/api/chat/generate", "--body", body, "--timeout", "300")
-            pt = None
-            if isinstance(g, dict):
-                pt = ((g.get("assistant") or {}).get("metrics") or {}).get("promptTokens")
-            return rc, pt
+            taken = time.monotonic() - began
+            pt = ((g.get("assistant") or {}).get("metrics") or {}).get("promptTokens") if isinstance(g, dict) else None
+            return rc, pt, round(taken, 2)
 
-        rc1, pt1 = _turn("List three primary colors.")
-        rc2, pt2 = _turn("Now list two more colors.")
+        notes = " ".join(f"Item {n}: the lamp on shelf {n * 7 % 50} is {('red', 'green', 'blue')[n % 3]}." for n in range(600))
+        chat = f"e2e-cache-{uuid.uuid4().hex[:8]}"  # new each time: a chat keeps the context length it began with
+        _turn(f"{chat}-warm-up", "Say hello.")
+        rc1, pt1, long_s = _turn(chat, f"{notes} Which colour has the lamp of item 3?")
+        rc2, pt2, next_s = _turn(chat, "And of item 4?")
         suite._cli("unload", timeout=60.0)
+        found = {"promptTokens": [pt1, pt2], "seconds": [long_s, next_s]}
         if rc1 != 0 or rc2 != 0 or pt1 is None or pt2 is None:
-            return "fail", f"turns rc={rc1},{rc2} promptTokens={pt1},{pt2}", {}
-        # turn-2 reprocessing fewer prompt tokens than turn-1 means the
-        # persistent cache reused the prefix. When it doesn't engage (a
-        # model whose generated tokens don't round-trip at the answer
-        # boundary, or a reasoning model) the cache correctly DEGRADES to a
-        # full reprocess — correct output, just no speedup — so that's an
-        # honest skip, not a fail. The reuse/trim logic is unit-tested in
-        # tests/test_mlx_prompt_cache.py regardless of this live signal.
-        if pt2 < pt1:
-            return "pass", f"cache reused: promptTokens {pt1} -> {pt2}", {"pt1": pt1, "pt2": pt2}
-        return "skip", (
-            f"reuse did not engage for this model (turn1={pt1} turn2={pt2}); "
-            "graceful full-reprocess degradation, logic unit-tested separately"
-        ), {"pt1": pt1, "pt2": pt2}
+            return "fail", f"turns rc={rc1},{rc2} {found}", {}
+        if pt2 <= pt1:
+            return "fail", f"the second question did not have the first one before it: {found}", found
+        if next_s < long_s / 2:
+            return "pass", f"the next question took {next_s} s after {long_s} s for the long one", found
+        # A model whose answer does not come back the way it was written reads the prompt again: right, only slower.
+        return "skip", f"reuse did not engage for this model: {next_s} s after {long_s} s ({pt1} and {pt2} tokens)", found
 
     mlx_only = {
         "MLX native cache", "MLX TurboQuant cache", "MLX DFlash on a hybrid model (FU-135)", "fused attention flag",

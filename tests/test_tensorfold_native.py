@@ -547,9 +547,10 @@ class StatusAndEngine(InstallerBase):
         self.assertNotIn("raised", self.info.runtimeNote or "")
 
     def test_server_gets_a_per_start_api_key_when_the_binary_takes_one(self):
-        command = self._mac_load("LiquidAI/LFM3-1.7B-MLX-4bit", extra_flags=("--api-key",))
+        with mock.patch("secrets.token_urlsafe", return_value="-begins-like-an-option"):
+            command = self._mac_load("LiquidAI/LFM3-1.7B-MLX-4bit", extra_flags=("--api-key",))
         key = command[command.index("--api-key") + 1]
-        self.assertTrue(key)
+        self.assertRegex(key, "^[0-9a-f]{64}$")
         self.assertEqual(self.engine._auth_headers(), {"Authorization": f"Bearer {key}"})
         # A binary without the flag gets none, and requests go without the header.
         command = self._mac_load("LiquidAI/LFM3-1.7B-MLX-4bit")

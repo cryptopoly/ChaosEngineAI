@@ -219,7 +219,7 @@ class TensorFoldNativeEngine(TensorFoldEngine):
             self._key_file = _write_key_file(self._api_key)
             command += ["--api-key-file", str(self._key_file)]
         elif caps.supports_flag("--api-key"):
-            self._api_key = secrets.token_urlsafe(32)
+            self._api_key = secrets.token_hex(32)  # in hex: one that begins with "-" would be read as an option
             command += ["--api-key", self._api_key]
 
         temp_log = tempfile.NamedTemporaryFile(prefix="chaosengine-tensorfold-native-", suffix=".log", delete=False)

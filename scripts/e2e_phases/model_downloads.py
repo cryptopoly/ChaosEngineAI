@@ -55,7 +55,8 @@ def _app(repos: dict[str, dict[str, bytes | int]]) -> Iterator[SimpleNamespace]:
             **hub.app_env(), "HOME": str(base), "USERPROFILE": str(base), "HF_HUB_CACHE": str(base / "hub"),
             "CHAOSENGINE_EXTRA_HUB_DIRS": "", "HF_TOKEN": "",
         }))
-        os.environ.pop("HUGGINGFACE_HUB_CACHE", None)
+        for name in ("HUGGINGFACE_HUB_CACHE", "HF_HUB_OFFLINE"):
+            os.environ.pop(name, None)
         stack.enter_context(hub.reads())
         stack.enter_context(mock.patch.object(download_retry, "PAUSES_S", (0.2,) * 300))
         state = ChaosEngineState(

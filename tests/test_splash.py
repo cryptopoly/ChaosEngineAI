@@ -246,8 +246,9 @@ class ProcessTests(unittest.TestCase):
                     mock.patch.object(_splash, "find_release", return_value=Path(tmp)), \
                     mock.patch.object(_splash, "device_check", return_value=None), \
                     mock.patch.object(_splash, "find_local_draft", return_value=None), \
-                    mock.patch.object(_splash, "build_serve_command", return_value=["splash"]), \
+                    mock.patch.object(_splash, "build_serve_command", return_value=["splash"]) as self.command, \
                     mock.patch.object(_splash, "data_dir", return_value=Path(tmp) / "data"), \
+                    mock.patch("secrets.token_urlsafe", return_value="-begins-like-an-option"), \
                     mock.patch.object(SplashEngine, "_wait_for_server"):
                 self.engine.load_model(
                     model_ref="lmstudio-community/Qwen4-35B-A3B-GGUF", model_name="Qwen4", canonical_repo=None,
@@ -264,6 +265,10 @@ class ProcessTests(unittest.TestCase):
                 pass
         self.servers[0].wait(timeout=10)
         self.servers[0].stdout.close()
+
+    def test_the_key_is_never_taken_for_an_option(self):
+        # One start in 64 had a key that began with "-": Splash refused it, and the model ran on llama.cpp instead.
+        self.assertRegex(self.command.call_args.kwargs["api_key"], "^[0-9a-f]{64}$")
 
     def test_the_server_stays_in_the_backends_process_group(self):
         # The app stops that group when it quits, and the backend stops it when the app is gone.

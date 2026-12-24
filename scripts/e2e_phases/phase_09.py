@@ -117,9 +117,14 @@ def run(cap: Any, suite: Any) -> Any:
             if code != 403 or "apiToken" in body:
                 return "fail", f"a request with {header} was given the key: HTTP {code}", {}
         code, body = get("/api/health", **{"X-Forwarded-For": "203.0.113.7"})
-        if code != 200 or set(body) != {"status", "appVersion"}:
+        # With the key switched off in Settings every address is open, this one too.
+        rc, settings, err = suite._cli_json("call", "GET", "/api/settings")
+        if rc != 0 or not isinstance(settings, dict):
+            return "fail", f"settings not read: {err[:160]}", {}
+        key_needed = (settings.get("settings") or {}).get("requireApiAuth") is not False
+        if code != 200 or (key_needed and set(body) != {"status", "appVersion"}):
             return "fail", f"the health check told a visitor more than that it runs: HTTP {code} {sorted(body)}", {}
-        return "pass", "", {}
+        return "pass", "" if key_needed else "the key is switched off in Settings: the short health answer was not checked", {}
 
     def _relay():
         lines = "\n".join(json.dumps(m) for m in (

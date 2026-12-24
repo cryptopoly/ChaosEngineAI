@@ -190,7 +190,8 @@ class SplashEngine(TensorFoldEngine):
         mmproj = _splash.find_mmproj(model_file)
 
         self.port = _find_open_port()
-        self._api_key = secrets.token_urlsafe(32)
+        # In hex: Splash takes a key that begins with "-" for an option and does not start.
+        self._api_key = secrets.token_hex(32)
         self._served_name = f"local/{model_file.stem}"
         command = _splash.build_serve_command(
             root,

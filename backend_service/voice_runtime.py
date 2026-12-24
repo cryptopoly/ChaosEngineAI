@@ -56,7 +56,7 @@ _STT_MODELS: list[dict[str, Any]] = [
         "languages": "40 languages, automatic detection",
         "default": False,
         "translate": False,
-        "sources": {"nemotron-asr-mlx": ("mlx-community/nemotron-3.5-asr-streaming-0.6b-8bit", 0.72)},
+        "sources": {"nemotron-asr-mlx": ("mlx-community/nemotron-3.5-asr-streaming-0.6b-8bit", 0.76)},
     },
     {
         # Cohere's open model of 2026-12-04 (Apache-2.0, 14 languages, word timings of its own). On the Mac the 8-bit
@@ -88,7 +88,7 @@ _STT_MODELS: list[dict[str, Any]] = [
         # the spoken language.
         "translate": False,
         "sources": {
-            "mlx-whisper": ("mlx-community/whisper-large-v3-turbo-q4", 0.8),
+            "mlx-whisper": ("mlx-community/whisper-large-v3-turbo-q4", 0.46),
             "faster-whisper": ("mobiuslabsgmbh/faster-whisper-large-v3-turbo", 1.6),
         },
         "aliases": ("large-v3-turbo", "turbo"),
@@ -101,7 +101,7 @@ _STT_MODELS: list[dict[str, Any]] = [
         "default": False,
         "translate": True,
         "sources": {
-            "mlx-whisper": ("mlx-community/whisper-small-mlx", 0.24),
+            "mlx-whisper": ("mlx-community/whisper-small-mlx", 0.48),
             "faster-whisper": ("Systran/faster-whisper-small", 0.48),
         },
         "aliases": ("small",),
@@ -114,7 +114,7 @@ _STT_MODELS: list[dict[str, Any]] = [
         "default": False,
         "translate": True,
         "sources": {
-            "mlx-whisper": ("mlx-community/whisper-base-mlx", 0.07),
+            "mlx-whisper": ("mlx-community/whisper-base-mlx", 0.14),
             "faster-whisper": ("Systran/faster-whisper-base", 0.15),
         },
         "aliases": ("base",),

@@ -36,6 +36,8 @@ class UnusedShardTests(unittest.TestCase):
         files = ["model.safetensors.index.json", "model-00001-of-00002.safetensors", "model-00002-of-00002.safetensors"]
         stale = {"weight_map": {f"w{i}": f"model-{i:05d}-of-00005.safetensors" for i in range(1, 6)}}
         self.assertEqual(unused_shard_files(files, {"model.safetensors.index.json": stale}), set())
+        for empty in ({}, {"weight_map": {}}, {"weight_map": None}):
+            self.assertEqual(unused_shard_files(files, {"model.safetensors.index.json": empty}), set())
 
     def test_folders_without_an_index_are_left_alone(self):
         self.assertEqual(unused_shard_files(["other/model-00001-of-00002.safetensors"], {}), set())

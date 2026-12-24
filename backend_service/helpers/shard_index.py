@@ -37,6 +37,8 @@ def unused_shard_files(paths: Iterable[str], indexes: dict[str, dict[str, Any]])
     for index_path, data in indexes.items():
         folder = posixpath.dirname(index_path)
         parts = {posixpath.join(folder, name) for name in _parts(data)}
+        if not parts:
+            continue
         referenced[folder] |= parts
         # A converted repo can keep the index of its source, which names parts that are not here: the parts that are
         # here are then the weights (MLX reads them without the index).

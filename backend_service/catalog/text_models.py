@@ -1048,7 +1048,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "repo": "Qwen/Qwen3.6-27B-FP8",
                 "link": "https://huggingface.co/Qwen/Qwen3.6-27B-FP8",
                 "paramsB": 27.0,
-                "sizeGb": 28.0,
+                "sizeGb": 30.9,
                 "format": "Transformers",
                 "quantization": "FP8",
                 # FU-072: multimodal (vision_config present upstream).
@@ -1460,7 +1460,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "repo": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-FP8",
                 "link": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-FP8",
                 "paramsB": 30.0,
-                "sizeGb": 35.0,
+                "sizeGb": 32.7,
                 "format": "Transformers",
                 "quantization": "FP8",
                 "capabilities": ["reasoning", "thinking", "tool-use", "coding", "agents"],
@@ -2094,7 +2094,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "repo": "Qwen/Qwen3-Coder-Next",
                 "link": "https://huggingface.co/Qwen/Qwen3-Coder-Next",
                 "paramsB": 75.0,
-                "sizeGb": 148.4,
+                "sizeGb": 159.4,
                 "format": "Transformers",
                 "quantization": "BF16",
                 "capabilities": ["coding", "agents", "tool-use", "reasoning", "thinking"],
@@ -2111,7 +2111,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "repo": "Qwen/Qwen3-Coder-Next-FP8",
                 "link": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8",
                 "paramsB": 75.0,
-                "sizeGb": 74.9,
+                "sizeGb": 80.4,
                 "format": "Transformers",
                 "quantization": "FP8",
                 "capabilities": ["coding", "agents", "tool-use", "reasoning", "thinking"],
@@ -2611,7 +2611,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
     },
     {
         # MiniMax M2.7 — frontier-scale sparse MoE (MiniMaxM2ForCausalLM, 256 routed
-        # experts / 8 active, 200K context). BF16 total ~480 GB; text-only.
+        # experts / 8 active, 200K context). FP8 total 230 GB; text-only.
         # Strong on long-context reasoning and character consistency.
         # Community GGUF: unsloth/MiniMax-M2.7-GGUF. MLX: mlx-community/MiniMax-M2.7-4bit-mxfp4.
         "id": "minimax-m2",
@@ -2624,7 +2624,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
             "256 routed experts / 8 active per token) with 200K token context. "
             "Compared with M2.5, M2.7 adds strengthened character consistency and emotional intelligence. "
             "Text-only. Recommended inference params: temperature=1.0, top_p=0.95, top_k=40. "
-            "Frontier-scale: BF16 is ~480 GB; even a 4-bit GGUF is ~130 GB."
+            "Frontier-scale: the official FP8 weights are 230 GB; even a 4-bit GGUF is ~130 GB."
         ),
         "updatedLabel": "Released 2026",
         "popularityLabel": "Frontier family",
@@ -2671,15 +2671,15 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
             {
                 "id": "MiniMaxAI/MiniMax-M2.7",
                 "licence": licences.MINIMAX_M2_7,
-                "name": "MiniMax M2.7 (BF16)",
+                "name": "MiniMax M2.7 (FP8)",
                 "repo": "MiniMaxAI/MiniMax-M2.7",
                 "link": "https://huggingface.co/MiniMaxAI/MiniMax-M2.7",
                 "paramsB": 240.0,
-                "sizeGb": 481.0,
+                "sizeGb": 230.2,
                 "format": "Transformers",
-                "quantization": "BF16",
+                "quantization": "FP8",
                 "capabilities": ["reasoning", "coding", "agents", "tool-use"],
-                "note": "Official BF16 weights — convert to GGUF/MLX. Frontier-scale, ~480 GB.",
+                "note": "Official FP8 weights — convert to GGUF/MLX. Frontier-scale, 230 GB.",
                 "contextWindow": "200K",
                 "launchMode": "convert",
                 "backend": "mlx",
@@ -2775,11 +2775,11 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "repo": "deepreinforce-ai/Ornith-1.0-35B-FP8",
                 "link": "https://huggingface.co/deepreinforce-ai/Ornith-1.0-35B-FP8",
                 "paramsB": 35.1,
-                "sizeGb": 35.0,
+                "sizeGb": 37.7,
                 "format": "Transformers",
                 "quantization": "FP8",
                 "capabilities": ["coding", "agents", "tool-use", "reasoning"],
-                "note": "35B MoE FP8 — CUDA SM 8.9+ (Ada / Hopper) via vLLM. ~35 GB.",
+                "note": "35B MoE FP8 — CUDA SM 8.9+ (Ada / Hopper) via vLLM. 38 GB.",
                 "contextWindow": "256K",
                 "launchMode": "convert",
                 "backend": "vllm",
@@ -2896,7 +2896,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
             "(KimiK25ForConditionalGeneration, 384 routed experts / 8 active per token, ~1T total / "
             "~32B active) with a 256K token context window and a native vision encoder. One of the "
             "strongest open-weight models for developers in 2026 — SWE-Bench Pro 58.6, top-tier on "
-            "agentic coding and tool-use. Frontier-scale: BF16 is ~2 TB, even a 3-bit MLX quant is ~450 GB."
+            "agentic coding and tool-use. Frontier-scale: the official INT4 weights are 595 GB, even a 3-bit MLX quant is ~450 GB."
         ),
         "updatedLabel": "Released 2026",
         "popularityLabel": "Frontier family",
@@ -2943,15 +2943,15 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
             {
                 "id": "moonshotai/Kimi-K2.6",
                 "licence": licences.KIMI_MODIFIED_MIT,
-                "name": "Kimi K2.6 (BF16)",
+                "name": "Kimi K2.6 (INT4)",
                 "repo": "moonshotai/Kimi-K2.6",
                 "link": "https://huggingface.co/moonshotai/Kimi-K2.6",
                 "paramsB": 1000.0,
-                "sizeGb": 2000.0,
+                "sizeGb": 595.2,
                 "format": "Transformers",
-                "quantization": "BF16",
+                "quantization": "INT4",
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
-                "note": "Official BF16 weights — convert to MLX/GGUF. Frontier-scale, ~2 TB.",
+                "note": "Official INT4 weights — convert to MLX/GGUF. Frontier-scale, 595 GB.",
                 "contextWindow": "256K",
                 "launchMode": "convert",
                 "backend": "mlx",
@@ -3135,7 +3135,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
             "Mistral Large 3 (2512) is Mistral AI's frontier Mixture-of-Experts model — 675B total "
             "parameters with 41B active per token — released under Apache 2.0. Strong on reasoning, "
             "coding, agentic tool-use, and multilingual tasks with a 256K context window. Text-only "
-            "(the Pixtral line carries Mistral's vision). Frontier-scale: BF16 is ~1.35 TB, even a "
+            "(the Pixtral line carries Mistral's vision). Frontier-scale: the official FP8 weights are 682 GB, even a "
             "4-bit GGUF is ~400 GB."
         ),
         "updatedLabel": "Released 2025-12",
@@ -3166,15 +3166,15 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
             {
                 "id": "mistralai/Mistral-Large-3-675B-Instruct-2512",
                 "licence": licences.APACHE_2_0,
-                "name": "Mistral Large 3 (BF16)",
+                "name": "Mistral Large 3 (FP8)",
                 "repo": "mistralai/Mistral-Large-3-675B-Instruct-2512",
                 "link": "https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512",
                 "paramsB": 675.0,
-                "sizeGb": 1350.0,
+                "sizeGb": 681.5,
                 "format": "Transformers",
-                "quantization": "BF16",
+                "quantization": "FP8",
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "multilingual"],
-                "note": "Official BF16 weights (Apache 2.0) — convert to GGUF/MLX. Frontier-scale, ~1.35 TB.",
+                "note": "Official FP8 weights (Apache 2.0) — convert to GGUF/MLX. Frontier-scale, 682 GB.",
                 "contextWindow": "256K",
                 "launchMode": "convert",
                 "backend": "vllm",

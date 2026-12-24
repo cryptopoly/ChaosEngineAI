@@ -559,5 +559,17 @@
     "updatedThisMonth": "Mis à jour ce mois-ci",
     "trackedLatest": "Dernière version suivie",
     "released": "Sorti en {date}"
+  },
+  "size": {
+    "unknown": null,
+    "onDisk": null,
+    "download": null,
+    "weights": null,
+    "withCompanions": null
+  },
+  "sourceKind": {
+    "file": null,
+    "directory": null,
+    "hfCache": null
   }
 }

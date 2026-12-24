@@ -717,6 +717,14 @@
     "gated": {
       "refused": "{name} 在 Hugging Face 上是受限模型。你的帳戶或權杖尚未獲得核准。請開啟 Hugging Face，申請或接受存取權限，在偏好設定中新增具有讀取權限的權杖，然後重試。",
       "thisModel": "此模型"
+    },
+    "trackedFamily": {
+      "provider": null,
+      "imageHeadline": null,
+      "videoHeadline": null,
+      "imageSummary": null,
+      "videoSummary": null,
+      "updated": null
     }
   },
   "voice": {
@@ -1483,6 +1491,12 @@
       "confirm-permission": "確認授權",
       "add-hf-token": "新增 Hugging Face 權杖",
       "retry": "重試"
+    },
+    "wav": {
+      "notWav": null,
+      "mono16": null,
+      "noAudio": null,
+      "rates": null
     }
   },
   "residentChatModelNote": "已載入的聊天模型佔用了其中約 {gb} GB 記憶體；卸載它即可釋放這部分記憶體。",
@@ -1490,7 +1504,8 @@
   "mediaStudioBoosters": {
     "title": "效能增強",
     "forModel": "適用於 {model}",
-    "selectedModelFallback": "所選模型"
+    "selectedModelFallback": "所選模型",
+    "failed": null
   },
   "torchUpgradePill": {
     "attempt": {

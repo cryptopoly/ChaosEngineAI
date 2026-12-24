@@ -16,6 +16,9 @@
     "aboutTitle": "융합 어텐션 정보",
     "body": "융합 어텐션은 선택한 백엔드가 지원할 때 최적화된 어텐션 커널을 사용합니다. 처리량을 향상시키고 오버헤드를 줄일 수 있지만, 일부 모델/백엔드 조합은 호환성을 위해 표준 어텐션 경로를 선호할 수 있습니다."
   },
+  "speculativeNote": {
+    "prose": null
+  },
   "dflash": {
     "tooltip": "DFlash 추측 디코딩: 3-5배 더 빠른 생성. 온도 0에서는 사용하지 않을 때와 답변이 같습니다.",
     "label": "DFlash",
@@ -36,7 +39,12 @@
     "ddtreeUnavailable": "아직 사용할 수 없으며, 대신 선형 DFlash가 실행됩니다.",
     "installLabel": "설치:",
     "treeBudgetTooltip": "DDTree: 트리 기반 추측 디코딩. 0 = 선형 DFlash, >0 = 여러 드래프트 경로를 병렬로 탐색해 수락률을 높입니다.",
-    "treeBudgetLabel": "트리 예산 (DDTree)"
+    "treeBudgetLabel": "트리 예산 (DDTree)",
+    "reason": {
+      "llamaCpp": null,
+      "install": null,
+      "noDraft": null
+    }
   },
   "presets": {
     "quality": {
@@ -208,7 +216,16 @@
     "waitingForOutput": "(출력 대기 중)",
     "currentStep": "현재: {step}",
     "cancel": null,
-    "cancelling": null
+    "cancelling": null,
+    "noOutput": null,
+    "resolverOmitted": null,
+    "step": {
+      "noInstaller": null,
+      "buildTurbo": null,
+      "installPython": null,
+      "requestFailed": null,
+      "request": null
+    }
   },
   "strategyCard": {
     "turboMissingTooltip": "llama-server-turbo 바이너리가 필요하지만 설치되어 있지 않습니다.",
@@ -253,7 +270,9 @@
     "aboutTitle": "비전 정보",
     "body": "첨부한 이미지를 읽을 수 있도록 모델의 비전 프로젝터를 로드합니다. 텍스트 채팅에서는 꺼 두세요. 프로젝터가 GPU 메모리를 차지해 큰 모델의 더 많은 부분이 CPU에서 실행될 수 있고, 로드했을 때 응답이 10~30 % 느려졌습니다."
   },
-  "speculativeNote": {
-    "prose": null
+  "stopped": {
+    "note": null,
+    "log": null,
+    "hint": null
   }
 }

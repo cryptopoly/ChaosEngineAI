@@ -559,5 +559,17 @@
     "updatedThisMonth": "이번 달 업데이트",
     "trackedLatest": "최신 버전 추적",
     "released": "{date} 출시"
+  },
+  "size": {
+    "unknown": null,
+    "onDisk": null,
+    "download": null,
+    "weights": null,
+    "withCompanions": null
+  },
+  "sourceKind": {
+    "file": null,
+    "directory": null,
+    "hfCache": null
   }
 }

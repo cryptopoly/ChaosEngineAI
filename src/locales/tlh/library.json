@@ -559,5 +559,17 @@
     "updatedThisMonth": null,
     "trackedLatest": null,
     "released": null
+  },
+  "size": {
+    "unknown": null,
+    "onDisk": null,
+    "download": null,
+    "weights": null,
+    "withCompanions": null
+  },
+  "sourceKind": {
+    "file": null,
+    "directory": null,
+    "hfCache": null
   }
 }

@@ -113,7 +113,8 @@
     "tryAgain": "重试",
     "dismiss": "关闭",
     "copied": null,
-    "copyFailed": null
+    "copyFailed": null,
+    "more": null
   },
   "status": {
     "loading": "加载中…",
@@ -984,7 +985,8 @@
       "enableButton": "启用",
       "disableButton": "禁用",
       "removeButton": "移除",
-      "pathLabel": "文件夹路径"
+      "pathLabel": "文件夹路径",
+      "customName": null
     },
     "providers": {
       "title": "远程提供商",
@@ -997,7 +999,8 @@
       "apiKeyField": "API 密钥",
       "apiKeyStoredPlaceholder": "•••• 已存储 ••••",
       "apiKeyPlaceholder": "sk-...",
-      "removeButton": "移除"
+      "removeButton": "移除",
+      "newName": null
     },
     "huggingFace": {
       "title": "Hugging Face",
@@ -1160,7 +1163,8 @@
     "alreadyLoaded": null,
     "reloadWithSettings": null,
     "loadedBadge": null,
-    "alreadyLoadedHint": null
+    "alreadyLoadedHint": null,
+    "localLibrary": null
   },
   "launchSettingsKept": {
     "note": "模型加载完成后，这些设置会保留，并用于之后加载的所有模型，重启后也一样。"
@@ -1547,6 +1551,7 @@
     "aria": "内存：当前已用 {used} GB，模型权重 {weights} GB，缓存 {cache} GB，总共 {total} GB",
     "usedNow": "当前已用 {value} GB",
     "weights": "模型 {value} GB",
+    "weightsWithRuntime": null,
     "cache": "缓存 {value} GB",
     "summary": "需要 {need} GB。当前空闲 {free} GB。{label} {limit} GB。",
     "limitMetal": "GPU 上限",
@@ -1558,12 +1563,12 @@
     "inSystemRam": "另有 {value} GB 留在系统内存中。",
     "reclaim": "可用空间包含加载此模型时，已加载的聊天模型释放的 {value} GB。",
     "embeddingsInRam": "{value} GB 的嵌入数据保留在系统内存中（llama.cpp 始终把它们放在 CPU 上）。",
-    "expertsInRam": "{value} GB 的专家数据在系统内存中等待。",
-    "weightsWithRuntime": null
+    "expertsInRam": "{value} GB 的专家数据在系统内存中等待。"
   },
   "updater": {
     "noUpdatesMessage": "你使用的已是 ChaosEngineAI 的最新版本。",
-    "noUpdatesTitle": "没有更新"
+    "noUpdatesTitle": "没有更新",
+    "silent": null
   },
   "updateNotice": {
     "offered": "版本 {version} 已可用。你当前的版本是 {current}。下载时可以继续工作。之后应用会重启以完成安装。",
@@ -1609,27 +1614,32 @@
     "nunchaku": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "sageattention": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "dflash-mlx": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "dflash-cuda": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "triattention": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     }
   },
   "dataNotices": {
@@ -1685,5 +1695,17 @@
     "failed": "无法加载此页面。",
     "reload": "此页面仍无法加载。重新加载整个窗口可能有用，但会中断正在生成的回复，未发送或未保存的文字也会丢失。",
     "reloadWindow": "重新加载窗口"
+  },
+  "busyLine": {
+    "connecting": null,
+    "loadingModel": null,
+    "reloadingSettings": null,
+    "reloadingVision": null,
+    "benchmark": null,
+    "converting": null,
+    "savingSettings": null,
+    "restartToApply": null,
+    "stopping": null,
+    "restarting": null
   }
 }

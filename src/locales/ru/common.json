@@ -113,7 +113,8 @@
     "tryAgain": "Повторить",
     "dismiss": "Закрыть",
     "copied": null,
-    "copyFailed": null
+    "copyFailed": null,
+    "more": null
   },
   "status": {
     "loading": "Загрузка…",
@@ -984,7 +985,8 @@
       "enableButton": "Включить",
       "disableButton": "Отключить",
       "removeButton": "Удалить",
-      "pathLabel": "Путь к папке"
+      "pathLabel": "Путь к папке",
+      "customName": null
     },
     "providers": {
       "title": "Удалённые провайдеры",
@@ -997,7 +999,8 @@
       "apiKeyField": "API-ключ",
       "apiKeyStoredPlaceholder": "•••• сохранён ••••",
       "apiKeyPlaceholder": "sk-...",
-      "removeButton": "Удалить"
+      "removeButton": "Удалить",
+      "newName": null
     },
     "huggingFace": {
       "title": "Hugging Face",
@@ -1160,7 +1163,8 @@
     "alreadyLoaded": null,
     "reloadWithSettings": null,
     "loadedBadge": null,
-    "alreadyLoadedHint": null
+    "alreadyLoadedHint": null,
+    "localLibrary": null
   },
   "launchSettingsKept": {
     "note": "Когда модель загрузится, эти настройки сохранятся для всех моделей, которые вы загрузите потом, в том числе после перезапуска."
@@ -1547,6 +1551,7 @@
     "aria": "Память: сейчас занято {used} ГБ, веса модели {weights} ГБ, кэш {cache} ГБ, всего {total} ГБ",
     "usedNow": "Занято сейчас: {value} ГБ",
     "weights": "Модель: {value} ГБ",
+    "weightsWithRuntime": null,
     "cache": "Кэш: {value} ГБ",
     "summary": "Нужно {need} ГБ. Свободно сейчас: {free} ГБ. {label}: {limit} ГБ.",
     "limitMetal": "Лимит GPU",
@@ -1558,12 +1563,12 @@
     "inSystemRam": "Ещё {value} ГБ остаётся в оперативной памяти.",
     "reclaim": "Свободное место включает {value} ГБ, которые освободит загруженная чат-модель при загрузке этой.",
     "embeddingsInRam": "{value} ГБ эмбеддингов остаются в системной RAM (llama.cpp всегда держит их на CPU).",
-    "expertsInRam": "{value} ГБ экспертов ждут в системной RAM.",
-    "weightsWithRuntime": null
+    "expertsInRam": "{value} ГБ экспертов ждут в системной RAM."
   },
   "updater": {
     "noUpdatesMessage": "У вас последняя версия ChaosEngineAI.",
-    "noUpdatesTitle": "Обновлений нет"
+    "noUpdatesTitle": "Обновлений нет",
+    "silent": null
   },
   "updateNotice": {
     "offered": "Доступна версия {version}. У вас {current}. Пока она загружается, можно продолжать работу. Затем приложение перезапустится, чтобы установить её.",
@@ -1609,27 +1614,32 @@
     "nunchaku": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "sageattention": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "dflash-mlx": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "dflash-cuda": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "triattention": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     }
   },
   "dataNotices": {
@@ -1685,5 +1695,17 @@
     "failed": "Не удалось загрузить эту страницу.",
     "reload": "Эта страница по-прежнему не загружается. Может помочь перезагрузка всего окна, но она прервёт текущий ответ, а неотправленный или несохранённый текст будет потерян.",
     "reloadWindow": "Перезагрузить окно"
+  },
+  "busyLine": {
+    "connecting": null,
+    "loadingModel": null,
+    "reloadingSettings": null,
+    "reloadingVision": null,
+    "benchmark": null,
+    "converting": null,
+    "savingSettings": null,
+    "restartToApply": null,
+    "stopping": null,
+    "restarting": null
   }
 }

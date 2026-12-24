@@ -113,7 +113,8 @@
     "tryAgain": "再試行",
     "dismiss": "閉じる",
     "copied": null,
-    "copyFailed": null
+    "copyFailed": null,
+    "more": null
   },
   "status": {
     "loading": "読み込み中…",
@@ -984,7 +985,8 @@
       "enableButton": "有効化",
       "disableButton": "無効化",
       "removeButton": "削除",
-      "pathLabel": "フォルダーのパス"
+      "pathLabel": "フォルダーのパス",
+      "customName": null
     },
     "providers": {
       "title": "リモートプロバイダー",
@@ -997,7 +999,8 @@
       "apiKeyField": "API キー",
       "apiKeyStoredPlaceholder": "•••• 保存済み ••••",
       "apiKeyPlaceholder": "sk-...",
-      "removeButton": "削除"
+      "removeButton": "削除",
+      "newName": null
     },
     "huggingFace": {
       "title": "Hugging Face",
@@ -1160,7 +1163,8 @@
     "alreadyLoaded": null,
     "reloadWithSettings": null,
     "loadedBadge": null,
-    "alreadyLoadedHint": null
+    "alreadyLoadedHint": null,
+    "localLibrary": null
   },
   "launchSettingsKept": {
     "note": "モデルの読み込みが終わると、この設定は保存され、その後に読み込むすべてのモデルに使われます。再起動後も同じです。"
@@ -1547,6 +1551,7 @@
     "aria": "メモリ: 現在 {used} GB 使用中、モデルの重み {weights} GB、キャッシュ {cache} GB、全体 {total} GB",
     "usedNow": "現在の使用量 {value} GB",
     "weights": "モデル {value} GB",
+    "weightsWithRuntime": null,
     "cache": "キャッシュ {value} GB",
     "summary": "必要量 {need} GB。現在の空き {free} GB。{label} {limit} GB。",
     "limitMetal": "GPU の上限",
@@ -1558,12 +1563,12 @@
     "inSystemRam": "さらに {value} GB がシステム RAM に残ります。",
     "reclaim": "空き容量には、このモデルの読み込み時に解放される、読み込み済みチャットモデルの {value} GB が含まれます。",
     "embeddingsInRam": "{value} GB の埋め込みはシステム RAM に残ります(llama.cpp は常にこれを CPU に置きます)。",
-    "expertsInRam": "{value} GB のエキスパートがシステム RAM で待機しています。",
-    "weightsWithRuntime": null
+    "expertsInRam": "{value} GB のエキスパートがシステム RAM で待機しています。"
   },
   "updater": {
     "noUpdatesMessage": "ChaosEngineAI は最新バージョンです。",
-    "noUpdatesTitle": "アップデートなし"
+    "noUpdatesTitle": "アップデートなし",
+    "silent": null
   },
   "updateNotice": {
     "offered": "バージョン {version} があります。現在は {current} です。ダウンロード中も作業を続けられます。その後、インストールのためにアプリが再起動します。",
@@ -1609,27 +1614,32 @@
     "nunchaku": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "sageattention": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "dflash-mlx": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "dflash-cuda": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "triattention": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     }
   },
   "dataNotices": {
@@ -1685,5 +1695,17 @@
     "failed": "このページを読み込めませんでした。",
     "reload": "このページはまだ読み込めません。ウィンドウ全体を読み込み直すと直ることがありますが、作成中の返信は止まり、送信や保存をしていないテキストは失われます。",
     "reloadWindow": "ウィンドウを読み込み直す"
+  },
+  "busyLine": {
+    "connecting": null,
+    "loadingModel": null,
+    "reloadingSettings": null,
+    "reloadingVision": null,
+    "benchmark": null,
+    "converting": null,
+    "savingSettings": null,
+    "restartToApply": null,
+    "stopping": null,
+    "restarting": null
   }
 }

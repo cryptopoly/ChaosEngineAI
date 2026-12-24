@@ -54,7 +54,8 @@
     "input": "De' 'el",
     "result": "ngoD",
     "startedAt": null,
-    "polls": null
+    "polls": null,
+    "outputAlt": null
   },
   "attachments": {
     "pictureOrDocument": null,
@@ -62,7 +63,8 @@
     "noVision": null,
     "tooLarge": null,
     "unreadable": null,
-    "noThread": null
+    "noThread": null,
+    "pictureAlt": null
   },
   "composerRefusal": {
     "noText": null,
@@ -127,7 +129,10 @@
     },
     "renameThread": null,
     "openChatList": null,
-    "cancellingLoad": null
+    "cancellingLoad": null,
+    "plainText": null,
+    "documentInfo": null,
+    "loadingModel": null
   },
   "sidebar": {
     "title": "ja'chuqmey",
@@ -156,7 +161,12 @@
     "dialogAriaLabel": "QIn vebvaD yab yIwIv",
     "sendNextVia": "QIn veb ngeHmeH yab",
     "oneTurnNote": "wa' QInvaD neH wIv le'.",
-    "noWarmModels": "latlh yab chu'lu'ta' tu'be'lu'. nom tammeH ja'chuq > yab yIlo' 'ej cha'DIch yab yIchu'."
+    "noWarmModels": "latlh yab chu'lu'ta' tu'be'lu'. nom tammeH ja'chuq > yab yIlo' 'ej cha'DIch yab yIchu'.",
+    "next": null,
+    "sendVia": null,
+    "nextGoesTo": null,
+    "sendThrough": null,
+    "clearToDefault": null
   },
   "compare": {
     "latest": "Qav"
@@ -243,7 +253,8 @@
       "delve": null,
       "fork": null,
       "upload": null
-    }
+    },
+    "untitled": null
   },
   "chatContent": {
     "noText": null,
@@ -332,6 +343,136 @@
         "simulations": "velqa' mIw",
         "tech-demos": "laH 'agh",
         "creative-tools": "chenmoH jan"
+      },
+      "entries": {
+        "2048": {
+          "title": null,
+          "summary": null
+        },
+        "snake": {
+          "title": null,
+          "summary": null
+        },
+        "tetris": {
+          "title": null,
+          "summary": null
+        },
+        "pong": {
+          "title": null,
+          "summary": null
+        },
+        "flappy": {
+          "title": null,
+          "summary": null
+        },
+        "breakout": {
+          "title": null,
+          "summary": null
+        },
+        "starfield": {
+          "title": null,
+          "summary": null
+        },
+        "platformer": {
+          "title": null,
+          "summary": null
+        },
+        "game-of-life": {
+          "title": null,
+          "summary": null
+        },
+        "boids": {
+          "title": null,
+          "summary": null
+        },
+        "physics-sandbox": {
+          "title": null,
+          "summary": null
+        },
+        "ecosystem": {
+          "title": null,
+          "summary": null
+        },
+        "solar-system": {
+          "title": null,
+          "summary": null
+        },
+        "fluid-sim": {
+          "title": null,
+          "summary": null
+        },
+        "ant-colony": {
+          "title": null,
+          "summary": null
+        },
+        "double-pendulum": {
+          "title": null,
+          "summary": null
+        },
+        "mandelbrot": {
+          "title": null,
+          "summary": null
+        },
+        "fireworks": {
+          "title": null,
+          "summary": null
+        },
+        "sorting-visualizer": {
+          "title": null,
+          "summary": null
+        },
+        "maze-pathfinder": {
+          "title": null,
+          "summary": null
+        },
+        "raycaster": {
+          "title": null,
+          "summary": null
+        },
+        "generative-art": {
+          "title": null,
+          "summary": null
+        },
+        "wireframe-3d": {
+          "title": null,
+          "summary": null
+        },
+        "spectrum-analyzer": {
+          "title": null,
+          "summary": null
+        },
+        "drum-machine": {
+          "title": null,
+          "summary": null
+        },
+        "pixel-art-editor": {
+          "title": null,
+          "summary": null
+        },
+        "synth-keyboard": {
+          "title": null,
+          "summary": null
+        },
+        "whiteboard": {
+          "title": null,
+          "summary": null
+        },
+        "markdown-editor": {
+          "title": null,
+          "summary": null
+        },
+        "palette-generator": {
+          "title": null,
+          "summary": null
+        },
+        "mind-map": {
+          "title": null,
+          "summary": null
+        },
+        "ascii-art": {
+          "title": null,
+          "summary": null
+        }
       }
     },
     "slotPanel": {
@@ -363,7 +504,27 @@
       "title": null,
       "prompt": null
     },
-    "layoutLabel": null
+    "layoutLabel": null,
+    "slot": {
+      "thinkingOff": null,
+      "thinking": null,
+      "fileDeleted": null,
+      "loading": null,
+      "generating": null,
+      "tokens": null,
+      "effort": {
+        "low": null,
+        "medium": null,
+        "high": null
+      }
+    },
+    "validation": {
+      "valid": null,
+      "partial": null,
+      "script-error": null,
+      "blank-render": null,
+      "no-html": null
+    }
   },
   "samplerPanel": {
     "label": "sampler",
@@ -414,7 +575,9 @@
     "headingTitle": "QIn vebvaD KV cache",
     "reloadNote": "DachoHchugh, nISlu'chugh jonta' chu'qa'lu'.",
     "memorySaverTitle": "KV cache machmoH; vaj qawHaq puSDaq yap ja'chuq nI'. chenmoH QIt law', Native QIt puS.",
-    "memorySaver": "qawHaq polwI'"
+    "memorySaver": "qawHaq polwI'",
+    "notInstallable": null,
+    "unavailable": null
   },
   "citations": {
     "sourcesLabel": "Hal:",
@@ -431,7 +594,17 @@
     "finishingStopped": null
   },
   "slashCommands": {
-    "menuAriaLabel": "ra' tetlh (/)"
+    "menuAriaLabel": "ra' tetlh (/)",
+    "clear": null,
+    "thinkOn": null,
+    "thinkOff": null,
+    "toolsOn": null,
+    "toolsOff": null,
+    "model": null,
+    "cancel": null,
+    "exportMd": null,
+    "exportJson": null,
+    "exportTxt": null
   },
   "compareView": {
     "slot": {
@@ -462,7 +635,15 @@
     "useModel": null,
     "pickNote": null,
     "promptLabel": null,
-    "pickModelHint": null
+    "pickModelHint": null,
+    "noCachePreview": null,
+    "requestFailed": null,
+    "speculative": null,
+    "draft": null,
+    "accepted": null,
+    "loadSeconds": null,
+    "totalSeconds": null,
+    "loadingModel": null
   },
   "voice": {
     "heardNothing": "QIch Qoybe'lu'. QoywI' DaSumchoHDI' yInIDqa'.",
@@ -564,6 +745,7 @@
       "deny": "yIlajQo'",
       "edit": "ja'chuqmo' yIchoH",
       "frames": "{count} mIllogh",
+      "length": null,
       "fps": "{fps} fps",
       "steps": "{count} mIw",
       "variations": "{count} nID",
@@ -588,8 +770,7 @@
       "shotClip": null,
       "unknownTime": null,
       "moreShots": null,
-      "total": null,
-      "length": null
+      "total": null
     },
     "job": {
       "declined": "lajQo'lu'ta'. pagh chenmoHlu'.",
@@ -693,5 +874,20 @@
     "offline": null,
     "offlineNotStarted": null,
     "restartFailed": null
+  },
+  "runtimeValue": {
+    "olderTurn": null,
+    "tensorfoldMemory": null,
+    "tensorfoldFailed": null,
+    "noDraft": null,
+    "off": null,
+    "speculative": null,
+    "ngram": null,
+    "ddtreeFellBack": null
+  },
+  "runtimeWarning": {
+    "noDraft": null,
+    "ran": null,
+    "ranStandard": null
   }
 }

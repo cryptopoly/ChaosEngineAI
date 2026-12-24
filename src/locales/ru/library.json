@@ -559,5 +559,17 @@
     "updatedThisMonth": "Обновлено в этом месяце",
     "trackedLatest": "Отслеживается последняя версия",
     "released": "Выпущено: {date}"
+  },
+  "size": {
+    "unknown": null,
+    "onDisk": null,
+    "download": null,
+    "weights": null,
+    "withCompanions": null
+  },
+  "sourceKind": {
+    "file": null,
+    "directory": null,
+    "hfCache": null
   }
 }

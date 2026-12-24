@@ -54,7 +54,8 @@
     "input": "入力",
     "result": "結果",
     "startedAt": "{time} に開始",
-    "polls": "{count, plural, other {# 回の確認}}"
+    "polls": "{count, plural, other {# 回の確認}}",
+    "outputAlt": null
   },
   "attachments": {
     "pictureOrDocument": "画像または文書を添付",
@@ -62,7 +63,8 @@
     "noVision": "{name} は画像ですが、このモデルは画像を読み取れません。文書を添付するか、画像対応のモデルを読み込んでください。",
     "tooLarge": "{name} は大きすぎます。画像は {picture} MB、文書は {document} MB までです。",
     "unreadable": "{name} を読み取れませんでした。もう一度ドロップするか、クリップのボタンを使ってください。",
-    "noThread": "新しいスレッドを開始できませんでした。ファイルは保持され、次に開くスレッドに添付されます。"
+    "noThread": "新しいスレッドを開始できませんでした。ファイルは保持され、次に開くスレッドに添付されます。",
+    "pictureAlt": null
   },
   "composerRefusal": {
     "noText": "先にメッセージを入力してください",
@@ -127,7 +129,10 @@
     },
     "renameThread": null,
     "openChatList": null,
-    "cancellingLoad": "キャンセル中..."
+    "cancellingLoad": "キャンセル中...",
+    "plainText": null,
+    "documentInfo": null,
+    "loadingModel": null
   },
   "sidebar": {
     "title": "チャット",
@@ -156,7 +161,12 @@
     "dialogAriaLabel": "次のターン用のモデルを選択",
     "sendNextVia": "次は経由で送信",
     "oneTurnNote": "オーバーライドは1ターンのみ適用されます。",
-    "noWarmModels": "他のウォームモデルがありません。チャット > モデルから2つ目のモデルを読み込んでクイックスワップを有効にしてください。"
+    "noWarmModels": "他のウォームモデルがありません。チャット > モデルから2つ目のモデルを読み込んでクイックスワップを有効にしてください。",
+    "next": null,
+    "sendVia": null,
+    "nextGoesTo": null,
+    "sendThrough": null,
+    "clearToDefault": null
   },
   "compare": {
     "latest": "最新"
@@ -243,7 +253,8 @@
       "delve": null,
       "fork": null,
       "upload": null
-    }
+    },
+    "untitled": null
   },
   "chatContent": {
     "noText": "{name} は添付されませんでした。モデルが読み取れるテキストがありません。空のファイルか、スキャン（ページの画像）です。",
@@ -332,6 +343,136 @@
         "simulations": "シミュレーション",
         "tech-demos": "技術デモ",
         "creative-tools": "クリエイティブツール"
+      },
+      "entries": {
+        "2048": {
+          "title": null,
+          "summary": null
+        },
+        "snake": {
+          "title": null,
+          "summary": null
+        },
+        "tetris": {
+          "title": null,
+          "summary": null
+        },
+        "pong": {
+          "title": null,
+          "summary": null
+        },
+        "flappy": {
+          "title": null,
+          "summary": null
+        },
+        "breakout": {
+          "title": null,
+          "summary": null
+        },
+        "starfield": {
+          "title": null,
+          "summary": null
+        },
+        "platformer": {
+          "title": null,
+          "summary": null
+        },
+        "game-of-life": {
+          "title": null,
+          "summary": null
+        },
+        "boids": {
+          "title": null,
+          "summary": null
+        },
+        "physics-sandbox": {
+          "title": null,
+          "summary": null
+        },
+        "ecosystem": {
+          "title": null,
+          "summary": null
+        },
+        "solar-system": {
+          "title": null,
+          "summary": null
+        },
+        "fluid-sim": {
+          "title": null,
+          "summary": null
+        },
+        "ant-colony": {
+          "title": null,
+          "summary": null
+        },
+        "double-pendulum": {
+          "title": null,
+          "summary": null
+        },
+        "mandelbrot": {
+          "title": null,
+          "summary": null
+        },
+        "fireworks": {
+          "title": null,
+          "summary": null
+        },
+        "sorting-visualizer": {
+          "title": null,
+          "summary": null
+        },
+        "maze-pathfinder": {
+          "title": null,
+          "summary": null
+        },
+        "raycaster": {
+          "title": null,
+          "summary": null
+        },
+        "generative-art": {
+          "title": null,
+          "summary": null
+        },
+        "wireframe-3d": {
+          "title": null,
+          "summary": null
+        },
+        "spectrum-analyzer": {
+          "title": null,
+          "summary": null
+        },
+        "drum-machine": {
+          "title": null,
+          "summary": null
+        },
+        "pixel-art-editor": {
+          "title": null,
+          "summary": null
+        },
+        "synth-keyboard": {
+          "title": null,
+          "summary": null
+        },
+        "whiteboard": {
+          "title": null,
+          "summary": null
+        },
+        "markdown-editor": {
+          "title": null,
+          "summary": null
+        },
+        "palette-generator": {
+          "title": null,
+          "summary": null
+        },
+        "mind-map": {
+          "title": null,
+          "summary": null
+        },
+        "ascii-art": {
+          "title": null,
+          "summary": null
+        }
       }
     },
     "slotPanel": {
@@ -363,7 +504,27 @@
       "title": null,
       "prompt": null
     },
-    "layoutLabel": null
+    "layoutLabel": null,
+    "slot": {
+      "thinkingOff": null,
+      "thinking": null,
+      "fileDeleted": null,
+      "loading": null,
+      "generating": null,
+      "tokens": null,
+      "effort": {
+        "low": null,
+        "medium": null,
+        "high": null
+      }
+    },
+    "validation": {
+      "valid": null,
+      "partial": null,
+      "script-error": null,
+      "blank-render": null,
+      "no-html": null
+    }
   },
   "samplerPanel": {
     "label": "サンプラー",
@@ -414,7 +575,9 @@
     "headingTitle": "次のターンの KV キャッシュ",
     "reloadNote": "切り替えると必要に応じてランタイムが再読み込みされます。",
     "memorySaverTitle": "KV キャッシュを圧縮し、長いチャットを少ないメモリに収めます。生成速度はネイティブより遅くなります。",
-    "memorySaver": "メモリ節約"
+    "memorySaver": "メモリ節約",
+    "notInstallable": null,
+    "unavailable": null
   },
   "citations": {
     "sourcesLabel": "出典:",
@@ -431,7 +594,17 @@
     "finishingStopped": "停止した返信を終了しています"
   },
   "slashCommands": {
-    "menuAriaLabel": "スラッシュコマンド"
+    "menuAriaLabel": "スラッシュコマンド",
+    "clear": null,
+    "thinkOn": null,
+    "thinkOff": null,
+    "toolsOn": null,
+    "toolsOff": null,
+    "model": null,
+    "cancel": null,
+    "exportMd": null,
+    "exportJson": null,
+    "exportTxt": null
   },
   "compareView": {
     "slot": {
@@ -462,7 +635,15 @@
     "useModel": "モデルを使用",
     "pickNote": "今は何も読み込みません。比較はモデルを 1 つずつ読み込み、最初にチャットモデルをアンロードするため、各モデルがメモリを共有するのは読み込まれたままのもの（画像・動画・音声モデルと他のアプリ）だけです。",
     "promptLabel": "比較するプロンプト",
-    "pickModelHint": null
+    "pickModelHint": null,
+    "noCachePreview": null,
+    "requestFailed": null,
+    "speculative": null,
+    "draft": null,
+    "accepted": null,
+    "loadSeconds": null,
+    "totalSeconds": null,
+    "loadingModel": null
   },
   "voice": {
     "heardNothing": "音声が聞き取れませんでした。マイクに近づいてもう一度お試しください。",
@@ -564,6 +745,7 @@
       "deny": "却下",
       "edit": "チャットで編集",
       "frames": "{count} フレーム",
+      "length": null,
       "fps": "{fps} fps",
       "steps": "{count} ステップ",
       "variations": "{count} テイク",
@@ -588,8 +770,7 @@
       "shotClip": "クリップ: {time}",
       "unknownTime": "時間不明",
       "moreShots": "ほか {count} 件",
-      "total": "合計",
-      "length": null
+      "total": "合計"
     },
     "job": {
       "declined": "却下しました。何も生成されませんでした。",
@@ -693,5 +874,20 @@
     "offline": null,
     "offlineNotStarted": null,
     "restartFailed": null
+  },
+  "runtimeValue": {
+    "olderTurn": null,
+    "tensorfoldMemory": null,
+    "tensorfoldFailed": null,
+    "noDraft": null,
+    "off": null,
+    "speculative": null,
+    "ngram": null,
+    "ddtreeFellBack": null
+  },
+  "runtimeWarning": {
+    "noDraft": null,
+    "ran": null,
+    "ranStandard": null
   }
 }

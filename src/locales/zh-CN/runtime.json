@@ -16,6 +16,9 @@
     "aboutTitle": "关于融合注意力",
     "body": "融合注意力在所选后端支持时使用优化的注意力内核。可提升吞吐量并减少开销,但某些模型/后端组合可能更适合使用标准注意力以保证兼容性。"
   },
+  "speculativeNote": {
+    "prose": null
+  },
   "dflash": {
     "tooltip": "DFlash 推测解码:3-5 倍更快的生成。温度为 0 时，回复与不使用时相同。",
     "label": "DFlash",
@@ -36,7 +39,12 @@
     "ddtreeUnavailable": "暂不可用；将改用线性 DFlash 运行。",
     "installLabel": "安装:",
     "treeBudgetTooltip": "DDTree：基于树的推测解码。0 = 线性 DFlash，>0 = 并行探索多条草稿路径，以提高接受率。",
-    "treeBudgetLabel": "树预算（DDTree）"
+    "treeBudgetLabel": "树预算（DDTree）",
+    "reason": {
+      "llamaCpp": null,
+      "install": null,
+      "noDraft": null
+    }
   },
   "presets": {
     "quality": {
@@ -208,7 +216,16 @@
     "waitingForOutput": "（等待输出）",
     "currentStep": "当前：{step}",
     "cancel": null,
-    "cancelling": null
+    "cancelling": null,
+    "noOutput": null,
+    "resolverOmitted": null,
+    "step": {
+      "noInstaller": null,
+      "buildTurbo": null,
+      "installPython": null,
+      "requestFailed": null,
+      "request": null
+    }
   },
   "strategyCard": {
     "turboMissingTooltip": "需要 llama-server-turbo 二进制文件,但尚未安装。",
@@ -253,7 +270,9 @@
     "aboutTitle": "关于视觉",
     "body": "加载模型的视觉投影器，使它能读取你附加的图片。纯文本对话请保持关闭：投影器会占用显存，大模型可能有更多部分在 CPU 上运行，加载后回复慢了 10% 到 30%。"
   },
-  "speculativeNote": {
-    "prose": null
+  "stopped": {
+    "note": null,
+    "log": null,
+    "hint": null
   }
 }

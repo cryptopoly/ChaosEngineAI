@@ -54,7 +54,8 @@
     "input": "输入",
     "result": "结果",
     "startedAt": "开始于 {time}",
-    "polls": "{count, plural, other {# 次检查}}"
+    "polls": "{count, plural, other {# 次检查}}",
+    "outputAlt": null
   },
   "attachments": {
     "pictureOrDocument": "附加图片或文档",
@@ -62,7 +63,8 @@
     "noVision": "{name} 是图片，而此模型无法识别图片。请附加文档，或加载支持视觉的模型。",
     "tooLarge": "{name} 太大：图片最大 {picture} MB，文档最大 {document} MB。",
     "unreadable": "无法读取 {name}。请重新拖放，或使用回形针按钮。",
-    "noThread": "无法新建线程。文件已保留，并会附加到您打开的下一个线程。"
+    "noThread": "无法新建线程。文件已保留，并会附加到您打开的下一个线程。",
+    "pictureAlt": null
   },
   "composerRefusal": {
     "noText": "请先输入消息",
@@ -127,7 +129,10 @@
     },
     "renameThread": null,
     "openChatList": null,
-    "cancellingLoad": "正在取消..."
+    "cancellingLoad": "正在取消...",
+    "plainText": null,
+    "documentInfo": null,
+    "loadingModel": null
   },
   "sidebar": {
     "title": "对话",
@@ -156,7 +161,12 @@
     "dialogAriaLabel": "为下一轮选择模型",
     "sendNextVia": "下一条通过",
     "oneTurnNote": "覆盖仅适用于一轮。",
-    "noWarmModels": "没有其他热模型。从 对话 > 模型 加载第二个模型以启用快速切换。"
+    "noWarmModels": "没有其他热模型。从 对话 > 模型 加载第二个模型以启用快速切换。",
+    "next": null,
+    "sendVia": null,
+    "nextGoesTo": null,
+    "sendThrough": null,
+    "clearToDefault": null
   },
   "compare": {
     "latest": "最新"
@@ -243,7 +253,8 @@
       "delve": null,
       "fork": null,
       "upload": null
-    }
+    },
+    "untitled": null
   },
   "chatContent": {
     "noText": "未附加 {name}：其中没有模型能读取的文字。文件为空，或者是扫描件（页面的图片）。",
@@ -332,6 +343,136 @@
         "simulations": "模拟",
         "tech-demos": "技术演示",
         "creative-tools": "创意工具"
+      },
+      "entries": {
+        "2048": {
+          "title": null,
+          "summary": null
+        },
+        "snake": {
+          "title": null,
+          "summary": null
+        },
+        "tetris": {
+          "title": null,
+          "summary": null
+        },
+        "pong": {
+          "title": null,
+          "summary": null
+        },
+        "flappy": {
+          "title": null,
+          "summary": null
+        },
+        "breakout": {
+          "title": null,
+          "summary": null
+        },
+        "starfield": {
+          "title": null,
+          "summary": null
+        },
+        "platformer": {
+          "title": null,
+          "summary": null
+        },
+        "game-of-life": {
+          "title": null,
+          "summary": null
+        },
+        "boids": {
+          "title": null,
+          "summary": null
+        },
+        "physics-sandbox": {
+          "title": null,
+          "summary": null
+        },
+        "ecosystem": {
+          "title": null,
+          "summary": null
+        },
+        "solar-system": {
+          "title": null,
+          "summary": null
+        },
+        "fluid-sim": {
+          "title": null,
+          "summary": null
+        },
+        "ant-colony": {
+          "title": null,
+          "summary": null
+        },
+        "double-pendulum": {
+          "title": null,
+          "summary": null
+        },
+        "mandelbrot": {
+          "title": null,
+          "summary": null
+        },
+        "fireworks": {
+          "title": null,
+          "summary": null
+        },
+        "sorting-visualizer": {
+          "title": null,
+          "summary": null
+        },
+        "maze-pathfinder": {
+          "title": null,
+          "summary": null
+        },
+        "raycaster": {
+          "title": null,
+          "summary": null
+        },
+        "generative-art": {
+          "title": null,
+          "summary": null
+        },
+        "wireframe-3d": {
+          "title": null,
+          "summary": null
+        },
+        "spectrum-analyzer": {
+          "title": null,
+          "summary": null
+        },
+        "drum-machine": {
+          "title": null,
+          "summary": null
+        },
+        "pixel-art-editor": {
+          "title": null,
+          "summary": null
+        },
+        "synth-keyboard": {
+          "title": null,
+          "summary": null
+        },
+        "whiteboard": {
+          "title": null,
+          "summary": null
+        },
+        "markdown-editor": {
+          "title": null,
+          "summary": null
+        },
+        "palette-generator": {
+          "title": null,
+          "summary": null
+        },
+        "mind-map": {
+          "title": null,
+          "summary": null
+        },
+        "ascii-art": {
+          "title": null,
+          "summary": null
+        }
       }
     },
     "slotPanel": {
@@ -363,7 +504,27 @@
       "title": null,
       "prompt": null
     },
-    "layoutLabel": null
+    "layoutLabel": null,
+    "slot": {
+      "thinkingOff": null,
+      "thinking": null,
+      "fileDeleted": null,
+      "loading": null,
+      "generating": null,
+      "tokens": null,
+      "effort": {
+        "low": null,
+        "medium": null,
+        "high": null
+      }
+    },
+    "validation": {
+      "valid": null,
+      "partial": null,
+      "script-error": null,
+      "blank-render": null,
+      "no-html": null
+    }
   },
   "samplerPanel": {
     "label": "采样器",
@@ -414,7 +575,9 @@
     "headingTitle": "下一轮的 KV 缓存",
     "reloadNote": "切换将在需要时重新加载运行时。",
     "memorySaverTitle": "压缩 KV 缓存，让长对话占用更少内存。生成速度比原生慢。",
-    "memorySaver": "节省内存"
+    "memorySaver": "节省内存",
+    "notInstallable": null,
+    "unavailable": null
   },
   "citations": {
     "sourcesLabel": "来源：",
@@ -431,7 +594,17 @@
     "finishingStopped": "正在结束已停止的回复"
   },
   "slashCommands": {
-    "menuAriaLabel": "斜杠命令"
+    "menuAriaLabel": "斜杠命令",
+    "clear": null,
+    "thinkOn": null,
+    "thinkOff": null,
+    "toolsOn": null,
+    "toolsOff": null,
+    "model": null,
+    "cancel": null,
+    "exportMd": null,
+    "exportJson": null,
+    "exportTxt": null
   },
   "compareView": {
     "slot": {
@@ -462,7 +635,15 @@
     "useModel": "使用模型",
     "pickNote": "现在不会加载任何内容。对比一次只加载一个模型，并会先卸载你的聊天模型，所以每个模型只与仍在加载的内容共享内存：图像、视频和音频模型以及其他应用。",
     "promptLabel": "要比较的提示词",
-    "pickModelHint": null
+    "pickModelHint": null,
+    "noCachePreview": null,
+    "requestFailed": null,
+    "speculative": null,
+    "draft": null,
+    "accepted": null,
+    "loadSeconds": null,
+    "totalSeconds": null,
+    "loadingModel": null
   },
   "voice": {
     "heardNothing": "没有听到语音。请靠近麦克风再试一次。",
@@ -564,6 +745,7 @@
       "deny": "拒绝",
       "edit": "通过对话修改",
       "frames": "{count} 帧",
+      "length": null,
       "fps": "{fps} fps",
       "steps": "{count} 步",
       "variations": "{count} 个版本",
@@ -588,8 +770,7 @@
       "shotClip": "片段：{time}",
       "unknownTime": "时间未知",
       "moreShots": "另外 {count} 个",
-      "total": "总计",
-      "length": null
+      "total": "总计"
     },
     "job": {
       "declined": "已拒绝。未生成任何内容。",
@@ -693,5 +874,20 @@
     "offline": null,
     "offlineNotStarted": null,
     "restartFailed": null
+  },
+  "runtimeValue": {
+    "olderTurn": null,
+    "tensorfoldMemory": null,
+    "tensorfoldFailed": null,
+    "noDraft": null,
+    "off": null,
+    "speculative": null,
+    "ngram": null,
+    "ddtreeFellBack": null
+  },
+  "runtimeWarning": {
+    "noDraft": null,
+    "ran": null,
+    "ranStandard": null
   }
 }

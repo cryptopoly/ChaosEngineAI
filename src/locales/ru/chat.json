@@ -54,7 +54,8 @@
     "input": "Вход",
     "result": "Результат",
     "startedAt": "начато {time}",
-    "polls": "{count, plural, one {# проверка} few {# проверки} many {# проверок} other {# проверки}}"
+    "polls": "{count, plural, one {# проверка} few {# проверки} many {# проверок} other {# проверки}}",
+    "outputAlt": null
   },
   "attachments": {
     "pictureOrDocument": "Прикрепить изображение или документ",
@@ -62,7 +63,8 @@
     "noVision": "{name} — изображение, а эта модель не видит изображения. Прикрепите документ или загрузите модель с поддержкой изображений.",
     "tooLarge": "{name} слишком большой: изображение может занимать до {picture} МБ, документ — до {document} МБ.",
     "unreadable": "Не удалось прочитать {name}. Перетащите файл ещё раз или нажмите скрепку.",
-    "noThread": "Не удалось создать новый поток. Файлы сохранены и будут прикреплены к следующему открытому потоку."
+    "noThread": "Не удалось создать новый поток. Файлы сохранены и будут прикреплены к следующему открытому потоку.",
+    "pictureAlt": null
   },
   "composerRefusal": {
     "noText": "Сначала напишите сообщение",
@@ -127,7 +129,10 @@
     },
     "renameThread": null,
     "openChatList": null,
-    "cancellingLoad": "Отмена..."
+    "cancellingLoad": "Отмена...",
+    "plainText": null,
+    "documentInfo": null,
+    "loadingModel": null
   },
   "sidebar": {
     "title": "Чаты",
@@ -156,7 +161,12 @@
     "dialogAriaLabel": "Выберите модель для следующего хода",
     "sendNextVia": "Отправить следующее через",
     "oneTurnNote": "Переопределение действует только для одного хода.",
-    "noWarmModels": "Нет других тёплых моделей. Загрузите вторую модель в «Чат > Модели», чтобы включить быстрое переключение."
+    "noWarmModels": "Нет других тёплых моделей. Загрузите вторую модель в «Чат > Модели», чтобы включить быстрое переключение.",
+    "next": null,
+    "sendVia": null,
+    "nextGoesTo": null,
+    "sendThrough": null,
+    "clearToDefault": null
   },
   "compare": {
     "latest": "Последние"
@@ -243,7 +253,8 @@
       "delve": null,
       "fork": null,
       "upload": null
-    }
+    },
+    "untitled": null
   },
   "chatContent": {
     "noText": "{name} не прикреплён: в нём нет текста, который могла бы прочитать модель. Файл пустой, или это скан (изображения страниц).",
@@ -332,6 +343,136 @@
         "simulations": "Симуляции",
         "tech-demos": "Технические демо",
         "creative-tools": "Творческие инструменты"
+      },
+      "entries": {
+        "2048": {
+          "title": null,
+          "summary": null
+        },
+        "snake": {
+          "title": null,
+          "summary": null
+        },
+        "tetris": {
+          "title": null,
+          "summary": null
+        },
+        "pong": {
+          "title": null,
+          "summary": null
+        },
+        "flappy": {
+          "title": null,
+          "summary": null
+        },
+        "breakout": {
+          "title": null,
+          "summary": null
+        },
+        "starfield": {
+          "title": null,
+          "summary": null
+        },
+        "platformer": {
+          "title": null,
+          "summary": null
+        },
+        "game-of-life": {
+          "title": null,
+          "summary": null
+        },
+        "boids": {
+          "title": null,
+          "summary": null
+        },
+        "physics-sandbox": {
+          "title": null,
+          "summary": null
+        },
+        "ecosystem": {
+          "title": null,
+          "summary": null
+        },
+        "solar-system": {
+          "title": null,
+          "summary": null
+        },
+        "fluid-sim": {
+          "title": null,
+          "summary": null
+        },
+        "ant-colony": {
+          "title": null,
+          "summary": null
+        },
+        "double-pendulum": {
+          "title": null,
+          "summary": null
+        },
+        "mandelbrot": {
+          "title": null,
+          "summary": null
+        },
+        "fireworks": {
+          "title": null,
+          "summary": null
+        },
+        "sorting-visualizer": {
+          "title": null,
+          "summary": null
+        },
+        "maze-pathfinder": {
+          "title": null,
+          "summary": null
+        },
+        "raycaster": {
+          "title": null,
+          "summary": null
+        },
+        "generative-art": {
+          "title": null,
+          "summary": null
+        },
+        "wireframe-3d": {
+          "title": null,
+          "summary": null
+        },
+        "spectrum-analyzer": {
+          "title": null,
+          "summary": null
+        },
+        "drum-machine": {
+          "title": null,
+          "summary": null
+        },
+        "pixel-art-editor": {
+          "title": null,
+          "summary": null
+        },
+        "synth-keyboard": {
+          "title": null,
+          "summary": null
+        },
+        "whiteboard": {
+          "title": null,
+          "summary": null
+        },
+        "markdown-editor": {
+          "title": null,
+          "summary": null
+        },
+        "palette-generator": {
+          "title": null,
+          "summary": null
+        },
+        "mind-map": {
+          "title": null,
+          "summary": null
+        },
+        "ascii-art": {
+          "title": null,
+          "summary": null
+        }
       }
     },
     "slotPanel": {
@@ -363,7 +504,27 @@
       "title": null,
       "prompt": null
     },
-    "layoutLabel": null
+    "layoutLabel": null,
+    "slot": {
+      "thinkingOff": null,
+      "thinking": null,
+      "fileDeleted": null,
+      "loading": null,
+      "generating": null,
+      "tokens": null,
+      "effort": {
+        "low": null,
+        "medium": null,
+        "high": null
+      }
+    },
+    "validation": {
+      "valid": null,
+      "partial": null,
+      "script-error": null,
+      "blank-render": null,
+      "no-html": null
+    }
   },
   "samplerPanel": {
     "label": "Сэмплеры",
@@ -414,7 +575,9 @@
     "headingTitle": "KV-кэш для следующего хода",
     "reloadNote": "При переключении среда выполнения будет перезагружена при необходимости.",
     "memorySaverTitle": "Уменьшает KV-кэш, чтобы длинные чаты умещались в меньшем объёме памяти. Генерация медленнее, чем при стратегии «Нативный».",
-    "memorySaver": "экономия памяти"
+    "memorySaver": "экономия памяти",
+    "notInstallable": null,
+    "unavailable": null
   },
   "citations": {
     "sourcesLabel": "Источники:",
@@ -431,7 +594,17 @@
     "finishingStopped": "Завершается остановленный ответ"
   },
   "slashCommands": {
-    "menuAriaLabel": "Слэш-команды"
+    "menuAriaLabel": "Слэш-команды",
+    "clear": null,
+    "thinkOn": null,
+    "thinkOff": null,
+    "toolsOn": null,
+    "toolsOff": null,
+    "model": null,
+    "cancel": null,
+    "exportMd": null,
+    "exportJson": null,
+    "exportTxt": null
   },
   "compareView": {
     "slot": {
@@ -462,7 +635,15 @@
     "useModel": "Использовать модель",
     "pickNote": "Сейчас ничего не загружается. Сравнение загружает модели по одной и сначала выгружает вашу чат-модель, поэтому каждая модель делит память только с тем, что остаётся загруженным: моделями изображений, видео и звука и другими приложениями.",
     "promptLabel": "Промпт для сравнения",
-    "pickModelHint": null
+    "pickModelHint": null,
+    "noCachePreview": null,
+    "requestFailed": null,
+    "speculative": null,
+    "draft": null,
+    "accepted": null,
+    "loadSeconds": null,
+    "totalSeconds": null,
+    "loadingModel": null
   },
   "voice": {
     "heardNothing": "Ничего не слышно. Попробуйте ещё раз, поближе к микрофону.",
@@ -564,6 +745,7 @@
       "deny": "Отклонить",
       "edit": "Изменить через чат",
       "frames": "кадров: {count}",
+      "length": null,
       "fps": "{fps} fps",
       "steps": "шагов: {count}",
       "variations": "дублей: {count}",
@@ -588,8 +770,7 @@
       "shotClip": "клип: {time}",
       "unknownTime": "время неизвестно",
       "moreShots": "и ещё: {count}",
-      "total": "Итого",
-      "length": null
+      "total": "Итого"
     },
     "job": {
       "declined": "Отклонено. Ничего не создано.",
@@ -693,5 +874,20 @@
     "offline": null,
     "offlineNotStarted": null,
     "restartFailed": null
+  },
+  "runtimeValue": {
+    "olderTurn": null,
+    "tensorfoldMemory": null,
+    "tensorfoldFailed": null,
+    "noDraft": null,
+    "off": null,
+    "speculative": null,
+    "ngram": null,
+    "ddtreeFellBack": null
+  },
+  "runtimeWarning": {
+    "noDraft": null,
+    "ran": null,
+    "ranStandard": null
   }
 }

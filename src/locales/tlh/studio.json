@@ -717,6 +717,14 @@
     "gated": {
       "refused": null,
       "thisModel": null
+    },
+    "trackedFamily": {
+      "provider": null,
+      "imageHeadline": null,
+      "videoHeadline": null,
+      "imageSummary": null,
+      "videoSummary": null,
+      "updated": null
     }
   },
   "voice": {
@@ -1483,6 +1491,12 @@
       "confirm-permission": null,
       "add-hf-token": null,
       "retry": null
+    },
+    "wav": {
+      "notWav": null,
+      "mono16": null,
+      "noAudio": null,
+      "rates": null
     }
   },
   "residentChatModelNote": "qawHaqvamvo' ~{gb} GB ghaj chu'lu'ta'bogh ja'chuq yab; chu'Ha'lu'chugh qawHaqvetlh chImchoH.",
@@ -1490,7 +1504,8 @@
   "mediaStudioBoosters": {
     "title": "Do DubwI'",
     "forModel": "{model}vaD",
-    "selectedModelFallback": "wIvlu'ta'bogh yab"
+    "selectedModelFallback": "wIvlu'ta'bogh yab",
+    "failed": null
   },
   "torchUpgradePill": {
     "attempt": {
@@ -4100,10 +4115,10 @@
         "waitLength": null,
         "waitModel": null,
         "waitTimes": null,
-        "atLeast": null,
-        "planned": null,
         "pricing": null,
-        "songMusic": null
+        "atLeast": null,
+        "songMusic": null,
+        "planned": null
       },
       "glance": {
         "title": null,
@@ -4415,9 +4430,9 @@
         "inClip": null,
         "reading": null,
         "musicWorkPlain": null,
-        "notCounted": null,
         "totalAtLeast": null,
-        "totalAtLeastPlus": null
+        "totalAtLeastPlus": null,
+        "notCounted": null
       },
       "name": null,
       "needsBrief": null,

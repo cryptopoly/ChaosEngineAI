@@ -37,7 +37,8 @@
     },
     "terminal": {
       "working": "arbeitet…",
-      "noOutput": "(keine Ausgabe erfasst)"
+      "noOutput": "(keine Ausgabe erfasst)",
+      "omitted": null
     },
     "attempt": {
       "verifyCuda": "torch.cuda.is_available() verifizieren",
@@ -52,6 +53,8 @@
   },
   "cudaTorch": {
     "installComplete": "Installation abgeschlossen — Log einsehen{index}",
-    "installFailed": "{count, plural, =0 {Installation fehlgeschlagen — Log einsehen} one {Installation fehlgeschlagen — Log einsehen (# Versuch)} other {Installation fehlgeschlagen — Log einsehen (# Versuche)}}"
+    "installFailed": "{count, plural, =0 {Installation fehlgeschlagen — Log einsehen} one {Installation fehlgeschlagen — Log einsehen (# Versuch)} other {Installation fehlgeschlagen — Log einsehen (# Versuche)}}",
+    "failedNoOutput": null,
+    "neverReturned": null
   }
 }

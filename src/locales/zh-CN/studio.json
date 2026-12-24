@@ -717,6 +717,14 @@
     "gated": {
       "refused": "{name} 在 Hugging Face 上是受限模型。你的账户或令牌尚未获得批准。请打开 Hugging Face，申请或接受访问权限，在首选项中添加具有读取权限的令牌，然后重试。",
       "thisModel": "此模型"
+    },
+    "trackedFamily": {
+      "provider": null,
+      "imageHeadline": null,
+      "videoHeadline": null,
+      "imageSummary": null,
+      "videoSummary": null,
+      "updated": null
     }
   },
   "voice": {
@@ -1483,6 +1491,12 @@
       "confirm-permission": "确认授权",
       "add-hf-token": "添加 Hugging Face 令牌",
       "retry": "重试"
+    },
+    "wav": {
+      "notWav": null,
+      "mono16": null,
+      "noAudio": null,
+      "rates": null
     }
   },
   "residentChatModelNote": "已加载的聊天模型占用了其中约 {gb} GB 内存；卸载它即可释放这部分内存。",
@@ -1490,7 +1504,8 @@
   "mediaStudioBoosters": {
     "title": "性能增强",
     "forModel": "适用于 {model}",
-    "selectedModelFallback": "所选模型"
+    "selectedModelFallback": "所选模型",
+    "failed": null
   },
   "torchUpgradePill": {
     "attempt": {

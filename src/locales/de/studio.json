@@ -717,6 +717,14 @@
     "gated": {
       "refused": "{name} ist auf Hugging Face gesperrt (gated). Dein Konto oder dein Token ist dafür noch nicht freigegeben. Öffne Hugging Face, beantrage oder bestätige den Zugang, trage unter Einstellungen ein Token mit Leserechten ein und versuche es dann erneut.",
       "thisModel": "Dieses Modell"
+    },
+    "trackedFamily": {
+      "provider": null,
+      "imageHeadline": null,
+      "videoHeadline": null,
+      "imageSummary": null,
+      "videoSummary": null,
+      "updated": null
     }
   },
   "voice": {
@@ -1483,6 +1491,12 @@
       "confirm-permission": "Erlaubnis bestätigen",
       "add-hf-token": "Hugging-Face-Token hinzufügen",
       "retry": "Erneut versuchen"
+    },
+    "wav": {
+      "notWav": null,
+      "mono16": null,
+      "noAudio": null,
+      "rates": null
     }
   },
   "residentChatModelNote": "Ein geladenes Chat-Modell belegt etwa {gb} GB dieses Speichers; beim Entladen wird er freigegeben.",
@@ -1490,7 +1504,8 @@
   "mediaStudioBoosters": {
     "title": "Leistungsbooster",
     "forModel": "für {model}",
-    "selectedModelFallback": "das ausgewählte Modell"
+    "selectedModelFallback": "das ausgewählte Modell",
+    "failed": null
   },
   "torchUpgradePill": {
     "attempt": {

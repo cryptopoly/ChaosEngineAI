@@ -559,5 +559,17 @@
     "updatedThisMonth": "本月更新",
     "trackedLatest": "跟踪最新版",
     "released": "发布于 {date}"
+  },
+  "size": {
+    "unknown": null,
+    "onDisk": null,
+    "download": null,
+    "weights": null,
+    "withCompanions": null
+  },
+  "sourceKind": {
+    "file": null,
+    "directory": null,
+    "hfCache": null
   }
 }

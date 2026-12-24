@@ -559,5 +559,17 @@
     "updatedThisMonth": "今月更新",
     "trackedLatest": "最新版を追跡",
     "released": "{date} 公開"
+  },
+  "size": {
+    "unknown": null,
+    "onDisk": null,
+    "download": null,
+    "weights": null,
+    "withCompanions": null
+  },
+  "sourceKind": {
+    "file": null,
+    "directory": null,
+    "hfCache": null
   }
 }

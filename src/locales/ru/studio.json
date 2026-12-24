@@ -717,6 +717,14 @@
     "gated": {
       "refused": "Доступ к {name} на Hugging Face закрыт (gated). Ваш аккаунт или токен ещё не одобрен. Откройте Hugging Face, запросите или примите доступ, добавьте в Настройках токен с правом чтения и повторите попытку.",
       "thisModel": "этой модели"
+    },
+    "trackedFamily": {
+      "provider": null,
+      "imageHeadline": null,
+      "videoHeadline": null,
+      "imageSummary": null,
+      "videoSummary": null,
+      "updated": null
     }
   },
   "voice": {
@@ -1483,6 +1491,12 @@
       "confirm-permission": "Подтвердить разрешение",
       "add-hf-token": "Добавить токен Hugging Face",
       "retry": "Повторить"
+    },
+    "wav": {
+      "notWav": null,
+      "mono16": null,
+      "noAudio": null,
+      "rates": null
     }
   },
   "residentChatModelNote": "Загруженная чат-модель занимает около {gb} ГБ этой памяти; выгрузка модели освободит её.",
@@ -1490,7 +1504,8 @@
   "mediaStudioBoosters": {
     "title": "Ускорители производительности",
     "forModel": "для {model}",
-    "selectedModelFallback": "выбранной модели"
+    "selectedModelFallback": "выбранной модели",
+    "failed": null
   },
   "torchUpgradePill": {
     "attempt": {

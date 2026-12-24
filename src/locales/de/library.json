@@ -559,5 +559,17 @@
     "updatedThisMonth": "Diesen Monat aktualisiert",
     "trackedLatest": "Neueste Version verfolgt",
     "released": "Veröffentlicht {date}"
+  },
+  "size": {
+    "unknown": null,
+    "onDisk": null,
+    "download": null,
+    "weights": null,
+    "withCompanions": null
+  },
+  "sourceKind": {
+    "file": null,
+    "directory": null,
+    "hfCache": null
   }
 }

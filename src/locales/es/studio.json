@@ -717,6 +717,14 @@
     "gated": {
       "refused": "{name} es de acceso restringido en Hugging Face. Tu cuenta o tu token aún no tiene permiso. Abre Hugging Face, solicita o acepta el acceso, añade en Preferencias un token con permiso de lectura y vuelve a intentarlo.",
       "thisModel": "Este modelo"
+    },
+    "trackedFamily": {
+      "provider": null,
+      "imageHeadline": null,
+      "videoHeadline": null,
+      "imageSummary": null,
+      "videoSummary": null,
+      "updated": null
     }
   },
   "voice": {
@@ -1483,6 +1491,12 @@
       "confirm-permission": "Confirmar el permiso",
       "add-hf-token": "Añadir un token de Hugging Face",
       "retry": "Volver a intentarlo"
+    },
+    "wav": {
+      "notWav": null,
+      "mono16": null,
+      "noAudio": null,
+      "rates": null
     }
   },
   "residentChatModelNote": "Un modelo de chat cargado ocupa unos {gb} GB de esta memoria; descargarlo la libera.",
@@ -1490,7 +1504,8 @@
   "mediaStudioBoosters": {
     "title": "Potenciadores de rendimiento",
     "forModel": "para {model}",
-    "selectedModelFallback": "el modelo seleccionado"
+    "selectedModelFallback": "el modelo seleccionado",
+    "failed": null
   },
   "torchUpgradePill": {
     "attempt": {

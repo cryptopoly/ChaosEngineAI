@@ -357,6 +357,11 @@ export type GenerationAction =
   | { type: "dismiss" }
   | { type: "forget"; ids: string[] };
 
+/** An item that came from the Library and not from the answer of its run. */
+export function savedResult(item: MusicLibraryItem): MusicResult {
+  return { item, jobSeconds: item.jobSeconds ?? null, seed: item.seed ?? 0 };
+}
+
 /** Results kept for the session. */
 export const MAX_SESSION_RESULTS = 12;
 

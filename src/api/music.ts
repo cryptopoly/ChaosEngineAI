@@ -112,8 +112,9 @@ export async function getMusicProgress(): Promise<MusicProgressSnapshot> {
   return (await request<{ progress: MusicProgressSnapshot }>("GET", "/api/music/progress", undefined, 5000)).progress;
 }
 
-export async function cancelMusicGeneration(): Promise<boolean> {
-  return (await request<{ cancelled: boolean }>("POST", "/api/music/cancel", {}, 10000)).cancelled;
+/** Stops the run with this id, waiting or at work, and no other; without one, whatever the Studio has in flight. */
+export async function cancelMusicGeneration(runId?: string): Promise<boolean> {
+  return (await request<{ cancelled: boolean }>("POST", "/api/music/cancel", runId ? { runId } : {}, 10000)).cancelled;
 }
 
 // Copy now: the weight files a link could not place (D-100)

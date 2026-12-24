@@ -12,6 +12,8 @@ export interface GenerationProgressSnapshot {
   updatedAt: number;
   elapsedSeconds: number;
   runLabel: string | null;
+  /** The page's own id of the run at work, where the backend names it. */
+  runId?: string | null;
   // FU-018 part 2: live denoise thumbnail. Base64-encoded PNG the runtime
   // emits from inside callback_on_step_end after decoding the current
   // latent through the swapped TAESD/TAEHV preview VAE. ``null`` when
@@ -28,5 +30,5 @@ export interface GenerationProgressSnapshot {
    */
   detail?: Record<string, number>;
   /** Shared job queue: set while this request waits behind another heavy job. */
-  queue?: { waiting: boolean; position: number; agentAhead: boolean };
+  queue?: { waiting: boolean; position: number; agentAhead: boolean; runId?: string | null };
 }

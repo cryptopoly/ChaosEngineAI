@@ -3,8 +3,8 @@
  * run lifecycle, progress polling (the same music progress tracker) and cancel. A finished run adds its sounds
  * to the session list; the Library list is refreshed because the backend saves every sound.
  */
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { cancelMusicGeneration, estimateMusicRun, generateSound, MusicApiError } from "../api";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { estimateMusicRun, generateSound, MusicApiError } from "../api";
 import type { MusicEstimateResponse, MusicLibraryItem, MusicModelVariant, MusicRuntimeStatus } from "../types";
 import {
   INITIAL_SOUND_RUN,
@@ -17,7 +17,9 @@ import {
   validateSoundForm,
   type SoundForm,
 } from "../features/music/soundsLogic";
-import { useGenerationProgress } from "./useGenerationProgress";
+import { classifyMusicError, savedResult } from "../features/music/musicLogic";
+import { useKeptState } from "./useKeptState";
+import { useMusicRun } from "./useMusicRun";
 
 const ESTIMATE_DEBOUNCE_MS = 300;
 
@@ -30,44 +32,53 @@ export interface UseSoundsStudioInput {
 }
 
 export function useSoundsStudio({ backendOnline, variant, runtime, refreshRuntime, refreshLibrary }: UseSoundsStudioInput) {
-  const [form, setFormState] = useState<SoundForm>(() => defaultSoundForm(variant));
+  // Null until the person changes something; there again when the page is loaded again (SND-11).
+  const [kept, setKept] = useKeptState<SoundForm | null>("chaosengine.soundForm.v1", null);
+  const form = useMemo<SoundForm>(() => ({ ...defaultSoundForm(variant), ...kept }), [kept, variant]);
+  const formNow = useRef(form);
+  formNow.current = form;
   const [estimate, setEstimate] = useState<MusicEstimateResponse | null>(null);
   const [run, dispatch] = useReducer(soundRunReducer, INITIAL_SOUND_RUN);
-  const progress = useGenerationProgress("music", run.running);
-  const formTouched = useRef(false);
+  const { progress, begin, over, cancel: cancelRun } = useMusicRun({
+    mode: "sounds",
+    backendOnline,
+    running: run.running,
+    onFound: (found) => dispatch({ type: "start", at: found.at, form: formNow.current }),
+    onEnd: (end) => {
+      if (end && !end.cancelled) dispatch({ type: "succeeded", results: end.items.map((item) => savedResult(item)) });
+      else dispatch({ type: "failed", message: end ? "cancelled" : "", status: end ? 409 : null });
+      void refreshLibrary();
+      void refreshRuntime();
+    },
+  });
   const lastVariantId = useRef<string | null>(null);
   const variantId = variant?.id ?? null;
   const limits = soundLimits(variant);
 
-  // A new model (or the catalog arriving) resets an untouched form; a touched one keeps its text and settings but its
+  // An untouched form follows the model (or the catalog arriving); a touched one keeps its text and settings but its
   // length is brought inside the model's own range (Small stops at 11 s, the full model at 47 s).
   // Steps belong to a model (Small's 8 is not 1.0's 100): another model goes back to its own default steps.
   useEffect(() => {
     if (!variant) return;
     const modelChanged = lastVariantId.current !== null && lastVariantId.current !== variant.id;
     lastVariantId.current = variant.id;
-    if (!formTouched.current) {
-      setFormState(defaultSoundForm(variant));
-      return;
-    }
-    setFormState((previous) => {
+    setKept((previous) => {
+      if (!previous) return previous;
       const seconds = clampSoundSeconds(previous.seconds, variant);
       const steps = modelChanged ? null : clampSoundSteps(previous.steps, variant);
       return seconds === previous.seconds && steps === previous.steps ? previous : { ...previous, seconds, steps };
     });
-  }, [variant]);
+  }, [variant, setKept]);
 
   const setForm = useCallback((patch: Partial<SoundForm>) => {
-    formTouched.current = true;
     dispatch({ type: "dismiss" });
-    setFormState((previous) => ({ ...previous, ...patch }));
-  }, []);
+    setKept((previous) => ({ ...(previous ?? formNow.current), ...patch }));
+  }, [setKept]);
 
   const replaceForm = useCallback((next: SoundForm) => {
-    formTouched.current = true;
     dispatch({ type: "dismiss" });
-    setFormState(next);
-  }, []);
+    setKept(next);
+  }, [setKept]);
 
   const { seconds, variations, steps } = form;
   const loadedModel = runtime?.sound?.loadedModel ?? null;
@@ -96,36 +107,38 @@ export function useSoundsStudio({ backendOnline, variant, runtime, refreshRuntim
     async (formOverride?: SoundForm) => {
       const next = formOverride ?? form;
       if (!variantId || validateSoundForm(next, variant).length > 0 || run.running) return;
-      dispatch({ type: "start", at: Date.now(), form: next });
+      const at = Date.now();
+      const runId = begin(at);
+      dispatch({ type: "start", at, form: next });
       try {
-        const response = await generateSound(buildSoundPayload(next, variantId));
+        const response = await generateSound({ ...buildSoundPayload(next, variantId), runId });
+        over(runId);
         dispatch({
           type: "succeeded",
           results: response.items.map((item: MusicLibraryItem) => ({ item, jobSeconds: response.seconds, seed: item.seed ?? response.seed })),
         });
       } catch (err) {
-        dispatch({ type: "failed", message: err instanceof Error ? err.message : String(err), status: err instanceof MusicApiError ? err.status : null, copy: err instanceof MusicApiError ? err.copy : null });
+        const message = err instanceof Error ? err.message : String(err);
+        const status = err instanceof MusicApiError ? err.status : null;
+        over(runId, classifyMusicError(message, status).kind === "offline");
+        dispatch({ type: "failed", message, status, copy: err instanceof MusicApiError ? err.copy : null });
       }
       void refreshLibrary();
       void refreshRuntime();
     },
-    [form, variant, variantId, run.running, refreshLibrary, refreshRuntime],
+    [form, variant, variantId, run.running, begin, over, refreshLibrary, refreshRuntime],
   );
 
   const cancel = useCallback(async () => {
     dispatch({ type: "cancelRequested" });
-    try {
-      await cancelMusicGeneration();
-    } catch {
-      // The run reports its own end; a failed cancel call changes nothing.
-    }
-  }, []);
+    await cancelRun();
+  }, [cancelRun]);
 
   const dismissError = useCallback(() => dispatch({ type: "dismiss" }), []);
   const forgetResults = useCallback((ids: string[]) => dispatch({ type: "forget", ids }), []);
   /** A track that could not be saved when it was made is in the Library now: it joins this session's results. */
   const addSaved = useCallback(
-    (item: MusicLibraryItem) => dispatch({ type: "saved", result: { item, jobSeconds: item.jobSeconds ?? null, seed: item.seed ?? 0 } }),
+    (item: MusicLibraryItem) => dispatch({ type: "saved", result: savedResult(item) }),
     [],
   );
 

@@ -14,7 +14,7 @@ from backend_service.models import GenerateRequest, LoadModelRequest
 from backend_service.reasoning_split import split_at_unopened_close
 from backend_service.state._helpers import _compose_chat_system_prompt
 from backend_service.state.chat_documents import documents_for
-from backend_service.state.chat_pictures import read_pictures
+from backend_service.state.chat_pictures import earlier_pictures, read_pictures
 from backend_service.state.metrics import speculative_profile
 from backend_service.state.replies import SentThread
 from backend_service.state.turns import message_to_send_again
@@ -298,8 +298,9 @@ def with_pictures_sent_again(state: Any, request: GenerateRequest) -> tuple[Gene
 def pictures_for(state: Any, request: GenerateRequest, session: dict[str, Any], sent: SentThread,
                  loaded: Any) -> list[str] | None:
     """The message's pictures, after those of the messages without an answer that go along with it. Each one once."""
-    before = read_pictures(state, session["id"], *sent.unanswered) if loaded.visionEnabled else []
-    return list(dict.fromkeys([*before, *(request.images or [])])) if before else request.images
+    new = request.images or []
+    before = earlier_pictures(state, session["id"], sent.unanswered, new=new) if loaded.visionEnabled else []
+    return [*dict.fromkeys(before), *new] if before else request.images
 
 
 def log_unseen_images(state: Any, request: GenerateRequest, loaded: Any, model_tag: str) -> None:

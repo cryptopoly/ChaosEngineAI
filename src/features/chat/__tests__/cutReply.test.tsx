@@ -62,6 +62,9 @@ describe("a reply says what the limits did to it (CHAT-06, CHAT-07, CHAT-08)", (
     ["was longer than the context", { promptTokens: 9000 }, {}, /^This was longer than the loaded context/],
     ["did not get one message", { leftOutMessages: 1 }, {}, /did not get 1 earlier message\./],
     ["did not get some messages", { leftOutMessages: 4 }, {}, /did not get 4 earlier messages\./],
+    ["did not get one picture", { leftOutPictures: 1 }, {}, /did not get 1 earlier picture: it does not fit/],
+    ["did not get some pictures", { leftOutPictures: 8 }, {}, /did not get 8 earlier pictures: they do not fit/],
+    ["got a part of the documents", { documentsCut: true }, {}, /^The documents do not fit the context whole/],
   ] as const)("%s", (_name, metrics, more, text) => {
     expect(notes(metrics, more)).toEqual([expect.stringMatching(text)]);
   });

@@ -12,10 +12,12 @@ from unittest import mock
 from backend_service.state._helpers import _estimate_tokens
 from backend_service.state.chat_documents import _joined, with_less_of_the_documents
 from tests.test_chat_both_ways import WAYS
-from tests.test_chat_overflow import KNOWN, UNKNOWN, _FullContext
+from tests.test_chat_overflow import CONTEXT, KNOWN, UNKNOWN, _FullContext
 
 NOTES = "The harbour closes at nine. The keeper is called Ilse. " * 4
 BOOK = "".join(f"Chapter {n}. {KNOWN * 8}\n\n" for n in range(1, 200)) + "The lighthouse was sold for eleven crowns."
+# Longer than six pages, shorter than two thirds of a context of 32K.
+REPORT = "".join(f"Section {n}. {KNOWN * 12}\n\n" for n in range(1, 41)) + "This document ends with the sale of the lighthouse."
 
 
 class _Attached(_FullContext):
@@ -53,6 +55,17 @@ class GivenTests(_Attached):
                     self.assertIn('attached these files to this chat: "notes.txt"', system_prompt)
                     self.assertEqual({c["docName"] for c in reply["citations"]}, {"notes.txt"})
 
+    def test_one_that_fits_goes_along_whole_also_when_it_has_a_word_of_the_question(self):
+        self.context = self.runtime.loaded_model.contextTokens = 32768
+        for way in WAYS:
+            for prompt in ("Summarise the attached document", "Summarise this", "List the sections"):
+                with self.subTest(way, prompt=prompt):
+                    system_prompt, reply = self.given(way, prompt, report=REPORT)
+                    self.assertEqual([system_prompt.count(f"Section {n}.") for n in range(1, 41)], [1] * 40)
+                    self.assertIn("sale of the lighthouse", system_prompt)
+                    self.assertNotIn("only its beginning", system_prompt)
+                    self.assertNotIn("documentsCut", reply["metrics"])
+
     def test_of_a_large_one_the_beginning_goes_along_when_the_search_finds_nothing(self):
         for way in WAYS:
             for prompt in ("Summarise this", "Fasse das bitte zusammen"):
@@ -64,6 +77,7 @@ class GivenTests(_Attached):
                     self.assertGreater(_estimate_tokens(system_prompt), self.context // 2)
                     self.assertLessEqual(_estimate_tokens(system_prompt), self.context * 3 // 4)
                     self.assertEqual([c["docName"] for c in reply["citations"]], ["book.txt"])
+                    self.assertTrue(reply["metrics"]["documentsCut"])
                     self.assertEqual(len(self.asked), 1)
 
     def test_of_a_large_one_the_beginning_and_the_passages_go_along_when_it_finds_some(self):
@@ -72,8 +86,11 @@ class GivenTests(_Attached):
                 system_prompt, reply = self.given(way, "What was the lighthouse sold for?", book=BOOK)
                 self.assertIn("Chapter 1.", system_prompt)
                 self.assertIn("eleven crowns", system_prompt)
+                # As much of it as when nothing is found: "document" in the text says nothing about the question.
+                self.assertGreater(_estimate_tokens(system_prompt), self.context // 2)
                 self.assertLessEqual(_estimate_tokens(system_prompt), self.context * 3 // 4)
                 self.assertGreater(reply["citations"][0]["chunkIndex"], 0)
+                self.assertTrue(reply["metrics"]["documentsCut"])
 
     def test_several_files_are_all_named_and_share_the_room(self):
         for way in WAYS:
@@ -84,6 +101,17 @@ class GivenTests(_Attached):
                 self.assertEqual(system_prompt.count("Chapter 1."), 2)
                 self.assertEqual([c["docName"] for c in reply["citations"]], ["book.txt", "second.txt", "notes.txt"])
 
+    def test_one_without_text_from_before_such_files_were_refused_is_named(self):
+        chat = self.new_chat()
+        self.attach(chat, scan=NOTES)
+        next((self.documents / chat).glob("*.chunks.json")).write_text("[]", encoding="utf-8")
+        for way in WAYS:
+            with self.subTest(way):
+                reply, why = self.ask(way, "Summarise this", chat)
+                self.assertTrue(reply, why)
+                self.assertIn('"scan.txt" (no text could be read from it)', self.asked[-1]["system_prompt"])
+                self.assertNotIn("DOCUMENT CONTEXT", self.asked[-1]["system_prompt"])
+
     def test_the_thread_goes_along_beside_them(self):
         for way in WAYS:
             with self.subTest(way):
@@ -93,16 +121,19 @@ class GivenTests(_Attached):
                 self.assertEqual([m["text"] for m in self.asked[-1]["history"]], ["My name is Ada.", "Hello Ada!"])
 
     def test_a_document_in_another_script_is_sent_again_shorter_when_the_engine_refuses_it(self):
+        fits = UNKNOWN * 100  # as the estimate sees it
+        self.assertLess(_estimate_tokens(fits), CONTEXT // 2)
         for way in WAYS:
-            for tools in (False, True):
-                with self.subTest(way, tools=tools):
+            for tools, novel in ((False, UNKNOWN * 400), (True, UNKNOWN * 400), (False, fits)):
+                with self.subTest(way, tools=tools, length=len(novel)):
                     chat = self.new_chat()
-                    self.attach(chat, novel=UNKNOWN * 400)
+                    self.attach(chat, novel=novel)
                     reply, why = self.ask(way, "Summarise this", chat, enableTools=tools, availableTools=["calculator"])
                     self.assertTrue(reply, why)
                     self.assertEqual(len(self.asked), 2)
                     self.assertGreater(self.asked[1]["system_prompt"].count(UNKNOWN.strip()), 5)
                     self.assertIn("The rest did not fit.", self.asked[1]["system_prompt"])
+                    self.assertTrue(reply["metrics"]["documentsCut"])
 
     def test_a_document_of_the_workspace_goes_along_too(self):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder, \

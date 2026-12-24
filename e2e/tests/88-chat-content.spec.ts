@@ -29,6 +29,7 @@ const LIMITS = [
   user("l2", "How many tides are there?"), reply("l2", "", { finishReason: "length", completionTokens: 4096 }, { reasoning: "The person asks about tides. There are two." }),
   user("l3", "What was my first question?"), reply("l3", "You asked about the tides.", { leftOutMessages: 4 }),
   user("l4", "Here is the whole logbook."), reply("l4", "It covers two years.", { promptTokens: 17608 }),
+  user("l5", "Compare it with the photo."), reply("l5", "The logbook does not say.", { leftOutPictures: 2, documentsCut: true }),
 ];
 
 const bubble = (page: Page, n: number) => page.locator(".message-bubble").nth(n);
@@ -95,6 +96,10 @@ for (const [name, viewport] of [["wide", { width: 1400, height: 900 }], ["narrow
       await expect(notes(page, 5)).toHaveText("The context is full, so the model did not get 4 earlier messages. A larger context or a new chat helps.");
       await expect(bubble(page, 5).locator("summary .perf-chip")).toHaveText("Context full");
       await expect(notes(page, 7)).toContainText("This was longer than the loaded context (17,608 of 8,192 tokens).");
+      await expect(notes(page, 9)).toHaveText([
+        "The model did not get 2 earlier pictures: they do not fit the context, or this model cannot see pictures.",
+        "The documents do not fit the context whole, so the model got only a part of them. A larger context helps.",
+      ]);
       expect(await sticksOut(page)).toEqual({ page: 0, wide: [] });
     });
   });

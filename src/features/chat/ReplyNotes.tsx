@@ -9,7 +9,7 @@ const CONTEXT_END = 16;
 export function replyNotes({ cut, metrics, text, reasoning }: ChatMessage, t: TFunction<"chat">, language: string): string[] {
   if (!metrics) return [];
   const written = (value: number) => value.toLocaleString(language);
-  const { promptTokens = 0, completionTokens = 0, leftOutMessages } = metrics;
+  const { promptTokens = 0, completionTokens = 0, leftOutMessages, leftOutPictures } = metrics;
   const context = metrics.contextTokens ?? 0;
   const longer = context > 0 && promptTokens > context;
   const notes: string[] = [];
@@ -44,6 +44,18 @@ export function replyNotes({ cut, metrics, text, reasoning }: ChatMessage, t: TF
       count: leftOutMessages,
       defaultValue: "{count, plural, one {The context is full, so the model did not get 1 earlier message. A larger context or a new chat helps.} other {The context is full, so the model did not get {total} earlier messages. A larger context or a new chat helps.}}",
       total: written(leftOutMessages),
+    }));
+  }
+  if (leftOutPictures) {
+    notes.push(t("chatContent.leftOutPictures", {
+      count: leftOutPictures,
+      defaultValue: "{count, plural, one {The model did not get 1 earlier picture: it does not fit the context, or this model cannot see pictures.} other {The model did not get {total} earlier pictures: they do not fit the context, or this model cannot see pictures.}}",
+      total: written(leftOutPictures),
+    }));
+  }
+  if (metrics.documentsCut) {
+    notes.push(t("chatContent.documentsCut", {
+      defaultValue: "The documents do not fit the context whole, so the model got only a part of them. A larger context helps.",
     }));
   }
   return notes;

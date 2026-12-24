@@ -17,7 +17,7 @@ from backend_service.inference._ended_engine import EngineLost, forget_ended_eng
 from backend_service.inference._reply_stop import stoppable
 from backend_service.inference._server_reply import CONNECTION_ERRORS
 from backend_service.state._helpers import _build_history_with_reasoning, _estimate_tokens, _history_token_budget
-from backend_service.state.chat_documents import with_less_of_the_documents
+from backend_service.state.chat_documents import documents_cut, with_less_of_the_documents
 
 
 class ReplyCount:
@@ -230,14 +230,15 @@ def with_unanswered_joined(messages: list[dict[str, Any]], prompt: str) -> tuple
 class SentThread:
     """What the model gets of a thread with a new message: as many of the newest ``messages`` as fit the context beside
     the prompts, the tools and the reply (``history``), and the message, with those before it that got no answer and fit
-    (``prompt``). The new message is never cut, and what is left out stays in the thread on screen, with their number
-    (``left_out``) in the reply's metrics."""
+    (``prompt``). The new message is never cut, and what is left out stays in the thread on screen; the reply's metrics
+    say how much that is (``note_in``)."""
 
     def __init__(self, messages: list[dict[str, Any]], prompt: str, *, context_tokens: int, max_tokens: int,
                  system_prompt: str | None, tool_tokens: int = 0) -> None:
         self._messages, self._new = messages, prompt
         self._max_tokens, self._system_prompt, self._tool_tokens = max_tokens, system_prompt, tool_tokens
         self._context_tokens = context_tokens
+        self._with_pictures = True
         self._document_tokens: int | None = None  # the most of the documents to send, once the engine refused more
         self._fit(context_tokens)
 
@@ -257,7 +258,8 @@ class SentThread:
                 waiting, prompt = more, joined
         left = room(prompt, self._max_tokens)
         window = _build_history_with_reasoning(
-            earlier, token_budget=left, reply_tokens=room(prompt, 0) - left,
+            earlier if self._with_pictures else [{**m, "pictures": None} for m in earlier],
+            token_budget=left, reply_tokens=room(prompt, 0) - left,
             # Don't replay prior <think> reasoning: upstream chat templates (Qwen3 / DeepSeek-R1) strip it, and
             # re-feeding it bloats the prompt every turn.
             preserve_reasoning=False)
@@ -265,12 +267,20 @@ class SentThread:
         # The same words sent again count once, and once is what the model gets.
         again = sum(a.get("role") == b.get("role") == "user" and a.get("text") == b.get("text")
                     for a, b in zip(earlier, earlier[1:]))
-        self.left_out = max(0, len(earlier) - again - len(window))  # messages of the thread the model does not get
+        # Messages of the thread that the model does not get, with one before the new one that does not fit beside it.
+        self.left_out = max(0, len(self._messages) - len(waiting) - again - len(window))
+        # And the pictures of ``with_last_pictures`` that it does not get.
+        self.left_out_pictures = sum(len(m["images"]) for m in self._messages if "pictures" in m) - sum(
+            len(m.get("images") or ()) for m in window) - sum(len(m.get("pictures") or ()) for m in waiting)
         self.history, self.prompt = with_unanswered_joined(window, prompt)
 
     def note_in(self, metrics: dict[str, Any]) -> None:
         if self.left_out:
             metrics["leftOutMessages"] = self.left_out
+        if self.left_out_pictures > 0:
+            metrics["leftOutPictures"] = self.left_out_pictures
+        if documents_cut(self._system_prompt):
+            metrics["documentsCut"] = True
 
     def cut(self, excess: int | None, since: list[dict[str, Any]] | None = None) -> bool:
         """Leave out more, for an engine that counted ``excess`` tokens more than its context holds: the estimate was
@@ -288,7 +298,7 @@ class SentThread:
         third = self._context_tokens // 3
         sent = sum(map(_estimate_tokens, texts)) + self._tool_tokens + added
         fits = third if excess is None else max(third, sent - 3 * excess)
-        self._messages = [{key: value for key, value in m.items() if key != "pictures"} for m in self._messages]
+        self._with_pictures = False
         less = with_less_of_the_documents(self._system_prompt, fits * 2 // 3)
         if less is not None:
             self._system_prompt, self._document_tokens = less, fits * 2 // 3

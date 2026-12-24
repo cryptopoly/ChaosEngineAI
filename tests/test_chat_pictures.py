@@ -6,6 +6,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+import os
 from unittest import mock
 
 from PIL import Image
@@ -22,11 +23,25 @@ def picture(colour="red", size=(8, 6), kind="PNG", **options) -> bytes:
     return out.getvalue()
 
 
+def picture_of(pixels: bytes, size) -> bytes:
+    out = io.BytesIO()
+    Image.frombytes("RGB", size, pixels).save(out, format="PNG")
+    return out.getvalue()
+
+
 def text(data: bytes) -> str:
     return base64.b64encode(data).decode()
 
 
+def opened(sent: str) -> Image.Image:
+    return Image.open(io.BytesIO(base64.b64decode(sent)))
+
+
 RED, BLUE = text(picture()), text(picture("blue"))
+_LYING = Image.Exif()
+_LYING[0x0112] = 6  # as a phone held upright saves it
+PHOTO = text(picture(size=(3000, 2000), kind="JPEG", exif=_LYING))
+DAMAGED = text(picture_of(os.urandom(12_288), (64, 64))[:5000])  # it begins as a picture and ends in the middle
 
 
 class _Pictures(_Attached):
@@ -81,10 +96,8 @@ class KeptTests(_Pictures):
                 self.assertEqual(self.get(chat, name, size=640).status_code, 200)
 
     def test_the_thread_gets_a_small_copy_the_right_way_up(self):
-        lying = Image.Exif()
-        lying[0x0112] = 6  # as a phone held upright saves it
         chat = self.new_chat()
-        self.ask("streamed", "What is this?", chat, images=[text(picture(size=(3000, 2000), kind="JPEG", exif=lying))])
+        self.ask("streamed", "What is this?", chat, images=[PHOTO])
         small = self.get(chat, self.thread(chat)[0]["images"][0], size=640)
         self.assertEqual(Image.open(io.BytesIO(small.content)).size, (427, 640))
 
@@ -110,6 +123,17 @@ class KeptTests(_Pictures):
             with self.subTest(name):
                 self.assertEqual(self.get(chat, name).status_code, 404)
         self.assertEqual(self.get(other, theirs, size=99999).status_code, 400)
+
+    def test_a_link_in_the_chats_folder_leads_nowhere(self):
+        chat = self.new_chat()
+        self.ask("streamed", "What is this?", chat, images=[RED])
+        outside, link = self.documents / "outside.png", f"picture-{'a' * 32}.png"
+        outside.write_bytes(picture())
+        try:
+            os.symlink(outside, self.documents / chat / link)
+        except OSError:
+            self.skipTest("this account may not make links")
+        self.assertEqual(self.get(chat, link).status_code, 404)
 
     def test_a_disk_that_takes_no_more_does_not_end_the_reply(self):
         chat = self.new_chat()
@@ -156,6 +180,15 @@ class SentAgainTests(_Pictures):
         del self.thread(chat)[-2:]
         self.ask("streamed", "And its size?", chat)
         self.assertEqual(self.sent, [None])
+
+    def test_the_same_picture_attached_again_after_a_failure_is_sent_once(self):
+        chat = self.new_chat()
+        self.runtime.fail_at = 0
+        self.ask("streamed", "What is this?", chat, images=[PHOTO])
+        self.runtime.fail_at = None
+        self.sent.clear()
+        self.ask("streamed", "What is this?", chat, images=[PHOTO])
+        self.assertEqual(self.sent, [[PHOTO]])
 
     def test_one_whose_file_is_gone_is_left_out_and_the_log_says_so(self):
         chat = self.new_chat()
@@ -208,16 +241,95 @@ class LaterQuestionTests(_Pictures):
                     self.assertEqual(self.pictures_of_history(), [None] * 6)
                     self.runtime.loaded_model.visionEnabled = True
 
+    def test_a_large_one_goes_with_it_as_a_smaller_copy_the_right_way_up(self):
+        """At its full size a photo is more than 10,000 tokens for some models, and each question reads it again."""
+        for way in WAYS:
+            for more in ({}, {"enableTools": True, "availableTools": ["calculator"]}):
+                with self.subTest(way, **more):
+                    chat = self.new_chat()
+                    self.sent.clear()
+                    self.ask(way, "What is this?", chat, images=[PHOTO])
+                    self.assertEqual(self.sent, [[PHOTO]])  # the question's own is as it was attached
+                    self.ask(way, "And its size?", chat, **more)
+                    [again] = self.pictures_of_history()[0]
+                    self.assertEqual((opened(again).size, opened(again).format), ((683, 1024), "JPEG"))
+                    self.sent.clear()
+                    question, reply = self.thread(chat)[:2]
+                    self.ask(way, "What is this?", chat, replaces=[question["id"], reply["id"]])
+                    self.assertEqual(self.sent, [[PHOTO]])
+
+    def test_the_smaller_copy_of_one_of_any_kind_shows_the_same(self):
+        clear = Image.new("RGBA", (2048, 1024), (250, 250, 250, 0))  # an engine sees a light ground there, not a black one
+        for name, image, kind in (("clear", clear, "PNG"), ("colours by number", clear.convert("RGB").quantize(), "GIF"),
+                                  ("grey", clear.convert("L"), "WEBP"), ("printed", clear.convert("RGB").convert("CMYK"), "JPEG")):
+            with self.subTest(name):
+                out = io.BytesIO()
+                image.save(out, format=kind)
+                chat = self.new_chat()
+                self.ask("streamed", "What is this?", chat, images=[text(out.getvalue())])
+                self.ask("streamed", "And its size?", chat)
+                again = opened(self.pictures_of_history()[0][0])
+                self.assertEqual((again.size, again.format), ((1024, 512), "JPEG"))
+                self.assertGreater(min(again.getpixel((5, 5))), 240)
+
+    def test_one_that_got_no_answer_goes_with_the_next_message_as_a_smaller_copy(self):
+        chat = self.new_chat()
+        self.runtime.fail_at = 0
+        self.ask("streamed", "What is this?", chat, images=[PHOTO])
+        self.runtime.fail_at = None
+        self.sent.clear()
+        reply, _why = self.ask("streamed", "And its size?", chat)
+        [[again]] = self.sent
+        self.assertEqual(opened(again).size, (683, 1024))
+        self.assertNotIn("leftOutPictures", reply["metrics"])
+
+    def test_one_that_cannot_be_read_is_left_out_and_the_reply_says_so(self):
+        chat = self.new_chat()
+        self.ask("streamed", "What is this?", chat, images=[DAMAGED, RED])
+        reply, why = self.ask("streamed", "And its size?", chat)
+        self.assertTrue(reply, why)
+        self.assertEqual(self.pictures_of_history(), [[RED], None])
+        self.assertEqual(reply["metrics"]["leftOutPictures"], 1)
+        self.assertTrue(any("was not sent to the model" in entry["message"] for entry in self.state.logs))
+
     def test_it_is_left_out_when_it_does_not_fit_and_its_message_is_not(self):
+        for way in WAYS:
+            with self.subTest(way):
+                chat = self.new_chat()
+                self.context = self.runtime.loaded_model.contextTokens = 8192
+                self.ask(way, "What is this?", chat, images=[RED])
+                self.context = self.runtime.loaded_model.contextTokens = 1500
+                reply, _why = self.ask(way, "And its size?", chat)
+                self.assertEqual([m["text"] for m in self.asked[-1]["history"]][0], "What is this?")
+                self.assertEqual(self.pictures_of_history(), [None, None])
+                self.assertEqual(reply["metrics"]["leftOutPictures"], 1)
+                self.context = self.runtime.loaded_model.contextTokens = 8192
+                reply, _why = self.ask(way, "And its colour?", chat)
+                self.assertEqual(self.pictures_of_history(), [[RED], None, None, None])
+                self.assertNotIn("leftOutPictures", reply["metrics"])
+
+    def test_the_reply_of_a_model_that_cannot_see_says_that_it_did_not_get_them(self):
+        for way in WAYS:
+            with self.subTest(way):
+                self.runtime.loaded_model.visionEnabled = True
+                chat = self.new_chat()
+                self.ask(way, "What are these?", chat, images=[RED, BLUE])
+                self.runtime.loaded_model.visionEnabled = False
+                reply, _why = self.ask(way, "Which is larger?", chat)
+                self.assertEqual(reply["metrics"]["leftOutPictures"], 2)
+                reply, _why = self.ask(way, "And this?", chat, images=[RED])  # the engine's note is about this one
+                self.assertNotIn("leftOutPictures", reply["metrics"])
+
+    def test_a_second_model_that_cannot_see_is_asked_with_them_so_that_its_answer_has_the_engines_note(self):
         chat = self.new_chat()
         self.ask("streamed", "What is this?", chat, images=[RED])
-        self.context = self.runtime.loaded_model.contextTokens = 1500
-        self.ask("streamed", "And its size?", chat)
-        self.assertEqual([m["text"] for m in self.asked[-1]["history"]][0], "What is this?")
-        self.assertEqual(self.pictures_of_history(), [None, None])
-        self.context = self.runtime.loaded_model.contextTokens = 8192
-        self.ask("streamed", "And its colour?", chat)
-        self.assertEqual(self.pictures_of_history(), [[RED], None, None, None])
+        self.runtime.loaded_model.visionEnabled = False
+        self.sent.clear()
+        self.client.post(f"/api/chat/sessions/{chat}/variants", json={
+            "messageIndex": 1, "modelRef": self.runtime.loaded_model.ref, "modelName": "Second", "source": "catalog",
+            "backend": "mock"})
+        self.client.post(f"/api/chat/sessions/{chat}/delve/1")
+        self.assertEqual(self.sent, [[RED], [RED]])
 
     def test_it_is_left_out_when_the_engine_finds_the_request_too_long(self):
         chat = self.new_chat()
@@ -233,6 +345,7 @@ class LaterQuestionTests(_Pictures):
         reply, why = self.ask("streamed", "And its size?", chat)
         self.assertTrue(reply, why)
         self.assertEqual(self.pictures_of_history(), [None, None])
+        self.assertEqual(reply["metrics"]["leftOutPictures"], 1)
 
     def test_a_second_model_gets_it_too(self):
         chat = self.new_chat()
@@ -247,13 +360,16 @@ class LaterQuestionTests(_Pictures):
 class ChatAndPictureTests(_Pictures):
     def test_it_goes_with_the_chat_and_a_fork_has_its_own(self):
         chat = self.new_chat()
-        self.ask("streamed", "What is this?", chat, images=[RED])
+        noise = picture_of(os.urandom(120_000), (200, 200))
+        self.ask("streamed", "What is this?", chat, images=[text(noise)])
         self.ask("streamed", "And this?", chat, images=[BLUE])
         first, second = self.thread(chat)[0]["images"][0], self.thread(chat)[2]["images"][0]
         fork = self.client.post(f"/api/chat/sessions/{chat}/fork", json={"forkAtMessageIndex": 1}).json()["session"]
         self.assertEqual((self.files(fork["id"]), fork["messages"][0]["images"]), ([first], [first]))
         rows = {row["id"]: row["bytes"] for row in self.client.get("/api/cleanup/items").json()["threads"]}
-        self.assertGreaterEqual(rows[chat], len(json.dumps(self.thread(chat))) + len(picture()) + len(picture("blue")))
+        self.assertGreater(rows[chat], len(noise))
+        self.assertGreater(len(noise), 100_000)
+        self.assertLess(len(json.dumps(self.thread(chat))), 50_000)
         self.assertEqual(self.client.delete(f"/api/chat/sessions/{chat}").status_code, 200)
         self.assertEqual(self.files(chat), [])
         self.assertEqual(self.get(chat, second).status_code, 404)
@@ -267,6 +383,21 @@ class ChatAndPictureTests(_Pictures):
         fork = self.client.post(f"/api/chat/sessions/{chat}/fork", json={"forkAtMessageIndex": 1}).json()["session"]
         self.assertEqual(fork["messages"][0]["images"], [])
         self.assertFalse((self.documents / fork["id"]).exists())
+
+    def test_undo_of_a_deleted_message_puts_back_its_names_and_never_the_picture_itself(self):
+        chat = self.new_chat()
+        self.ask("streamed", "What is this?", chat, images=[RED])
+        question = dict(self.thread(chat)[0])
+        for sent, kept in ((question["images"], question["images"]),
+                           ([f"data:image/png;base64,{RED}", *question["images"], "picture-0.png", 7], question["images"]),
+                           ([f"data:image/png;base64,{RED}"], None)):
+            with self.subTest(sent=str(sent)[:60]):
+                self.client.patch(f"/api/chat/sessions/{chat}", json={"deleteMessage": question["id"]})
+                answer = self.client.patch(f"/api/chat/sessions/{chat}", json={
+                    "restoreMessage": {"message": {**question, "images": sent}, "before": []}})
+                self.assertEqual(answer.status_code, 200, answer.text)
+                self.assertEqual(self.thread(chat)[0].get("images"), kept)
+                self.assertNotIn(RED[:60], self.sessions_path.read_text("utf-8"))
 
     def test_the_poll_and_the_list_do_not_carry_it(self):
         chat = self.new_chat()

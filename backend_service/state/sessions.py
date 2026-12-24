@@ -463,7 +463,7 @@ def add_message_variant(
         prompt = str(user_msg.get("text") or "")
         from_documents, _places = documents_for(state, session_id, prompt, loaded.contextTokens)
         system_prompt = f"{from_documents}\n\n{_compose_chat_system_prompt(None)}".strip()
-        pictures = (read_pictures(state, session_id, user_msg) if loaded.visionEnabled else None) or None
+        pictures = read_pictures(state, session_id, user_msg) or None
         earlier = with_last_pictures(state, session_id, earlier, loaded, pictures)
         sent = SentThread(earlier, prompt, context_tokens=loaded.contextTokens, max_tokens=max_tokens,
                           system_prompt=system_prompt)
@@ -530,7 +530,7 @@ def delve_message(
         from_documents, _places = documents_for(
             state, session_id, str(user_msg.get("text") or ""), loaded.contextTokens)
         critique_system = f"{from_documents}\n\n{critique_system}".strip()
-        pictures = (read_pictures(state, session_id, user_msg) if loaded.visionEnabled else None) or None
+        pictures = read_pictures(state, session_id, user_msg) or None
         earlier = with_last_pictures(state, session_id, earlier, loaded, pictures)
         sent = SentThread(
             [*earlier, user_msg, answer],

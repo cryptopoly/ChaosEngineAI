@@ -50,13 +50,16 @@ To answer one turn with another loaded model, use **Send next via** beside the m
 
 ## Documents and pictures
 
-The model knows which documents are attached to the chat, so you can ask for a summary without naming one. A small
-document goes along whole. Of a larger one the model gets its beginning and the passages that fit your question, as much
-as the context holds. A document without text, such as a scan, is refused: there is nothing in it to read.
+The model knows which documents are attached to the chat, so you can ask for a summary without naming one. Documents
+that take up to two thirds of the context go along whole. Of longer ones the model gets the beginning and the passages
+that fit your question, as much as that holds, and the reply says so. Load the model with a larger **Context** to give it
+more. A document without text, such as a scan, is refused: there is nothing in it to read.
 
 A picture shows small in its message. Click it to see it large. Your next questions go with the pictures you sent last, so
-you can keep asking about them. Older pictures say that the model no longer sees them: attach one again to ask about it.
-**Retry** sends the picture of a message again.
+you can keep asking about them: as copies of at most 1,024 pixels a side, so that they do not take long to read each
+time. Attach a picture again to ask about something small in it. When the pictures do not fit the context, or the model
+loaded by then cannot see pictures, the reply says that it did not get them. Older pictures say that the model no longer
+sees them: attach one again to ask about it. **Retry** sends the picture of a message again, in full size.
 
 Both are kept with the chat: a fork gets its own copies, and deleting the chat deletes them.
 

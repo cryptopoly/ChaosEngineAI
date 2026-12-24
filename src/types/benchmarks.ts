@@ -64,6 +64,10 @@ export interface GenerationMetrics {
   contextTokens?: number | null;
   /** Messages of the thread that no longer fit the context, so the model did not get them. */
   leftOutMessages?: number | null;
+  /** Pictures of an earlier message that did not go along with this question. */
+  leftOutPictures?: number | null;
+  /** The attached documents did not fit whole, so the model got a part of them. */
+  documentsCut?: boolean | null;
   generatedAt?: string | null;
 }
 

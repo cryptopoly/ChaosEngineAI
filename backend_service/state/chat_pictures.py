@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import io
 import re
 import shutil
 import uuid
@@ -21,6 +22,7 @@ PICTURE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif",
 _BEGINS = {b"\x89PNG\r\n\x1a\n": ".png", b"\xff\xd8\xff": ".jpg", b"GIF8": ".gif", b"BM": ".bmp"}
 _NAME = re.compile(r"picture-[0-9a-f]{32}\.(?:png|jpg|gif|webp|bmp)")
 MAX_BYTES = 10 * 1024 * 1024  # as the page allows
+_AGAIN_SIDE = 1024  # the longest side of a picture that goes along with a later message
 
 
 def _decoded(picture: str) -> tuple[bytes, str]:
@@ -103,18 +105,51 @@ def read_pictures(state: Any, session_id: str, *messages: dict[str, Any]) -> lis
     return pictures
 
 
+def _smaller(picture: str) -> str:
+    """``picture`` with at most ``_AGAIN_SIDE`` pixels a side. The copy is a JPEG, which every engine reads. What is clear
+    in the picture gets the colour stored there, as in the engines, which do not know clear either."""
+    from PIL import Image, ImageOps  # lazy: only for a chat with pictures
+
+    with Image.open(io.BytesIO(base64.b64decode(picture))) as opened:
+        fits = max(opened.size) <= _AGAIN_SIDE
+        opened.draft(None, (2 * _AGAIN_SIDE, 2 * _AGAIN_SIDE))  # a JPEG need not be read at its full size
+        opened.load()
+        if fits:
+            return picture
+        small = ImageOps.exif_transpose(opened).convert("RGB")
+        small.thumbnail((_AGAIN_SIDE, _AGAIN_SIDE))
+        out = io.BytesIO()
+        small.save(out, format="JPEG", quality=90)
+        return base64.b64encode(out.getvalue()).decode("ascii")
+
+
+def earlier_pictures(state: Any, session_id: str, messages: list[dict[str, Any]], *, new: list[str] = ()) -> list[str]:
+    """The pictures of messages sent before, but for those that the ``new`` one has too, each as a smaller copy: in some
+    models a photo at its full size is more than 10,000 tokens, which every later question would read again. One that
+    cannot be read is left out, so that it does not end every later reply too."""
+    pictures = []
+    for picture in read_pictures(state, session_id, *messages):
+        if picture in new:
+            continue
+        try:
+            pictures.append(_smaller(picture))
+        except Exception as exc:  # noqa: BLE001 - Pillow raises many types on a damaged file
+            state.add_log("chat", "warning", f"A picture of a message was not sent to the model: {exc}")
+    return pictures
+
+
 def with_last_pictures(state: Any, session_id: str, messages: list[dict[str, Any]], loaded: Any,
                        new: list[str] | None) -> list[dict[str, Any]]:
-    """``messages`` with the pictures in the last one that has some (``pictures``), so that a question about them can
-    follow. Not when the ``new`` message has its own: some models take one picture only, and an engine that keeps no
-    pictures reads them all again for every question."""
-    if new or not loaded.visionEnabled:
+    """``messages`` with the pictures in the last one that has some (``pictures``: none for a model that cannot see), so
+    that a question about them can follow. Not when the ``new`` message has its own: some models take one picture only,
+    and an engine that keeps no pictures reads them all again for every question."""
+    if new:
         return messages
     at = next((n for n in range(len(messages) - 1, -1, -1) if messages[n].get("images")), None)
     if at is None:
         return messages
-    shown = {**messages[at], "pictures": read_pictures(state, session_id, messages[at])}
-    return [*messages[:at], shown, *messages[at + 1:]]
+    pictures = earlier_pictures(state, session_id, [messages[at]]) if loaded.visionEnabled else []
+    return [*messages[:at], {**messages[at], "pictures": pictures}, *messages[at + 1:]]
 
 
 def copy_pictures(state: Any, from_id: str, to_id: str, messages: list[dict[str, Any]]) -> None:

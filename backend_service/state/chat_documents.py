@@ -1,5 +1,5 @@
-"""What the documents attached to a chat give the model with a message: always their names, a small one whole, and of a
-larger one its beginning and the passages that share words with the message."""
+"""What the documents attached to a chat give the model with a message: always their names, and all of their text when it
+fits. Of more than that their beginning and the passages that share words with the message."""
 
 from __future__ import annotations
 
@@ -9,11 +9,9 @@ from typing import Any
 
 from backend_service.state._helpers import _MIN_PART_TOKENS, _estimate_tokens
 
-# Documents that together take no more than this (about six pages) go along whole, and as much of larger ones goes
-# along beside what was found in them. The same text at the same place in each request is read by the engine only once.
-_SMALL_TOKENS = 6_000
 _BEGIN, _END = "\n--- DOCUMENT CONTEXT ---\n", "\n--- END CONTEXT ---"
 _CUT = "\n[…]\n[The rest did not fit.]"
+_PART = ", only its beginning, the rest does not fit"
 
 
 @dataclass
@@ -92,27 +90,26 @@ def _names(documents: list[AttachedDocument], tokens: int) -> str:
 
 def documents_for(state: Any, session_id: str, prompt: str, context_tokens: int) -> tuple[str, list[dict[str, Any]]]:
     """What goes before the system prompt, and where it stands in the documents. It takes at most two thirds of the
-    context. The search finds only passages that share a word with the message, so a general question ("Summarise
-    this", or one in another language) finds nothing, or a passage that has just the word "document": the beginning
-    goes along in both cases, as far as it fits when there is nothing else."""
+    context, and documents that fit in that go along whole. The search finds only passages that share a word with the
+    message, so a general question ("Summarise this", or one in another language) finds nothing, or a passage that has
+    just the word "document". So of longer documents the beginning always goes along, as far as the passages leave room;
+    it stands first, because the engine reads the same text at the same place of the next request only once."""
     documents = attached_documents(state, session_id)
     readable = [doc for doc in documents if doc.text]
     named = _names(documents, context_tokens // 8) if documents else ""
     room = context_tokens * 2 // 3 - _estimate_tokens(named)
     total = sum(_estimate_tokens(doc.text) for doc in readable)
-    small = min(_SMALL_TOKENS, context_tokens // 2)
-    whole = 0 < total <= small
-    beside = min(total, small // 2)  # of the beginnings, next to what the search found
-    for passages in (5, 2, 1):  # fewer when they would take more than there is room for
+    whole = 0 < total <= room
+    for passages in (5, 2, 1):  # fewer when they would leave the beginning less than half of the room
         found, citations = state._retrieve_session_context(session_id, prompt, passages)  # noqa: SLF001
-        if whole or _estimate_tokens(found) <= room - beside:
+        if whole or _estimate_tokens(found) <= room - min(total, room // 2):
             break
     if whole:
         given, found = {doc.id: doc.text for doc in readable}, ""
     else:
-        given = _beginnings(readable, max(0, min(beside, room - _estimate_tokens(found))) if found else room)
-    parts = [f'File "{doc.name}"' + ("" if given[doc.id] == doc.text else ", only its beginning, the rest does not fit")
-             + f":\n{given[doc.id]}" for doc in readable if doc.id in given]
+        given = _beginnings(readable, max(0, room - _estimate_tokens(found)))
+    parts = [f'File "{doc.name}"{"" if given[doc.id] == doc.text else _PART}:\n{given[doc.id]}'
+             for doc in readable if doc.id in given]
     if found:
         parts.append(f"Passages of the user's files that have words of the message:\n{found}" if parts else found)
     cited = {citation.get("docId") for citation in citations}
@@ -123,6 +120,12 @@ def documents_for(state: Any, session_id: str, prompt: str, context_tokens: int)
     about = ("Below is what you can read of them. Use it to answer when it is relevant. Where only the beginning of a file "
              "is given and the question is about all of it, say so in your answer.")
     return f"{named} {about}\n".lstrip() + _BEGIN + "\n\n---\n\n".join(parts) + _END, citations
+
+
+def documents_cut(system_prompt: str | None) -> bool:
+    """Whether the model gets only a part of the documents in ``system_prompt``."""
+    text = (system_prompt or "").partition(_BEGIN)[2]
+    return f"{_PART}:\n" in text or f"{_CUT}{_END}" in text
 
 
 def with_less_of_the_documents(system_prompt: str | None, tokens: int) -> str | None:

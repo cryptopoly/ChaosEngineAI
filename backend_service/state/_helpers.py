@@ -98,7 +98,8 @@ def _estimate_tokens(text: str) -> int:
 
 # What a chat template puts around each message: its role and where it begins and ends.
 _MESSAGE_TOKENS = 5
-# A picture: a few hundred in most vision models, some thousands of a large one in others.
+# A picture of an earlier message, which goes along as a copy of at most 1,024 pixels a side (``chat_pictures``): a few
+# hundred in most vision models, about as many as this in those that count by its size.
 _PICTURE_TOKENS = 1024
 # Less than this of a reply says nothing.
 _MIN_PART_TOKENS = 40

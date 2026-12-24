@@ -248,6 +248,8 @@
     "pictureLarge": "Ver la imagen {n} en grande",
     "pictureUnseen": "{count, plural, one {El modelo ya no ve esta imagen. Adjúntala de nuevo para preguntar sobre ella.} other {El modelo ya no ve estas imágenes. Adjúntalas de nuevo para preguntar sobre ellas.}}",
     "leftOut": "{count, plural, one {El contexto está lleno y el modelo no recibió 1 mensaje anterior. Ayuda un contexto mayor o un chat nuevo.} other {El contexto está lleno y el modelo no recibió {total} mensajes anteriores. Ayuda un contexto mayor o un chat nuevo.}}",
+    "leftOutPictures": "{count, plural, one {El modelo no recibió 1 imagen anterior: no cabe en el contexto, o este modelo no puede ver imágenes.} other {El modelo no recibió {total} imágenes anteriores: no caben en el contexto, o este modelo no puede ver imágenes.}}",
+    "documentsCut": "Los documentos no caben enteros en el contexto y el modelo solo recibió una parte. Ayuda un contexto mayor.",
     "longerThanContext": "Esto era más largo que el contexto cargado ({used} de {total} tokens). Usa más memoria de la prevista y a la respuesta le pueden faltar partes. Ayuda un contexto mayor.",
     "cutAtLimit": "Cortada en el límite de {total} tokens. Sube «Tokens máx.» para respuestas más largas.",
     "cutThinking": "Sin respuesta: el razonamiento agotó el límite de {total} tokens. Sube «Tokens máx.» o desactiva el razonamiento.",

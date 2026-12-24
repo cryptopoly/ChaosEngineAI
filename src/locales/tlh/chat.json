@@ -248,6 +248,8 @@
     "pictureLarge": null,
     "pictureUnseen": null,
     "leftOut": null,
+    "leftOutPictures": null,
+    "documentsCut": null,
     "longerThanContext": null,
     "cutAtLimit": null,
     "cutThinking": null,

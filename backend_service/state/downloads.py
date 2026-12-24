@@ -45,6 +45,7 @@ from fastapi import HTTPException
 
 from backend_service.helpers import download_retry, download_space, hub_selection, model_move
 from backend_service.helpers.formatting import _bytes_to_gb
+from backend_service.helpers.hf_cache_paths import removable_repo_dir
 from backend_service.helpers.huggingface import (
     _HF_REPO_PATTERN,
     _hf_repo_cache_dir,
@@ -761,6 +762,13 @@ def stop_downloads(state: ChaosEngineState) -> None:
         stop_process(process, wait_s=2.0, after_kill_s=1.0)
 
 
+def _removable_dir(repo: str) -> Path:
+    try:
+        return removable_repo_dir(_hf_repo_cache_dir(repo))
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from None
+
+
 def delete_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
     if not _HF_REPO_PATTERN.match(repo):
         raise HTTPException(
@@ -768,7 +776,7 @@ def delete_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
             detail="Invalid repo format. Expected 'owner/model-name'.",
         )
 
-    repo_cache_dir = _hf_repo_cache_dir(repo)
+    repo_cache_dir = _removable_dir(repo)
     with state._lock:
         current = state._downloads.get(repo)
         process = state._download_processes.get(repo)
@@ -829,7 +837,7 @@ def delete_model_file(state: ChaosEngineState, repo: str, model_file: str) -> di
         # A download that names no file shows on every row of the repo, so it is this row's as well.
         return record is not None and record.get("file") in (None, model_file)
 
-    repo_cache_dir = _hf_repo_cache_dir(repo)
+    repo_cache_dir = _removable_dir(repo)
     process = None
     with state._lock:
         current = state._downloads.get(repo)

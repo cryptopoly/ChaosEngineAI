@@ -141,6 +141,23 @@ def _hf_repo_cache_dir(repo_id: str) -> Path:
     return main
 
 
+def removable_repo_dir(repo_dir: Path) -> Path:
+    """``repo_dir`` resolved, once it is proved to be one repo's own folder, directly in a model folder of this app.
+
+    Everything that removes a repo asks here first. ``ValueError`` for a link (what it leads to is not ours to delete),
+    for a model folder itself, and for any other place.
+    """
+    real = repo_dir.resolve()
+    roots = {os.path.normcase(root.resolve()) for root in [_hf_hub_cache_root(), *extra_hub_roots()]}
+    is_link = os.path.normcase(real) != os.path.normcase(repo_dir.parent.resolve() / repo_dir.name)
+    if is_link or os.path.normcase(real.parent) not in roots or not real.name.startswith("models--"):
+        raise ValueError(
+            f"{repo_dir} {'is a link to another folder' if is_link else 'is not a folder of one model'}, so the app does "
+            "not delete it. Delete it in your file manager."
+        )
+    return real
+
+
 def hub_cache_kwargs(repo_id: str, filename: str | None = None) -> dict[str, str]:
     """``cache_dir`` for a huggingface_hub or diffusers call by repo id; empty when the main cache is the one.
 
@@ -209,6 +226,11 @@ def _incomplete_sizes(cache_dir: Path) -> tuple[int, int]:
     return every, sum(largest.values())
 
 
+def holds_its_own(repo_dir: Path, folder: Path) -> bool:
+    """Whether ``folder`` really lies in ``repo_dir``: a link in it may lead to files that are not the repo's."""
+    return folder.resolve().is_relative_to(repo_dir.resolve())
+
+
 PARTIAL_QUIET_SECONDS = 60.0
 
 
@@ -220,6 +242,8 @@ def prune_stale_partials(cache_dir: Path) -> int:
     (FU-275). A partial written to in the last minute is left alone: another download may still hold it
     open, and POSIX lets an open file be unlinked (FU-495).
     """
+    if not holds_its_own(cache_dir, cache_dir / "blobs"):
+        return 0
     groups: dict[str, list[tuple[int, Path]]] = {}
     cutoff = time.time() - PARTIAL_QUIET_SECONDS
     try:

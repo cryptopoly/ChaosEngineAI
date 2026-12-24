@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.atomic_file import write_atomic
-from backend_service.helpers.hf_cache_paths import _hf_repo_cache_dir
+from backend_service.helpers.hf_cache_paths import _hf_repo_cache_dir, holds_its_own, removable_repo_dir
 
 NOTE_NAME = "chaosengine-selection.json"
 # What the Hub library fetches per file without Xet, which the app's downloads switch off (its MAX_HTTP_DOWNLOAD_SIZE).
@@ -238,7 +238,7 @@ def discard_model_file(repo: str, model_file: str, *, partials: bool) -> bool:
     if note is not None and note["file"] == model_file:
         forget(repo)
     if read_note(repo_dir) is None and not any(others_in(repo_dir, model_file)) and not any((repo_dir / "blobs").glob("*.incomplete")):
-        shutil.rmtree(repo_dir, ignore_errors=True)  # only a README is left: the other model's download never began
+        shutil.rmtree(removable_repo_dir(repo_dir), ignore_errors=True)  # only a README is left: the other model's download never began
     return removed
 
 
@@ -253,7 +253,7 @@ def _remove_files(repo_dir: Path, names: list[str]) -> bool:
     for snapshot in snapshots:
         for name in names:
             path = snapshot / name
-            if path.is_symlink() or path.is_file():
+            if (path.is_symlink() or path.is_file()) and holds_its_own(repo_dir, path.parent):
                 removed = True
                 if path.is_symlink():
                     doomed.append(path.resolve())
@@ -268,5 +268,7 @@ def _remove_files(repo_dir: Path, names: list[str]) -> bool:
 
 
 def _remove_partials(repo_dir: Path) -> None:
+    if not holds_its_own(repo_dir, repo_dir / "blobs"):
+        return
     for partial in (repo_dir / "blobs").glob("*.incomplete"):
         partial.unlink(missing_ok=True)

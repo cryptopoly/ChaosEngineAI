@@ -37,7 +37,7 @@ class ImageRuntimeStatus:
     missingDependencies: list[str] = field(default_factory=list)
     loadedModelRepo: str | None = None
     # Total memory available to the inference device, in GB. Populated via
-    # ``backend_service.helpers.gpu.get_device_vram_total_gb`` — NVIDIA VRAM
+    # ``backend_service.helpers.hardware_class.run_memory_gb`` — NVIDIA VRAM
     # from nvidia-smi on CUDA, unified memory from sysctl on Apple Silicon,
     # system RAM on CPU Linux/Windows. Used by the frontend image-safety
     # heuristic (``assessImageGenerationSafety``) to scale its memory-

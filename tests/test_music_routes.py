@@ -203,7 +203,7 @@ class MusicRouteTests(_RouteBox):
                 if queue["waiting"]:
                     break
                 time.sleep(0.05)
-            self.assertEqual(queue, {"waiting": True, "position": 1, "agentAhead": True})
+            self.assertEqual(queue, {"waiting": True, "position": 1, "agentAhead": True, "runId": None})
             self.assertTrue(self.client.post("/api/music/cancel").json()["cancelled"])
             thread.join(timeout=10)
         finally:

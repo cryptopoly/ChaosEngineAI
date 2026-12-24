@@ -344,8 +344,8 @@ class ModelMemoryTests(unittest.TestCase):
                     shown = fit.variant_fit(row, kind, pc)["needGb"]
                     if shown is not None:
                         self.assertEqual(round(model_memory_gb(row), 1), shown, row["id"])
-            dev = next(v for f in IMAGE_MODEL_FAMILIES for v in f["variants"] if v["id"] == "black-forest-labs/FLUX.1-dev-gguf-q4ks")
-            self.assertEqual(model_memory_gb(dev), 31.1)
+            dev = next(v for f in IMAGE_MODEL_FAMILIES for v in f["variants"] if v["id"] == "stabilityai/stable-diffusion-3.5-medium")
+            self.assertEqual(model_memory_gb(dev), 34.5)
             refused = gate_image_generation(20.0, 40.0, **render_need.image_terms(dev, 1024, 1024))
             self.assertIsNone(gate_image_generation(36.0, 40.0, **render_need.image_terms(dev, 1024, 1024)))
         self.assertEqual(refused["code"], "memory_gate_image_model_too_large")
@@ -598,10 +598,10 @@ class WhatIsLoadedTests(unittest.TestCase):
         return asked.call_args
 
     def test_another_build_of_the_loaded_repository_is_loaded_anew(self):
-        q4, q8, lora = f"{self.FLUX}-gguf-q4ks", f"{self.FLUX}-gguf-q8", f"{self.FLUX}-turbo-alpha"
+        lora, other_lora = f"{self.FLUX}-turbo-alpha", f"{self.FLUX}-hyper-sd-8step"
         wan_q4, causvid = "city96/Wan2.1-T2V-14B-gguf-q4km", f"{self.WAN}-causvid"
         for kind, held, asked in (
-            ("image", q4, self.FLUX), ("image", self.FLUX, q4), ("image", q4, q8), ("image", self.FLUX, lora),
+            ("image", lora, self.FLUX), ("image", self.FLUX, lora), ("image", lora, other_lora),
             ("image", self.FLUX, f"{self.FLUX}-nunchaku-int4"), ("image", self.FLUX, f"{self.FLUX}-mflux"),
             ("video", wan_q4, self.WAN), ("video", self.WAN, causvid), ("video", f"{self.LTX}~nf4", self.LTX),
         ):
@@ -616,10 +616,10 @@ class WhatIsLoadedTests(unittest.TestCase):
 
     def test_the_memory_given_back_is_that_of_the_build_that_is_loaded(self):
         """At most what its own row takes, not what the first row of the repository takes."""
-        q4 = self.rows["image"][f"{self.FLUX}-gguf-q4ks"]
+        lora = self.rows["image"][f"{self.FLUX}-turbo-alpha"]
         other = self.rows["image"]["stabilityai/stable-diffusion-xl-base-1.0"]
-        runtime = self._holding("image", q4, self._request("image", q4["id"], previewVae=True))
-        with mock.patch("backend_service.helpers.memory_gate.model_memory_gb", side_effect=lambda row: 7.0 if row is q4 else 25.0):
+        runtime = self._holding("image", lora, self._request("image", lora["id"], previewVae=True))
+        with mock.patch("backend_service.helpers.memory_gate.model_memory_gb", side_effect=lambda row: 7.0 if row is lora else 25.0):
             call = self._asked("image", runtime, other, self._request("image", other["id"]), free_gb=10.0)
         self.assertEqual(call.args[0], 17.0)
 

@@ -79,6 +79,10 @@ You are responsible for rights in lyrics you type. Describe a sound instead of n
 - Progress phases: load, encode, compose (8 real diffusion steps), decode, save. `GET /api/music/progress`.
 - Cancel (`POST /api/music/cancel`) stops the diffusion within about a second; during the audio decode, which has
   no hook, the worker is stopped after 3 s and the next track starts it again.
+- A generate call may carry a `runId` of the caller's own (up to 64 characters). Cancel with the same `runId` in its
+  body stops that run and no other, running or waiting; without one it stops the run that is being made. The progress
+  answer names both: `runId` for the run being made and `queue.runId` for the one that waits. Images
+  (`/api/images/...`) and clips (`/api/video/...`) work the same way.
 - The memory gate asks for 23 GB free before a generation (8 GB when the model is already loaded) and says what to
   unload. An idle music worker is stopped when an image or video job needs the memory, and after 10 minutes unused
   (`POST /api/music/settings` with `idleUnloadMinutes`). `POST /api/music/unload` frees it at once; while a track

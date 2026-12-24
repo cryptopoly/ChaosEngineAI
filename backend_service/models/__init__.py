@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -444,6 +444,18 @@ class DownloadModelRequest(BaseModel):
     file: str | None = Field(default=None, min_length=1, max_length=512)
 
 
+# The id a Studio page gives to a run it starts. Cancel with the same id stops that run and no other, and the progress
+# answers name the run that is being made and the one that waits (``helpers.job_queue``).
+RunId = Annotated[str, Field(min_length=1, max_length=64)]
+
+
+class RunCancelRequest(BaseModel):
+    """The body of the Studios' cancel calls. Without an id the run of that Studio that is being made stops, or when
+    there is none the ones that wait."""
+
+    runId: RunId | None = None
+
+
 class ImageGenerationRequest(BaseModel):
     modelId: str = Field(min_length=1, max_length=256)
     prompt: str = Field(min_length=1, max_length=4000)
@@ -495,6 +507,7 @@ class ImageGenerationRequest(BaseModel):
     # The person's "Run anyway" for this one run: the memory gate then lets it start although its estimate is above the
     # free memory (``helpers.memory_gate``). It lifts no other check.
     runAnyway: bool = Field(default=False)
+    runId: RunId | None = None
 
 
 class ImageRuntimePreloadRequest(BaseModel):
@@ -601,6 +614,7 @@ class VideoGenerationRequest(BaseModel):
     # Takes of a lip-sync shot, each with its own seed; the sync score keeps one (D-110). None: 3 for a sung vocal,
     # 1 for speech; 4 is the best-quality setting.
     lipSyncTakes: int | None = Field(default=None, ge=1, le=4)
+    runId: RunId | None = None
     # Seconds at the clip's end the film cuts off again (a Storyboard shot's room after its phrase, FU-609): made and
     # scored for sync, never counted against a take's mouth or head. 0: the runtime adds its own room when the vocal
     # ends on a syllable (`lipsync_room`) and cuts it off the finished clip.

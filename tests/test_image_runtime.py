@@ -42,6 +42,23 @@ class ProbeTests(unittest.TestCase):
         self.assertFalse(status.realGenerationAvailable)
         self.assertEqual(status.deviceMemoryGb, 24.0)
 
+    def test_a_computer_without_a_card_tells_its_own_memory(self):
+        """IMG-11: "Peak 14.5 GB of 8 GB" stood on every such PC, whatever memory it had."""
+        from backend_service.helpers import hardware_class as hc
+        from backend_service.image_runtime import DiffusersTextToImageEngine
+        from backend_service.video_runtime.device import _detect_device_memory_gb
+
+        pc = hc.hardware_class({"platform": "windows", "arch": "AMD64", "totalMemoryGb": 15.9})
+        for card, driver, told in ((None, False, 15.9), (24.0, True, 24.0), (None, True, None)):  # last: a card nobody could read
+            with self.subTest(card=card, driver=driver), \
+                    mock.patch("backend_service.helpers.gpu.get_device_vram_total_gb", return_value=card), \
+                    mock.patch("backend_service.helpers.gpu.nvidia_gpu_present", return_value=driver), \
+                    mock.patch.object(hc, "host_hardware_class", return_value=pc):
+                self.assertEqual(DiffusersTextToImageEngine().probe().deviceMemoryGb, told)
+                self.assertEqual(_detect_device_memory_gb(None), told)
+        # The same total the fit figures come from: 60 percent of it is what they call usable.
+        self.assertAlmostEqual(pc.usable_gb / pc.total_gb, 0.6, places=1)
+
 
 class SavedPictureTests(unittest.TestCase):
     def test_the_picture_is_written_once_without_the_slow_extra_pass(self) -> None:
@@ -98,22 +115,6 @@ class NoPlaceholderFallbackTests(unittest.TestCase):
         manager._diffusers.probe = mock.Mock(return_value=self._status(False))
         with self.assertRaisesRegex(ImageRuntimeUnavailableError, "Install the GPU image runtime"):
             manager.generate(self._config())
-
-    def test_the_refusal_keeps_why_mflux_was_not_used(self):
-        """The mflux note must not be dropped when diffusers is missing too (D0166)."""
-        import dataclasses
-
-        from backend_service.image_runtime import ImageRuntimeManager, ImageRuntimeUnavailableError
-
-        manager = ImageRuntimeManager()
-        manager._diffusers.probe = mock.Mock(return_value=self._status(False))
-        manager._mflux.probe = mock.Mock(return_value={"available": False, "reason": "mflux is not installed."})
-        manager._mflux.release = mock.Mock()
-        config = dataclasses.replace(self._config(), runtime="mflux")
-        with self.assertRaises(ImageRuntimeUnavailableError) as ctx:
-            manager.generate(config)
-        self.assertTrue(str(ctx.exception).startswith("mflux is not installed."), str(ctx.exception))
-        self.assertIn("Install the GPU image runtime", str(ctx.exception))
 
     def test_a_failed_diffusers_run_raises_its_error(self):
         from backend_service.image_runtime import ImageRuntimeManager

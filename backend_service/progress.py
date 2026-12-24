@@ -135,6 +135,11 @@ class ProgressTracker:
             # who cancelled yesterday's gen would have today's first click
             # abort before it started.
             self._cancel_event.clear()
+        # Cancel may have come while the run was still freeing memory: it counts, whatever ``clear`` just dropped.
+        from backend_service.helpers.job_queue import HEAVY_JOBS
+
+        if HEAVY_JOBS.stop_wanted(self._kind):
+            self._cancel_event.set()
 
     def set_phase(self, phase: str, message: str = "") -> None:
         """Move into a new phase. Resets ``step`` so per-phase progress is

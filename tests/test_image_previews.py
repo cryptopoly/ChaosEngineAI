@@ -261,13 +261,34 @@ class PictureAddressTests(unittest.TestCase):
         self.sidecar("img-1", imagePath="C:\\Users\\x\\outputs\\2026-12-01\\img-1.png")
         self.assertEqual(self.get("img-1/file").content, Path(saved["imagePath"]).read_bytes())
 
-    def test_a_missing_file_shows_the_drawing_and_is_not_kept(self):
+    def test_a_missing_file_is_told_as_gone_and_nothing_is_drawn_for_it(self):
+        """The drawing that used to come looked like a result (IMG-13)."""
         Path(self.save()["imagePath"]).unlink()
-        response = self.get("img-1/preview")
-        self.assertEqual((response.status_code, response.headers["content-type"].split(";")[0]), (200, "image/svg+xml"))
-        self.assertIn("a pier", response.text)
-        self.assertEqual(response.headers["cache-control"], "no-store")
-        self.assertEqual(self.get("img-1/file").status_code, 410)
+        for part in ("preview", "file"):
+            response = self.get(f"img-1/{part}")
+            self.assertEqual(response.status_code, 410)
+            self.assertIn("missing from disk", response.json()["detail"])
+        self.sidecar("img-1", imagePath="")
+        self.assertEqual(self.get("img-1/preview").status_code, 404)
+
+    def test_a_picture_that_cannot_be_deleted_says_so_and_stays_whole(self):
+        saved = self.save()
+        real = Path.unlink
+
+        def in_use(path, *args, **kwargs):
+            if path.suffix == ".png":
+                raise PermissionError(13, "The file is used by another program")
+            real(path, *args, **kwargs)
+
+        with mock.patch.object(Path, "unlink", in_use), mock.patch("backend_service.helpers.atomic_file._BUSY_WAIT_S", 0):
+            answer = self.client.delete("/api/images/outputs/img-1", headers=self.auth)
+        self.assertEqual(answer.status_code, 409, answer.text)
+        self.assertIn("could not be deleted (The file is used by another program)", answer.json()["detail"]["message"])
+        self.assertTrue(Path(saved["imagePath"]).exists())
+        self.assertEqual(len(self.client.get("/api/images/outputs", headers=self.auth).json()["outputs"]), 1)
+        self.assertEqual(self.get("img-1/preview").status_code, 200)
+        self.assertEqual(self.client.delete("/api/images/outputs/img-1", headers=self.auth).json(), {"deleted": "img-1"})
+        self.assertEqual(list(self.outputs.rglob("img-1.*")), [])
 
     def test_a_damaged_file_says_so(self):
         Path(self.save()["imagePath"]).write_bytes(b"not a picture")

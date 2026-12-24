@@ -7,7 +7,7 @@ import math
 import unittest
 from pathlib import Path
 
-from backend_service.helpers.time_estimate import scaled_seconds, variant_seconds
+from backend_service.helpers.time_estimate import catalog_seconds_for_host, scaled_seconds, variant_seconds
 
 CASES = json.loads((Path(__file__).parent / "fixtures" / "time_estimate_cases.json").read_text())["cases"]
 REF = {"width": 1024, "height": 1024, "frames": 1, "steps": 8}
@@ -124,10 +124,11 @@ class CatalogRefTest(unittest.TestCase):
                     return_value=mock.Mock(kind=hardware_kind),
                 ), mock.patch("backend_service.helpers.engine_presence.on_vulkan", return_value=False):
                     got = variant_seconds(variant, kind, ref["width"], ref["height"], ref["frames"], ref["steps"])
-                    catalog = variant["estimatedGenerationSeconds"]
-                    if hardware_kind == "cuda":
-                        catalog = variant.get("estimatedGenerationSecondsCuda", catalog)
-                    self.assertEqual(got, round(float(catalog), 1))
+                    catalog = catalog_seconds_for_host(variant, hardware_kind, kind)
+                    if catalog is None:  # taken on the other kind of computer
+                        self.assertIsNone(got)
+                    else:
+                        self.assertEqual(got, round(float(catalog), 1))
 
     def test_image_fit_sees_the_nvidia_time_on_a_cuda_host(self) -> None:
         """The fit pass ranks by ``estimatedGenerationSeconds``, so the CUDA override must come first."""
@@ -183,6 +184,42 @@ class CatalogRefTest(unittest.TestCase):
                         self.assertEqual(bridge_models.default_model(mock.Mock(), "image")["id"], fast)
         self.assertEqual(timed["pc"], set())
         self.assertGreater(len(timed["card"]), 20)
+
+    def test_a_picture_time_is_shown_only_on_the_kind_of_computer_it_was_taken_on(self) -> None:
+        """IMG-07: a Mac said "About 2 s" for FLUX.1 Dev Hyper-SD, a card's figure, and a PC with a card "About 1 min 54 s"
+        for FLUX.1 Schnell, a Mac's."""
+        from unittest import mock
+
+        from backend_service.helpers import hardware_class as hc
+        from backend_service.helpers.images import _find_image_variant, _image_model_payloads
+        from backend_service.helpers.time_estimate import curve_seconds
+        from backend_service.mcp_bridge import models as bridge_models
+
+        klein_q8, klein_q4 = "leejet/flux-3-image-klein-GGUF-q8", "leejet/flux-3-image-klein-GGUF-q4k"
+        hyper, schnell = "black-forest-labs/FLUX.1-dev-hyper-sd-8step", "leejet/FLUX.1-schnell-gguf-q4k"
+        ideogram, iris = "leejet/Ideogram-4.6-dev-GGUF-q4km", "speridlabs/iris-3b-mflux"
+        known = {
+            "mac": {klein_q4: 63.0, schnell: 114.0, iris: 10.5, klein_q8: None, hyper: None, ideogram: None,
+                    "black-forest-labs/FLUX.1-dev-mflux": None, "black-forest-labs/FLUX.1-schnell-mflux": None},
+            "card": {klein_q4: 5.5, klein_q8: 5.5, hyper: 2.4, ideogram: 8.5, schnell: None},
+        }
+        for name, facts in (("mac", {"platform": "darwin", "arch": "arm64", "totalMemoryGb": 64}),
+                            ("card", {"platform": "linux", "arch": "x86_64", "totalMemoryGb": 64, "gpuVramTotalGb": 24})):
+            here = hc.hardware_class(facts)
+            with mock.patch.object(hc, "host_hardware_class", return_value=here), \
+                    mock.patch("backend_service.helpers.images.is_apple_silicon", return_value=name == "mac"), \
+                    mock.patch("backend_service.helpers.engine_presence.on_vulkan", return_value=False):
+                rows = {v["id"]: v for f in _image_model_payloads([], here, live=False) for v in f["variants"]}
+                self.assertEqual({i: rows[i]["estimatedGenerationSeconds"] for i in known[name]}, known[name])
+                for row_id, seconds in known[name].items():
+                    run = variant_seconds(_find_image_variant(row_id), "image", 1024, 1024)
+                    self.assertEqual(run is None, seconds is None, (name, row_id))
+                    self.assertTrue(curve_seconds(_find_image_variant(row_id), "image", 1024, 1024), "sizes still compare")
+                # The model taken when none is named is the quickest one still, whichever computer its time is from.
+                with mock.patch.object(bridge_models, "installed_models", return_value=[
+                        {"id": i, "fit": "fits", "secondsPerStill": variant_seconds(_find_image_variant(i), "image", 768, 432)}
+                        for i in (schnell, hyper)]):
+                    self.assertEqual(bridge_models.default_model(mock.Mock(), "image")["id"], hyper)
 
     def test_payloads_carry_the_ref(self) -> None:
         from unittest import mock

@@ -252,8 +252,8 @@ class RecommendTests(unittest.TestCase):
         self.assertIsNone(model_advice.recommend("pictures", rows, hardware_kind="cuda")["faster"])
 
     def test_a_torch_pipelines_time_is_an_nvidia_time_and_does_not_count_on_a_mac(self):
-        # FLUX.1 dev GGUF (a torch pipeline, 8 s on a card) was the "faster" pick on a 32 GB Mac on that figure.
-        flux1 = "black-forest-labs/FLUX.1-dev-gguf-q6k"
+        # A FLUX.1 Dev row (a torch pipeline, 8 s on a card) was the "faster" pick on a 32 GB Mac on that figure.
+        flux1 = "black-forest-labs/FLUX.1-dev"
         rows = [row("leejet/Qwen-Image-2.1-GGUF-q4k", seconds=520, engine="sdcpp", estimatedGenerationSecondsCuda=21.0,
                     footprintMeasuredOn="cuda"),  # where its memory was measured says nothing about its two times
                 row(KLEIN_GGUF, seconds=5.5, engine="sdcpp", footprintMeasuredOn="cuda"),

@@ -92,7 +92,9 @@ class ServeProcessGroupTests(unittest.TestCase):
         package.mkdir()
         (package / "__init__.py").touch()
         (package / "app.py").write_text(BACKEND + ("time.sleep(600)" if stays else ""))
-        run = ("import importlib.machinery as m, importlib.util as u, pathlib, sys\n"
+        # A test run started with "&" hands SIGINT down as ignored: this program listens to it all the same.
+        run = ("import importlib.machinery as m, importlib.util as u, pathlib, signal, sys\n"
+               "signal.signal(signal.SIGINT, signal.default_int_handler)\n"
                "loader = m.SourceFileLoader('cli', sys.argv[1]); cli = u.module_from_spec(u.spec_from_loader('cli', loader))\n"
                "loader.exec_module(cli); cli._REPO_ROOT = pathlib.Path(sys.argv[2]); sys.exit(cli.main(['serve']))")
         env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}

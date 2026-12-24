@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import os
 import socket
@@ -7,8 +8,11 @@ import tempfile
 import threading
 import time
 import unittest
+import urllib.error
 from http.server import BaseHTTPRequestHandler
+from importlib.machinery import SourceFileLoader
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import uvicorn
@@ -295,6 +299,38 @@ class OneCallBesideAnotherTests(unittest.TestCase):
         replies = self.rest()
         self.assertEqual([r["error"]["code"] for r in replies if "error" in r], [-32700] * 3)
         self.assertEqual([r["result"] for r in replies if "result" in r], ["in"])
+
+
+class TwoCallsAtARestartTests(unittest.TestCase):
+    def test_a_call_with_the_old_key_leaves_the_new_one_that_another_call_has_read(self):
+        loader = SourceFileLoader("chaosengine_cli_relay", str(CLI))
+        cli = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+        loader.exec_module(cli)
+        for when in ("reading the key", "asking"):
+            with self.subTest(the_other_call_comes_while=when):
+                sent = []
+
+                class Shared(dict):
+                    def __getitem__(self, name):
+                        value = super().__getitem__(name)
+                        if when == "reading the key":
+                            self[name] = "new"
+                        return value
+
+                state = Shared(token="old")
+
+                def urlopen(request, timeout):
+                    sent.append(request.get_header("Authorization"))
+                    if sent[-1] == "Bearer new":
+                        return "the answer"
+                    if when == "asking":
+                        state["token"] = "new"
+                    raise urllib.error.HTTPError(request.full_url, 401, "Unauthorized", {}, None)
+
+                with mock.patch.object(cli.urllib.request, "urlopen", urlopen), \
+                        mock.patch.object(cli, "_mcp_token", side_effect=AssertionError("the key was read again")):
+                    answer = cli._mcp_post(SimpleNamespace(host="127.0.0.1", port=1), {}, state)
+                self.assertEqual((answer, sent, dict(state)), ("the answer", ["Bearer old", "Bearer new"], {"token": "new"}))
 
 
 class NotRunningTests(unittest.TestCase):

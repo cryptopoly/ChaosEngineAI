@@ -113,6 +113,7 @@ class RecommendTests(unittest.TestCase):
         picks = self.pick([row(KLEIN), row(QWEN)])
         self.assertEqual(picks["best"]["id"], QWEN)
         self.assertEqual(picks["best"]["reason"], ADVICE_JOBS["pictures"]["ranks"][0]["reason"])
+        self.assertEqual(picks["best"]["say"], {"key": "qwenImage21"})  # the page words the reason by it
         self.assertFalse(picks["best"]["tight"])
 
     def test_a_tight_fit_gives_way_to_a_lower_rank_that_fits(self):

@@ -8,7 +8,7 @@
 import { useTranslation } from "react-i18next";
 import type { AdviceJob, ModelAdvicePick, PictureInput } from "../../types";
 import { formatGb } from "../RunEstimateStrip";
-import { adviceBeforeText, adviceFitText, adviceLicenceText, adviceOf, pictureInputText } from "./adviceText";
+import { adviceBeforeText, adviceFitText, adviceLicenceText, adviceOf, adviceReason, pictureInputText } from "./adviceText";
 import "./studio.css";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
@@ -93,7 +93,7 @@ export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jo
               : t("advice.faster", { defaultValue: "Faster" })}
           </span>
           <span>
-            {pick.reason}
+            {adviceReason(pick)}
             {adviceFitText(tf, pick)}
             {licence ? ` ${licence}` : ""}
           </span>
@@ -109,8 +109,8 @@ export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jo
           <span className="badge muted">{t("advice.recommended", { defaultValue: "Recommended" })}</span>
           <span>
             {other.installed
-              ? t("advice.installedOther", { model: other.name, reason: other.reason, defaultValue: "{model}. {reason}" })
-              : t("advice.notInstalled", { model: other.name, reason: other.reason, defaultValue: "{model}, not installed. {reason}" })}
+              ? t("advice.installedOther", { model: other.name, reason: adviceReason(other), defaultValue: "{model}. {reason}" })
+              : t("advice.notInstalled", { model: other.name, reason: adviceReason(other), defaultValue: "{model}, not installed. {reason}" })}
             {adviceFitText(tf, other)}
             {otherLicence ? ` ${otherLicence}` : ""}
             {otherBefore ? ` ${otherBefore}` : ""}
@@ -189,7 +189,7 @@ export function WordsOnlyNotice({ model, about, recommended, onSwitch, onGet, on
       {recommended ? (
         <>
           <p>
-            {t("advice.recommendedIs", { model: recommended.name, reason: recommended.reason, defaultValue: "Recommended: {model}. {reason}" })}
+            {t("advice.recommendedIs", { model: recommended.name, reason: adviceReason(recommended), defaultValue: "Recommended: {model}. {reason}" })}
             {licence ? ` ${licence}` : ""}
             {before ? ` ${before}` : ""}
           </p>

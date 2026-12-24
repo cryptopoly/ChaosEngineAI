@@ -221,7 +221,9 @@ def with_unanswered_joined(messages: list[dict[str, Any]], prompt: str) -> tuple
         if before is None or before.get("role") != "user" or message.get("role") != "user":
             joined.append(message)
         elif before.get("text") != message.get("text"):
-            joined[-1] = {**message, "text": f"{before.get('text') or ''}\n\n{message.get('text') or ''}"}
+            pictures = [*(before.get("images") or ()), *(message.get("images") or ())]
+            joined[-1] = {**message, "text": f"{before.get('text') or ''}\n\n{message.get('text') or ''}",
+                          **({"images": pictures} if pictures else {})}
     return joined[:-1], str(joined[-1]["text"])
 
 
@@ -279,12 +281,14 @@ class SentThread:
         what goes the part that holds less (tables padded with spaces). So three times the excess goes, but never more
         than leaves a third of the context, which fits whatever the text is: a token is at least one byte, and an
         estimated token at most three (nearly four in Syriac, Thaana and N'Ko, which the room kept for the reply makes
-        up for). The documents get at most two thirds of what is left, as in the first request."""
+        up for). The documents get at most two thirds of what is left, as in the first request. Pictures of earlier
+        messages go: no estimate knows what a model makes of one."""
         added = sum(_estimate_tokens(f"{m.get('text')}{m.get('tool_calls') or ''}") for m in since or ())
         texts = [self._system_prompt or "", self.prompt, *(m["text"] for m in self.history)]
         third = self._context_tokens // 3
         sent = sum(map(_estimate_tokens, texts)) + self._tool_tokens + added
         fits = third if excess is None else max(third, sent - 3 * excess)
+        self._messages = [{key: value for key, value in m.items() if key != "pictures"} for m in self._messages]
         less = with_less_of_the_documents(self._system_prompt, fits * 2 // 3)
         if less is not None:
             self._system_prompt, self._document_tokens = less, fits * 2 // 3

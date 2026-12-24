@@ -56,6 +56,8 @@ export interface ChatMessageBubbleProps {
   index: number;
   last: boolean;
   isStreamingMessage: boolean;
+  /** No later message has pictures, so the next question goes with this one's. */
+  picturesSeen: boolean;
   /** A reply is being written in this chat. */
   replying: boolean;
   cannotRetry: boolean;
@@ -82,6 +84,7 @@ export const ChatMessageBubble = memo(function ChatMessageBubble({
   index,
   last,
   isStreamingMessage,
+  picturesSeen,
   replying,
   cannotRetry,
   chatId,
@@ -299,7 +302,7 @@ export const ChatMessageBubble = memo(function ChatMessageBubble({
       ) : (
         <>
           {message.images?.length ? (
-            <MessagePictures key={`${chatId}-${message.id}`} chatId={chatId} images={message.images} />
+            <MessagePictures key={`${chatId}-${message.id}`} chatId={chatId} images={message.images} seen={picturesSeen} />
           ) : null}
           <p className="message-text">{message.keepGoing ? nudgeBody(message.text) : message.text}</p>
         </>

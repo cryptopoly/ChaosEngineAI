@@ -103,6 +103,20 @@ def read_pictures(state: Any, session_id: str, *messages: dict[str, Any]) -> lis
     return pictures
 
 
+def with_last_pictures(state: Any, session_id: str, messages: list[dict[str, Any]], loaded: Any,
+                       new: list[str] | None) -> list[dict[str, Any]]:
+    """``messages`` with the pictures in the last one that has some (``pictures``), so that a question about them can
+    follow. Not when the ``new`` message has its own: some models take one picture only, and an engine that keeps no
+    pictures reads them all again for every question."""
+    if new or not loaded.visionEnabled:
+        return messages
+    at = next((n for n in range(len(messages) - 1, -1, -1) if messages[n].get("images")), None)
+    if at is None:
+        return messages
+    shown = {**messages[at], "pictures": read_pictures(state, session_id, messages[at])}
+    return [*messages[:at], shown, *messages[at + 1:]]
+
+
 def copy_pictures(state: Any, from_id: str, to_id: str, messages: list[dict[str, Any]]) -> None:
     """The files of a fork's pictures. A message no longer names one that cannot be copied."""
     target = session_docs_dir(state, to_id)

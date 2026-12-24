@@ -7,7 +7,8 @@ import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { isOwnPicture, pictureAddress } from "./sentPictures";
 import "./messagePictures.css";
 
-export function MessagePictures({ chatId, images }: { chatId: string; images: string[] }) {
+/** ``seen``: a later question goes with them. The model gets those of the last message that has some. */
+export function MessagePictures({ chatId, images, seen }: { chatId: string; images: string[]; seen: boolean }) {
   const { t } = useTranslation("chat");
   // The reply brings the names of pictures that this window sent itself. They are the same ones, so nothing blinks.
   const [first] = useState(images);
@@ -24,12 +25,14 @@ export function MessagePictures({ chatId, images }: { chatId: string; images: st
           </button>
         ))}
       </div>
-      <small className="message-meta">
-        {t("chatContent.pictureOnce", {
-          count: images.length,
-          defaultValue: "{count, plural, one {The model sees this picture with this message only. Attach it again to ask more about it.} other {The model sees these pictures with this message only. Attach them again to ask more about them.}}",
-        })}
-      </small>
+      {seen ? null : (
+        <small className="message-meta">
+          {t("chatContent.pictureUnseen", {
+            count: images.length,
+            defaultValue: "{count, plural, one {The model no longer sees this picture. Attach it again to ask about it.} other {The model no longer sees these pictures. Attach them again to ask about them.}}",
+          })}
+        </small>
+      )}
       {large !== null && sources[large] ? (
         <LargePicture src={sources[large]} name={name(large)} onClose={() => setLarge(null)} />
       ) : null}

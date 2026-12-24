@@ -70,7 +70,7 @@
     "badPicture": "Die Nachricht wurde nicht gesendet, weil ein angehängtes Bild nicht verwendet werden kann. Es muss ein PNG-, JPEG-, WebP-, GIF- oder BMP-Bild von höchstens 10 MB sein.",
     "picture": "Bild {n}",
     "pictureLarge": "Bild {n} groß anzeigen",
-    "pictureOnce": "{count, plural, one {Das Modell sieht dieses Bild nur mit dieser Nachricht. Hänge es erneut an, um mehr dazu zu fragen.} other {Das Modell sieht diese Bilder nur mit dieser Nachricht. Hänge sie erneut an, um mehr dazu zu fragen.}}",
+    "pictureUnseen": "{count, plural, one {Das Modell sieht dieses Bild nicht mehr. Hänge es erneut an, um dazu zu fragen.} other {Das Modell sieht diese Bilder nicht mehr. Hänge sie erneut an, um dazu zu fragen.}}",
     "leftOut": "{count, plural, one {Der Kontext ist voll, daher hat das Modell 1 frühere Nachricht nicht bekommen. Ein größerer Kontext oder ein neuer Chat hilft.} other {Der Kontext ist voll, daher hat das Modell {total} frühere Nachrichten nicht bekommen. Ein größerer Kontext oder ein neuer Chat hilft.}}",
     "longerThanContext": "Das war länger als der geladene Kontext ({used} von {total} Tokens). Es braucht mehr Speicher als geplant, und der Antwort können Teile fehlen. Ein größerer Kontext hilft.",
     "cutAtLimit": "Am Limit von {total} Tokens abgeschnitten. Erhöhe „Max. Tokens“ für längere Antworten.",

@@ -70,7 +70,7 @@
     "badPicture": "Le message n’a pas été envoyé, car une image jointe est inutilisable. Il faut une image PNG, JPEG, WebP, GIF ou BMP de 10 Mo au maximum.",
     "picture": "Image {n}",
     "pictureLarge": "Afficher l’image {n} en grand",
-    "pictureOnce": "{count, plural, one {Le modèle ne voit cette image qu’avec ce message. Joignez-la à nouveau pour poser d’autres questions.} other {Le modèle ne voit ces images qu’avec ce message. Joignez-les à nouveau pour poser d’autres questions.}}",
+    "pictureUnseen": "{count, plural, one {Le modèle ne voit plus cette image. Joignez-la à nouveau pour poser une question à son sujet.} other {Le modèle ne voit plus ces images. Joignez-les à nouveau pour poser une question à leur sujet.}}",
     "leftOut": "{count, plural, one {Le contexte est plein : le modèle n’a pas reçu 1 message précédent. Un contexte plus grand ou un nouveau chat aide.} other {Le contexte est plein : le modèle n’a pas reçu {total} messages précédents. Un contexte plus grand ou un nouveau chat aide.}}",
     "longerThanContext": "C’était plus long que le contexte chargé ({used} sur {total} tokens). Il faut plus de mémoire que prévu, et la réponse peut omettre des parties. Un contexte plus grand aide.",
     "cutAtLimit": "Coupée à la limite de {total} tokens. Augmentez « Tokens max » pour des réponses plus longues.",

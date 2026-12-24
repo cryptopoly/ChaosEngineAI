@@ -98,6 +98,8 @@ def _estimate_tokens(text: str) -> int:
 
 # What a chat template puts around each message: its role and where it begins and ends.
 _MESSAGE_TOKENS = 5
+# A picture: a few hundred in most vision models, some thousands of a large one in others.
+_PICTURE_TOKENS = 1024
 # Less than this of a reply says nothing.
 _MIN_PART_TOKENS = 40
 
@@ -218,7 +220,8 @@ def _build_history_with_reasoning(
     turns before it stay. The newest reply, and the oldest message kept of the
     user, are shortened instead: the model knows what it said last, and the
     window begins with the user, as many chat templates ask. ``None`` disables
-    windowing.
+    windowing. The ``pictures`` of a message go along as its ``images`` while
+    they fit.
     """
     history: list[dict[str, Any]] = []
     for message in messages:
@@ -234,7 +237,8 @@ def _build_history_with_reasoning(
                 text = f"<think>\n{reasoning_str}\n</think>\n\n{text}"
         if role == "assistant":
             text = _with_refusal_notes(text, message.get("toolCalls"))
-        history.append({"role": role, "text": text})
+        history.append({"role": role, "text": text,
+                        **({"images": message["pictures"]} if message.get("pictures") else {})})
 
     if token_budget is None or token_budget <= 0:
         return history
@@ -251,6 +255,12 @@ def _build_history_with_reasoning(
         again = unanswered and message["text"] == after.get("text")  # the same message sent again counts once
         after = message
         cost = _estimate_tokens(message["text"]) + _MESSAGE_TOKENS
+        if message.get("images"):
+            with_pictures = cost + _PICTURE_TOKENS * len(message["images"])
+            if with_pictures <= left:
+                cost = with_pictures
+            else:  # the words of the message may still fit
+                message = {key: value for key, value in message.items() if key != "images"}
         fits = cost <= left
         if again or (unanswered and not fits and (cost > left + reply_tokens or left < _MIN_PART_TOKENS)):
             continue

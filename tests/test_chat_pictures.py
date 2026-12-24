@@ -10,6 +10,7 @@ from unittest import mock
 
 from PIL import Image
 
+from backend_service.helpers.request_guards import ContextFull
 from backend_service.state.chat_pictures import MAX_BYTES
 from tests.test_chat_both_ways import WAYS
 from tests.test_chat_documents import NOTES, _Attached
@@ -181,6 +182,66 @@ class SentAgainTests(_Pictures):
         self.assertIn(NOTES.strip(), self.asked[-1]["system_prompt"])
         self.assertIn("careful reviewer", self.asked[-1]["system_prompt"])
         self.assertEqual(self.sent, [[RED], [RED]])
+
+
+class LaterQuestionTests(_Pictures):
+    """The history of a request has a picture in ``images`` of its own message, as the engines take it."""
+
+    def pictures_of_history(self):
+        return [m.get("images") for m in self.asked[-1]["history"]]
+
+    def test_a_later_question_goes_with_the_last_pictures_in_their_own_message(self):
+        for way in WAYS:
+            for more in ({}, {"enableTools": True, "availableTools": ["calculator"]}):
+                with self.subTest(way, **more):
+                    chat = self.new_chat()
+                    self.ask(way, "What is this?", chat, images=[RED])
+                    self.ask(way, "And these?", chat, images=[BLUE, RED])
+                    self.assertEqual(self.pictures_of_history(), [None, None])  # the new ones are all it gets
+                    self.sent.clear()
+                    self.ask(way, "Which one is larger?", chat, **more)
+                    self.assertEqual(self.pictures_of_history(), [None, None, [BLUE, RED], None])
+                    self.assertFalse(self.sent[0])
+                    self.assertNotIn(RED, json.dumps(self.thread(chat)))
+                    self.runtime.loaded_model.visionEnabled = False
+                    self.ask(way, "And now?", chat, **more)
+                    self.assertEqual(self.pictures_of_history(), [None] * 6)
+                    self.runtime.loaded_model.visionEnabled = True
+
+    def test_it_is_left_out_when_it_does_not_fit_and_its_message_is_not(self):
+        chat = self.new_chat()
+        self.ask("streamed", "What is this?", chat, images=[RED])
+        self.context = self.runtime.loaded_model.contextTokens = 1500
+        self.ask("streamed", "And its size?", chat)
+        self.assertEqual([m["text"] for m in self.asked[-1]["history"]][0], "What is this?")
+        self.assertEqual(self.pictures_of_history(), [None, None])
+        self.context = self.runtime.loaded_model.contextTokens = 8192
+        self.ask("streamed", "And its colour?", chat)
+        self.assertEqual(self.pictures_of_history(), [[RED], None, None, None])
+
+    def test_it_is_left_out_when_the_engine_finds_the_request_too_long(self):
+        chat = self.new_chat()
+        self.ask("streamed", "What is this?", chat, images=[RED])
+        stream = self.runtime.stream_generate
+
+        def takes_no_pictures(**ask):
+            if any(m.get("images") for m in ask["history"]):
+                raise ContextFull("too long", 50)
+            yield from stream(**ask)
+
+        self.runtime.stream_generate = takes_no_pictures
+        reply, why = self.ask("streamed", "And its size?", chat)
+        self.assertTrue(reply, why)
+        self.assertEqual(self.pictures_of_history(), [None, None])
+
+    def test_a_second_model_gets_it_too(self):
+        chat = self.new_chat()
+        self.ask("streamed", "What is this?", chat, images=[RED])
+        self.ask("streamed", "And its size?", chat)
+        self.assertEqual(self.client.post(f"/api/chat/sessions/{chat}/variants", json={
+            "messageIndex": 3, "modelRef": self.runtime.loaded_model.ref, "modelName": "Second", "source": "catalog",
+            "backend": "mock"}).status_code, 200)
+        self.assertEqual(self.pictures_of_history(), [[RED], None])
 
 
 class ChatAndPictureTests(_Pictures):

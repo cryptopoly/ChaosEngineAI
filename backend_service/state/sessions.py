@@ -52,7 +52,7 @@ from backend_service.state._helpers import (
     _title_variant_pattern,
 )
 from backend_service.state.chat_documents import documents_for
-from backend_service.state.chat_pictures import copy_pictures, read_pictures
+from backend_service.state.chat_pictures import copy_pictures, read_pictures, with_last_pictures
 from backend_service.state.documents import copy_session_documents, session_docs_dir
 from backend_service.state.replies import ReplyCount, SentThread, reply_failure
 from backend_service.state.turns import delete_message, give_message_ids, named_place, restore_message
@@ -463,6 +463,8 @@ def add_message_variant(
         prompt = str(user_msg.get("text") or "")
         from_documents, _places = documents_for(state, session_id, prompt, loaded.contextTokens)
         system_prompt = f"{from_documents}\n\n{_compose_chat_system_prompt(None)}".strip()
+        pictures = (read_pictures(state, session_id, user_msg) if loaded.visionEnabled else None) or None
+        earlier = with_last_pictures(state, session_id, earlier, loaded, pictures)
         sent = SentThread(earlier, prompt, context_tokens=loaded.contextTokens, max_tokens=max_tokens,
                           system_prompt=system_prompt)
         return _write_variant(
@@ -472,7 +474,7 @@ def add_message_variant(
             model_name=model_name,
             more_metrics={"canonicalRepo": canonical_repo, "modelSource": source, "modelPath": path, "backend": backend},
             sent=sent,
-            images=(read_pictures(state, session_id, user_msg) if loaded.visionEnabled else None) or None,
+            images=pictures,
             system_prompt=system_prompt,
             max_tokens=max_tokens,
             temperature=temperature,
@@ -528,6 +530,8 @@ def delve_message(
         from_documents, _places = documents_for(
             state, session_id, str(user_msg.get("text") or ""), loaded.contextTokens)
         critique_system = f"{from_documents}\n\n{critique_system}".strip()
+        pictures = (read_pictures(state, session_id, user_msg) if loaded.visionEnabled else None) or None
+        earlier = with_last_pictures(state, session_id, earlier, loaded, pictures)
         sent = SentThread(
             [*earlier, user_msg, answer],
             "Apply the Critique / Revised answer treatment to the assistant's previous response.",
@@ -538,7 +542,7 @@ def delve_message(
             model_ref=loaded.ref,
             model_name="Delve critique",
             sent=sent,
-            images=(read_pictures(state, session_id, user_msg) if loaded.visionEnabled else None) or None,
+            images=pictures,
             system_prompt=critique_system,
             max_tokens=max_tokens,
             temperature=temperature,

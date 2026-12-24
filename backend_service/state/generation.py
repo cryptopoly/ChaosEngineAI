@@ -24,7 +24,7 @@ from fastapi import HTTPException
 from backend_service.helpers.request_guards import RequestNotUsable
 from backend_service.inference.base import GenerationResult
 from backend_service.models import GenerateRequest
-from backend_service.state.chat_pictures import check_pictures, forget_pictures, kept_pictures
+from backend_service.state.chat_pictures import check_pictures, forget_pictures, kept_pictures, with_last_pictures
 from backend_service.state.chat_stream import ReplyFrames
 from backend_service.state.chat_turn import (  # noqa: F401 - not used here, but still imported from here
     _desired_vision,
@@ -131,6 +131,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
 
     log_unseen_images(state, request, loaded, model_tag)
     effective_system_prompt, rag_citations = system_prompt_with_documents(state, request, session, profile, model_tag)
+    earlier = with_last_pictures(state, session["id"], earlier, loaded, request.images)
     sent = SentThread(earlier, request.prompt, context_tokens=profile.context_tokens, max_tokens=request.maxTokens,
                       system_prompt=effective_system_prompt,
                       tool_tokens=tool_block_tokens(None, request.availableTools) if request.enableTools else 0)
@@ -444,6 +445,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
 
     # B0231: the tool block (about 15,800 characters for the Studio tools) and the documents', the lead's or the
     # skills' text in the system prompt take context too, so this comes after them.
+    earlier = with_last_pictures(state, session["id"], earlier, loaded, request.images)
     sent = SentThread(earlier, request.prompt, context_tokens=profile.context_tokens, max_tokens=request.maxTokens,
                       system_prompt=effective_system_prompt,
                       tool_tokens=tool_block_tokens(chat_registry, available_tools) if enable_tools else 0)

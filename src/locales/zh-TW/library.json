@@ -549,7 +549,8 @@
       "unfit": {
         "title": "仍要下載 {name} 嗎？",
         "body": "{reason}\n\n下載將佔用 {size} 磁碟空間。",
-        "confirm": "仍要下載"
+        "confirm": "仍要下載",
+        "bodyFree": "{reason}\n\n下載將佔用 {size} 磁碟空間，目前可用 {free}。"
       },
       "noneFits": "目前已讀取 {count} 個儲存庫，其中沒有包含所有搜尋詞的語言模型。"
     }

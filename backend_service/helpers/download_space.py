@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import fnmatch
 import shutil
+from pathlib import Path
 
 from backend_service.helpers.hub_selection import SelectionError, present_files
 
@@ -46,18 +47,23 @@ def bytes_to_fetch(repo: str, patterns: list[str] | None, total_gb: float | None
     return own + sum(_missing_bytes(name, wanted) or 0 for name, wanted in companions)
 
 
-def check(repo: str, needed: int) -> None:
-    """Refuse (``SelectionError``) ``needed`` bytes that the disk of ``repo``'s folder cannot hold."""
+def free_space(repo: str) -> tuple[int | None, Path]:
+    """Free bytes on the disk that ``repo`` is downloaded to (None when it cannot be read), and the folder there."""
     from backend_service.helpers.hf_cache_paths import _hf_repo_cache_dir
 
     folder = _hf_repo_cache_dir(repo)
     while not folder.exists() and folder != folder.parent:
         folder = folder.parent
     try:
-        free = shutil.disk_usage(folder).free
+        return shutil.disk_usage(folder).free, folder
     except OSError:
-        return
-    if needed > 0 and needed + SPARE_BYTES > free:
+        return None, folder
+
+
+def check(repo: str, needed: int) -> None:
+    """Refuse (``SelectionError``) ``needed`` bytes that the disk of ``repo``'s folder cannot hold."""
+    free, folder = free_space(repo)
+    if free is not None and needed > 0 and needed + SPARE_BYTES > free:
         raise SelectionError(
             f"Not enough free disk space: this download needs {max(needed / GIB, 0.1):.1f} GB and {free / GIB:.1f} GB is "
             f"free on the disk that holds {folder}. The app always leaves 1 GB free."

@@ -549,7 +549,8 @@
       "unfit": {
         "title": "{name} trotzdem herunterladen?",
         "body": "{reason}\n\nDer Download belegt {size} auf der Festplatte.",
-        "confirm": "Trotzdem herunterladen"
+        "confirm": "Trotzdem herunterladen",
+        "bodyFree": "{reason}\n\nDer Download belegt {size} auf der Festplatte; {free} sind frei."
       },
       "noneFits": "Bisher {count, plural, one {# Repository} other {# Repositorys}} gelesen, keines davon ist ein Sprachmodell mit allen Wörtern dieser Suche."
     }

@@ -549,7 +549,8 @@
       "unfit": {
         "title": "¿Descargar {name} de todos modos?",
         "body": "{reason}\n\nLa descarga ocupa {size} en disco.",
-        "confirm": "Descargar de todos modos"
+        "confirm": "Descargar de todos modos",
+        "bodyFree": "{reason}\n\nLa descarga ocupa {size} en disco; hay {free} libres."
       },
       "noneFits": "{count, plural, one {# repositorio leído} other {# repositorios leídos}} hasta ahora; ninguno es un modelo de lenguaje con todas las palabras de esta búsqueda."
     }

@@ -198,6 +198,17 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(repo["error"]["message"], "No connection.")
 
 
+class RepoRouteTests(unittest.TestCase):
+    def test_the_answer_carries_the_free_space_for_the_question_before_a_large_download(self) -> None:
+        record = {"id": REPO, "tags": ["gguf"], "siblings": [{"rfilename": "M-Q4_K_M.gguf", "size": 5 * GB}]}
+        with tempfile.TemporaryDirectory() as cache, mock.patch.dict(os.environ, {"HF_HUB_CACHE": cache}), \
+             mock.patch.object(hub_search, "repo_info", return_value=record), \
+             mock.patch("shutil.disk_usage", return_value=mock.Mock(free=7 * GB)):
+            answer = hub_repo(repo=REPO)
+        self.assertEqual(answer["freeBytes"], 7 * GB)
+        self.assertEqual([quant["label"] for quant in answer["quants"]], ["Q4_K_M"])
+
+
 class HubApiTests(unittest.TestCase):
     def setUp(self) -> None:
         hub_api.clear_cache()

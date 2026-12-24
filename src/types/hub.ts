@@ -73,6 +73,8 @@ export interface HubRepoDetail {
   whole?: { bytes: number; downloaded: boolean; fit: unknown } | null;
   best: string | null;
   picked?: string | null;
+  /** Free space on the disk the download goes to. */
+  freeBytes?: number | null;
   files: Array<{ path: string; sizeBytes: number }>;
   error: HubError | null;
 }

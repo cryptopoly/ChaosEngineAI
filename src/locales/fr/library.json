@@ -549,7 +549,8 @@
       "unfit": {
         "title": "Télécharger {name} quand même ?",
         "body": "{reason}\n\nLe téléchargement occupe {size} sur le disque.",
-        "confirm": "Télécharger quand même"
+        "confirm": "Télécharger quand même",
+        "bodyFree": "{reason}\n\nLe téléchargement occupe {size} sur le disque ; {free} sont libres."
       },
       "noneFits": "{count, plural, one {# dépôt lu} other {# dépôts lus}} jusqu'ici, aucun n'est un modèle de langage contenant tous les mots de cette recherche."
     }

@@ -253,7 +253,7 @@ export function HubRepoPanel({
             onClick={(event) => {
               guardClicks(event);
               void downloadIfWanted(
-                { name: `${name} ${quant.label}`, size: gbText(quant.downloadBytes), fit: sameAsPaused ? null : fit },
+                { name: `${name} ${quant.label}`, size: gbText(quant.downloadBytes), fit: sameAsPaused ? null : fit, freeBytes: detail.freeBytes },
                 t,
                 () => onDownload(repo, quant.file),
               );
@@ -298,7 +298,7 @@ export function HubRepoPanel({
               disabled={downloading || whole.downloaded}
               onClick={(event) => {
                 guardClicks(event);
-                void downloadIfWanted({ name, size: gbText(whole.bytes), fit: paused ? null : fit }, t, () => onDownload(repo));
+                void downloadIfWanted({ name, size: gbText(whole.bytes), fit: paused ? null : fit, freeBytes: detail.freeBytes }, t, () => onDownload(repo));
               }}
             >
               {whole.downloaded

@@ -175,7 +175,7 @@ export function HubRow({
       labels={quant ? { download: t("models.hub.downloadQuantAria", { defaultValue: "Download {quant}", quant: quant.label }) } : undefined}
       onDownload={() =>
         void downloadIfWanted(
-          { name: quant ? `${model.name} ${quant.label}` : model.name, size: bytes ? gbText(bytes) : "", fit: resuming ? null : rowFit(detail, quant) },
+          { name: quant ? `${model.name} ${quant.label}` : model.name, size: bytes ? gbText(bytes) : "", fit: resuming ? null : rowFit(detail, quant), freeBytes: detail?.freeBytes },
           t,
           () => onDownload(model.repo, file),
         )

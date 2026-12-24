@@ -549,7 +549,8 @@
       "unfit": {
         "title": "Download {name} anyway?",
         "body": "{reason}\n\nThe download takes {size} of disk space.",
-        "confirm": "Download anyway"
+        "confirm": "Download anyway",
+        "bodyFree": "{reason}\n\nThe download takes {size} of disk space; {free} is free."
       },
       "noneFits": "{count, plural, one {# repository} other {# repositories}} read so far, none of them a language model with every word of this search."
     }

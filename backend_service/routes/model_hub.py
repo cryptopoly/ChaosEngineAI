@@ -10,7 +10,7 @@ from typing import Any
 
 from fastapi import APIRouter, Query
 
-from backend_service.helpers import hub_search, hub_selection
+from backend_service.helpers import download_space, hub_search, hub_selection
 from backend_service.helpers.hub_api import HUB_URL, HubError, hub_get
 
 router = APIRouter()
@@ -115,6 +115,7 @@ def hub_repo(repo: str = Query(min_length=3, max_length=200)) -> dict[str, Any]:
         "whole": whole,
         "best": best_quant(quants, fits),
         "picked": note["file"] if note else None,
+        "freeBytes": download_space.free_space(repo)[0],
         "files": files,
         "error": None,
     }

@@ -549,7 +549,8 @@
       "unfit": {
         "title": null,
         "body": null,
-        "confirm": null
+        "confirm": null,
+        "bodyFree": null
       },
       "noneFits": null
     }

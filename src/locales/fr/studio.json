@@ -1054,6 +1054,7 @@
     },
     "speakRun": {
       "kept": "{done} parties sur {total} sont terminées et conservées. La suite se fait avec la même voix et les mêmes réglages.",
+      "oldText": "Une partie terminée a changé : la suite lit donc le texte tel qu'il était au départ.",
       "continue": "Continuer à partir de la partie {n}",
       "saveDone": "Enregistrer ce qui est fait",
       "discard": "Supprimer",
@@ -1089,7 +1090,9 @@
       "tryAgain": "Réessayer",
       "notInLibrary": "Cette transcription n'est pas encore dans la bibliothèque.",
       "clearFinished": "Retirer les éléments terminés de cette liste",
-      "changesNotSaved": "Vos modifications ne sont pas encore dans la bibliothèque. Elles restent ici et l'enregistrement sera retenté."
+      "changesNotSaved": "Vos modifications ne sont pas encore dans la bibliothèque. Elles restent ici et l'enregistrement sera retenté.",
+      "transcriptDeleted": "Cette transcription a été supprimée de la bibliothèque : vos modifications ne peuvent pas être enregistrées. Copiez-la ou exportez-la ici si vous en avez encore besoin.",
+      "discard": "Supprimer"
     },
     "editor": {
       "heading": "Transcription",

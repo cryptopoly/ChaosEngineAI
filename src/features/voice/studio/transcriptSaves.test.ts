@@ -7,7 +7,7 @@ vi.mock("../../../api/voice", async (original) => ({ ...(await original<object>(
 import { VoiceApiError } from "../../../api/voice";
 import type { VoiceLibraryItem } from "../../../types";
 import { openTranscript, transcribeJobs, transcriptChanged, type TranscribeJob } from "./transcribeQueue";
-import { changeTranscript, saveTranscript, saveUnsavedTranscript, waitingChanges } from "./transcriptSaves";
+import { changeTranscript, forgetTranscripts, saveTranscript, saveUnsavedTranscript, waitingChanges } from "./transcriptSaves";
 
 const waits = () => waitingChanges.get()["t-1"];
 let asks: Set<unknown>;
@@ -84,7 +84,48 @@ describe("a correction in a transcript that could not be saved", () => {
     changeTranscript("t-1", { title: "new" });
     await vi.advanceTimersByTimeAsync(3_600_000);
     expect(updateLibraryItem).toHaveBeenCalledTimes(1);
-    expect(waits()?.failed).toBe("Item not found.");
+    expect(waits()).toEqual({ patch: { title: "new" }, failed: "Item not found.", deleted: true });
+    changeTranscript("t-1", { text: "words" });
+    await saveTranscript("t-1");
+    await vi.advanceTimersByTimeAsync(3_600_000);
+    expect(updateLibraryItem).toHaveBeenCalledTimes(1);
+    expect(waits()).toMatchObject({ patch: { title: "new", text: "words" }, deleted: true });
+    // It can never be saved, so closing the page does not ask about it for ever.
+    expect(asks.size).toBe(0);
+  });
+
+  it("lets go of a deleted transcript: its change, its row and the open editor", async () => {
+    updateLibraryItem.mockRejectedValue(new VoiceApiError("Item not found.", 404));
+    transcribeJobs.set([
+      { id: 1, name: "a.wav", status: "done", libraryId: "t-1" } as unknown as TranscribeJob,
+      { id: 2, name: "b.wav", status: "done", libraryId: "t-2" } as unknown as TranscribeJob,
+    ]);
+    changeTranscript("t-1", { title: "new" });
+    forgetTranscripts(["t-1"]);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(updateLibraryItem).not.toHaveBeenCalled();
+    openTranscript.set({ item: { id: "t-1", title: "old", text: "old" } as VoiceLibraryItem, audio: null });
+    changeTranscript("t-1", { title: "new" });
+    await vi.advanceTimersByTimeAsync(800);
+    expect(waits()?.deleted).toBe(true);
+    forgetTranscripts(["t-1"]);
+    expect(waits()).toBeUndefined();
+    expect(openTranscript.get()).toBeNull();
+    expect(transcribeJobs.get().map((job) => job.id)).toEqual([2]);
+    expect(asks.size).toBe(0);
+    transcribeJobs.set([]);
+  });
+
+  it("does not bring a change back whose save was on its way when the transcript was let go", async () => {
+    let fail = (_: unknown) => {};
+    updateLibraryItem.mockReturnValueOnce(new Promise((_, reject) => (fail = reject)));
+    changeTranscript("t-1", { title: "new" });
+    await vi.advanceTimersByTimeAsync(800);
+    forgetTranscripts(["t-1"]);
+    fail(new VoiceApiError("Item not found.", 404));
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(waits()).toBeUndefined();
+    expect(updateLibraryItem).toHaveBeenCalledTimes(1);
   });
 });
 

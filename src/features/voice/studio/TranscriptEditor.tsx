@@ -16,7 +16,7 @@ import {
   type HandOff,
 } from "./transcript";
 import { isUnsaved, transcriptChanged } from "./transcribeQueue";
-import { changeTranscript, saveTranscript, waitingChanges } from "./transcriptSaves";
+import { changeTranscript, forgetTranscripts, saveTranscript, waitingChanges } from "./transcriptSaves";
 import { useVoiceStore } from "../voiceStore";
 
 export interface TranscriptEditorProps {
@@ -122,12 +122,20 @@ export function TranscriptEditor({ item, audioUrl, onSendToChat }: TranscriptEdi
       </div>
       {change?.failed ? (
         <div className="voice-error voice-editor__not-saved" role="alert">
-          <p>
-            {t("voice.recorder.changesNotSaved", { defaultValue: "Your changes are not in the Library yet. They stay here and are tried again." })}{" "}
-            {change.failed}
-          </p>
-          <button type="button" className="secondary-button" onClick={() => void saveTranscript(itemId)}>
-            {t("voice.recorder.tryAgain", { defaultValue: "Try again" })}
+          {change.deleted ? (
+            <p>
+              {t("voice.recorder.transcriptDeleted", {
+                defaultValue: "This transcript was deleted from the Library, so your changes cannot be saved. Copy or export it here if you still need it.",
+              })}
+            </p>
+          ) : (
+            <p>
+              {t("voice.recorder.changesNotSaved", { defaultValue: "Your changes are not in the Library yet. They stay here and are tried again." })}{" "}
+              {change.failed}
+            </p>
+          )}
+          <button type="button" className="secondary-button" onClick={() => (change.deleted ? forgetTranscripts([itemId]) : void saveTranscript(itemId))}>
+            {change.deleted ? t("voice.recorder.discard", { defaultValue: "Discard" }) : t("voice.recorder.tryAgain", { defaultValue: "Try again" })}
           </button>
         </div>
       ) : null}

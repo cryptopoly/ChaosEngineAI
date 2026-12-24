@@ -1054,6 +1054,7 @@
     },
     "speakRun": {
       "kept": "已完成并保留 {done}/{total} 部分。继续时使用相同的声音和设置。",
+      "oldText": "已完成部分的文字已更改，因此继续时会使用开始时的文本。",
       "continue": "从第 {n} 部分继续",
       "saveDone": "保存已完成部分",
       "discard": "放弃",
@@ -1089,7 +1090,9 @@
       "tryAgain": "重试",
       "notInLibrary": "此转写尚未保存到资料库。",
       "clearFinished": "从此列表清除已完成项",
-      "changesNotSaved": "您的更改尚未保存到资料库。更改保留在此处，稍后会再次尝试保存。"
+      "changesNotSaved": "您的更改尚未保存到资料库。更改保留在此处，稍后会再次尝试保存。",
+      "transcriptDeleted": "此转写已从资料库中删除，因此无法保存您的更改。如果仍需要，请在此复制或导出。",
+      "discard": "放弃"
     },
     "editor": {
       "heading": "转写稿",

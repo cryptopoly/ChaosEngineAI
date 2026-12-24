@@ -16,6 +16,7 @@ import { ALL_PROJECTS, filterByProject, projectOptions, untaggedCount } from "..
 import { openProjectAt } from "../storyboard/projectRoute";
 import { downloadBlob, formatClock } from "./audio";
 import { exportTranscript, speakerNamer, type ExportFormat } from "./studio/transcript";
+import { forgetTranscripts } from "./studio/transcriptSaves";
 import { clearLibraryFilter, peekLibraryFilter, speechVoice } from "./libraryVoice";
 import { appConfirmAction } from "../../utils/appConfirm";
 import { formatImageTimestamp } from "../../utils";
@@ -257,6 +258,7 @@ export function VoiceLibraryTab({ backendOnline, onOpenTranscript, onTabChange, 
     if (!(await appConfirmAction(message, "delete"))) return;
     try {
       const deleted = new Set(await deleteLibraryItems(ids));
+      forgetTranscripts([...deleted]); // Transcribe may still have one open
       setItems((all) => all.filter((i) => !deleted.has(i.id)));
       setSelected((current) => new Set([...current].filter((id) => !deleted.has(id))));
     } catch (err) {

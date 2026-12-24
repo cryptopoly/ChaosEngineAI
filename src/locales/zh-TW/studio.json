@@ -1054,6 +1054,7 @@
     },
     "speakRun": {
       "kept": "已完成並保留 {done}/{total} 部分。繼續時使用相同的聲音和設定。",
+      "oldText": "已完成部分的文字已變更，因此繼續時會使用開始時的文字。",
       "continue": "從第 {n} 部分繼續",
       "saveDone": "儲存已完成部分",
       "discard": "捨棄",
@@ -1089,7 +1090,9 @@
       "tryAgain": "重試",
       "notInLibrary": "此轉寫尚未儲存到資料庫。",
       "clearFinished": "從此清單清除已完成項目",
-      "changesNotSaved": "您的變更尚未儲存到資料庫。變更保留在此處，稍後會再次嘗試儲存。"
+      "changesNotSaved": "您的變更尚未儲存到資料庫。變更保留在此處，稍後會再次嘗試儲存。",
+      "transcriptDeleted": "此轉寫已從資料庫中刪除，因此無法儲存您的變更。如果仍需要，請在此複製或匯出。",
+      "discard": "捨棄"
     },
     "editor": {
       "heading": "逐字稿",

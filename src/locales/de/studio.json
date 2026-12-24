@@ -1054,6 +1054,7 @@
     },
     "speakRun": {
       "kept": "{done} von {total} Teilen sind fertig und bleiben erhalten. Fortsetzen macht mit derselben Stimme und denselben Einstellungen weiter.",
+      "oldText": "Ein fertiger Teil lautet jetzt anders, deshalb spricht Fortsetzen den Text so, wie er beim Start war.",
       "continue": "Ab Teil {n} fortsetzen",
       "saveDone": "Fertiges speichern",
       "discard": "Verwerfen",
@@ -1089,7 +1090,9 @@
       "tryAgain": "Erneut versuchen",
       "notInLibrary": "Dieses Transkript ist noch nicht in der Bibliothek.",
       "clearFinished": "Fertige aus dieser Liste entfernen",
-      "changesNotSaved": "Deine Änderungen sind noch nicht in der Bibliothek. Sie bleiben hier und werden erneut gespeichert."
+      "changesNotSaved": "Deine Änderungen sind noch nicht in der Bibliothek. Sie bleiben hier und werden erneut gespeichert.",
+      "transcriptDeleted": "Dieses Transkript wurde aus der Bibliothek gelöscht, deshalb können deine Änderungen nicht gespeichert werden. Kopiere oder exportiere es hier, falls du es noch brauchst.",
+      "discard": "Verwerfen"
     },
     "editor": {
       "heading": "Transkript",

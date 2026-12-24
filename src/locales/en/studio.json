@@ -1054,6 +1054,7 @@
     },
     "speakRun": {
       "kept": "{done} of {total} parts are finished and kept. Continue goes on with the same voice and settings.",
+      "oldText": "A finished part reads differently now, so Continue speaks the text as it was when you started.",
       "continue": "Continue from part {n}",
       "saveDone": "Save what is done",
       "discard": "Discard",
@@ -1089,7 +1090,9 @@
       "tryAgain": "Try again",
       "notInLibrary": "This transcript is not in the Library yet.",
       "clearFinished": "Clear finished from this list",
-      "changesNotSaved": "Your changes are not in the Library yet. They stay here and are tried again."
+      "changesNotSaved": "Your changes are not in the Library yet. They stay here and are tried again.",
+      "transcriptDeleted": "This transcript was deleted from the Library, so your changes cannot be saved. Copy or export it here if you still need it.",
+      "discard": "Discard"
     },
     "editor": {
       "heading": "Transcript",

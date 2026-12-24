@@ -1054,6 +1054,7 @@
     },
     "speakRun": {
       "kept": null,
+      "oldText": null,
       "continue": null,
       "saveDone": null,
       "discard": null,
@@ -1089,7 +1090,9 @@
       "tryAgain": null,
       "notInLibrary": null,
       "clearFinished": null,
-      "changesNotSaved": null
+      "changesNotSaved": null,
+      "transcriptDeleted": null,
+      "discard": null
     },
     "editor": {
       "heading": "ghItlh",

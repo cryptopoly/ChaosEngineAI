@@ -1054,6 +1054,7 @@
     },
     "speakRun": {
       "kept": "{done} de {total} partes estão prontas e guardadas. Ao continuar, a voz e as configurações são as mesmas.",
+      "oldText": "Uma parte pronta mudou, então ao continuar é lido o texto como estava no início.",
       "continue": "Continuar da parte {n}",
       "saveDone": "Salvar o que está pronto",
       "discard": "Descartar",
@@ -1089,7 +1090,9 @@
       "tryAgain": "Tentar de novo",
       "notInLibrary": "Esta transcrição ainda não está na biblioteca.",
       "clearFinished": "Tirar os concluídos desta lista",
-      "changesNotSaved": "Suas alterações ainda não estão na biblioteca. Elas ficam aqui e serão salvas em nova tentativa."
+      "changesNotSaved": "Suas alterações ainda não estão na biblioteca. Elas ficam aqui e serão salvas em nova tentativa.",
+      "transcriptDeleted": "Esta transcrição foi excluída da biblioteca, então suas alterações não podem ser salvas. Copie ou exporte aqui se ainda precisar dela.",
+      "discard": "Descartar"
     },
     "editor": {
       "heading": "Transcrição",

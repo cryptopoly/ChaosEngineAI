@@ -1054,6 +1054,7 @@
     },
     "speakRun": {
       "kept": "{done} de {total} partes están terminadas y se conservan. Al continuar se usan la misma voz y los mismos ajustes.",
+      "oldText": "Una parte terminada ha cambiado, así que al continuar se lee el texto tal como estaba al empezar.",
       "continue": "Continuar desde la parte {n}",
       "saveDone": "Guardar lo terminado",
       "discard": "Descartar",
@@ -1089,7 +1090,9 @@
       "tryAgain": "Volver a intentarlo",
       "notInLibrary": "Esta transcripción aún no está en la biblioteca.",
       "clearFinished": "Quitar las terminadas de esta lista",
-      "changesNotSaved": "Tus cambios aún no están en la biblioteca. Se quedan aquí y se volverá a intentar."
+      "changesNotSaved": "Tus cambios aún no están en la biblioteca. Se quedan aquí y se volverá a intentar.",
+      "transcriptDeleted": "Esta transcripción se eliminó de la biblioteca, así que tus cambios no se pueden guardar. Cópiala o expórtala aquí si aún la necesitas.",
+      "discard": "Descartar"
     },
     "editor": {
       "heading": "Transcripción",

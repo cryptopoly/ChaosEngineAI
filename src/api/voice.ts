@@ -5,6 +5,7 @@
  */
 
 import { apiFetch, fetchJson, postJson, readErrorDetail } from "./index";
+import { RequestCancelledError, RequestTimeoutError, requestCancelledText, requestFailedText, requestTimeoutText } from "./requestErrors";
 import type {
   VoiceLibraryItem,
   VoiceLibraryKind,
@@ -381,12 +382,12 @@ export async function speakVoice(body: SpeakBody, signal?: AbortSignal): Promise
       body: JSON.stringify(body),
       signal: controller.signal,
     });
-    if (!response.ok) throw await readVoiceError(response, `Request failed with status ${response.status}`);
+    if (!response.ok) throw await readVoiceError(response, requestFailedText(response.status));
     return (await response.json()) as SpeakResult;
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {
-      if (signal?.aborted) throw new Error("Request cancelled");
-      throw new Error(`Request to ${path} timed out after ${Math.round(timeoutMs / 1000)}s`);
+      if (signal?.aborted) throw new RequestCancelledError(requestCancelledText());
+      throw new RequestTimeoutError(requestTimeoutText(path, timeoutMs));
     }
     throw err;
   } finally {

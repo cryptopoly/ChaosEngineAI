@@ -5,6 +5,7 @@
  */
 
 import { apiFetch, fetchJson, postJson, readErrorDetail } from "./index";
+import { requestFailedText } from "./requestErrors";
 import type { ModelFit } from "../types/models";
 
 export type VideoUpscaleInstallPhase = "idle" | "packages" | "weights" | "check" | "done" | "error";
@@ -244,7 +245,7 @@ export async function listVideoUpscaleJobs(): Promise<VideoUpscaleJob[]> {
 async function fetchJobMediaUrl(path: string): Promise<string | null> {
   const response = await apiFetch(path, { method: "GET" });
   if (response.status === 404) return null;
-  if (!response.ok) throw new Error(await readErrorDetail(response, `Request failed with status ${response.status}`));
+  if (!response.ok) throw new Error(await readErrorDetail(response, requestFailedText(response.status)));
   return URL.createObjectURL(await response.blob());
 }
 

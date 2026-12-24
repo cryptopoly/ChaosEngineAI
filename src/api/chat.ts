@@ -13,6 +13,7 @@
  */
 
 import { apiFetch, fetchJson, patchJson, postJson, readErrorDetail } from "./index";
+import { requestFailedText } from "./requestErrors";
 import { WHOLE_REPLY_MS, watchForSilence } from "./replySilence";
 import type {
   BusyAdvice,
@@ -254,7 +255,7 @@ export async function generateChatStream(
     });
 
     if (!response.ok) {
-      callbacks.onError(await readErrorDetail(response, `Request failed with status ${response.status}`), { kind: "refused" });
+      callbacks.onError(await readErrorDetail(response, requestFailedText(response.status)), { kind: "refused" });
       return;
     }
     taken = true;

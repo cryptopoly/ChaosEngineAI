@@ -8,6 +8,7 @@
  */
 
 import { apiFetch, readErrorDetail } from "./index";
+import { requestFailedText, requestTimeoutText } from "./requestErrors";
 import type {
   StoryboardBatchStatus,
   StoryboardColourOverview,
@@ -85,7 +86,7 @@ export async function request<T>(
     return await readResponse<T>(response);
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {
-      throw new StoryboardApiError(`Request to ${path} timed out after ${Math.round(timeoutMs / 1000)}s`, 0);
+      throw new StoryboardApiError(requestTimeoutText(path, timeoutMs), 0);
     }
     throw err;
   } finally {
@@ -111,7 +112,7 @@ async function readResponse<T>(response: Response): Promise<T> {
   const conflict = parseRevisionConflict(response.status, parsed);
   if (conflict) throw conflict;
   throw new StoryboardApiError(
-    await readErrorDetail(response, `Request failed with status ${response.status}`),
+    await readErrorDetail(response, requestFailedText(response.status)),
     response.status,
     errorCodeOf(parsed),
   );

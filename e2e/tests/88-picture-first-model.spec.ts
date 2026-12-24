@@ -33,10 +33,13 @@ async function oneRow(page: Page, area: "images" | "video", row: Row, more: Row[
     body.latest = [];
     await route.fulfill({ response, json: body });
   });
+  const download = { repo: "test/first", state: "downloading", progress: 0.1, downloadedGb: 0.8, totalGb: 8, error: null };
   await page.route(`**/api/${area}/download`, (route) => {
     started.push(String(route.request().postDataJSON().repo));
-    return route.fulfill({ json: { download: { repo: "test/first", state: "downloading", progress: 0.1, downloadedGb: 0.8, totalGb: 8, error: null } } });
+    return route.fulfill({ json: { download } });
   });
+  // The page asks every two seconds: the download goes on until the test says otherwise.
+  await page.route(`**/api/${area}/download/status`, (route) => route.fulfill({ json: { downloads: started.length > 0 ? [download] : [] } }));
   return started;
 }
 

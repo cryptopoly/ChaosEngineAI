@@ -1,6 +1,6 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { apiFetch } from "../../api";
+import { apiFetch, readErrorDetail } from "../../api";
 import type { MtplxJobState } from "../../api";
 import type { TensorfoldLaunchControls } from "../../components/tensorfoldSupport";
 import type { LaunchPreferences, StrategyInstallLog, SystemStats } from "../../types";
@@ -401,14 +401,11 @@ export function HtmlChallengeTab({
         signal: controller.signal,
       });
       if (!response.ok) {
-        const detail = await response.json().catch(() => ({}));
+        const error = await readErrorDetail(response, t("htmlChallenge.errors.challengeFailed", { defaultValue: "Challenge failed" }));
         const firstSlot = slots[0]?.id ?? "a";
         setSlotStates((current) => ({
           ...current,
-          [firstSlot]: {
-            ...current[firstSlot],
-            error: detail?.detail ?? t("htmlChallenge.errors.challengeFailed", { defaultValue: "Challenge failed" }),
-          },
+          [firstSlot]: { ...current[firstSlot], error },
         }));
         setBusy(false);
         return;
@@ -479,8 +476,7 @@ export function HtmlChallengeTab({
         },
       );
       if (!response.ok) {
-        const detail = await response.json().catch(() => ({}));
-        failSlot(detail?.detail ?? failedMessage);
+        failSlot(await readErrorDetail(response, failedMessage));
         return;
       }
       const finalChallengeId = await consumeChallengeStream(response);

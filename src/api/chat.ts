@@ -254,16 +254,7 @@ export async function generateChatStream(
     });
 
     if (!response.ok) {
-      let detail = `Request failed with status ${response.status}`;
-      try {
-        const errorBody = await response.json();
-        if (errorBody?.detail) {
-          detail = typeof errorBody.detail === "string"
-            ? errorBody.detail
-            : JSON.stringify(errorBody.detail);
-        }
-      } catch { /* ignore */ }
-      callbacks.onError(detail, { kind: "refused" });
+      callbacks.onError(await readErrorDetail(response, `Request failed with status ${response.status}`), { kind: "refused" });
       return;
     }
     taken = true;

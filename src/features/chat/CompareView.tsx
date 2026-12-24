@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import i18next from "i18next";
 import { useTranslation } from "react-i18next";
 import { RichMarkdown } from "../../components/RichMarkdown";
-import { apiFetch, getCachePreview } from "../../api";
+import { apiFetch, getCachePreview, readErrorDetail } from "../../api";
 import type { MtplxJobState } from "../../api";
 import {
   tensorfoldEngaged,
@@ -579,11 +579,11 @@ export function CompareView({
       });
 
       if (!response.ok) {
-        const err = await response.json().catch(() => ({}));
+        const error = await readErrorDetail(response, "Request failed");
         const firstSlot = slots[0]?.id ?? "a";
         setModelStates((current) => ({
           ...current,
-          [firstSlot]: { ...current[firstSlot], error: err?.detail ?? "Request failed" },
+          [firstSlot]: { ...current[firstSlot], error },
         }));
         setBusy(false);
         return;

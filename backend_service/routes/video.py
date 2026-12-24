@@ -309,6 +309,13 @@ def preload_video_model(request: Request, body: VideoRuntimePreloadRequest) -> d
         detail = validation_error or f"{variant['name']} is not installed locally yet."
         raise HTTPException(status_code=409, detail=localized_detail(request, detail))
 
+    from backend_service.video_runtime.repos import can_preload
+
+    if not can_preload(variant["repo"]):
+        note = f"{variant['name']} is loaded when a clip starts; there is nothing to load before that."
+        state.add_log("video", "info", f"Nothing preloaded: {note}")
+        return {"runtime": state.video_runtime.runtime_status(), "loaded": False, "note": note}
+
     _unload_idle_image_runtime_for_video(request, "video preload")
     _video_memory_gate(request, variant, "video preload")
     try:
@@ -358,7 +365,7 @@ def preload_video_model(request: Request, body: VideoRuntimePreloadRequest) -> d
 
     state.add_log("video", "info", f"Preloaded video model {variant['name']}.")
     state.add_activity("Video model loaded", variant["name"])
-    return {"runtime": runtime}
+    return {"runtime": runtime, "loaded": True}
 
 
 @router.post("/api/video/unload")
@@ -378,6 +385,12 @@ def unload_video_model(request: Request, body: VideoRuntimeUnloadRequest | None 
 
     current_runtime = state.video_runtime.capabilities()
     current_repo = str(current_runtime.get("loadedModelRepo") or "") or None
+    from backend_service import lipsync_runtime
+
+    # A lip-sync clip leaves its model in a worker of its own, which the answer calls loaded: Unload frees that too.
+    if requested_repo and requested_repo == lipsync_runtime.loaded_repo():
+        lipsync_runtime.release_worker("unloaded")
+        current_repo = requested_repo
     try:
         runtime = state.video_runtime.unload(requested_repo)
     except RuntimeError as exc:

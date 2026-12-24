@@ -108,6 +108,6 @@ def generate_lipsync_locked(request: Request, body: Any, variant: dict[str, Any]
                                        f"(seed {artifact.get('seed')}).")
     state.add_log("video", "info", f"Lip-synced clip made with {variant['name']} in {artifact.get('durationSeconds')} s.")
     state.add_activity("Lip-sync clip generated", f"{variant['name']} · {artifact.get('numFrames')}f")
-    runtime = {"activeEngine": "lipsync-" + engine, "loadedModelRepo": lipsync_runtime.loaded_repo()}
+    runtime = state.video_runtime.runtime_status("lipsync-" + engine, lipsync_runtime.loaded_repo())
     # B0606: a Studio project adds the others to the shot as takes it does not use.
     return {"artifact": artifact, "outputs": _load_video_outputs(), "runtime": runtime, "otherArtifacts": saved}

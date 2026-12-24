@@ -372,11 +372,9 @@ class PreloadTests(unittest.TestCase):
         from backend_service.video_runtime import VideoRuntimeManager
 
         manager = VideoRuntimeManager()
-        fake = mock.Mock()
+        fake = mock.MagicMock()
         fake.probe.return_value.realGenerationAvailable = True
-        with mock.patch.object(manager, "_engine", fake), \
-             mock.patch.object(manager, "_is_ltx2_mlx_repo", return_value=False), \
-             mock.patch.object(manager, "_is_mlx_video_repo", return_value=False):
+        with mock.patch.object(manager, "_engine", fake):
             manager.preload(LTX25_REPO, use_nf4=True)
         fake.preload.assert_called_once_with(LTX25_REPO, use_nf4=True)
 

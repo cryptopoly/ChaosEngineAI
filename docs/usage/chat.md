@@ -24,8 +24,7 @@ details** of a reply, brings those back. **Export** saves the thread as Markdown
 Enter sends, Shift+Enter starts a new line, `/` lists the slash commands. Below the box:
 
 - **The paperclip** adds documents (PDF, text, Markdown, CSV, JSON, HTML and code files, up to 50 MB) and, when the model can
-  see, pictures (up to 10 MB). You can also drop files on the window. Citations show in the reply. See
-  [Documents and pictures](#documents-and-pictures).
+  see, pictures (up to 10 MB). You can also drop files on the window. Citations show in the reply.
 - **The microphone** dictates into the box. See [Voice](voice.md).
 - **Thinking**: Off, Low, Med or High, for models that can reason before they answer. The reasoning is a fold above
   the reply.

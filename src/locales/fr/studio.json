@@ -2623,7 +2623,6 @@
       "copied": "Chemin copié",
       "copiedShort": "Copié",
       "copyPath": "Copier le chemin",
-      "details": "Détails techniques",
       "done": "Exporté · {size} · {duration}",
       "download": "Télécharger",
       "editor": "Exporter pour un logiciel de montage (.otio)",
@@ -3473,7 +3472,6 @@
       "shape": "Forme",
       "export": "Exporter en MP4",
       "exporting": "Export de votre film…",
-      "failed": "L’export ne s’est pas terminé.",
       "done": "{name} exporté",
       "show": "Afficher le fichier"
     },
@@ -4744,5 +4742,9 @@
     "videoUnavailable": "Le runtime vidéo n’est pas disponible.",
     "videoNoAnswer": "Le runtime vidéo n’a pas répondu — le backend charge sans doute encore PyTorch. Le premier démarrage peut prendre 30 à 60 secondes sous Windows ou Linux. Cette page réessaie d’elle-même ; utilisez « Redémarrer le backend » si cela dure plus d’une minute.",
     "videoTimedOut": "La vérification du runtime vidéo a expiré après 30 secondes — le backend importe encore PyTorch. Sous Windows/Linux, cela peut prendre jusqu’à ~60 secondes au premier démarrage. Cette page réessaie d’elle-même ; utilisez « Redémarrer le backend » si cela dure plus d’une minute."
+  },
+  "exportFailure": {
+    "shot": "L’export s’est arrêté à « {shot} ». Rien n’a été écrit.",
+    "unreadable": "L’export s’est arrêté à « {shot} » : son fichier est illisible. Retirez le plan du film ou donnez-lui un autre fichier, puis exportez à nouveau."
   }
 }

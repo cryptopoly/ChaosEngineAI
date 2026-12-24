@@ -2623,7 +2623,6 @@
       "copied": "Pfad kopiert",
       "copiedShort": "Kopiert",
       "copyPath": "Pfad kopieren",
-      "details": "Technische Details",
       "done": "Exportiert · {size} · {duration}",
       "download": "Herunterladen",
       "editor": "Für einen Editor exportieren (.otio)",
@@ -3473,7 +3472,6 @@
       "shape": "Form",
       "export": "MP4 exportieren",
       "exporting": "Dein Film wird exportiert…",
-      "failed": "Der Export wurde nicht abgeschlossen.",
       "done": "{name} exportiert",
       "show": "Datei anzeigen"
     },
@@ -4744,5 +4742,9 @@
     "videoUnavailable": "Die Video-Laufzeit ist nicht verfügbar.",
     "videoNoAnswer": "Die Video-Laufzeit hat nicht geantwortet — das Backend lädt wahrscheinlich noch PyTorch. Der erste Start kann unter Windows oder Linux 30–60 Sekunden dauern. Diese Seite versucht es von selbst erneut; nutze „Backend neu starten“, wenn es länger als eine Minute dauert.",
     "videoTimedOut": "Die Abfrage der Video-Laufzeit hat nach 30 Sekunden aufgegeben — PyTorch wird im Backend noch importiert. Unter Windows/Linux kann das beim ersten Start bis zu ~60 Sekunden dauern. Diese Seite versucht es von selbst erneut; nutze „Backend neu starten“, wenn es länger als eine Minute dauert."
+  },
+  "exportFailure": {
+    "shot": "Der Export ist bei „{shot}“ stehen geblieben. Es wurde nichts geschrieben.",
+    "unreadable": "Der Export ist bei „{shot}“ stehen geblieben: Die Datei ist nicht lesbar. Nimm den Shot aus dem Film oder gib ihm eine andere Datei und exportiere dann noch einmal."
   }
 }

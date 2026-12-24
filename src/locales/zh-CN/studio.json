@@ -2623,7 +2623,6 @@
       "copied": "路径已复制",
       "copiedShort": "已复制",
       "copyPath": "复制路径",
-      "details": "技术细节",
       "done": "已导出 · {size} · {duration}",
       "download": "下载",
       "editor": "导出给剪辑软件（.otio）",
@@ -3473,7 +3472,6 @@
       "shape": "形状",
       "export": "导出 MP4",
       "exporting": "正在导出你的影片…",
-      "failed": "导出未完成。",
       "done": "已导出 {name}",
       "show": "显示文件"
     },
@@ -4744,5 +4742,9 @@
     "videoUnavailable": "视频运行时不可用。",
     "videoNoAnswer": "视频运行时没有响应，后端可能仍在加载 PyTorch。在 Windows 或 Linux 上首次启动可能需要 30–60 秒。此页面会自动重试；如果持续超过一分钟，请使用“重启后端”。",
     "videoTimedOut": "视频运行时检查在 30 秒后超时，后端仍在导入 PyTorch。在 Windows/Linux 上首次启动最多可能需要约 60 秒。此页面会自动重试；如果持续超过一分钟，请使用“重启后端”。"
+  },
+  "exportFailure": {
+    "shot": "导出在“{shot}”处停止，未写入任何文件。",
+    "unreadable": "导出在“{shot}”处停止：无法读取其文件。请将该镜头移出影片或换一个文件，然后重新导出。"
   }
 }

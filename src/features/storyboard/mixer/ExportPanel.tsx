@@ -31,6 +31,7 @@ import { FilmList } from "../FilmList";
 import type { UpscaleMethod } from "./upscaleMethod";
 import "../exportCheck.css";
 import type { SaveResult } from "../unsavedText";
+import { ExportFailure } from "./ExportFailure";
 import { ExportExtras, ExportFormatSettings } from "./ExportSettings";
 import { useLeadHold } from "../lead/LeadHold";
 
@@ -245,13 +246,7 @@ export function ExportPanel(props: ExportPanelProps) {
 
       {exportJob?.state === "failed" ? (
         <div className="callout error export-panel__failed" role="alert">
-          <p>{t("mixer.export.failedShort", { defaultValue: "Export failed. Nothing was written." })}</p>
-          {exportJob.error ? (
-            <details>
-              <summary>{t("mixer.export.details", { defaultValue: "Technical details" })}</summary>
-              <p className="muted-text">{exportJob.error}</p>
-            </details>
-          ) : null}
+          <ExportFailure project={project} job={exportJob} />
           <button type="button" className="secondary-button" disabled={disabled || rendering || empty} onClick={props.onExport}>
             {t("mixer.export.retry", { defaultValue: "Retry" })}
           </button>

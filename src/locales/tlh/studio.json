@@ -2623,7 +2623,6 @@
       "copied": "He qonlu'ta'",
       "copiedShort": "qonlu'ta'",
       "copyPath": "He yIqon",
-      "details": "De' naQ",
       "done": "ngeHlu'ta' · {size} · {duration}",
       "download": "yIlI'",
       "editor": "choHwI'vaD yIngeH (.otio)",
@@ -3473,7 +3472,6 @@
       "shape": null,
       "export": null,
       "exporting": null,
-      "failed": null,
       "done": null,
       "show": null
     },
@@ -4744,5 +4742,9 @@
     "videoUnavailable": null,
     "videoNoAnswer": null,
     "videoTimedOut": null
+  },
+  "exportFailure": {
+    "shot": null,
+    "unreadable": null
   }
 }

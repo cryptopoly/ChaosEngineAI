@@ -354,4 +354,6 @@ def build_render_plan(project: Project, preview: bool, folder: Path | None = Non
         "native_gain_db": project.export.sound.clipDb,
         "duck_db": project.export.sound.duckDb,
         "sidecar_srt": sidecar,  # not read by RenderPlan: the render manager writes it once the film exists
+        # not read by RenderPlan either: how the render manager names a shot that stops the export (VID-04)
+        "shot_names": {s.id: {"number": n, "title": s.title} for n, s in enumerate(project.shots, 1)},
     }

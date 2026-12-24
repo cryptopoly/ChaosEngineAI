@@ -886,6 +886,8 @@ export interface StoryboardRenderJob {
   /** Project-relative path of the finished film (`exports/...`), when done. */
   file?: string;
   error?: string;
+  /** The shot that stopped the export, with its place and title then; `unreadable`: nothing of its file could be read. */
+  failedShot?: { id: string; number: number; title: string; unreadable: boolean };
   /** Epoch seconds. */
   startedAt?: number;
   /** Files written next to the film (project-relative): the caption file and the lane stems. */

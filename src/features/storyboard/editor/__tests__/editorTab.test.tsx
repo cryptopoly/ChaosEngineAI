@@ -82,6 +82,17 @@ describe("the Editor tab (D0224)", () => {
     film.failed = [];
   });
 
+  it("names the shot that stopped the export, with the technical text folded away (VID-04)", () => {
+    const p = project({ shots: [shot("beach"), shot("sunset")] });
+    const job = {
+      renderId: "r", projectId: p.id, preview: false, state: "failed", progress: 0, message: "", error: "ShotRenderError: moov atom not found",
+      failedShot: { id: "sunset", number: 2, title: "sunset", unreadable: true },
+    };
+    const html = renderToStaticMarkup(<EditorTab story={story(p)} project={p} timeline={timeline(p)} render={{ ...render, job } as never} onTab={noop} />);
+    expect(html).toContain("The export stopped at &quot;Shot 2: sunset&quot;: its file cannot be read.");
+    expect(html).toMatch(/<details class="debug-details">.*moov atom not found<\/pre>/);
+  });
+
   it("offers trim fields for a clip and a length for a picture, and splits only inside", () => {
     const p = project({ shots: [shot("beach"), shot("sunset", { holdStill: true, seconds: 3 })] });
     const t = timeline(p);

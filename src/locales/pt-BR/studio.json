@@ -2623,7 +2623,6 @@
       "copied": "Caminho copiado",
       "copiedShort": "Copiado",
       "copyPath": "Copiar caminho",
-      "details": "Detalhes técnicos",
       "done": "Exportado · {size} · {duration}",
       "download": "Baixar",
       "editor": "Exportar para um editor (.otio)",
@@ -3473,7 +3472,6 @@
       "shape": "Formato",
       "export": "Exportar MP4",
       "exporting": "Exportando seu filme…",
-      "failed": "A exportação não terminou.",
       "done": "{name} exportado",
       "show": "Mostrar o arquivo"
     },
@@ -4744,5 +4742,9 @@
     "videoUnavailable": "O runtime de vídeo não está disponível.",
     "videoNoAnswer": "O runtime de vídeo não respondeu: o backend provavelmente ainda está carregando o PyTorch. A primeira inicialização pode levar de 30 a 60 segundos no Windows ou no Linux. Esta página tenta de novo sozinha; use Reiniciar backend se isso durar mais de um minuto.",
     "videoTimedOut": "A verificação do runtime de vídeo expirou após 30 segundos: o backend ainda está importando o PyTorch. No Windows/Linux isso pode levar até ~60 segundos na primeira inicialização. Esta página tenta de novo sozinha; use Reiniciar backend se isso durar mais de um minuto."
+  },
+  "exportFailure": {
+    "shot": "A exportação parou em \"{shot}\". Nada foi gravado.",
+    "unreadable": "A exportação parou em \"{shot}\": não foi possível ler o arquivo. Tire o plano do filme ou use outro arquivo e exporte novamente."
   }
 }

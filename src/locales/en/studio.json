@@ -2623,7 +2623,6 @@
       "copied": "Path copied",
       "copiedShort": "Copied",
       "copyPath": "Copy path",
-      "details": "Technical details",
       "done": "Exported · {size} · {duration}",
       "download": "Download",
       "editor": "Export for an editor (.otio)",
@@ -3473,7 +3472,6 @@
       "shape": "Shape",
       "export": "Export MP4",
       "exporting": "Exporting your film…",
-      "failed": "The export did not finish.",
       "done": "Exported {name}",
       "show": "Show the file"
     },
@@ -4744,5 +4742,9 @@
     "videoUnavailable": "Video runtime unavailable.",
     "videoNoAnswer": "Video runtime did not respond — the backend is likely still loading PyTorch. First boot can take 30–60 seconds on Windows or Linux. This page will retry automatically; use Restart backend if it persists for more than a minute.",
     "videoTimedOut": "Video runtime probe timed out after 30 seconds — PyTorch is still importing in the backend. On Windows/Linux with a cold disk this can take up to ~60 seconds on first boot. This page will retry automatically; use Restart backend if it persists for more than a minute."
+  },
+  "exportFailure": {
+    "shot": "The export stopped at \"{shot}\". Nothing was written.",
+    "unreadable": "The export stopped at \"{shot}\": its file cannot be read. Take the shot out of the film or give it another file, then export again."
   }
 }

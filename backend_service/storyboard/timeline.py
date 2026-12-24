@@ -16,6 +16,7 @@ import hashlib
 import math
 import re
 import time
+import unicodedata
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -240,8 +241,20 @@ def layer_gain(project: Project, clip: Any) -> float:
     return round(min(max(clip.gainDb + extra, -96.0), 24.0), 2)
 
 
+# What Windows refuses in a file name (macOS and Linux refuse less), and the characters nobody sees.
+_NOT_IN_A_NAME = re.compile('[<>:"/\\\\|?*\x00-\x1f\x7f-\x9f\u200b\u200e\u200f\u2028-\u202e\u2060-\u206f\ufeff\ud800-\udfff]')
+_DEVICE_NAME = re.compile(r"(?:con|prn|aux|nul|com[0-9\u00b9\u00b2\u00b3]|lpt[0-9\u00b9\u00b2\u00b3])(?:\.|$)", re.IGNORECASE)
+
+
 def _slug(name: str) -> str:
-    return re.sub(r"[^A-Za-z0-9]+", "-", name).strip("-")[:40] or "film"
+    """The film's name as the start of a file name: the letters of every script stay, spaces become one dash, and what
+    a file system refuses goes (SF-17). It starts with a letter or a digit and is at most 40 characters, so with the
+    date and an ending it stays under the 255 bytes a file name may have."""
+    text = _NOT_IN_A_NAME.sub(" ", unicodedata.normalize("NFC", name))
+    text = re.sub(r"[\s-]+", "-", text)
+    start = next((i for i, c in enumerate(text) if c.isalnum()), len(text))
+    stem = text[start:start + 40].rstrip("-. ")
+    return f"film-{stem}" if _DEVICE_NAME.match(stem) else stem or "film"
 
 
 def build_render_plan(project: Project, preview: bool, folder: Path | None = None) -> dict[str, Any]:
@@ -332,7 +345,7 @@ def build_render_plan(project: Project, preview: bool, folder: Path | None = Non
         "audio": audio,
         "metadata": _string_metadata(provenance(project)),
         "captions_srt": str(captions_srt) if captions_srt else None,
-        "captions_style": captions_module.look_for(project, srt_text).as_dict() if captions_srt else None,
+        "captions_style": captions_module.look_for(project, " ".join(c.text for c in cue_list)).as_dict() if captions_srt else None,
         "stems_base": stems_base,
         "upscale_to": None if preview else upscale_target(project, (width, height)),
         "upscale_method": project.export.upscaleMethod,

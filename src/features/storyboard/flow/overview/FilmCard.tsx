@@ -20,6 +20,7 @@ import { PlanSuggestion } from "../../PlanSuggestion";
 import { songLength } from "../../song/songLogic";
 import { failureOf, useElapsed } from "../../usePlan";
 import type { UseStoryboardResult } from "../../useStoryboard";
+import { useTextLimit } from "../useTextLimit";
 import { useTypedText } from "../useTypedText";
 import { Icon } from "./icons";
 import { lengthText, MAX_FILM_SECONDS, MIN_FILM_SECONDS, otherLength } from "./overviewLogic";
@@ -58,6 +59,7 @@ export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat 
   });
   const briefField = useTypedText({ story, id: "overview:brief", value: plan.brief });
   const brief = briefField.text;
+  const limit = useTextLimit(brief, 4000);
 
   // What the writer offers: a tidied brief, or for a project with none an old Studio chat's first message.
   const [offer, setOffer] = useState<{ text: string; from: "writer" | "chat" } | null>(() => {
@@ -137,9 +139,10 @@ export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat 
 
       <label className="control-stack">
         <span className="eyebrow">{t("flow.overview.film.brief", { defaultValue: "Brief" })}</span>
-        <textarea className="text-area" rows={6} maxLength={4000} {...briefField.field}
+        <textarea className="text-area" rows={6} {...limit.field} {...briefField.field} aria-describedby={limit.noticeId}
           placeholder={t("flow.overview.film.briefPlaceholder", { defaultValue: "What the film is about, how it should feel, who is in it, and how it ends." })} />
       </label>
+      {limit.notice}
       {briefField.notice}
       {brief.trim() ? (
         <div className="flow-overview__actions">

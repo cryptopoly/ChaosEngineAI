@@ -137,6 +137,11 @@ export function ExportFormatSettings(props: ExportFormatSettingsProps) {
     "4:5": "4:5",
     "3:4": "3:4",
   };
+  const shapeWords = {
+    shape: shapeUse(t, preset) ? `${names[preset]} ${shapeUse(t, preset)}` : names[preset],
+    width: size.width,
+    height: size.height,
+  };
   const upscale = project.export.upscale;
   const target = upscaleSize(preset, upscale, size);
   const upscaleNames: Record<StoryboardUpscale, string> = {
@@ -157,12 +162,9 @@ export function ExportFormatSettings(props: ExportFormatSettingsProps) {
         {/* The shape was set on Overview: said here, and changed only on asking (B1533 m11). */}
         <span className="eyebrow">{t("mixer.export.shape", { defaultValue: "Shape" })}</span>
         <p className="muted-text export-panel__hint">
-          {t("mixer.export.shapeLine", {
-            defaultValue: "{shape} · {width} × {height} px, as set on Overview.",
-            shape: shapeUse(t, preset) ? `${names[preset]} ${shapeUse(t, preset)}` : names[preset],
-            width: size.width,
-            height: size.height,
-          })}{" "}
+          {project.editor
+            ? t("filmSteps.export.ownFilesShape", { defaultValue: "{shape} · {width} × {height} px. The shape of this film is set here.", ...shapeWords })
+            : t("mixer.export.shapeLine", { defaultValue: "{shape} · {width} × {height} px, as set on Overview.", ...shapeWords })}{" "}
           {!reshape ? (
             <button type="button" className="mixer__link" disabled={disabled} onClick={() => setReshape(true)}>
               {t("mixer.export.changeShape", { defaultValue: "Export in another shape" })}

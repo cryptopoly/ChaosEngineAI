@@ -62,7 +62,7 @@ class ForceStyleTests(unittest.TestCase):
         self.assertEqual(
             style,
             "FontName=Helvetica Neue,Bold=1,Fontsize=18,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,"
-            "BackColour=&H80000000,BorderStyle=1,Outline=1.4,Shadow=0.6,Alignment=2,MarginV=22,MarginL=24,MarginR=24",
+            "BackColour=&H80000000,BorderStyle=1,Outline=1.4,Shadow=0.6,Alignment=2,MarginV=22,MarginL=24,MarginR=24,Encoding=-1",
         )
 
     def test_position_size_and_colour(self):

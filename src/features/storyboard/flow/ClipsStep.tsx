@@ -193,7 +193,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab, onOpenSho
         ) : null}
         <div className="flow-make__actions">
           {missing.length > 0 ? (clockInBar ? null : (
-            <button type="button" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined}
+            <button type="button" data-starts-work="" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined}
               aria-describedby={noModel ? "flow-clips-no-model" : undefined} onClick={() => void makeMissing()}>
               {makeAll}
             </button>

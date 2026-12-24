@@ -237,7 +237,7 @@ export function MoreTile({
           onChange={(event) => onCount(Number(event.target.value) as VariationCount)}>
           {VARIATION_CHOICES.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
-        <button type="button" className="secondary-button" disabled={disabled} title={title} onClick={onMake}
+        <button type="button" data-starts-work="" className="secondary-button" disabled={disabled} title={title} onClick={onMake}
           aria-describedby={disabled && why ? `${idBase}-why` : undefined}>
           <PlusIcon aria-hidden="true" /> {label}
         </button>

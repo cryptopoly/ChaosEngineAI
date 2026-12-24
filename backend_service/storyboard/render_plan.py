@@ -281,6 +281,7 @@ FONT_SUFFIXES = (".ttf", ".otf", ".ttc")
 LOGO_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp")
 LOGO_CORNERS = ("top-left", "top-right", "bottom-left", "bottom-right")
 MAX_CARD_TEXT = 200
+_FAMILY = re.compile(r"^[A-Za-z0-9 ]{0,64}\Z")
 # Anything but a printable character or a plain space (control characters, line and paragraph separators, BOM).
 _CARD_TEXT_BAD = re.compile(r"[\x00-\x1f\x7f-\x9f  ﻿]")
 
@@ -311,6 +312,7 @@ class CardInput:
     colour: str = "#FFFFFF"
     font_file: str | None = None
     logo: str | None = None
+    font_family: str = ""  # the family inside ``font_file`` to use, when it is not the one the file opens as
 
     @classmethod
     def from_dict(cls, data: Any, where: str) -> "CardInput":
@@ -320,6 +322,9 @@ class CardInput:
             raise _fail(f"{where}.text", f"must be one printable line of at most {MAX_CARD_TEXT} characters")
         font = data.get("font_file")
         logo = data.get("logo")
+        family = data.get("font_family", "")
+        if not isinstance(family, str) or not _FAMILY.match(family):
+            raise _fail(f"{where}.font_family", "must be a font's name")
         return cls(
             text=text.strip(),
             seconds=_num(data.get("seconds", 2.0), f"{where}.seconds", lo=0.5, hi=10.0),
@@ -327,11 +332,12 @@ class CardInput:
             colour=_colour(data.get("colour", "#FFFFFF"), f"{where}.colour"),
             font_file=_suffixed_file(font, f"{where}.font_file", FONT_SUFFIXES) if font is not None else None,
             logo=_suffixed_file(logo, f"{where}.logo", LOGO_SUFFIXES) if logo is not None else None,
+            font_family=family,
         )
 
     def to_dict(self) -> dict[str, Any]:
         return {"text": self.text, "seconds": self.seconds, "background": self.background, "colour": self.colour,
-                "font_file": self.font_file, "logo": self.logo}
+                "font_file": self.font_file, "logo": self.logo, "font_family": self.font_family}
 
 
 @dataclass

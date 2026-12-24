@@ -3663,6 +3663,42 @@
       "noneClips": "这里还没有能再做片段的镜头。镜头需要先有图片；已锁定的镜头和上传的内容会被略过。"
     }
   },
+  "filmSteps": {
+    "bar": {
+      "inFilm": "影片中有 {n}/{total} 个角色"
+    },
+    "check": {
+      "titleCard": "片头字幕卡",
+      "endCard": "片尾字幕卡",
+      "captions": "字幕",
+      "fontLetters": "这台电脑上没有任何字体包含{where}中的这些字：{letters}。它们在影片里会显示为空方框。",
+      "fontOrder": "当前的视频工具无法正确排版{where}的文字：字母可能不相连或顺序错误。“首选项 > 加速器”中的视频工具可以正确排版。",
+      "stylePicked": "每张画面都遵循选定的风格。",
+      "stylePickedUploads": "这里制作的画面遵循选定的风格；{n, plural, other {# 张你自己的画面保持各自的样子。}}"
+    },
+    "captions": {
+      "noRuntime": "根据声音生成字幕需要语音运行时，但它尚未安装。请在“语音 > 模型”中安装，然后再次点击“根据声音生成”。"
+    },
+    "editor": {
+      "broken": "无法读取，已排除：{names}"
+    },
+    "export": {
+      "ownFilesShape": "{shape} · {width} × {height} px。这部影片的画幅在这里设置。"
+    },
+    "limit": {
+      "count": "{n, number} / {max, number} 个字符",
+      "cut": "粘贴的文字太长：{n, plural, other {最后 {n, number} 个字符}}未能放入。这里最多 {max, number} 个字符。"
+    },
+    "style": {
+      "lead": "先定风格：选定的风格图片让所有镜头像同一部影片。角色图片以它为参考制作；在角色有图片之前，镜头也是如此。之后由角色图片体现风格，镜头则以文字获得风格。",
+      "picked": "已选。{reach}随时可以修改文字再生成；更换选择会把已生成的图片标为过时。",
+      "inUse": "用在影片中。{reach}选一张生成的图片即可改用那一张。",
+      "reachPicture": "如果图片模型支持参考图，角色和镜头都以它为参考；角色有了图片后，镜头以文字获得风格。",
+      "reachCast": "角色以它为参考。已有角色图片体现风格，因此镜头以文字获得风格。",
+      "reachWords": "角色以它为参考；按下方的选择，镜头以文字获得风格。",
+      "reachOff": "角色以它为参考；按下方的选择，镜头不使用风格。"
+    }
+  },
   "flow": {
     "step": {
       "style": "风格",
@@ -3769,7 +3805,6 @@
       "empty": "还没有风格图片。先用文字写出风格，再生成 {count} 张。",
       "full": "这里最多保留 40 张图片。请先清除其他的。",
       "howMany": "数量",
-      "lead": "先定风格。影片中的每张图片都以选定的风格图片为参考，让所有镜头像同一部影片。",
       "madeNone": "已生成 {made} 张。点击一张来选择。",
       "madePicked": "已生成 {made} 张。已选：第 {n} 张",
       "make": "生成 {count} 张图片",
@@ -3780,7 +3815,6 @@
       "ownTitle": "添加自己的风格图片",
       "pickTitle": "选这张",
       "picked": "已选",
-      "pickedNote": "已选。每张角色图片和镜头图片都以它为参考。随时可以修改文字再生成；更换选择会把已生成的图片标为过时。",
       "pictureN": "图片 {n}",
       "pictures": "风格图片",
       "skip": "不用风格图片继续",
@@ -3799,7 +3833,6 @@
       "inUse": "用在影片中",
       "openLarge": "放大查看 {name}",
       "dropHint": "把图片拖到这里或粘贴到这里，即可作为自己的图片添加。",
-      "inUseNote": "用在影片中：每张角色图片和镜头图片都以它为参考。选一张生成的图片即可改用那一张。",
       "noWriterLoaded": "尚未加载聊天模型。在“概览”的“写作模型”中或在“聊天”中加载一个，就能开始写了。"
     },
     "shots": {
@@ -4108,7 +4141,6 @@
         "fullTimeEstimated": "完整尺寸约需 {time}（估算）。",
         "lengthOk": "影片时长 {length}，与要求一致。",
         "lengthOff": "影片时长 {length}；要求的是 {target}。",
-        "stylePicked": "每张画面都使用了选定的风格图。",
         "styleSkipped": "按你的选择，不用风格图。",
         "styleMissing": "还没有选风格图，镜头看起来可能不像同一部影片。",
         "unnamed": "未命名角色",
@@ -4123,7 +4155,6 @@
         "noMusic": "按你的选择，不加音乐。",
         "noMusicYet": "还没有音乐。",
         "lengthPart": "影片时长 {length}，计划为 {planned}；要求为 {target}。{n, plural, other {# 个镜头还没有片段，已被略过。}}",
-        "stylePickedUploads": "这里制作的画面使用了选定的风格图；{n, plural, other {# 张你自己的画面保持各自的样子。}}",
         "uncast": "{names} 出现在 {n} 个镜头里，但不在角色里，所以不同镜头里的脸可能会变。",
         "castInNoShot": "{name} 不在任何镜头里。",
         "noPicture": "{n, plural, other {镜头 {shots} 的片段没有镜头图片，仅凭文字生成，}}因此没有用到角色和风格图片：面孔和地点可能变化。请先生成图片，再重新生成片段。",

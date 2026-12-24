@@ -3,9 +3,10 @@
  * pictures, clips, music, effects and the writer) and Rename (name only), on the shared modal classes. Every size and
  * rate stays selectable; the hint is advice.
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Disclosure } from "../../components/Disclosure";
+import { fetchFilmSizes, type FilmSizes } from "../../api/storyboardLead";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
 import type { StoryboardExportPreset, StoryboardResolution } from "../../types";
 import { FormatFields } from "./FormatFields";
@@ -65,6 +66,18 @@ export function ProjectDialog({
   const [chatModel, setChatModel] = useState<string | null>(null);
   const audio = useAudioModels(mode === "create");
   const trimmed = name.trim();
+  const ownFiles = Boolean(templateById(template).editor);
+  const [sizes, setSizes] = useState<FilmSizes | null>(null);
+  useEffect(() => {
+    if (mode !== "create" || ownFiles) return;
+    let live = true;
+    fetchFilmSizes(aspect, fps, videoModel)
+      .then((answer) => live && setSizes(answer))
+      .catch(() => live && setSizes(null));
+    return () => {
+      live = false;
+    };
+  }, [mode, ownFiles, aspect, fps, videoModel]);
 
   const dialog = useRef<HTMLFormElement>(null);
   useDialogFocus(dialog, { onEscape: onCancel });
@@ -195,7 +208,8 @@ export function ProjectDialog({
                     aspect={aspect}
                     resolution={resolution}
                     fps={fps}
-                    fit={fitContext(fitSource, videoModel)}
+                    fit={ownFiles ? { model: null } : fitContext(fitSource, videoModel ?? sizes?.modelId ?? null)}
+                    sizes={ownFiles ? undefined : sizes}
                     onAspect={setAspect}
                     onResolution={setResolution}
                     onFps={setFps}

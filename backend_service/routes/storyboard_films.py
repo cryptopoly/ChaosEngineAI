@@ -27,10 +27,9 @@ def list_films(project_id: str) -> dict[str, Any]:
         for path in exports.iterdir():
             if not path.is_file() or path.is_symlink():
                 continue
+            # An unfinished export starts with a dot, which the pattern refuses; a film may be named "Cut.partial".
             if path.suffix.lower() not in FILM_SUFFIXES or not _EXPORT_NAME_RE.match(path.name):
                 continue
-            if ".partial" in path.name or path.name.startswith("."):
-                continue  # an unfinished export
             stat = path.stat()
             films.append({"file": f"exports/{path.name}", "name": path.name, "bytes": stat.st_size,
                           "modifiedAt": stat.st_mtime})

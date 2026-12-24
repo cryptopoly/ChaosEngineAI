@@ -41,6 +41,7 @@ import {
   type ClipModel,
   type LaneId,
 } from "./timelineGeometry";
+import { captionsErrorText } from "./captionsError";
 import { Transport } from "./Transport";
 import { RoughCutFailed, RoughCutStage } from "../preview/RoughCutStage";
 import { captionAt, pieceIndexAt, type CutPiece } from "../preview/roughCutLogic";
@@ -174,7 +175,7 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
       const done = await generateStoryboardCaptions(project.id, project.revision);
       setCaptionsState((s) => ({ ...s, busy: false, notes: done.notes }));
     } catch (err) {
-      setCaptionsState((s) => ({ ...s, busy: false, error: err instanceof Error ? err.message : String(err) }));
+      setCaptionsState((s) => ({ ...s, busy: false, error: captionsErrorText(t, err) }));
     }
     await story.reload();
   }

@@ -12,18 +12,19 @@ does not match are dropped so the shot shows ``missing``. The project gets a new
 from __future__ import annotations
 
 import json
-import re
 import os
 import secrets
 import shutil
 import stat
 import time
+import unicodedata
 import zipfile
 from pathlib import Path
 from typing import Any
 
 from backend_service.storyboard import media
 from backend_service.storyboard.models import Project, check_rel_path, dump, new_project_id
+from backend_service.storyboard.timeline import _slug
 from backend_service.storyboard.store import (
     MAX_PROJECT_BYTES,
     PROJECT_FILE,
@@ -95,8 +96,8 @@ def export_bundle(store: ProjectStore, project_id: str) -> Path:
     project = store.load(project_id)
     folder = store.folder(project_id)
     exports = media.make_dir(folder, "exports")
-    # "Petal & Stem" -> "Petal-Stem": one dash for any run of other characters.
-    slug = re.sub(r"-+", "-", "".join(c if c.isalnum() else "-" for c in project.name)).strip("-")[:40].strip("-") or "film"
+    # "Petal & Stem" -> "Petal-Stem": one dash for any run of other characters. A mark is part of its letter ("ที่นี่").
+    slug = _slug("".join(c if c.isalnum() or unicodedata.category(c)[0] == "M" else " " for c in project.name))
     out = exports / f"{slug}-{time.strftime('%Y%m%d-%H%M%S')}{BUNDLE_SUFFIX}"
     tmp = out.with_name(out.name + ".part")
     try:

@@ -576,6 +576,8 @@ export type StoryboardReadinessCode =
   | "no-shots"
   | "no-clips"
   | "failed-shots"
+  | "font-letters"
+  | "font-order"
   | "missing-clips"
   | "drafts"
   | "stale-shots"
@@ -644,6 +646,8 @@ export type StoryboardStageShortCode =
   | "todo"
   | "done"
   | "picked"
+  /** Cast: `n` of the `total` characters are in the shots, each with its picture. */
+  | "in-film"
   | "pick-one"
   | "skipped"
   | "no-cast"

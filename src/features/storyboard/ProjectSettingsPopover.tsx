@@ -132,16 +132,18 @@ export function ProjectSettingsPopover({
       {open ? (
         <div id={popoverId} className="project-settings__popover" role="dialog" aria-label={t("projectShell.formatTitle", { defaultValue: "Project settings" })}>
           <NameField name={project.name} disabled={busy} onRename={onRename} />
-          <button
-            type="button"
-            className="link-button project-settings__overview"
-            onClick={() => {
-              setOpen(false);
-              onOpenSettings();
-            }}
-          >
-            {t("projectShell.settings.onOverview", { defaultValue: "Film settings on Overview" })}
-          </button>
+          {project.editor ? null : (
+            <button
+              type="button"
+              className="link-button project-settings__overview"
+              onClick={() => {
+                setOpen(false);
+                onOpenSettings();
+              }}
+            >
+              {t("projectShell.settings.onOverview", { defaultValue: "Film settings on Overview" })}
+            </button>
+          )}
         </div>
       ) : null}
     </div>

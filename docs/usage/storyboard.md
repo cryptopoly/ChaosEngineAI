@@ -28,14 +28,18 @@ writer**), **Do the rest for me**, **Project settings** (the film's name), **Und
 
 Type what you want in **What film do you want to make?** and press **Start**. The app reads the length, the size and
 the name from your words and opens the film's **Overview** with your words as its brief. Nothing renders until you ask.
+The brief holds 4,000 characters. Near the limit a count shows, and a pasted text that was cut says how much was left
+out.
 
 You can also start by hand:
 
 - **Blank or template** opens **New project**: **Name**, **Start from** (**Blank**, **Music video** or **Edit my own
-  files**), **Aspect ratio**, **Resolution**, **Frame rate** and, folded away, **Models**.
+  files**), **Aspect ratio**, **Resolution**, **Frame rate** and, folded away, **Models**. A size this computer cannot
+  make clips at says so; **Overview** and **Do the rest for me** give the same answer.
 - **Music video** starts with a song. See [Music videos](#music-videos).
 - **Edit my own files** opens the **Editor**. Add your videos, pictures and a song in one go. They line up in the order
-  you pick them; then trim, reorder and export. No model is needed.
+  you pick them; then trim, reorder and export. No model is needed. A file that cannot be read is left out and named;
+  the others go in.
 
 ## Projects
 
@@ -94,8 +98,10 @@ Optional, but it makes the shots look like one film. Write the look in **The sty
 the brief**. **Make 4 pictures** (or 6, 8 or 10) and pick one, or **Add a picture of your own**. **Go on without a style
 picture** skips the step.
 
-**How shots use the style**: **Automatic** sends the picture as a reference when the picture model takes one, **Always
-as words** writes the look into each prompt, **Off** leaves the shots alone.
+**How shots use the style**: **Automatic** sends the picture as a reference when the picture model takes one, until a
+character has a picture. From then on the character's picture carries the look, and the shots get the style in words.
+**Always as words** writes the look into each prompt, **Off** leaves the shots alone. The pictures on **Cast** are made
+from the picked style picture either way.
 
 ## Cast
 
@@ -207,19 +213,23 @@ Open **Captions** on the Timeline (it starts closed).
 ## Export
 
 **Check** at the top lists what stops the export and what is worth fixing, each with a button to the right step. Only
-the first kind blocks it: otherwise the button reads **Export anyway**.
+the first kind blocks it: otherwise the button reads **Export anyway**. A film of your own files is not asked about style,
+and its fixes lead to the **Editor**.
 
 - **Shape** is the film's aspect ratio. **Export in another shape** reframes the shots: they are not made again, so the
   edges are cut or padded.
 - **Upscale**: **Same size**, **1440p** or **2160p (4K)**. **Standard stretch** adds pixels, not detail. **Sharper**
   uses the Upscale add-on (Video > Upscale).
 - **Loudness target**: -16 LUFS suits web video. Empty leaves the mix as it is.
-- **Title and end cards**, 1 to 5 seconds each.
+- **Title and end cards**, 1 to 5 seconds each. Cards and burnt-in captions are drawn in a font on this computer that has
+  the letters of their text, in any script. When no font has a letter, **Check** names it before you export.
 - **Colour** matches each shot to its scene, with a grade and grain. Your clips are not changed; turn it off any time.
 - **Captions and extras**: the AI tag, an **SRT file**, **Burn in** (captions drawn into the picture) and **Audio lanes
   as separate files**.
 - **Export MP4.** When it finishes you see the size and length, with **Reveal file**, and the other files it wrote.
 - **Export for an editor (.otio)** and **Project bundle** (below).
+
+The files carry the film's name in its own letters; only what a file name cannot hold is left out.
 
 The film is made from each take's measured length. Crossfades shorten the film by their length. Exports run one at a
 time.
@@ -239,10 +249,11 @@ finished shot and makes only the rest.
 ### Exporting for an editor
 
 **Export for an editor (.otio)** writes the cut as an OpenTimelineIO file: the clips, each shot's own sound and a track
-per sound lane. Crossfades become dissolves. Each clip links to the file in your project folder, so it opens on this
-computer; to open it elsewhere, copy the project's `media/` folder and relink. Gain, fades and ducking are written as
-notes on each clip, because the format has no field for them. Editors read a shot with a changed speed differently;
-the app warns about it. Check the result in your editor.
+per sound lane. A still picture becomes a clip on that picture, as long as it is held. Crossfades become dissolves.
+Each clip links to the file in your project folder, so it opens on this computer; to open it elsewhere, copy the
+project's `media/` folder and relink. Gain, fades and ducking are written as notes on each clip, because the format has
+no field for them. Editors read a shot with a changed speed differently; the app warns about it. Check the result in
+your editor.
 
 ### Lane stems
 

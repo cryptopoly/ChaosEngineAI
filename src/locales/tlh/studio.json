@@ -3663,6 +3663,42 @@
       "noneClips": null
     }
   },
+  "filmSteps": {
+    "bar": {
+      "inFilm": null
+    },
+    "check": {
+      "titleCard": null,
+      "endCard": null,
+      "captions": null,
+      "fontLetters": null,
+      "fontOrder": null,
+      "stylePicked": null,
+      "stylePickedUploads": null
+    },
+    "captions": {
+      "noRuntime": null
+    },
+    "editor": {
+      "broken": null
+    },
+    "export": {
+      "ownFilesShape": null
+    },
+    "limit": {
+      "count": null,
+      "cut": null
+    },
+    "style": {
+      "lead": null,
+      "picked": null,
+      "inUse": null,
+      "reachPicture": null,
+      "reachCast": null,
+      "reachWords": null,
+      "reachOff": null
+    }
+  },
   "flow": {
     "step": {
       "style": null,
@@ -3769,7 +3805,6 @@
       "empty": null,
       "full": null,
       "howMany": null,
-      "lead": null,
       "madeNone": null,
       "madePicked": null,
       "make": null,
@@ -3780,7 +3815,6 @@
       "ownTitle": null,
       "pickTitle": null,
       "picked": null,
-      "pickedNote": null,
       "pictureN": null,
       "pictures": null,
       "skip": null,
@@ -3799,7 +3833,6 @@
       "inUse": null,
       "openLarge": null,
       "dropHint": null,
-      "inUseNote": null,
       "noWriterLoaded": null
     },
     "shots": {
@@ -4108,7 +4141,6 @@
         "fullTimeEstimated": null,
         "lengthOk": null,
         "lengthOff": null,
-        "stylePicked": null,
         "styleSkipped": null,
         "styleMissing": null,
         "unnamed": null,
@@ -4123,7 +4155,6 @@
         "noMusic": null,
         "noMusicYet": null,
         "lengthPart": null,
-        "stylePickedUploads": null,
         "uncast": null,
         "castInNoShot": null,
         "noPicture": null,

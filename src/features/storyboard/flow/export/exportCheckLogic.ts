@@ -31,6 +31,10 @@ export type FlowLine =
   | { id: "cast"; refId: string; name: string; picked: boolean; inShots: boolean }
   /** People the shots name who are not in the cast (review M1). */
   | { id: "uncast"; names: string[]; shotIds: string[] }
+  /** SF-02: letters of these texts that no font on this computer has (`guide.readiness`, code `font-letters`). */
+  | { id: "fontLetters"; letters: string; parts: FilmText[] }
+  /** SF-02: cards in a script this ffmpeg cannot set (`font-order`: letters unjoined or in the wrong order). */
+  | { id: "fontOrder"; parts: FilmText[] }
   | { id: "music"; state: "music-in" | "song-in" | "no-music" | "no-music-yet" }
   | { id: "endTitle"; text: string | null }
   /** A title card has no title to show (ST-15, `guide.titleAsk`): `text` is the name it shows now, null while the card
@@ -47,6 +51,9 @@ export type FlowLine =
   | { id: "unsurePictures"; shotIds: string[]; numbers: number[] }
   /** Shots whose clip was heard not to say its lines, even after one remake (D0260, `guide.unheard`). */
   | { id: "unheard"; shotIds: string[]; numbers: number[] };
+
+/** A text the export draws into the picture. */
+export type FilmText = "title" | "end" | "captions";
 
 export type CheckLine =
   | { level: CheckLevel; source: "guide"; code: string; message: string; shotIds: string[]; fix: ReadinessFix | null }
@@ -86,6 +93,12 @@ export function filmLength(
 function stage(guide: Pick<StoryboardGuide, "stages"> | null, id: StoryboardStage["id"]): StoryboardStage | null {
   const found = guide?.stages.stages.find((s) => s.id === id);
   return found && found.applies ? found : null;
+}
+
+/** The shot's take in the film is the owner's own picture or clip. */
+function ownFile(shot: StoryboardProject["shots"][number]): boolean {
+  const take = shot.takes?.find((item) => item.id === shot.activeTake);
+  return take?.origin === "upload" && Boolean(take.still || take.clip);
 }
 
 /** The lines the step adds, from the project, its timeline and the guide. */
@@ -140,11 +153,9 @@ export function flowLines(
   const target = project.plan?.filmSeconds ?? null;
   if (shots > 0 && target && !project.song) lines.push({ id: "length", target, ...filmLength(project, timeline, guide) });
   const style = stage(guide, "style")?.short?.code;
-  if (shots > 0 && style) {
-    const uploaded = project.shots.filter((shot) => {
-      const take = shot.takes?.find((item) => item.id === shot.activeTake);
-      return shot.startFrom === "generate" && take?.origin === "upload" && Boolean(take.still || take.clip);
-    }).length;
+  // A film of own files alone has no look to hold: no model makes one of its shots (SF-18).
+  if (shots > 0 && style && !project.shots.every((shot) => ownFile(shot))) {
+    const uploaded = project.shots.filter((shot) => shot.startFrom === "generate" && ownFile(shot)).length;
     const state = style === "picked" ? "picked" : style === "skipped" ? "skipped" : "missing";
     if (!(state === "picked" && noPicture.length > 0)) lines.push({ id: "style", state, uploaded });
   }
@@ -159,6 +170,11 @@ export function flowLines(
     }
     const uncast = uncastNames(project);
     if (uncast.length > 0) lines.push({ id: "uncast", names: uncast.map((u) => u.name), shotIds: uncastShotIds(project, uncast) });
+  }
+  for (const { code, data } of guide?.readiness.worthFixing ?? []) {
+    const parts = String(data?.parts ?? "").split(",") as FilmText[];
+    if (code === "font-letters") lines.push({ id: "fontLetters", letters: String(data.letters), parts });
+    if (code === "font-order") lines.push({ id: "fontOrder", parts });
   }
   const music = stage(guide, "timeline")?.short?.code;
   if (shots > 0 && (music === "music-in" || music === "song-in" || music === "no-music" || music === "no-music-yet")) lines.push({ id: "music", state: music });
@@ -194,6 +210,8 @@ function flowLevel(line: FlowLine): CheckLevel {
     case "cast":
       return !line.inShots ? "info" : line.picked ? "ok" : "warn";
     case "uncast":
+    case "fontLetters":
+    case "fontOrder":
       return "warn";
     case "music":
       return line.state === "no-music" ? "info" : line.state === "no-music-yet" ? "warn" : "ok";
@@ -233,7 +251,10 @@ function flowFix(line: FlowLine, level: CheckLevel): ReadinessFix | null {
   }
 }
 
-/** The one list, stops first. The backend's draft item is left out: the step's own drafts line replaces it. */
+/** The backend's items the step has a line of its own for: they are left out here. */
+const OWN_LINES = new Set<string>(["drafts", "font-letters", "font-order"]);
+
+/** The one list, stops first. */
 export function checkList(
   readiness: StoryboardGuide["readiness"] | null,
   flow: FlowLine[],
@@ -242,7 +263,7 @@ export function checkList(
   const lines: CheckLine[] = [];
   const add = (level: CheckLevel, items: StoryboardGuide["readiness"]["stops"]) => {
     for (const item of items) {
-      if (item.code === "drafts") continue;
+      if (OWN_LINES.has(item.code)) continue;
       lines.push({ level, source: "guide", code: item.code, message: item.message, shotIds: item.shotIds, fix: fixForAction(item.action, item.shotIds) });
     }
   };

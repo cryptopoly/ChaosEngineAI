@@ -319,6 +319,9 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Video**: finished clips and lip-sync takes are kept when a later one fails or the folder takes no file, and a clip that cannot work here (an NVIDIA-only model without the card) is refused before anything is loaded, with the reason.
 - **Upscale**: an upscaled film never takes another one's place, finished ones are still listed after a restart, and Resume goes on when the file is back.
 - Pictures: a batch that fails half-way keeps the finished ones and says what went wrong; a full disk no longer loses a picture; Cancel stops only your own run; a run without enough memory says so in plain words; a damaged reference picture is refused before the run, and one that lies on its side is used upright.
+- **Studio Projects**: title cards and burnt-in captions are drawn in a font that has their letters, Arabic and Hebrew the right way round, and Export names letters that no installed font has.
+- **Studio Projects**: a film with a still in the cut exports for an editor, files keep names in every script, New project and Overview say the same about each size, own files that cannot be read are named while the rest go in, and a cut paste says so.
+- **Studio Projects**: a key press never lands on another button after the one with the focus went away.
 
 ### Known limits
 

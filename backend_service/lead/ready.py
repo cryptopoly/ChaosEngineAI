@@ -143,6 +143,35 @@ def longest_clip(app_request: Any, project: Any) -> float | None:
         return None
 
 
+def _size_fits(video: dict[str, Any] | None, preset: str, fps: int, room: float | None) -> dict[str, dict[str, Any]]:
+    """``clip_fit`` of each size the screens offer, in the film's shape."""
+    from backend_service.storyboard.formats import size_for
+
+    fits: dict[str, dict[str, Any]] = {}
+    for resolution in RESOLUTIONS:
+        try:
+            width, height = size_for(preset, resolution)
+        except Exception:  # noqa: BLE001
+            continue
+        fits[resolution] = clip_fit(video, width, height, fps, room)
+    return fits
+
+
+def new_film_sizes(app_request: Any, preset: str, fps: int, video_model: str | None) -> dict[str, Any]:
+    """The sizes of a film that is not there yet (the New project dialog), judged as ``check`` judges the film once it
+    is: ``resolutions``, and the clips model they are for (SF-07)."""
+    from backend_service.mcp_bridge.models import one_catalogue
+    from backend_service.routes.storyboard import _project_variant
+    from backend_service.storyboard.automatic import film_model_id
+    from backend_service.storyboard.models import Project
+
+    film = Project(id="0" * 16, name="New", defaults={"exportPreset": preset, "fps": fps, "videoModel": video_model})
+    with one_catalogue():
+        video, _why = _project_variant(app_request, "video", film_model_id(app_request, film, "video"))
+        fits = _size_fits(video, preset, fps, room_gb(app_request.app.state.chaosengine))
+    return {"model": (video or {}).get("name"), "modelId": (video or {}).get("id"), "resolutions": fits}
+
+
 def _keeps_look(variant: dict[str, Any] | None) -> bool:
     from backend_service.storyboard.style import picture_slots
 
@@ -208,7 +237,6 @@ def _check(app_request: Any, project: Any) -> dict[str, Any]:
     from backend_service.mcp_bridge import models as bridge_models
     from backend_service.routes.storyboard import _final_model, _project_variant
     from backend_service.storyboard.automatic import film_model_id, lip_sync_gap
-    from backend_service.storyboard.formats import size_for
 
     state = app_request.app.state.chaosengine
     d = project.defaults
@@ -236,13 +264,7 @@ def _check(app_request: Any, project: Any) -> dict[str, Any]:
     aside: bool | None = None
     video, _why = _project_variant(app_request, "video", film_model_id(app_request, project, "video"))
     advice = {"recommended": recommended(state, "video", "clip-from-picture")}
-    fits: dict[str, dict[str, Any]] = {}
-    for resolution in RESOLUTIONS:
-        try:
-            width, height = size_for(d.exportPreset, resolution)
-        except Exception:  # noqa: BLE001
-            continue
-        fits[resolution] = clip_fit(video, width, height, d.fps, room)
+    fits = _size_fits(video, d.exportPreset, d.fps, room)
     gap = lip_sync_gap(app_request, project, video)
     if gap and gap["pick"]:
         advice = {"recommended": gap["pick"]}

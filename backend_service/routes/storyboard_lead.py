@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from backend_service.i18n import localized_detail
@@ -43,6 +43,15 @@ def lead_statuses(request: Request) -> dict[str, Any]:
     from backend_service.lead import service
 
     return {"projects": service.statuses(_state(request))}
+
+
+@router.get("/api/storyboard/lead/sizes")
+def lead_sizes(request: Request, aspect: Literal["16:9", "9:16", "1:1", "4:5", "3:4"] = "16:9",
+               fps: int = Query(24, ge=1, le=60), videoModel: str | None = Query(None, max_length=200)) -> dict[str, Any]:
+    """What New project says about each size: the answer Overview gives for the film once it is made."""
+    from backend_service.lead.ready import new_film_sizes
+
+    return _guard(new_film_sizes, request, aspect, fps, videoModel or None)
 
 
 @router.get("/api/storyboard/projects/{project_id}/lead")

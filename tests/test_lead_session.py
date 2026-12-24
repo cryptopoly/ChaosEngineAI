@@ -287,6 +287,15 @@ class ReadyTests(unittest.TestCase):
         self.assertEqual(out["resolutions"]["1080p"]["level"], "tight")  # 22.5 of 24 GB
         self.assertEqual(out["resolutions"]["2160p"]["level"], "wontfit")
 
+    def test_new_project_says_the_same_about_each_size_as_the_film_does(self):
+        """SF-07: the dialog called a size "Fits" that Overview called "Will not fit" after Create."""
+        d = self.project.defaults
+        sizes = ready.new_film_sizes(APP, d.exportPreset, d.fps, d.videoModel)
+        self.assertEqual(sizes["resolutions"], self.check()["resolutions"])
+        self.assertEqual((sizes["model"], sizes["modelId"]), tuple(self.line(self.check(), "clips")[k] for k in ("model", "modelId")))
+        tall = ready.new_film_sizes(APP, "9:16", 24, None)
+        self.assertEqual(tall["resolutions"], sizes["resolutions"])  # the same pixels, on their side
+
     def test_the_shot_list_is_told_the_longest_shot_that_fits(self):
         """A 4 s clip can fit a size where 5 s does not: the shot list must not hold a shot the render then refuses."""
         with mock.patch("backend_service.helpers.render_need.video_need_gb",

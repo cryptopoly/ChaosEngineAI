@@ -16,7 +16,7 @@ import { Icon, type IconName } from "../overview/icons";
 import { lengthText } from "../overview/overviewLogic";
 import { nameList } from "../shots/uncastLogic";
 import { linesLateText } from "../../voices/linesLate";
-import type { CheckLevel, CheckLine, FlowLine } from "./exportCheckLogic";
+import type { CheckLevel, CheckLine, FilmText, FlowLine } from "./exportCheckLogic";
 import "../overview/overview.css";
 import "./export.css";
 
@@ -190,12 +190,12 @@ function FlowText({ line, fullTime, smallerTime }: { line: FlowLine } & Required
       return (
         <>
           {line.state === "picked" && line.uploaded > 0
-            ? t("flow.export.line.stylePickedUploads", {
-              defaultValue: "The pictures made here use the picked style picture; {n, plural, one {# picture of your own keeps its own look.} other {# pictures of your own keep their own look.}}",
+            ? t("filmSteps.check.stylePickedUploads", {
+              defaultValue: "The pictures made here follow the picked style; {n, plural, one {# picture of your own keeps its own look.} other {# pictures of your own keep their own look.}}",
               n: line.uploaded,
             })
             : line.state === "picked"
-            ? t("flow.export.line.stylePicked", { defaultValue: "Every picture uses the picked style picture." })
+            ? t("filmSteps.check.stylePicked", { defaultValue: "Every picture follows the picked style." })
             : line.state === "skipped"
               ? t("flow.export.line.styleSkipped", { defaultValue: "No style picture, as chosen." })
               : t("flow.export.line.styleMissing", { defaultValue: "No style picture is picked, so the shots may not look like one film." })}
@@ -212,6 +212,24 @@ function FlowText({ line, fullTime, smallerTime }: { line: FlowLine } & Required
           })}
         </>
       );
+    case "fontLetters":
+    case "fontOrder": {
+      const names: Record<FilmText, string> = {
+        title: t("filmSteps.check.titleCard", { defaultValue: "the title card" }),
+        end: t("filmSteps.check.endCard", { defaultValue: "the end card" }),
+        captions: t("filmSteps.check.captions", { defaultValue: "the captions" }),
+      };
+      const where = nameList(line.parts.map((part) => names[part]), i18n.language);
+      return line.id === "fontLetters"
+        ? <>{t("filmSteps.check.fontLetters", {
+          defaultValue: "No font on this computer has these letters of {where}: {letters}. They come out as empty boxes in the film.",
+          where, letters: line.letters,
+        })}</>
+        : <>{t("filmSteps.check.fontOrder", {
+          defaultValue: "The video tools in use cannot set the script of {where}: its letters may come out unjoined or in the wrong order. Video tools from Settings > Accelerators set it right.",
+          where,
+        })}</>;
+    }
     case "cast": {
       const name = line.name || t("flow.export.line.unnamed", { defaultValue: "Unnamed character" });
       if (!line.inShots) return <>{t("flow.export.line.castInNoShot", { defaultValue: "{name} is in none of the shots.", name })}</>;
@@ -303,7 +321,8 @@ export function ExportCheck({ project, lines, actions, videoToolsMissing = false
       const index = project.shots.findIndex((shot) => shot.id === fix.shotId);
       if (index >= 0) return t("exportCheck.fix.shot", { defaultValue: "Open shot {n}", n: index + 1 });
     }
-    return t("flow.export.goTo", { defaultValue: "Go to {step}", step: names[fix.tab as keyof typeof names] ?? fix.tab });
+    const step = fix.tab === "editor" ? t("projectShell.tab.editor", { defaultValue: "Editor" }) : names[fix.tab as keyof typeof names] ?? fix.tab;
+    return t("flow.export.goTo", { defaultValue: "Go to {step}", step });
   };
 
   const [open, setOpen] = useState(detailsOpen);
@@ -326,7 +345,7 @@ export function ExportCheck({ project, lines, actions, videoToolsMissing = false
         </span>
         <span className="flow-check__fix">
           {small ? (
-            <button type="button" className="secondary-button" disabled={busy} onClick={() => onMakeFull(small)}>
+            <button type="button" data-starts-work="" className="secondary-button" disabled={busy} onClick={() => onMakeFull(small)}>
               {t("flow.export.makeFull", { defaultValue: "Make {n} at full size", n: small.length })}
             </button>
           ) : line.source === "guide" && line.code === "song-lines" && onSongLinesOut ? (

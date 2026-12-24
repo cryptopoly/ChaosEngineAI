@@ -1,0 +1,3 @@
+/* The count under a long text near its limit (SF-15). Tokens only. */
+.text-limit { font-size: 0.8rem; color: var(--muted-strong); overflow-wrap: anywhere; }
+.text-limit.is-cut { color: var(--warning); }

@@ -111,7 +111,7 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
       <section className="flow-make__card" aria-label={t("flow.pictures.title", { defaultValue: "Pictures" })}>
         <ProgressLine text={t("flow.pictures.progress", { defaultValue: "{n} of {total} shots have a picked picture.", n: done, total: own.length })} done={done} total={own.length}>
           {missing.length > 0 && !clockInBar ? (
-            <button type="button" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined}
+            <button type="button" data-starts-work="" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined}
               aria-describedby={noModel ? "flow-pictures-no-model" : undefined}
               onClick={() => void story.startBatch("still", missing, false, false)}>
               {makeAll}

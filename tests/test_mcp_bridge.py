@@ -57,6 +57,34 @@ class McpBridgeTests(unittest.TestCase):
         self.assertEqual(rpc(self.client, "nope").json()["error"]["code"], -32601)
         self.assertEqual(self.client.get("/mcp").status_code, 405)
 
+    def test_a_token_with_odd_letters_is_refused_not_a_500(self):
+        """AA-16: the comparison took ASCII only."""
+        access.set_enabled(True)
+        client = TestClient(create_app(api_token="app-token"), raise_server_exceptions=False)
+        for token in ("caf\u00e9".encode(), "\u20ac\u00fc".encode(), b"\xff\xfe"):
+            headers = {"Authorization": b"Bearer " + token}
+            for method, path in (("POST", "/mcp"), ("GET", "/api/workspace"), ("GET", "/v1/models"), ("GET", "/api/agent/files?path=x")):
+                self.assertEqual(client.request(method, path, headers=headers, json={}).status_code, 401, (path, token))
+
+    def test_an_own_key_with_such_letters_works(self):
+        client = TestClient(create_app(api_token="schl\u00fcssel-\u20ac"))
+        for sent, code in (("schl\u00fcssel-\u20ac".encode(), 200), (b"schl?ssel-?", 401)):
+            self.assertEqual(client.get("/v1/models", headers={"Authorization": b"Bearer " + sent}).status_code, code)
+
+    def test_a_call_that_is_no_good_is_answered(self):
+        """AA-16: a list or a text as ``params``, and brackets nested deep, ended in a 500."""
+        access.set_enabled(True)
+        client = TestClient(create_app(api_token="app-token"), raise_server_exceptions=False)
+        for method in ("initialize", "ping", "tools/list", "tools/call", "resources/list"):
+            for params in ([1], "text", 5):
+                answer = rpc(client, method, params, headers=self.auth())
+                self.assertEqual((answer.status_code, answer.json()["error"]["code"]), (200, -32602), (method, params))
+        for arguments in ([1], "text", 5):
+            answer = rpc(client, "tools/call", {"name": "system_status", "arguments": arguments}, headers=self.auth())
+            self.assertTrue(answer.json()["result"]["isError"], arguments)
+        deep = client.post("/mcp", content=b"[" * 100_000, headers=self.auth())
+        self.assertEqual((deep.status_code, deep.json()["error"]["code"]), (400, -32700))
+
     def test_access_endpoint_round_trip(self):
         headers = {"Authorization": "Bearer app-token"}
         state = self.client.get("/api/agent/access", headers=headers).json()

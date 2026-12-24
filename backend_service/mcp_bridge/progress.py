@@ -22,7 +22,8 @@ def token_of(message: Any) -> Any:
     """The ``progressToken`` of a tools/call, or None."""
     if not isinstance(message, dict) or message.get("method") != "tools/call":
         return None
-    meta = (message.get("params") or {}).get("_meta")
+    params = message.get("params")
+    meta = params.get("_meta") if isinstance(params, dict) else None
     token = meta.get("progressToken") if isinstance(meta, dict) else None
     return token if isinstance(token, (str, int)) and not isinstance(token, bool) else None
 

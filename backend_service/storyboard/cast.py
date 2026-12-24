@@ -73,16 +73,25 @@ def tidy(shot: Shot, cast_out_wins: bool) -> None:
         shot.castOut = [i for i in shot.castOut if i not in shot.referenceImages]
 
 
+def _shortened(text: str, limit: int) -> str:
+    """``text`` in at most ``limit`` characters, cut between two words: "along his left jawline", cut inside a word,
+    told the picture model "along his lef"."""
+    if len(text) <= limit:
+        return text
+    head, space, _ = text[:limit + 1].rpartition(" ")
+    return (head if space else text[:limit]).rstrip(" ,;:.")
+
+
 def cast_words(cast: list[Reference]) -> str:
     """'Characters: Mia, red-haired woman in a yellow raincoat; Tom.' written the same way in every shot, or ''."""
     parts = []
     for ref in cast:
         name = ref.name.strip() or "unnamed character"
-        look = " ".join(ref.description.split())[:MAX_LOOK_CHARS].strip().rstrip(".")
+        look = _shortened(" ".join(ref.description.split()), MAX_LOOK_CHARS).rstrip(".")
         parts.append(f"{name}, {look}" if look else name)
     if not parts:
         return ""
-    return f"Characters: {'; '.join(parts)}."[:MAX_CAST_CHARS]
+    return _shortened(f"Characters: {'; '.join(parts)}", MAX_CAST_CHARS - 1) + "."
 
 
 _LOOK_SPLIT = re.compile(r"[.,;:]")

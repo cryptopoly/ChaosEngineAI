@@ -133,7 +133,7 @@ ChaosEngineAI is a desktop app for running AI models on your own computer. It pa
 
 ## A Tour of the App
 
-The pictures below are from earlier versions; some screens look different now.
+Some of the pictures below are from earlier versions; those screens look different now.
 
 ### Dashboard: *System overview*
 ![Dashboard](./Screenshots/v0.9.9/dashboard.png)
@@ -141,7 +141,7 @@ The pictures below are from earlier versions; some screens look different now.
 **Start here** names the best chat model for this computer and links the other Models pages. Below it: live figures for memory, disk and the running models, and what the app did recently.
 
 ### Chat > Models: *Find, download and manage language models*
-![Chat Models](./Screenshots/v0.9.9/chat-models.png)
+![Chat Models](./docs/screenshots/models-chat.png)
 
 One list for every chat model: the ones on disk, the curated catalog and Hugging Face search results. Every row shows whether it fits this computer (an "est." marks an estimate) and what it can do. While you type, Hugging Face results join the same table; open a row to pick a size and read the model card. Pasting `owner/repo` or a huggingface.co link opens that repository.
 
@@ -151,17 +151,17 @@ One list for every chat model: the ones on disk, the curated catalog and Hugging
 Click the model name in the chat composer. Pick a model and press **Load for Chat**. **Launch settings** holds the cache strategy, four presets, context length, speculative decoding and a memory bar.
 
 ### Images > Models: *Find, download and manage image models*
-![Image Models](./Screenshots/v0.9.9/image-models.png)
+![Image Models](./docs/screenshots/models-image.png)
 
 The same single list for image models, with provider, task, size, the memory it needs and whether it fits.
 
 ### Video > Models: *Find, download and manage video models*
-![Video Models](./Screenshots/v0.9.9/video-models.png)
+![Video Models](./docs/screenshots/models-video.png)
 
 Video models in the same layout. The list shows the builds for your kind of computer.
 
 ### Images > Studio: *Generate images from text*
-![Image Studio](./Screenshots/v0.9.9/image-studio.png)
+![Image Studio](./docs/screenshots/image-studio.png)
 
 Pick a model, write a prompt, choose an aspect ratio, a size and a quality preset, and press **Generate image**. **More options** and **Expert** hold the rest. A line above the button shows the time and memory a run takes, marked Measured or Estimated.
 
@@ -174,7 +174,7 @@ A run shows its progress and can be cancelled, or put away with **Hide** while i
 A finished image can be used again with the same settings, upscaled, or shown in its folder.
 
 ### Video > Studio: *Generate video, with sound*
-![Video Studio](./Screenshots/v0.9.9/video-studio.png)
+![Video Studio](./docs/screenshots/video-studio.png)
 
 The same layout for video, with resolution and length. LTX-2.3 and LTX-2.5 make stereo sound that follows your prompt, so describe the sound too. If the engine is missing, the Studio shows its Install button.
 
@@ -189,12 +189,12 @@ All your generated images in one place, with search and filters. **Use in storyb
 Threads on the left, the conversation on the right. The microphone dictates into the message box, the speaker button on a reply reads it aloud, and **Call** starts a hands-free conversation. **Voice** chooses the voices. **Settings** in the composer holds tools, skills and samplers.
 
 ### Voice > Studio: *Speak, voices and transcripts*
-![Voice Studio](./Screenshots/v0.9.9/voice-studio.png)
+![Voice Studio](./docs/screenshots/voice-studio.png)
 
 **Speak** turns text into speech. **Voices** lists every voice on this computer and is where you clone or design one. **Transcribe** takes a recording or any audio or video files, with speaker labels and translation to English; click a word to play from there. Everything is kept in the **Voice Library**.
 
 ### Voice > Models: *Speech recognition and voices*
-![Voice Models](./Screenshots/v0.9.9/voice-models.png)
+![Voice Models](./docs/screenshots/voice-models.png)
 
 **Voice setup** shows what each task needs and installs it. Below it: speech to text models and speech models, with size, fit and delete.
 

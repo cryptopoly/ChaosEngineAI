@@ -14,7 +14,7 @@ import backend_service.app  # noqa: F401  (loads the routes package, so routes.i
 from backend_service.storyboard import cast, cutplan, planner
 from backend_service.storyboard.deps import fingerprint
 from backend_service.storyboard.generators import reference_paths
-from backend_service.storyboard.models import Song
+from backend_service.storyboard.models import Reference, Song
 from backend_service.storyboard.ops import OpError
 from backend_service.storyboard.store import parse_project
 from tests.storyboard_fixtures import StoreCase, png
@@ -115,6 +115,21 @@ class StillRequestTests(CastCase):
         self.assertEqual(paths, [str((folder / img.path).resolve()) for img in expected])
         self.assertEqual(reference_paths(p, p.shots[0], folder, 1), paths[:1])
         self.assertEqual(reference_paths(p, p.shots[0], folder, 0), [])
+
+    def test_a_long_look_is_cut_between_two_words(self):
+        look = "a man in his late sixties, " + "weathered " * 25 + "with a distinct white scar along his left jawline"
+        words = cast.cast_words([Reference(id="r1", name="Elias", description=look)])
+        self.assertLessEqual(len(words), len("Characters: Elias, .") + cast.MAX_LOOK_CHARS)
+        self.assertTrue(words.endswith("."))
+        said = words.removeprefix("Characters: Elias, ").removesuffix(".").split()
+        self.assertEqual(said, look.split()[:len(said)])
+        self.assertGreater(len(said), 25)
+        whole = cast.cast_words([Reference(id=f"r{i}", name=f"Name{i}", description=look) for i in range(6)])
+        self.assertLessEqual(len(whole), cast.MAX_CAST_CHARS)
+        self.assertTrue(whole.endswith("."))
+        self.assertIn(whole.removesuffix(".").split()[-1], look.replace(",", "").split())
+        unspaced = cast.cast_words([Reference(id="r1", name="Mia", description="猫" * 400)])
+        self.assertEqual(unspaced, f"Characters: Mia, {'猫' * cast.MAX_LOOK_CHARS}.")
 
     def test_words_always_pictures_only_with_slots(self):
         p = self.cast_project(shots=1)

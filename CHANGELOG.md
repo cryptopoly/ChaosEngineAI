@@ -352,6 +352,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **The size beside a download is the size of the download**: every picture and clip model shows everything that is fetched, on the Models pages, in Start here, in the Studios, for the free space and on the progress bar (LTX-Video said 2 GB and fetched 28). The sizes of nine chat models and four dictation models are corrected.
 - NVIDIA Nemotron 3 Nano 30B FP8 is fetched with its last part, and a complete copy of MiniMax M2.7 is no longer called broken.
 - A model whose author changed its files while the app was open downloads without a restart of the app.
+- Studio Projects: a long description of a character is cut between two words in the words for the picture model, no longer inside one ("along his lef").
+- Sidebar: the dot that says Do the rest is waiting for you sits on the Studio Projects icon. In a small window it fell onto a line of its own.
 
 ### Known limits
 

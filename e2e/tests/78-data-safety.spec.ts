@@ -164,7 +164,7 @@ test("BC-04: the move says what is deleted, can be cancelled, and explains a sto
   await page.route("**/api/settings/storage", (route) => route.fulfill({
     json: {
       configuredPath, effectivePath: "/old", effectiveHubPath: "/old/hub", defaultPath: "/old", lmstudioDir: "",
-      currentHubSizeBytes: 40e9, currentFreeBytes: 5e9, moveJob: job,
+      currentHubSizeBytes: 40e9, currentFreeBytes: 5e9, hasModels: true, usesDefault: configuredPath === "", moveJob: job,
     },
   }));
   await page.route("**/api/settings/storage/move", (route) => {

@@ -188,6 +188,14 @@
 .settings-layout .directory-row .settings-save-note {
   flex-basis: 100%;
 }
+/* The whole path of a model directory: cut off, two folders of one drive looked the same, and at 390 px a long one ran
+   past the edge (MS-18). */
+.settings-layout .directory-row-info,
+.settings-layout .directory-row-info p {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
 .settings-layout .text-input[aria-invalid="true"] {
   border-color: var(--danger);
 }

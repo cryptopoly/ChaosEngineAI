@@ -357,7 +357,7 @@ export function ConversionTab({
             ) : (
               <div className="empty-state">
                 <p>{t("conversionStart.needsModel", { defaultValue: "There is no model to convert yet. Download a chat model first that is not in MLX format." })}</p>
-                <button className="secondary-button" type="button" onClick={onOpenChatModels}>
+                <button className="secondary-button" type="button" style={{ marginTop: 10 }} onClick={onOpenChatModels}>
                   {t("conversionStart.openChatModels", { defaultValue: "Open Chat Models" })}
                 </button>
               </div>

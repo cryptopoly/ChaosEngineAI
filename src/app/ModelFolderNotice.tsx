@@ -5,13 +5,14 @@ import { DataNoticeText } from "../features/settings/dataNotices";
 import { requestSettingsSection } from "../features/settings/settingsSection";
 import type { AppTabContext } from "./context";
 import type { TabView } from "./tabViews";
+import "./modelFolderNotice.css";
 
 export function ModelFolderNotice({ ctx }: { ctx: Pick<AppTabContext, "workspace" | "setActiveTab"> }) {
   const { t } = useTranslation("common");
   const folder = ctx.workspace.settings?.modelFolderMissing;
   if (!folder) return null;
   return (
-    <div className="callout warning" role="status" data-testid="model-folder-missing">
+    <div className="callout warning model-folder-notice" role="status" data-testid="model-folder-missing">
       <DataNoticeText notice={{ id: folder, kind: "missingModelFolder", path: folder }} />
       <div className="button-row">
         <button

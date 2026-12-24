@@ -54,4 +54,16 @@ def _local_ipv4_addresses() -> list[str]:
             if ip.is_loopback or ip.is_link_local:
                 continue
             discovered.add(value)
-    return sorted(discovered)
+    default = _default_route_address()
+    return sorted(discovered, key=lambda value: (value != default, value))
+
+
+def _default_route_address() -> str | None:
+    """This computer's own address on the way out, the one its network knows it by. ``connect`` on a UDP socket only
+    looks the route up (the address is one kept for examples): nothing is sent."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.connect(("192.0.2.1", 9))
+            return str(probe.getsockname()[0])
+    except OSError:  # no network
+        return None

@@ -137,9 +137,12 @@ def _outdated(variant: dict[str, Any]) -> dict[str, Any] | None:
 def missing_card(variant: dict[str, Any], hardware: Any = None) -> dict[str, Any] | None:
     """The gap of a row that runs on an NVIDIA card only (``needsNvidia``) on a computer without one, or None. No
     install closes it, so the row is marked, never recommended and never started, like one without its engine."""
+    from backend_service.helpers.gpu import nvidia_gpu_present
     from backend_service.helpers.hardware_class import host_hardware_class
 
     if not variant.get("needsNvidia") or (hardware or host_hardware_class()).kind == "cuda":
+        return None
+    if hardware is None and nvidia_gpu_present():  # a card is there, only its memory could not be read just now
         return None
     return {"engine": "nvidia", "name": "NVIDIA", "installable": False, "reasonCode": None, "downloadGb": None, "diskGb": None,
             "message": "It needs an NVIDIA graphics card, and none was found in this computer."}

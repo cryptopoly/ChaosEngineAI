@@ -61,7 +61,7 @@ def _incomplete_sharded_weight_reason(path: Path) -> str | None:
     return None
 
 
-_GGUF_PART_RE = re.compile(r"^(?P<stem>.+)-\d{5}-of-(?P<total>\d{5})\.gguf$", re.IGNORECASE)
+_GGUF_PART_RE = re.compile(r"^.+-(?P<part>\d{5})-of-(?P<total>\d{5})\.gguf$", re.IGNORECASE)
 
 
 def _weight_file_problem(path: Path) -> str | None:
@@ -81,7 +81,8 @@ def _weight_file_problem(path: Path) -> str | None:
     if match is None:
         return None
     total = int(match["total"])
-    parts = [path.with_name(f"{match['stem']}-{index:05d}-of-{match['total']}.gguf") for index in range(1, total + 1)]
+    before, after = path.name[:match.start("part")], path.name[match.end("part"):]
+    parts = [path.with_name(f"{before}{index:05d}{after}") for index in range(1, total + 1)]
     missing = [part.name for part in parts if not part.is_file()]
     if not missing or (missing == [parts[-1].name] and shared_table_for(parts[0]) is not None):
         return None

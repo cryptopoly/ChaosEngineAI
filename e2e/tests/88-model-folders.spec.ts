@@ -251,9 +251,12 @@ test("MS-16: Boost Pack checks before it says Not installed, and is left out whe
   answer();
   await expect(row).toContainText("Not installed");
   await expect(row.getByRole("button", { name: /Install/ })).toBeVisible();
+  const title = page.getByRole("heading", { name: "Boost Pack" });
+  await expect(title).toBeVisible();
 
   host = { platform: "Windows", arch: "AMD64", gpuVramTotalGb: null };
   await openSettings(page, "Accelerators");
   await expect(page.getByRole("tab", { name: "Accelerators" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator(".accelerators-boost-pack")).toHaveCount(0);
+  await expect(page.getByText("Video tools (FFmpeg)", { exact: true })).toBeVisible(); // the page is there
+  await expect(title).toHaveCount(0);
 });

@@ -193,6 +193,13 @@ class UnusableWeightFileTests(unittest.TestCase):
         (self.root / "Whole" / "whole-00002-of-00003.gguf").unlink()
         self.assertIn("2 of 3 parts", self._reasons()["Whole"])
 
+    def test_parts_named_in_capitals_find_each_other(self) -> None:
+        for part in (1, 2):
+            _write_gguf(self.root / f"CAPITALS-0000{part}-OF-00002.GGUF")
+        self.assertEqual(set(self._reasons().values()), {None})
+        (self.root / "CAPITALS-00001-OF-00002.GGUF").unlink()
+        self.assertIn("Missing: CAPITALS-00001-OF-00002.GGUF.", next(iter(self._reasons().values())))
+
     def test_a_folder_with_one_good_model_is_not_broken(self) -> None:
         _write_gguf(self.root / "Mixed" / "Mixed-Q4_K_M.gguf")
         (self.root / "Mixed" / "Mixed-Q8_0.gguf").write_bytes(b"")

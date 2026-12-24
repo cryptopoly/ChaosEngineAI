@@ -33,6 +33,8 @@ import {
   runtimeOutcomeWarning,
 } from "./runtimeDetails";
 import { newStickyScroll, stickToBottom, updateStickyScroll, type StickyScroll } from "../../utils/stickyScroll";
+import { composerEnterKey } from "./ChatComposer";
+import { Kept, useKept } from "./compareRun";
 import "./compareView.css";
 
 export const compareTargets = ["a", "b", "c", "d"] as const;
@@ -139,6 +141,21 @@ function emptyModelStates(): Record<CompareTarget, CompareModelState> {
     c: emptyModelState(),
     d: emptyModelState(),
   };
+}
+
+const kept = {
+  slots: new Kept<CompareSlot[]>([]),
+  prompt: new Kept(""),
+  busy: new Kept(false),
+  modelStates: new Kept(emptyModelStates()),
+  abort: null as AbortController | null,
+};
+
+/** The kept slots, two empty ones the first time. A slot without a model follows the launch settings. */
+function openSlots(launchSettings: LaunchPreferences): void {
+  const slots = kept.slots.get();
+  const open: CompareSlot[] = slots.length > 0 ? slots : compareTargets.slice(0, 2).map((id) => ({ id, modelKey: "", settings: launchSettings }));
+  kept.slots.set(open.map((slot) => slot.modelKey ? slot : { ...slot, settings: cloneLaunchSettings(launchSettings) }));
 }
 
 function emptyAtBottom(): Record<CompareTarget, boolean> {
@@ -412,19 +429,16 @@ export function CompareView({
   installLogs,
 }: CompareViewProps) {
   const { t } = useTranslation("chat");
-  const [slots, setSlots] = useState<CompareSlot[]>(() => [
-    { id: "a", modelKey: "", settings: cloneLaunchSettings(launchSettings) },
-    { id: "b", modelKey: "", settings: cloneLaunchSettings(launchSettings) },
-  ]);
-  const [prompt, setPrompt] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [modelStates, setModelStates] = useState<Record<CompareTarget, CompareModelState>>(emptyModelStates);
+  useState(() => openSlots(launchSettings)); // once, before the slots are read
+  const [slots, setSlots] = useKept(kept.slots);
+  const [prompt, setPrompt] = useKept(kept.prompt);
+  const [busy, setBusy] = useKept(kept.busy);
+  const [modelStates, setModelStates] = useKept(kept.modelStates);
   const [pickerTarget, setPickerTarget] = useState<CompareTarget | null>(null);
   const [pickerSearch, setPickerSearch] = useState("");
   const [pickerDraftKey, setPickerDraftKey] = useState("");
   const [pickerDraftSettings, setPickerDraftSettings] = useState<LaunchPreferences>(() => cloneLaunchSettings(launchSettings));
   const [resultAtBottom, setResultAtBottom] = useState<Record<CompareTarget, boolean>>(emptyAtBottom);
-  const abortRef = useRef<AbortController | null>(null);
   const resultSticky = useRef<Record<string, StickyScroll>>({});
   const resultRefs = useRef<Record<CompareTarget, HTMLDivElement | null>>({
     a: null,
@@ -565,7 +579,7 @@ export function CompareView({
     setModelStates(emptyModelStates());
 
     const controller = new AbortController();
-    abortRef.current = controller;
+    kept.abort = controller;
 
     try {
       const response = await apiFetch("/api/chat/compare", {
@@ -625,7 +639,7 @@ export function CompareView({
   }
 
   function handleCancel() {
-    abortRef.current?.abort();
+    kept.abort?.abort();
     setBusy(false);
   }
 
@@ -820,18 +834,21 @@ export function CompareView({
         ) : null}
       </div>
 
-      <div style={{ display: "flex", gap: 8 }}>
-        <input
-          type="text"
+      <div className="compare-view__prompt">
+        <textarea
+          rows={3}
           value={prompt}
           onChange={(event) => setPrompt(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && !busy) void handleCompare();
+            const isComposing = event.nativeEvent.isComposing || event.keyCode === 229;
+            const enter = composerEnterKey({ key: event.key, shiftKey: event.shiftKey, isComposing }, true);
+            if (enter !== "send") return;
+            event.preventDefault();
+            void handleCompare();
           }}
-          placeholder={t("compareView.promptPlaceholder", { defaultValue: "Enter a prompt to compare..." })}
+          placeholder={t("compareView.promptPlaceholder", { defaultValue: "Enter a prompt to compare... (Enter to compare, Shift+Enter for new line)" })}
           aria-label={t("compareView.promptLabel", { defaultValue: "Prompt to compare" })}
-          className="text-input"
-          style={{ flex: 1 }}
+          className="text-area"
           disabled={busy}
         />
         {busy ? (

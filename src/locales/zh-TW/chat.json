@@ -434,7 +434,7 @@
     "addModel": "新增模型",
     "queued": "{count}/4 已排隊",
     "duplicateNote": "多個槽位選擇了同一模型；對執行階段設定檔 A/B 測試很有用。",
-    "promptPlaceholder": "輸入要比較的提示...",
+    "promptPlaceholder": "輸入要比較的提示…(Enter 比較,Shift+Enter 換行)",
     "cancel": "取消",
     "compareButton": "比較",
     "loading": "正在載入...",

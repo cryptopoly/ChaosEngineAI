@@ -434,7 +434,7 @@
     "addModel": "モデルを追加",
     "queued": "{count}/4 キュー中",
     "duplicateNote": "複数のスロットで同じモデルが選択されています。ランタイムプロファイル A/B テストに便利です。",
-    "promptPlaceholder": "比較するプロンプトを入力...",
+    "promptPlaceholder": "比較するプロンプトを入力…(Enter で比較、Shift+Enter で改行)",
     "cancel": "キャンセル",
     "compareButton": "比較",
     "loading": "読み込み中...",

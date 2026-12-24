@@ -434,7 +434,7 @@
     "addModel": "모델 추가",
     "queued": "{count}/4 대기 중",
     "duplicateNote": "여러 슬롯에서 동일한 모델이 선택되었습니다. 런타임 프로필 A/B 테스트에 유용합니다.",
-    "promptPlaceholder": "비교할 프롬프트 입력...",
+    "promptPlaceholder": "비교할 프롬프트 입력… (Enter로 비교, Shift+Enter로 새 줄)",
     "cancel": "취소",
     "compareButton": "비교",
     "loading": "로드 중...",

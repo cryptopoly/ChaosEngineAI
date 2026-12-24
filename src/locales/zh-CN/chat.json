@@ -434,7 +434,7 @@
     "addModel": "添加模型",
     "queued": "{count}/4 已排队",
     "duplicateNote": "多个槽位选择了同一模型；对运行时配置 A/B 测试很有用。",
-    "promptPlaceholder": "输入要比较的提示...",
+    "promptPlaceholder": "输入要比较的提示…(Enter 比较,Shift+Enter 换行)",
     "cancel": "取消",
     "compareButton": "比较",
     "loading": "正在加载...",

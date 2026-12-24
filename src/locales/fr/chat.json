@@ -434,7 +434,7 @@
     "addModel": "Ajouter un modèle",
     "queued": "{count}/4 en file",
     "duplicateNote": "Même modèle sélectionné dans plusieurs slots ; utile pour les tests A/B de profil d'exécution.",
-    "promptPlaceholder": "Saisir une invite à comparer...",
+    "promptPlaceholder": "Saisir une invite à comparer… (Entrée pour comparer, Maj+Entrée pour une nouvelle ligne)",
     "cancel": "Annuler",
     "compareButton": "Comparer",
     "loading": "Chargement...",

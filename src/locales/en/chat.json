@@ -434,7 +434,7 @@
     "addModel": "Add model",
     "queued": "{count}/4 queued",
     "duplicateNote": "Same model selected in multiple slots; useful for runtime-profile A/B tests.",
-    "promptPlaceholder": "Enter a prompt to compare...",
+    "promptPlaceholder": "Enter a prompt to compare... (Enter to compare, Shift+Enter for new line)",
     "cancel": "Cancel",
     "compareButton": "Compare",
     "loading": "Loading...",

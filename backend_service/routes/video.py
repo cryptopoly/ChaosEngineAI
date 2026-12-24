@@ -400,8 +400,8 @@ def unload_video_model(request: Request, body: VideoRuntimeUnloadRequest | None 
     from backend_service import lipsync_runtime
 
     # A lip-sync clip leaves its model in a worker of its own, which the answer calls loaded: Unload frees that too.
-    if requested_repo and requested_repo == lipsync_runtime.loaded_repo():
-        lipsync_runtime.release_worker("unloaded")
+    # Not one in the middle of a clip: that stays, and is not said to be unloaded.
+    if requested_repo and requested_repo == lipsync_runtime.loaded_repo() and lipsync_runtime.release_worker("unloaded"):
         current_repo = requested_repo
     try:
         runtime = state.video_runtime.unload(requested_repo)

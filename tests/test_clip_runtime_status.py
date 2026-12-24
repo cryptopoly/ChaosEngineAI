@@ -133,8 +133,12 @@ class ClipRuntimeStatusTests(ClipRoutesCase):
                 mock.patch.object(lipsync_runtime, "release_worker") as release:
             self.post("/api/video/unload", {"modelId": DIFFUSERS})
             release.assert_not_called()
-            self.post("/api/video/unload", {"modelId": repo})
-            release.assert_called_once()
+            for stopped in (False, True):  # a worker in the middle of a clip stays, and is not said to be unloaded
+                release.return_value = stopped
+                with mock.patch.object(self.state, "add_activity") as activity:
+                    self.post("/api/video/unload", {"modelId": repo})
+                self.assertEqual(activity.called, stopped)
+            self.assertEqual(release.call_count, 2)
 
     def test_an_engine_that_loads_in_each_run_has_nothing_to_load_before(self) -> None:
         """No memory is freed for it, no "loaded" in the log or on the Dashboard, and the page is not offered it."""

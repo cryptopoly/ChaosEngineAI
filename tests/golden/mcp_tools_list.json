@@ -1091,7 +1091,7 @@
       "readOnlyHint": false,
       "title": "Storyboard render"
     },
-    "description": "Make: render the film to MP4 (preview by default). Returns a job id and warnings; the output has the file, download, warnings and extras (captions, stems). A failed render resumes when called again.",
+    "description": "Make: render the film to MP4 (preview by default). Returns a job id and warnings; the output has the file, path, download, warnings and extras (captions, stems). A failed render resumes when called again.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {

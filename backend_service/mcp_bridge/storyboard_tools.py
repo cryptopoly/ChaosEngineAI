@@ -2,8 +2,8 @@
 
 They run the same store, ops, batch and render code as ``/api/storyboard``. Edits carry the project's
 ``revision``; a stale one is a readable error with the current number. ``storyboard_generate`` and
-``storyboard_render`` return a job id for ``wait_for_job``; a finished render carries ``download``. Export
-and render answers name the file and its ``download``, never a local path (the UI routes keep paths).
+``storyboard_render`` return a job id for ``wait_for_job``; a finished render carries its ``path`` and
+``download``. Export answers name the file and its ``download``, never a local path (the UI routes keep paths).
 Descriptions are short on purpose: each one costs an agent tokens on every call.
 """
 
@@ -175,7 +175,7 @@ STORYBOARD_TOOLS: list[dict[str, Any]] = [
     {
         "name": "storyboard_render",
         "description": "Make: render the film to MP4 (preview by default). Returns a job id and warnings; the output has the file, "
-        "download, warnings and extras (captions, stems). A failed render resumes when called again.",
+        "path, download, warnings and extras (captions, stems). A failed render resumes when called again.",
         "inputSchema": _obj({"project_id": _PID, "revision": _REV,
                              "preview": {"type": "boolean", "description": "true (default) makes a small fast draft, not the finished "
                                          "film; pass preview: false for the final MP4."},

@@ -157,7 +157,7 @@ class StoryboardGuidanceTests(unittest.TestCase):
                                              "shot_id": info["shots"][0]["id"], "path": str(fake_mp4(self.src / "c.mp4"))})
         return pid, info
 
-    def test_render_in_chat_carries_the_exact_path_and_the_bridge_does_not(self):
+    def test_a_render_carries_the_exact_path_and_only_chat_is_told_to_say_it(self):
         from backend_service.mcp_bridge.jobs import CURRENT_OWNER, STORE
         from backend_service.mcp_bridge.storyboard_tools import storyboard_render
 
@@ -181,7 +181,9 @@ class StoryboardGuidanceTests(unittest.TestCase):
         with mock.patch("backend_service.storyboard.render_adapter.render", fake_render):
             job = self.call("storyboard_render", {"project_id": pid, "revision": info["revision"], "preview": False})
             done = self.call("wait_for_job", {"job_id": job["jobId"], "timeout_seconds": 10})
-        self.assertNotIn("path", done["output"])
+        path = Path(done["output"]["path"])  # AA-23
+        self.assertEqual(path.parent, (self.base / "storyboards" / pid / "exports").resolve())
+        self.assertEqual(path.name, done["output"]["file"])
         self.assertFalse(any("exact path" in n for n in done["notes"]))
 
     def test_render_warns_when_burn_in_is_on_but_there_are_no_captions(self):

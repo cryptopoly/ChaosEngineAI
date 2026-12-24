@@ -635,6 +635,20 @@ class DiffusersTextToImageEngine:
         with self._lock:
             return self._pipeline is not None and self._loaded_variant_key == variant_key
 
+    @staticmethod
+    def _fetch_lora(repo: str, filename: str) -> None:
+        """Have the LoRA of a row on the disk before its model loads. A model's download does not bring it, so the first
+        run does, and says so."""
+        from backend_service.sdcpp_image_runtime import _fetch_file
+
+        try:
+            _fetch_file(repo, filename)
+        except Exception as exc:
+            raise RuntimeError(
+                f"This model needs one more file, {filename} from {repo}, and it could not be downloaded. "
+                f"Connect to the internet and generate again. ({type(exc).__name__}: {exc})"
+            ) from exc
+
     def _ensure_pipeline(
         self,
         repo: str,
@@ -668,6 +682,9 @@ class DiffusersTextToImageEngine:
             )
             if self._pipeline is not None and self._loaded_variant_key == variant_key:
                 return self._pipeline
+
+            if lora_repo and lora_file:
+                self._fetch_lora(lora_repo, lora_file)
 
             # Loading a pipeline can take 10-60s on cold disk. Surface that
             # explicitly to the UI so the progress bar stops sitting at 0%
@@ -958,11 +975,12 @@ class DiffusersTextToImageEngine:
                     self._load_notes.append(
                         fuse_catalog_lora(pipeline, lora_repo, lora_file, lora_scale)
                     )
-                except Exception as exc:  # noqa: BLE001 — non-fatal
-                    self._load_notes.append(
-                        f"LoRA load failed ({type(exc).__name__}: {exc}). "
-                        "Pipeline continuing without LoRA."
-                    )
+                except Exception as exc:
+                    # The row's few steps are made for the LoRA: without it the picture is not the one that was asked for.
+                    raise RuntimeError(
+                        f"The LoRA {lora_file} could not be added to the model ({type(exc).__name__}: {exc}). "
+                        "Choose the model without the LoRA."
+                    ) from exc
 
             if use_cpu_offload:
                 # Diffusers' stock recipe for FLUX on a card too small for the

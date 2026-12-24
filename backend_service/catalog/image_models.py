@@ -309,7 +309,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "note": (
                     "8-step Hyper-SD distillation LoRA fused into FLUX.1 Dev. "
                     "Close to the base FLUX.1 Dev picture in a fraction of its time. "
-                    "Stacks with NF4 and int8wo."
+                    "Stacks with NF4 and int8wo. The LoRA (1.4 GB) downloads on the first run."
                 ),
                 "estimatedGenerationSeconds": 2.4,
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 8},  # FU-165 reference: row defaultSteps
@@ -338,7 +338,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "note": (
                     "alimama's 8-step Turbo Alpha LoRA fused into FLUX.1 Dev. "
                     "Same wall-time win as Hyper-SD with slightly different "
-                    "stylistic bias — try both and pick by output."
+                    "stylistic bias — try both and pick by output. The LoRA (0.7 GB) downloads on the first run."
                 ),
                 "estimatedGenerationSeconds": 2.4,
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 8},  # FU-165 reference: row defaultSteps
@@ -549,6 +549,8 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "provider": "Alibaba Qwen · lightx2v",
                 "repo": "Qwen/Qwen-Image",
                 "loraRepo": "lightx2v/Qwen-Image-Lightning",
+                "loraFile": "Qwen-Image-Lightning-8steps-V2.0-bf16.safetensors",
+                "loraScale": 1.0,
                 "link": "https://huggingface.co/lightx2v/Qwen-Image-Lightning",
                 "runtime": "diffusers QwenImagePipeline",
                 "styleTags": ["photoreal", "typography", "fast"],
@@ -561,7 +563,10 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "defaultSteps": 8,
                 "cfgOverride": 1.0,
                 "recommendedResolution": "1328x1328",
-                "note": "Lightning distill LoRA fused onto Qwen-Image — 8-step generation at ~CFG 1.0 for fast iteration.",
+                "note": (
+                    "Lightning distill LoRA fused onto Qwen-Image — 8-step generation at ~CFG 1.0 for fast iteration. "
+                    "The LoRA (0.8 GB) downloads on the first run."
+                ),
                 "estimatedGenerationSeconds": 6.0,
                 "estimateRef": {"width": 1328, "height": 1328, "frames": 1, "steps": 8},  # FU-165 reference: row defaultSteps
                 "releaseDate": "2026-03",

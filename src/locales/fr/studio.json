@@ -1837,7 +1837,7 @@
       "waiting": "{n, plural, one {# autre exécution en attente} other {# autres exécutions en attente}}",
       "failedVariations": "{n, plural, one {# variation n’a pas été générée. Le panneau Variations du plan indique pourquoi.} other {# variations n’ont pas été générées. Le panneau Variations de chaque plan indique pourquoi.}}"
     },
-    "conflictNotice": "Modifié ailleurs ; affichage de la dernière version",
+    "conflictNotice": "Votre dernière modification n’a pas été faite : ceci a d’abord changé ailleurs. Vous voyez maintenant la dernière version.",
     "defaults": {
       "automatic": "Automatique (un modèle installé)",
       "automaticName": "Automatique",

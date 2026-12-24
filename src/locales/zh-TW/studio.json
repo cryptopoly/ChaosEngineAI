@@ -1837,7 +1837,7 @@
       "waiting": "{n, plural, other {還有 # 個工作在等待}}",
       "failedVariations": "{n, plural, other {# 個變體未能產生。各鏡頭的變體面板會說明原因。}}"
     },
-    "conflictNotice": "已在別處變更；顯示的是最新版本",
+    "conflictNotice": "您上次的變更未生效：此處已先在別處變更。現在顯示的是最新內容。",
     "defaults": {
       "automatic": "自動（已安裝的模型）",
       "automaticName": "自動",

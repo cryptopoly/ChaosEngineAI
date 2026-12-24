@@ -1837,7 +1837,7 @@
       "waiting": "{n, plural, one {# more run waiting} other {# more runs waiting}}",
       "failedVariations": "{n, plural, one {# variation did not render. The shot's Variations panel says why.} other {# variations did not render. The Variations panel of each shot says why.}}"
     },
-    "conflictNotice": "Changed elsewhere; showing the latest",
+    "conflictNotice": "Your last change was not made: this changed elsewhere first. You now see the latest.",
     "defaults": {
       "automatic": "Automatic (an installed model)",
       "automaticName": "Automatic",

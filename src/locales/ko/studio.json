@@ -1837,7 +1837,7 @@
       "waiting": "{n, plural, other {실행 #개 더 대기 중}}",
       "failedVariations": "{n, plural, other {변형 #개를 만들지 못했습니다. 각 샷의 변형 패널에 이유가 나와 있습니다.}}"
     },
-    "conflictNotice": "다른 곳에서 변경됨. 최신 내용을 표시합니다",
+    "conflictNotice": "마지막 변경이 적용되지 않았습니다. 다른 곳에서 먼저 변경되었습니다. 지금 최신 내용이 표시됩니다.",
     "defaults": {
       "automatic": "자동(설치된 모델)",
       "automaticName": "자동",

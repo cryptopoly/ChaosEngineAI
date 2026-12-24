@@ -1837,7 +1837,7 @@
       "waiting": "{n, plural, one {# weiterer Lauf wartet} other {# weitere Läufe warten}}",
       "failedVariations": "{n, plural, one {# Variation wurde nicht erstellt. Das Variationen-Fenster des Shots sagt, warum.} other {# Variationen wurden nicht erstellt. Das Variationen-Fenster jedes Shots sagt, warum.}}"
     },
-    "conflictNotice": "Anderswo geändert; die neueste Version wird angezeigt",
+    "conflictNotice": "Deine letzte Änderung wurde nicht übernommen: Das wurde zuerst anderswo geändert. Du siehst jetzt den neuesten Stand.",
     "defaults": {
       "automatic": "Automatisch (ein installiertes Modell)",
       "automaticName": "Automatisch",

@@ -1,7 +1,7 @@
 /**
  * One open project (D-65): the header with the back link, the one navigation row (D0178, D0230: Overview, the Board,
  * the stages of the stage rail, the Editor; each stage opens its tab: Cast, Plan, Storyboard, Mixer or Export),
- * Project settings, Undo / Redo, the conflict chip, the writer's chip and "Do the rest for me", and under the row the
+ * Project settings, Undo / Redo, the writer's chip and "Do the rest for me", and under the row the
  * step line (its sentence, its place, Back and Next) on every step, with the run's own small status card under it
  * while "Do the rest" works or has stopped (design review M6). The shell owns the project state, so every tab works on this project only, and handles the offline,
  * loading, not-found and error states once for all of them.
@@ -14,6 +14,7 @@ import type { ImageOutputArtifact, VideoOutputArtifact } from "../../types";
 import { BoardTab } from "./board/BoardTab";
 import { EditorTab } from "./editor/EditorTab";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { ConflictNotice } from "./ConflictNotice";
 import { formatPatch, type VideoFitSource } from "./formatLogic";
 import { shotsFormatOutdates } from "./storyboardLogic";
 import { FLOW_STEP_SCREENS } from "./flow";
@@ -354,8 +355,6 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
           <ProjectShellHeader
             project={project}
             busy={story.busy}
-            conflict={story.notice === "conflict"}
-            onDismissConflict={story.dismissNotice}
             onBack={onBack}
             onUndo={() => void story.undo()}
             onRedo={() => void story.redo()}
@@ -399,6 +398,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
           </div>
         </section>
       </div>
+      {story.notice === "conflict" ? <ConflictNotice onDismiss={story.dismissNotice} /> : null}
       {formatAsk ? (
         <ConfirmDialog
           title={t("format.ask.title", { defaultValue: "Change the film's format?" })}

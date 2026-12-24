@@ -1837,7 +1837,7 @@
       "waiting": "{n, plural, other {あと # 件の実行が待機中}}",
       "failedVariations": "{n, plural, other {# 件のバリエーションが生成できませんでした。理由は各ショットのバリエーションパネルに表示されています。}}"
     },
-    "conflictNotice": "他の場所で変更されました。最新の内容を表示しています",
+    "conflictNotice": "最後の変更は反映されませんでした。先に別の場所で変更されたためです。最新の内容を表示しています。",
     "defaults": {
       "automatic": "自動（インストール済みのモデル）",
       "automaticName": "自動",

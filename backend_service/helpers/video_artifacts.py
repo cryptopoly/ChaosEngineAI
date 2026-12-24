@@ -95,16 +95,19 @@ def _save_video_artifact(artifact: dict[str, Any], video_outputs_dir: Path, own_
         return _write_clip(artifact, video_outputs_dir)
     except OSError as exc:
         error = exc
-    why = (f"the disk of {video_outputs_dir} is full" if disk_full(error)
-           else f"{video_outputs_dir} could not take it ({error.strerror or error})")
+    full = video_outputs_dir if disk_full(error) else None
+    why = f"{video_outputs_dir} could not take it ({error.strerror or error})"
     if own_dir is not None and own_dir != video_outputs_dir:
-        note = with_note(f"This clip is in {own_dir}: {why}.", artifact.get("runtimeNote"))
+        note = f"This clip is in {own_dir}: " + (f"the disk of {video_outputs_dir} is full." if full else f"{why}.")
         try:
-            return _write_clip({**artifact, "runtimeNote": note}, own_dir)
+            return _write_clip({**artifact, "runtimeNote": with_note(note, artifact.get("runtimeNote"))}, own_dir)
         except OSError as exc:
             error = exc
-    raise ClipNotSaved(f"The finished clip could not be saved: {why}. Free some space, or choose another videos folder in "
-                       "Settings under Storage, then generate again.") from error
+            full = full or (own_dir if disk_full(error) else None)
+    then = "choose another videos folder in Settings under Storage, then generate again."
+    if full:  # a film tells a full disk by "disk is full" (``storyboard/failure.py``) and offers to free space, not to retry
+        raise ClipNotSaved(f"The disk is full: there is no room for the clip in {full}. Free some space, or {then}") from error
+    raise ClipNotSaved(f"The finished clip could not be saved: {why}. C{then[1:]}") from error
 
 
 def _write_clip(artifact: dict[str, Any], video_outputs_dir: Path) -> dict[str, Any]:

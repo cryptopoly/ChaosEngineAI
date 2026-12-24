@@ -882,6 +882,22 @@
   color: var(--accent-strong);
 }
 
+.markdown-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* A picture from the web that was not fetched: its description, then the button that fetches it (CHAT-10). */
+.reply-picture {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.reply-picture .link-button {
+  text-align: left;
+}
+
 .markdown-content hr {
   border: none;
   border-top: 1px solid var(--border);

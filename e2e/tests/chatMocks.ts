@@ -97,6 +97,8 @@ export interface ChatWorld {
   /** The launch settings are what the model was loaded with. Otherwise a sent message loads it again first, and then
    * waits for the real backend's whole workspace. */
   sameSettings?: boolean;
+  /** The backend says that the chats cannot be written to the disk. */
+  chatsNotSaved?: boolean;
 }
 
 export async function mockChat(page: Page, world: ChatWorld = {}): Promise<void> {
@@ -118,6 +120,7 @@ export async function mockChat(page: Page, world: ChatWorld = {}): Promise<void>
     if (world.warmModels) body.runtime.warmModels = world.warmModels;
     if (world.sameSettings) body.settings.launchPreferences = { ...body.settings.launchPreferences, contextTokens: 8192 };
     body.chatSessions = [...(world.thread === false ? [] : [savedThread(host, world.threadOverrides)]), ...(world.otherThreads ?? [])];
+    if (world.chatsNotSaved !== undefined) body.chatsNotSaved = world.chatsNotSaved;
     runtime = body.runtime;
     await route.fulfill({ response, json: body });
   });

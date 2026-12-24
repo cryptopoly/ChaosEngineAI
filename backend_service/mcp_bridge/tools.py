@@ -239,6 +239,7 @@ def list_voices(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _pick_variant(ctx: Any, kind: str, model: str | None) -> dict[str, Any]:
+    from backend_service.catalog.image_models import current_image_id
     from backend_service.helpers.images import _find_image_variant
     from backend_service.helpers.video import _find_video_variant
 
@@ -253,6 +254,7 @@ def _pick_variant(ctx: Any, kind: str, model: str | None) -> dict[str, Any]:
                 f"which to download under {'Images' if kind == 'image' else 'Video'} > Models in ChaosEngineAI."
             )
         model = str(picked["id"])
+    model = current_image_id(model)  # a film may still name a row the catalogue no longer has
     rows = bridge_models.installed_models(_state(ctx), kind)
     installed = {str(r["id"]) for r in rows}
     if model not in installed:

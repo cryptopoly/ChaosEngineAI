@@ -23,6 +23,7 @@ from html import escape as html_escape
 from pathlib import Path
 from typing import Any
 
+from backend_service.catalog.image_models import current_image_id
 from backend_service.helpers.output_files import media_beside, metadata_files, metadata_to_delete, saved_path
 from backend_service.helpers.output_records import is_meant, named_as_other_kind, saved_id, with_own_ids
 
@@ -88,7 +89,7 @@ def _hydrate_image_artifact(payload: dict[str, Any]) -> dict[str, Any]:
     artifact_id = str(payload.get("artifactId") or "")
     return {
         "artifactId": artifact_id,
-        "modelId": str(payload.get("modelId") or ""),
+        "modelId": current_image_id(str(payload.get("modelId") or "")),
         "modelName": model_name,
         "prompt": prompt,
         "negativePrompt": str(payload.get("negativePrompt") or ""),

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from backend_service.mcp_bridge.jobs import STORE, _readable
+from backend_service.mcp_bridge.jobs import STORE, JobFailed, _readable
 from backend_service.mcp_bridge.tools import ToolError, _obj, _submitted
 from backend_service.mcp_bridge.storyboard_guidance import lanes, parse_size, render_warnings, settings_info
 
@@ -647,12 +647,33 @@ def _refuse_clips_without_pictures(pid: str, what: str, shot_ids: Any, force: bo
                                               ids=json.dumps([i for _, i in lacking])))
 
 
+def _refuse_missing_models(ctx: Any, pid: str, args: dict[str, Any]) -> None:
+    """AA-09: a run whose picture or clip model is not here is refused at once, as generate_image is, instead of
+    failing shot by shot. ``start_batch`` checks the final pass's own picture model."""
+    from backend_service.mcp_bridge import models as bridge_models
+    from backend_service.mcp_bridge.tools import _pick_variant
+    from backend_service.storyboard.automatic import film_model_id
+    from backend_service.storyboard.batch import Batch
+
+    what, project = str(args.get("what", "both")), _run(lambda: _store().load(pid))
+    steps = _run(lambda: Batch(_store(), pid, what, lambda s, p: "", lambda s, p, i: "", shot_ids=args.get("shot_ids"),
+                               force=bool(args.get("force")), count=args.get("count"), take_id=args.get("take_id")).plan(project))
+    needed = {kind for _, kind, skipped in steps if not skipped}
+    if "still" in needed and what != "final":
+        draft = bool(args.get("draft", what.startswith("more-")))  # drafts may use a quicker model than the film's own
+        if not (draft and bridge_models.default_model(ctx.request.app.state.chaosengine, "image")):
+            _pick_variant(ctx, "image", film_model_id(ctx.request, project, "image"))
+    if "clip" in needed:
+        _pick_variant(ctx, "video", film_model_id(ctx.request, project, "video"))
+
+
 def storyboard_generate(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     from backend_service.routes.storyboard import start_batch
 
     pid, what = str(args["project_id"]), str(args.get("what", "both"))
     _refuse_blank_still_prompts(pid, what, args.get("shot_ids"))
     _refuse_clips_without_pictures(pid, what, args.get("shot_ids"), bool(args.get("force")))
+    _refuse_missing_models(ctx, pid, args)
     shot_ids = list(args["shot_ids"]) if "shot_ids" in args else None
     force = bool(args.get("force"))
     # count and take_id belong to variations: a call with them goes to the batch as it is, which refuses it.
@@ -709,16 +730,15 @@ def _batches_job(batches: list[Any], pid: str) -> dict[str, Any]:
     """One job for ``wait_for_job`` over the runs of one call, in order: it ends when the last one ends."""
 
     def run() -> tuple[dict[str, Any], list[str]]:
-        notes: list[str] = []
+        results: list[Any] = []
         states: list[str] = []
         for batch in batches:
             batch.done.wait()
             record = batch.record()
             states.append(record.state)
-            notes += [_result_note(r) for r in sorted(record.results, key=lambda r: r.state == "done")]
+            results += record.results
         worst = next((s for s in ("failed", "cancelled", "paused") if s in states), states[-1] if states else "done")
-        return {"batchIds": [b.id for b in batches], "batchId": batches[0].id, "state": worst, "projectId": pid}, \
-            sorted(notes, key=lambda n: ": done" in n)
+        return _batch_end({"batchIds": [b.id for b in batches], "batchId": batches[0].id, "state": worst, "projectId": pid}, results)
 
     def cancel() -> bool:
         return any([b.cancel() for b in batches])
@@ -740,16 +760,25 @@ def _result_note(result: Any) -> str:
     return f"{result.shotId} {result.kind}: {result.state}{' - ' + result.error if result.error else ''}"
 
 
+def _batch_end(output: dict[str, Any], results: list[Any]) -> tuple[dict[str, Any], list[str]]:
+    """What the job of a run says at its end. With some shots made the job is done and ``output.state`` says
+    "failed"; with every shot it tried failed the job itself is (AA-09: an agent goes by the job's state)."""
+    # Failed and skipped steps first: Chat shows only the first three notes of a job.
+    notes = [_result_note(r) for r in sorted(results, key=lambda r: r.state == "done")]
+    made = {(r.shotId, r.kind) for r in results if r.state == "done"}  # one variation of a shot may fail beside others
+    failed = {r.shotId for r in results if r.state == "failed" and (r.shotId, r.kind) not in made}
+    if output["state"] == "failed" and failed == {r.shotId for r in results if r.state != "skipped"}:
+        raise JobFailed(f"Every shot failed. {next(_result_note(r) for r in results if r.state == 'failed')}", output, notes)
+    return output, notes
+
+
 def _batch_job(batch: Any, pid: str) -> dict[str, Any]:
     """A job for ``wait_for_job`` that ends when the batch run ends (done, failed, cancelled or paused)."""
 
     def run() -> tuple[dict[str, Any], list[str]]:
         batch.done.wait()
         record = batch.record()
-        # Failed and skipped steps first: Chat shows only the first three notes of a job.
-        results = sorted(record.results, key=lambda r: r.state == "done")
-        notes = [_result_note(r) for r in results]
-        return {"batchId": batch.id, "state": record.state, "projectId": pid}, notes
+        return _batch_end({"batchId": batch.id, "state": record.state, "projectId": pid}, record.results)
 
     return _submitted(STORE.submit("storyboard", f"storyboard {batch.id}", run, cancel=batch.cancel,
                                  progress=batch.progress))
@@ -879,8 +908,8 @@ def storyboard_render(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
 
     pid = str(args["project_id"])
     preview = bool(args.get("preview", True))
-    # Chat's model talks to the user at this computer: it gets the absolute path to say word for word (it once
-    # made one up, FU-209). An external agent gets the file name and download only, as every bridge answer.
+    # Chat's model talks to the user at this computer: it is told to say the path word for word (it once made one
+    # up, FU-209).
     local = CURRENT_OWNER.get() == CHAT_OWNER
     before = render_warnings(_run(lambda: _store().load(pid)), preview)
     job = _run(lambda: start_render(pid, int(args["revision"]), preview, bool(args.get("notify", False))))
@@ -896,18 +925,15 @@ def storyboard_render(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
             resume = (f" {info['shotsReady']} of {info['shotsTotal']} shots are rendered; call storyboard_render again to resume."
                       if info.get("resumable") else "")
             raise RuntimeError((job.error or f"render {job.state}") + resume)
-        from backend_service.mcp_bridge.files import download_info
-
-        # The file name and the download, not the local path (the job store adds download only for "path").
-        output: dict[str, Any] = {"file": job.out_path.name, "preview": job.preview, "projectId": pid,
-                                  "download": download_info(job.out_path), "extras": _extras(pid, job.extras)}
+        path = str(job.out_path.resolve())  # the job store adds the download for it
+        output: dict[str, Any] = {"path": path, "file": job.out_path.name, "preview": job.preview, "projectId": pid,
+                                  "extras": _extras(pid, job.extras)}
         warnings = [*before, *job.warnings]
         if warnings:
             output["warnings"] = warnings
         if not local:
             return output, warnings
-        path = str(job.out_path.resolve())
-        return {"path": path, **output}, [f"The film is saved at {path}. Tell the user this exact path.", *warnings]
+        return output, [f"The film is saved at {path}. Tell the user this exact path.", *warnings]
 
     def progress() -> dict[str, Any]:
         import time

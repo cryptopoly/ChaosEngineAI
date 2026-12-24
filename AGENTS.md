@@ -67,7 +67,7 @@ server, call it again if the job is not finished.
 - Jobs are kept 7 days and survive an app restart as `interrupted`. `list_jobs` finds a job id you lost.
 - `cancel_job` stops a queued or running job (the whole batch for `storyboard_generate`).
 - A finished job's `output` has an absolute `path` (width, height, duration, `hasAudio`) and, for another machine,
-  `output.download` (`url`, `bytes`, `sha256`). Read `notes`: every size or frame correction is listed there.
+  `output.download` (`url`, `bytes`, `sha256`; put the app's address in front of the `url`). Read `notes`: every size or frame correction is listed there.
 - Memory checks run before every job. A refusal comes back with the numbers; report them, do not retry in a loop.
 
 ## Tools
@@ -225,7 +225,8 @@ up to 4000 characters, titles and lines up to 200. Uploads: images 30 MB, sound 
 
 - Local agent: use the `path` in a job output directly.
 - Remote agent: send inputs with `upload_file` or `POST /api/agent/uploads` (type read from the bytes) and use the `upload:` handle wherever a tool wants
-  a path (image handles for `start_image`, `end_image`, `reference_images`). Fetch results from `output.download.url` with the same token. Only files in the
+  a path (image handles for `start_image`, `end_image`, `reference_images`). Fetch results from `output.download.url`, with the app's
+  address in front (`http://<app>:8876/api/agent/files?...`) and the same token. Only files in the
   app's own image, video, voice and music folders and each film's `exports/` folder can be fetched.
 - Film imports (`storyboard_shot` import, `storyboard_audio` add, `storyboard_project` import) accept only an `upload:` handle or a file inside the
   app's output folders. Any other path is refused.

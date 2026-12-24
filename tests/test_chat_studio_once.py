@@ -65,6 +65,7 @@ class OneApprovalTests(unittest.TestCase):
             mock.patch.dict(os.environ, {"CHAOSENGINE_STORYBOARDS_DIR": str(base / "storyboards")}),
             mock.patch("backend_service.storyboard.generators.studio_generators", fake_wiring(self.gens)),
             mock.patch("backend_service.routes.storyboard._project_variant", lambda request, kind, model: (None, "none")),
+            mock.patch("backend_service.mcp_bridge.storyboard_tools._refuse_missing_models"),
         ]
         for patcher in patches:
             patcher.start()

@@ -45,7 +45,7 @@ job waits for a running agent job (the progress panel says "Waiting for an agent
 | `generate_video` | Prompt, model, size, `seconds` (or `frames`), fps, seed, optional `start_image`, `end_image`, `image_strength`. Returns a job id. Seconds are converted to the model's frame rule. |
 | `upload_file` | A small image, sound or video as base64 (the old name `upload_image` still works). Returns a handle (`upload:...`) for the image inputs above (image handles only) and for storyboard imports; for an agent on another machine. |
 | `speak` | Text, voice, speed, and where the voice has them `style`, `pitch`, `language`, `expression`. Returns a job id. |
-| `transcribe` | Path to an audio or video file the app can read. Returns a job id. |
+| `transcribe` | An `upload:` handle, or an audio or video file in the app's output folders. Returns a job id. |
 | `make_music` | Style `caption`, `lyrics` (or `instrumental`), `seconds` 10 to 600, `bpm`, `key`, `seed`, `variations` 1, 2 or 4, `model`. Returns a job id; the result has the FLAC path of each take in the Music Library and a `download`. See [Music](music.md). |
 | `make_sound` | A sound effect or loop from an English `caption`: 1 to 11 s, longer with the larger models. FLAC in the Music Library. |
 | `make_lipsync_shot` | A 3 to 8 s clip from a start still and a vocal, whose mouth follows the sound. Needs an LTX-2.3 model marked `lipSync` in `list_models`. |
@@ -56,7 +56,7 @@ job waits for a running agent job (the progress panel says "Waiting for an agent
 | `storyboard_generate` | New takes for the shots that need work (or `shot_ids`; `what` is `still`, `clip` or `both`): all stills, then all clips. Locked shots are skipped; naming one needs `force`. Returns a job id; `cancel_job` stops the whole batch. |
 | `storyboard_batch` | `status`, `pause`, `resume` or `cancel` a running batch. |
 | `storyboard_song` | The song a music video is cut to: `attach`, `get`, `edit`, `remove`, `cut_plan`, `lyric_captions`, `vocals`. |
-| `storyboard_render` | Render the film to MP4 (`preview` is small and fast; `notify` shows a system banner at the end). Returns a job id; the finished output has the film's `file` name, a `download` (no local path), `warnings` and `extras` (captions, stems, each with a `download`). A failed or interrupted render names how many shots are done; call again to resume. |
+| `storyboard_render` | Render the film to MP4 (`preview` is small and fast; `notify` shows a system banner at the end). Returns a job id; the finished output has the film's `path` and `file` name, a `download`, `warnings` and `extras` (captions, stems, each with a `download`). A failed or interrupted render names how many shots are done; call again to resume. |
 | `storyboard_captions` | `generate` (a job: transcribes the voice clips), `set`, `add`, `edit`, `remove` (revision needed), `export_srt` (a `download`). Burn-in, SRT and stems are switched with `storyboard_project` edit `fields.export` (`captionsBurn`, `captionsSrt`, `stems`). |
 | `storyboard_export_otio` | An OpenTimelineIO file of the cut for Resolve or Premiere: `file`, `download`, `warnings`. |
 | `music_library` | `list` (query, tag, paging), `get` (adds a `download`), `rename` (title and tags), `delete` (permanent). `list` and `get` need only `read`. |
@@ -101,13 +101,13 @@ your home network. The paths in a job result belong to that PC, so files move ov
   `storyboard_project import` take only an `upload:` handle or a file inside the app's output folders (the same
   folders downloads come from). Any other path is refused, so an export cannot carry out a file the app did not
   make or the agent did not send. In the app itself you can still import from any path you pick.
-- **Get an output back.** A finished job's `output.download` has `url` (relative to the app's address), `bytes`
-  and `sha256`. `GET` that URL with the token. Only files inside the app's own image, video and voice folders can
+- **Get an output back.** A finished job's `output.download` has `url` (put the app's address in
+  front), `bytes` and `sha256`. `GET` that URL with the token. Only files inside the app's own image, video and voice folders can
   be fetched, plus each storyboard project's `exports/` folder (films and bundles); any other path answers 404.
 - **Reach the app.** Switch on **Server > Network > LAN access** (or start the backend with `--host 0.0.0.0`), and let
   the firewall allow its port on private networks. The traffic is plain HTTP with a bearer token, which is fine on a home
   network nobody else can join; use a VPN or SSH tunnel anywhere else.
-- `transcribe` still takes a local path only; it does not accept upload handles yet.
+- `transcribe` takes an `upload:` handle for a sound or a video too.
 
 ## Jobs survive a restart
 

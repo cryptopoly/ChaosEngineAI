@@ -548,7 +548,7 @@ def delete_model_path(state: ChaosEngineState, path: str) -> dict[str, Any]:
     try:
         resolved = deletable_path(
             path, state.settings.get("modelDirectories"),
-            private=(DATA_LOCATION.data_dir, DATA_LOCATION.bootstrap_dir),
+            data=DATA_LOCATION.data_dir, profile=DATA_LOCATION.bootstrap_dir,
         )
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"Path not found: {path}")

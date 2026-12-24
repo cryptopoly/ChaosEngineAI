@@ -1387,7 +1387,7 @@
     "moveConfirmShared": "{from} ist der gemeinsame Hugging-Face-Ordner. Andere Programme auf diesem Computer, die ihn nutzen, finden diese Modelle dann nicht mehr und laden sie eventuell erneut herunter."
   },
   "modelFolder": {
-    "missing": "Dein Modellordner lässt sich nicht öffnen, deshalb werden die Modelle darin nicht angezeigt. Liegt er auf einem Laufwerk, schließe es an und starte die App neu: Du musst die Modelle nicht noch einmal herunterladen. Gibt es den Ordner nicht mehr, wähle in den Einstellungen unter „Speicher“ einen anderen.",
+    "missing": "Dein Modellordner lässt sich nicht öffnen oder ist leer, deshalb werden seine Modelle nicht angezeigt. Liegt er auf einem Laufwerk, schließe es an und starte die App neu: Du musst die Modelle nicht noch einmal herunterladen. Gibt es den Ordner nicht mehr, wähle in den Einstellungen unter „Speicher“ einen anderen.",
     "openStorage": "Speicher öffnen",
     "resetAsk": "Im verwendeten Ordner liegen {size} an Modellen. Vom Standardordner aus findet die App sie nicht: Verschiebe sie dorthin, oder setze ohne sie zurück und wähle diesen Ordner wieder, wenn du sie brauchst.",
     "resetMove": "Modelle in den Standardordner verschieben",

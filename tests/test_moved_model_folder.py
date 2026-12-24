@@ -120,9 +120,31 @@ class MovedModelFolderTests(unittest.TestCase):
         self.assertEqual((storage["hasModels"], storage["currentHubSizeBytes"]), (False, 0))
         self.new.mkdir()  # the empty mount point of a drive that held models
         self.assertEqual(told(self.start(self.new)), (new, here))
-        self.new.rmdir()
+        (self.new / ".Trash").mkdir()
+        self.assertEqual(told(self.start(self.new)), (new, here))
+        # Something else in it: the drive is there, and the person deleted the models by hand.
+        (self.new / "xet").mkdir()
+        self.assertEqual(told(self.start(self.new)), (None, []))
+        (self.new / "hub").symlink_to(self.base / "gone", target_is_directory=True)  # its models are on another drive
+        self.assertEqual(told(self.start(self.new)), (new, here))
+        shutil.rmtree(self.new)
         (self.base / "unplugged").rename(self.new)
         self.assertEqual(told(client), (None, []))
+
+    def test_one_folder_for_data_and_models(self) -> None:
+        both = self.base / "AI"
+        for name in ("mine", "documents"):
+            (both / name).mkdir(parents=True)
+            (both / name / "w.gguf").write_bytes(b"x" * 50)
+        for name in ("loose.gguf", "chat-sessions.json"):
+            (both / name).write_text("[]", encoding="utf-8")
+        client = self.start(self.old)
+        self.assertEqual(client.patch("/api/settings", json={"modelDirectories": [
+            {"id": "ai", "label": "AI", "path": str(both), "enabled": True, "source": "user"}]}).status_code, 200)
+        with mock.patch("backend_service.app.DATA_LOCATION.data_dir", both):
+            for name, status in (("mine", 200), ("loose.gguf", 200), ("documents", 400), ("chat-sessions.json", 400)):
+                answer = client.post("/api/models/delete", json={"path": str(both / name)})
+                self.assertEqual((answer.status_code, (both / name).exists()), (status, status == 400), answer.text)
 
     def test_a_new_model_folder_without_models_is_not_missing(self) -> None:
         client = self.start(self.old)
@@ -173,9 +195,21 @@ class DeletablePathTests(unittest.TestCase):
             (folder / "w.gguf").write_bytes(b"x")
         self.folders = [{"id": "m", "path": str(self.models), "enabled": True}]
 
-    def refused(self, path: Path | str, private: tuple[Path, ...] = ()) -> None:
+    def refused(self, path: Path | str, **own: Path) -> None:
         with self.assertRaises(NotDeletable, msg=str(path)):
-            deletable_path(str(path), self.folders, private)
+            deletable_path(str(path), self.folders, **own)
+
+    KEPT = ("settings.json", "chat-sessions.json", "chat-sessions.unreadable-20261224-101500.json",
+            "licence-gate-audit.jsonl", ".chaosengine-moved-from.json", "replaced-20261224-101500", "documents",
+            "storyboards", "images/outputs", "videos/outputs", "agent-inbox", "agent_jobs", "logs")
+
+    def fill_data_folder(self, data: Path) -> None:
+        for name in (*self.KEPT, "loose.gguf", "documents/chat", "images/flux", "imported-models/one", "mine"):
+            if "." in name:
+                data.mkdir(exist_ok=True)
+                (data / name).write_text("{}", encoding="utf-8")
+            else:
+                (data / name).mkdir(parents=True, exist_ok=True)
 
     def test_a_model_inside_is_allowed(self) -> None:
         self.assertEqual(deletable_path(str(self.model), self.folders), self.model)
@@ -222,14 +256,61 @@ class DeletablePathTests(unittest.TestCase):
 
     def test_chats_and_settings_are_never_deleted_as_models(self) -> None:
         data = self.models / "app data"
-        imported = data / "imported-models"
-        (imported / "one").mkdir(parents=True)
-        (data / "images").mkdir()
-        self.refused(data, (data,))
-        self.refused(data / "images", (data,))
-        self.refused(self.model, (self.model / "deeper",))
-        self.folders.append({"id": "imported-models", "path": str(imported), "enabled": True})
-        self.assertEqual(deletable_path(str(imported / "one"), self.folders, (data,)), imported / "one")
+        self.fill_data_folder(data)
+        for path in (data, *(data / name for name in self.KEPT), data / "documents" / "chat", data / "images"):
+            self.refused(path, data=data)
+        self.refused(self.model, data=self.model / "deeper")
+        # The person's own models may lie among them, and imported ones do.
+        for name in ("mine", "loose.gguf", "imported-models/one", "images/flux"):
+            self.assertEqual(deletable_path(str(data / name), self.folders, data=data), data / name)
+
+    def test_one_folder_for_the_data_and_the_models(self) -> None:
+        self.fill_data_folder(self.models)
+        for path in (self.models, *(self.models / name for name in self.KEPT)):
+            self.refused(path, data=self.models)
+        for name in ("tiny", "mine", "loose.gguf"):
+            self.assertEqual(deletable_path(str(self.models / name), self.folders, data=self.models), self.models / name)
+
+    def test_the_profile_folder_is_the_app_s_whole(self) -> None:
+        profile = self.models / "profile"
+        for name in ("voice", "some-venv", "imported-models/one"):
+            (profile / name).mkdir(parents=True)
+        for name in ("voice", "some-venv", "imported-models/one"):
+            self.refused(profile / name, profile=profile)
+        self.folders.append({"id": "imported-models", "path": str(profile / "imported-models"), "enabled": True})
+        self.assertEqual(deletable_path(str(profile / "imported-models" / "one"), self.folders, profile=profile),
+                         profile / "imported-models" / "one")
+
+    def test_another_spelling_of_the_data_folder_protects_it_too(self) -> None:
+        composed, decomposed = "Caf\u00e9", "Cafe\u0301"
+        for on_disk, saved in (("ChaosData", "chaosdata"), (composed, decomposed), (decomposed, composed)):
+            data = self.models / on_disk
+            self.fill_data_folder(data)
+            if (self.models / saved).exists():
+                for path in (data / "chat-sessions.json", data / "documents", data / "documents" / "chat", data):
+                    self.refused(path, data=self.models / saved)
+                    self.refused(path, profile=self.models / saved)
+                self.assertEqual(deletable_path(str(data / "mine"), self.folders, data=self.models / saved), data / "mine")
+            shutil.rmtree(data)
+
+    def test_a_drive_that_numbers_every_file_0_does_not_make_them_all_one(self) -> None:
+        real = Path.stat
+
+        def numbered(path: Path, **how) -> os.stat_result:
+            found = list(real(path, **how))
+            found[1] = 0
+            return os.stat_result(found)
+
+        data = self.base / "data"
+        self.fill_data_folder(data)
+        with mock.patch.object(Path, "stat", numbered):
+            self.assertEqual(deletable_path(str(self.model), self.folders, data=data), self.model)
+            self.refused(self.models)
+
+    def test_a_data_folder_that_cannot_be_listed_is_the_app_s_whole(self) -> None:
+        self.fill_data_folder(self.models)
+        with mock.patch("backend_service.helpers.data_folder.os.listdir", side_effect=PermissionError):
+            self.refused(self.model, data=self.models)
 
     def test_another_spelling_of_a_model_folder_is_refused(self) -> None:
         cache = self.models / "HF" / "hub"

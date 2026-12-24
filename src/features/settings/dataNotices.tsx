@@ -66,7 +66,7 @@ export function DataNoticeText({ notice }: { notice: DataNotice }) {
     case "missingModelFolder":
       return (
         <>
-          <p>{t("modelFolder.missing", { defaultValue: "Your model folder cannot be opened, so the models in it are not shown. If it is on a drive, connect the drive and restart the app: you do not have to download the models again. If the folder is gone, choose another one in Settings, under Storage." })}</p>
+          <p>{t("modelFolder.missing", { defaultValue: "Your model folder cannot be opened or is empty, so its models are not shown. If it is on a drive, connect the drive and restart the app: you do not have to download the models again. If the folder is gone, choose another one in Settings, under Storage." })}</p>
           <p className="mono-text">{notice.path}</p>
         </>
       );

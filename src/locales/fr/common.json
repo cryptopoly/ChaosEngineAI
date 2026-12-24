@@ -1387,7 +1387,7 @@
     "moveConfirmShared": "{from} est le dossier Hugging Face partagé. Les autres programmes de cet ordinateur qui l'utilisent ne trouveront plus ces modèles et risquent de les télécharger à nouveau."
   },
   "modelFolder": {
-    "missing": "Votre dossier de modèles ne peut pas être ouvert : les modèles qu'il contient ne sont pas affichés. S'il se trouve sur un disque, connectez-le et redémarrez l'application : inutile de télécharger à nouveau les modèles. Si le dossier n'existe plus, choisissez-en un autre dans les Préférences, sous Stockage.",
+    "missing": "Votre dossier de modèles ne peut pas être ouvert ou est vide : ses modèles ne sont pas affichés. S'il se trouve sur un disque, connectez-le et redémarrez l'application : inutile de télécharger à nouveau les modèles. Si le dossier n'existe plus, choisissez-en un autre dans les Préférences, sous Stockage.",
     "openStorage": "Ouvrir Stockage",
     "resetAsk": "Le dossier utilisé contient {size} de modèles. L'application ne les trouve pas depuis le dossier par défaut : déplacez-les-y, ou rétablissez le dossier par défaut sans eux et choisissez à nouveau ce dossier quand vous en aurez besoin.",
     "resetMove": "Déplacer les modèles vers le dossier par défaut",

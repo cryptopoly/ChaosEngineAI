@@ -385,14 +385,21 @@ class ChaosEngineState:
 
     def missing_model_folder(self) -> str | None:
         """The model folder chosen in Settings when this process uses it and it cannot be opened: a drive that is not
-        connected, or its empty mount point where models were found before (MS-04)."""
+        connected, or its empty mount point where models were found before (MS-04). Without models but with other files
+        it is there: the person deleted the models themselves."""
         chosen = str(self.settings.get("hfCachePath") or "").strip()
         hub = _hf_hub_cache_root()
         if not chosen or Path(os.path.expanduser(chosen)) not in (hub, hub.parent):
             return None
         cached = (self._library_cache or (0.0, []))[1]
         held = any(item.get("directoryPath") in (str(hub), str(hub.parent)) for item in cached)
-        return None if _folder_reachable(str(hub) if held else os.path.expanduser(chosen)) else chosen
+        try:
+            names = os.listdir(os.path.expanduser(chosen))
+        except OSError:
+            return chosen
+        if not held or _folder_reachable(str(hub)):
+            return None
+        return chosen if os.path.lexists(hub) or all(name.startswith(".") for name in names) else None
 
     def _system_snapshot(self) -> dict[str, Any]:
         try:

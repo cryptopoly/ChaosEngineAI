@@ -1387,7 +1387,7 @@
     "moveConfirmShared": "{from} es la carpeta compartida de Hugging Face. Otros programas de este equipo que la usan ya no encontrarán estos modelos y puede que los descarguen de nuevo."
   },
   "modelFolder": {
-    "missing": "No se puede abrir tu carpeta de modelos, así que sus modelos no se muestran. Si está en una unidad, conéctala y reinicia la aplicación: no tienes que volver a descargar los modelos. Si la carpeta ya no existe, elige otra en Preferencias, en Almacenamiento.",
+    "missing": "Tu carpeta de modelos no se puede abrir o está vacía, así que sus modelos no se muestran. Si está en una unidad, conéctala y reinicia la aplicación: no tienes que volver a descargar los modelos. Si la carpeta ya no existe, elige otra en Preferencias, en Almacenamiento.",
     "openStorage": "Abrir Almacenamiento",
     "resetAsk": "La carpeta en uso contiene {size} de modelos. La aplicación no los encuentra desde la carpeta predeterminada: muévelos allí, o restablece sin ellos y vuelve a elegir esta carpeta cuando los necesites.",
     "resetMove": "Mover los modelos a la carpeta predeterminada",

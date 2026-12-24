@@ -1387,7 +1387,7 @@
     "moveConfirmShared": "{from} é a pasta compartilhada do Hugging Face. Outros programas neste computador que a usam não encontrarão mais estes modelos e poderão baixá-los novamente."
   },
   "modelFolder": {
-    "missing": "Sua pasta de modelos não pode ser aberta, por isso os modelos dela não aparecem. Se ela fica em uma unidade, conecte a unidade e reinicie o app: você não precisa baixar os modelos de novo. Se a pasta não existe mais, escolha outra em Preferências, em Armazenamento.",
+    "missing": "Sua pasta de modelos não pode ser aberta ou está vazia, por isso os modelos dela não aparecem. Se ela fica em uma unidade, conecte a unidade e reinicie o app: você não precisa baixar os modelos de novo. Se a pasta não existe mais, escolha outra em Preferências, em Armazenamento.",
     "openStorage": "Abrir Armazenamento",
     "resetAsk": "A pasta em uso tem {size} de modelos. O app não os encontra a partir da pasta padrão: mova-os para lá ou redefina sem eles e escolha esta pasta de novo quando precisar.",
     "resetMove": "Mover os modelos para a pasta padrão",

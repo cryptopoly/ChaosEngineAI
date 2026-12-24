@@ -11,6 +11,7 @@ from fastapi import HTTPException
 
 from backend_service.helpers.request_guards import RequestNotUsable
 from backend_service.models import GenerateRequest, LoadModelRequest
+from backend_service.reasoning_split import split_at_unopened_close
 from backend_service.state._helpers import _compose_chat_system_prompt
 from backend_service.state.chat_documents import documents_for
 from backend_service.state.chat_pictures import read_pictures
@@ -369,10 +370,14 @@ def system_prompt_with_documents(state: Any, request: GenerateRequest, session: 
     return effective_system_prompt, citations
 
 
-def reply_message(text: str, metrics: dict[str, Any], *, reasoning: str = "",
+def reply_message(text: str, metrics: dict[str, Any], *, reasoning: str = "", thinking: bool = False,
                   tool_calls: list[dict[str, Any]] | None = None, studio_plans: list[dict[str, Any]] | None = None,
                   citations: list[dict[str, Any]] | None = None, cut: dict[str, Any] | None = None) -> dict[str, Any]:
-    """A reply as the chat keeps it. ``cut``: why it is not whole."""
+    """A reply as the chat keeps it. ``cut``: why it is not whole. ``thinking``: thoughts that the model closed without
+    opening them are kept with its others."""
+    thoughts, text = split_at_unopened_close(text)
+    if thinking and thoughts:
+        reasoning = f"{reasoning}\n\n{thoughts}".strip()
     message: dict[str, Any] = {
         "role": "assistant",
         "text": text,

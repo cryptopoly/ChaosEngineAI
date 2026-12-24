@@ -44,6 +44,7 @@ from fastapi import HTTPException
 
 from backend_service.helpers.persistence import _default_chat_variant
 from backend_service.models import UpdateSessionRequest
+from backend_service.reasoning_split import split_at_unopened_close
 from backend_service.state._helpers import (
     _compose_chat_system_prompt,
     _legacy_title_from_prompt,
@@ -392,7 +393,7 @@ def _write_variant(
         kept_on["variants"] = [*(kept_on.get("variants") or []), {
             "modelRef": model_ref,
             "modelName": model_name,
-            "text": result.text,
+            "text": split_at_unopened_close(result.text)[1],
             "metrics": metrics,
             "generatedAt": state._time_label(),
         }]

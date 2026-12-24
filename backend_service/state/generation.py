@@ -614,7 +614,8 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                 metrics["totalTokens"] = written.agent_prompt_tokens + written.agent_completion_tokens
 
             assistant_message = reply_message(
-                written.full_text, metrics, reasoning=written.full_reasoning, tool_calls=written.agent_tool_calls,
+                written.full_text, metrics, reasoning=written.full_reasoning,
+                thinking=profile.thinking_mode != "off", tool_calls=written.agent_tool_calls,
                 studio_plans=studio_gate.resolved if studio_gate is not None else None,
                 citations=stream_rag_citations, cut=cut)
             # Right after its own message: a newer one may have arrived while this turn was still stopping, and it

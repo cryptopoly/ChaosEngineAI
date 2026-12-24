@@ -41,6 +41,7 @@ from backend_service.models import (
     OpenAIEmbeddingsRequest,
     OpenAIMessage,
 )
+from backend_service.routes._while_wanted import while_wanted
 from backend_service.state.replies import StreamingReply
 
 router = APIRouter()
@@ -349,8 +350,11 @@ def ollama_show(request: Request, body: OllamaShowRequest) -> dict[str, Any]:
 
 
 @router.post("/api/chat")
-def ollama_chat(request: Request, body: OllamaChatRequest):
-    state = request.app.state.chaosengine
+async def ollama_chat(request: Request, body: OllamaChatRequest):
+    return await while_wanted(request, lambda: _chat(request.app.state.chaosengine, body))
+
+
+def _chat(state: Any, body: OllamaChatRequest) -> dict[str, Any] | StreamingReply:
     oai_req = _build_openai_request(
         model=body.model,
         messages=body.messages,
@@ -383,8 +387,11 @@ def ollama_chat(request: Request, body: OllamaChatRequest):
 
 
 @router.post("/api/generate")
-def ollama_generate(request: Request, body: OllamaGenerateRequest):
-    state = request.app.state.chaosengine
+async def ollama_generate(request: Request, body: OllamaGenerateRequest):
+    return await while_wanted(request, lambda: _generate(request.app.state.chaosengine, body))
+
+
+def _generate(state: Any, body: OllamaGenerateRequest) -> dict[str, Any] | StreamingReply:
     messages: list[dict[str, Any]] = []
     if body.system:
         messages.append({"role": "system", "content": body.system})

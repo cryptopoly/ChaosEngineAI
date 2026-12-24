@@ -34,6 +34,7 @@ from typing import TYPE_CHECKING, Any
 from fastapi import HTTPException
 
 from backend_service.helpers.request_guards import RequestNotUsable
+from backend_service.inference._reply_stop import ReplyStopped, stop_asked
 from backend_service.models import (
     LoadModelRequest,
     OpenAIChatCompletionRequest,
@@ -332,11 +333,18 @@ def _refuse_unseen_pictures(answering: Any) -> None:
 _AUTOMATIC_LOAD = threading.Lock()
 
 
+def _go_on() -> None:
+    """Give up when the client has gone (AA-11): neither a load nor an answer is for anybody then."""
+    if stop_asked():
+        raise ReplyStopped("The client left before its answer was begun.")
+
+
 def _wait_for_load(state: ChaosEngineState) -> bool:
     """Wait while a model loads, whoever asked for it. True when one did."""
     waited = False
     while getattr(state, "_loading_state", None) is not None:
         waited = True
+        _go_on()
         time.sleep(0.1)
     return waited
 
@@ -384,6 +392,7 @@ def _have_a_model(state: ChaosEngineState, model: str | None) -> None:
     try:
         while True:
             waited = _wait_for_load(state) or waited
+            _go_on()
             if runtime.loaded_model is not None:
                 return
             _refuse_while_chat_model_away(state)
@@ -481,6 +490,7 @@ def _chat_completion(
     if not names_known_model(state, request.model):
         raise ModelNotFound(str(request.model).strip())
     _have_a_model(state, request.model)
+    _go_on()
     try:
         target_engine, target_info = state.runtime.get_engine_for_request(request.model)
     except RuntimeError as exc:
@@ -673,6 +683,9 @@ def _chat_completion(
     gen_start = time.perf_counter()
     try:
         result = state.runtime.generate(**asked)
+    except ReplyStopped:
+        state.add_log("server", "info", f"[{model_tag}] The client left, so its response was stopped.")
+        raise
     except Exception as exc:  # not only RuntimeError: an engine can also lose its connection
         failure = reply_failure(state, exc)
         with state._lock:

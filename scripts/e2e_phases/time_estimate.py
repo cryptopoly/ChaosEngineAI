@@ -8,13 +8,17 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from e2e_phases.new_media_rows import computer_kind, time_problem
+
 
 def catalog_refs(h: Any, kind: str) -> tuple[str, str, dict[str, Any]]:
-    """Every ``estimateRef`` in the live ``kind`` catalog has four positive integers; at least one row has one."""
+    """Every ``estimateRef`` in the live ``kind`` catalog has four positive integers; at least one row has one, and
+    shows its time (an image row only one taken on this kind of computer)."""
     rc, payload, err = h._cli_json(f"{kind}-catalog", timeout=20.0)
     if rc != 0 or not isinstance(payload, dict):
         return "fail", f"{kind}-catalog failed: {err[:160]}", {}
-    with_ref, problems = 0, []
+    with_ref, timed, problems = 0, 0, []
+    computer = computer_kind(h) if kind == "image" else ""
     for family in payload.get("families") or []:
         for variant in family.get("variants") or []:
             ref = variant.get("estimateRef")
@@ -23,13 +27,19 @@ def catalog_refs(h: Any, kind: str) -> tuple[str, str, dict[str, Any]]:
             with_ref += 1
             bad = [k for k in ("width", "height", "frames", "steps")
                    if not isinstance((ref or {}).get(k), int) or isinstance(ref.get(k), bool) or ref[k] <= 0]
-            if bad or not variant.get("estimatedGenerationSeconds"):
+            seconds = variant.get("estimatedGenerationSeconds")
+            timed += bool(seconds)
+            if bad or not (seconds or computer):
                 problems.append(f"{variant.get('id')}: bad estimateRef {ref!r}")
+            elif computer and (problem := time_problem(variant, computer)):
+                problems.append(problem)
     if problems:
         return "fail", "; ".join(problems[:5]), {"count": len(problems)}
     if not with_ref:
         return "fail", f"no {kind} row carries estimateRef", {}
-    return "pass", "", {"rowsWithRef": with_ref}
+    if not timed and computer != "cpu":  # no row was timed on a computer without a card
+        return "fail", f"no {kind} row shows a time", {}
+    return "pass", "", {"rowsWithRef": with_ref, "rowsWithTime": timed}
 
 
 def storyboard_size_scales(h: Any) -> tuple[str, str, dict[str, Any]]:

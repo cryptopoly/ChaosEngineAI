@@ -487,22 +487,26 @@ def _cached_no_music() -> str | None:
 
 
 _CLIP_MODEL: list[Any] = [0.0, None]  # when, and the id of the clip model Automatic picks
+_LIP_SYNC_MODEL: list[Any] = [0.0, None]  # the same for a film with a vocal to lip-sync
 
 
-def _cached_clip_model(state: Any) -> str | None:
+def _cached_clip_model(state: Any, project: Any = None) -> str | None:
     """The clip model a start names in a film on Automatic (``lead.ready.pin_models``), read at most every 30 s, like
     the music check: a model may make its drafts larger than half the film's size."""
     import time
 
     from backend_service.mcp_bridge.models import film_model
+    from backend_service.storyboard.automatic import has_vocal, lip_sync_model
 
-    now = time.monotonic()
-    if now - _CLIP_MODEL[0] > MUSIC_CHECK_SECONDS:
+    now, sings = time.monotonic(), has_vocal(project)
+    kept = _LIP_SYNC_MODEL if sings else _CLIP_MODEL
+    if now - kept[0] > MUSIC_CHECK_SECONDS:
         try:
-            _CLIP_MODEL[:] = [now, (film_model(state, "video") or {}).get("id")]
+            picked = (lip_sync_model(state, installed_only=True) if sings else None) or film_model(state, "video") or {}
+            kept[:] = [now, picked.get("id")]
         except Exception:  # noqa: BLE001 - the count then goes by half the film's size
-            _CLIP_MODEL[:] = [now, None]
-    return _CLIP_MODEL[1]
+            kept[:] = [now, None]
+    return kept[1]
 
 
 def chat_loaded(state: Any) -> Callable[[], bool] | None:
@@ -517,7 +521,7 @@ def plan_for(project: Any, folder: Any, state: Any = None) -> dict[str, Any]:
     something for the project now (pictures, clips, lines, ambience or music), so the run card says what only then,
     never while the run only waits (re-run 17 Dec: "Making the sound" through a two-minute wait)."""
     out = plan(project, film_state(project, folder), _cached_no_music, chat_loaded(state), _cached_no_speech,
-               clip_model=lambda: _cached_clip_model(state))
+               clip_model=lambda: _cached_clip_model(state, project))
     out["making"] = making(project)
     return out
 
@@ -659,6 +663,21 @@ def _ambience_failed(project_id: str) -> str | None:
 
 
 _LINES_STARTED: dict[str, str] = {}  # project id -> the speech job this run started
+
+
+def check_lip_sync(app_request: Any, project: Any, folder: Any) -> None:
+    """A start is refused while the film's clips model cannot follow the vocal of a shot whose clip the run would make:
+    it would make every picture first, and then fail at each of those clips."""
+    from backend_service.routes.storyboard import _project_variant
+    from backend_service.storyboard.automatic import film_model_id, has_vocal, lip_sync_gap, lip_sync_sentence
+
+    if not has_vocal(project):
+        return
+    clips = plan_for(project, folder, app_request.app.state.chaosengine)["steps"][ORDER.index("clips")]
+    gap = lip_sync_gap(app_request, project,
+                       _project_variant(app_request, "video", film_model_id(app_request, project, "video"))[0])
+    if gap and {*clips.get("draftIds", ()), *clips.get("fullIds", ())} & set(gap["shotIds"]):
+        raise ValueError(lip_sync_sentence(gap))
 
 
 def check_caller(app_request: Any, project: Any) -> None:

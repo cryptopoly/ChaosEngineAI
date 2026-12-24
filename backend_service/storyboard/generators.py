@@ -16,7 +16,7 @@ from typing import Any, Callable
 
 from backend_service.helpers.step_presets import fast_steps
 from backend_service.storyboard import batch_turn, media
-from backend_service.storyboard.automatic import film_model_id
+from backend_service.storyboard.automatic import film_model_id, lip_sync_gap, lip_sync_sentence
 from backend_service.storyboard.ffmpeg_bin import PROTOCOLS
 from backend_service.storyboard.models import Project, Shot
 
@@ -181,8 +181,8 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
             from backend_service.lipsync_runtime import supports
 
             if not supports(variant):
-                raise RuntimeError(f"{variant.get('name') or 'This video model'} cannot lip-sync. Pick LTX-2.3 distilled "
-                                   "4-bit (NVIDIA) or LTX-2.3 q4 (Mac) as the project's video model, or remove the vocal.")
+                gap = lip_sync_gap(request, project, variant)
+                raise RuntimeError(lip_sync_sentence(gap) if gap else f"{variant.get('name') or 'This video model'} cannot lip-sync.")
             if still is None or shot.endImage:
                 raise RuntimeError("A lip-sync shot starts from a still and has no end frame.")
             fields["audioPath"] = str(media.inside(folder, shot.vocalClip))

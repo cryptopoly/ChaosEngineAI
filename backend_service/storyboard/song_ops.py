@@ -84,6 +84,10 @@ class SetShotVocals(_Args):
         return self
 
 
+class ClearVocals(_Args):
+    shotIds: list[Id] = Field(min_length=1, max_length=500)
+
+
 def _need_song(p: Project) -> Song:
     if p.song is None:
         raise OpError("This project has no song. Attach one first.")
@@ -165,11 +169,21 @@ def set_shot_vocals(p: Project, folder: Path, a: SetShotVocals) -> None:
         shot.nativeSoundDb = SONG_SHOT_NATIVE_SOUND_DB  # the song carries the vocal; the clip's own copy of it would double it
 
 
+def clear_vocals(p: Project, folder: Path, a: ClearVocals) -> None:
+    """Film without lip sync: these shots lose their vocal, in one Undo, and play as ordinary clips. A clip that could not
+    be made with it is one still to make."""
+    for shot in [_shot(p, shot_id) for shot_id in a.shotIds]:
+        shot.vocalClip, shot.vocalStart = None, 0.0
+        if shot.status == "failed":
+            shot.status = "done" if shot.active() else "idle"
+
+
 # name -> (argument model, change function, reversible); merged into ops.OPS
 SONG_OPS = {
     "set_song": (SetSong, set_song, True),
     "edit_song": (EditSong, edit_song, True),
     "clear_song": (ClearSong, clear_song, True),
     "set_shot_vocals": (SetShotVocals, set_shot_vocals, True),
+    "clear_vocals": (ClearVocals, clear_vocals, True),
 }
 SONG_FILE_ARGS = {"set_song": (("path", {"audio"}),)}

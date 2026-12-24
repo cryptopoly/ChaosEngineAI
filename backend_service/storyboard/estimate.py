@@ -163,16 +163,27 @@ def _step_scale(variant: dict[str, Any], kind: str, size: tuple[int, int], frame
 def _clip_seconds(variant: dict[str, Any], shot: Shot, width: int, height: int, fps: int,
                   render_pass: str = "final") -> float | None:
     """The catalog's time for this shot's clip at this size in this pass: the one place a clip's seconds are worked
-    out. A shot with a vocal clip is a lip-sync run, priced from the row's measured lip-sync figures; a row with no
-    reference is scaled from its default clip length."""
-    frames = _clip_frames(variant, shot, fps)
-    if shot.vocalClip:
-        from backend_service.lipsync_runtime import estimate_seconds
-        from backend_service.lipsync_takes import take_count
+    out. A shot with a vocal clip is a lip-sync run, priced from the row's measured lip-sync figures, else as so many
+    ordinary clips as it makes takes; a row with no reference is scaled from its default clip length."""
+    own = _lip_sync_seconds(variant, shot, width, height, fps)
+    if own is not None:
+        return own
+    seconds = curve_seconds(variant, "video", width, height, _clip_frames(variant, shot, fps), _steps(variant, "clip", render_pass))
+    return seconds * _length_scale(variant, shot.seconds) * _takes(shot) if seconds else None
 
-        return estimate_seconds(variant, width, height, frames, take_count(shot.vocalTakes, shot.vocalSinging))
-    seconds = curve_seconds(variant, "video", width, height, frames, _steps(variant, "clip", render_pass))
-    return seconds * _length_scale(variant, shot.seconds) if seconds else None
+
+def _takes(shot: Shot) -> int:
+    """The takes one clip of the shot is: a sung one is made three times and the best kept (``lipsync_takes``)."""
+    from backend_service.lipsync_takes import take_count
+
+    return take_count(shot.vocalTakes, shot.vocalSinging) if shot.vocalClip else 1
+
+
+def _lip_sync_seconds(variant: dict[str, Any], shot: Shot, width: int, height: int, fps: int) -> float | None:
+    """The row's own measured lip-sync figures for this shot, all its takes; None without them, or without a vocal."""
+    from backend_service.lipsync_runtime import estimate_seconds
+
+    return estimate_seconds(variant, width, height, _clip_frames(variant, shot, fps), _takes(shot)) if shot.vocalClip else None
 
 
 def _length_scale(variant: dict[str, Any], seconds: float) -> float:
@@ -228,7 +239,7 @@ def _measured(project: Project, kind: str, variant: dict[str, Any], render_pass:
                 continue
             if kind == "clip" and not take.measuredSeconds:
                 continue
-            rate = (float(took) / float(take.measuredSeconds) if kind == "clip"  # type: ignore[arg-type]
+            rate = (float(took) / float(take.measuredSeconds) / _takes(shot) if kind == "clip"  # type: ignore[arg-type]
                     else float(took) / reference_factor(_take_refs(settings, shot, refs)))
             rate *= _step_scale(variant, kind, size, settings.get("frames") if kind == "clip" else 1,
                                 _made_steps(settings, variant, kind), _steps(variant, kind, render_pass))
@@ -266,7 +277,7 @@ def _scaled_takes(project: Project, kind: str, variant: dict[str, Any], shots: l
             if kind == "still" and there:
                 there *= reference_factor(_take_refs(settings, shot, refs))
             elif there:
-                there *= _length_scale(variant, take.measuredSeconds or frames / fps)
+                there *= _length_scale(variant, take.measuredSeconds or frames / fps) * _takes(shot)
             if there:
                 (timed if settings.get(f"{kind}Clock") == "slot" else older).append(float(took) / there)
     if kind == "still" and not timed and not older:
@@ -286,9 +297,10 @@ def _scaled_takes(project: Project, kind: str, variant: dict[str, Any], shots: l
     total = 0.0
     for shot in shots:
         here = _clip_seconds(variant, shot, width, height, fps, render_pass)
-        if not here and not shot.vocalClip:
+        if not here:
             return None
-        total += (here or 0.0) * (1.0 if shot.vocalClip else ratio)  # a lip-sync run has its own measured figures
+        # A lip-sync run with measured figures of its own is not brought to this computer by an ordinary clip's.
+        total += here * (1.0 if _lip_sync_seconds(variant, shot, width, height, fps) is not None else ratio)
     return total
 
 
@@ -381,7 +393,7 @@ def estimate(
                                                   render_pass, priced)
         if rates:
             rate = statistics.median(rates)
-            part = rate * _weight(shots, priced) if kind == "still" else sum(rate * shot.seconds for shot in shots)
+            part = rate * _weight(shots, priced) if kind == "still" else sum(rate * shot.seconds * _takes(shot) for shot in shots)
         elif scaled is not None:
             measured_all, from_takes = False, True
             part = scaled
@@ -396,8 +408,8 @@ def estimate(
                 here = curve_seconds(variant, "image", width, height, 1, _steps(variant, kind, render_pass))
                 part = (here or float(catalog)) * _weight(shots, priced)
             else:
-                part = sum(_clip_seconds(variant, shot, width, height, project.defaults.fps, render_pass) or float(catalog)
-                           for shot in shots)
+                part = sum(_clip_seconds(variant, shot, width, height, project.defaults.fps, render_pass)
+                           or float(catalog) * _takes(shot) for shot in shots)
         parts[kind] = part
         if seconds is not None:
             seconds += part

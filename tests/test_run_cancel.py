@@ -202,6 +202,9 @@ class RouteTests(unittest.TestCase):
         def cancel(*_args, **_kwargs) -> bool:
             return HEAVY_JOBS.cancel_studio(kind, tracker.request_cancel, "early") and False
 
+        request = mock.MagicMock()  # its runtimes hold no model, so the memory of the computer the test runs on is not read
+        request.app.state.chaosengine.image_runtime.loaded_repo = None
+        request.app.state.chaosengine.video_runtime.capabilities.return_value = {}
         for kind, tracker, route, body in (
             ("image", IMAGE_PROGRESS, images, ImageGenerationRequest(modelId=row["id"], prompt="a cat")),
             ("video", VIDEO_PROGRESS, video, VideoGenerationRequest(modelId="m", prompt="a cat")),
@@ -219,7 +222,7 @@ class RouteTests(unittest.TestCase):
                     mock.patch("backend_service.music_runtime.free_idle_worker"), \
                     mock.patch.object(where, make, side_effect=AssertionError("the model must not start")):
                 with self.assertRaises(HTTPException) as caught:
-                    getattr(route, f"_generate_{kind}_locked")(mock.MagicMock(), body)
+                    getattr(route, f"_generate_{kind}_locked")(request, body)
                 self.assertEqual(caught.exception.status_code, 409)
 
     def test_a_cancel_call_without_a_body_still_works(self):

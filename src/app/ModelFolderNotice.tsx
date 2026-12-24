@@ -5,7 +5,6 @@ import { DataNoticeText } from "../features/settings/dataNotices";
 import { requestSettingsSection } from "../features/settings/settingsSection";
 import type { AppTabContext } from "./context";
 import type { TabView } from "./tabViews";
-import "./modelFolderNotice.css";
 
 export function ModelFolderNotice({ ctx }: { ctx: Pick<AppTabContext, "workspace" | "setActiveTab"> }) {
   const { t } = useTranslation("common");

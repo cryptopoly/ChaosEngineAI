@@ -57,3 +57,4 @@ import "../features/server/server.css";
 import "../features/settings/diagnosticsChips.css";
 import "../features/settings/settings.css";
 import "./workspaceHeader.css";
+import "./modelFolderNotice.css";

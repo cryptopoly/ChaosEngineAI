@@ -14,9 +14,9 @@ const heard = (text: string) => ({ text });
 let asks: Set<unknown>;
 
 /** A Chat page: the chat it shows, what its message box holds and what it sent. */
-async function chatPage(open: string | null | undefined = "alpha") {
+async function chatPage(open: string | null = "alpha") {
   const chat = { box: "", sent: [] as string[] };
-  const shows = { chatId: open };
+  const shows: { chatId: string | null | undefined } = { chatId: open };
   const page = await renderHook(() =>
     useDictation({
       chatId: shows.chatId,

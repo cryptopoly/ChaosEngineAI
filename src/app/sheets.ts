@@ -43,6 +43,7 @@ import "../features/storyboard/mixer/clipSound.css";
 import "../features/storyboard/mixer/mixerCut.css";
 import "../features/storyboard/sound/sound.css";
 import "../features/storyboard/flow/timeline/timeline.css";
+import "../features/storyboard/flow/textLimit.css";
 import "../features/storyboard/lead/lead.css";
 import "../features/storyboard/projectNav.css";
 import "../features/chat/chatThread.css";

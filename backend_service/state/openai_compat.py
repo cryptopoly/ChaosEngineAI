@@ -178,6 +178,10 @@ def names_known_model(state: ChaosEngineState, model: str | None) -> bool:
         for key in ("ref", "runtimeTarget", "path", "name"):
             if wanted & _model_keys(info.get(key)):
                 return True
+    # The one that is loading now, which a person may have picked from a folder outside the library.
+    coming = (getattr(state, "_loading_state", None) or {}).get("sessionModel") or {}
+    if any(wanted & _model_keys(coming.get(key)) for key in ("model", "modelRef", "modelPath")):
+        return True
     raw = str(model).strip()
     if state._find_catalog_entry(raw) is not None or state._find_library_entry(None, raw) is not None:
         return True
@@ -214,6 +218,81 @@ def _reply_tool_calls(result: Any, tools: list[dict[str, Any]] | None) -> tuple[
     if not calls:
         return [], result.text
     return calls, _strip_tool_call_xml(result.text)
+
+
+# A request that needs a model takes its turn (AA-17). To the runtime the newest load wins, which is right for a person
+# who picks another model; two programs that ask at the same moment ended each other's loads.
+_AUTOMATIC_LOAD = threading.Lock()
+
+
+def _wait_for_load(state: ChaosEngineState) -> bool:
+    """Wait while a model loads, whoever asked for it. True when one did."""
+    waited = False
+    while getattr(state, "_loading_state", None) is not None:
+        waited = True
+        time.sleep(0.1)
+    return waited
+
+
+def _answers_beside_a_load(state: ChaosEngineState, model: str | None) -> bool:
+    """``model`` is kept warm and is not the active one, which a load replaces: it can answer whatever loads."""
+    wanted, warm_models = _model_keys(model), getattr(state.runtime, "warm_models", None)
+    if not wanted or state.runtime.loaded_model is None or not callable(warm_models):
+        return False
+    named = [info.get("active") for info in warm_models()
+             if any(wanted & _model_keys(info.get(key)) for key in ("ref", "runtimeTarget", "path", "name"))]
+    return bool(named) and not any(active is not False for active in named)
+
+
+def _have_a_model(state: ChaosEngineState, model: str | None) -> None:
+    """Return with a model loaded: the one that is, the one that is loading now, or ``model``, loaded here. The state
+    lock is not held for any of it, and Stop or an unload ends the load and those that wait for it."""
+    runtime = state.runtime
+    if _answers_beside_a_load(state, model):
+        return
+    waited = _wait_for_load(state)
+    if runtime.loaded_model is not None:
+        return
+    _refuse_while_chat_model_away(state)
+    if not model:
+        raise HTTPException(status_code=409, detail="Load a model before calling /v1/chat/completions.")
+    preferences = state._launch_preferences()
+    wanted = LoadModelRequest(
+        modelRef=model,
+        modelName=model,
+        canonicalRepo=state._resolve_canonical_repo(model_ref=model, path=None, canonical_repo=None),
+        source="openai",
+        backend="auto",
+        cacheStrategy=preferences["cacheStrategy"],
+        cacheBits=preferences["cacheBits"],
+        fp16Layers=preferences["fp16Layers"],
+        fusedAttention=preferences["fusedAttention"],
+        fitModelInMemory=preferences["fitModelInMemory"],
+        contextTokens=preferences["contextTokens"],
+        vision=bool(preferences.get("vision", False)),
+    )
+    if not _AUTOMATIC_LOAD.acquire(blocking=False):
+        waited = True
+        _AUTOMATIC_LOAD.acquire()
+    try:
+        while True:
+            waited = _wait_for_load(state) or waited
+            if runtime.loaded_model is not None:
+                return
+            _refuse_while_chat_model_away(state)
+            if waited and getattr(runtime, "_latest_load_key", "") is None:  # stopped or unloaded meanwhile
+                raise HTTPException(status_code=409, detail="Model load cancelled.")
+            state.add_log("server", "info", f"[{model}] Auto-loading model for /v1/chat/completions...")
+            try:
+                state.load_model(wanted)
+                return
+            except RuntimeError as exc:
+                # A model that is not on this machine (or fails to load) is the caller's 409, not a bare 500. A load that
+                # gave way to one a person started is neither: that model answers.
+                if getattr(state, "_loading_state", None) is None and runtime.loaded_model is None:
+                    raise HTTPException(status_code=409, detail=str(exc)) from exc
+    finally:
+        _AUTOMATIC_LOAD.release()
 
 
 def openai_chat_completion(
@@ -283,44 +362,7 @@ def _chat_completion(
     counted.begin()
     if not names_known_model(state, request.model):
         raise ModelNotFound(str(request.model).strip())
-    if state.runtime.loaded_model is None:
-        _refuse_while_chat_model_away(state)
-    launch_preferences = state._launch_preferences()
-    if state.runtime.loaded_model is None and request.model:
-        state.add_log(
-            "server", "info",
-            f"[{request.model}] Auto-loading model for /v1/chat/completions...",
-        )
-        # A model that is not on this machine (or fails to load) is the caller's 409, not a bare 500.
-        try:
-            state.load_model(
-                LoadModelRequest(
-                    modelRef=request.model,
-                    modelName=request.model,
-                    canonicalRepo=state._resolve_canonical_repo(
-                        model_ref=request.model,
-                        path=None,
-                        canonical_repo=None,
-                    ),
-                    source="openai",
-                    backend="auto",
-                    cacheStrategy=launch_preferences["cacheStrategy"],
-                    cacheBits=launch_preferences["cacheBits"],
-                    fp16Layers=launch_preferences["fp16Layers"],
-                    fusedAttention=launch_preferences["fusedAttention"],
-                    fitModelInMemory=launch_preferences["fitModelInMemory"],
-                    contextTokens=launch_preferences["contextTokens"],
-                    vision=bool(launch_preferences.get("vision", False)),
-                )
-            )
-        except RuntimeError as exc:
-            raise HTTPException(status_code=409, detail=str(exc)) from exc
-    if state.runtime.loaded_model is None:
-        raise HTTPException(
-            status_code=409,
-            detail="Load a model before calling /v1/chat/completions.",
-        )
-
+    _have_a_model(state, request.model)
     try:
         target_engine, target_info = state.runtime.get_engine_for_request(request.model)
     except RuntimeError as exc:

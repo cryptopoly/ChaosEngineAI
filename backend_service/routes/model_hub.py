@@ -106,7 +106,7 @@ def hub_repo(repo: str = Query(min_length=3, max_length=200)) -> dict[str, Any]:
         whole = {
             "bytes": total,
             "downloaded": info["format"] != "GGUF" and any(name.endswith(".safetensors") for name in present),
-            "fit": whole_repo_fit(repo, info["format"], total, info, hardware),
+            "fit": whole_repo_fit(repo, info["format"], total, info, hardware, [entry["path"] for entry in files]),
         }
     return {
         "repo": repo,

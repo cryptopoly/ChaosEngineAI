@@ -308,7 +308,10 @@ class TransformersOnAMacTests(unittest.TestCase):
         (self.engine / "utils.py").write_text('MODEL_REMAPPING = {\n    "tiny_old": "tiny",  # same parts\n}\n')
         (self.engine / "models" / "tiny.py").write_text("")
 
-    def _fit(self, repo: str, hardware: HardwareClass, **config: object) -> str:
+    def _fit(
+        self, repo: str, hardware: HardwareClass, *, files: tuple[str, ...] = ("model-00001-of-00002.safetensors",),
+        size: int = 4 * GB, **config: object,
+    ) -> str:
         info = hub_search.shape_result({
             "id": repo, "tags": ["transformers", "safetensors"], "pipeline_tag": "text-generation", "config": config,
         })
@@ -318,7 +321,7 @@ class TransformersOnAMacTests(unittest.TestCase):
         with mock.patch.object(
             importlib.util, "find_spec", lambda name, *rest: spec if name == "mlx_lm" else real(name, *rest),
         ):
-            return whole_repo_fit(repo, "Transformers", 4 * GB, info, hardware)["status"]
+            return whole_repo_fit(repo, "Transformers", size, info, hardware, ["config.json", *files])["status"]
 
     def test_a_model_the_mac_engine_knows_is_judged_as_mlx(self) -> None:
         for model_type in ("tiny", "tiny_old", "kolibri1"):
@@ -333,8 +336,20 @@ class TransformersOnAMacTests(unittest.TestCase):
             "unknown",
         )
 
+    def test_weights_the_mac_engine_does_not_read_still_need_an_nvidia_gpu(self) -> None:
+        for files in (("pytorch_model-00001-of-00002.bin",), ("consolidated.safetensors",), ("extra/model.safetensors",),
+                      ("model.safetensors", "hf_quant_config.json")):
+            with self.subTest(files=files):
+                self.assertEqual(self._fit("a/Tiny", self.MAC, files=files, model_type="tiny"), "unknown")
+        self.assertEqual(self._fit("a/Tiny", self.CARD, files=("pytorch_model.bin",), model_type="tiny"), "fits")
+
     def test_a_catalogue_row_is_judged_as_the_catalogue_judges_it(self) -> None:
         self.assertEqual(self._fit("Qwen/Qwen2.5-7B-Instruct", self.MAC, model_type="other"), "fits")
+
+    def test_a_catalogue_row_whose_repository_holds_the_weights_twice_is_judged_by_what_is_loaded(self) -> None:
+        repo = "mistralai/Mistral-Nemo-Instruct-2407"
+        self.assertEqual(self._fit(repo, self.MAC, size=49 * 10 ** 9, model_type="mistral"), "fits")
+        self.assertEqual(self._fit("a/Nemo", self.MAC, size=49 * 10 ** 9, model_type="tiny"), "wont-fit")
 
     def test_an_nvidia_computer_uses_its_own_engine(self) -> None:
         self.assertEqual(self._fit("a/Other", self.CARD, model_type="other"), "fits")

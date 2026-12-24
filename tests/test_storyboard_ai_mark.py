@@ -100,6 +100,10 @@ class AiMarkTests(StoreCase):
         project = self.op(project, "pick_take", shotId=project.shots[0].id, takeId=project.shots[0].takes[0].id)
         self.assertFalse(self.marked(project))  # the generated take is no longer the one the film shows
 
+    def test_a_film_with_no_shot_ready_says_nothing_yet(self):
+        project = self.op(self.mine(editor=False), "add_shot")
+        self.assertIsNone(guide.build(project, folder=self.folder(project))["machineGenerated"])
+
     def test_a_cloned_voice_still_forces_the_mark(self):
         project = self.mine(*self.own())
         project = self.op(project, "add_audio", kind="voice", path=str(fake_wav(self.src / "v.wav")), clonedVoice=True)

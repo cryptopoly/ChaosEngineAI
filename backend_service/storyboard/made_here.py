@@ -48,13 +48,16 @@ def _has_record(path: Path) -> bool:
     return isinstance(record, dict) and path.stem in (record.get("artifactId"), record.get("id")) and record.get("kind") != "transcript"
 
 
-def in_film(project: Project, folder: Path) -> bool:
-    """Something an export would write now was generated: a picture, a clip, a voice, music, a sound or the logo."""
+def in_film(project: Project, folder: Path) -> bool | None:
+    """Something an export would write now was generated: a picture, a clip, a voice, music, a sound or the logo.
+    None while no shot is ready, so there is nothing to say yet."""
     from backend_service.storyboard.timeline import compute_timeline, holds_still
 
     if project.has_cloned_voice():
         return True
     timeline = compute_timeline(project, ready_only=True)
+    if not timeline.shots:
+        return None
     for span in timeline.shots:
         shot = project.shot(span.id)
         take = shot.active()  # type: ignore[union-attr]

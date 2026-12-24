@@ -180,7 +180,7 @@ test.describe("1400 x 920", () => {
     await expect(brand).not.toHaveAttribute("open", "");
     await expect(extras).not.toHaveAttribute("open", "");
     await expect(brand.locator(".disclosure__values")).toHaveText("Nothing added");
-    await expect(extras.locator(".disclosure__values")).toHaveText("AI tag · No captions");
+    await expect(extras.locator(".disclosure__values")).toHaveText("No AI tag · No captions"); // its one picture is a plain file (VID-06)
     await extras.locator("summary").click();
     await expect(extras.getByRole("switch", { name: "Add a machine-readable AI tag" })).toBeVisible();
     await expect(brand.locator("summary")).toContainText("Title and end cards");

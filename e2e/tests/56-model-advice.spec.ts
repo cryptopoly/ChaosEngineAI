@@ -227,7 +227,7 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
       await expect(row("advice/klein").getByRole("button", { name: "Download model" })).toBeDisabled();
       await expect(row("advice/klein")).toContainText("Needs stable-diffusion.cpp");
       await expect(row("advice/iris").getByRole("button", { name: "Generate" })).toBeDisabled();
-      await row("advice/iris").locator('summary[aria-label="More actions"]').click();
+      await row("advice/iris").locator('summary[aria-label^="More actions"]').click();
       await expect(row("advice/iris").getByRole("menuitem", { name: /^Delete model/ })).toBeEnabled();
       await expect(row("advice/qwen")).toContainText("Also installs mflux");
       await shot(page, "image-models-engine-missing");

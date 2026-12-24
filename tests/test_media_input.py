@@ -129,6 +129,15 @@ class ResolveInputImageTests(unittest.TestCase):
                 checked_reference_images([str(self.dir / name)], klein)
         self.assertEqual(len(checked_reference_images([str(self.dir / "whole.png")], klein)), 1)
 
+    def test_a_whole_reference_with_too_many_pixels_is_not_called_damaged(self):
+        from backend_service.helpers.images import _find_image_variant
+        from backend_service.helpers.media_input import checked_reference_images
+
+        path = _png(self.dir / "huge.png", (2000, 1500))
+        with mock.patch("PIL.Image.MAX_IMAGE_PIXELS", 1_000_000), \
+                self.assertRaisesRegex(InputImageError, "more than 2 million pixels: huge.png"):
+            checked_reference_images([str(path)], _find_image_variant("leejet/flux-3-image-klein-GGUF-q8"))
+
     def test_size_cap(self):
         path = _png(self.dir / "big.png")
         with mock.patch("backend_service.helpers.media_input.MAX_INPUT_IMAGE_BYTES", 10):

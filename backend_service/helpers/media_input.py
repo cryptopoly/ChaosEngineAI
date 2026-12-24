@@ -73,6 +73,9 @@ def _check_opens(path: Path) -> None:
     try:
         with Image.open(path) as image:
             image.load()
+    except Image.DecompressionBombError as exc:  # the picture is whole: Pillow opens none above twice its own mark
+        most = 2 * Image.MAX_IMAGE_PIXELS // 1_000_000
+        raise InputImageError(f"Input image has more than {most} million pixels: {path.name}") from exc
     except Exception as exc:  # noqa: BLE001 - Pillow raises many types on a damaged file
         raise InputImageError(f"Input image cannot be opened, the file is damaged or not a picture: {path.name}") from exc
 

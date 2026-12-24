@@ -10,6 +10,7 @@ import type {
   StoryboardShot,
   StoryboardSong,
 } from "../../../../types";
+import { LipSyncGapContext } from "../../LipSyncGap";
 import { ShotVocalFields } from "../../ShotVocalFields";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { CutPlanReview } from "../CutPlanReview";
@@ -96,6 +97,26 @@ describe("Lip-sync coverage table (audit change 3)", () => {
     const held = table(cov, { batchRunning: true });
     expect(held).toContain("Waits for the shots being made now.");
     expect(held).toMatch(/<button[^>]*disabled=""[^>]*>Make 2 lip-sync clips<\/button>/);
+  });
+
+  it("a clip that failed says so and why, not that it waits (SF-10)", () => {
+    const cov = coverage([row({ state: "waiting", fix: "make-lipsync" }), row({ shotId: "s2", number: 2, state: "waiting", fix: "make-lipsync" })]);
+    const failures = [{ shotId: "s2", kind: "clip", code: "disk-full", message: "", action: "free-disk", error: null, batchId: "b" }] as never;
+    const html = renderToStaticMarkup(<LipSyncCoverage coverage={cov} shots={[]} busy={false} batchRunning={false} onFix={noop} failures={failures} />);
+    expect(html).toContain("0 synced · 1 waiting for a clip · 0 not lip-synced · 0 without a vocal · 1 did not render");
+    expect(html.match(/Waiting for its clip/g)).toHaveLength(1);
+    expect(html).toMatch(/>Did not render<\/span><span[^>]*>The disk is full/);
+    expect(html).toContain("Make 2 lip-sync clips");
+  });
+
+  it("a vocal that the film's clips model cannot follow keeps the buttons off and says what helps (SF-01)", () => {
+    const cov = coverage([row({ state: "waiting", fix: "make-lipsync" }), row({ shotId: "s2", number: 2 })]);
+    const deps = { gap: { shotIds: ["s1"], model: "Wan", pick: null }, op: vi.fn(async () => true) } as never;
+    const html = renderToStaticMarkup(<LipSyncGapContext.Provider value={deps}><LipSyncCoverage coverage={cov} shots={[]} busy={false} batchRunning={false} onFix={noop} /></LipSyncGapContext.Provider>);
+    expect(html).toContain("1 shot has a vocal to lip-sync, and Wan cannot do that.");
+    expect(html).toContain(">Film without lip sync<");
+    expect(html).toMatch(/disabled=""[^>]*>Make its clip</);
+    expect(html).toMatch(/disabled=""[^>]*>Make 1 lip-sync clip</);
   });
 
   it("names why a skipped shot is not lip-synced and offers its one fix", () => {

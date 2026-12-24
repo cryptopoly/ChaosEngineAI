@@ -51,6 +51,17 @@ export interface WaitingModel {
   tooLarge?: TooLarge;
 }
 
+/** Shots with a vocal that the film's clips model cannot follow (backend `automatic.lip_sync_gap`). */
+export interface LipSyncGap {
+  shotIds: string[];
+  /** The film's clips model; null when none is ready. */
+  model: string | null;
+  /** The film names it: Automatic did not pick it. */
+  chosen: boolean;
+  /** The model to use or to get; null when none that can lip-sync runs on this computer. */
+  pick: ModelAdvicePick | null;
+}
+
 /** A job the catalogue ranks models for (backend `catalog/advice.py`). */
 export type AdviceJob =
   | "pictures"

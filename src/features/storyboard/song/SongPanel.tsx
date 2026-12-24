@@ -21,6 +21,7 @@ import { totalSeconds } from "../planLogic";
 import { isBatchRunning } from "../storyboardLogic";
 import { coverageInUse, cutOptions, initialSingAnswer, type FixAction, type SingAnswer } from "./coverageLogic";
 import { clock, relabel } from "./songLogic";
+import { batchRuns } from "../guide/stageLogic";
 import { useSongCoverage } from "./useSongCoverage";
 import "./song.css";
 
@@ -101,6 +102,12 @@ export function SongPanel({ story, project, onOpenShot }: SongPanelProps) {
     if (singing) await assignVocals();
   }
 
+  /** The same runs as the step line's button (`batchRuns`): each clip at its own size, its picture first when it lacks one. */
+  async function makeLipSync(shotIds: string[]) {
+    const wanted = project.shots.filter((shot) => shotIds.includes(shot.id));
+    for (const run of batchRuns("lipsync", { shots: wanted }, { coverage })) await story.startBatch(run.what, run.shotIds, run.force, run.draft);
+  }
+
   function fix(action: FixAction) {
     switch (action.kind) {
       case "open-length":
@@ -116,7 +123,7 @@ export function SongPanel({ story, project, onOpenShot }: SongPanelProps) {
         void assignVocals();
         break;
       case "make-lipsync":
-        void story.startBatch("both", action.shotIds);
+        void makeLipSync(action.shotIds);
         break;
     }
   }
@@ -220,6 +227,7 @@ export function SongPanel({ story, project, onOpenShot }: SongPanelProps) {
               canOpenShot={Boolean(onOpenShot)}
               onAssign={() => void assignVocals()}
               onFix={fix}
+              failures={story.guide?.failures}
             />
           ) : null}
           <SongLyrics

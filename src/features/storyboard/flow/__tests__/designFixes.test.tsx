@@ -151,6 +151,15 @@ describe("the run bar and the rows while a run is live (review M2, M3)", () => {
     expect(other).not.toContain(">Resume</button>");
   });
 
+  it("shows the run in full on Export, where Make at full size starts it, with Pause and Stop", () => {
+    const running = batch("clip", [{ kind: "clip", state: "running", shotId: "s1" }], { state: "running" });
+    const html = renderToStaticMarkup(<RunStrip story={{ ...story(running), pauseBatch: vi.fn() } as unknown as UseStoryboardResult} hold={null} />);
+    expect(html).toContain("Making clips");
+    expect(html).toContain(">Pause</button>");
+    expect(html).toContain(">Stop the rest</button>");
+    expect(html).not.toContain("flow-run-link");
+  });
+
   it("says a paused run in one line with no buttons while Do the rest holds the project: that run carries it on (ST-3)", () => {
     const html = renderToStaticMarkup(<RunStrip story={story()} hold="A run is on." step="clips" onTab={vi.fn()} />);
     expect(html).toContain("Clips paused: 2 to make");

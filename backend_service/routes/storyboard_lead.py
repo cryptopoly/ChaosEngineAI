@@ -74,7 +74,7 @@ def lead_ready(request: Request, project_id: str) -> dict[str, Any]:
 def lead_start(request: Request, project_id: str, body: LeadStart) -> dict[str, Any]:
     """Start the lead or carry it on. The film's models are named in the project first (never "Automatic"), then
     the run starts bound to the project and its brief: its first step is sent at once."""
-    from backend_service.keep_going.rest import check_caller
+    from backend_service.keep_going.rest import check_caller, check_lip_sync
     from backend_service.lead import service
     from backend_service.lead.ready import pin_models
     from backend_service.storyboard.deps import name_models
@@ -82,6 +82,7 @@ def lead_start(request: Request, project_id: str, body: LeadStart) -> dict[str, 
     project = _project(project_id)
     if body.job == "rest":
         _guard(check_caller, request, project)
+        _guard(check_lip_sync, request, project, get_store().folder(project_id))
     named = pin_models(request, project)
     if named:
         # The app's own step, not an Undo: only a name is written, and what is made stays fresh (ST-1).

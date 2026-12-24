@@ -17,11 +17,12 @@ import type {
 } from "../../../types";
 import type { ProjectTabId } from "../projectRoute";
 import { clipOutdated } from "../remakeLogic";
+import { waitingShotIds } from "../song/coverageLogic";
 import { finalPassShotIds, missingShotIds } from "../storyboardLogic";
 import { hasPictureInFilm, hasWords, lostFiles, makesPicture, ownFootage, pickedPicture, shotSize } from "../flow/pictures/makingLogic";
 
 /** The batches a step button can start: the same ones the Storyboard's run bar and shot cards start. */
-export type StageBatch = "drafts" | "pictures" | "missing" | "final" | "stale" | "failed" | "failed-pictures";
+export type StageBatch = "drafts" | "pictures" | "missing" | "final" | "stale" | "failed" | "failed-pictures" | "lipsync";
 
 /** What a stage's one button does. */
 export type StageDestination =
@@ -31,7 +32,8 @@ export type StageDestination =
 
 /**
  * Where each action code goes. The song, its cut plan and lip sync live in the Shots step's Song section, so every
- * song and lip-sync code (and the coverage table's fixes) opens Shots; the check before export is in Export. A batch
+ * song and lip-sync code (and the coverage table's fixes) opens Shots, except the lip-sync clips themselves, which are
+ * started and followed on Clips (SF-10); the check before export is in Export. A batch
  * that is running, paused or failed opens the step it belongs to (`stageId`: Clips, else Pictures).
  */
 export function destinationOf(action: StoryboardGuideAction, stageId?: StoryboardStageId | null): StageDestination {
@@ -42,7 +44,6 @@ export function destinationOf(action: StoryboardGuideAction, stageId?: Storyboar
     case "plan-shots":
     case "open-shots":
     case "assign-vocals":
-    case "make-lipsync":
     case "open-coverage":
     case "real-speed":
     case "unlock":
@@ -70,6 +71,8 @@ export function destinationOf(action: StoryboardGuideAction, stageId?: Storyboar
     case "make-missing":
     case "make-clips":
       return { kind: "batch", batch: "missing", tab: "clips" };
+    case "make-lipsync":
+      return { kind: "batch", batch: "lipsync", tab: "clips" };
     case "make-final":
       return { kind: "batch", batch: "final", tab: "clips" };
     case "remake-stale":
@@ -87,7 +90,7 @@ export function destinationOf(action: StoryboardGuideAction, stageId?: Storyboar
 
 /** The actions whose work is in the Plan tab's Song section, below the brief: the button scrolls to it. */
 export function opensSongSection(action: StoryboardGuideAction): boolean {
-  return action === "attach-song" || action === "cut-plan" || action === "assign-vocals" || action === "make-lipsync" || action === "open-coverage";
+  return action === "attach-song" || action === "cut-plan" || action === "assign-vocals" || action === "open-coverage";
 }
 
 /**
@@ -118,12 +121,16 @@ export interface StageBatchArgs {
   draft: boolean;
 }
 
-/** `gone`: the shots that lost their clip and their picture too (`useLostPictures`). */
+type GuideFacts = Partial<Pick<StoryboardGuide, "quality" | "coverage">>;
+
+/** `gone`: the shots that lost their clip and their picture too (`useLostPictures`). `unsung`: those with a vocal that
+ *  the clips model cannot follow (`LipSyncGap`), left out of a run that makes clips. */
 export function batchArgs(
   batch: StageBatch,
   project: Pick<StoryboardProject, "shots">,
-  guide: Pick<StoryboardGuide, "quality"> | null | undefined,
+  guide: GuideFacts | null | undefined,
   gone?: ReadonlySet<string>,
+  unsung?: ReadonlySet<string>,
 ): StageBatchArgs | null {
   const shots = project.shots;
   // The shots with nothing made yet, and those whose file is gone (ST-7), in film order.
@@ -155,7 +162,7 @@ export function batchArgs(
       break;
     }
     case "stale": {
-      const stale = new Set([...shots.filter((s) => s.status === "stale").map((s) => s.id), ...(guide?.quality.staleShots ?? [])]);
+      const stale = new Set([...shots.filter((s) => s.status === "stale").map((s) => s.id), ...(guide?.quality?.staleShots ?? [])]);
       out = { what: "both", shotIds: unlocked(stale), force: false, draft: false };
       break;
     }
@@ -163,11 +170,16 @@ export function batchArgs(
       // On Clips: a failed shot with its picture (or that needs none), as `stages._clips`. Only its clip is made again.
       out = { what: "clip", shotIds: unlocked(new Set(shots.filter((s) => s.status === "failed" && hasPictureInFilm(s)).map((s) => s.id))), force: false, draft: false };
       break;
+    case "lipsync":
+      // On Lip sync: the shots with a vocal that wait for their clip, the ones whose clip failed among them.
+      out = { what: "both", shotIds: unlocked(new Set(guide?.coverage ? waitingShotIds(guide.coverage) : [])), force: false, draft: false };
+      break;
     case "failed-pictures":
       // On Pictures: only the pictures, so each is seen before a clip is made from it.
       out = { what: "still", shotIds: unlocked(new Set(shots.filter((s) => s.status === "failed" && !hasPictureInFilm(s)).map((s) => s.id))), force: false, draft: false };
       break;
   }
+  if (unsung && out.what !== "still") out.shotIds = out.shotIds.filter((id) => !unsung.has(id));
   return out.shotIds.length > 0 ? out : null;
 }
 
@@ -175,17 +187,18 @@ export function batchArgs(
  *  Clips). "Make the clips" and "Make them again": the shots at full size get one run of pictures and clips at full
  *  size; the draft-size shots get a run of the pictures they lack, or whose picture is behind too (always the film's
  *  picture model at full size), then a run of draft-size clips, which waits its turn and so starts from those
- *  pictures. "Try them again" on Clips is a run of clips for each size. A shot whose file is gone gets its picture first
+ *  pictures. The lip-sync clips are made the same way. "Try them again" on Clips is a run of clips for each size. A shot whose file is gone gets its picture first
  *  when that is gone, then its clip, at either size (ST-7). Every other batch is one run, as `batchArgs`. */
 export function batchRuns(
   batch: StageBatch,
   project: Pick<StoryboardProject, "shots">,
-  guide: Pick<StoryboardGuide, "quality"> | null | undefined,
+  guide: GuideFacts | null | undefined,
   gone?: ReadonlySet<string>,
+  unsung?: ReadonlySet<string>,
 ): StageBatchArgs[] {
-  const args = batchArgs(batch, project, guide, gone);
+  const args = batchArgs(batch, project, guide, gone, unsung);
   if (!args) return [];
-  if (batch !== "missing" && batch !== "stale" && batch !== "failed") return [args];
+  if (batch !== "missing" && batch !== "stale" && batch !== "failed" && batch !== "lipsync") return [args];
   const ids = new Set(args.shotIds);
   const shots = project.shots.filter((s) => ids.has(s.id));
   const draft = shots.filter((s) => shotSize(s) === "draft");
@@ -194,7 +207,7 @@ export function batchRuns(
   const whole = full.filter((s) => s.status !== "missing").map((s) => s.id);
   const needPicture = batch === "failed" ? []
     : shots.filter((s) => makesPicture(s) && (shotSize(s) === "draft" || s.status === "missing")
-      && (!pickedPicture(s, gone) || (batch === "stale" && !clipOutdated(s)))).map((s) => s.id);
+      && (!pickedPicture(s, gone) || ((batch === "stale" || (batch === "lipsync" && s.status === "stale")) && !clipOutdated(s)))).map((s) => s.id);
   const runs: StageBatchArgs[] = [];
   if (needPicture.length > 0) runs.push({ what: "still", shotIds: needPicture, force: false, draft: false });
   if (draft.length > 0) runs.push({ what: "clip", shotIds: draft.map((s) => s.id), force: false, draft: true });

@@ -33,6 +33,7 @@ import type {
 } from "../../types";
 import { runAnywayFor } from "./runAnyway";
 import { createBusyGate, type BusyGate } from "./busyGate";
+import { onlyRunsDiffer, sendAgain } from "./sendAgain";
 import { classifyFailure, followedBatch, isBatchPaused, isBatchRunning, waitingRuns } from "./storyboardLogic";
 import { saverOf, type SavesBy, type TypedWords } from "./typedWords";
 import { createUnsavedTextStore, type UnsavedTextStore } from "./unsavedText";
@@ -234,10 +235,15 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     [reload],
   );
 
-  /** Run one change after the previous one finished, always against the newest revision. */
+  /**
+   * Run one change after the previous one finished, always against the newest revision. One that something else overtook
+   * (a run saved a picture, another window changed another field) is sent again, up to three times, while `again` says so
+   * (SF-03): a run saves the shot, the take and its own record within a moment.
+   */
   const mutate = useCallback(
     (
       run: (id: string, revision: number, project: StoryboardProject) => Promise<StoryboardProjectPayload> | null,
+      again: (before: StoryboardProject, now: StoryboardProject) => boolean,
       rethrow = false,
       quiet = false,
     ): Promise<boolean> => {
@@ -245,7 +251,14 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
         const id = idRef.current;
         const current = projectRef.current;
         if (!id || !current) return false;
-        const request = run(id, current.revision, current);
+        const send = (at: StoryboardProject, left: number): Promise<StoryboardProjectPayload> | null =>
+          run(id, at.revision, at)?.catch((err) => {
+            const failure = classifyFailure(err);
+            const next = left > 0 && failure.kind === "conflict" && again(current, failure.project) ? send(failure.project, left - 1) : null;
+            if (!next) throw err;
+            return next;
+          }) ?? null;
+        const request = send(current, 3);
         if (!request) return false;
         const gate = busyGate.current;
         if (gate) gate.begin();
@@ -276,7 +289,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
 
   const op = useCallback(
     <K extends StoryboardOpName>(name: K, args: StoryboardOpArgs[K]) =>
-      mutate((id, revision) => runStoryboardOp(id, revision, name, args)),
+      mutate((id, revision) => runStoryboardOp(id, revision, name, args), (before, now) => sendAgain(before, now, name, args)),
     [mutate],
   );
 
@@ -285,6 +298,9 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
       mutate((id, revision, project) => {
         const args = build(project);
         return args ? runStoryboardOp(id, revision, name, args) : null;
+      }, (before, now) => {
+        const args = build(now);
+        return args !== null && sendAgain(before, now, name, args);
       }),
     [mutate],
   );
@@ -295,7 +311,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
       const landed = await mutate((id, revision, current) => {
         const edit = build(current);
         return edit ? runStoryboardOp(id, revision, edit[0], edit[1]) : null;
-      }, false, true);
+      }, () => false, false, true); // `typed` sends again by itself
       return landed ? projectRef.current : null;
     },
     failure: () => ({ kind: unsaved.lastFailure, reason: unsaved.lastReason }),
@@ -320,8 +336,8 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     if (enabled) typed.retry(); // the backend is back
   }, [enabled, typed]);
 
-  const undo = useCallback(() => mutate((id, rev) => undoStoryboard(id, rev)), [mutate]);
-  const redo = useCallback(async () => void (await mutate((id, rev) => redoStoryboard(id, rev))), [mutate]);
+  const undo = useCallback(() => mutate((id, rev) => undoStoryboard(id, rev), onlyRunsDiffer), [mutate]);
+  const redo = useCallback(async () => void (await mutate((id, rev) => redoStoryboard(id, rev), onlyRunsDiffer)), [mutate]);
 
   // In the same queue as the changes (FE-19): a start sent before the one ahead of it was answered went out at an old
   // revision, which the backend refuses, and its late answer could take the run waiting behind it off the screen.
@@ -409,21 +425,30 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     const id = idRef.current;
     const current = projectRef.current;
     if (!id || !current || !batch || !isBatchPaused(batch)) return false;
+    const resume = (revision: number) => resumeStoryboardBatch(id, batch.id, revision, yesFor(batch.what));
+    let shown = current;
     try {
-      const resumed = await resumeStoryboardBatch(id, batch.id, current.revision, yesFor(batch.what));
+      // It names the run, so what else changed does not matter to it, as long as the run still waits (SF-03).
+      const resumed = await resume(current.revision).catch((err) => {
+        const failure = classifyFailure(err);
+        if (failure.kind !== "conflict" || !isBatchPaused(failure.project.batches.find((b) => b.id === batch.id) ?? null)) throw err;
+        shown = failure.project;
+        return resume(shown.revision);
+      });
       setBatch(resumed.batch);
       setBatchProgress(null);
-      projectRef.current = { ...current, revision: resumed.revision };
+      projectRef.current = { ...shown, revision: resumed.revision };
+      if (shown !== current) void reload();
       setError(null);
       return true;
     } catch (err) {
       await handleFailure(err);
       return false;
     }
-  }, [batch, handleFailure, yesFor]);
+  }, [batch, handleFailure, reload, yesFor]);
 
   const call = useCallback(
-    (run: (projectId: string, revision: number) => Promise<StoryboardProjectPayload>) => mutate((id, revision) => run(id, revision), true),
+    (run: (projectId: string, revision: number) => Promise<StoryboardProjectPayload>) => mutate((id, revision) => run(id, revision), onlyRunsDiffer, true),
     [mutate],
   );
 

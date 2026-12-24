@@ -741,9 +741,10 @@ class StoryboardVocalTests(StoryboardRouteCase):
 
         with mock.patch.object(generators, "_variant", return_value=_variant(CUDA_REPO)),                 mock.patch("backend_service.mcp_bridge.tools._recommended", return_value={}),                 mock.patch("backend_service.routes.video._generate_video_locked", side_effect=locked):
             make_clip = generators.studio_generators(SimpleNamespace(), "b1", folder)["make_clip"]
-            make_clip(shot, project, still)
+            made = make_clip(shot, project, still)
         body = sent["body"]
         self.assertEqual((body.audioStartSeconds, body.lipSyncSinging, body.lipSyncTakes), (12.5, True, 2))
+        self.assertEqual(made[1]["settings"]["clipTakes"], 2)  # what its time covers
         self.assertEqual(body.lipSyncTailSeconds, 0.0)  # no out point: nothing is cut off
         shot.seconds, shot.trimIn, shot.trimOut = 4.9, 0.4, 4.4  # song to shots: 0.5 s of room the film cuts off
         with mock.patch.object(generators, "_variant", return_value=_variant(CUDA_REPO)), \

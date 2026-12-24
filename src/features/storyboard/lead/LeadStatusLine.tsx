@@ -4,12 +4,14 @@
  * has stopped or finished it lists the Writer's picks per step on one line, each a link to its step, and folds what the
  * run noticed (ST-17).
  */
+import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import type { LeadNote, RestStepId } from "../../../api/storyboardLead";
 import type { KeepGoingRun } from "../../../types";
 import { formatTimeLeft } from "../../chat/keepGoing";
 import { CloseIcon } from "../../../components/icons/ActionIcons";
 import type { LeadPause } from "./leadPause";
+import { LipSyncGapContext, LipSyncGapHelp, lipSyncGapText } from "../LipSyncGap";
 import { jobWhatText } from "./jobWhat";
 import { pauseShort, sizeName, type PauseFacts } from "./leadPauseText";
 import { minutesLeft, type LeadStatus } from "./leadStatus";
@@ -128,6 +130,7 @@ export function LeadStatusLine({
   picks = [], notes = [], stepNames, onStep, lines, draftClips = 0, error = null, writerLoaded = true,
 }: LeadStatusLineProps) {
   const { t } = useTranslation("studio");
+  const gap = useContext(LipSyncGapContext)?.gap;
   const left = run?.grant?.mode === "auto" ? formatTimeLeft(run.grant.secondsLeft) : null;
   const stoppable = status.active || status.state === "thinking" || status.state === "rendering" || status.state === "approval";
   const halted = status.state === "paused" || status.state === "blocked" || status.state === "question";
@@ -175,6 +178,7 @@ export function LeadStatusLine({
         ) : null}
       </p>
       {error ? <p className="plan-error lead-status__error" role="alert" data-testid="run-error">{error}</p> : null}
+      {gap && error === lipSyncGapText(gap) ? <LipSyncGapHelp /> : null}
       {lines && lines.inClip > 0 && (status.active || status.state === "finished") ? (
         <p className="muted-text lead-status__lines" data-testid="run-lines">
           {t("lead.status.lines", {

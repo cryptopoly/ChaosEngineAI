@@ -5,8 +5,7 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { StoryboardFailure, StoryboardProject, StoryboardQuality, StoryboardShot, VariationCount } from "../../../../types";
-import { failureSentence } from "../../failureText";
+import type { StoryboardProject, StoryboardQuality, StoryboardShot, VariationCount } from "../../../../types";
 import { ProjectImage } from "../../ProjectMedia";
 import type { TFn } from "../../qualityText";
 import {
@@ -40,7 +39,8 @@ export interface ClipRowProps {
   number: number;
   quality: StoryboardQuality | null;
   slots: MakingSlot[];
-  failure: StoryboardFailure | null;
+  /** What went wrong with the last try, and what helps (`FailureNote`). */
+  failure?: React.ReactNode;
   count: VariationCount;
   onCount: (count: VariationCount) => void;
   /** The time of one clip of this shot at its own size, and at the full size. */
@@ -75,7 +75,7 @@ export interface ClipRowProps {
 }
 
 export function ClipRow(props: ClipRowProps) {
-  const { project, shot, number, quality, slots, failure, count, perClip, perFullClip, hold, makeOff, busy } = props;
+  const { project, shot, number, quality, slots, count, perClip, perFullClip, hold, makeOff, busy } = props;
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const title = shot.title || t("board.shot.untitled", { defaultValue: "Shot {n}", n: number });
@@ -205,14 +205,7 @@ export function ClipRow(props: ClipRowProps) {
             </button>
           </LostNote>
         )}
-        {failure ? (
-          <div className="callout warning flow-make__notice" role="note">
-            <span>{failureSentence(tf, failure)}</span>
-            <button type="button" className="secondary-button" disabled={off !== null || !can} title={off ?? undefined} onClick={props.onRetry}>
-              {t("flow.clips.row.retry", { defaultValue: "Try again" })}
-            </button>
-          </div>
-        ) : null}
+        {props.failure}
         {locked ? <p className="muted-text">{locked}</p> : null}
         {props.onKeepMusic ? <ClipMusicNote shot={shot} disabled={hold !== null} onKeep={props.onKeepMusic} /> : null}
         {props.onLinesVoice && props.onRemake ? (

@@ -15,8 +15,9 @@ from pathlib import Path
 from typing import Any, Callable
 
 from backend_service.helpers.step_presets import fast_steps
+from backend_service.lipsync_takes import take_count
 from backend_service.storyboard import batch_turn, media
-from backend_service.storyboard.automatic import film_model_id
+from backend_service.storyboard.automatic import film_model_id, lip_sync_refusal
 from backend_service.storyboard.ffmpeg_bin import PROTOCOLS
 from backend_service.storyboard.models import Project, Shot
 
@@ -181,8 +182,7 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
             from backend_service.lipsync_runtime import supports
 
             if not supports(variant):
-                raise RuntimeError(f"{variant.get('name') or 'This video model'} cannot lip-sync. Pick LTX-2.3 distilled "
-                                   "4-bit (NVIDIA) or LTX-2.3 q4 (Mac) as the project's video model, or remove the vocal.")
+                raise RuntimeError(lip_sync_refusal(request, project, variant))
             if still is None or shot.endImage:
                 raise RuntimeError("A lip-sync shot starts from a still and has no end frame.")
             fields["audioPath"] = str(media.inside(folder, shot.vocalClip))
@@ -226,6 +226,8 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         n, rate = art.get("numFrames") or frames, art.get("fps") or fps
         info = {"model": art.get("modelName") or variant.get("name"), "seed": art.get("seed"),
                 "clipSteps": art.get("steps"), "frames": n, "fps": rate, "width": art.get("width"), "height": art.get("height")}
+        if shot.vocalClip:  # its time covers them all (``estimate``)
+            info["clipTakes"] = take_count(shot.vocalTakes, shot.vocalSinging)
         out = {"settings": info, "measuredSeconds": round(n / rate, 4) if rate else None}
         others = [{"path": str(a["videoPath"]), "seed": a.get("seed")}
                   for a in result.get("otherArtifacts") or [] if isinstance(a, dict) and a.get("videoPath")]
@@ -243,6 +245,13 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         except RuntimeError:
             return None  # no model yet: the clip step fails with the readable pick error
         return None if start_frame_support(variant)[0] else _no_image_input(variant)
+
+    def clip_vocal_refusal(project: Project) -> str | None:
+        try:
+            variant = _variant(request, "video", film_model_id(request, project, "video"))
+        except RuntimeError:
+            return None  # as above
+        return lip_sync_refusal(request, project, variant)
 
     def unload(kind: str) -> None:
         state = request.app.state.chaosengine
@@ -264,7 +273,8 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
     return {"make_still": make_still, "make_clip": make_clip, "unload": unload,
             "hear_clip": studio_hear(batch_id, "Film clip: checking its spoken lines"),
             "look_clip": studio_look(request), "look_later": studio_look_later(request),
-            "last_frame": last_frame, "stop_running": stop_running, "clip_image_refusal": clip_image_refusal}
+            "last_frame": last_frame, "stop_running": stop_running, "clip_image_refusal": clip_image_refusal,
+            "clip_vocal_refusal": clip_vocal_refusal}
 
 
 def _no_image_input(variant: dict[str, Any]) -> str:

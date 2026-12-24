@@ -249,6 +249,9 @@ def waiting_reason(waiting: dict[str, Any]) -> str:
     if large.get("overTotal"):
         return f"It takes about {need:g} GB, more than all the memory of this computer, so it cannot run here."
     figures = f": it takes about {need:g} GB, and a model can use about {usable:g} GB here" if need and usable else ""
+    if figures and need <= usable:  # it only just fits (``fit.TIGHT_MAX_SHARE``): the two figures alone would say it does (SF-14)
+        figures = (f": it takes about {need:g} GB of the {usable:g} GB a model can use here, which leaves too little for the "
+                   "rest of the work")
     return (f"{engine + ' ' if engine else ''}It is {'also ' if engine else ''}probably too large for this computer{figures}. "
             "Automatic leaves it out, but you can choose it yourself anyway.")
 

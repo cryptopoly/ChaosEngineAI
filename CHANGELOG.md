@@ -179,6 +179,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **API:** embeddings as base64, `max_completion_tokens`, `tool_choice`, JSON mode, a usage chunk (`stream_options.include_usage`), the model's thinking in streams (`reasoning_content`) and a sign of life while the model is silent. With tools on llama.cpp the text arrives word by word.
 - **Chat**: each chat keeps its own draft, also over a reload, and a message that was not taken goes back into its chat. Pictures and files can be pasted, and maths written in `\( \)` and `\[ \]` is drawn. Compare goes on while another page is open.
 - **Chat**: pictures stay in the chat, also after a restart; a click shows them large, Retry sends them again, and the next questions still see the last ones.
+- **Studio Projects**: Export shows the running film with its time left, Pause and Stop.
 
 ### Changed
 
@@ -214,6 +215,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Launch settings** chosen in Select model are kept for the next model and after a restart, and a Max tokens value under 4,096 stays as set.
 - **Documents in chat**: the model always gets the names of the attached files. A document that takes up to two thirds of the context goes along whole, and a longer one with its beginning and the passages that fit the question best.
 - **Chat** says when a reply was cut at the token limit, and when documents, pictures or earlier messages did not all fit the context.
+- **Studio Projects, lip sync**: in a film where a shot has a sung vocal, Automatic takes a clip model that can lip-sync, for all of its clips. When none is ready, the film says so before any picture is made, with the model to get, or makes the clips without lip sync.
+- **Studio Projects**: a picture or clip that failed says why in plain words, with a button that helps and the technical details folded away.
 
 ### Removed
 
@@ -302,6 +305,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Chat**: when chats cannot be saved (a full disk), a notice stands on every page until a save works again, and the app tries again by itself.
 - **Chat**: damaged pictures are refused before they are sent, a chat opens at its end with the keyboard in the message box, and a saved file is announced with its name and place.
 - **Documents in chat**: "Summarise the attached document" sent the model nothing of the document. A scan or an empty file is now refused with the reason when it is attached.
+- **Studio Projects**: a click on a shot during a run is no longer lost, the time for sung clips counts every take, and Do the rest stops when the shots move away from the film's length.
 
 ### Known limits
 

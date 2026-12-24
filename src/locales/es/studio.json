@@ -1837,7 +1837,7 @@
       "waiting": "{n, plural, one {# ejecución más en espera} other {# ejecuciones más en espera}}",
       "failedVariations": "{n, plural, one {# variación no se generó. El panel Variaciones del plano explica por qué.} other {# variaciones no se generaron. El panel Variaciones de cada plano explica por qué.}}"
     },
-    "conflictNotice": "Cambiado en otro lugar; se muestra la última versión",
+    "conflictNotice": "Tu último cambio no se hizo: esto cambió antes en otro lugar. Ahora ves lo más reciente.",
     "defaults": {
       "automatic": "Automático (un modelo instalado)",
       "automaticName": "Automático",
@@ -2306,6 +2306,10 @@
           "skipped": "Sin sincronía labial",
           "unassigned": "Sin voz"
         },
+        "failed": {
+          "state": "No se creó",
+          "count": "{n} no se crearon"
+        },
         "reason": {
           "otherSpeed": "Se reproduce a otra velocidad; la sincronía labial necesita tiempo real.",
           "locked": "El plano está bloqueado.",
@@ -2372,6 +2376,12 @@
       "actionImageModels": "Abrir Modelos de imagen",
       "engineMissing": "El motor del modelo de este plano no está instalado.",
       "modelTooLarge": "El modelo descargado probablemente es demasiado grande para este equipo, así que «Automático» lo deja fuera. Elígelo en Modelos, en Resumen, para usarlo de todos modos, o consigue uno más pequeño."
+    },
+    "failureHelp": {
+      "draft": "Crearlo en tamaño borrador",
+      "disk": "Ver qué ocupa espacio",
+      "olderPicture": "La nueva imagen no se creó; la de la película se queda.",
+      "olderClip": "El nuevo clip no se creó; el de la película se queda."
     },
     "quality": {
       "tag": "Borrador {size}",
@@ -3034,12 +3044,27 @@
     "videoStudio": "Abrir Estudio de video",
     "tooLarge": "{name} está descargado, pero probablemente es demasiado grande para este equipo: necesita unos {need} GB, y aquí un modelo puede usar unos {usable} GB. «Automático» lo deja fuera. Aun así puedes elegirlo para la película, en Modelos, en Resumen.",
     "alsoTooLarge": "{engine} Además, probablemente es demasiado grande para este equipo: necesita unos {need} GB, y aquí un modelo puede usar unos {usable} GB, así que «Automático» no lo elegiría.",
+    "tight": {
+      "alone": "{name} está descargado, pero cabe muy justo: necesita unos {need} GB de los {usable} GB que un modelo puede usar en este equipo, y eso deja muy poco para el resto del trabajo. «Automático» lo deja fuera. Aun así puedes elegirlo para la película, en Modelos, en Resumen.",
+      "also": "{engine} Además, cabe muy justo: necesita unos {need} GB de los {usable} GB que un modelo puede usar en este equipo, y eso deja muy poco para el resto del trabajo, así que «Automático» no lo elegiría."
+    },
     "overTotal": "{name} está descargado, pero no puede ejecutarse en este equipo: necesita unos {need} GB, más que toda su memoria. Elige un modelo más pequeño.",
     "notOffered": "Esta película usa {name}, que ya no se ofrece en este ordenador. Elige otro modelo para la película, en Modelos, en Resumen.",
     "notInstalled": "Esta película usa {name}, que no está instalado. Instálalo o elige otro modelo para la película, en Modelos, en Resumen.",
     "notOfferedShort": "Ya no se ofrece",
     "noPictures": "No hay ningún modelo de imagen instalado. Consigue uno en Imágenes > Modelos.",
     "noClips": "No hay ningún modelo de clip instalado. Consigue uno en Video > Modelos."
+  },
+  "lipSyncModel": {
+    "cannot": "{n, plural, one {# plano tiene} other {# planos tienen}} una voz para sincronizar con los labios, y {model} no puede hacerlo.",
+    "none": "{n, plural, one {# plano tiene} other {# planos tienen}} una voz para sincronizar con los labios, y no hay listo ningún modelo de clip que pueda hacerlo.",
+    "nobody": "Ninguno de los que pueden funciona en este equipo. Sin su voz, estos planos se crean como clips normales.",
+    "use": "{model} sí puede. Entonces crea todos los clips de esta película.",
+    "get": "{model} sí puede, tras una descarga de {size}. Entonces crea todos los clips de esta película.",
+    "getPlain": "{model} sí puede, una vez descargado. Entonces crea todos los clips de esta película.",
+    "without": "Rodar sin sincronía labial",
+    "withoutHint": "Quita la voz de estos planos para crearlos como clips normales. Deshacer la devuelve.",
+    "row": "El modelo de clip de la película no puede sincronizar con los labios la voz de este plano."
   },
   "emptyPick": {
     "pictures": "Ningún modelo de imagen se ajusta bien a este equipo.",
@@ -4050,7 +4075,6 @@
         "label": "Plano {n}: {title}",
         "seconds": "{n} s",
         "edit": "Más ajustes",
-        "retry": "Reintentar",
         "words": "Editar las palabras",
         "allTakes": "Todas las imágenes y clips ({n})",
         "unsure": "Puede que esta imagen no coincida con las palabras del plano o con el modelo de imagen: quizá cambiaron después de hacerla.",
@@ -4169,6 +4193,10 @@
     "rest": {
       "finished": "Todo lo anterior a Exportar está hecho. Revisa la película y expórtala.",
       "pauseShort": "En pausa: un paso no se pudo hacer.",
+      "pauseWhy": {
+        "length": "En pausa: los planos suman {seconds} s, pero la película debe durar {target} s. Cambia la duración de los planos en Planos o la de la película en Resumen.",
+        "solved": "En pausa: lo que lo detuvo ya está hecho. Sigue con el resto."
+      },
       "doing": "Haciendo el resto · {step}",
       "doingPlain": "Haciendo el resto",
       "stop": "Detener",

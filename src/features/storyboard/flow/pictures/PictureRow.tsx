@@ -4,8 +4,7 @@
  * model, with what they take.
  */
 import { useTranslation } from "react-i18next";
-import type { StoryboardFailure, StoryboardProject, StoryboardQuality, StoryboardShot, VariationCount } from "../../../../types";
-import { failureSentence } from "../../failureText";
+import type { StoryboardProject, StoryboardQuality, StoryboardShot, VariationCount } from "../../../../types";
 import type { TFn } from "../../qualityText";
 import { hasWords, lostFiles, makesPicture, pictureChoices, shotReferences, timesN, type MakingSlot, type PictureChoice, type TimeFigure } from "./makingLogic";
 import { LostNote } from "./LostNote";
@@ -19,7 +18,8 @@ export interface PictureRowProps {
   number: number;
   quality: StoryboardQuality | null;
   slots: MakingSlot[];
-  failure: StoryboardFailure | null;
+  /** What went wrong with the last try, and what helps (`FailureNote`). */
+  failure?: React.ReactNode;
   count: VariationCount;
   onCount: (count: VariationCount) => void;
   /** The time of one picture. */
@@ -52,7 +52,7 @@ export interface PictureRowProps {
 }
 
 export function PictureRow(props: PictureRowProps) {
-  const { project, shot, number, quality, slots, failure, count, perPicture, hold, makeOff, busy } = props;
+  const { project, shot, number, quality, slots, count, perPicture, hold, makeOff, busy } = props;
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const title = shot.title || t("board.shot.untitled", { defaultValue: "Shot {n}", n: number });
@@ -160,14 +160,7 @@ export function PictureRow(props: PictureRowProps) {
             </button>
           </div>
         ) : null}
-        {failure ? (
-          <div className="callout warning flow-make__notice" role="note">
-            <span>{failureSentence(tf, failure)}</span>
-            <button type="button" className="secondary-button" disabled={off !== null} title={off ?? undefined} onClick={props.onRetry}>
-              {t("flow.pictures.row.retry", { defaultValue: "Try again" })}
-            </button>
-          </div>
-        ) : null}
+        {props.failure}
         {locked && ownPicture ? <p className="muted-text">{locked}</p> : null}
         {props.notice}
       </div>

@@ -41,6 +41,7 @@ STOP_CODES: dict[str, str] = {
     # FU-198: a stall with a known cause says it.
     "calls_unreadable": "The model's tool calls could not be read {limit} turns in a row, so they never ran: {detail}",
     "call_refused": "The same call was refused {limit} turns in a row, so nothing changed: {detail}",
+    "length_off": "The shots did not get closer to the film's length in {limit} turns: {detail}",
     "context_full": "The chat is nearly out of context ({detail}). Start a new chat to go on; the project is saved.",
     "plan_declined": "You declined the plan.",
     "plan_edit": "You asked to change the plan.",
@@ -132,6 +133,9 @@ class Run:
     gpu_mode: str = "auto"  # phase 2: auto | always | never
     adapter: str = "storyboard"  # what counts as progress and done (adapters.py)
     last_reply: str = ""  # the model's last reply, for an adapter's hint after a Resume
+    step: str | None = None  # "Do the rest for me": the step it was on when it was last read (SF-20)
+    length_off: list[float] | None = None  # the closest the shots came to the length asked, and that length (SF-13)
+    pauses: list[list[float]] = field(default_factory=list)  # [stopped, carried on]: what is made then is the owner's
     # In memory only (never saved): the grant, the turn in flight, the request the tools run with.
     grant: Grant | None = None
     turn_pending: bool = False
@@ -152,7 +156,7 @@ class Run:
     _SAVED = ("id", "session_id", "state", "cap", "goal", "project_id", "nudges", "started_at", "updated_at",
               "stop_code", "stop_reason", "stop_detail", "stopped_at", "template", "snapshot", "no_progress",
               "error_streaks", "turn_failures", "last_error", "seen_jobs", "resumes", "gpu_mode",
-              "adapter", "last_reply", "stall_minutes")
+              "adapter", "last_reply", "stall_minutes", "step", "length_off", "pauses")
 
     @property
     def afresh(self) -> bool:
@@ -201,7 +205,7 @@ def reason_text(code: str, *, cap: int = DEFAULT_CAP, detail: str | None = None,
     template = STOP_CODES.get(code, code)
     limit = {"no_progress": NO_PROGRESS_LIMIT, "repeated_error": REPEATED_ERROR_LIMIT,
              "turn_failed": TURN_FAILURE_LIMIT, "calls_unreadable": NO_PROGRESS_LIMIT,
-             "call_refused": NO_PROGRESS_LIMIT}.get(code, 0)
+             "call_refused": NO_PROGRESS_LIMIT, "length_off": NO_PROGRESS_LIMIT}.get(code, 0)
     return template.format(cap=cap, limit=limit, minutes=minutes, detail=(detail or "").strip() or "no details")
 
 

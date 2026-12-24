@@ -42,11 +42,17 @@ class View:
     renders: bool = False
 
 
+def step_of(view: View) -> str | None:
+    """The step of "Do the rest for me" the work is on; None for the other adapters, and when all is done."""
+    return (view.extra.get("rest") or {}).get("current")
+
+
 class Adapter(Protocol):
     name: str
 
     def read(self, *, goal: str, project_id: str | None, outcome: TurnOutcome | None,
-             last_reply: str, jobs: list[Any] | None = None, since: float = 0.0, renders_ok: bool = False) -> View: ...
+             last_reply: str, jobs: list[Any] | None = None, since: float = 0.0, renders_ok: bool = False,
+             pauses: list[list[float]] | None = None) -> View: ...
 
 
 class StoryboardAdapter:
@@ -106,7 +112,8 @@ class StoryboardAdapter:
             return False
 
     def read(self, *, goal: str, project_id: str | None, outcome: TurnOutcome | None, last_reply: str,
-             jobs: list[Any] | None = None, since: float = 0.0, renders_ok: bool = False) -> View:
+             jobs: list[Any] | None = None, since: float = 0.0, renders_ok: bool = False,
+             pauses: list[list[float]] | None = None) -> View:
         film = (self.reader or read_film_state)(project_id)
         if film is None:
             done = None
@@ -168,7 +175,8 @@ class GenericAdapter:
     name = "generic"
 
     def read(self, *, goal: str, project_id: str | None, outcome: TurnOutcome | None, last_reply: str,
-             jobs: list[Any] | None = None, since: float = 0.0, renders_ok: bool = False) -> View:
+             jobs: list[Any] | None = None, since: float = 0.0, renders_ok: bool = False,
+             pauses: list[list[float]] | None = None) -> View:
         calls = outcome.tool_calls if outcome is not None else []
         results = sorted(
             f"{c.get('name')}:{hashlib.sha256(str(c.get('result') or '').encode('utf-8')).hexdigest()[:16]}"

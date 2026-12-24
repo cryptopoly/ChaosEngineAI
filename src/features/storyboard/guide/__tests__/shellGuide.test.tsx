@@ -20,8 +20,7 @@ const base = {
 function header(project: StoryboardProject, tab: ProjectTabId = "overview", stagePanel?: ReactNode) {
   const items = navItems(null);
   return renderToStaticMarkup(
-    <ProjectShellHeader project={project} busy={false} conflict={false}
-      onDismissConflict={() => undefined} onBack={() => undefined}
+    <ProjectShellHeader project={project} busy={false} onBack={() => undefined}
       onUndo={() => undefined} onRedo={() => undefined}
       nav={{ items, selected: selectedNavItem(items, tab, null), onSelect: () => undefined }} stagePanel={stagePanel} />,
   );

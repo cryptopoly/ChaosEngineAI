@@ -223,6 +223,38 @@ describe("what stopped a run is on its card (ST-9)", () => {
   });
 });
 
+describe("a pause whose cause is over (SF-20), and the film's length (SF-13)", () => {
+  const card = (stopCode: string, step: string, states: Record<string, "done" | "skipped" | "todo">, current: string | null, over: object = {}) => {
+    const steps = Object.entries(states).map(([id, state]) => ({ id, state }));
+    const snap = snapshot({ run: run({ job: "rest", state: "stopped", stopCode, stopDetail: "Some clips could not be made.", step, turnRunning: false } as Partial<KeepGoingRun>), rest: { current, steps } as never, ...over });
+    return renderToStaticMarkup(
+      <LeadStatusLine status={leadStatus(snap, true)} run={snap.run} busy={false} pause={leadPause(snap.run, ready(), true, 1, snap.rest)}
+        facts={{ size: "720p", seconds: 70, target: 16 }} onStop={vi.fn()} onCarryOn={vi.fn()} onExport={vi.fn()} onUseSize={vi.fn()} onReload={vi.fn()} onGet={vi.fn()} />,
+    );
+  };
+
+  it("names no failure that was put right, and offers what is left", () => {
+    const failed = card("step_failed", "clips", { clips: "todo", timeline: "todo" }, "clips");
+    expect(failed).toContain("a step could not be done.");
+    expect(failed).toContain("Some clips could not be made.");
+    const solved = card("step_failed", "clips", { clips: "done", timeline: "todo" }, "timeline");
+    expect(solved).toContain("Paused: what stopped it is done now. Carry on with the rest.");
+    expect(solved).not.toContain("could not");
+    expect(solved).toContain(">Carry on<");
+    const all = card("step_failed", "clips", { clips: "done", timeline: "skipped" }, null);
+    expect(all).toContain("Everything before Export is done.");
+    expect(all).toContain(">Export<");
+    expect(all).not.toContain("could not");
+    expect(card("user_stopped", "clips", { clips: "done", timeline: "todo" }, "timeline")).toContain("Paused: you stopped it.");
+    expect(card("user_stopped", "clips", { clips: "done", timeline: "done" }, null, { finishing: true })).not.toContain("Everything before");
+  });
+
+  it("names the two lengths when the writer did not get the shots to the film's", () => {
+    expect(card("length_off", "shots", { shots: "todo" }, "shots")).toContain("Paused: the shots add up to 70 s, but the film is to be 16 s.");
+    expect(card("length_off", "shots", { shots: "done", pictures: "todo" }, "pictures")).toContain("what stopped it is done now");
+  });
+});
+
 it("no word on the Studio screens speaks of a lead at work: it is Do the rest, or the writer (ST-9)", () => {
   const found: string[] = [];
   const walk = (node: unknown, at: string) => {

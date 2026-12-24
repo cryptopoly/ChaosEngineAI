@@ -8,12 +8,13 @@ It needs an Apple Silicon Mac, or Windows or Linux with an NVIDIA card.
 ## Install the pack and the model
 
 Open **Music and Audio > Models**. Each row says whether it fits your computer; **Best fit** marks the pick of each model
-family. The model recommended for your computer is named in **Music and Audio > Studio**. Two things are needed, once:
+family. The first card names the song model for your computer, with its licence, its pack and its download in that order. If
+no song model fits, the card says so and names the sound model that does. Two things are needed, once:
 
 1. **A model**, with **Download** on its row. Some rows first show **Accept licence**.
-2. **The pack** that runs it. A banner offers **Install the music pack**, **Install the ACE Music pack** or **Install the
-   sounds pack**, with its size. Each pack has a folder of its own, so it cannot disturb the rest of the app. If it
-   fails, the banner shows the log and **Retry**.
+2. **The pack** that runs it. The first card or a banner offers **Install the music pack**, **Install the ACE Music pack**
+   or **Install the sounds pack**, with its size and the model that needs it. Each pack has a folder of its own, so it
+   cannot disturb the rest of the app. If it fails, the notice says why, with the log and **Retry**.
 
 | Model | Makes | Download | Good to know |
 |---|---|---|---|
@@ -37,8 +38,9 @@ you to the right place.
   85 bpm". Describe the sound, not an artist. If the text names a known artist, a warning says that can
   produce a copy of their style. It does not block you.
 - **Title**, if you want one, and **Save to**: the Music and Audio Library only, or also a folder of your own.
-- **Lyrics** (songs only). Up to 4,096 characters. Mark sections with `[verse]` and `[chorus]`. A song needs
-  lyrics; if you have none, switch to Instrumental.
+- **Lyrics** (songs only). Up to 4,096 characters; ACE Music counts the description too. A longer text stays in the
+  field, and the count says by how much it is too long. Mark sections with `[verse]` and `[chorus]`. A song needs lyrics;
+  if you have none, switch to Instrumental.
 - **Length.** 15 s, 30 s, 1 min, 2 min, or **Custom** for 10 to 600 seconds. ACE Music treats the length as a target:
   with only a few lines of lyrics the song can end sooner.
 - The estimate (time, memory and disk; see [Studio layout](studio-layout.md)) and **Make track**.
@@ -63,7 +65,9 @@ best), choose the length, tick **Make it a seamless loop** if you need one, and 
 
 ### What you get
 
-Each finished track appears with a waveform player. Every track is saved to the Library on its own. The buttons are:
+Each finished track appears with a waveform player. Every track is saved to the Library on its own. If it cannot be saved,
+for example because the disk is full, the Studio and the Library say so and keep it: free some space and press **Save
+again**. The buttons are:
 
 - **Open in Library.**
 - **Again:** the same settings with a new random seed.
@@ -82,7 +86,8 @@ Each finished track appears with a waveform player. Every track is saved to the 
 ## Cancel and the queue
 
 **Cancel** stops a track while it is being made. Music shares one queue with images, video, films and agent jobs: one
-heavy job runs at a time, and yours starts after the one ahead of it.
+heavy job runs at a time, and yours starts after the one ahead of it. If the page is loaded again in the meantime, the
+Studio shows the running track again, with **Cancel**, and what you had typed.
 
 ## The Library
 
@@ -94,7 +99,7 @@ these actions:
 - **Make another like this.** Opens the Studio with that track's settings filled in, ready to change.
 - **Send to storyboard.** A track goes to a film's Music lane, a sound to its Effects lane.
 - **Reveal file.**
-- **Delete**, with a confirmation. You can select several cards and delete them together.
+- **Delete**, with a confirmation. You can select several cards and delete them together; only cards that are shown count.
 
 You can show all, only music or only sound effects, search titles, prompts and tags, and sort. Files are in
 `~/.chaosengine/music/library/` as `<id>.flac` with a `<id>.json` beside it.
@@ -130,7 +135,9 @@ Check that a track is original before you publish it, and say clearly when AI wa
 | "The ACE Music pack is not installed yet." | The same page: **Install the ACE Music pack**. |
 | "There is not enough free memory for this track. Try a shorter length." | Close other large apps or unload an image or video model, then press **Use a shorter length** or **Retry**. |
 | "Music needs an Apple Silicon Mac or an NVIDIA GPU." | Music does not run on this computer. |
-| "The music pack could not be installed." | Open the install log on the banner, then press **Retry**. |
+| "The music pack could not be installed." | Read the sentence below it, open the log if there is one, then press **Retry**. |
+| "No song model fits this computer." | Songs need more memory than this computer has. Where a sound model fits, the Studio offers **Switch to Sounds**. |
+| "… is finished but could not be saved." | Free some disk space, then press **Save again**. |
 | "The backend did not answer." | Check that the app's backend is running, then try again. |
 
 For the same tool for agents, see [Agent bridge](../features/agent-bridge.md) (`make_music`, `make_sound`). For the

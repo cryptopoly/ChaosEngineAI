@@ -183,7 +183,12 @@ class CudaOnlyMediaRowTests(unittest.TestCase):
                        ("GET", "/api/models/memory-check"): (200, {"memoryKind": "system"})})
 
     def test_hidden_cuda_image_rows_skip_on_a_mac(self):
-        listed = [{"id": rid, "engine": engine, "estimateRef": {"a": 1}, "estimatedGenerationSeconds": 1}
+        from backend_service.helpers.images import _find_image_variant
+        from backend_service.helpers.time_estimate import catalog_seconds_for_host
+
+        kind = self.rows.computer_kind(self._mac([]))
+        listed = [{"id": rid, "engine": engine, "estimateRef": {"a": 1},
+                   "estimatedGenerationSeconds": catalog_seconds_for_host(_find_image_variant(rid), kind, "image")}
                   for rid, (engine, _m, cuda) in self.rows.IMAGE_ROWS.items() if not cuda]
         status, reason, _ = self.rows.image_rows(self._mac(listed))
         self.assertEqual(status, "skip", reason)

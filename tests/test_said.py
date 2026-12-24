@@ -84,6 +84,14 @@ class PageTextTests(unittest.TestCase):
         page.pop("musicSetting")  # it has "a" or "an" before the size: the catalogue's own function writes it
         self.assertEqual(page, as_page(SENTENCES))
 
+    def test_the_reasons_of_the_recommended_settings(self):
+        from backend_service.catalog import recommended_settings as table
+        from backend_service.helpers.recommendations import SENTENCES
+
+        entries = [*table._ENTRIES, *(one for several in table._MEASURED.values() for one in several)]
+        lines = {text.say["key"]: str(text) for entry in entries for text in entry.reasons.values() if say_of(text)}
+        self.assertEqual(page_texts("studio", "settingsReason"), {**as_page(SENTENCES), **lines})
+
 
 if __name__ == "__main__":
     unittest.main()

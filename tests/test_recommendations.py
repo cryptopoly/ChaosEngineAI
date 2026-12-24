@@ -232,7 +232,7 @@ class MeasuredBasisTests(unittest.TestCase):
 class PayloadShapeTests(unittest.TestCase):
     def _check(self, rec):
         self.assertEqual(
-            set(rec), {"hardwareBucket", "hardwareLabel", "basis", "basisByKey", "measuredOn", "settings", "reasons"},
+            set(rec), {"hardwareBucket", "hardwareLabel", "basis", "basisByKey", "measuredOn", "settings", "reasons", "reasonSay"},
         )
         self.assertIn(rec["basis"], {"measured", "estimated"})
         self.assertEqual(set(rec["basisByKey"]), set(rec["settings"]))
@@ -240,6 +240,8 @@ class PayloadShapeTests(unittest.TestCase):
         self.assertEqual(set(rec["reasons"]), set(rec["settings"]))
         for reason in rec["reasons"].values():
             self.assertTrue(reason and isinstance(reason, str))
+        # The page says every reason in its language; for a size it shows the line of the width only.
+        self.assertEqual(set(rec["reasonSay"]) - {"height"}, set(rec["reasons"]) - {"height"})
 
     def test_every_catalog_recommendation_has_the_contract_shape(self):
         for kind, families in (("image", IMAGE_MODEL_FAMILIES), ("video", VIDEO_MODEL_FAMILIES)):

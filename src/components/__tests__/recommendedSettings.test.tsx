@@ -1,6 +1,8 @@
+import i18next from "i18next";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import de from "../../locales/de/studio.json";
 import type { RecommendedSettings } from "../../types/recommendations";
 import { RecommendedSettingsPanel } from "../RecommendedSettingsPanel";
 import {
@@ -166,5 +168,28 @@ describe("RecommendedSettingsPanel", () => {
     expect(
       renderToStaticMarkup(<RecommendedSettingsPanel recommendation={null} appliers={makeAppliers()} current={{}} />),
     ).toBe("");
+  });
+});
+
+describe("the reasons in the app's language", () => {
+  afterEach(async () => {
+    i18next.removeResourceBundle("de", "studio");
+    await i18next.changeLanguage("en");
+  });
+
+  it("are German where the backend sent a key, and English where it did not", async () => {
+    i18next.addResourceBundle("de", "studio", de);
+    await i18next.changeLanguage("de");
+    const rec = makeRec({
+      settings: { steps: 20, guidance: 4.5, width: 1024, height: 1024 },
+      reasons: { steps: "20 steps is what the model's authors use.", guidance: "4.5 is the guidance the model's authors use.", width: "Native size." },
+      reasonSay: { steps: { key: "stepsAuthors", own: 20 }, guidance: { key: "guidanceAuthors", value: 4.5 } },
+    });
+    const rows = recommendationRows(rec, { ...makeAppliers(), guidance: vi.fn() });
+    expect(rows.map((row) => row.reason)).toEqual([
+      "20 Schritte: So machen es die Entwickler des Modells.",
+      "4,5 ist die Guidance, die die Entwickler des Modells verwenden.",
+      "Native size.",
+    ]);
   });
 });

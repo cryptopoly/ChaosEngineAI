@@ -29,7 +29,17 @@ from typing import Any
 
 from backend_service.catalog.recommended_settings import _ENTRIES, _MEASURED, _Entry, _Measurement  # noqa: F401
 from backend_service.helpers.hardware_class import HardwareClass
+from backend_service.helpers.said import said, say_of
 from backend_service.helpers.step_presets import FEW_STEPS, step_presets
+
+# The reasons of a row's own steps and guidance (``said``); the page words them from ``settingsReason``.
+SENTENCES = {
+    "stepsBelowMaker": "Starts at {own}: side by side the pictures were as good as at the maker's {author}, which High quality runs.",
+    "stepsFew": "{name} is made for {own} steps; more cost time in proportion and rarely look better.",
+    "stepsAuthors": "{own} steps is what the model's authors use.",
+    "guidanceOff": "Runs without classifier-free guidance; 1.0 keeps it off (higher values add a second pass per step on engines that run real guidance).",
+    "guidanceAuthors": "{value:g} is the guidance the model's authors use.",
+}
 
 IMAGE_KEYS = (
     "steps", "guidance", "width", "height", "sampler", "qualityPreset",
@@ -145,18 +155,18 @@ def _generic_entry(variant: dict[str, Any]) -> tuple[dict[str, Any], dict[str, s
         own, author = presets["balanced"], variant.get("authorSteps")
         settings["steps"] = own
         if author and author > own:
-            reasons["steps"] = f"Starts at {own}: side by side the pictures were as good as at the maker's {author}, which High quality runs."
+            reasons["steps"] = said(SENTENCES, "stepsBelowMaker", own=own, author=author)
         elif own <= FEW_STEPS:
-            reasons["steps"] = f"{name} is made for {own} steps; more cost time in proportion and rarely look better."
+            reasons["steps"] = said(SENTENCES, "stepsFew", name=name, own=own)
         else:
-            reasons["steps"] = f"{own} steps is what the model's authors use."
+            reasons["steps"] = said(SENTENCES, "stepsAuthors", own=own)
     guidance = variant.get("cfgOverride")
     if isinstance(guidance, (int, float)):
         settings["guidance"] = float(guidance)
         if guidance <= 1.0:
-            reasons["guidance"] = "Runs without classifier-free guidance; 1.0 keeps it off (higher values add a second pass per step on engines that run real guidance)."
+            reasons["guidance"] = said(SENTENCES, "guidanceOff")
         else:
-            reasons["guidance"] = f"{float(guidance):g} is the guidance the model's authors use."
+            reasons["guidance"] = said(SENTENCES, "guidanceAuthors", value=float(guidance))
     return settings, reasons
 
 
@@ -260,6 +270,8 @@ def recommended_settings(
         "measuredOn": measured_on if "measured" in basis_by_key.values() else None,
         "settings": settings,
         "reasons": {key: reasons[key] for key in settings if key in reasons},
+        # The same lines as keys with their figures (``said``): the page words them in the app's language.
+        "reasonSay": {key: say_of(reasons[key]) for key in settings if say_of(reasons.get(key))},
     }
 
 

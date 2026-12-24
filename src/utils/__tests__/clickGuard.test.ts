@@ -31,10 +31,11 @@ describe("guardClicks", () => {
     expect(listeners.size).toBe(0);
   });
 
-  it("a click somewhere else works at once", () => {
+  it("a click somewhere else works at once and ends it", () => {
     guardClicks({ timeStamp: 1000, clientX: 100, clientY: 100 });
     expect(click(1100, 100, 160)).toBe(true);
-    expect(click(1200)).toBe(false);
+    expect(click(1200)).toBe(true);
+    expect(listeners.size).toBe(0);
   });
 
   it("after a question nothing on the page is hit by its second click", () => {

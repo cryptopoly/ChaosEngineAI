@@ -10,11 +10,11 @@ let until = 0;
 let place: { x: number; y: number } | null = null;
 
 function swallow(event: MouseEvent): void {
-  if (event.timeStamp > until) {
+  // Late, or somewhere else: it is not the rest of a double click, and nothing after it is.
+  if (event.timeStamp > until || (place && Math.hypot(event.clientX - place.x, event.clientY - place.y) > SAME_PLACE_PX)) {
     window.removeEventListener("click", swallow, true);
     return;
   }
-  if (place && Math.hypot(event.clientX - place.x, event.clientY - place.y) > SAME_PLACE_PX) return;
   until = event.timeStamp + GUARD_MS;
   event.preventDefault();
   event.stopImmediatePropagation();

@@ -94,10 +94,6 @@ Three patterns:
 `POST /api/images/generate` and `POST /api/video/generate`. Set a long timeout.
 `GET /api/images/progress` and `GET /api/video/progress` show how far a run is.
 
-Sentences in the answers are English. Some carry `say` beside them (`reasonSay`
-and `noteSay` for a `reason` and a `note`): a key and the figures of the sentence,
-so that the app can show it in its own language. A program can ignore it.
-
 **Server-Sent Events.** Streamed replies and logs: a `text/event-stream` with
 one JSON object per event. Examples: `POST /api/chat/generate/stream`,
 `GET /api/server/logs/stream`.
@@ -123,6 +119,12 @@ field. On the `/v1/` routes an unknown model gives the OpenAI form; other errors
 
 4xx means the request was wrong or cannot be done now, 5xx that the backend
 failed.
+
+## Sentences
+
+Sentences in the answers are English. Some carry `say` beside them (`reasonSay`
+and `noteSay` for a `reason` and a `note`): a key and the figures of the sentence,
+so that the app can show it in its own language. A program can ignore it.
 
 ## Changes between versions
 

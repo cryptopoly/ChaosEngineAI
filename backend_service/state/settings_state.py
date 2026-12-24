@@ -29,6 +29,7 @@ from fastapi import HTTPException
 
 from backend_service.helpers import model_move
 from backend_service.helpers.hf_cache_paths import model_directory_root, publish_model_directories
+from backend_service.helpers.model_directories import changed_directories, check_list
 from backend_service.helpers.secret_store import keep_secrets_in
 from backend_service.helpers.settings import (
     HeldSettings,
@@ -185,8 +186,12 @@ def update_settings(
                 next_settings["clockFormat"] = cleaned_clock
 
         if request.modelDirectories is not None:
+            entries = [entry.model_dump() for entry in request.modelDirectories]
+            check_list(entries, next_settings["modelDirectories"])
+            next_settings["modelDirectories"] = _normalize_model_directories(entries)
+        if request.modelDirectoryChange is not None:
             next_settings["modelDirectories"] = _normalize_model_directories(
-                [entry.model_dump() for entry in request.modelDirectories]
+                changed_directories(next_settings["modelDirectories"], request.modelDirectoryChange.model_dump())
             )
         if request.preferredServerPort is not None:
             next_settings["preferredServerPort"] = request.preferredServerPort

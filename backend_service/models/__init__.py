@@ -246,8 +246,18 @@ class RemoteProviderRequest(BaseModel):
     providerType: str = "openai"
 
 
+class ModelDirectoryChange(BaseModel):
+    """One change to the list of model folders: ``add`` takes a path and a label, ``update`` and ``remove`` an id."""
+    action: Literal["add", "update", "remove"]
+    id: str = Field(default="", max_length=200)
+    label: str = Field(default="", max_length=80)
+    path: str | None = Field(default=None, max_length=4096)
+    enabled: bool | None = None
+
+
 class UpdateSettingsRequest(BaseModel):
     modelDirectories: list[ModelDirectoryRequest] | None = None
+    modelDirectoryChange: ModelDirectoryChange | None = None
     preferredServerPort: int | None = Field(default=None, ge=1024, le=65535)
     allowRemoteConnections: bool | None = None
     requireApiAuth: bool | None = None

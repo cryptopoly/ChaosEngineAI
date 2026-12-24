@@ -131,5 +131,91 @@ class PartialSettingsUpdateTests(unittest.TestCase):
             self.assertEqual(client.get("/api/settings").json()["settings"]["favoriteModelRefs"], ["org/a", "org/b"])
 
 
+
+class ModelDirectoryChangeTests(unittest.TestCase):
+    """MS-18: one change at a time, on the list as it is saved now."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.models = self.root / "Models"
+        self.models.mkdir()
+        state = ChaosEngineState(
+            system_snapshot_provider=fake_system_snapshot, library_provider=lambda: [],
+            settings_path=self.root / "settings.json", benchmarks_path=self.root / "benchmark-history.json",
+            chat_sessions_path=self.root / "chat-sessions.json",
+        )
+        state.runtime = FakeRuntime()
+        self.client = make_test_client(state)
+
+    def _change(self, **change):
+        return self.client.patch("/api/settings", json={"modelDirectoryChange": change})
+
+    def _listed(self) -> dict[str, dict]:
+        entries = self.client.get("/api/settings").json()["settings"]["modelDirectories"]
+        return {entry["label"]: entry for entry in entries if entry["source"] == "user"}
+
+    def _refused(self, status: int, key: str, **change):
+        before = self._listed()
+        response = self._change(**change)
+        self.assertEqual((response.status_code, response.json()["detail"]["say"]["key"]), (status, f"modelDirectory.{key}"))
+        self.assertEqual(self._listed(), before)
+
+    def test_two_windows_keep_each_others_folders(self):
+        other = self.root / "Other"
+        other.mkdir()
+        self.assertEqual(self._change(action="add", label="A dir", path=str(self.models)).status_code, 200)
+        # The second window was opened before: it knows nothing of "A dir".
+        self.assertEqual(self._change(action="add", label="B dir", path=f" {other} ").status_code, 200)
+        listed = self._listed()
+        self.assertEqual({label: entry["path"] for label, entry in listed.items()},
+                         {"A dir": str(self.models), "B dir": str(other)})
+        self.assertNotEqual(listed["A dir"]["id"], listed["B dir"]["id"])
+        self.assertEqual(self._change(action="update", id=listed["A dir"]["id"], enabled=False).status_code, 200)
+        self.assertEqual(self._change(action="remove", id=listed["B dir"]["id"]).status_code, 200)
+        self.assertEqual({label: entry["enabled"] for label, entry in self._listed().items()}, {"A dir": False})
+        # Taken out in one window: gone in the other too, which says so when it changes it and is content when it removes it.
+        self._refused(404, "gone", action="update", id=listed["B dir"]["id"], enabled=False)
+        self.assertEqual(self._change(action="remove", id=listed["B dir"]["id"]).status_code, 200)
+
+    def test_a_folder_listed_already_a_file_and_half_a_path_are_refused(self):
+        self._change(action="add", label="Mine", path=str(self.models))
+        for same in (self.models, f"{self.models}{os.sep}", self.models / ".." / "Models"):
+            self._refused(409, "listed", action="add", label="Again", path=str(same))
+        self._refused(409, "listed", action="add", label="Cache", path="~/.cache/huggingface/hub")
+        file = self.models / "tiny.gguf"
+        file.write_bytes(b"GGUF")
+        self._refused(400, "file", action="add", label="File", path=str(file))
+        for half in ("Models", "", "."):
+            self._refused(400, "relative", action="add", label="Half", path=half)
+        self._refused(400, "file", action="update", id=self._listed()["Mine"]["id"], path=str(file))
+        self.assertEqual(self._change(action="update", id=self._listed()["Mine"]["id"], path=str(self.models)).status_code, 200)
+
+    def test_a_link_to_a_listed_folder_is_the_same_folder(self):
+        self._change(action="add", label="Mine", path=str(self.models))
+        link = self.root / "link"
+        try:
+            link.symlink_to(self.models, target_is_directory=True)
+        except OSError as exc:
+            self.skipTest(str(exc))
+        self._refused(409, "listed", action="add", label="Link", path=str(link))
+
+    def test_a_folder_that_is_not_there_now_can_be_added(self):
+        self.assertEqual(self._change(action="add", label="Drive", path=str(self.root / "unplugged")).status_code, 200)
+        self.assertIs(self._listed()["Drive"]["exists"], False)
+        self._refused(409, "listed", action="add", label="Again", path=str(self.root / "unplugged"))
+
+    def test_a_program_that_sends_the_whole_list_gets_the_same_answers(self):
+        current = self.client.get("/api/settings").json()["settings"]["modelDirectories"]
+        folders = [{key: entry[key] for key in ("id", "label", "path", "enabled", "source")} for entry in current]
+        mine = {"id": "m", "label": "Mine", "path": str(self.models)}
+        self.assertEqual(self.client.patch("/api/settings", json={"modelDirectories": [*folders, mine]}).status_code, 200)
+        twice = self.client.patch("/api/settings", json={"modelDirectories": [*folders, mine, {
+            "id": "n", "label": "Twice", "path": str(self.models / ".." / "Models")}]})
+        self.assertEqual(twice.status_code, 409)
+        self.assertEqual(list(self._listed()), ["Mine"])
+
+
 if __name__ == "__main__":
     unittest.main()

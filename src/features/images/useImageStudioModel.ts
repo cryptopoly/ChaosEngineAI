@@ -189,11 +189,12 @@ export function useImageStudioModel({
     [selectedImageRepo],
   );
   useEffect(() => {
+    if (!selectedImageRepo) return; // the models are not listed yet
     const allowedIds = new Set(availableImageCacheStrategies.map((s) => s.id));
     if (!allowedIds.has(imageCacheStrategy)) {
       onImageCacheStrategyChange("none");
     }
-  }, [availableImageCacheStrategies, imageCacheStrategy, onImageCacheStrategyChange]);
+  }, [selectedImageRepo, availableImageCacheStrategies, imageCacheStrategy, onImageCacheStrategyChange]);
 
   // mflux and stable-diffusion.cpp run their own samplers outside diffusers: the sampler,
   // diffusion cache, CFG decay, preview VAE and FP8 casting do nothing there, so the

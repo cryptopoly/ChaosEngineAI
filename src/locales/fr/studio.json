@@ -666,7 +666,12 @@
   },
   "picturePages": {
     "deleteImage": "Supprimer cette image et son fichier ? Cette action est irréversible.",
-    "deleteClip": "Supprimer ce clip et son fichier ? Cette action est irréversible."
+    "deleteClip": "Supprimer ce clip et son fichier ? Cette action est irréversible.",
+    "run": {
+      "waiting": "En attente de son tour",
+      "own": "Lancé avant l'ouverture de cette page. Une fois terminé, le résultat est enregistré dans la Galerie.",
+      "notOwn": "Un film ou un agent l'a lancé : arrêtez-le là-bas."
+    }
   },
   "voice": {
     "pack": {
@@ -3057,7 +3062,7 @@
     "video": "Une vidéo",
     "step": "étape {step} sur {total}",
     "elapsed": "{minutes} min {seconds} s écoulées",
-    "hint": "Lancé depuis un autre écran, comme le lot d'un film. Attendez qu'il se termine avant d'en lancer un autre."
+    "hint": "Lancé avant l'ouverture de cette page, ou depuis un autre écran, comme le lot d'un film. Attendez qu'il se termine avant d'en lancer un autre."
   },
   "videoUpscale": {
     "statusFailed": "Impossible de lire l'état de l'outil d'agrandissement : {error}",

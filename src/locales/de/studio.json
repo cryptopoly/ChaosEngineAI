@@ -666,7 +666,12 @@
   },
   "picturePages": {
     "deleteImage": "Dieses Bild und seine Datei löschen? Das lässt sich nicht rückgängig machen.",
-    "deleteClip": "Diesen Clip und seine Datei löschen? Das lässt sich nicht rückgängig machen."
+    "deleteClip": "Diesen Clip und seine Datei löschen? Das lässt sich nicht rückgängig machen.",
+    "run": {
+      "waiting": "Wartet, bis es dran ist",
+      "own": "Gestartet, bevor diese Seite geöffnet wurde. Wenn es fertig ist, wird das Ergebnis in der Galerie gespeichert.",
+      "notOwn": "Diesen Lauf hat ein Film oder ein Agent gestartet: Stoppe ihn dort."
+    }
   },
   "voice": {
     "pack": {
@@ -3057,7 +3062,7 @@
     "video": "Ein Video",
     "step": "Schritt {step} von {total}",
     "elapsed": "{minutes} min {seconds} s vergangen",
-    "hint": "Von einem anderen Bildschirm gestartet, etwa dem Stapel eines Films. Warte, bis er fertig ist, bevor du einen weiteren startest."
+    "hint": "Gestartet, bevor diese Seite geöffnet wurde, oder von einem anderen Bildschirm, etwa dem Stapel eines Films. Warte, bis er fertig ist, bevor du einen weiteren startest."
   },
   "videoUpscale": {
     "statusFailed": "Der Status des Hochskalierers konnte nicht gelesen werden: {error}",

@@ -666,7 +666,12 @@
   },
   "picturePages": {
     "deleteImage": null,
-    "deleteClip": null
+    "deleteClip": null,
+    "run": {
+      "waiting": null,
+      "own": null,
+      "notOwn": null
+    }
   },
   "voice": {
     "pack": {

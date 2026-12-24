@@ -96,8 +96,8 @@ export function useGenerationProgress(
     }[kind];
     return followProgress({
       read,
-      // A music request that waits behind another heavy job is not active yet but has a queue position to show.
-      onSnapshot: (next) => setSnapshot(next.active || (kind === "music" && next.queue?.waiting) ? next : null),
+      // A request that waits behind another heavy job is not active yet but has a queue position to show.
+      onSnapshot: (next) => setSnapshot(next.active || next.queue?.waiting ? next : null),
       intervalMs: watchIntervalMs ?? (kind === "music" ? MUSIC_POLL_INTERVAL_MS : POLL_INTERVAL_MS),
       restWhileHidden: watchIntervalMs !== undefined,
     });

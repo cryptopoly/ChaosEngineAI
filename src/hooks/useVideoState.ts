@@ -67,6 +67,8 @@ import { runOutOfSight } from "../components/HiddenRun";
 import type { VideoGenerationRunInfo } from "../components/VideoGenerationModal";
 import { plainRunFailure } from "../utils/runFailure";
 import { loadFailed, loadStarted, type OutputsLoad } from "../utils/outputsLoad";
+import { beginOwnRun, endOwnRun, onWatchedRunEnd } from "../utils/ownRun";
+import { useKeptState } from "./useKeptState";
 import {
   DEFAULT_VIDEO_FPS,
   DEFAULT_VIDEO_GUIDANCE,
@@ -95,73 +97,71 @@ export function useVideoState(
   // Default: most recently released first. Same contract as image.
   const [videoDiscoverSort, setVideoDiscoverSort] = useState<DiscoverSort>("release");
   const [videoDiscoverSearchInput, setVideoDiscoverSearchInput] = useState("");
-  const [selectedVideoModelId, setSelectedVideoModelId] = useState("");
-  const [videoPrompt, setVideoPrompt] = useState("");
+  const [selectedVideoModelId, setSelectedVideoModelId] = useKeptState("chaosengine.videoForm.v1.modelId", "");
+  const [videoPrompt, setVideoPrompt] = useKeptState("chaosengine.videoForm.v1.prompt", "");
   const askForPrompt = usePromptReminder(videoPrompt, setError);
-  const [videoNegativePrompt, setVideoNegativePrompt] = useState(DEFAULT_VIDEO_NEGATIVE_PROMPT);
-  const [videoStartImage, setVideoStartImage] = useState<InputImage | null>(null);
-  const [videoEndImage, setVideoEndImage] = useState<InputImage | null>(null);
+  const [videoNegativePrompt, setVideoNegativePrompt] = useKeptState("chaosengine.videoForm.v1.negativePrompt", DEFAULT_VIDEO_NEGATIVE_PROMPT);
+  const [videoStartImage, setVideoStartImage] = useKeptState<InputImage | null>("chaosengine.videoForm.v1.startImage", null);
+  const [videoEndImage, setVideoEndImage] = useKeptState<InputImage | null>("chaosengine.videoForm.v1.endImage", null);
   // FU-372: the vocal a lip-sync run follows (rows with ``lipSync``), its start, sung or spoken, and the takes.
-  const [videoLipSync, setVideoLipSync] = useState<LipSyncInput>(EMPTY_LIP_SYNC);
-  const [videoSeedInput, setVideoSeedInput] = useState("");
-  const [videoUseRandomSeed, setVideoUseRandomSeed] = useState(true);
+  const [videoLipSync, setVideoLipSync] = useKeptState<LipSyncInput>("chaosengine.videoForm.v1.lipSync", EMPTY_LIP_SYNC);
+  const [videoSeedInput, setVideoSeedInput] = useKeptState("chaosengine.videoForm.v1.seedInput", "");
+  const [videoUseRandomSeed, setVideoUseRandomSeed] = useKeptState("chaosengine.videoForm.v1.useRandomSeed", true);
   // Generation knobs the user can tweak in Studio. Defaults are populated
   // from the selected variant's catalog hint when the model changes (see
   // the reset effect below) but stay user-editable thereafter.
-  const [videoWidth, setVideoWidth] = useState<number>(832);
-  const [videoHeight, setVideoHeight] = useState<number>(480);
-  const [videoNumFrames, setVideoNumFrames] = useState<number>(DEFAULT_VIDEO_NUM_FRAMES);
-  const [videoFps, setVideoFps] = useState<number>(DEFAULT_VIDEO_FPS);
-  const [videoSteps, setVideoSteps] = useState<number>(DEFAULT_VIDEO_STEPS);
-  const [videoGuidance, setVideoGuidance] = useState<number>(DEFAULT_VIDEO_GUIDANCE);
+  const [videoWidth, setVideoWidth] = useKeptState<number>("chaosengine.videoForm.v1.width", 832);
+  const [videoHeight, setVideoHeight] = useKeptState<number>("chaosengine.videoForm.v1.height", 480);
+  const [videoNumFrames, setVideoNumFrames] = useKeptState<number>("chaosengine.videoForm.v1.numFrames", DEFAULT_VIDEO_NUM_FRAMES);
+  const [videoFps, setVideoFps] = useKeptState<number>("chaosengine.videoForm.v1.fps", DEFAULT_VIDEO_FPS);
+  const [videoSteps, setVideoSteps] = useKeptState<number>("chaosengine.videoForm.v1.steps", DEFAULT_VIDEO_STEPS);
+  const [videoGuidance, setVideoGuidance] = useKeptState<number>("chaosengine.videoForm.v1.guidance", DEFAULT_VIDEO_GUIDANCE);
   // bnb NF4 4-bit transformer (CUDA only). Brings Wan 2.1 14B from
   // ~28 GB bf16 to ~7 GB on RTX 4090. Hidden from the UI on Apple
   // Silicon — bitsandbytes has no Metal backend.
-  const [videoUseNf4, setVideoUseNf4] = useState<boolean>(false);
+  const [videoUseNf4, setVideoUseNf4] = useKeptState<boolean>("chaosengine.videoForm.v1.useNf4", false);
   // LTX-Video two-stage spatial upscale (LTXLatentUpsamplePipeline).
   // Visible only when an LTX variant is selected. Frame budget +50%.
-  const [videoEnableLtxRefiner, setVideoEnableLtxRefiner] = useState<boolean>(false);
+  const [videoEnableLtxRefiner, setVideoEnableLtxRefiner] = useKeptState<boolean>("chaosengine.videoForm.v1.enableLtxRefiner", false);
   // Phase E2: linearly decay guidance_scale across the sampling
   // schedule. Flow-match video models oversaturate at constant high
   // CFG; decaying lets early steps lock semantics and late steps
   // preserve fine detail. Default-on; opt-out for users who prefer
   // constant CFG (matches the diffusers pipeline default behaviour).
-  const [videoCfgDecay, setVideoCfgDecay] = useState<boolean>(true);
+  const [videoCfgDecay, setVideoCfgDecay] = useKeptState<boolean>("chaosengine.videoForm.v1.cfgDecay", true);
   // FU-018: TAESD/TAEHV preview-decode VAE swap. Off by default —
   // video users typically want full fidelity. When on, the engine
   // swaps ``pipeline.vae`` for the matching tiny VAE (taew2_2 for
   // Wan, taeltx2_3_wide for LTX, taehv1_5 for HunyuanVideo,
   // taecogvideox / taemochi for the others) for the run.
-  const [videoPreviewVae, setVideoPreviewVae] = useState<boolean>(false);
+  const [videoPreviewVae, setVideoPreviewVae] = useKeptState<boolean>("chaosengine.videoForm.v1.previewVae", false);
   // FU-024 FP8 layerwise casting on CUDA SM 8.9+. Mirrors the image-side
   // toggle. No-op on Apple Silicon — backend gates the apply path on
   // device == "cuda" + capability check.
-  const [videoFp8LayerwiseCasting, setVideoFp8LayerwiseCasting] = useState<boolean>(false);
+  const [videoFp8LayerwiseCasting, setVideoFp8LayerwiseCasting] = useKeptState<boolean>("chaosengine.videoForm.v1.fp8LayerwiseCasting", false);
   // FU-015 + TeaCache. Cross-platform diffusion cache strategy id —
   // ``"none"`` keeps the stock pipeline (default for upgrade
   // compatibility), ``"fbcache"`` is the broad recommendation,
   // ``"teacache"`` covers FLUX/LTX/Hunyuan/CogVideoX/Mochi via
   // calibrated rescale tables. Hidden for the mlx-video subprocess
   // path (LTX-2) since strategies attach to diffusers pipelines only.
-  const [videoCacheStrategy, setVideoCacheStrategy] =
-    useState<VideoCacheStrategyId>("none");
+  const [videoCacheStrategy, setVideoCacheStrategy] = useKeptState<VideoCacheStrategyId>("chaosengine.videoForm.v1.cacheStrategy", "none");
   // ``null`` defers to the strategy default (FBCache 0.08 for video,
   // TeaCache 0.4). Threshold slider only surfaces when a non-"none"
   // strategy is selected.
-  const [videoCacheRelL1Thresh, setVideoCacheRelL1Thresh] =
-    useState<number | null>(null);
+  const [videoCacheRelL1Thresh, setVideoCacheRelL1Thresh] = useKeptState<number | null>("chaosengine.videoForm.v1.cacheRelL1Thresh", null);
   // STG (Spatial-Temporal Guidance) scale — only consumed by the
   // mlx-video LTX-2 path. 1.0 keeps the upstream-recommended perturbed
   // forward pass per step; 0.0 disables it for ~33 % faster dev runs at
   // a mild quality cost. Distilled pipelines and non-LTX runtimes
   // ignore the value, so the slider is hidden for those variants.
-  const [videoStgScale, setVideoStgScale] = useState<number>(1.0);
+  const [videoStgScale, setVideoStgScale] = useKeptState<number>("chaosengine.videoForm.v1.stgScale", 1.0);
   // Fast preview — when on for a variant that exposes
   // ``fastPreviewSiblingId``, the generate request swaps the sibling id
   // in (typically dev → distilled) so the user gets a quick draft of
   // the same prompt/seed without picking the model manually. The toggle
   // is hidden for variants without a sibling mapping.
-  const [videoFastPreview, setVideoFastPreview] = useState<boolean>(false);
+  const [videoFastPreview, setVideoFastPreview] = useKeptState<boolean>("chaosengine.videoForm.v1.fastPreview", false);
   const [videoRuntimeStatus, setVideoRuntimeStatus] = useState<VideoRuntimeStatus>({
     activeEngine: VIDEO_RUNTIME_UNREAD,
     realGenerationAvailable: false,
@@ -202,6 +202,8 @@ export function useVideoState(
   const [videoGenerationCancelling, setVideoGenerationCancelling] = useState(false);
   const [videoGenerationArtifact, setVideoGenerationArtifact] = useState<VideoOutputArtifact | null>(null);
   const [videoGenerationRunInfo, setVideoGenerationRunInfo] = useState<VideoGenerationRunInfo | null>(null);
+  /** The run in the dialog: the one Cancel stops (IMG-02). */
+  const videoRunIdRef = useRef<string | null>(null);
 
   // ── Computed values ─────────────────────────────────────────
   const videoVariants = flattenVideoVariants(videoCatalog);
@@ -274,10 +276,7 @@ export function useVideoState(
 
   // ── Selection sync ──────────────────────────────────────────
   useEffect(() => {
-    if (!videoCatalog.length) {
-      setSelectedVideoModelId("");
-      return;
-    }
+    if (!videoCatalog.length) return;
     const variants = flattenVideoVariants(videoCatalog);
     if (variants.some((variant) => variant.id === selectedVideoModelId)) return;
     if (latestVideoDiscoverResults.some((variant) => variant.id === selectedVideoModelId)) return;
@@ -289,8 +288,13 @@ export function useVideoState(
   // catalog (e.g. "832x480", 4.0 s), so the first clip is the one the
   // header's "{n}s clip" chip names (FU-475). The pre-flight memory check
   // warns when that clip is too heavy for the machine.
+  /** The model the form was left with before the page was loaded again: its settings are the person's (IMG-04). */
+  const keptModelIdRef = useRef(selectedVideoModelId);
   useEffect(() => {
     if (!selectedVideoVariant) return;
+    const kept = keptModelIdRef.current === selectedVideoVariant.id;
+    keptModelIdRef.current = "";
+    if (kept) return;
     const [w, h] = parseRecommendedResolution(
       selectedVideoVariant.recommendedResolution,
       832,
@@ -413,6 +417,7 @@ export function useVideoState(
       setVideoOutputsLoad(loadFailed);
     }
   }, []);
+  useEffect(() => onWatchedRunEnd("video", () => void refreshVideoOutputs()), [refreshVideoOutputs]);
 
   // Two reads can be under way at once: an answer that was asked for before the one on the screen is out of date.
   const catalogRead = useRef({ asked: 0, shown: 0 });
@@ -640,6 +645,9 @@ export function useVideoState(
       ...(runAnyway ? { runAnyway } : {}),
     };
     Object.assign(payload, lipSyncPayloadFields(Boolean(selectedVideoVariant.lipSync), videoLipSync));
+    const runId = beginOwnRun("video");
+    videoRunIdRef.current = runId;
+    let answered = true;
 
     // The pipeline is "loaded" when the runtime reports the same repo as
     // currently selected. Anything else means we're paying the load cost on
@@ -661,6 +669,7 @@ export function useVideoState(
       fps: safeFps,
       steps: videoRunSteps(findVideoVariantById(videoCatalog, fastPreviewTarget) ?? selectedVideoVariant, safeSteps),
       needsPipelineLoad: willLoadPipeline,
+      runId,
       // This call's own settings: the form may have changed meanwhile, with the dialog hidden.
       retry: () => void handleVideoGenerate({ runAnyway }),
     });
@@ -671,13 +680,14 @@ export function useVideoState(
     );
     setError(null);
     try {
-      const response = await generateVideo(payload);
+      const response = await generateVideo({ ...payload, runId });
       // The answer carries the whole list, so the gallery's was read now even if an earlier read failed.
       setVideoOutputs(response.outputs);
       setVideoOutputsLoad("ready");
       if (response.runtime) setVideoRuntimeStatus(response.runtime);
       setVideoGenerationArtifact(response.artifact);
     } catch (err) {
+      answered = !isTransientNetworkError(err);
       const message = err instanceof Error ? err.message : i18next.t("studio:runErrors.video", { defaultValue: "Video generation failed." });
       // Backend returns 409 detail="cancelled" for user-cancelled runs; keep
       // the modal visually calm in that case (no red error callout).
@@ -700,6 +710,8 @@ export function useVideoState(
         void refreshVideoData();
       }
     } finally {
+      // Without an answer (the page goes, the line is cut) the run may go on: it stays the person's own.
+      if (answered) endOwnRun("video", runId);
       setVideoBusyLabel(null);
       setVideoGenerationStartedAt(null);
       setVideoGenerationCancelling(false);
@@ -710,7 +722,7 @@ export function useVideoState(
     // See useImageState.handleCancelImageGeneration for rationale.
     setVideoGenerationCancelling(true);
     try {
-      await cancelVideoGeneration();
+      await cancelVideoGeneration(videoRunIdRef.current);
     } catch {
       // noop — the modal will surface completion state once the generation
       // promise resolves, either with artifacts or the cancelled error.

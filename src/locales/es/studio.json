@@ -666,7 +666,12 @@
   },
   "picturePages": {
     "deleteImage": "¿Eliminar esta imagen y su archivo? No se puede deshacer.",
-    "deleteClip": "¿Eliminar este clip y su archivo? No se puede deshacer."
+    "deleteClip": "¿Eliminar este clip y su archivo? No se puede deshacer.",
+    "run": {
+      "waiting": "Esperando su turno",
+      "own": "Iniciado antes de abrir esta página. Cuando termine, el resultado se guarda en la Galería.",
+      "notOwn": "Lo inició una película o un agente: detenlo allí."
+    }
   },
   "voice": {
     "pack": {
@@ -3057,7 +3062,7 @@
     "video": "Un video",
     "step": "paso {step} de {total}",
     "elapsed": "{minutes} min {seconds} s transcurridos",
-    "hint": "Iniciado desde otra pantalla, como el lote de una película. Espera a que termine antes de iniciar otro."
+    "hint": "Iniciado antes de abrir esta página o desde otra pantalla, como el lote de una película. Espera a que termine antes de iniciar otro."
   },
   "videoUpscale": {
     "statusFailed": "No se pudo leer el estado del escalador: {error}",

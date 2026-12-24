@@ -666,7 +666,12 @@
   },
   "picturePages": {
     "deleteImage": "Delete this image and its file? This cannot be undone.",
-    "deleteClip": "Delete this clip and its file? This cannot be undone."
+    "deleteClip": "Delete this clip and its file? This cannot be undone.",
+    "run": {
+      "waiting": "Waiting for its turn",
+      "own": "Started before this page was opened. When it is done, the result is saved to the Gallery.",
+      "notOwn": "A film or an agent started this one: stop it there."
+    }
   },
   "voice": {
     "pack": {
@@ -3057,7 +3062,7 @@
     "video": "A video",
     "step": "step {step} of {total}",
     "elapsed": "{minutes} min {seconds} s elapsed",
-    "hint": "Started from another screen, such as a film's batch. Wait for it to finish before starting another."
+    "hint": "Started before this page was opened, or from another screen, such as a film's batch. Wait for it to finish before starting another."
   },
   "videoUpscale": {
     "statusFailed": "Could not read the upscaler status: {error}",

@@ -666,7 +666,12 @@
   },
   "picturePages": {
     "deleteImage": "Excluir esta imagem e o arquivo dela? Isso não pode ser desfeito.",
-    "deleteClip": "Excluir este clipe e o arquivo dele? Isso não pode ser desfeito."
+    "deleteClip": "Excluir este clipe e o arquivo dele? Isso não pode ser desfeito.",
+    "run": {
+      "waiting": "Aguardando a vez",
+      "own": "Iniciado antes de esta página ser aberta. Quando terminar, o resultado é salvo na Galeria.",
+      "notOwn": "Foi iniciado por um filme ou um agente: pare-o lá."
+    }
   },
   "voice": {
     "pack": {
@@ -3057,7 +3062,7 @@
     "video": "Um vídeo",
     "step": "passo {step} de {total}",
     "elapsed": "{minutes} min {seconds} s decorridos",
-    "hint": "Iniciado em outra tela, como o lote de um filme. Aguarde terminar antes de iniciar outro."
+    "hint": "Iniciado antes de esta página ser aberta ou em outra tela, como o lote de um filme. Aguarde terminar antes de iniciar outro."
   },
   "videoUpscale": {
     "statusFailed": "Não foi possível ler o estado do ampliador: {error}",

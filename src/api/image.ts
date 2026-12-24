@@ -137,8 +137,9 @@ export async function upscaleImage(payload: ImageUpscalePayload): Promise<ImageG
   return await postJson<ImageGenerationResponse>("/api/images/upscale", payload, null);
 }
 
-export async function cancelImageGeneration(): Promise<{ cancelled: boolean }> {
-  return await postJson<{ cancelled: boolean }>("/api/images/cancel", {}, 10000);
+/** Stops the run with this id, waiting or at work, and no other. ``cancelled: false``: there was none to stop. */
+export async function cancelImageGeneration(runId: string | null): Promise<{ cancelled: boolean }> {
+  return await postJson<{ cancelled: boolean }>("/api/images/cancel", runId ? { runId } : {}, 10000);
 }
 
 export async function deleteImageOutput(artifactId: string): Promise<{ deleted: string }> {

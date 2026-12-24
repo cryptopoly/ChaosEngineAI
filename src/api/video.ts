@@ -107,9 +107,10 @@ export async function generateVideo(payload: VideoGenerationPayload): Promise<Vi
   return await postJson<VideoGenerationResponse>("/api/video/generate", payload, null);
 }
 
-export async function cancelVideoGeneration(): Promise<{ cancelled: boolean }> {
+/** Stops the run with this id, waiting or at work, and no other. ``cancelled: false``: there was none to stop. */
+export async function cancelVideoGeneration(runId: string | null): Promise<{ cancelled: boolean }> {
   // 10s timeout — the endpoint just sets a flag and returns, no wait.
-  return await postJson<{ cancelled: boolean }>("/api/video/cancel", {}, 10000);
+  return await postJson<{ cancelled: boolean }>("/api/video/cancel", runId ? { runId } : {}, 10000);
 }
 
 export async function getVideoOutputs(): Promise<VideoOutputArtifact[]> {

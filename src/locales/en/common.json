@@ -113,7 +113,8 @@
     "tryAgain": "Try again",
     "dismiss": "Dismiss",
     "copied": "Copied",
-    "copyFailed": "Could not copy"
+    "copyFailed": "Could not copy",
+    "more": "More actions"
   },
   "status": {
     "loading": "Loading…",
@@ -984,7 +985,8 @@
       "enableButton": "Enable",
       "disableButton": "Disable",
       "removeButton": "Remove",
-      "pathLabel": "Folder path"
+      "pathLabel": "Folder path",
+      "customName": "Custom directory"
     },
     "providers": {
       "title": "Remote providers",
@@ -997,7 +999,8 @@
       "apiKeyField": "API key",
       "apiKeyStoredPlaceholder": "•••• stored ••••",
       "apiKeyPlaceholder": "sk-...",
-      "removeButton": "Remove"
+      "removeButton": "Remove",
+      "newName": "New provider"
     },
     "huggingFace": {
       "title": "Hugging Face",
@@ -1160,7 +1163,8 @@
     "alreadyLoaded": "Already loaded",
     "reloadWithSettings": "Reload with these settings",
     "loadedBadge": "Loaded",
-    "alreadyLoadedHint": "This model is loaded with these settings. Change a launch setting to reload it."
+    "alreadyLoadedHint": "This model is loaded with these settings. Change a launch setting to reload it.",
+    "localLibrary": "Local library"
   },
   "launchSettingsKept": {
     "note": "When the model has loaded, these settings are kept for every model you load after it, also after a restart."
@@ -1563,7 +1567,8 @@
   },
   "updater": {
     "noUpdatesMessage": "You're on the latest version of ChaosEngineAI.",
-    "noUpdatesTitle": "No updates"
+    "noUpdatesTitle": "No updates",
+    "silent": "The connection brought nothing for {seconds} s"
   },
   "updateNotice": {
     "offered": "Version {version} is available. You have {current}. You can go on working while it downloads. The app restarts afterwards to install it.",
@@ -1609,27 +1614,32 @@
     "nunchaku": {
       "speedupClaim": "≈3× faster FLUX/SD3.5/Qwen-Image on CUDA",
       "appliesTo": "FLUX.1, SD3.5, Qwen-Image, SANA, PixArt-Σ",
-      "sizeOnDiskLabel": "~50 MB"
+      "sizeOnDiskLabel": "~50 MB",
+      "shortLabel": "SVDQuant 4-bit"
     },
     "sageattention": {
       "speedupClaim": "Stacks with FBCache for ~1.4× extra on DiT pipelines",
       "appliesTo": "Any CUDA DiT image / video pipeline",
-      "sizeOnDiskLabel": "~30 MB"
+      "sizeOnDiskLabel": "~30 MB",
+      "shortLabel": "Fast attention DiT"
     },
     "dflash-mlx": {
       "speedupClaim": "≈1.5-2× tokens/sec on Qwen3.x and DeepSeek chat models",
       "appliesTo": "Apple Silicon — any LLM with a registered draft model",
-      "sizeOnDiskLabel": "~80 MB"
+      "sizeOnDiskLabel": "~80 MB",
+      "shortLabel": "Speculative decoding"
     },
     "dflash-cuda": {
       "speedupClaim": "≈1.5-2× tokens/sec on Qwen3.x and DeepSeek chat models",
       "appliesTo": "CUDA — any LLM with a registered draft model",
-      "sizeOnDiskLabel": "~9 GB (vLLM 0.28+; in WSL2 on Windows)"
+      "sizeOnDiskLabel": "~9 GB (vLLM 0.28+; in WSL2 on Windows)",
+      "shortLabel": "Speculative decoding"
     },
     "triattention": {
       "speedupClaim": "Real-time long Wan video; chat KV compression only on vLLM 0.18 or older",
       "appliesTo": "Wan 2.1 1.3B, long generations with a per-model stats file",
-      "sizeOnDiskLabel": "Several GB with PyTorch (Linux or WSL2 only)"
+      "sizeOnDiskLabel": "Several GB with PyTorch (Linux or WSL2 only)",
+      "shortLabel": "KV compressor"
     }
   },
   "dataNotices": {
@@ -1685,5 +1695,17 @@
     "failed": "This page could not be loaded.",
     "reload": "This page still cannot be loaded. Loading the whole window again may help, but it stops a reply under way, and text you have not sent or saved is lost.",
     "reloadWindow": "Load the window again"
+  },
+  "busyLine": {
+    "connecting": "Connecting...",
+    "loadingModel": "Loading model...",
+    "reloadingSettings": "Reloading model for updated launch settings...",
+    "reloadingVision": "Reloading with Vision on...",
+    "benchmark": "Running benchmark...",
+    "converting": "Converting model...",
+    "savingSettings": "Saving settings...",
+    "restartToApply": "Restarting server to apply changes...",
+    "stopping": "Stopping server...",
+    "restarting": "Restarting server..."
   }
 }

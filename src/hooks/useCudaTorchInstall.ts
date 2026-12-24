@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { useState } from "react";
 
 import { installCudaTorch, type CudaTorchInstallResult } from "../api";
@@ -56,7 +57,7 @@ export function useCudaTorchInstall(options: UseCudaTorchInstallOptions = {}) {
         const tail = (last?.output ?? result.output ?? "").split("\n").slice(-3).join("\n");
         setCudaTorchResult({
           ok: false,
-          message: tail || "pip install failed — see backend logs for details.",
+          message: tail || i18next.t("setup:cudaTorch.failedNoOutput", { defaultValue: "pip install failed — see backend logs for details." }),
           pythonVersion: result.pythonVersion,
           noWheelForPython: result.noWheelForPython,
         });
@@ -81,7 +82,7 @@ export function useCudaTorchInstall(options: UseCudaTorchInstallOptions = {}) {
         output: message,
         indexUrl: null,
         attempts: [
-          { indexUrl: "(request never returned)", ok: false, output: message },
+          { indexUrl: i18next.t("setup:cudaTorch.neverReturned", { defaultValue: "(request never returned)" }), ok: false, output: message },
         ],
         requiresRestart: false,
         pythonExecutable: "",

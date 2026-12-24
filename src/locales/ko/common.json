@@ -113,7 +113,8 @@
     "tryAgain": "다시 시도",
     "dismiss": "닫기",
     "copied": null,
-    "copyFailed": null
+    "copyFailed": null,
+    "more": null
   },
   "status": {
     "loading": "로딩 중…",
@@ -984,7 +985,8 @@
       "enableButton": "활성화",
       "disableButton": "비활성화",
       "removeButton": "제거",
-      "pathLabel": "폴더 경로"
+      "pathLabel": "폴더 경로",
+      "customName": null
     },
     "providers": {
       "title": "원격 공급자",
@@ -997,7 +999,8 @@
       "apiKeyField": "API 키",
       "apiKeyStoredPlaceholder": "•••• 저장됨 ••••",
       "apiKeyPlaceholder": "sk-...",
-      "removeButton": "제거"
+      "removeButton": "제거",
+      "newName": null
     },
     "huggingFace": {
       "title": "Hugging Face",
@@ -1160,7 +1163,8 @@
     "alreadyLoaded": null,
     "reloadWithSettings": null,
     "loadedBadge": null,
-    "alreadyLoadedHint": null
+    "alreadyLoadedHint": null,
+    "localLibrary": null
   },
   "launchSettingsKept": {
     "note": "모델이 로드되면 이 설정이 저장되어 이후에 로드하는 모든 모델에 적용되며, 다시 시작해도 유지됩니다."
@@ -1547,6 +1551,7 @@
     "aria": "메모리: 현재 {used} GB 사용 중, 모델 가중치 {weights} GB, 캐시 {cache} GB, 전체 {total} GB",
     "usedNow": "현재 사용 중 {value} GB",
     "weights": "모델 {value} GB",
+    "weightsWithRuntime": null,
     "cache": "캐시 {value} GB",
     "summary": "{need} GB가 필요합니다. 지금 {free} GB가 비어 있습니다. {label} {limit} GB.",
     "limitMetal": "GPU 한도",
@@ -1558,12 +1563,12 @@
     "inSystemRam": "추가로 {value} GB는 시스템 RAM에 남습니다.",
     "reclaim": "여유 공간에는 이 모델을 불러올 때 현재 불러온 채팅 모델이 비우는 {value} GB가 포함됩니다.",
     "embeddingsInRam": "임베딩 {value} GB는 시스템 RAM에 남습니다(llama.cpp는 항상 CPU에 둡니다).",
-    "expertsInRam": "전문가 {value} GB가 시스템 RAM에서 대기합니다.",
-    "weightsWithRuntime": null
+    "expertsInRam": "전문가 {value} GB가 시스템 RAM에서 대기합니다."
   },
   "updater": {
     "noUpdatesMessage": "ChaosEngineAI가 최신 버전입니다.",
-    "noUpdatesTitle": "업데이트 없음"
+    "noUpdatesTitle": "업데이트 없음",
+    "silent": null
   },
   "updateNotice": {
     "offered": "버전 {version}이(가) 나왔습니다. 현재 버전은 {current}입니다. 다운로드하는 동안 계속 작업할 수 있습니다. 그다음 설치를 위해 앱이 다시 시작됩니다.",
@@ -1609,27 +1614,32 @@
     "nunchaku": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "sageattention": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "dflash-mlx": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "dflash-cuda": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "triattention": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     }
   },
   "dataNotices": {
@@ -1685,5 +1695,17 @@
     "failed": "이 페이지를 불러올 수 없습니다.",
     "reload": "이 페이지를 여전히 불러올 수 없습니다. 창 전체를 다시 불러오면 해결될 수 있지만, 진행 중인 답변이 멈추고 보내거나 저장하지 않은 텍스트는 사라집니다.",
     "reloadWindow": "창 다시 불러오기"
+  },
+  "busyLine": {
+    "connecting": null,
+    "loadingModel": null,
+    "reloadingSettings": null,
+    "reloadingVision": null,
+    "benchmark": null,
+    "converting": null,
+    "savingSettings": null,
+    "restartToApply": null,
+    "stopping": null,
+    "restarting": null
   }
 }

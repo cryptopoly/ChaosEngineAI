@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import type { ChatSession, ChatMessage } from "../../types";
 import { saveFile } from "../../utils/saveFile";
 
@@ -51,7 +52,7 @@ function renderMessageTxt(message: ChatMessage): string {
 
 export function buildMarkdown(session: ChatSession): string {
   const header = [
-    `# ${session.title || "Untitled chat"}`,
+    `# ${session.title || i18next.t("chat:thread.untitled", { defaultValue: "Untitled chat" })}`,
     "",
     `- **Model:** ${session.model || "Unknown"}`,
     `- **Updated:** ${session.updatedAt || ""}`,
@@ -76,7 +77,7 @@ export function buildJson(session: ChatSession): string {
 
 export function buildTxt(session: ChatSession): string {
   const header = [
-    `${session.title || "Untitled chat"}`,
+    `${session.title || i18next.t("chat:thread.untitled", { defaultValue: "Untitled chat" })}`,
     `Model: ${session.model || "Unknown"}`,
     `Updated: ${session.updatedAt || ""}`,
     `Exported: ${stamp()}`,

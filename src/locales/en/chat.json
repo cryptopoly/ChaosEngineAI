@@ -54,7 +54,8 @@
     "input": "Input",
     "result": "Result",
     "startedAt": "started {time}",
-    "polls": "{count, plural, one {# check} other {# checks}}"
+    "polls": "{count, plural, one {# check} other {# checks}}",
+    "outputAlt": "tool output"
   },
   "attachments": {
     "pictureOrDocument": "Attach a picture or a document",
@@ -62,7 +63,8 @@
     "noVision": "{name} is a picture, and this model cannot see pictures. Attach a document, or load a model with vision.",
     "tooLarge": "{name} is too large: a picture can be up to {picture} MB and a document up to {document} MB.",
     "unreadable": "{name} could not be read. Drop it again, or use the paperclip.",
-    "noThread": "A new thread could not be started. Your files are kept and are attached to the next thread you open."
+    "noThread": "A new thread could not be started. Your files are kept and are attached to the next thread you open.",
+    "pictureAlt": "Attachment {n}"
   },
   "composerRefusal": {
     "noText": "Write a message first",
@@ -127,7 +129,10 @@
     },
     "renameThread": "Rename this thread",
     "openChatList": "Show all chats",
-    "cancellingLoad": "Cancelling..."
+    "cancellingLoad": "Cancelling...",
+    "plainText": "Plain text (.txt)",
+    "documentInfo": "{count, plural, one {# chunk} other {# chunks}} · {size} KB",
+    "loadingModel": "Loading {name}... {seconds}s"
   },
   "sidebar": {
     "title": "Chats",
@@ -156,7 +161,12 @@
     "dialogAriaLabel": "Pick a model for the next turn",
     "sendNextVia": "Send next via",
     "oneTurnNote": "Override applies for one turn only.",
-    "noWarmModels": "No other warm models available. Load a second model from Chat > Models to enable quick swaps."
+    "noWarmModels": "No other warm models available. Load a second model from Chat > Models to enable quick swaps.",
+    "next": "Next: {name}",
+    "sendVia": "Send via...",
+    "nextGoesTo": "Next message will go to {name} (one-turn override)",
+    "sendThrough": "Send the next message through a different warm model",
+    "clearToDefault": "Clear override (use thread default)"
   },
   "compare": {
     "latest": "Latest"
@@ -243,7 +253,8 @@
       "delve": "Delve failed",
       "fork": "Fork failed",
       "upload": "Upload failed"
-    }
+    },
+    "untitled": "Untitled chat"
   },
   "chatContent": {
     "noText": "{name} was not attached: it has no text the model could read. It is empty, or a scan (pictures of its pages).",
@@ -332,6 +343,136 @@
         "simulations": "Simulations",
         "tech-demos": "Tech demos",
         "creative-tools": "Creative tools"
+      },
+      "entries": {
+        "2048": {
+          "title": "2048 Game",
+          "summary": "4x4 tile merge. Arrow/swipe, animated slides, undo, high score."
+        },
+        "snake": {
+          "title": "Snake Game",
+          "summary": "Grid snake. Arrow keys + WASD, growing tail, high-score persistence."
+        },
+        "tetris": {
+          "title": "Tetris",
+          "summary": "Full tetromino game. 10x20 well, SRS rotation, next-piece, levels."
+        },
+        "pong": {
+          "title": "Pong (2-player + AI)",
+          "summary": "Two-paddle Pong with AI toggle, spin physics, first to 10."
+        },
+        "flappy": {
+          "title": "Flappy Bird Clone",
+          "summary": "Tap to flap, gravity, scrolling pipes, death animation, high score."
+        },
+        "breakout": {
+          "title": "Breakout / Arkanoid",
+          "summary": "Paddle + ball, brick field, power-ups, 3 lives, particle bursts."
+        },
+        "starfield": {
+          "title": "Interactive Starfield with Spaceship",
+          "summary": "Parallax stars, controllable ship, asteroid dodging, survival score."
+        },
+        "platformer": {
+          "title": "Platformer Level (Mario-style)",
+          "summary": "Jump physics, moving platforms, coins, enemy AI, goal flag."
+        },
+        "game-of-life": {
+          "title": "Conway's Game of Life",
+          "summary": "Cellular automata sandbox. Draw cells, presets, speed control."
+        },
+        "boids": {
+          "title": "Boids Flocking Simulation",
+          "summary": "Separation/alignment/cohesion flock, mouse predator, tunable rules."
+        },
+        "physics-sandbox": {
+          "title": "Physics Sandbox",
+          "summary": "Spawn balls/boxes/springs, gravity + bounciness sliders, drag objects."
+        },
+        "ecosystem": {
+          "title": "Ecosystem / Predator-Prey Simulation",
+          "summary": "Grass/rabbits/foxes, energy + reproduction, live population graph."
+        },
+        "solar-system": {
+          "title": "Solar System / N-body Gravity",
+          "summary": "N-body orbits, click-drag to add bodies, trails, time-warp."
+        },
+        "fluid-sim": {
+          "title": "2D Fluid Simulation",
+          "summary": "Real-time fluid, drag to inject dye + velocity, viscosity sliders."
+        },
+        "ant-colony": {
+          "title": "Ant Colony Pheromone Foraging",
+          "summary": "Ants lay pheromone trails to food, evaporation, shortest path emerges."
+        },
+        "double-pendulum": {
+          "title": "Double Pendulum Chaos",
+          "summary": "Accurate two-link pendulum, fading tip trail, chaos swarm toggle."
+        },
+        "mandelbrot": {
+          "title": "Mandelbrot Set Explorer",
+          "summary": "Zoom/pan fractal, iteration slider, colour schemes, progressive render."
+        },
+        "fireworks": {
+          "title": "Particle Fireworks / Explosion System",
+          "summary": "Click to launch rockets, gravity particles, trails, auto-launch."
+        },
+        "sorting-visualizer": {
+          "title": "Sorting Algorithm Visualizer",
+          "summary": "Animated bars, 6 algorithms, comparison/swap colours, counters."
+        },
+        "maze-pathfinder": {
+          "title": "Procedural Maze Generator + Pathfinder",
+          "summary": "Animated maze gen + A*/BFS solve, pick start/end, counters."
+        },
+        "raycaster": {
+          "title": "Raycaster Pseudo-3D Engine",
+          "summary": "Wolfenstein-style FPS, per-column raycasting, WASD + mini-map."
+        },
+        "generative-art": {
+          "title": "Generative Art Studio",
+          "summary": "Flow-field / recursive trees / kaleidoscope modes, live sliders, export."
+        },
+        "wireframe-3d": {
+          "title": "3D Wireframe Engine",
+          "summary": "No-WebGL 3D: rotation matrices, perspective projection, shape picker."
+        },
+        "spectrum-analyzer": {
+          "title": "Audio Spectrum Analyzer",
+          "summary": "Web Audio FFT, mic or file, bars/scope/radial/spectrogram modes."
+        },
+        "drum-machine": {
+          "title": "Drum Machine / 16-step Sequencer",
+          "summary": "8-track step grid, synthesized sounds, BPM, pattern save/load."
+        },
+        "pixel-art-editor": {
+          "title": "Pixel Art Editor",
+          "summary": "Grid canvas, brush/fill/eyedropper tools, undo/redo, PNG export."
+        },
+        "synth-keyboard": {
+          "title": "Synthesizer Keyboard",
+          "summary": "Playable QWERTY synth, waveform + ADSR + filter, polyphonic."
+        },
+        "whiteboard": {
+          "title": "Whiteboard Sketch App",
+          "summary": "Smoothed freehand pen, shapes, multi-page, undo/redo, PNG export."
+        },
+        "markdown-editor": {
+          "title": "Markdown Editor with Live Preview",
+          "summary": "Split-pane editor, live HTML render, toolbar, export .md/.html."
+        },
+        "palette-generator": {
+          "title": "Color Palette Generator",
+          "summary": "Harmony schemes from a base colour, lockable swatches, CSS/JSON export."
+        },
+        "mind-map": {
+          "title": "Mind Map / Node Editor",
+          "summary": "Create + connect nodes on canvas, edit labels, save/load, export."
+        },
+        "ascii-art": {
+          "title": "ASCII Art Converter",
+          "summary": "Image to ASCII, brightness ramp, width + charset controls, copy/export."
+        }
       }
     },
     "slotPanel": {
@@ -363,7 +504,27 @@
       "title": "Add a title",
       "prompt": "Write a prompt"
     },
-    "layoutLabel": "Layout"
+    "layoutLabel": "Layout",
+    "slot": {
+      "thinkingOff": "Thinking off",
+      "thinking": "Thinking {effort}",
+      "fileDeleted": "File deleted",
+      "loading": "Loading...",
+      "generating": "Generating...",
+      "tokens": "{count} tokens",
+      "effort": {
+        "low": "low",
+        "medium": "medium",
+        "high": "high"
+      }
+    },
+    "validation": {
+      "valid": "Valid",
+      "partial": "Partial",
+      "script-error": "Script error",
+      "blank-render": "Blank render",
+      "no-html": "No HTML"
+    }
   },
   "samplerPanel": {
     "label": "Samplers",
@@ -414,7 +575,9 @@
     "headingTitle": "KV cache for next turn",
     "reloadNote": "Switching reloads the runtime if needed.",
     "memorySaverTitle": "Shrinks the KV cache so long chats fit in less memory. Generation is slower than Native.",
-    "memorySaver": "memory saver"
+    "memorySaver": "memory saver",
+    "notInstallable": "Strategy not currently installable",
+    "unavailable": "unavailable"
   },
   "citations": {
     "sourcesLabel": "Sources:",
@@ -431,7 +594,17 @@
     "finishingStopped": "Finishing the stopped reply"
   },
   "slashCommands": {
-    "menuAriaLabel": "Slash commands"
+    "menuAriaLabel": "Slash commands",
+    "clear": "Clear the draft message and any pending images",
+    "thinkOn": "Use the model's default reasoning behavior",
+    "thinkOff": "Bias the thread toward direct answers (no thinking)",
+    "toolsOn": "Enable agent tools (web search, code, calculator, file reader)",
+    "toolsOff": "Disable agent tools for this thread",
+    "model": "Open the model selector",
+    "cancel": "Stop the current generation",
+    "exportMd": "Export this thread as Markdown",
+    "exportJson": "Export this thread as JSON",
+    "exportTxt": "Export this thread as plain text"
   },
   "compareView": {
     "slot": {
@@ -462,7 +635,15 @@
     "useModel": "Use model",
     "pickNote": "Nothing loads now. Compare loads one model at a time and unloads your chat model first, so each model only shares memory with what stays loaded: image, video and audio models and other apps.",
     "promptLabel": "Prompt to compare",
-    "pickModelHint": "Pick a model above."
+    "pickModelHint": "Pick a model above.",
+    "noCachePreview": "Cache preview unavailable for this model.",
+    "requestFailed": "Request failed",
+    "speculative": "Speculative: {mode}",
+    "draft": "draft {model}",
+    "accepted": "{value} avg accepted",
+    "loadSeconds": "Load {seconds}s",
+    "totalSeconds": "Total {seconds}s",
+    "loadingModel": "Loading model..."
   },
   "voice": {
     "heardNothing": "No speech was heard. Try again closer to the microphone.",
@@ -693,5 +874,20 @@
     "offline": "The backend is not answering, so this message did not reach a model. Send it again when the notice at the top of the page has cleared.",
     "offlineNotStarted": "The backend is not answering, so this message did not reach a model. It could not be restarted: {error}",
     "restartFailed": "API service restart failed: {error}"
+  },
+  "runtimeValue": {
+    "olderTurn": "Unknown (older turn)",
+    "tensorfoldMemory": "TensorFold needs more memory at this window, ran standard MLX",
+    "tensorfoldFailed": "TensorFold could not start, ran standard MLX",
+    "noDraft": "Requested, no compatible draft",
+    "off": "Off",
+    "speculative": "Speculative decoding",
+    "ngram": "N-gram drafts",
+    "ddtreeFellBack": "DDTree requested, fell back to DFlash"
+  },
+  "runtimeWarning": {
+    "noDraft": "{requested} requested, no compatible draft",
+    "ran": "{requested} requested, ran {actual}",
+    "ranStandard": "{requested} requested, ran standard decoding"
   }
 }

@@ -37,7 +37,8 @@
     },
     "terminal": {
       "working": "en cours…",
-      "noOutput": "(aucune sortie capturée)"
+      "noOutput": "(aucune sortie capturée)",
+      "omitted": null
     },
     "attempt": {
       "verifyCuda": "Vérifier torch.cuda.is_available()",
@@ -52,6 +53,8 @@
   },
   "cudaTorch": {
     "installComplete": "Installation terminée — voir le journal{index}",
-    "installFailed": "{count, plural, =0 {Échec de l'installation — voir le journal} one {Échec de l'installation — voir le journal (# tentative)} other {Échec de l'installation — voir le journal (# tentatives)}}"
+    "installFailed": "{count, plural, =0 {Échec de l'installation — voir le journal} one {Échec de l'installation — voir le journal (# tentative)} other {Échec de l'installation — voir le journal (# tentatives)}}",
+    "failedNoOutput": null,
+    "neverReturned": null
   }
 }

@@ -37,7 +37,8 @@
     },
     "terminal": {
       "working": "작업 중…",
-      "noOutput": "(캡처된 출력 없음)"
+      "noOutput": "(캡처된 출력 없음)",
+      "omitted": null
     },
     "attempt": {
       "verifyCuda": "torch.cuda.is_available() 검증",
@@ -52,6 +53,8 @@
   },
   "cudaTorch": {
     "installComplete": "설치 완료 — 로그 확인{index}",
-    "installFailed": "{count, plural, =0 {설치 실패 — 로그 확인} other {설치 실패 — 로그 확인 (# 회 시도)}}"
+    "installFailed": "{count, plural, =0 {설치 실패 — 로그 확인} other {설치 실패 — 로그 확인 (# 회 시도)}}",
+    "failedNoOutput": null,
+    "neverReturned": null
   }
 }

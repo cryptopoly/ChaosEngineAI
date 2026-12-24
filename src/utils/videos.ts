@@ -1,4 +1,5 @@
 import i18next from "i18next";
+import { isRequestTimeout } from "../api/requestErrors";
 import { openingModel } from "./openingModel";
 import type { VideoModelFamily, VideoModelVariant, VideoRuntimeStatus } from "../types";
 
@@ -153,8 +154,8 @@ function isFetchTransportError(message: string): boolean {
  * cap and will re-throw as ``"Request to /api/video/runtime timed out
  * after 30s"`` when the backend is too slow to answer (e.g. first-boot
  * torch import on Windows with a cold disk). */
-function isFetchTimeoutError(message: string): boolean {
-  return /\btimed out after\b/i.test(message);
+function isFetchTimeoutError(error: unknown, message: string): boolean {
+  return isRequestTimeout(error) || /\btimed out after\b/i.test(message);
 }
 
 export function videoRuntimeErrorStatus(error: unknown): VideoRuntimeStatus {
@@ -168,7 +169,7 @@ export function videoRuntimeErrorStatus(error: unknown): VideoRuntimeStatus {
     // importing). Name the specific subsystem so the UI isn't internally
     // contradictory.
     message = i18next.t("studio:runtimeStatus.videoNoAnswer", { defaultValue: "Video runtime did not respond — the backend is likely still loading PyTorch. First boot can take 30–60 seconds on Windows or Linux. This page will retry automatically; use Restart backend if it persists for more than a minute." });
-  } else if (isFetchTimeoutError(rawMessage)) {
+  } else if (isFetchTimeoutError(error, rawMessage)) {
     message = i18next.t("studio:runtimeStatus.videoTimedOut", { defaultValue: "Video runtime probe timed out after 30 seconds — PyTorch is still importing in the backend. On Windows/Linux with a cold disk this can take up to ~60 seconds on first boot. This page will retry automatically; use Restart backend if it persists for more than a minute." });
   } else {
     message = rawMessage || i18next.t("studio:runtimeStatus.videoUnavailable", { defaultValue: "Video runtime unavailable." });

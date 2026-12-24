@@ -66,7 +66,7 @@ import type { DiscoverSort } from "../types/image";
 import type { InputImage } from "../components/InputImagePicker";
 import { runOutOfSight } from "../components/HiddenRun";
 import type { VideoGenerationRunInfo } from "../components/VideoGenerationModal";
-import { trackedFamilyName } from "../utils/busyLabels";
+import { trackedFamilyName, trackedFamilyTexts } from "../utils/busyLabels";
 import { plainRunFailure } from "../utils/runFailure";
 import { loadFailed, loadStarted, type OutputsLoad } from "../utils/outputsLoad";
 import { beginOwnRun, endOwnRun, onWatchedRunEnd } from "../utils/ownRun";
@@ -256,10 +256,7 @@ export function useVideoState(
         {
           id: "latest-tracked",
           name: trackedFamilyName(),
-          provider: "Community",
-          headline: "Tracked video models not in the curated catalog",
-          summary: "Additional video models tracked by ChaosEngineAI",
-          updatedLabel: "Tracked",
+          ...trackedFamilyTexts("video"),
           badges: [],
           defaultVariantId: latestNotInCatalog[0]?.id ?? "",
           variants: latestNotInCatalog,

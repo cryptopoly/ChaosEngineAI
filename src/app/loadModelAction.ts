@@ -2,6 +2,7 @@ import i18next from "i18next";
 import { getWorkspace, loadModel } from "../api";
 import type { LaunchPreferences, LoadModelActionResult, WorkspaceData } from "../types";
 import type { TabRequest } from "../constants";
+import { isRequestTimeout } from "../api/requestErrors";
 import { syncRuntime } from "../utils";
 import type { LoadModelPayload } from "./context";
 import { moeCpuLayersForLoad } from "../components/MoeOffloadField";
@@ -87,7 +88,7 @@ export async function performLoadModel(
       // unavailable, etc.), show it immediately — don't poll for 15 minutes.
       // Only poll when the error looks like a timeout (the load may still be
       // progressing in the background).
-      const isTimeout = /timed?\s*out|timeout|abort/i.test(loadErrorMessage);
+      const isTimeout = isRequestTimeout(loadErr) || /timed?\s*out|timeout|abort/i.test(loadErrorMessage);
       if (isTimeout) {
         for (let attempt = 0; attempt < 450; attempt++) {
           await new Promise((r) => setTimeout(r, 2000));

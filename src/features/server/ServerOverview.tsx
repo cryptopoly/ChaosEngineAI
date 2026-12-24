@@ -6,6 +6,7 @@ import { ActionMenu } from "../../components/ActionMenu";
 import { appConfirmAction } from "../../utils/appConfirm";
 import { ModelLoadingProgress } from "../../components/ModelLoadingProgress";
 import { busyEngineLines } from "../../utils/busyEngine";
+import { busyText } from "../../utils/busyLabels";
 import { ConnectPanel } from "./ConnectPanel";
 import { confirmRestart } from "./restartConfirm";
 import { RecentActivity } from "./RecentActivity";
@@ -104,7 +105,7 @@ export function ServerOverview({
             <p className="mono-text muted-text">{primaryLanUrl}</p>
           )}
           {busyAction ? (
-            <p className="busy-indicator"><span className="busy-dot" />{busyAction}</p>
+            <p className="busy-indicator"><span className="busy-dot" />{busyText(busyAction)}</p>
           ) : null}
           {busyEngineLines(t, activeGenerations).map((line) => (
             <p key={line} className="busy-indicator" role="status"><span className="busy-dot" />{line}</p>
@@ -312,7 +313,7 @@ export function ServerOverview({
         <StatCard
           label={t("serverTab.stat.active", { defaultValue: "Active" })}
           value={warmModels.find((m) => m.active)?.name ?? t("serverTab.stat.none", { defaultValue: "None" })}
-          hint={engineLabel}
+          hint={busyText(engineLabel)}
         />
         <StatCard
           label={t("serverTab.stat.warmPool", { defaultValue: "Warm pool" })}

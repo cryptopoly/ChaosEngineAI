@@ -225,6 +225,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - A reload of the page finds a running picture or clip again, with Cancel, and keeps the prompt, the model and the settings.
 - A picture's expected time is shown only for the kind of computer it was measured on.
 - **Voice**: recordings end by themselves (15 minutes, a voice sample at 30 seconds), and the seed of a spoken clip shows on it, with Use this seed.
+- Error messages, busy lines, slash commands, Compare and the HTML challenge page follow the chosen language too.
 
 ### Removed
 

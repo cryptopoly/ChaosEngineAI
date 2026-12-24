@@ -113,7 +113,8 @@
     "tryAgain": "Erneut versuchen",
     "dismiss": "Schließen",
     "copied": null,
-    "copyFailed": null
+    "copyFailed": null,
+    "more": null
   },
   "status": {
     "loading": "Lädt…",
@@ -984,7 +985,8 @@
       "enableButton": "Aktivieren",
       "disableButton": "Deaktivieren",
       "removeButton": "Entfernen",
-      "pathLabel": "Ordnerpfad"
+      "pathLabel": "Ordnerpfad",
+      "customName": null
     },
     "providers": {
       "title": "Remote-Anbieter",
@@ -997,7 +999,8 @@
       "apiKeyField": "API-Schlüssel",
       "apiKeyStoredPlaceholder": "•••• gespeichert ••••",
       "apiKeyPlaceholder": "sk-...",
-      "removeButton": "Entfernen"
+      "removeButton": "Entfernen",
+      "newName": null
     },
     "huggingFace": {
       "title": "Hugging Face",
@@ -1160,7 +1163,8 @@
     "alreadyLoaded": null,
     "reloadWithSettings": null,
     "loadedBadge": null,
-    "alreadyLoadedHint": null
+    "alreadyLoadedHint": null,
+    "localLibrary": null
   },
   "launchSettingsKept": {
     "note": "Sobald das Modell geladen ist, bleiben diese Einstellungen für jedes Modell erhalten, das du danach lädst, auch nach einem Neustart."
@@ -1547,6 +1551,7 @@
     "aria": "Speicher: {used} GB aktuell belegt, {weights} GB Modellgewichte, {cache} GB Cache, von insgesamt {total} GB",
     "usedNow": "Jetzt belegt {value} GB",
     "weights": "Modell {value} GB",
+    "weightsWithRuntime": null,
     "cache": "Cache {value} GB",
     "summary": "Braucht {need} GB. Jetzt frei: {free} GB. {label}: {limit} GB.",
     "limitMetal": "GPU-Limit",
@@ -1558,12 +1563,12 @@
     "inSystemRam": "Weitere {value} GB bleiben im Arbeitsspeicher.",
     "reclaim": "Frei enthält die {value} GB, die das geladene Chatmodell beim Laden dieses Modells freigibt.",
     "embeddingsInRam": "{value} GB Embeddings bleiben im System-RAM (llama.cpp hält diese immer auf der CPU).",
-    "expertsInRam": "{value} GB Experten warten im System-RAM.",
-    "weightsWithRuntime": null
+    "expertsInRam": "{value} GB Experten warten im System-RAM."
   },
   "updater": {
     "noUpdatesMessage": "Du verwendest die neueste Version von ChaosEngineAI.",
-    "noUpdatesTitle": "Keine Updates"
+    "noUpdatesTitle": "Keine Updates",
+    "silent": null
   },
   "updateNotice": {
     "offered": "Version {version} ist verfügbar. Du hast {current}. Du kannst weiterarbeiten, während sie heruntergeladen wird. Danach startet die App neu, um sie zu installieren.",
@@ -1609,27 +1614,32 @@
     "nunchaku": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "sageattention": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "dflash-mlx": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "dflash-cuda": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "triattention": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     }
   },
   "dataNotices": {
@@ -1685,5 +1695,17 @@
     "failed": "Diese Seite konnte nicht geladen werden.",
     "reload": "Diese Seite lässt sich noch immer nicht laden. Das ganze Fenster neu zu laden kann helfen, bricht aber eine laufende Antwort ab, und nicht gesendeter oder nicht gespeicherter Text geht verloren.",
     "reloadWindow": "Fenster neu laden"
+  },
+  "busyLine": {
+    "connecting": null,
+    "loadingModel": null,
+    "reloadingSettings": null,
+    "reloadingVision": null,
+    "benchmark": null,
+    "converting": null,
+    "savingSettings": null,
+    "restartToApply": null,
+    "stopping": null,
+    "restarting": null
   }
 }

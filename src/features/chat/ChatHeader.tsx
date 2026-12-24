@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -153,7 +154,7 @@ function ExportMenu({ chat }: { chat: ChatSession }) {
               close();
             }}
           >
-            {fmt === "md" ? "Markdown (.md)" : fmt === "json" ? "JSON (.json)" : "Plain text (.txt)"}
+            {fmt === "md" ? "Markdown (.md)" : fmt === "json" ? "JSON (.json)" : i18next.t("chat:header.plainText", { defaultValue: "Plain text (.txt)" })}
           </button>
         ))}
       </div>
@@ -243,7 +244,7 @@ export function ChatHeader({
         {activeChat?.documents && activeChat.documents.length > 0 ? (
           <div className="session-documents">
             {activeChat.documents.map((doc) => (
-              <span key={doc.id} className="session-document-chip" title={`${doc.chunkCount} chunks · ${(doc.sizeBytes / 1024).toFixed(0)} KB`}>
+              <span key={doc.id} className="session-document-chip" title={t("header.documentInfo", { count: doc.chunkCount, size: (doc.sizeBytes / 1024).toFixed(0), defaultValue: "{count, plural, one {# chunk} other {# chunks}} · {size} KB" })}>
                 <DocumentIcon width={14} height={14} /> {doc.originalName}
                 <button
                   type="button"

@@ -1,4 +1,5 @@
 /** A cache strategy's install output, collapsed by default (launch settings). */
+import i18next from "i18next";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -108,7 +109,7 @@ function stepProgress(step: StrategyInstallLogStep, t: TFunction<"runtime">): st
 
 export function formatStrategyInstallOutput(output: string, status: string): string {
   const trimmed = output.trim();
-  if (!trimmed || status !== "success") return trimmed || "(no output)";
+  if (!trimmed || status !== "success") return trimmed || i18next.t("runtime:installTerminal.noOutput", { defaultValue: "(no output)" });
 
   const lines = trimmed.split(/\r?\n/);
   const filtered: string[] = [];
@@ -134,7 +135,7 @@ export function formatStrategyInstallOutput(output: string, status: string): str
     filtered.push(line);
   }
   if (omittedResolverWarning) {
-    filtered.push("[pip resolver warnings omitted; install command exited successfully]");
+    filtered.push(i18next.t("runtime:installTerminal.resolverOmitted", { defaultValue: "[pip resolver warnings omitted; install command exited successfully]" }));
   }
-  return filtered.join("\n").trim() || "(no output)";
+  return filtered.join("\n").trim() || i18next.t("runtime:installTerminal.noOutput", { defaultValue: "(no output)" });
 }

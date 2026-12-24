@@ -12,6 +12,7 @@
  * Extracted from ``api.ts`` as part of the v0.8.0 refactor.
  */
 
+import i18next from "i18next";
 import { apiFetch, deleteJson, fetchJson, postJson } from "./index";
 import type { DeleteDownloadResult, DownloadStatus } from "./index";
 import type {
@@ -155,7 +156,7 @@ export async function fetchVideoOutputBlobUrl(artifactId: string, signal?: Abort
     { method: "GET", signal },
   );
   if (!response.ok) {
-    throw new Error(`Failed to load video (${response.status} ${response.statusText})`);
+    throw new Error(i18next.t("errors:request.videoFailed", { defaultValue: "Failed to load video ({status})", status: `${response.status} ${response.statusText}` }));
   }
   const blob = await response.blob();
   return URL.createObjectURL(blob);
@@ -171,7 +172,7 @@ export async function fetchVideoPosterBlobUrl(artifactId: string): Promise<strin
     { method: "GET" },
   );
   if (!response.ok) {
-    throw new Error(`No poster frame (${response.status} ${response.statusText})`);
+    throw new Error(i18next.t("errors:request.noPoster", { defaultValue: "No poster frame ({status})", status: `${response.status} ${response.statusText}` }));
   }
   const blob = await response.blob();
   return URL.createObjectURL(blob);

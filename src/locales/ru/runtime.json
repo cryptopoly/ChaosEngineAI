@@ -16,6 +16,9 @@
     "aboutTitle": "О Fused Attention",
     "body": "Fused Attention использует оптимизированные ядра внимания, когда выбранный бэкенд их поддерживает. Это может улучшить пропускную способность и уменьшить накладные расходы, но некоторые комбинации модель/бэкенд предпочитают стандартный путь внимания для совместимости."
   },
+  "speculativeNote": {
+    "prose": null
+  },
   "dflash": {
     "tooltip": "DFlash спекулятивное декодирование: генерация в 3-5 раз быстрее. При температуре 0 ответ тот же, что и без него.",
     "label": "DFlash",
@@ -36,7 +39,12 @@
     "ddtreeUnavailable": "Пока недоступно; вместо него работает линейный DFlash.",
     "installLabel": "Установка:",
     "treeBudgetTooltip": "DDTree: древовидное спекулятивное декодирование. 0 — линейный DFlash, >0 — параллельный перебор нескольких путей черновиков для более высокой доли принятия.",
-    "treeBudgetLabel": "Бюджет дерева (DDTree)"
+    "treeBudgetLabel": "Бюджет дерева (DDTree)",
+    "reason": {
+      "llamaCpp": null,
+      "install": null,
+      "noDraft": null
+    }
   },
   "presets": {
     "quality": {
@@ -208,7 +216,16 @@
     "waitingForOutput": "(ожидание вывода)",
     "currentStep": "сейчас: {step}",
     "cancel": null,
-    "cancelling": null
+    "cancelling": null,
+    "noOutput": null,
+    "resolverOmitted": null,
+    "step": {
+      "noInstaller": null,
+      "buildTurbo": null,
+      "installPython": null,
+      "requestFailed": null,
+      "request": null
+    }
   },
   "strategyCard": {
     "turboMissingTooltip": "Требуется бинарный файл llama-server-turbo, который не установлен.",
@@ -253,7 +270,9 @@
     "aboutTitle": "О Vision",
     "body": "Загружает проектор Vision модели, чтобы она могла читать прикреплённые вами изображения. Для текстовых чатов оставьте выключенным: проектор занимает память GPU, поэтому больше частей большой модели может уйти на CPU, а ответы с ним были медленнее на 10–30 %."
   },
-  "speculativeNote": {
-    "prose": null
+  "stopped": {
+    "note": null,
+    "log": null,
+    "hint": null
   }
 }

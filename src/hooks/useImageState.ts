@@ -44,7 +44,7 @@ import { useOwnError } from "./useOwnError";
 import { installSdcpp, useSdcppChanges } from "./useSdcppInstall";
 import { usePromptReminder } from "./usePromptReminder";
 import { plainRunFailure } from "../utils/runFailure";
-import { gpuRestartText, gpuStartLabel, gpuUnreadLabel, loadingModelLabel, trackedFamilyName, unloadingModelLabel } from "../utils/busyLabels";
+import { gpuRestartText, gpuStartLabel, gpuUnreadLabel, loadingModelLabel, trackedFamilyName, trackedFamilyTexts, unloadingModelLabel } from "../utils/busyLabels";
 import { errorText } from "../utils/errorText";
 import {
   flattenImageVariants,
@@ -234,10 +234,7 @@ export function useImageState(
         {
           id: "latest-tracked",
           name: trackedFamilyName(),
-          provider: "Community",
-          headline: "Community and tracked image models",
-          summary: "Additional image models tracked by ChaosEngineAI",
-          updatedLabel: "Tracked",
+          ...trackedFamilyTexts("image"),
           badges: [],
           defaultVariantId: latestNotInCatalog[0]?.id ?? "",
           variants: latestNotInCatalog,

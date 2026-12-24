@@ -6,7 +6,7 @@ export function number(value: number, digits = 1) {
 }
 
 export function sizeLabel(sizeGb: number) {
-  return sizeGb > 0 ? `${number(sizeGb)} GB` : "Unknown";
+  return sizeGb > 0 ? `${number(sizeGb)} GB` : i18next.t("library:size.unknown", { defaultValue: "Unknown" });
 }
 
 export function signedDelta(value: number, digits = 1, suffix = "") {
@@ -152,27 +152,22 @@ export function formatImageLicenseLabel(value?: string | null) {
     .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-export function compactModelSizeLabel(value: string | null | undefined) {
-  if (!value) return "Unknown";
-  return value.replace(/\s+(on disk|weights|download|full repo)$/i, "").trim();
-}
-
 export function imagePrimarySizeLabel(variant: ImageModelVariant) {
   // D-108: before a download, the catalogue's declared size. The sum of every
   // weights file in the Hub repo (``coreWeightsGb``) counts all the versions a
   // repo holds, not the files the download pulls (60.4 GB shown for a 3.9 GB
   // sd.cpp file); the catalogue size was within 10 % of disk on every row.
   if (typeof variant.onDiskGb === "number" && variant.onDiskGb > 0) {
-    return `${sizeLabel(variant.onDiskGb)} on disk`;
+    return i18next.t("library:size.onDisk", { defaultValue: "{size} on disk", size: sizeLabel(variant.onDiskGb) });
   }
   if (typeof variant.sizeGb === "number" && variant.sizeGb > 0) {
-    return `${sizeLabel(variant.sizeGb)} download`;
+    return i18next.t("library:size.download", { defaultValue: "{size} download", size: sizeLabel(variant.sizeGb) });
   }
   if (typeof variant.coreWeightsGb === "number" && variant.coreWeightsGb > 0) {
-    return `${sizeLabel(variant.coreWeightsGb)} weights`;
+    return i18next.t("library:size.weights", { defaultValue: "{size} weights", size: sizeLabel(variant.coreWeightsGb) });
   }
   if (typeof variant.repoSizeGb === "number" && variant.repoSizeGb > 0) {
-    return `${sizeLabel(variant.repoSizeGb)} download`;
+    return i18next.t("library:size.download", { defaultValue: "{size} download", size: sizeLabel(variant.repoSizeGb) });
   }
   return sizeLabel(variant.sizeGb);
 }
@@ -186,7 +181,7 @@ export function imageSecondarySizeLabel(variant: ImageModelVariant) {
     variant.coreWeightsGb > 0 &&
     Math.abs(variant.repoSizeGb - variant.coreWeightsGb) > 0.2
   ) {
-    return `${sizeLabel(variant.repoSizeGb)} full repo`;
+    return i18next.t("library:size.fullRepo", { defaultValue: "{size} full repo", size: sizeLabel(variant.repoSizeGb) });
   }
   return null;
 }
@@ -205,19 +200,19 @@ export function videoPrimarySizeLabel(variant: VideoModelVariant) {
   //      download), so only for rows with no catalogue size.
   //   5. repoSizeGb — total repo size.
   if (typeof variant.ggufFileGb === "number" && variant.ggufFileGb > 0) {
-    return `${sizeLabel(variant.ggufFileGb)} on disk`;
+    return i18next.t("library:size.onDisk", { defaultValue: "{size} on disk", size: sizeLabel(variant.ggufFileGb) });
   }
   if (typeof variant.onDiskGb === "number" && variant.onDiskGb > 0) {
-    return `${sizeLabel(variant.onDiskGb)} on disk`;
+    return i18next.t("library:size.onDisk", { defaultValue: "{size} on disk", size: sizeLabel(variant.onDiskGb) });
   }
   if (typeof variant.sizeGb === "number" && variant.sizeGb > 0) {
-    return `${sizeLabel(variant.sizeGb)} download`;
+    return i18next.t("library:size.download", { defaultValue: "{size} download", size: sizeLabel(variant.sizeGb) });
   }
   if (typeof variant.coreWeightsGb === "number" && variant.coreWeightsGb > 0) {
-    return `${sizeLabel(variant.coreWeightsGb)} weights`;
+    return i18next.t("library:size.weights", { defaultValue: "{size} weights", size: sizeLabel(variant.coreWeightsGb) });
   }
   if (typeof variant.repoSizeGb === "number" && variant.repoSizeGb > 0) {
-    return `${sizeLabel(variant.repoSizeGb)} download`;
+    return i18next.t("library:size.download", { defaultValue: "{size} download", size: sizeLabel(variant.repoSizeGb) });
   }
   return sizeLabel(variant.sizeGb);
 }
@@ -236,7 +231,7 @@ export function videoSecondarySizeLabel(variant: VideoModelVariant) {
     variant.coreWeightsGb > 0 &&
     Math.abs(variant.repoSizeGb - variant.coreWeightsGb) > 0.5
   ) {
-    return `${sizeLabel(variant.repoSizeGb)} full repo`;
+    return i18next.t("library:size.fullRepo", { defaultValue: "{size} full repo", size: sizeLabel(variant.repoSizeGb) });
   }
   return null;
 }

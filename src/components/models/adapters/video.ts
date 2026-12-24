@@ -16,7 +16,6 @@
 import type { DownloadStatus } from "../../../api";
 import type { VideoModelFamily, VideoModelVariant } from "../../../types";
 import {
-  compactModelSizeLabel,
   compactReleaseLabel,
   releaseDateText,
   imageOrVideoVariantPlatformGate,
@@ -28,6 +27,7 @@ import {
   videoDiscoverVariantMatchesQuery,
   videoPrimarySizeLabel,
   videoSecondarySizeLabel,
+  sizeLabel,
   type VideoDeleteRepoKind,
 } from "../../../utils";
 import { acceleratorsForHost, type AcceleratorHost } from "../AcceleratorPills";
@@ -127,7 +127,7 @@ export function videoVariantToEntry(variant: VideoModelVariant, ctx: VideoEntryC
     styleTags: [...variant.styleTags],
     accelerators: acceleratorsForHost(variant, ctx.host),
     sizeGb: videoSizeSortKey(variant),
-    sizeLabel: compactModelSizeLabel(primarySize),
+    sizeLabel: sizeLabel(videoSizeSortKey(variant) ?? 0),
     sizeTitle: [primarySize, secondarySize].filter(Boolean).join(" / ") || null,
     memory: memoryAgreeingWithFit(
       memory ? { label: memory.label, title: memory.title, peakGb: memory.estimatedPeakGb } : null,

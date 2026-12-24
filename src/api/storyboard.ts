@@ -7,7 +7,9 @@
  * Project media needs the bearer token, so files are fetched as blob URLs (`fetchStoryboardFileBlobUrl`).
  */
 
+import i18next from "i18next";
 import { apiFetch, readErrorDetail } from "./index";
+import { requestFailedText, requestTimeoutText } from "./requestErrors";
 import type {
   StoryboardBatchStatus,
   StoryboardColourOverview,
@@ -64,7 +66,7 @@ export function parseRevisionConflict(status: number, body: unknown): Storyboard
   if (!detail || typeof detail !== "object") return null;
   const { message, project } = detail as { message?: unknown; project?: unknown };
   if (!project || typeof project !== "object" || typeof (project as StoryboardProject).revision !== "number") return null;
-  return new StoryboardRevisionConflict(typeof message === "string" ? message : "Revision conflict", project as StoryboardProject);
+  return new StoryboardRevisionConflict(typeof message === "string" ? message : i18next.t("errors:request.revisionConflict", { defaultValue: "Revision conflict" }), project as StoryboardProject);
 }
 
 export async function request<T>(
@@ -85,7 +87,8 @@ export async function request<T>(
     return await readResponse<T>(response);
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {
-      throw new StoryboardApiError(`Request to ${path} timed out after ${Math.round(timeoutMs / 1000)}s`, 0);
+      // The name a timeout is told by: the words are translated.
+      throw Object.assign(new StoryboardApiError(requestTimeoutText(path, timeoutMs), 0), { name: "RequestTimeoutError" });
     }
     throw err;
   } finally {
@@ -111,7 +114,7 @@ async function readResponse<T>(response: Response): Promise<T> {
   const conflict = parseRevisionConflict(response.status, parsed);
   if (conflict) throw conflict;
   throw new StoryboardApiError(
-    await readErrorDetail(response, `Request failed with status ${response.status}`),
+    await readErrorDetail(response, requestFailedText(response.status)),
     response.status,
     errorCodeOf(parsed),
   );
@@ -509,7 +512,7 @@ export async function fetchStoryboardFileBlobUrl(projectId: string, rel: string,
   const path = storyboardFilePath(projectId, rel) + (thumb ? `&thumb=${thumb}` : "");
   const response = await apiFetch(path, { method: "GET" });
   if (!response.ok) {
-    throw new StoryboardApiError(`Failed to load ${rel} (${response.status})`, response.status);
+    throw new StoryboardApiError(i18next.t("errors:request.loadNamed", { defaultValue: "Failed to load {name} ({status})", name: rel, status: String(response.status) }), response.status);
   }
   return URL.createObjectURL(await response.blob());
 }
@@ -525,7 +528,7 @@ export async function fetchStoryboardColourFrame(projectId: string, shotId: stri
   const path = `${base(projectId)}/colour/frame?shot=${encodeURIComponent(shotId)}&which=${which}`;
   const response = await apiFetch(path, { method: "GET" });
   if (!response.ok) {
-    throw new StoryboardApiError(await readErrorDetail(response, `Failed to load the frame (${response.status})`), response.status);
+    throw new StoryboardApiError(await readErrorDetail(response, i18next.t("errors:request.frameFailed", { defaultValue: "Failed to load the frame ({status})", status: String(response.status) })), response.status);
   }
   return URL.createObjectURL(await response.blob());
 }
@@ -547,12 +550,12 @@ export async function getStoryboardPeaks(projectId: string, rel: string, buckets
 export async function fetchStoryboardFileSize(projectId: string, rel: string): Promise<number> {
   const path = storyboardFilePath(projectId, rel);
   const probe = await apiFetch(path, { method: "GET", headers: { Range: "bytes=0-0" } });
-  if (!probe.ok) throw new StoryboardApiError(`Failed to read ${rel} (${probe.status})`, probe.status);
+  if (!probe.ok) throw new StoryboardApiError(i18next.t("errors:request.readNamed", { defaultValue: "Failed to read {name} ({status})", name: rel, status: String(probe.status) }), probe.status);
   const total = /\/(\d+)$/.exec(probe.headers.get("Content-Range") ?? "");
   if (total) return Number(total[1]);
   if (probe.status !== 206) return (await probe.blob()).size;
   const full = await apiFetch(path, { method: "GET" });
-  if (!full.ok) throw new StoryboardApiError(`Failed to read ${rel} (${full.status})`, full.status);
+  if (!full.ok) throw new StoryboardApiError(i18next.t("errors:request.readNamed", { defaultValue: "Failed to read {name} ({status})", name: rel, status: String(full.status) }), full.status);
   return (await full.blob()).size;
 }
 
@@ -580,6 +583,6 @@ export async function installStoryboardSample(name?: string): Promise<Storyboard
 /** The sample's first still as an object URL (revoke it when done). */
 export async function fetchStoryboardSamplePosterUrl(): Promise<string> {
   const response = await apiFetch("/api/storyboard/sample/poster", { method: "GET" });
-  if (!response.ok) throw new StoryboardApiError(`Failed to load the sample picture (${response.status})`, response.status);
+  if (!response.ok) throw new StoryboardApiError(i18next.t("errors:request.sampleFailed", { defaultValue: "Failed to load the sample picture ({status})", status: String(response.status) }), response.status);
   return URL.createObjectURL(await response.blob());
 }

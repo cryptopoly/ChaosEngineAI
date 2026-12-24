@@ -94,9 +94,9 @@ export function KvStrategyChip({
                   {!strategy.available ? (
                     <small
                       className="kv-chip__strategy-flag"
-                      title={strategy.availabilityReason ?? "Strategy not currently installable"}
+                      title={strategy.availabilityReason ?? t("kvChip.notInstallable", { defaultValue: "Strategy not currently installable" })}
                     >
-                      unavailable
+                      {t("kvChip.unavailable", { defaultValue: "unavailable" })}
                     </small>
                   ) : null}
                 </span>

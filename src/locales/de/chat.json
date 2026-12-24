@@ -54,7 +54,8 @@
     "input": "Eingabe",
     "result": "Ergebnis",
     "startedAt": "gestartet {time}",
-    "polls": "{count, plural, one {# Prüfung} other {# Prüfungen}}"
+    "polls": "{count, plural, one {# Prüfung} other {# Prüfungen}}",
+    "outputAlt": null
   },
   "attachments": {
     "pictureOrDocument": "Bild oder Dokument anhängen",
@@ -62,7 +63,8 @@
     "noVision": "{name} ist ein Bild, und dieses Modell kann keine Bilder sehen. Hänge ein Dokument an oder lade ein Modell mit Bildverständnis.",
     "tooLarge": "{name} ist zu groß: Ein Bild darf bis zu {picture} MB und ein Dokument bis zu {document} MB groß sein.",
     "unreadable": "{name} konnte nicht gelesen werden. Lege die Datei erneut ab oder nutze die Büroklammer.",
-    "noThread": "Ein neuer Thread konnte nicht gestartet werden. Deine Dateien bleiben erhalten und werden an den nächsten Thread angehängt, den du öffnest."
+    "noThread": "Ein neuer Thread konnte nicht gestartet werden. Deine Dateien bleiben erhalten und werden an den nächsten Thread angehängt, den du öffnest.",
+    "pictureAlt": null
   },
   "composerRefusal": {
     "noText": "Schreibe zuerst eine Nachricht",
@@ -127,7 +129,10 @@
     },
     "renameThread": null,
     "openChatList": null,
-    "cancellingLoad": "Wird abgebrochen..."
+    "cancellingLoad": "Wird abgebrochen...",
+    "plainText": null,
+    "documentInfo": null,
+    "loadingModel": null
   },
   "sidebar": {
     "title": "Chats",
@@ -156,7 +161,12 @@
     "dialogAriaLabel": "Modell für die nächste Runde auswählen",
     "sendNextVia": "Nächste senden über",
     "oneTurnNote": "Override gilt nur für eine Runde.",
-    "noWarmModels": "Keine weiteren warmen Modelle verfügbar. Lade ein zweites Modell unter Chat > Modelle, um Quick-Swaps zu aktivieren."
+    "noWarmModels": "Keine weiteren warmen Modelle verfügbar. Lade ein zweites Modell unter Chat > Modelle, um Quick-Swaps zu aktivieren.",
+    "next": null,
+    "sendVia": null,
+    "nextGoesTo": null,
+    "sendThrough": null,
+    "clearToDefault": null
   },
   "compare": {
     "latest": "Neueste"
@@ -243,7 +253,8 @@
       "delve": null,
       "fork": null,
       "upload": null
-    }
+    },
+    "untitled": null
   },
   "chatContent": {
     "noText": "{name} wurde nicht angehängt: Die Datei enthält keinen Text, den das Modell lesen könnte. Sie ist leer oder ein Scan (Bilder der Seiten).",
@@ -332,6 +343,136 @@
         "simulations": "Simulationen",
         "tech-demos": "Tech-Demos",
         "creative-tools": "Kreativ-Tools"
+      },
+      "entries": {
+        "2048": {
+          "title": null,
+          "summary": null
+        },
+        "snake": {
+          "title": null,
+          "summary": null
+        },
+        "tetris": {
+          "title": null,
+          "summary": null
+        },
+        "pong": {
+          "title": null,
+          "summary": null
+        },
+        "flappy": {
+          "title": null,
+          "summary": null
+        },
+        "breakout": {
+          "title": null,
+          "summary": null
+        },
+        "starfield": {
+          "title": null,
+          "summary": null
+        },
+        "platformer": {
+          "title": null,
+          "summary": null
+        },
+        "game-of-life": {
+          "title": null,
+          "summary": null
+        },
+        "boids": {
+          "title": null,
+          "summary": null
+        },
+        "physics-sandbox": {
+          "title": null,
+          "summary": null
+        },
+        "ecosystem": {
+          "title": null,
+          "summary": null
+        },
+        "solar-system": {
+          "title": null,
+          "summary": null
+        },
+        "fluid-sim": {
+          "title": null,
+          "summary": null
+        },
+        "ant-colony": {
+          "title": null,
+          "summary": null
+        },
+        "double-pendulum": {
+          "title": null,
+          "summary": null
+        },
+        "mandelbrot": {
+          "title": null,
+          "summary": null
+        },
+        "fireworks": {
+          "title": null,
+          "summary": null
+        },
+        "sorting-visualizer": {
+          "title": null,
+          "summary": null
+        },
+        "maze-pathfinder": {
+          "title": null,
+          "summary": null
+        },
+        "raycaster": {
+          "title": null,
+          "summary": null
+        },
+        "generative-art": {
+          "title": null,
+          "summary": null
+        },
+        "wireframe-3d": {
+          "title": null,
+          "summary": null
+        },
+        "spectrum-analyzer": {
+          "title": null,
+          "summary": null
+        },
+        "drum-machine": {
+          "title": null,
+          "summary": null
+        },
+        "pixel-art-editor": {
+          "title": null,
+          "summary": null
+        },
+        "synth-keyboard": {
+          "title": null,
+          "summary": null
+        },
+        "whiteboard": {
+          "title": null,
+          "summary": null
+        },
+        "markdown-editor": {
+          "title": null,
+          "summary": null
+        },
+        "palette-generator": {
+          "title": null,
+          "summary": null
+        },
+        "mind-map": {
+          "title": null,
+          "summary": null
+        },
+        "ascii-art": {
+          "title": null,
+          "summary": null
+        }
       }
     },
     "slotPanel": {
@@ -363,7 +504,27 @@
       "title": null,
       "prompt": null
     },
-    "layoutLabel": null
+    "layoutLabel": null,
+    "slot": {
+      "thinkingOff": null,
+      "thinking": null,
+      "fileDeleted": null,
+      "loading": null,
+      "generating": null,
+      "tokens": null,
+      "effort": {
+        "low": null,
+        "medium": null,
+        "high": null
+      }
+    },
+    "validation": {
+      "valid": null,
+      "partial": null,
+      "script-error": null,
+      "blank-render": null,
+      "no-html": null
+    }
   },
   "samplerPanel": {
     "label": "Sampler",
@@ -414,7 +575,9 @@
     "headingTitle": "KV-Cache für nächste Runde",
     "reloadNote": "Beim Wechsel wird die Laufzeit bei Bedarf neu geladen.",
     "memorySaverTitle": "Verkleinert den KV-Cache, damit lange Chats in weniger Speicher passen. Die Generierung ist langsamer als bei Nativ.",
-    "memorySaver": "Speicherspar-Modus"
+    "memorySaver": "Speicherspar-Modus",
+    "notInstallable": null,
+    "unavailable": null
   },
   "citations": {
     "sourcesLabel": "Quellen:",
@@ -431,7 +594,17 @@
     "finishingStopped": "Die gestoppte Antwort wird beendet"
   },
   "slashCommands": {
-    "menuAriaLabel": "Slash-Befehle"
+    "menuAriaLabel": "Slash-Befehle",
+    "clear": null,
+    "thinkOn": null,
+    "thinkOff": null,
+    "toolsOn": null,
+    "toolsOff": null,
+    "model": null,
+    "cancel": null,
+    "exportMd": null,
+    "exportJson": null,
+    "exportTxt": null
   },
   "compareView": {
     "slot": {
@@ -462,7 +635,15 @@
     "useModel": "Modell verwenden",
     "pickNote": "Jetzt wird nichts geladen. Der Vergleich lädt ein Modell nach dem anderen und entlädt zuerst dein Chatmodell, daher teilt sich jedes Modell den Speicher nur mit dem, was geladen bleibt: Bild-, Video- und Audiomodelle und andere Apps.",
     "promptLabel": "Prompt zum Vergleichen",
-    "pickModelHint": null
+    "pickModelHint": null,
+    "noCachePreview": null,
+    "requestFailed": null,
+    "speculative": null,
+    "draft": null,
+    "accepted": null,
+    "loadSeconds": null,
+    "totalSeconds": null,
+    "loadingModel": null
   },
   "voice": {
     "heardNothing": "Es wurde keine Sprache erkannt. Versuche es näher am Mikrofon noch einmal.",
@@ -564,6 +745,7 @@
       "deny": "Ablehnen",
       "edit": "Per Chat ändern",
       "frames": "{count} Frames",
+      "length": null,
       "fps": "{fps} fps",
       "steps": "{count} Schritte",
       "variations": "{count} Takes",
@@ -588,8 +770,7 @@
       "shotClip": "Clip: {time}",
       "unknownTime": "Zeit unbekannt",
       "moreShots": "und {count} weitere",
-      "total": "Gesamt",
-      "length": null
+      "total": "Gesamt"
     },
     "job": {
       "declined": "Abgelehnt. Nichts wurde erstellt.",
@@ -693,5 +874,20 @@
     "offline": null,
     "offlineNotStarted": null,
     "restartFailed": null
+  },
+  "runtimeValue": {
+    "olderTurn": null,
+    "tensorfoldMemory": null,
+    "tensorfoldFailed": null,
+    "noDraft": null,
+    "off": null,
+    "speculative": null,
+    "ngram": null,
+    "ddtreeFellBack": null
+  },
+  "runtimeWarning": {
+    "noDraft": null,
+    "ran": null,
+    "ranStandard": null
   }
 }

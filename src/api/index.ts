@@ -1,6 +1,8 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import i18next from "i18next";
 import { backendErrorText } from "../utils/backendErrors";
 import { memoryRefusalText } from "../utils/memoryRefusal";
+import { RequestCancelledError, RequestTimeoutError, requestCancelledText, requestFailedText, requestTimeoutText } from "./requestErrors";
 import { friendlyValidationDetail } from "./validationErrors";
 import type {
   PreviewMetrics,
@@ -221,13 +223,13 @@ export async function fetchJson<T>(
   try {
     const response = await apiFetch(path, { signal: controller.signal, headers }, options);
     if (!response.ok) {
-      const detail = await readErrorDetail(response, `Request failed with status ${response.status}`);
+      const detail = await readErrorDetail(response, requestFailedText(response.status));
       throw new Error(detail);
     }
     return (await response.json()) as T;
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {
-      throw new Error(`Request to ${path} timed out after ${Math.round(timeoutMs / 1000)}s`);
+      throw new RequestTimeoutError(requestTimeoutText(path, timeoutMs));
     }
     throw err;
   } finally {
@@ -279,13 +281,13 @@ async function sendJson<T>(method: "POST" | "PATCH" | "DELETE", path: string, bo
   } catch (err) {
     if (timer) clearTimeout(timer);
     if (err instanceof DOMException && err.name === "AbortError") {
-      if (externalSignal?.aborted) throw new Error("Request cancelled");
-      if (timer) throw new Error(`Request to ${path} timed out after ${Math.round((timeoutMs ?? 0) / 1000)}s`);
+      if (externalSignal?.aborted) throw new RequestCancelledError(requestCancelledText());
+      if (timer) throw new RequestTimeoutError(requestTimeoutText(path, timeoutMs ?? 0));
     }
     throw err;
   }
   if (!response.ok) {
-    const detail = await readErrorDetail(response, `Request failed with status ${response.status}`);
+    const detail = await readErrorDetail(response, requestFailedText(response.status));
     throw new Error(detail);
   }
   if (timer) clearTimeout(timer);
@@ -457,7 +459,7 @@ export async function getCachePreview(options: {
       qualityPercent: 0,
       diskSizeGb: 0,
       archSource: "estimate",
-      summary: "Cache preview unavailable \u2014 connect the backend to calculate machine-specific estimates.",
+      summary: i18next.t("errors:request.cachePreview", { defaultValue: "Cache preview unavailable \u2014 connect the backend to calculate machine-specific estimates." }),
     };
   }
 }

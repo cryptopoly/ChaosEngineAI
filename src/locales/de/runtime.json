@@ -16,6 +16,9 @@
     "aboutTitle": "Über Fused Attention",
     "body": "Fused Attention nutzt optimierte Attention-Kernels, wenn das gewählte Backend sie unterstützt. Es kann den Durchsatz verbessern und Overhead reduzieren, aber manche Modell-/Backend-Kombinationen bevorzugen aus Kompatibilitätsgründen den Standard-Attention-Pfad."
   },
+  "speculativeNote": {
+    "prose": null
+  },
   "dflash": {
     "tooltip": "DFlash spekulatives Decodieren: 3-5× schnellere Generierung. Bei Temperatur 0 ist die Antwort dieselbe wie ohne.",
     "label": "DFlash",
@@ -36,7 +39,12 @@
     "ddtreeUnavailable": "Noch nicht verfügbar; stattdessen läuft lineares DFlash.",
     "installLabel": "Installation:",
     "treeBudgetTooltip": "DDTree: baumbasierte spekulative Decodierung. 0 = lineares DFlash, >0 = mehrere Draft-Pfade parallel erkunden, für höhere Akzeptanzraten.",
-    "treeBudgetLabel": "Baum-Budget (DDTree)"
+    "treeBudgetLabel": "Baum-Budget (DDTree)",
+    "reason": {
+      "llamaCpp": null,
+      "install": null,
+      "noDraft": null
+    }
   },
   "presets": {
     "quality": {
@@ -208,7 +216,16 @@
     "waitingForOutput": "(warte auf Ausgabe)",
     "currentStep": "jetzt: {step}",
     "cancel": null,
-    "cancelling": null
+    "cancelling": null,
+    "noOutput": null,
+    "resolverOmitted": null,
+    "step": {
+      "noInstaller": null,
+      "buildTurbo": null,
+      "installPython": null,
+      "requestFailed": null,
+      "request": null
+    }
   },
   "strategyCard": {
     "turboMissingTooltip": "Benötigt die Binärdatei llama-server-turbo, die nicht installiert ist.",
@@ -253,7 +270,9 @@
     "aboutTitle": "Über Vision",
     "body": "Lädt den Vision-Projektor des Modells, damit es Bilder lesen kann, die du anhängst. Lass es bei reinen Textchats aus: Der Projektor belegt GPU-Speicher, daher läuft mehr von einem großen Modell auf der CPU, und die Antworten waren damit 10 bis 30 % langsamer."
   },
-  "speculativeNote": {
-    "prose": null
+  "stopped": {
+    "note": null,
+    "log": null,
+    "hint": null
   }
 }

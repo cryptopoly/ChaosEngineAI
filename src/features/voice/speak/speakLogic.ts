@@ -1,5 +1,6 @@
 /** Pure rules for the Speak and Voices screens: which model runs, whether the style box is usable. */
 
+import i18next from "i18next";
 import type { VoiceEntry, VoiceErrorAction, VoiceModelRow, VoiceSliderRange } from "../../../types";
 
 export const DESIGN_VOICE_ID = "design";
@@ -301,7 +302,7 @@ export function usesOf(
  * runtime): the quick voice's name, the preset speaker ("qwen3:Ryan" is "Ryan", "orpheus:tara" is "Tara"),
  * "Turbo", "Chatterbox", or "Cloned voice".
  */
-export function chatVoiceName(id: string, quick: { id: string; name: string }[] = [], cloneLabel = "Cloned voice"): string {
+export function chatVoiceName(id: string, quick: { id: string; name: string }[] = [], cloneLabel = i18next.t("studio:voice.voices.kindClone", { defaultValue: "Cloned voice" })): string {
   const known = quick.find((v) => v.id === id);
   if (known) return known.name;
   if (id.startsWith("clone:")) return cloneLabel;

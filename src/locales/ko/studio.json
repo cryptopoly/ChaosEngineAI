@@ -717,6 +717,14 @@
     "gated": {
       "refused": "{name}은(는) Hugging Face에서 접근이 제한되어 있습니다. 계정 또는 토큰이 아직 승인되지 않았습니다. Hugging Face를 열어 접근을 요청하거나 수락하고, 환경설정에 읽기 권한이 있는 토큰을 추가한 다음 다시 시도하세요.",
       "thisModel": "이 모델"
+    },
+    "trackedFamily": {
+      "provider": null,
+      "imageHeadline": null,
+      "videoHeadline": null,
+      "imageSummary": null,
+      "videoSummary": null,
+      "updated": null
     }
   },
   "voice": {
@@ -1483,6 +1491,12 @@
       "confirm-permission": "허락 확인",
       "add-hf-token": "Hugging Face 토큰 추가",
       "retry": "다시 시도"
+    },
+    "wav": {
+      "notWav": null,
+      "mono16": null,
+      "noAudio": null,
+      "rates": null
     }
   },
   "residentChatModelNote": "로드된 채팅 모델이 이 메모리의 약 {gb} GB를 차지하며, 언로드하면 해제됩니다.",
@@ -1490,7 +1504,8 @@
   "mediaStudioBoosters": {
     "title": "성능 부스터",
     "forModel": "{model}용",
-    "selectedModelFallback": "선택한 모델"
+    "selectedModelFallback": "선택한 모델",
+    "failed": null
   },
   "torchUpgradePill": {
     "attempt": {

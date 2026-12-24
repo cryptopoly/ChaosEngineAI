@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -256,7 +257,7 @@ function filterPipNoise(output: string): string {
   // (version resolved, Successfully installed …, any error stack).
   if (filtered.length > 80) {
     const kept = filtered.slice(-80);
-    return `... (${filtered.length - 80} earlier lines omitted)\n${kept.join("\n")}`;
+    return `${i18next.t("setup:installLog.terminal.omitted", { defaultValue: "... ({count, plural, one {# earlier line} other {# earlier lines}} omitted)", count: filtered.length - 80 })}\n${kept.join("\n")}`;
   }
   return filtered.join("\n");
 }

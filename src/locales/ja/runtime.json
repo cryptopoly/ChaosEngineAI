@@ -16,6 +16,9 @@
     "aboutTitle": "融合アテンションについて",
     "body": "融合アテンションは、選択したバックエンドが対応している場合に最適化されたアテンションカーネルを使用します。スループットを向上させオーバーヘッドを削減できますが、互換性のため標準アテンションパスを好むモデル/バックエンドの組み合わせもあります。"
   },
+  "speculativeNote": {
+    "prose": null
+  },
   "dflash": {
     "tooltip": "DFlash 投機的デコーディング:3-5 倍高速な生成。温度 0 では、使わない場合と同じ返答になります。",
     "label": "DFlash",
@@ -36,7 +39,12 @@
     "ddtreeUnavailable": "まだ利用できません。代わりに通常の（線形）DFlash が実行されます。",
     "installLabel": "インストール:",
     "treeBudgetTooltip": "DDTree: ツリー型の投機的デコーディング。0 = 線形 DFlash、0 より大きい値 = 複数のドラフト経路を並列に探索して受理率を高めます。",
-    "treeBudgetLabel": "ツリー予算（DDTree）"
+    "treeBudgetLabel": "ツリー予算（DDTree）",
+    "reason": {
+      "llamaCpp": null,
+      "install": null,
+      "noDraft": null
+    }
   },
   "presets": {
     "quality": {
@@ -208,7 +216,16 @@
     "waitingForOutput": "(出力を待機中)",
     "currentStep": "いま: {step}",
     "cancel": null,
-    "cancelling": null
+    "cancelling": null,
+    "noOutput": null,
+    "resolverOmitted": null,
+    "step": {
+      "noInstaller": null,
+      "buildTurbo": null,
+      "installPython": null,
+      "requestFailed": null,
+      "request": null
+    }
   },
   "strategyCard": {
     "turboMissingTooltip": "llama-server-turbo バイナリが必要ですが、インストールされていません。",
@@ -253,7 +270,9 @@
     "aboutTitle": "ビジョンについて",
     "body": "モデルのビジョンプロジェクターを読み込み、添付した画像を読めるようにします。テキストのチャットではオフにしてください。プロジェクターが GPU メモリを使うため、大きなモデルの多くの部分が CPU で動くことがあり、読み込んだ状態では返信が 10〜30 % 遅くなりました。"
   },
-  "speculativeNote": {
-    "prose": null
+  "stopped": {
+    "note": null,
+    "log": null,
+    "hint": null
   }
 }

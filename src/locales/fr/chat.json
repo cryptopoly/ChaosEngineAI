@@ -54,7 +54,8 @@
     "input": "Entrée",
     "result": "Résultat",
     "startedAt": "démarré à {time}",
-    "polls": "{count, plural, one {# vérification} other {# vérifications}}"
+    "polls": "{count, plural, one {# vérification} other {# vérifications}}",
+    "outputAlt": null
   },
   "attachments": {
     "pictureOrDocument": "Joindre une image ou un document",
@@ -62,7 +63,8 @@
     "noVision": "{name} est une image, et ce modèle ne voit pas les images. Joignez un document ou chargez un modèle avec vision.",
     "tooLarge": "{name} est trop volumineux : une image peut faire jusqu’à {picture} Mo et un document jusqu’à {document} Mo.",
     "unreadable": "Impossible de lire {name}. Déposez-le à nouveau ou utilisez le trombone.",
-    "noThread": "Impossible de démarrer un nouveau fil. Vos fichiers sont conservés et seront joints au prochain fil que vous ouvrirez."
+    "noThread": "Impossible de démarrer un nouveau fil. Vos fichiers sont conservés et seront joints au prochain fil que vous ouvrirez.",
+    "pictureAlt": null
   },
   "composerRefusal": {
     "noText": "Écrivez d’abord un message",
@@ -127,7 +129,10 @@
     },
     "renameThread": null,
     "openChatList": null,
-    "cancellingLoad": "Annulation..."
+    "cancellingLoad": "Annulation...",
+    "plainText": null,
+    "documentInfo": null,
+    "loadingModel": null
   },
   "sidebar": {
     "title": "Discussions",
@@ -156,7 +161,12 @@
     "dialogAriaLabel": "Choisir un modèle pour le prochain tour",
     "sendNextVia": "Envoyer le suivant via",
     "oneTurnNote": "La surcharge ne s'applique que pour un seul tour.",
-    "noWarmModels": "Pas d'autres modèles chauds disponibles. Chargez un deuxième modèle depuis Discussion > Modèles pour activer les permutations rapides."
+    "noWarmModels": "Pas d'autres modèles chauds disponibles. Chargez un deuxième modèle depuis Discussion > Modèles pour activer les permutations rapides.",
+    "next": null,
+    "sendVia": null,
+    "nextGoesTo": null,
+    "sendThrough": null,
+    "clearToDefault": null
   },
   "compare": {
     "latest": "Derniers"
@@ -243,7 +253,8 @@
       "delve": null,
       "fork": null,
       "upload": null
-    }
+    },
+    "untitled": null
   },
   "chatContent": {
     "noText": "{name} n’a pas été joint : il ne contient aucun texte que le modèle puisse lire. Il est vide, ou c’est un scan (des images de ses pages).",
@@ -332,6 +343,136 @@
         "simulations": "Simulations",
         "tech-demos": "Démos techniques",
         "creative-tools": "Outils créatifs"
+      },
+      "entries": {
+        "2048": {
+          "title": null,
+          "summary": null
+        },
+        "snake": {
+          "title": null,
+          "summary": null
+        },
+        "tetris": {
+          "title": null,
+          "summary": null
+        },
+        "pong": {
+          "title": null,
+          "summary": null
+        },
+        "flappy": {
+          "title": null,
+          "summary": null
+        },
+        "breakout": {
+          "title": null,
+          "summary": null
+        },
+        "starfield": {
+          "title": null,
+          "summary": null
+        },
+        "platformer": {
+          "title": null,
+          "summary": null
+        },
+        "game-of-life": {
+          "title": null,
+          "summary": null
+        },
+        "boids": {
+          "title": null,
+          "summary": null
+        },
+        "physics-sandbox": {
+          "title": null,
+          "summary": null
+        },
+        "ecosystem": {
+          "title": null,
+          "summary": null
+        },
+        "solar-system": {
+          "title": null,
+          "summary": null
+        },
+        "fluid-sim": {
+          "title": null,
+          "summary": null
+        },
+        "ant-colony": {
+          "title": null,
+          "summary": null
+        },
+        "double-pendulum": {
+          "title": null,
+          "summary": null
+        },
+        "mandelbrot": {
+          "title": null,
+          "summary": null
+        },
+        "fireworks": {
+          "title": null,
+          "summary": null
+        },
+        "sorting-visualizer": {
+          "title": null,
+          "summary": null
+        },
+        "maze-pathfinder": {
+          "title": null,
+          "summary": null
+        },
+        "raycaster": {
+          "title": null,
+          "summary": null
+        },
+        "generative-art": {
+          "title": null,
+          "summary": null
+        },
+        "wireframe-3d": {
+          "title": null,
+          "summary": null
+        },
+        "spectrum-analyzer": {
+          "title": null,
+          "summary": null
+        },
+        "drum-machine": {
+          "title": null,
+          "summary": null
+        },
+        "pixel-art-editor": {
+          "title": null,
+          "summary": null
+        },
+        "synth-keyboard": {
+          "title": null,
+          "summary": null
+        },
+        "whiteboard": {
+          "title": null,
+          "summary": null
+        },
+        "markdown-editor": {
+          "title": null,
+          "summary": null
+        },
+        "palette-generator": {
+          "title": null,
+          "summary": null
+        },
+        "mind-map": {
+          "title": null,
+          "summary": null
+        },
+        "ascii-art": {
+          "title": null,
+          "summary": null
+        }
       }
     },
     "slotPanel": {
@@ -363,7 +504,27 @@
       "title": null,
       "prompt": null
     },
-    "layoutLabel": null
+    "layoutLabel": null,
+    "slot": {
+      "thinkingOff": null,
+      "thinking": null,
+      "fileDeleted": null,
+      "loading": null,
+      "generating": null,
+      "tokens": null,
+      "effort": {
+        "low": null,
+        "medium": null,
+        "high": null
+      }
+    },
+    "validation": {
+      "valid": null,
+      "partial": null,
+      "script-error": null,
+      "blank-render": null,
+      "no-html": null
+    }
   },
   "samplerPanel": {
     "label": "Échantillonneurs",
@@ -414,7 +575,9 @@
     "headingTitle": "Cache KV pour le prochain tour",
     "reloadNote": "Le basculement recharge le runtime si nécessaire.",
     "memorySaverTitle": "Réduit le cache KV pour que les longues conversations tiennent dans moins de mémoire. La génération est plus lente qu'avec Natif.",
-    "memorySaver": "économiseur de mémoire"
+    "memorySaver": "économiseur de mémoire",
+    "notInstallable": null,
+    "unavailable": null
   },
   "citations": {
     "sourcesLabel": "Sources :",
@@ -431,7 +594,17 @@
     "finishingStopped": "Fin de la réponse arrêtée"
   },
   "slashCommands": {
-    "menuAriaLabel": "Commandes slash"
+    "menuAriaLabel": "Commandes slash",
+    "clear": null,
+    "thinkOn": null,
+    "thinkOff": null,
+    "toolsOn": null,
+    "toolsOff": null,
+    "model": null,
+    "cancel": null,
+    "exportMd": null,
+    "exportJson": null,
+    "exportTxt": null
   },
   "compareView": {
     "slot": {
@@ -462,7 +635,15 @@
     "useModel": "Utiliser ce modèle",
     "pickNote": "Rien ne se charge maintenant. La comparaison charge un modèle à la fois et décharge d'abord votre modèle de chat : chaque modèle ne partage la mémoire qu'avec ce qui reste chargé, les modèles d'image, de vidéo et d'audio et les autres apps.",
     "promptLabel": "Prompt à comparer",
-    "pickModelHint": null
+    "pickModelHint": null,
+    "noCachePreview": null,
+    "requestFailed": null,
+    "speculative": null,
+    "draft": null,
+    "accepted": null,
+    "loadSeconds": null,
+    "totalSeconds": null,
+    "loadingModel": null
   },
   "voice": {
     "heardNothing": "Aucune parole détectée. Réessayez plus près du micro.",
@@ -564,6 +745,7 @@
       "deny": "Refuser",
       "edit": "Modifier par la discussion",
       "frames": "{count} images",
+      "length": null,
       "fps": "{fps} fps",
       "steps": "{count} étapes",
       "variations": "{count} prises",
@@ -588,8 +770,7 @@
       "shotClip": "clip : {time}",
       "unknownTime": "durée inconnue",
       "moreShots": "et {count} de plus",
-      "total": "Total",
-      "length": null
+      "total": "Total"
     },
     "job": {
       "declined": "Refusé. Rien n'a été généré.",
@@ -693,5 +874,20 @@
     "offline": null,
     "offlineNotStarted": null,
     "restartFailed": null
+  },
+  "runtimeValue": {
+    "olderTurn": null,
+    "tensorfoldMemory": null,
+    "tensorfoldFailed": null,
+    "noDraft": null,
+    "off": null,
+    "speculative": null,
+    "ngram": null,
+    "ddtreeFellBack": null
+  },
+  "runtimeWarning": {
+    "noDraft": null,
+    "ran": null,
+    "ranStandard": null
   }
 }

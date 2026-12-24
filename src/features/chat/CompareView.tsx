@@ -31,6 +31,7 @@ import {
   resolvedSpeculativeMode,
   tensorfoldFellBack,
   runtimeOutcomeWarning,
+  runtimeValueText,
 } from "./runtimeDetails";
 import { newStickyScroll, stickToBottom, updateStickyScroll, type StickyScroll } from "../../utils/stickyScroll";
 import { composerEnterKey } from "./ChatComposer";
@@ -330,7 +331,7 @@ export function useLaunchPreview(option: ChatModelOption | null, settings: Launc
         bits: settings.cacheBits,
         fp16Layers: settings.fp16Layers,
         contextTokens: settings.contextTokens,
-        summary: option ? "Cache preview unavailable for this model." : "",
+        summary: option ? i18next.t("chat:compareView.noCachePreview", { defaultValue: "Cache preview unavailable for this model." }) : "",
       });
       return;
     }
@@ -593,7 +594,7 @@ export function CompareView({
       });
 
       if (!response.ok) {
-        const error = await readErrorDetail(response, "Request failed");
+        const error = await readErrorDetail(response, t("compareView.requestFailed", { defaultValue: "Request failed" }));
         const firstSlot = slots[0]?.id ?? "a";
         setModelStates((current) => ({
           ...current,
@@ -716,12 +717,12 @@ export function CompareView({
       && !tensorfoldFellBack(metrics?.runtimeNote);
     const speculativeSummary = speculativeActive
       ? [
-          `Speculative: ${actualSpeculativeMode}`,
-          draftModel ? `draft ${draftModel}` : null,
-          metrics?.dflashAcceptanceRate != null ? `${number(metrics.dflashAcceptanceRate)} avg accepted` : null,
+          t("compareView.speculative", { mode: runtimeValueText(actualSpeculativeMode), defaultValue: "Speculative: {mode}" }),
+          draftModel ? t("compareView.draft", { model: draftModel, defaultValue: "draft {model}" }) : null,
+          metrics?.dflashAcceptanceRate != null ? t("compareView.accepted", { value: number(metrics.dflashAcceptanceRate), defaultValue: "{value} avg accepted" }) : null,
         ].filter(Boolean).join(" · ")
       : requestedSpecMode && requestedSpecMode !== "Off" && runtimeWarning
-        ? `Speculative: ${requestedSpecMode}`
+        ? t("compareView.speculative", { mode: runtimeValueText(requestedSpecMode), defaultValue: "Speculative: {mode}" })
         : null;
     const showLatestButton = !atBottom && (
       Boolean(modelState.text)
@@ -762,8 +763,8 @@ export function CompareView({
           ) : null}
           {modelState.loadSeconds > 0 ? (
             <p className="muted-text" style={{ fontSize: 11, margin: "0 0 8px" }}>
-              Load {number(modelState.loadSeconds)}s
-              {modelState.totalSeconds > 0 ? ` · Total ${number(modelState.totalSeconds)}s` : ""}
+              {t("compareView.loadSeconds", { seconds: number(modelState.loadSeconds), defaultValue: "Load {seconds}s" })}
+              {modelState.totalSeconds > 0 ? ` · ${t("compareView.totalSeconds", { seconds: number(modelState.totalSeconds), defaultValue: "Total {seconds}s" })}` : ""}
             </p>
           ) : null}
           {runtimeWarning ? (
@@ -789,7 +790,7 @@ export function CompareView({
               <RichMarkdown>{modelState.text}</RichMarkdown>
             </div>
           ) : modelState.loading ? (
-            <p className="muted-text" style={{ fontSize: 13 }}>{modelState.loadingMessage ?? "Loading model..."}</p>
+            <p className="muted-text" style={{ fontSize: 13 }}>{modelState.loadingMessage ?? t("compareView.loadingModel", { defaultValue: "Loading model..." })}</p>
           ) : busy ? (
             <p className="muted-text" style={{ fontSize: 13 }}>{waitingLabel}</p>
           ) : !option ? (

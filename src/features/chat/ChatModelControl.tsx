@@ -2,6 +2,7 @@ import i18next from "i18next";
 import { useTranslation } from "react-i18next";
 import type { ChatSession, ModelCapabilities, ModelLoadingState, WarmModel } from "../../types";
 import { MidThreadSwapMenu } from "./MidThreadSwapMenu";
+import { busyText } from "../../utils/busyLabels";
 import { cacheLabel, contextLabel } from "../../components/launchSettingsSummary";
 import { useComposerPopover } from "./composerPopover";
 import type { LoadModelRequest } from "./turnPayload";
@@ -204,13 +205,13 @@ export function ChatModelControl({
             ) : serverLoading ? (
               <div className="badge accent chat-loading-pill">
                 <span className="busy-dot" />
-                Loading {serverLoading.modelName}... {serverLoading.elapsedSeconds}s
+                {t("header.loadingModel", { name: serverLoading.modelName, seconds: String(serverLoading.elapsedSeconds), defaultValue: "Loading {name}... {seconds}s" })}
                 {serverLoading.progressPhase ? ` (${serverLoading.progressPhase})` : ""}
               </div>
             ) : modelBusyLabel ? (
               <div className="badge accent chat-loading-pill">
                 <span className="busy-dot" />
-                {modelBusyLabel}
+                {busyText(modelBusyLabel)}
               </div>
             ) : activeChat?.modelRef ? (
               <span className="badge muted">{t("composer.model.notLoaded", { defaultValue: "Not loaded" })}</span>

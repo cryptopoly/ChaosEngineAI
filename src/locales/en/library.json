@@ -559,5 +559,24 @@
     "updatedThisMonth": "Updated this month",
     "trackedLatest": "Tracked latest",
     "released": "Released {date}"
+  },
+  "size": {
+    "unknown": "Unknown",
+    "onDisk": "{size} on disk",
+    "download": "{size} download",
+    "weights": "{size} weights",
+    "withCompanions": "{size} GB model + companions",
+    "fullRepo": "{size} full repo",
+    "peak": "~{size} peak"
+  },
+  "sourceKind": {
+    "file": "File",
+    "directory": "Directory",
+    "hfCache": "HF cache"
+  },
+  "familyDetail": {
+    "params": "{n}B params",
+    "memory": "~{n} GB RAM",
+    "context": "{n} context"
   }
 }

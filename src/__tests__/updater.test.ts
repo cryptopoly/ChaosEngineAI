@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ check: vi.fn(), message: vi.fn(), relaunch: vi.fn(), confirmRestart: vi.fn() }));
@@ -193,9 +194,12 @@ describe("the download", () => {
       update.chunk(10); // slow, but alive
       await vi.advanceTimersByTimeAsync(80_000);
       expect(updater.updateState.get()).toMatchObject({ step: "downloading", percent: 10 });
+      // In a language whose words say nothing of a connection it is told by its name.
+      const words = vi.spyOn(i18next, "t").mockReturnValue("Nichts kam an" as never);
       await vi.advanceTimersByTimeAsync(10_000);
       await download;
-      expect(updater.updateState.get()).toMatchObject({ step: "failed", at: "download", offline: true });
+      words.mockRestore();
+      expect(updater.updateState.get()).toMatchObject({ step: "failed", at: "download", offline: true, raw: "Nichts kam an" });
       update.chunk(10);
       update.finish();
       await vi.advanceTimersByTimeAsync(0);

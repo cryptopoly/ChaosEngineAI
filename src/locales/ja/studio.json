@@ -717,6 +717,14 @@
     "gated": {
       "refused": "{name} は Hugging Face でゲート付きです。お使いのアカウントまたはトークンはまだ承認されていません。Hugging Face を開いてアクセスを申請または承諾し、設定に読み取り権限のあるトークンを追加してから、もう一度お試しください。",
       "thisModel": "このモデル"
+    },
+    "trackedFamily": {
+      "provider": null,
+      "imageHeadline": null,
+      "videoHeadline": null,
+      "imageSummary": null,
+      "videoSummary": null,
+      "updated": null
     }
   },
   "voice": {
@@ -1483,6 +1491,12 @@
       "confirm-permission": "許可を確認",
       "add-hf-token": "Hugging Face トークンを追加",
       "retry": "再試行"
+    },
+    "wav": {
+      "notWav": null,
+      "mono16": null,
+      "noAudio": null,
+      "rates": null
     }
   },
   "residentChatModelNote": "読み込み済みのチャットモデルがこのメモリのうち約 {gb} GB を使用しています。アンロードするとその分が解放されます。",
@@ -1490,7 +1504,8 @@
   "mediaStudioBoosters": {
     "title": "パフォーマンス向上機能",
     "forModel": "{model} 向け",
-    "selectedModelFallback": "選択中のモデル"
+    "selectedModelFallback": "選択中のモデル",
+    "failed": null
   },
   "torchUpgradePill": {
     "attempt": {

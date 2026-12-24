@@ -1,4 +1,5 @@
 import { useState } from "react";
+import i18next from "i18next";
 import { useTranslation } from "react-i18next";
 import type { JobProgress, ToolCallInfo, ToolRenderAs } from "../types";
 import { formatClock, formatDuration, formatFullTime, isValidTime, liveElapsedSeconds, useNow } from "../utils/chatTime";
@@ -80,7 +81,7 @@ function renderStructuredOutput(toolCall: ToolCallInfo): React.ReactNode {
     return (
       <img
         src={data.src as string}
-        alt={typeof data.alt === "string" ? (data.alt as string) : "tool output"}
+        alt={typeof data.alt === "string" ? (data.alt as string) : i18next.t("chat:toolCall.outputAlt", { defaultValue: "tool output" })}
         className="tool-output-image"
       />
     );

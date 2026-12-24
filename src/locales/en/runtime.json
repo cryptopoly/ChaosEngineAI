@@ -39,7 +39,12 @@
     "ddtreeUnavailable": "Not available yet; linear DFlash runs instead.",
     "installLabel": "Install:",
     "treeBudgetTooltip": "DDTree: tree-based speculative decoding. 0 = linear DFlash, >0 = explore multiple draft paths in parallel for higher acceptance rates.",
-    "treeBudgetLabel": "Tree budget (DDTree)"
+    "treeBudgetLabel": "Tree budget (DDTree)",
+    "reason": {
+      "llamaCpp": "DFlash is not supported with llama.cpp models. Use an MLX or vLLM model.",
+      "install": "Install dflash-mlx (Apple Silicon) or dflash (CUDA) to enable.",
+      "noDraft": "No DFlash draft exists for this model. Supported families: Qwen3/3.5/3.6, LLaMA 3.1, gpt-oss, Kimi."
+    }
   },
   "presets": {
     "quality": {
@@ -211,7 +216,16 @@
     "waitingForOutput": "(waiting for output)",
     "currentStep": "now: {step}",
     "cancel": "Cancel",
-    "cancelling": "Cancelling..."
+    "cancelling": "Cancelling...",
+    "noOutput": "(no output)",
+    "resolverOmitted": "[pip resolver warnings omitted; install command exited successfully]",
+    "step": {
+      "noInstaller": "No installer configured",
+      "buildTurbo": "Build llama-server-turbo",
+      "installPython": "Install Python package",
+      "requestFailed": "Install request failed",
+      "request": "ChaosEngineAI install request"
+    }
   },
   "strategyCard": {
     "turboMissingTooltip": "Requires the llama-server-turbo binary, which is not installed.",
@@ -255,5 +269,10 @@
     "label": "Vision (image input)",
     "aboutTitle": "About vision",
     "body": "Loads the model's vision projector so it can read images you attach. Leave it off for text chats: the projector takes GPU memory, so more of a large model may run on the CPU, and replies were 10 to 30 % slower with it loaded."
+  },
+  "stopped": {
+    "note": "The local API service is stopped.",
+    "log": "API service stopped.",
+    "hint": "Use Restart to bring the local API back online."
   }
 }

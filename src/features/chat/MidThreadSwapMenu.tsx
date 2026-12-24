@@ -61,8 +61,8 @@ export function MidThreadSwapMenu({
   if (candidates.length === 0 && !selectedWarm) return null;
 
   const triggerLabel = selectedWarm
-    ? `Next: ${truncateName(selectedWarm.name)}`
-    : "Send via...";
+    ? t("swapMenu.next", { name: truncateName(selectedWarm.name), defaultValue: "Next: {name}" })
+    : t("swapMenu.sendVia", { defaultValue: "Send via..." });
 
   return (
     <div className="swap-menu" ref={wrapRef}>
@@ -73,8 +73,8 @@ export function MidThreadSwapMenu({
         disabled={disabled}
         title={
           selectedWarm
-            ? `Next message will go to ${selectedWarm.name} (one-turn override)`
-            : "Send the next message through a different warm model"
+            ? t("swapMenu.nextGoesTo", { name: selectedWarm.name, defaultValue: "Next message will go to {name} (one-turn override)" })
+            : t("swapMenu.sendThrough", { defaultValue: "Send the next message through a different warm model" })
         }
       >
         {triggerLabel}
@@ -148,7 +148,7 @@ export function MidThreadSwapMenu({
                 setOpen(false);
               }}
             >
-              Clear override (use thread default)
+              {t("swapMenu.clearToDefault", { defaultValue: "Clear override (use thread default)" })}
             </button>
           ) : null}
         </div>

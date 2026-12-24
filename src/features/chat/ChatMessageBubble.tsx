@@ -32,6 +32,7 @@ import {
   resolvedSpeculativeMode,
   resolvedTreeBudget,
   runtimeOutcomeWarning,
+  runtimeValueText,
 } from "./runtimeDetails";
 
 /** What a message's buttons do. The same object for as long as the thread is shown, so no message renders for it. */
@@ -354,7 +355,7 @@ export const ChatMessageBubble = memo(function ChatMessageBubble({
               {(message.metrics.model ?? chatModel) || t("thread.details.unknown", { defaultValue: "Unknown" })}
               {hasDecodeSpeed(message.metrics.tokS) ? ` | ${number(message.metrics.tokS)} tok/s` : ""}
               {message.metrics.dflashAcceptanceRate != null ? ` | ${t("thread.details.dflashAccepted", { value: number(message.metrics.dflashAcceptanceRate), defaultValue: "DFLASH {value} avg accepted" })}` : ""}
-              {messageSpeculativeMode && messageSpeculativeMode !== "Off" && !modeCoveredByWarning(messageSpeculativeMode, messageRuntimeWarning) ? ` | ${messageSpeculativeMode}` : ""}
+              {messageSpeculativeMode && messageSpeculativeMode !== "Off" && !modeCoveredByWarning(messageSpeculativeMode, messageRuntimeWarning) ? ` | ${runtimeValueText(messageSpeculativeMode)}` : ""}
               {messageRuntimeWarning ? ` | ${messageRuntimeWarning}` : ""}
               {" | "}{number(message.metrics.responseSeconds ?? 0)} s
             </small>
@@ -378,19 +379,19 @@ export const ChatMessageBubble = memo(function ChatMessageBubble({
             </div>
             <div>
               <span className="eyebrow">{t("thread.details.cache", { defaultValue: "Cache" })}</span>
-              <p>{resolvedCacheLabel(message.metrics)}</p>
+              <p>{runtimeValueText(resolvedCacheLabel(message.metrics))}</p>
             </div>
             <div>
               <span className="eyebrow">{t("thread.details.strategy", { defaultValue: "Strategy" })}</span>
-              <p>{resolvedCacheStrategy(message.metrics)}</p>
+              <p>{runtimeValueText(resolvedCacheStrategy(message.metrics))}</p>
             </div>
             <div>
               <span className="eyebrow">{t("thread.details.cacheBits", { defaultValue: "Cache bits" })}</span>
-              <p>{resolvedCacheBits(message.metrics)}</p>
+              <p>{runtimeValueText(resolvedCacheBits(message.metrics))}</p>
             </div>
             <div>
               <span className="eyebrow">{t("thread.details.fp16Layers", { defaultValue: "FP16 layers" })}</span>
-              <p>{resolvedFp16Layers(message.metrics)}</p>
+              <p>{runtimeValueText(resolvedFp16Layers(message.metrics))}</p>
             </div>
             <div>
               <span className="eyebrow">{t("thread.details.backend", { defaultValue: "Backend" })}</span>
@@ -420,7 +421,7 @@ export const ChatMessageBubble = memo(function ChatMessageBubble({
             ) : null}
             <div>
               <span className="eyebrow">{t("thread.details.speculativeDecoding", { defaultValue: "Speculative decoding" })}</span>
-              <p>{messageSpeculativeMode}</p>
+              <p>{messageSpeculativeMode ? runtimeValueText(messageSpeculativeMode) : null}</p>
             </div>
             {messageRequestedCache && messageRequestedCache !== resolvedCacheLabel(message.metrics) ? (
               <div>
@@ -437,7 +438,7 @@ export const ChatMessageBubble = memo(function ChatMessageBubble({
             {messageRequestedSpeculativeMode && messageRequestedSpeculativeMode !== "Off" ? (
               <div>
                 <span className="eyebrow">{t("thread.details.requestedSpeculative", { defaultValue: "Requested speculative decoding" })}</span>
-                <p>{messageRequestedSpeculativeMode}</p>
+                <p>{runtimeValueText(messageRequestedSpeculativeMode)}</p>
               </div>
             ) : null}
             {messageRuntimeWarning ? (
@@ -448,7 +449,7 @@ export const ChatMessageBubble = memo(function ChatMessageBubble({
             ) : null}
             <div>
               <span className="eyebrow">{t("thread.details.treeBudget", { defaultValue: "Tree budget" })}</span>
-              <p>{resolvedTreeBudget(message.metrics)}</p>
+              <p>{runtimeValueText(resolvedTreeBudget(message.metrics))}</p>
             </div>
             {message.metrics.dflashAcceptanceRate != null ? (
               <div>

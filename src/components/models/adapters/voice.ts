@@ -7,6 +7,7 @@
  * capabilities, licence and measured cost from it. ``deleteTarget`` and ``downloadKey`` are the catalog key.
  */
 
+import i18next from "i18next";
 import type { DownloadStatus } from "../../../api";
 import type { VoiceCapabilities, VoiceFamily, VoiceModelRow } from "../../../types";
 import { formatGb } from "../../../utils/format";
@@ -76,7 +77,7 @@ function gbLabel(gb: number): string {
 
 function memoryOf(peak: number | null | undefined, fit: Fit | null) {
   if (peak == null) return null;
-  return { label: `~${formatGb(peak)} peak`, title: fit?.reason ?? null, peakGb: peak };
+  return { label: i18next.t("library:size.peak", { defaultValue: "~{size} peak", size: formatGb(peak) }), title: fit?.reason ?? null, peakGb: peak };
 }
 
 export function voiceRowToEntry(row: VoiceModelRow): VoiceModelEntry {
@@ -103,7 +104,7 @@ export function voiceRowToEntry(row: VoiceModelRow): VoiceModelEntry {
     capabilities: voiceMakes(row),
     sizeGb: size,
     sizeLabel: gbLabel(size),
-    sizeTitle: row.downloadGb && row.downloadGb !== row.sizeGb ? `${row.sizeGb} GB model + companions` : null,
+    sizeTitle: row.downloadGb && row.downloadGb !== row.sizeGb ? i18next.t("library:size.withCompanions", { defaultValue: "{size} GB model + companions", size: String(row.sizeGb) }) : null,
     memory: memoryOf(row.estimates?.peakGb, fit),
     releaseSortKey: "",
     fit,

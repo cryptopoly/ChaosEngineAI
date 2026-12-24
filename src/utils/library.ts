@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import type { LibraryItem, ModelFamily, ModelVariant } from "../types";
 import { flattenVariants } from "./models";
 import { identityOfNames, isSameModel, modelIdentity, rowIdentity, saysAllOf, type ModelIdentity, type RowIdentity } from "./modelIdentity";
@@ -23,6 +24,14 @@ export function libraryItemSourceKind(item: LibraryItem): string {
   if (item.sourceKind) return item.sourceKind;
   if (item.path.includes("/models--")) return "HF cache";
   return /\.(gguf|safetensors)$/i.test(item.path) ? "File" : "Directory";
+}
+
+/** The kind of a library item as it is shown: its value is searched as it is. */
+export function sourceKindText(kind: string): string {
+  if (kind === "File") return i18next.t("library:sourceKind.file", { defaultValue: "File" });
+  if (kind === "Directory") return i18next.t("library:sourceKind.directory", { defaultValue: "Directory" });
+  if (kind === "HF cache") return i18next.t("library:sourceKind.hfCache", { defaultValue: "HF cache" });
+  return kind;
 }
 
 export function inferHfRepoFromLocalPath(path: string | null | undefined): string | null {
@@ -119,7 +128,8 @@ export function isChatLibraryItem(item: LibraryItem): boolean {
   return true;
 }
 
-export function libraryItemFormat(item: LibraryItem, matchedVariant?: ModelVariant | null): string {
+/** The format of a library item; null when neither its files nor its row say it. */
+function knownFormat(item: LibraryItem, matchedVariant?: ModelVariant | null): string | null {
   const explicit = (item.format ?? "").trim();
   if (explicit && explicit.toLowerCase() !== "hf cache" && explicit.toLowerCase() !== "unknown") {
     return explicit;
@@ -131,7 +141,11 @@ export function libraryItemFormat(item: LibraryItem, matchedVariant?: ModelVaria
   if (!item.backend && haystack.includes("gguf")) return "GGUF";
   if (explicit.toLowerCase() === "mlx" || /(^|[^a-z])mlx([^a-z]|$)|mlx-community/.test(haystack)) return "MLX";
   if (matchedVariant?.format) return matchedVariant.format;
-  return explicit || "Unknown";
+  return explicit || null;
+}
+
+export function libraryItemFormat(item: LibraryItem, matchedVariant?: ModelVariant | null): string {
+  return knownFormat(item, matchedVariant) ?? i18next.t("library:size.unknown", { defaultValue: "Unknown" });
 }
 
 export function libraryItemQuantization(item: LibraryItem, matchedVariant?: ModelVariant | null): string | null {
@@ -205,7 +219,7 @@ export function libraryVariantMatchScore(item: LibraryItem, variant: ModelVarian
   if (sameFile) score += 30;
   if (names.includes(variant.repo.toLowerCase().split("/").pop() ?? "")) score += 40;
 
-  const itemFormat = libraryItemFormat(item).toLowerCase();
+  const itemFormat = (knownFormat(item) ?? "unknown").toLowerCase();
   const variantFormat = variant.format.toLowerCase();
   if (variantFormat === itemFormat) score += 14;
   // A GGUF is not the MLX build of the same model; a base repository's row stands for every build of it.

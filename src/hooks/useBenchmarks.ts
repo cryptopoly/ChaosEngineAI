@@ -168,7 +168,7 @@ export function useBenchmarks(
     } catch (actionError) {
       const stoppedWaiting =
         controller.signal.aborted ||
-        (actionError instanceof Error && actionError.message === "Request cancelled");
+        (actionError instanceof Error && (actionError.name === "RequestCancelledError" || actionError.message === "Request cancelled"));
       if (stoppedWaiting) {
         // The cancel never reached the backend, so the run may still be going there.
         setBenchmarkCancelOutcome({ confirmed: false, modelUnloaded: false });

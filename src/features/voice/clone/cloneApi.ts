@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import type { ModelAdvicePick } from "../../../types";
 /** Voice cloning endpoints (``/api/voice/clone/*``). */
 
@@ -99,11 +100,11 @@ export async function createClonedVoice(fields: {
   if (fields.model) form.append("model", fields.model);
   const response = await apiFetch("/api/voice/clone/voices", { method: "POST", body: form });
   // A VoiceApiError: the message is the raw text, ``info`` the code and action the form shows in plain words.
-  if (!response.ok) throw await readVoiceError(response, `Saving the voice failed with status ${response.status}`);
+  if (!response.ok) throw await readVoiceError(response, i18next.t("errors:request.voiceSaveFailed", { defaultValue: "Saving the voice failed with status {status}", status: String(response.status) }));
   return (await response.json()) as ClonedVoice;
 }
 
 export async function deleteClonedVoice(id: string): Promise<void> {
   const response = await apiFetch(`/api/voice/clone/voices/${id}`, { method: "DELETE" });
-  if (!response.ok) throw await readVoiceError(response, `Deleting failed with status ${response.status}`);
+  if (!response.ok) throw await readVoiceError(response, i18next.t("errors:request.voiceDeleteFailed", { defaultValue: "Deleting failed with status {status}", status: String(response.status) }));
 }

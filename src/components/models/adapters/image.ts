@@ -10,7 +10,6 @@
 
 import type { ImageModelFamily, ImageModelVariant, SystemStats } from "../../../types";
 import {
-  compactModelSizeLabel,
   compactReleaseLabel,
   releaseDateText,
   imageDownloadFile,
@@ -21,6 +20,7 @@ import {
   imageOrVideoVariantPlatformGate,
   imagePrimarySizeLabel,
   imageSecondarySizeLabel,
+  sizeLabel,
   isVariantCompatibleWithHost,
 } from "../../../utils";
 import { acceleratorsForHost } from "../AcceleratorPills";
@@ -105,7 +105,7 @@ export function imageVariantToEntry(variant: ImageModelVariant, ctx: ImageEntryC
     styleTags: [...variant.styleTags],
     accelerators: acceleratorsForHost(variant, ctx.host),
     sizeGb: imageSizeSortKey(variant),
-    sizeLabel: compactModelSizeLabel(primarySize),
+    sizeLabel: sizeLabel(imageSizeSortKey(variant) ?? 0),
     sizeTitle: [primarySize, secondarySize].filter(Boolean).join(" / ") || null,
     memory: memoryAgreeingWithFit(
       memory ? { label: memory.label, title: memory.title, peakGb: memory.estimatedPeakGb } : null,

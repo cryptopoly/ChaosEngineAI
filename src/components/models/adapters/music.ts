@@ -7,6 +7,7 @@
  * is a separate thing (the banner above the list), so a row can be installed while the pack is not.
  */
 
+import i18next from "i18next";
 import type { MusicModelFamily, MusicModelVariant } from "../../../types";
 import { formatGb } from "../../../utils/format";
 import { audioPerSecond, isInstalled } from "../../../features/music/musicLogic";
@@ -57,7 +58,7 @@ export function musicVariantToEntry(variant: MusicModelVariant, ctx: MusicEntryC
     sizeTitle: variant.sizeNote ?? null,
     memory:
       peak != null
-        ? { label: `~${formatGb(peak)} peak`, title: variant.fit?.reason ?? null, peakGb: peak }
+        ? { label: i18next.t("library:size.peak", { defaultValue: "~{size} peak", size: formatGb(peak) }), title: variant.fit?.reason ?? null, peakGb: peak }
         : null,
     releaseSortKey: "",
     fit: readVariantFit(variant),

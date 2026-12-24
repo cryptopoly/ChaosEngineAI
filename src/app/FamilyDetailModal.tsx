@@ -64,10 +64,10 @@ export function FamilyDetailModal({ ctx }: { ctx: AppTabContext }) {
                     <div className="detail-variant-meta">
                       <span>{variant.format}</span>
                       <span>{variant.quantization}</span>
-                      <span>{number(variant.paramsB)}B params</span>
+                      <span>{tCommon("library:familyDetail.params", { defaultValue: "{n}B params", n: number(variant.paramsB) })}</span>
                       <span>{sizeLabel(variant.sizeGb)}</span>
-                      <span>~{number(variant.estimatedMemoryGb ?? 0)} GB RAM</span>
-                      <span>{variant.contextWindow} ctx</span>
+                      <span>{tCommon("library:familyDetail.memory", { defaultValue: "~{n} GB RAM", n: number(variant.estimatedMemoryGb ?? 0) })}</span>
+                      <span>{tCommon("library:familyDetail.context", { defaultValue: "{n} context", n: variant.contextWindow })}</span>
                     </div>
                     {variant.note ? <p className="detail-variant-note">{variant.note}</p> : null}
                   </div>

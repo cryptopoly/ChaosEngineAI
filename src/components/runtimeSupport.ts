@@ -145,7 +145,7 @@ export function resolveDflashSupport({
   if (isGgufBackend) {
     return {
       enabled: false,
-      reason: "DFlash is not supported with llama.cpp models. Use an MLX or vLLM model.",
+      reason: i18next.t("runtime:dflash.reason.llamaCpp", { defaultValue: "DFlash is not supported with llama.cpp models. Use an MLX or vLLM model." }),
       matchedModel: null,
       modelSupported: false,
       ddtreeAvailable,
@@ -156,7 +156,7 @@ export function resolveDflashSupport({
     if (!(dflashInfo?.available ?? false)) {
       return {
         enabled: false,
-        reason: "Install dflash-mlx (Apple Silicon) or dflash (CUDA) to enable.",
+        reason: i18next.t("runtime:dflash.reason.install", { defaultValue: "Install dflash-mlx (Apple Silicon) or dflash (CUDA) to enable." }),
         matchedModel: null,
         modelSupported: null,
         ddtreeAvailable,
@@ -182,7 +182,7 @@ export function resolveDflashSupport({
   if (!matchedModel) {
     return {
       enabled: false,
-      reason: "No DFlash draft exists for this model. Supported families: Qwen3/3.5/3.6, LLaMA 3.1, gpt-oss, Kimi.",
+      reason: i18next.t("runtime:dflash.reason.noDraft", { defaultValue: "No DFlash draft exists for this model. Supported families: Qwen3/3.5/3.6, LLaMA 3.1, gpt-oss, Kimi." }),
       matchedModel: null,
       modelSupported: false,
       ddtreeAvailable,
@@ -192,7 +192,7 @@ export function resolveDflashSupport({
   if (!(dflashInfo?.available ?? false)) {
     return {
       enabled: false,
-      reason: "Install dflash-mlx (Apple Silicon) or dflash (CUDA) to enable.",
+      reason: i18next.t("runtime:dflash.reason.install", { defaultValue: "Install dflash-mlx (Apple Silicon) or dflash (CUDA) to enable." }),
       matchedModel,
       modelSupported: true,
       ddtreeAvailable,

@@ -1,3 +1,4 @@
+import { busyText } from "../../utils/busyLabels";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -98,7 +99,7 @@ export function DashboardTab({
         <div className="stat-grid dashboard-stat-grid">
           <StatCard
             label={t("liveStats.runtimeEngine")}
-            value={runtime.engineLabel}
+            value={busyText(runtime.engineLabel)}
             hint={[runtime.loadedModel?.name, ...busyLines].filter(Boolean).join(" · ") || t("liveStats.noModelLoaded")}
           />
           <StatCard
@@ -251,7 +252,7 @@ export function DashboardTab({
             {runtime.loadedModel
               ? t("hardwareFit.modelLoadedVia", {
                   model: runtime.loadedModel.name,
-                  engine: runtime.engineLabel,
+                  engine: busyText(runtime.engineLabel),
                 })
               : t("hardwareFit.noModelHint")}
           </p>

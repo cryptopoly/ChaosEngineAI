@@ -113,7 +113,8 @@
     "tryAgain": "Réessayer",
     "dismiss": "Fermer",
     "copied": null,
-    "copyFailed": null
+    "copyFailed": null,
+    "more": null
   },
   "status": {
     "loading": "Chargement…",
@@ -984,7 +985,8 @@
       "enableButton": "Activer",
       "disableButton": "Désactiver",
       "removeButton": "Retirer",
-      "pathLabel": "Chemin du dossier"
+      "pathLabel": "Chemin du dossier",
+      "customName": null
     },
     "providers": {
       "title": "Fournisseurs distants",
@@ -997,7 +999,8 @@
       "apiKeyField": "Clé API",
       "apiKeyStoredPlaceholder": "•••• stockée ••••",
       "apiKeyPlaceholder": "sk-...",
-      "removeButton": "Retirer"
+      "removeButton": "Retirer",
+      "newName": null
     },
     "huggingFace": {
       "title": "Hugging Face",
@@ -1160,7 +1163,8 @@
     "alreadyLoaded": null,
     "reloadWithSettings": null,
     "loadedBadge": null,
-    "alreadyLoadedHint": null
+    "alreadyLoadedHint": null,
+    "localLibrary": null
   },
   "launchSettingsKept": {
     "note": "Une fois le modèle chargé, ces réglages sont conservés pour tous les modèles que vous chargerez ensuite, même après un redémarrage."
@@ -1547,6 +1551,7 @@
     "aria": "Mémoire : {used} Go utilisés actuellement, {weights} Go de poids du modèle, {cache} Go de cache, sur {total} Go au total",
     "usedNow": "Utilisé maintenant {value} Go",
     "weights": "Modèle {value} Go",
+    "weightsWithRuntime": null,
     "cache": "Cache {value} Go",
     "summary": "Nécessite {need} Go. {free} Go libres actuellement. {label} : {limit} Go.",
     "limitMetal": "Limite GPU",
@@ -1558,12 +1563,12 @@
     "inSystemRam": "{value} Go de plus restent en mémoire système.",
     "reclaim": "Libre inclut les {value} Go que le modèle de chat chargé libère au chargement de celui-ci.",
     "embeddingsInRam": "{value} Go d’embeddings restent en RAM système (llama.cpp les garde toujours sur le CPU).",
-    "expertsInRam": "{value} Go d’experts attendent en RAM système.",
-    "weightsWithRuntime": null
+    "expertsInRam": "{value} Go d’experts attendent en RAM système."
   },
   "updater": {
     "noUpdatesMessage": "Vous utilisez la dernière version de ChaosEngineAI.",
-    "noUpdatesTitle": "Aucune mise à jour"
+    "noUpdatesTitle": "Aucune mise à jour",
+    "silent": null
   },
   "updateNotice": {
     "offered": "La version {version} est disponible. Vous avez la {current}. Vous pouvez continuer à travailler pendant le téléchargement. L'application redémarre ensuite pour l'installer.",
@@ -1609,27 +1614,32 @@
     "nunchaku": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "sageattention": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "dflash-mlx": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "dflash-cuda": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     },
     "triattention": {
       "speedupClaim": null,
       "appliesTo": null,
-      "sizeOnDiskLabel": null
+      "sizeOnDiskLabel": null,
+      "shortLabel": null
     }
   },
   "dataNotices": {
@@ -1685,5 +1695,17 @@
     "failed": "Impossible de charger cette page.",
     "reload": "Cette page ne se charge toujours pas. Recharger toute la fenêtre peut aider, mais cela arrête une réponse en cours, et le texte non envoyé ou non enregistré est perdu.",
     "reloadWindow": "Recharger la fenêtre"
+  },
+  "busyLine": {
+    "connecting": null,
+    "loadingModel": null,
+    "reloadingSettings": null,
+    "reloadingVision": null,
+    "benchmark": null,
+    "converting": null,
+    "savingSettings": null,
+    "restartToApply": null,
+    "stopping": null,
+    "restarting": null
   }
 }

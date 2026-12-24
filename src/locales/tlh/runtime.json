@@ -16,6 +16,9 @@
     "aboutTitle": "attention tay' Del",
     "body": "jonta' wIvlu'ta'bogh Qapchugh, attention kernel nom lo' attention tay'. Do DublaH 'ej vum puSmoHlaH, 'ach 'op yab jonta' je QapchuqmeH attention motlh maS."
   },
+  "speculativeNote": {
+    "prose": null
+  },
   "dflash": {
     "tooltip": "DFlash jang pIH mIw: wejlogh, vaghlogh je nom chenmoH.",
     "label": "DFlash",
@@ -36,7 +39,12 @@
     "ddtreeUnavailable": "wej tu'lu'; DFlash tlhegh Qap.",
     "installLabel": "jom:",
     "treeBudgetTooltip": "DDTree: Sor jang pIH mIw. 0 = DFlash tlhegh, >0 = He nung law' tInuD vaj law' laj.",
-    "treeBudgetLabel": "Sor chuq (DDTree)"
+    "treeBudgetLabel": "Sor chuq (DDTree)",
+    "reason": {
+      "llamaCpp": null,
+      "install": null,
+      "noDraft": null
+    }
   },
   "presets": {
     "quality": {
@@ -208,7 +216,16 @@
     "waitingForOutput": null,
     "currentStep": null,
     "cancel": null,
-    "cancelling": null
+    "cancelling": null,
+    "noOutput": null,
+    "resolverOmitted": null,
+    "step": {
+      "noInstaller": null,
+      "buildTurbo": null,
+      "installPython": null,
+      "requestFailed": null,
+      "request": null
+    }
   },
   "strategyCard": {
     "turboMissingTooltip": null,
@@ -253,7 +270,9 @@
     "aboutTitle": null,
     "body": null
   },
-  "speculativeNote": {
-    "prose": null
+  "stopped": {
+    "note": null,
+    "log": null,
+    "hint": null
   }
 }

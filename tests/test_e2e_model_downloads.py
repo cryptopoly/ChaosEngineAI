@@ -36,6 +36,12 @@ class ModelDownloadsPhaseTests(unittest.TestCase):
         self.assertEqual(status, "fail")
         self.assertIn("was not refused for want of space", reason)
 
+    def test_it_fails_when_the_end_of_the_app_forgets_the_downloads(self) -> None:
+        with mock.patch("backend_service.app.stop_downloads"):
+            status, reason, _detail = self.phase_mod._app_ends()
+        self.assertEqual(status, "fail")
+        self.assertIn("went on after the end of the app", reason)
+
 
 if __name__ == "__main__":
     unittest.main()

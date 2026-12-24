@@ -8,7 +8,7 @@ The download itself is real: the app's own download process fetches 50 MB of mad
   names the needed and the free space and no file is asked for;
 * **lost connection**: the line drops in the middle of a file. The status says that it tries again, the download goes on
   where it stopped once the line is back, and the activity feed names the finished download;
-* **the end of the app**: a shutdown ends the download process.
+* **the end of the app**: what the app runs when its process ends also ends the download process.
 
 Called from ``scripts/e2e_test_suite.py`` as ``run(cap, suite)``.
 """
@@ -65,14 +65,22 @@ def _app(repos: dict[str, dict[str, bytes | int]]) -> Iterator[SimpleNamespace]:
         )
         state.runtime = FakeRuntime()
         stack.callback(stop_downloads, state)
-        client = TestClient(create_app(state=state, api_token=TOKEN), base_url="http://127.0.0.1")
+        with mock.patch("atexit.register") as at_exit:
+            app = create_app(state=state, api_token=TOKEN)
+        client = TestClient(app, base_url="http://127.0.0.1")
         client.headers["Authorization"] = f"Bearer {TOKEN}"
 
         def record(repo: str) -> dict[str, Any]:
             rows = client.get("/api/models/download/status").json()["downloads"]
             return next((row for row in rows if row["repo"] == repo), {})
 
-        yield SimpleNamespace(client=client, hub=hub, state=state, record=record, cache=base / "hub")
+        def end() -> None:
+            """What the app itself runs when its process ends."""
+            for call in at_exit.call_args_list:
+                if call.args[0].__module__ == "backend_service.app":
+                    call.args[0]()
+
+        yield SimpleNamespace(client=client, hub=hub, state=state, record=record, cache=base / "hub", end=end)
 
 
 def _full_disk() -> tuple[str, str, dict[str, Any]]:
@@ -153,14 +161,12 @@ def _lost_connection() -> tuple[str, str, dict[str, Any]]:
 
 
 def _app_ends() -> tuple[str, str, dict[str, Any]]:
-    from backend_service.state.downloads import stop_downloads
-
     with _app({SMALL: {"config.json": b"{}", "model.safetensors": os.urandom(MB) * 50}}) as app:
         wrong = _lose_the_line(app, 40 * MB)
         if wrong:
             return "fail", wrong, {}
         process = app.state._download_processes[SMALL]
-        stop_downloads(app.state)
+        app.end()
         if process.poll() is None:
             return "fail", f"the download process {process.pid} went on after the end of the app", {}
         return "pass", "", {"exit": process.returncode}

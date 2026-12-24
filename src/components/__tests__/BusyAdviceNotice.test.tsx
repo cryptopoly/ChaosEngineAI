@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import "../../i18n";
 import deChat from "../../locales/de/chat.json";
 import { BusyAdviceNotice } from "../BusyAdviceNotice";
-import { busyText, isVisibleAdvice, needsConfirmation, pickChatAdvice } from "../busyAdvice";
+import { busyAdviceText, isVisibleAdvice, needsConfirmation, pickChatAdvice } from "../busyAdvice";
 import type { BusyAdvice, ChatMessage } from "../../types";
 
 function advice(level: BusyAdvice["level"], message = "A video job is running."): BusyAdvice {
@@ -46,11 +46,11 @@ describe("the advice in the app's language", () => {
     i18next.addResourceBundle("de", "chat", deChat);
     await i18next.changeLanguage("de");
     const job = { key: "jobFrom", source: { key: "storyboard" }, job: { key: "jobNamed", label: "Harbour: s2 clip", job: { key: "video" } } };
-    expect(busyText({ ...advice("slower"), say: { key: "slower", job, used: 34.5, total: 64 } })).toBe(
+    expect(busyAdviceText({ ...advice("slower"), say: { key: "slower", job, used: 34.5, total: 64 } })).toBe(
       "Der Rechner ist ausgelastet: Videoauftrag „Harbour: s2 clip“ (Storyboard) läuft und belegt etwa 34,5 GB von 64 GB RAM. "
       + "Der Chat teilt sich die GPU mit dem Auftrag, daher kommen die Tokens langsamer, bis er fertig ist.",
     );
-    expect(busyText(advice("slower"))).toBe("A video job is running.");
+    expect(busyAdviceText(advice("slower"))).toBe("A video job is running.");
   });
 });
 

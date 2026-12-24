@@ -7,7 +7,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { BusyAdvice } from "../types";
-import { busyText } from "./busyAdvice";
+import { busyAdviceText } from "./busyAdvice";
 import "./studio/studio.css";
 
 export type EstimateBasis = "measured" | "estimated";
@@ -208,7 +208,7 @@ export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb,
             {t("estimate.chatUnloads", { defaultValue: "The chat model is unloaded while this renders and loaded again afterwards." })}
           </p>
         ) : null}
-        {busy && busy.level !== "ok" && busy.message ? <p className="run-estimate__queue run-estimate__busy">{busyText(busy)}</p> : null}
+        {busy && busy.level !== "ok" && busy.message ? <p className="run-estimate__queue run-estimate__busy">{busyAdviceText(busy)}</p> : null}
       </div>
       {risk === "danger" && ack ? (
         <label className="check-row run-estimate__ack">

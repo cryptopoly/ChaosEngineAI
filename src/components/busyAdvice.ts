@@ -3,7 +3,7 @@ import type { BusyAdvice, ChatMessage } from "../types";
 import { saidText } from "../utils/saidText";
 
 /** The advice in the app's language. */
-export function busyText(advice: BusyAdvice): string {
+export function busyAdviceText(advice: BusyAdvice): string {
   return saidText("chat:busyText.", advice.say, advice.message);
 }
 

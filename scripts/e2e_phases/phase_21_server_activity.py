@@ -12,6 +12,7 @@ Called from ``scripts/e2e_test_suite.py`` as ``phase_21_server_activity(cap)`` u
 from __future__ import annotations
 
 import json
+import time
 import urllib.request
 from typing import Any
 
@@ -27,7 +28,8 @@ def _get(suite: Any, path: str) -> tuple[int, Any]:
 
 
 def _first_sse_line(suite: Any, path: str, timeout: float = 10.0) -> str:
-    """The first ``data:`` line of a server-sent stream (empty when none arrives)."""
+    """The first ``data:`` line of a server-sent stream; empty when none arrives in ``timeout`` seconds. The keep-alive
+    lines of a quiet stream do not count: they made this wait over three minutes on a new backend."""
     base = f"http://{suite._HOST}:{suite._PORT}"
     token = None
     try:
@@ -38,8 +40,9 @@ def _first_sse_line(suite: Any, path: str, timeout: float = 10.0) -> str:
     request = urllib.request.Request(f"{base}{path}")
     if token:
         request.add_header("Authorization", f"Bearer {token}")
+    end = time.monotonic() + timeout
     with urllib.request.urlopen(request, timeout=timeout) as resp:
-        for _ in range(400):
+        while time.monotonic() < end:
             line = resp.readline().decode("utf-8", errors="replace")
             if not line:
                 break

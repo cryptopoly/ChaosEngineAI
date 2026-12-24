@@ -6,6 +6,7 @@
 
 import type { EstimateBasis, EstimateRisk, RunEstimateQueue } from "../../components/RunEstimateStrip";
 import { memoryRisk } from "../../components/RunEstimateStrip";
+import { recommendedFor } from "../../components/studio/adviceText";
 import { ALL_PROJECTS, filterByProject } from "../../utils/galleryProject";
 import type {
   MusicEstimateResponse,
@@ -401,9 +402,26 @@ export function isInstalled(variant: MusicModelVariant): boolean {
   return Boolean(variant.availableLocally) && (variant.missingRequires ?? []).length === 0;
 }
 
+function advisedVariant(variants: readonly MusicModelVariant[], mode: MusicMode): MusicModelVariant | null {
+  const pick = recommendedFor(variants, mode === "song" ? "song" : "instrumental");
+  return variants.find((variant) => variant.id === pick?.id) ?? null;
+}
+
+/** The song model a screen may offer on this computer: the catalogue's pick for the mode, else one that fits. Null when
+ * there is neither, so that nobody is sent to download a model that cannot run here (SND-03). */
+export function songModelFor(variants: readonly MusicModelVariant[], mode: MusicMode): MusicModelVariant | null {
+  return advisedVariant(variants, mode) ?? variants.find((variant) => variant.fit?.status === "fits") ?? null;
+}
+
+/** The catalogue knows how much memory every song model needs, and it is too much each time. */
+export function noSongModelFits(variants: readonly MusicModelVariant[]): boolean {
+  return variants.length > 0 && variants.every((variant) => variant.fit?.status === "wont-fit");
+}
+
 /**
  * The variant to start on: for a song, ACE Music when its pack and weights are ready (D0284: ACE-Step 1.5 turbo left
- * the lyrics unsung); otherwise the best-fit installed one, else any installed, else the family default.
+ * the lyrics unsung); otherwise the best-fit installed one, else any installed. With none installed, the one the
+ * catalogue recommends here, so that the Studio asks for that model's pack (SND-12), else the family default.
  */
 export function pickDefaultVariant(families: MusicModelFamily[], mode: MusicMode = "song"): MusicModelVariant | null {
   const variants = flattenVariants(families);
@@ -420,7 +438,9 @@ export function pickDefaultVariant(families: MusicModelFamily[], mode: MusicMode
     (a, b) => Number(best.has(b.id)) - Number(best.has(a.id)) || rank(a) - rank(b),
   );
   const defaults = new Set(families.map((family) => family.defaultVariantId));
-  return installed.length > 0 ? sorted[0] : variants.find((variant) => defaults.has(variant.id)) ?? sorted[0];
+  return installed.length > 0
+    ? sorted[0]
+    : advisedVariant(variants, mode) ?? variants.find((variant) => defaults.has(variant.id)) ?? sorted[0];
 }
 
 /**

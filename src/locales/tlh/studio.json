@@ -2758,13 +2758,11 @@
     },
     "openStudio": "vumpa' yIpoSmoH",
     "pack": {
-      "body": "QoQ yab chu' jo. {size} GB loQ, wa'logh jomlu'.",
       "cancel": "yIqIl",
       "failedBody": "bIngDaq De' naQ. yInIDqa'laH.",
       "failedTitle": "QoQ jo jomlaHbe'lu'.",
       "install": "QoQ jo yIjom",
       "log": "jom QonoS",
-      "title": "QoQ jo yIjom",
       "working": "vumlI'…"
     },
     "platform": {
@@ -2799,6 +2797,16 @@
         "body": null
       }
     }
+  },
+  "musicPages": {
+    "firstTight": null,
+    "noSong": null,
+    "noSongSound": null,
+    "toSounds": null,
+    "packNeeded": null,
+    "packBody": null,
+    "tooLargeOther": null,
+    "tooLargeNone": null
   },
   "videoTools": {
     "title": "mIllogh vIH jan poQlu'",

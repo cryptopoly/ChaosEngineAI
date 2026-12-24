@@ -2758,13 +2758,11 @@
     },
     "openStudio": "Abrir el estudio",
     "pack": {
-      "body": "El paquete ejecuta los modelos de música. Unos {size} GB, se instala una sola vez.",
       "cancel": "Cancelar",
       "failedBody": "Los detalles están abajo. Puedes volver a intentarlo.",
       "failedTitle": "No se pudo instalar el paquete de música.",
       "install": "Instalar el paquete de música",
       "log": "Registro de instalación",
-      "title": "Instalar el paquete de música",
       "working": "Trabajando…"
     },
     "platform": {
@@ -2799,6 +2797,16 @@
         "body": "ACE Music se ejecuta en un paquete propio. Unos {size} GB, se instala una sola vez."
       }
     }
+  },
+  "musicPages": {
+    "firstTight": "Elige un modelo de música para empezar. {name} ({size}, {licence}) funciona en este equipo, con la memoria muy justa.",
+    "noSong": "Ningún modelo de canciones cabe en este equipo.",
+    "noSongSound": "Ningún modelo de canciones cabe en este equipo. {name} sí crea efectos de sonido aquí.",
+    "toSounds": "Cambiar a Sonidos",
+    "packNeeded": "{name} necesita el paquete de música",
+    "packBody": "Ejecuta los modelos ACE-Step. Unos {size} GB, se instala una sola vez.",
+    "tooLargeOther": "{name} necesita más memoria de la que este equipo puede darle. {other} sí cabe en este equipo.",
+    "tooLargeNone": "{name} necesita más memoria de la que este equipo puede darle. Ningún modelo de canciones cabe en este equipo."
   },
   "videoTools": {
     "title": "Se necesitan herramientas de video",

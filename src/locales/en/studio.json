@@ -2758,13 +2758,11 @@
     },
     "openStudio": "Open Studio",
     "pack": {
-      "body": "The pack runs the music models. About {size} GB, installed once.",
       "cancel": "Cancel",
       "failedBody": "The details are below. You can try again.",
       "failedTitle": "The music pack could not be installed.",
       "install": "Install the music pack",
       "log": "Install log",
-      "title": "Install the music pack",
       "working": "Working…"
     },
     "platform": {
@@ -2799,6 +2797,16 @@
         "body": "ACE Music runs in a pack of its own. About {size} GB, installed once."
       }
     }
+  },
+  "musicPages": {
+    "firstTight": "Pick a music model to start. {name} ({size}, {licence}) runs on this computer, with little memory to spare.",
+    "noSong": "No song model fits this computer.",
+    "noSongSound": "No song model fits this computer. {name} makes sound effects here.",
+    "toSounds": "Switch to Sounds",
+    "packNeeded": "{name} needs the music pack",
+    "packBody": "It runs the ACE-Step models. About {size} GB, installed once.",
+    "tooLargeOther": "{name} needs more memory than this computer has for it. {other} fits this computer.",
+    "tooLargeNone": "{name} needs more memory than this computer has for it. No song model fits this computer."
   },
   "videoTools": {
     "title": "Video tools are needed",

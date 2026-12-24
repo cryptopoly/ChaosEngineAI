@@ -2758,13 +2758,11 @@
     },
     "openStudio": "打开工作室",
     "pack": {
-      "body": "该组件包用于运行音乐模型。约 {size} GB，只需安装一次。",
       "cancel": "取消",
       "failedBody": "详细信息见下方。你可以重试。",
       "failedTitle": "无法安装音乐组件包。",
       "install": "安装音乐组件包",
       "log": "安装日志",
-      "title": "安装音乐组件包",
       "working": "处理中…"
     },
     "platform": {
@@ -2799,6 +2797,16 @@
         "body": "ACE Music 在自己的包中运行。约 {size} GB，只安装一次。"
       }
     }
+  },
+  "musicPages": {
+    "firstTight": "选一个音乐模型开始。{name}（{size}，{licence}）能在这台电脑上运行，但内存余量很小。",
+    "noSong": "没有适合这台电脑的歌曲模型。",
+    "noSongSound": "没有适合这台电脑的歌曲模型。{name} 可以在这里制作音效。",
+    "toSounds": "切换到音效",
+    "packNeeded": "{name} 需要音乐组件包",
+    "packBody": "它用于运行 ACE-Step 模型。约 {size} GB，只需安装一次。",
+    "tooLargeOther": "{name} 需要的内存超过了这台电脑能提供的内存。{other} 适合这台电脑。",
+    "tooLargeNone": "{name} 需要的内存超过了这台电脑能提供的内存。没有适合这台电脑的歌曲模型。"
   },
   "videoTools": {
     "title": "需要视频工具",

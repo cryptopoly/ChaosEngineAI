@@ -23,8 +23,10 @@ export function runtimeFor(
 
 export function AceMusicPackNotice({
   music,
+  inCard,
 }: {
   music: Pick<UseMusicState, "runtime" | "aceMusicInstallJob" | "startAceMusicPackInstall" | "cancelAceMusicPackInstall">;
+  inCard?: boolean;
 }) {
   const { t } = useTranslation("studio");
   const pack = music.runtime?.acemusic;
@@ -38,6 +40,7 @@ export function AceMusicPackNotice({
         defaultValue: "ACE Music runs in a pack of its own. About {size} GB, installed once.",
         size: pack?.lane === "cuda" ? ACE_MUSIC_PACK_GB_CUDA : ACE_MUSIC_PACK_GB,
       })}
+      inCard={inCard}
       onInstall={() => void music.startAceMusicPackInstall()}
       onCancel={() => void music.cancelAceMusicPackInstall()}
     />

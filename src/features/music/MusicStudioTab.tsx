@@ -13,6 +13,7 @@ import { LiveProgress, type LiveProgressPhase } from "../../components/LiveProgr
 import { PageHeaderActions } from "../../components/PageHeaderActions";
 import { RunEstimateStrip } from "../../components/RunEstimateStrip";
 import { StudioShell } from "../../components/StudioShell";
+import { recommendedFor } from "../../components/studio/adviceText";
 import { useBusyAdvice } from "../../hooks/useBusyAdvice";
 import type { UseMusicState } from "../../hooks/useMusicState";
 import type { MusicResult } from "../../types";
@@ -35,6 +36,7 @@ import {
   lyricsModelAdvice,
   musicPackGb,
   shorterSeconds,
+  songModelFor,
   stripFromEstimate,
   validateForm,
   varyForm,
@@ -45,7 +47,7 @@ import {
 } from "./musicLogic";
 import { MusicListsFailed, useMusicLists } from "./musicLists";
 import { unsupportedText } from "./musicUnsupported";
-import { MusicStudioHeader, musicReady } from "./MusicStudioHeader";
+import { MusicStudioHeader, musicReady, noSongHere } from "./MusicStudioHeader";
 import {
   MUSIC_EXPERT_DEFAULTS,
   MUSIC_OPTION_DEFAULTS,
@@ -180,8 +182,13 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
   // Not ready: one sentence and one button (nothing to fill in yet).
   if (!ready) {
     let message: string;
+    // No pack and no download is asked for where no song model fits (SND-03): the sounds may still run.
+    const noSong = !modelRuntime?.unavailableReason && noSongHere(music);
+    const soundPick = noSong && runtime ? recommendedFor(music.soundVariants ?? [], "sound") : null;
     if (!music.catalogLoaded || !runtime || !modelRuntime) message = t("musicStudio.loading", { defaultValue: "Loading the music models…" });
     else if (modelRuntime.unavailableReason) message = unsupportedText(tf, modelRuntime.unavailableReason, modelRuntime.unavailableCode);
+    else if (soundPick) message = t("musicPages.noSongSound", { defaultValue: "No song model fits this computer. {name} makes sound effects here.", name: soundPick.name });
+    else if (noSong) message = t("musicPages.noSong", { defaultValue: "No song model fits this computer." });
     else if (!installed) {
       message = selectedVariant?.pack === "acemusic"
         ? t("musicStudio.aceMusicPackMissing", {
@@ -208,12 +215,16 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
             inputs={
               <div className="empty-state music-studio__empty">
                 <p className="muted-text">{message}</p>
-                {size && installed && !modelRuntime?.unavailableReason ? (
+                {size && installed && !noSong && !modelRuntime?.unavailableReason ? (
                   <p className="muted-text">
                     {t("musicStudio.noModelSize", { defaultValue: "{name} is about {size} GB.", name: selectedVariant.name, size: size.toFixed(1) })}
                   </p>
                 ) : null}
-                {music.catalogLoaded && runtime ? (
+                {soundPick ? (
+                  <button type="button" className="primary-button" onClick={() => music.setStudioMode("sounds")}>
+                    {t("musicPages.toSounds", { defaultValue: "Switch to Sounds" })}
+                  </button>
+                ) : music.catalogLoaded && runtime ? (
                   <button type="button" className="primary-button" onClick={() => onTabChange("music-models")}>
                     {t("musicStudio.openModels", { defaultValue: "Open Music and Audio Models" })}
                   </button>
@@ -448,8 +459,16 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
   );
 
   const error = generation.error;
+  // What the model itself needs is more than this computer has: a shorter track needs as much (SND-17).
+  const tooLarge = (estimate?.fit ?? selectedVariant?.fit)?.status === "wont-fit";
+  const otherSong = songModelFor(music.variants, form.mode);
+  const memoryText = !tooLarge
+    ? t("musicStudio.error.memory", { defaultValue: "There is not enough free memory for this track. Try a shorter length." })
+    : otherSong && otherSong.id !== selectedVariant?.id
+      ? t("musicPages.tooLargeOther", { defaultValue: "{name} needs more memory than this computer has for it. {other} fits this computer.", name: selectedVariant?.name, other: otherSong.name })
+      : t("musicPages.tooLargeNone", { defaultValue: "{name} needs more memory than this computer has for it. No song model fits this computer.", name: selectedVariant?.name });
   const headline: Record<NonNullable<typeof error>["kind"], string> = {
-    oom: t("musicStudio.error.memory", { defaultValue: "There is not enough free memory for this track. Try a shorter length." }),
+    oom: memoryText,
     notReady: t("musicStudio.error.notReady", { defaultValue: "The music model is not ready to run." }),
     cancelled: t("musicStudio.error.cancelled", { defaultValue: "Cancelled." }),
     offline: t("musicStudio.error.offline", { defaultValue: "The backend did not answer. Check that it is running, then try again." }),
@@ -491,7 +510,11 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
       onRetry={make}
       onOpenModels={() => onTabChange("music-models")}
       extra={
-        error.kind === "oom" && form.seconds > SECONDS_MIN ? (
+        error.kind === "oom" && tooLarge ? (
+          <button type="button" className="secondary-button" onClick={() => onTabChange("music-models")}>
+            {t("musicStudio.openModels", { defaultValue: "Open Music and Audio Models" })}
+          </button>
+        ) : error.kind === "oom" && form.seconds > SECONDS_MIN ? (
           <button
             type="button"
             className="secondary-button"

@@ -351,6 +351,7 @@ export function useMusicRuntime(
     startAceMusicPackInstall,
     cancelAceMusicPackInstall,
     catalogLoaded,
+    selectedModelId,
     setSelectedModelId,
     selectedVariant,
     installedVariants,

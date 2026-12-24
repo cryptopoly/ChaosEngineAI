@@ -715,6 +715,25 @@
     "riskyTitle": "cha'vaD qawHaq yapbe'",
     "dismiss": "yISo'"
   },
+  "busyText": {
+    "slower": null,
+    "riskyJob": null,
+    "risky": null,
+    "peak": null,
+    "peakWithModel": null,
+    "jobNamed": null,
+    "jobFrom": null,
+    "image": null,
+    "video": null,
+    "music": null,
+    "voice": null,
+    "ui": null,
+    "agent": null,
+    "storyboard": null
+  },
+  "thermalText": {
+    "critical": null
+  },
   "studioChat": {
     "plan": {
       "title": "nab lajmeH",

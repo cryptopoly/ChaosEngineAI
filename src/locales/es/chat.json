@@ -715,6 +715,25 @@
     "riskyTitle": "No hay suficiente memoria libre",
     "dismiss": "Cerrar"
   },
+  "busyText": {
+    "slower": "El equipo está ocupado: hay {job} en curso, que usa unos {used} GB de {total} GB de RAM. El chat comparte la GPU con ese trabajo, así que los tokens saldrán más despacio hasta que termine.",
+    "riskyJob": "{peak}: hay {job} en curso. Antes de continuar, espera a que termine o cancélalo, o descarga de la memoria un modelo que no uses.",
+    "risky": "{peak}. Descarga de la memoria un modelo que no uses o cierra otras apps antes de continuar.",
+    "peak": "Pico estimado de {gb} GB de {total} GB de RAM",
+    "peakWithModel": "Pico estimado de {gb} GB de {total} GB de RAM ({model} GB para este modelo más {rest} GB que usan otras apps y los modelos que siguen cargados)",
+    "jobNamed": "{job} «{label}»",
+    "jobFrom": "{job} ({source})",
+    "image": "un trabajo de imagen",
+    "video": "un trabajo de video",
+    "music": "un trabajo de música",
+    "voice": "un trabajo de voz",
+    "ui": "Estudio",
+    "agent": "agente",
+    "storyboard": "Tablero"
+  },
+  "thermalText": {
+    "critical": "El sistema se está limitando por el calor. La velocidad de decodificación bajará hasta que el equipo se enfríe. Puedes hacer una pausa y volver a intentarlo cuando se enfríe."
+  },
   "studioChat": {
     "plan": {
       "title": "Plan para aprobar",

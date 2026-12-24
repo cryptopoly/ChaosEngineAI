@@ -715,6 +715,25 @@
     "riskyTitle": "可用内存不足",
     "dismiss": "关闭"
   },
+  "busyText": {
+    "slower": "设备正忙：{job}正在运行，约占用 {total} GB 内存中的 {used} GB。对话与该任务共用 GPU，因此在它完成之前 token 生成会更慢。",
+    "riskyJob": "{peak}：{job}正在运行。请等它完成或取消它，或卸载不用的模型，然后再继续。",
+    "risky": "{peak}。请先卸载不用的模型或关闭其他应用，然后再继续。",
+    "peak": "估算峰值为 {total} GB 内存中的 {gb} GB",
+    "peakWithModel": "估算峰值为 {total} GB 内存中的 {gb} GB（此模型 {model} GB，加上其他应用和仍保持加载的模型占用的 {rest} GB）",
+    "jobNamed": "{job}“{label}”",
+    "jobFrom": "{job}（{source}）",
+    "image": "图像任务",
+    "video": "视频任务",
+    "music": "音乐任务",
+    "voice": "语音任务",
+    "ui": "工作室",
+    "agent": "智能体",
+    "storyboard": "分镜板"
+  },
+  "thermalText": {
+    "critical": "系统正在热降频。在设备冷却之前，解码速度会下降。可以先暂停，等降温后再试。"
+  },
   "studioChat": {
     "plan": {
       "title": "待批准的规划",

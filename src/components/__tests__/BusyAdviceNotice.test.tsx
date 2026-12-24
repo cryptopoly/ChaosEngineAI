@@ -1,7 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import i18next from "i18next";
+import { afterEach, describe, expect, it } from "vitest";
+import "../../i18n";
+import deChat from "../../locales/de/chat.json";
 import { BusyAdviceNotice } from "../BusyAdviceNotice";
-import { isVisibleAdvice, needsConfirmation, pickChatAdvice } from "../busyAdvice";
+import { busyText, isVisibleAdvice, needsConfirmation, pickChatAdvice } from "../busyAdvice";
 import type { BusyAdvice, ChatMessage } from "../../types";
 
 function advice(level: BusyAdvice["level"], message = "A video job is running."): BusyAdvice {
@@ -30,6 +33,24 @@ describe("busy advice helpers", () => {
     expect(needsConfirmation(advice("risky"))).toBe(true);
     expect(needsConfirmation(advice("slower"))).toBe(false);
     expect(needsConfirmation(null)).toBe(false);
+  });
+});
+
+describe("the advice in the app's language", () => {
+  afterEach(async () => {
+    i18next.removeResourceBundle("de", "chat");
+    await i18next.changeLanguage("en");
+  });
+
+  it("is worded from its key, with the job inside it, and stays English without one", async () => {
+    i18next.addResourceBundle("de", "chat", deChat);
+    await i18next.changeLanguage("de");
+    const job = { key: "jobFrom", source: { key: "storyboard" }, job: { key: "jobNamed", label: "Harbour: s2 clip", job: { key: "video" } } };
+    expect(busyText({ ...advice("slower"), say: { key: "slower", job, used: 34.5, total: 64 } })).toBe(
+      "Der Rechner ist ausgelastet: Videoauftrag „Harbour: s2 clip“ (Storyboard) läuft und belegt etwa 34,5 GB von 64 GB RAM. "
+      + "Der Chat teilt sich die GPU mit dem Auftrag, daher kommen die Tokens langsamer, bis er fertig ist.",
+    );
+    expect(busyText(advice("slower"))).toBe("A video job is running.");
   });
 });
 

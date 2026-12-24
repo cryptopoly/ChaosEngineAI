@@ -20,14 +20,37 @@ from __future__ import annotations
 
 from typing import Any
 
+from backend_service.helpers.said import beside, said
+
 RISKY_SHARE = 0.9
 
 # Peak memory of a running job when the job row carries no figure of its own (``peakGb``). Rough
 # catalog medians for Apple Silicon; only used when it is larger than what the machine already uses.
 DEFAULT_JOB_PEAK_GB = {"image": 12.0, "video": 24.0, "music": 10.0, "voice": 4.0}
 
-_KIND_NAMES = {"image": "image", "video": "video", "music": "music", "voice": "voice"}
-_SOURCE_NAMES = {"ui": "Studio", "agent": "agent", "storyboard": "Storyboard"}
+# The sentences (``said``); the page words them from ``busyText``. Heavy jobs run one at a time, so only the sentences
+# about one job are here: the plural ones below are for a caller that names several, and go out in English alone.
+SENTENCES = {
+    "slower": "The machine is busy: {job} is running and uses about {used:.1f} GB of {total:.1f} GB RAM. "
+              "Chat shares the GPU with the job, so expect slower tokens until it finishes.",
+    "riskyJob": "{peak}: a {job} is running. Wait for it to finish or cancel it, "
+                "or unload a model you are not using, before continuing.",
+    "risky": "{peak}. Unload a model you are not using or close other apps before continuing.",
+    "peak": "Estimated peak {gb:.1f} GB of {total:.1f} GB RAM",
+    "peakWithModel": "Estimated peak {gb:.1f} GB of {total:.1f} GB RAM ({model:.1f} GB for this model plus {rest:.1f} GB "
+                     "in use by other apps and models that stay loaded)",
+    "jobNamed": '{job} "{label}"',
+    "jobFrom": "{job} ({source})",
+    "image": "image job",
+    "video": "video job",
+    "music": "music job",
+    "voice": "voice job",
+    "ui": "Studio",
+    "agent": "agent",
+    "storyboard": "Storyboard",
+}
+_KINDS = ("image", "video", "music", "voice")
+_SOURCES = ("ui", "agent", "storyboard")
 
 
 def _one(value: float) -> str:
@@ -36,14 +59,13 @@ def _one(value: float) -> str:
 
 def describe_job(job: dict[str, Any]) -> str:
     """'video job "Harbour: s2 clip" (Storyboard)'."""
-    kind = _KIND_NAMES.get(str(job.get("kind") or ""), str(job.get("kind") or "heavy"))
+    kind, source = str(job.get("kind") or "heavy"), str(job.get("source") or "")
     label = str(job.get("label") or "").strip()
-    source = _SOURCE_NAMES.get(str(job.get("source") or ""), str(job.get("source") or ""))
-    text = f"{kind} job"
+    text = said(SENTENCES, kind) if kind in _KINDS else f"{kind} job"
     if label:
-        text += f' "{label}"'
+        text = said(SENTENCES, "jobNamed", job=text, label=label)
     if source:
-        text += f" ({source})"
+        text = said(SENTENCES, "jobFrom", job=text, source=said(SENTENCES, source) if source in _SOURCES else source)
     return text
 
 
@@ -77,33 +99,32 @@ def busy_advice(
         "footprintGb": round(footprint, 1),
         "reclaimableGb": round(reclaim, 1),
     }
-    named = " and ".join(describe_job(j) for j in running_jobs)
+    one = describe_job(running_jobs[0]) if len(running_jobs) == 1 else None
+    named = one or " and ".join(describe_job(j) for j in running_jobs)
     risky = total_gb > 0 and combined > RISKY_SHARE * total_gb
     if risky:
-        what = f"a {named} is running" if len(running_jobs) == 1 else f"{named} are running"
         lead = (
-            f"Estimated peak {_one(combined)} GB of {_one(total_gb)} GB RAM"
-            f" ({_one(footprint)} GB for this model plus {_one(combined - footprint)} GB in use by other apps"
-            " and models that stay loaded)"
+            said(SENTENCES, "peakWithModel", gb=combined, total=total_gb, model=footprint, rest=combined - footprint)
             if footprint
-            else f"Estimated peak {_one(combined)} GB of {_one(total_gb)} GB RAM"
+            else said(SENTENCES, "peak", gb=combined, total=total_gb)
         )
-        if running_jobs:
+        if one:
+            advice = said(SENTENCES, "riskyJob", peak=lead, job=one)
+        elif running_jobs:
             advice = (
-                f"{lead}: {what}. Wait for it to finish or cancel it, "
+                f"{lead}: {named} are running. Wait for it to finish or cancel it, "
                 "or unload a model you are not using, before continuing."
             )
         else:
-            advice = f"{lead}. Unload a model you are not using or close other apps before continuing."
-        return {"level": "risky", "message": advice, **base}
+            advice = said(SENTENCES, "risky", peak=lead)
+        return {"level": "risky", "message": advice, **beside(advice), **base}
     if running_jobs:
-        plural = "" if len(running_jobs) == 1 else "s"
-        message = (
-            f"The machine is busy: {named} {'is' if len(running_jobs) == 1 else 'are'} running"
-            f" and uses about {_one(max(in_use, job_peaks))} GB of {_one(total_gb)} GB RAM. "
-            f"Chat shares the GPU with the job{plural}, so expect slower tokens until it finishes."
+        used = max(in_use, job_peaks)
+        message = said(SENTENCES, "slower", job=one, used=used, total=total_gb) if one else (
+            f"The machine is busy: {named} are running and uses about {_one(used)} GB of {_one(total_gb)} GB RAM. "
+            "Chat shares the GPU with the jobs, so expect slower tokens until it finishes."
         )
-        return {"level": "slower", "message": message, **base}
+        return {"level": "slower", "message": message, **beside(message), **base}
     return {"level": "ok", "message": "", **base}
 
 

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { BusyAdvice } from "../types";
+import { busyText } from "./busyAdvice";
 
 export interface BusyAdviceNoticeProps {
   advice: BusyAdvice;
@@ -22,7 +23,7 @@ export function BusyAdviceNotice({ advice, onDismiss }: BusyAdviceNoticeProps) {
             ? t("busy.riskyTitle", { defaultValue: "Not enough free memory" })
             : t("busy.slowerTitle", { defaultValue: "Machine is busy" })}
         </strong>
-        <p className="panic-banner__message">{advice.message}</p>
+        <p className="panic-banner__message">{busyText(advice)}</p>
       </div>
       {onDismiss ? (
         <button type="button" className="secondary-button" onClick={onDismiss}>

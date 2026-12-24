@@ -92,6 +92,11 @@ class PageTextTests(unittest.TestCase):
         lines = {text.say["key"]: str(text) for entry in entries for text in entry.reasons.values() if say_of(text)}
         self.assertEqual(page_texts("studio", "settingsReason"), {**as_page(SENTENCES), **lines})
 
+    def test_the_busy_computer(self):
+        from backend_service.helpers.busy_advice import SENTENCES
+
+        self.assertEqual(page_texts("chat", "busyText"), as_page(SENTENCES))
+
     def test_every_point_of_the_export_check_has_a_text(self):
         """The page words these from the code and the figures (``exportPoint.ts``), so only the codes are compared."""
         from backend_service.storyboard import coverage, readiness

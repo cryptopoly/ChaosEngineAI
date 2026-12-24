@@ -715,6 +715,25 @@
     "riskyTitle": "Pas assez de mémoire libre",
     "dismiss": "Fermer"
   },
+  "busyText": {
+    "slower": "La machine est occupée : {job} est en cours et utilise environ {used} Go sur {total} Go de RAM. La discussion partage le GPU avec cette tâche : les tokens arriveront plus lentement jusqu’à ce qu’elle se termine.",
+    "riskyJob": "{peak} : {job} est en cours. Avant de continuer, attendez qu’elle se termine ou annulez-la, ou déchargez un modèle que vous n’utilisez pas.",
+    "risky": "{peak}. Déchargez un modèle que vous n’utilisez pas ou fermez d’autres apps avant de continuer.",
+    "peak": "Pic estimé à {gb} Go sur {total} Go de RAM",
+    "peakWithModel": "Pic estimé à {gb} Go sur {total} Go de RAM ({model} Go pour ce modèle, plus {rest} Go utilisés par d’autres apps et des modèles qui restent chargés)",
+    "jobNamed": "{job} « {label} »",
+    "jobFrom": "{job} ({source})",
+    "image": "une tâche image",
+    "video": "une tâche vidéo",
+    "music": "une tâche musique",
+    "voice": "une tâche vocale",
+    "ui": "Studio",
+    "agent": "agent",
+    "storyboard": "Storyboard"
+  },
+  "thermalText": {
+    "critical": "Le système se bride à cause de la chaleur. La vitesse de décodage va baisser jusqu’à ce que la machine refroidisse. Vous pouvez faire une pause et réessayer ensuite."
+  },
   "studioChat": {
     "plan": {
       "title": "Plan à approuver",

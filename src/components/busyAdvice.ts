@@ -1,5 +1,11 @@
 /** Pure helpers for the busy-machine notice (chat composer, model load dialog, Studio estimate strip). */
 import type { BusyAdvice, ChatMessage } from "../types";
+import { saidText } from "../utils/saidText";
+
+/** The advice in the app's language. */
+export function busyText(advice: BusyAdvice): string {
+  return saidText("chat:busyText.", advice.say, advice.message);
+}
 
 /** Advice worth showing: anything but "ok" with a message. */
 export function isVisibleAdvice(advice: BusyAdvice | null | undefined): advice is BusyAdvice {

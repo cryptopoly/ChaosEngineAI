@@ -715,6 +715,25 @@
     "riskyTitle": "空きメモリが足りません",
     "dismiss": "閉じる"
   },
+  "busyText": {
+    "slower": "マシンがビジー状態です。{job}が実行中で、{total} GB の RAM のうち約 {used} GB を使っています。チャットはこのジョブと GPU を共有するため、終わるまでトークンの生成が遅くなります。",
+    "riskyJob": "{peak}。{job}が実行中です。続ける前に、終わるのを待つかキャンセルするか、使っていないモデルをアンロードしてください。",
+    "risky": "{peak}。続ける前に、使っていないモデルをアンロードするか、ほかのアプリを閉じてください。",
+    "peak": "推定ピークは {total} GB の RAM のうち {gb} GB",
+    "peakWithModel": "推定ピークは {total} GB の RAM のうち {gb} GB（このモデルに {model} GB、ほかのアプリと読み込んだままのモデルに {rest} GB）",
+    "jobNamed": "{job}「{label}」",
+    "jobFrom": "{job}（{source}）",
+    "image": "画像ジョブ",
+    "video": "動画ジョブ",
+    "music": "音楽ジョブ",
+    "voice": "音声ジョブ",
+    "ui": "スタジオ",
+    "agent": "エージェント",
+    "storyboard": "ストーリーボード"
+  },
+  "thermalText": {
+    "critical": "システムがサーマルスロットリング中です。マシンが冷えるまでデコード速度が下がります。いったん止めて、冷えてから再試行することも検討してください。"
+  },
   "studioChat": {
     "plan": {
       "title": "承認する計画",

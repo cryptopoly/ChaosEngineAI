@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
-from backend_service.storyboard import colour as colour_module, encoders, ffmpeg_bin
+from backend_service.storyboard import colour as colour_module, encoders, ffmpeg_bin, fonts
 from backend_service.storyboard.assemble_graphs import (  # noqa: F401 - re-exported for callers and tests
     SAMPLE_RATE,
     CardLayout,
@@ -58,7 +58,7 @@ from backend_service.storyboard.assemble_graphs import (  # noqa: F401 - re-expo
     shift_unanchored,
     shot_frames,
 )
-from backend_service.storyboard.cards import text_width
+from backend_service.storyboard.cards import ass_card, needs_shaping, text_width
 from backend_service.storyboard.media import replace_file
 from backend_service.storyboard.render_plan import CardInput, RenderPlan, Transition
 
@@ -388,13 +388,14 @@ def _file_stamp(path: str | None) -> str:
 
 def _caption_fonts_dir(plan: RenderPlan, work: Path, run_id: str, scratch: list[Path]) -> str | None:
     """A work folder holding the caption font's file, for libass to find the brand typeface by name (None without one)."""
-    from backend_service.storyboard import fonts
-
     family = (plan.captions_style or {}).get("font")
-    path = fonts.font_file(family) if family else None
+    return _fonts_dir(fonts.font_file(family) if family else None, work, f"{run_id}-fonts", scratch)
+
+
+def _fonts_dir(path: str | None, work: Path, name: str, scratch: list[Path]) -> str | None:
     if not path:
         return None
-    folder = work / f"{run_id}-fonts"
+    folder = work / name
     folder.mkdir(exist_ok=True)
     target = folder / f"caption{Path(path).suffix.lower()}"
     shutil.copyfile(path, target)
@@ -408,21 +409,27 @@ def _render_card(card: CardInput, which: str, plan: RenderPlan, work: Path, run_
     """A title or end card as a cached intermediate like a shot's. Returns (file name, frames, made now)."""
     frames = card_frames(card, plan.fps)
     has_text = bool(card.text)
-    if has_text and "drawtext" not in ffmpeg_bin.ffmpeg_filters():
+    # libass for the letters that ``drawtext`` puts in the wrong order, and for one the font lacks (SF-02)
+    by_libass = "ass" in ffmpeg_bin.ffmpeg_filters() and (
+        needs_shaping(card.text) or bool(card.font_file and fonts.lacks(card.font_file, card.text)))
+    if has_text and not by_libass and "drawtext" not in ffmpeg_bin.ffmpeg_filters():
         warnings.append(f"The {which} card shows no text: this build of ffmpeg has no 'drawtext' filter.")
         has_text = False
     if not has_text:
         card = dataclasses.replace(card, text="")
     layout: CardLayout = card_layout(card, plan.width, plan.height, text_width(card.font_file, card.text),
                                      card.logo is not None)
-    key = card_cache_key(card, plan, layout, _file_stamp(card.font_file), _file_stamp(card.logo))
+    key = card_cache_key(card, plan, layout, _file_stamp(card.font_file) + (":ass" if by_libass else ""), _file_stamp(card.logo))
     name = f"card-{key[:32]}.mov"
     target = work / name
     if target.is_file() and target.stat().st_size > 0:
         report(1.0)
         return name, frames, False
     text_name = font_name = None
-    if has_text:
+    if by_libass:
+        text_name = script(f"{which}-card.ass", ass_card(card, plan.width, plan.height, layout.font_size, layout.text_y))
+        font_name = _fonts_dir(card.font_file, work, f"{run_id}-{which}-fonts", scratch)
+    elif has_text:
         text_name = script(f"{which}-card.txt", card.text)  # drawtext reads it with expansion off
         if card.font_file:
             font_name = f"{run_id}-{which}-font{Path(card.font_file).suffix.lower()}"

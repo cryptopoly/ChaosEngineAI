@@ -12,12 +12,15 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any, Callable
 
 from backend_service.helpers.atomic_file import write_atomic
 from backend_service.storyboard.media import make_dir, writing
 from backend_service.storyboard.models import Project
 from backend_service.storyboard.timeline import Timeline
+
+if TYPE_CHECKING:
+    from backend_service.storyboard import fonts
 
 MAX_CUE_CHARS = 84  # two lines of 42, the usual broadcast limit
 MIN_CUE_SECONDS = 0.3
@@ -168,7 +171,7 @@ _COLOUR = re.compile(r"^#[0-9A-Fa-f]{6}$")
 _FONT = re.compile(r"^[A-Za-z0-9 ]{1,64}$")
 # Hangul, CJK punctuation, kana, Han, compatibility forms: text a Latin-only font draws as empty boxes.
 _CJK = re.compile(r"[ᄀ-ᇿ⺀-鿿가-힯豈-﫿＀-￯]")
-_FONTS = {  # (Latin, CJK) per platform; each is a system font there, and the CJK one falls back for Hangul
+_FONTS = {  # (Latin, CJK) per platform; each is a system font there. ``font_for`` takes another where they lack a letter
     "darwin": ("Helvetica Neue", "Hiragino Sans"),
     "win32": ("Segoe UI", "Microsoft YaHei"),
     "linux": ("DejaVu Sans", "Noto Sans CJK SC"),
@@ -191,13 +194,21 @@ class CaptionLook:
         return out
 
 
-def default_font(text: str, platform: str | None = None) -> str:
-    """A system font that has the glyphs of ``text`` (a CJK one when the captions use CJK script)."""
+def _named_fonts(text: str, platform: str | None = None) -> tuple[str, str]:
+    """The platform's caption font for ``text`` (a CJK one when it uses CJK script), then its Latin one."""
     import sys
 
     key = platform or sys.platform
     latin, cjk = _FONTS.get(key, _FONTS["linux"] if key.startswith("linux") else ("", ""))
-    return cjk if _CJK.search(text) else latin
+    return (cjk if _CJK.search(text) else latin), latin
+
+
+def font_for(text: str, font: str | None = None) -> "fonts.Choice | None":
+    """The installed font to draw ``text`` with: ``font`` (the brand kit's) or the platform's caption font where it
+    has all the letters, else one that has (SF-02). None when no font was found on this computer."""
+    from backend_service.storyboard import fonts
+
+    return fonts.choose(text, font, *_named_fonts(text))
 
 
 def _field(look: Any, *names: str) -> Any:
@@ -220,17 +231,21 @@ def _project_look(project: Any) -> Any:
 
 def look_for(project: Any, text: str, platform: str | None = None) -> CaptionLook:
     """The look burnt-in captions get: the project's caption look where it has one, else white, bottom,
-    medium, in a font that can draw ``text``. A value that is not one of ours falls back to the default."""
+    medium, in a font that has the letters of ``text``. A value that is not one of ours falls back to the default.
+    With ``platform`` only that system's font names are read, not what is installed here."""
     look = _project_look(project)
     position = size = colour = font = None
     if look is not None:
         position, size = _field(look, "position"), _field(look, "size")
         colour, font = _field(look, "colour", "color"), _field(look, "font", "fontFamily")
+    if not (isinstance(font, str) and _FONT.match(font)):
+        font = None
+    found = font_for(text, font) if platform is None else None
     return CaptionLook(
         position=position if position in CAPTION_POSITIONS else "bottom",
         size=size if size in CAPTION_SIZES else "medium",
         colour=colour.upper() if isinstance(colour, str) and _COLOUR.match(colour) else "#FFFFFF",
-        font=font if isinstance(font, str) and _FONT.match(font) else default_font(text, platform),
+        font=found.family if found else font or _named_fonts(text, platform)[0],
     )
 
 

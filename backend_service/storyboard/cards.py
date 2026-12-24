@@ -10,6 +10,7 @@ them into the render plan's ``title_card``, ``end_card`` and ``logo`` fields wit
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any, Callable
 
@@ -53,16 +54,12 @@ def card_text(project: Project, which: str) -> str:
 
 
 def card_font_file(project: Project, text: str) -> str | None:
-    """The file of the brand caption font, else of the platform's default caption font (None when neither is found)."""
-    from backend_service.storyboard import fonts
-    from backend_service.storyboard.captions import default_font
+    """The file of the brand caption font, else of the platform's default caption font, else of an installed font:
+    the first that has the letters of ``text`` (None when no font was found)."""
+    from backend_service.storyboard.captions import font_for
 
-    for family in (project.brand.captions.font, default_font(text)):
-        if family:
-            path = fonts.font_file(family)
-            if path and Path(path).suffix.lower() in (".ttf", ".otf", ".ttc"):
-                return path
-    return None
+    found = font_for(text, project.brand.captions.font)
+    return found.file if found and Path(found.file).suffix.lower() in (".ttf", ".otf", ".ttc") else None
 
 
 def logo_path(project: Project, folder: Path) -> str | None:
@@ -110,3 +107,40 @@ def text_width(font_file: str | None, text: str) -> Callable[[int], float] | Non
         return float(ImageFont.truetype(font_file, size).getlength(text))
 
     return measure
+
+
+# Hebrew, Arabic and the other right-to-left scripts, then the Indic scripts, Thai, Lao, Tibetan, Burmese, Khmer and
+# Mongolian: letters that join, stack or run the other way.
+_SHAPED = re.compile("[\u0590-\u109f\u1780-\u18af\ufb1d-\ufdff\ufe70-\ufefc\U00010800-\U00011fff]")
+
+
+def needs_shaping(text: str) -> bool:
+    """The text comes out wrong when it is drawn letter by letter, from left to right."""
+    return bool(_SHAPED.search(text))
+
+
+def ass_card(card: Any, width: int, height: int, font_size: int, text_y: int) -> str:
+    """The card's text as a one-line ASS script. libass joins and orders the letters of every script and takes a
+    letter the font lacks from another one; ``drawtext`` writes Arabic and Hebrew backwards."""
+    from PIL import ImageFont
+
+    from backend_service.storyboard import fonts
+
+    family, scale = "", 1.2
+    if card.font_file:
+        try:
+            family = ImageFont.truetype(card.font_file, 12).getname()[0] or ""
+        except (OSError, ValueError):
+            pass
+        scale = fonts.line_height(card.font_file)
+    # Braces open an override and a backslash an escape: the joiner after it, which is never drawn, takes that away.
+    text = card.text.replace("\\", "\\\u2060").replace("{", "\\{").replace("}", "\\}")
+    red, green, blue = card.colour[1:3], card.colour[3:5], card.colour[5:7]
+    return (
+        "[Script Info]\nScriptType: v4.00+\nWrapStyle: 2\n"
+        f"PlayResX: {width}\nPlayResY: {height}\n\n[V4+ Styles]\n"
+        "Format: Name, Fontname, Fontsize, PrimaryColour, Outline, Shadow, Alignment, Encoding\n"
+        f"Style: Card,{family.replace(',', ' ')},{font_size * scale:.2f},&H00{blue}{green}{red},0,0,5,-1\n\n[Events]\n"
+        "Format: Start, End, Style, Text\n"
+        f"Dialogue: 0:00:00.00,1:00:00.00,Card,{{\\pos({width / 2:g},{text_y})}}{text}\n"
+    )

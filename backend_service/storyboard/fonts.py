@@ -3,17 +3,26 @@
 Reads the family name of every TrueType / OpenType file in the usual font folders of macOS, Windows and Linux
 with Pillow (no network, nothing installed). The list is read once per process; a font installed while the
 app runs shows after a restart. Families whose names start with "." are system-private on macOS and skipped.
+
+``choose`` picks the family for a text: the first of the wanted ones, the usual fonts of the systems, then any
+installed one that has every letter of it (Korean, Thai, Arabic, Hindi, Hebrew, Chinese...).
 """
 
 from __future__ import annotations
 
+import functools
 import os
+import re
+import struct
 import sys
 import threading
+import unicodedata
 from pathlib import Path
+from typing import NamedTuple
 
 _SUFFIXES = {".ttf", ".otf", ".ttc"}
 _MAX_FILES = 4000
+_PLAIN_STYLES = {"Regular", "Roman", "Book", "Normal", "Plain", "W3"}
 _CACHE: dict[str, str] | None = None
 _LOCK = threading.Lock()
 
@@ -34,6 +43,7 @@ def _scan(dirs: list[Path]) -> dict[str, str]:
     from PIL import ImageFont
 
     families: dict[str, str] = {}
+    plain: set[str] = set()  # the families whose upright, normal weight was found: "Arial Bold Italic" sorts before "Arial"
     seen = 0
     for folder in dirs:
         if not folder.is_dir():
@@ -45,11 +55,16 @@ def _scan(dirs: list[Path]) -> dict[str, str]:
             if seen > _MAX_FILES:
                 return families
             try:
-                family = ImageFont.truetype(str(path), 12).getname()[0]
+                family, style = ImageFont.truetype(str(path), 12).getname()
             except (OSError, ValueError):
                 continue
-            if family and not family.startswith(".") and family not in families:
-                families[family] = str(path)
+            if not family or family.startswith(".") or family in plain:
+                continue
+            if style in _PLAIN_STYLES:
+                plain.add(family)
+            elif family in families:
+                continue
+            families[family] = str(path)
     return families
 
 
@@ -68,3 +83,97 @@ def font_file(family: str) -> str | None:
     """The file of an installed family, for a caption burn-in that needs a path (None when unknown)."""
     installed_fonts()
     return (_CACHE or {}).get(family)
+
+
+# Tried in this order after the wanted families; one that is not installed is passed over, so one list serves every
+# system. Then any other installed family.
+_USUAL = (
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Apple SD Gothic Neo", "Malgun Gothic",
+    "Thonburi", "Leelawadee UI", "Noto Sans Thai", "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari",
+    "Geeza Pro", "Segoe UI", "Noto Sans Arabic", "Arial Hebrew", "Noto Sans Hebrew", "Arial", "Tahoma",
+    "Arial Unicode MS", "DejaVu Sans", "Noto Sans",
+)
+_PLAIN_NAME = re.compile(r"[A-Za-z0-9 ]{1,64}")  # the family names a caption style may carry (``captions._FONT``)
+_NO_GLYPH = "\U0010ffff"  # never a character, so every font draws its "missing" sign for it
+
+
+class Choice(NamedTuple):
+    family: str
+    file: str
+    missing: str  # letters this family lacks, and signs no installed family has: they come out as empty boxes
+
+
+def _drawn(text: str) -> str:
+    """Every character of ``text`` that leaves a mark, once, sorted (no spaces, joiners or direction marks)."""
+    return "".join(sorted(c for c in set(text) if unicodedata.category(c)[0] not in "CZ" and not "\ufe00" <= c <= "\ufe0f"))
+
+
+def _letters(text: str) -> str:
+    return "".join(c for c in text if unicodedata.category(c)[0] in "LMN")
+
+
+@functools.lru_cache(maxsize=8192)
+def _lacks(path: str, drawn: str) -> str:
+    """The characters of ``drawn`` this font file has no glyph for (all of them when it cannot be read)."""
+    from PIL import ImageFont
+
+    try:
+        font = ImageFont.truetype(path, 24)
+        none = font.getmask(_NO_GLYPH)
+        box = (none.size, bytes(none))
+        return "".join(c for c in drawn if ((mask := font.getmask(c)).size, bytes(mask)) == box)
+    except (OSError, ValueError):
+        return drawn
+
+
+def lacks(path: str, text: str) -> str:
+    return _lacks(path, _drawn(text))
+
+
+@functools.lru_cache(maxsize=256)
+def _choose(drawn: str, wanted: tuple[str, ...]) -> Choice | None:
+    installed = _CACHE or {}
+    letters = _letters(drawn)
+    order = dict.fromkeys([*wanted, *_USUAL, *sorted(installed, key=str.casefold)])
+    best: Choice | None = None
+    for family in order:
+        path = installed.get(family)
+        if not path or not (family in wanted or _PLAIN_NAME.fullmatch(family)):
+            continue
+        missing = _lacks(path, letters)
+        if best is None or len(missing) < len(best.missing):
+            best = Choice(family, path, missing)
+        if not missing:
+            break
+    if best is None:
+        return None
+    signs = _lacks(best.file, "".join(c for c in drawn if c not in letters))
+    # A sign the family lacks (an arrow, a note) is taken from another font when the text is drawn, if one has it.
+    signs = "".join(c for c in signs if all(_lacks(path, c) for path in installed.values()))
+    return best._replace(missing=best.missing + signs)
+
+
+def choose(text: str, *wanted: str | None) -> Choice | None:
+    """The installed family to draw ``text`` with: the first of ``wanted`` that has all its letters, else a usual or
+    any other installed one that has; with none, the one that lacks the fewest. None when no font was found."""
+    installed_fonts()
+    return _choose(_drawn(text), tuple(name for name in wanted if name))
+
+
+@functools.lru_cache(maxsize=64)
+def line_height(path: str) -> float:
+    """The height of a line in this font for a type size of 1, as libass sizes it (the ascent and descent Windows
+    uses): the size it is given is a line's, not the letters'. 1.2 when the file does not say."""
+    try:
+        with open(path, "rb") as handle:
+            def read(at: int, layout: str) -> tuple[int, ...]:
+                handle.seek(at)
+                return struct.unpack(layout, handle.read(struct.calcsize(layout)))
+
+            start = read(12, ">I")[0] if read(0, ">4s")[0] == b"ttcf" else 0
+            tables = {tag: at for tag, _, at, _ in (read(start + 12 + 16 * i, ">4sIII") for i in range(read(start + 4, ">H")[0]))}
+            units = read(tables[b"head"] + 18, ">H")[0]
+            up, down = read(tables[b"OS/2"] + 74, ">hh")
+            return (up + down) / units if units and up + down > 0 else 1.2
+    except (OSError, KeyError, struct.error):
+        return 1.2

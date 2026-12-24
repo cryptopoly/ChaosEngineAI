@@ -214,6 +214,7 @@ def caption_force_style(look: dict[str, str], width: int, height: int) -> str:
         "Bold=1", f"Fontsize={fontsize}", f"PrimaryColour=&H00{bgr}", "OutlineColour=&H00000000",
         "BackColour=&H80000000", "BorderStyle=1", "Outline=1.4", "Shadow=0.6",
         f"Alignment={_CAPTION_ALIGN[position]}", f"MarginV={0 if position == 'middle' else 22}", "MarginL=24", "MarginR=24",
+        "Encoding=-1",  # libass: a line in Arabic or Hebrew runs from the right, with its full stop on the left
     ]
     return ",".join(parts)
 
@@ -522,7 +523,8 @@ def build_card_graph(card: CardInput, plan: RenderPlan, frames: int, layout: Car
                      text_name: str | None, font_name: str | None, logo_input: int | None) -> str:
     """One card as an intermediate like a shot's: a plain colour, the logo (input ``logo_input``) and the text,
     which ``drawtext`` reads from ``text_name`` (a file in the work folder) with expansion off, so no text the user
-    typed is ever part of the graph. Silent stereo sound of the same length."""
+    typed is ever part of the graph. A ``text_name`` ending in .ass is a script for libass (``cards.ass_card``) and
+    ``font_name`` then the folder with its font. Silent stereo sound of the same length."""
     w, h = plan.width, plan.height
     samples = _samples(frames, plan.fps)
     # The colour runs on and is cut to length at the end: trimmed before the logo overlay, the overlay drops a frame.
@@ -533,7 +535,10 @@ def build_card_graph(card: CardInput, plan: RenderPlan, frames: int, layout: Car
         lines.append(f"[{video}][cardlogo]overlay=x=(W-w)/2:y={layout.logo_y}:eof_action=repeat[withlogo]")
         video = "withlogo"
     chain = f"[{video}]"
-    if text_name:
+    if text_name and text_name.endswith(".ass"):
+        fonts = f":fontsdir={_safe_name(font_name)}" if font_name else ""
+        chain += f"ass=filename={_safe_name(text_name)}{fonts},"
+    elif text_name:
         font = f"fontfile={_safe_name(font_name)}:" if font_name else ""
         chain += (f"drawtext={font}textfile={_safe_name(text_name)}:expansion=none:fontcolor={_hex_ff(card.colour)}:"
                   f"fontsize={layout.font_size}:x=(w-text_w)/2:y={layout.text_y}-text_h/2,")

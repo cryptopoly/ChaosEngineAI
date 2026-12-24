@@ -95,6 +95,32 @@ class LengthTests(RestCase):
             status = self.turn()
         self.assertEqual((status["stopCode"], status["stopDetail"]), ("length_off", "21 s instead of 16 s"))
 
+    def test_another_length_is_measured_anew(self):
+        """The closest the shots came is to one length of the film: a longer film asks for more shots again."""
+        self.begin(5, 5, 5)
+        self.assertEqual(self.turn(self.add(1))["state"], "running")  # 20 s of 16 s: 4 off
+
+        def longer(project):
+            self.op(project, "set_plan", filmSeconds=60)
+
+        self.turn(longer)
+        for _ in range(4):  # 25, 30, 35, 40 s of 60 s
+            self.assertEqual(self.turn(self.add(1))["state"], "running")
+
+    def test_a_length_that_was_reached_is_measured_anew(self):
+        self.begin(5, 5)
+        self.assertEqual(self.turn(self.add(3))["state"], "running")  # 25 s of 16 s
+        self.assertEqual(self.ctrl.get(self.sess).length_off, [6.0, 16.0])  # 10 s was the closest
+        self.assertIn("The shots run 25 s", self.hooks.turns[-1].prompt)
+
+        def right(project):
+            for shot in project.shots[3:]:
+                project = self.op(project, "remove_shot", shotId=shot.id)
+            self.op(project, "edit_shot", shotId=project.shots[0].id, seconds=6)
+
+        self.turn(right)
+        self.assertIsNone(self.ctrl.get(self.sess).length_off)
+
 
 class PausedWorkTests(RestCase):
     def test_a_take_started_while_the_run_was_paused_is_no_writers_pick(self):

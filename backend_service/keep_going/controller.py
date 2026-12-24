@@ -492,10 +492,13 @@ class KeepGoing:
         # Progress since the last nudge: a project edit, a take, audio, a render, a finished chat job.
         snapshot = {"work": view.signature, "jobs": _finished_ids(jobs)}
         # While the film's length is asked, only shots that came closer to it are progress (SF-13).
-        off, closest = view.extra.get("lengthOff"), run.length_off
-        away = off is not None and closest is not None and off[0] >= closest
+        off, was = view.extra.get("lengthOff"), run.length_off
+        closest = was[0] if off is not None and was and was[1] == off[2] else None  # another length is measured anew
+        away = closest is not None and off[0] >= closest
         if off is not None:
-            run.length_off = off[0] if closest is None else min(off[0], closest)
+            run.length_off = [off[0] if closest is None else min(off[0], closest), off[2]]
+        elif step_of(view) != "shots":
+            run.length_off = None  # the length is right
         if run.nudges > 0 and run.snapshot is not None:
             if snapshot == run.snapshot or away:
                 run.no_progress += 1
@@ -811,7 +814,8 @@ class KeepGoing:
             run.seen_jobs = sorted(seen | set(_finished_ids(jobs)))[-200:]
             if run.snapshot is None:  # after a Resume: progress counts from here
                 run.snapshot = {"work": view.signature, "jobs": _finished_ids(jobs)}
-                run.length_off = (view.extra.get("lengthOff") or [None])[0]
+                off = view.extra.get("lengthOff")
+                run.length_off = [off[0], off[2]] if off else None
             prompt = nudge_text(number=number, cap=run.cap, goal=goal, include_goal=include_goal,
                                 summary=view.summary, next_step=view.next_step,
                                 last_error=last_error, finished_jobs=finished_job_lines(finished), why=why,

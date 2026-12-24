@@ -1079,7 +1079,7 @@ class RestAdapter:
             return View(**base, act=lambda req: start(req, self.store(), project.id))
         summary = self._summary(project, steps)
         if current == "shots" and project.shots and not _to_write(project, film) and (target := project.plan.filmSeconds):
-            base["extra"]["lengthOff"] = (abs(film.seconds - target), f"{film.seconds:.0f} s instead of {round(target)} s")
+            base["extra"]["lengthOff"] = (abs(film.seconds - target), f"{film.seconds:.0f} s instead of {round(target)} s", target)
         return View(**base, summary=summary, next_step=self._next_step(project, film, current, jobs or [], since))
 
     # -- style and cast ------------------------------------------------------------------------------------------

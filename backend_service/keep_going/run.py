@@ -134,7 +134,7 @@ class Run:
     adapter: str = "storyboard"  # what counts as progress and done (adapters.py)
     last_reply: str = ""  # the model's last reply, for an adapter's hint after a Resume
     step: str | None = None  # "Do the rest for me": the step it was on when it was last read (SF-20)
-    length_off: float | None = None  # the closest the shots came to the film's length, while that is asked (SF-13)
+    length_off: list[float] | None = None  # the closest the shots came to the length asked, and that length (SF-13)
     pauses: list[list[float]] = field(default_factory=list)  # [stopped, carried on]: what is made then is the owner's
     # In memory only (never saved): the grant, the turn in flight, the request the tools run with.
     grant: Grant | None = None

@@ -101,6 +101,12 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
 
   const focus = useRunFocus(running, generation.results[0]?.item.id);
 
+  // A track that waits to be saved is in the Library's answer: after a reload the Studio reads it too, once.
+  const { loaded: libraryLoaded, refreshLibrary } = music.library;
+  useEffect(() => {
+    if (backendOnline && !libraryLoaded) void refreshLibrary();
+  }, [backendOnline, libraryLoaded, refreshLibrary]);
+
   // Leaving a finished run's error up while the user edits is noise: it goes with the next edit.
   const { dismissError } = studio;
   const errorKind = generation.error?.kind;

@@ -36,7 +36,7 @@ async function mockRun(page: Page, kind: "track" | "sound") {
     answer: (status: number, json: unknown) => void waiting?.fulfill({ status, json }),
     finish() {
       const now = Math.ceil(Date.now() / 1000) + 1;
-      seen.items = [track(1, kind, { createdAt: now, updatedAt: now, source: "ui" }), track(2, kind, { source: "ui" })];
+      seen.items = [track(1, kind, { createdAt: now, updatedAt: now, jobSeconds: 1, source: "ui" }), track(2, kind, { source: "ui" })];
       seen.progress = { ...IDLE };
     },
   };
@@ -63,6 +63,60 @@ test("a track goes on over a reload: form, progress, Cancel, then the result", a
   await expect(page.locator(".music-studio__running")).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Latest track" })).toContainText("Harbour lights 1");
   expect(run.seen.asked).toHaveLength(1);
+});
+
+test("two windows: each finds its own track after a reload, and Cancel in one leaves the other's alone", async ({ page: windowA }) => {
+  const windowB = await windowA.context().newPage();
+  const queue = [] as string[];
+  const cancelled = [] as unknown[];
+  // One backend for both: the first run asked for is at work, the second waits.
+  for (const page of [windowA, windowB]) {
+    await mockMusic(page);
+    await page.route("**/api/music/progress", (route: Route) => {
+      const [at, next] = [queue[0] ?? null, queue[1] ?? null];
+      const progress = { ...IDLE, active: at !== null, phase: "compose", step: 3, totalSteps: 8, startedAt: at ? Date.now() / 1000 : 0, runId: at,
+        queue: { waiting: next !== null, position: next ? 1 : 0, agentAhead: false, runId: next } };
+      return route.fulfill({ json: { progress } });
+    });
+    await page.route("**/api/music/generate", (route: Route) => void queue.push((route.request().postDataJSON() as { runId: string }).runId));
+    await page.route("**/api/music/cancel", (route: Route) => {
+      const { runId } = route.request().postDataJSON() as { runId: string };
+      cancelled.push(runId);
+      queue.splice(queue.indexOf(runId), 1);
+      return route.fulfill({ json: { cancelled: true } });
+    });
+    await page.route("**/api/music/library", (route: Route) => route.fulfill({ json: { items: [], unsaved: [], count: 0, diskBytes: 1 } }));
+    await goTo(page, "Music and Audio", "Studio");
+    await page.getByRole("button", { name: "Instrumental", exact: true }).click();
+  }
+  const run = (page: Page) => page.locator(".music-studio__running");
+  for (const [index, page] of [windowA, windowB].entries()) {
+    await page.getByPlaceholder(/warm lo-fi hip hop/).fill(`track ${index}`);
+    await page.getByRole("button", { name: "Make track", exact: true }).click();
+    await expect.poll(() => queue.length).toBe(index + 1);
+  }
+  const [a, b] = queue;
+
+  await windowB.reload();
+  await openTab(windowB, "Music and Audio", "Studio");
+  await expect(run(windowB)).toContainText("Queued: yours starts after the job ahead of it.");
+  await expect(run(windowB)).not.toContainText("3 / 8");
+  await run(windowB).getByRole("button", { name: "Cancel" }).click();
+  await expect(windowB.getByText("Cancelled.", { exact: true }).first()).toBeVisible();
+  expect(cancelled).toEqual([b]);
+  expect(queue).toEqual([a]);
+
+  await windowA.reload();
+  await openTab(windowA, "Music and Audio", "Studio");
+  await expect(run(windowA)).toContainText("3 / 8");
+  // A window that started nothing takes over nothing: its form is free.
+  const windowC = await windowA.context().newPage();
+  await mockMusic(windowC);
+  await windowC.route("**/api/music/progress", (route: Route) => route.fulfill({ json: { progress: { ...IDLE, active: true, phase: "compose", step: 3, totalSteps: 8, startedAt: Date.now() / 1000, runId: a } } }));
+  await goTo(windowC, "Music and Audio", "Studio");
+  await expect(windowC.getByPlaceholder(/warm lo-fi hip hop/)).toBeEnabled();
+  await expect(run(windowC)).toHaveCount(0);
+  for (const page of [windowB, windowC]) await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 
 test("a sound is found again in the Sounds mode, and Cancel stops it by its id", async ({ page }) => {

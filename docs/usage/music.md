@@ -67,7 +67,7 @@ best), choose the length, tick **Make it a seamless loop** if you need one, and 
 
 Each finished track appears with a waveform player. Every track is saved to the Library on its own. If it cannot be saved,
 for example because the disk is full, the Studio and the Library say so and keep it: free some space and press **Save
-again**. The buttons are:
+again**. On a full disk, do that before you close the app. The buttons are:
 
 - **Open in Library.**
 - **Again:** the same settings with a new random seed.
@@ -87,7 +87,8 @@ again**. The buttons are:
 
 **Cancel** stops a track while it is being made. Music shares one queue with images, video, films and agent jobs: one
 heavy job runs at a time, and yours starts after the one ahead of it. If the page is loaded again in the meantime, the
-Studio shows the running track again, with **Cancel**, and what you had typed.
+Studio shows the running track again, with **Cancel**, and what you had typed. Each window shows and cancels only its own
+tracks.
 
 ## The Library
 

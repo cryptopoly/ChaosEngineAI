@@ -30,7 +30,8 @@ export function useMusicLibrary(setErrorProp: (message: string | null) => void) 
     }
   }, [setError]);
 
-  // No fetch on mount: the Library screen reads the list when it opens, and a run or a delete refreshes it.
+  // No fetch on mount: the Library screen reads the list when it opens, the Studio when nothing has read it yet, and a run
+  // or a delete refreshes it.
 
   const patchItem = useCallback(
     async (id: string, patch: { title?: string; tags?: string[] }) => {

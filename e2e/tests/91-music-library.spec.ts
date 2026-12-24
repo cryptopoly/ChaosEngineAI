@@ -1,7 +1,7 @@
 import { test, expect } from "./fixtures";
 import type { Page, Route } from "@playwright/test";
 import { mockMusic, track } from "./audioUpscaleMocks";
-import { goTo } from "./helpers";
+import { goTo, openTab } from "./helpers";
 
 // The Music and Audio Library loses no track: Delete selected takes only what is shown (SND-07), a long list is drawn
 // in steps (SND-21), and a finished track that could not be saved is offered again. The list is answered here.
@@ -79,10 +79,23 @@ test("a finished track that could not be saved is shown in the Studio and can be
   await expect(notice).toContainText("Harbour lights 7 is finished but could not be saved.");
   await expect(notice).toContainText("The disk is full.");
 
-  await notice.getByRole("button", { name: "Save again" }).click();
+  // It waits in the Studio also after a reload, with the Library page never opened.
+  await page.reload();
+  await openTab(page, "Music and Audio", "Studio");
+  await expect(notice).toContainText("Harbour lights 7 is finished but could not be saved.");
+
+  // By keyboard: a try that fails leaves the focus on the button, one that works leaves it before the new track.
+  const again = notice.getByRole("button", { name: "Save again" });
+  const latest = page.getByRole("region", { name: "Latest track" });
+  await again.focus();
+  await page.keyboard.press("Enter");
   await expect(notice).toContainText("Still not saved.");
+  await expect(again).toBeFocused();
   room = true;
-  await notice.getByRole("button", { name: "Save again" }).click();
+  await page.keyboard.press("Enter");
   await expect(notice).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "Latest track" })).toContainText("warm lo-fi piano, vinyl crackle, 85 bpm");
+  await expect(latest).toContainText("warm lo-fi piano, vinyl crackle, 85 bpm");
+  await expect(page.getByRole("status").filter({ hasText: "Track ready" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(latest.locator(":focus")).toHaveCount(1);
 });

@@ -714,7 +714,9 @@ def _apply_bind_host(host: str) -> None:
 
 def main() -> None:
     import argparse
-    import uvicorn
+    import importlib
+
+    from backend_service.serving import serve
 
     # CLI args take precedence over env vars which take precedence over
     # the hardcoded DEFAULT_*. Honoring CHAOSENGINE_PORT lines up with
@@ -743,12 +745,8 @@ def main() -> None:
 
     attach_kill_on_close_job()
 
-    uvicorn.run(
-        "backend_service.app:app",
-        host=args.host,
-        port=args.port,
-        reload=False,
-    )
+    # Not this module's own ``app``: under ``python -m`` that is a second one, see _apply_bind_host.
+    serve(importlib.import_module("backend_service.app").app, args.host, args.port)
 
 
 if __name__ == "__main__":

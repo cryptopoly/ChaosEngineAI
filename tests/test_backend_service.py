@@ -579,9 +579,9 @@ class ChaosEngineBackendTests(unittest.TestCase):
                 mock.patch.object(app_module, "_apply_bind_host", side_effect=lambda h: order.append(("host", h))), \
                 mock.patch.object(app_module, "_watch_parent_and_exit"), \
                 mock.patch("backend_service.windows_job.attach_kill_on_close_job"), \
-                mock.patch("uvicorn.run", side_effect=lambda *a, **k: order.append(("run", k["host"]))):
+                mock.patch("backend_service.serving.serve", side_effect=lambda *a: order.append(("serve", *a))):
             app_module.main()
-        self.assertEqual(order, [("host", "0.0.0.0"), ("run", "0.0.0.0")])
+        self.assertEqual(order, [("host", "0.0.0.0"), ("serve", app_module.app, "0.0.0.0", 9)])
 
     def test_test_client_host_is_allowed_only_under_pytest(self):
         from backend_service.app import _is_allowed_host_header

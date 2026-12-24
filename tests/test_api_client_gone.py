@@ -70,6 +70,27 @@ class ClientGoneTests(Served, _Base):
         running = [thread for thread in threading.enumerate() if getattr(thread, "_target", None) == self.server.run]
         self.wait_until(lambda: not any(thread.is_alive() for thread in running), "the server to end")
 
+    def test_a_stop_is_heard_whichever_version_of_the_web_server_runs(self):
+        """From uvicorn 0.58 on only the app's own server says it: a request that is open hears nothing from uvicorn."""
+        def as_later_versions(protocol):
+            protocol.cycle.keep_alive = False
+
+        for protocol in {type(connection) for connection in self.open_connections()}:
+            patch = mock.patch.object(protocol, "shutdown", as_later_versions)
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.test_a_normal_stop_of_the_server_does_not_wait_for_the_answer()
+
+    def open_connections(self):
+        connection = self.connect()
+        connection.request("GET", "/api/health")
+        connection.getresponse().read()
+        found = list(self.server.server_state.connections)  # it stays open for the next request
+        self.assertTrue(found)
+        connection.close()
+        self.wait_until(lambda: not self.server.server_state.connections, "that connection to close")
+        return found
+
     def test_an_answer_in_time_and_an_error_are_as_before(self):
         self.end.set()
         for path, body in WHOLE:

@@ -25,11 +25,12 @@ The server runs whenever the app runs. **Server** in the sidebar has two views, 
 
 - The address, for example `http://127.0.0.1:8876/v1`, with **Load model**, **Restart** and **Test commands**
   (ready-made `curl` lines).
-- **API key**: masked until you press **Reveal**; **Copy** always copies the real key. A new key is made each time the
-  app starts. To keep the same one, set `CHAOSENGINE_API_TOKEN` before you start the app.
+- **API key**: masked until you press **Reveal**; **Copy** always copies the real key. The card says whether the key is
+  required now. A new key is made each time the app starts. To keep the same one, set `CHAOSENGINE_API_TOKEN` before you start the app.
 - **Connect your app**: the base URL, with Python, JavaScript and settings snippets.
-- The model in use, the warm models, LAN state and the number of requests.
-- **Network**: **Port**, **LAN access** (lets other devices on your network reach the server) and **Require the API
+- The model in use, the models kept warm beside it, LAN state and the number of requests. **Copy** on a model's card
+  copies the name a program sends as `model`.
+- **Network**: **Port** (1024 to 65535), **LAN access** (lets other devices on your network reach the server) and **Require the API
   key**. Press **Save network settings**, then **Restart**.
 - **Recent activity**: the last few model events.
 
@@ -131,7 +132,8 @@ needs the API key (`Authorization: Bearer <key>`); without it the answer is 401.
   your own network, put a [web server with TLS in front](#behind-a-web-server-reverse-proxy).
 - **Require the API key** can be turned off for a program that cannot send a key. Other websites open in your browser
   are still refused, unless you name them in `CHAOSENGINE_ALLOWED_ORIGINS`.
-- Agents use a token of their own: **Settings > Integrations > Agent access**.
+- Agents use a token of their own: **Settings > Integrations > Agent access**. While other computers can reach the
+  server, an agent on one of them can use it with that token too.
 
 ### Behind a web server (reverse proxy)
 

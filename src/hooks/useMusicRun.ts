@@ -1,6 +1,6 @@
 /**
  * The identity of the run a Studio mode has in flight: its id for the request and for Cancel, its own progress, and the
- * run this browser started before the page was loaded again, which is looked for once and then followed to its end.
+ * run this window started before the page was loaded again, which is looked for once and then followed to its end.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cancelMusicGeneration, getMusicLibrary, getMusicProgress } from "../api";
@@ -20,11 +20,19 @@ export interface UseMusicRunInput {
   onEnd: (end: FoundRunEnd) => void;
 }
 
-/** Its request went with the page before, so the Library tells: the Studio's own items of this kind made since the run
- * was at work (seconds, by the backend's clock). */
-async function howItEnded(mode: MusicRunMode, since: number, cancelled: boolean): Promise<FoundRunEnd> {
+/** What is known of the run that is followed: it was at work, and it did not start before `since` (seconds). */
+interface Seen {
+  atWork: boolean;
+  since: number;
+}
+
+/** Its request went with the page before, so the Library tells: the Studio's own items of this kind whose making began
+ * since then (`createdAt` is in whole seconds, so with two to spare). A run that was cancelled while it waited made none. */
+async function howItEnded(mode: MusicRunMode, { atWork, since }: Seen, cancelled: boolean): Promise<FoundRunEnd> {
+  if (cancelled && !atWork) return { items: [], cancelled };
   const kind = mode === "sounds" ? "sound" : "track";
-  const mine = (item: MusicLibraryItem) => item.kind === kind && (item.source ?? "ui") === "ui" && item.createdAt >= since;
+  const mine = (item: MusicLibraryItem) =>
+    item.kind === kind && (item.source ?? "ui") === "ui" && item.createdAt + 2 - (item.jobSeconds ?? 0) >= since;
   const { items, unsaved = [] } = await getMusicLibrary();
   const made = items.filter(mine);
   if (made.length > 0 || unsaved.some(mine)) return { items: made, cancelled: false };
@@ -43,8 +51,7 @@ export function useMusicRun({ mode, backendOnline, running, onFound, onEnd }: Us
   const current = useRef<MusicRun | null>(null);
   const follows = useRef(false);
   const cancelAsked = useRef(false);
-  /** Of the run that is followed: it was seen at work, and since when (seconds). */
-  const seen = useRef({ atWork: false, since: 0 });
+  const seen = useRef<Seen>({ atWork: false, since: 0 });
 
   const take = useCallback((next: MusicRun | null, followed: boolean) => {
     current.current = next;
@@ -117,10 +124,13 @@ export function useMusicRun({ mode, backendOnline, running, onFound, onEnd }: Us
           }
           return setFound({ id: mine.id, snapshot });
         }
-        if (!seen.current.atWork && waiting) return setFound({ id: mine.id, snapshot });
+        if (!seen.current.atWork && waiting) {
+          if (snapshot.queue?.runId === mine.id) seen.current.since = Date.now() / 1000;
+          return setFound({ id: mine.id, snapshot });
+        }
         stop();
         const { id } = mine;
-        void howItEnded(mode, seen.current.since, cancelAsked.current)
+        void howItEnded(mode, seen.current, cancelAsked.current)
           .catch(() => null)
           .then((end) => {
             endRuns([id]);

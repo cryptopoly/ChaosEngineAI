@@ -42,10 +42,10 @@ function storage(): Storage {
 
 let local: Storage;
 let session: Storage;
-/** The page as a reload leaves it: the stores stay, everything else is new. */
-function load() {
+/** A window as a reload leaves it: the stores stay, everything else is new. Every window has a session store of its own. */
+function load(own = session) {
   stubPage();
-  Object.assign(window, { localStorage: local, sessionStorage: session, setTimeout, clearTimeout });
+  Object.assign(window, { localStorage: local, sessionStorage: own, setTimeout, clearTimeout });
 }
 
 beforeEach(() => {
@@ -163,6 +163,33 @@ describe("a page that is loaded again in the middle of a track (SND-11)", () => 
     await page.close();
   });
 
+  it("is cancelled while it waits, and takes no track that another window's run saved meanwhile", async () => {
+    const runId = await askAndReload();
+    const behind = { ...atWork("theirs", 900), queue: { waiting: true, position: 1, agentAhead: false, runId } };
+    api.progress.mockResolvedValue(behind);
+    const page = await studio();
+    await pass(3000);
+    await pass(0, () => void page.now.cancel());
+    expect(api.cancel).toHaveBeenCalledWith(runId);
+    api.library.mockResolvedValue({ items: [item("theirs", 1004, { jobSeconds: 90 })], count: 1, diskBytes: 1 });
+    api.progress.mockResolvedValue(snapshot());
+    await pass(1100);
+    expect([page.now.generation.error?.kind, page.now.generation.results]).toEqual(["cancelled", []]);
+    await page.close();
+  });
+
+  it("is refused after it waited, and the track before it is not its result", async () => {
+    const runId = await askAndReload();
+    api.progress.mockResolvedValue({ ...atWork("theirs", 900), queue: { waiting: true, position: 1, agentAhead: false, runId } });
+    const page = await studio();
+    await pass(3000);
+    api.library.mockResolvedValue({ items: [item("theirs", 1004, { jobSeconds: 90 })], count: 1, diskBytes: 1 });
+    api.progress.mockResolvedValue(snapshot());
+    await pass(1100);
+    expect([page.now.generation.error?.kind, page.now.generation.results]).toEqual(["generic", []]);
+    await page.close();
+  });
+
   it("asks once and forgets a run the backend does not know", async () => {
     await askAndReload();
     api.progress.mockClear();
@@ -194,6 +221,49 @@ describe("a page that is loaded again in the middle of a track (SND-11)", () => 
     await page.again();
     await pass(0);
     expect(page.now.generation.results.map((result) => result.item.id)).toEqual(["mine"]);
+    await page.close();
+  });
+});
+
+describe("two windows", () => {
+  /** Window A's track is at work, this window's waits behind it. */
+  async function waitingBehindA() {
+    const windowA = storage();
+    load(windowA);
+    const a = await askAndReload();
+    load();
+    api.generateMusic.mockClear();
+    const b = await askAndReload();
+    load();
+    expect(a).not.toBe(b);
+    api.progress.mockResolvedValue({ ...atWork(a), queue: { waiting: true, position: 1, agentAhead: false, runId: b } });
+    return { a, b, windowA };
+  }
+
+  it("finds its own waiting run after a reload, and Cancel names that one", async () => {
+    const { a, b, windowA } = await waitingBehindA();
+    const page = await studio();
+    await pass(0);
+    expect([page.now.running, page.now.progress?.active, page.now.progress?.queue?.position]).toEqual([true, false, 1]);
+    await pass(0, () => void page.now.cancel());
+    expect(api.cancel.mock.calls).toEqual([[b]]);
+    await page.close();
+
+    load(windowA);
+    const other = await studio();
+    await pass(0);
+    expect([other.now.running, other.now.progress?.step]).toEqual([true, 3]);
+    await pass(0, () => void other.now.cancel());
+    expect(api.cancel).toHaveBeenLastCalledWith(a);
+    await other.close();
+  });
+
+  it("a new window takes over no run of another one", async () => {
+    await waitingBehindA();
+    load(storage());
+    const page = await studio();
+    await pass(3000);
+    expect([page.now.running, page.now.form.caption]).toEqual([false, ""]);
     await page.close();
   });
 });

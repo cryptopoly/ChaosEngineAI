@@ -39,7 +39,9 @@ from backend_service.helpers.weights_format import weights_format
 from backend_service.helpers.snapshot_integrity import (
     _incomplete_gguf_directory_reason,
     _incomplete_sharded_weight_reason,
+    _cache_entry_problem,
     _list_weight_files,
+    _weight_file_problem,
 )
 
 
@@ -365,12 +367,12 @@ def _snapshot_has_complete_weights(repo_dir: Path) -> bool:
 def _detect_broken_library_item(child: Path, file_format: str, source_kind: str | None = None) -> tuple[bool, str | None]:
     """Return (broken, reason) for a discovered library item.
 
-    Only directory-style entries can be broken; individual .gguf/.safetensors
-    files are assumed healthy if they exist on disk.
+    A single file is broken when it is empty, or no whole GGUF model although it is named so.
     """
     try:
         if not child.is_dir():
-            return (False, None)
+            reason = _weight_file_problem(child)
+            return (reason is not None, reason)
     except OSError:
         return (False, None)
 
@@ -402,6 +404,9 @@ def _detect_broken_library_item(child: Path, file_format: str, source_kind: str 
                 shard_reason = _incomplete_sharded_weight_reason(candidate)
                 if shard_reason:
                     return (True, shard_reason)
+            problem = _cache_entry_problem(child)
+            if problem:
+                return (True, problem)
             has_gguf = any(child.rglob("*.gguf"))
             has_safetensors = any(child.rglob("*.safetensors"))
             has_pytorch_bin = any(child.rglob("pytorch_model*.bin"))

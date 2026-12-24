@@ -34,6 +34,10 @@ When you move the data folder, your settings, chats and projects move with it.
 The keys, the Music and Voice Libraries and the engines stay here. Images and
 clips you already made stay in the old folder.
 
+If the moved folder is not there or empty at the start (a drive that is not
+connected, a synced folder that is not finished), the app opens the default
+folder and says so. It does not make a new, empty folder in its place.
+
 **Settings > Disk usage** shows what takes space and cleans up.
 
 ## Models

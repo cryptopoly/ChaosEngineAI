@@ -206,6 +206,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - Server shows first the address by which other computers reach this one.
 - **API:** a request that cannot be done as asked is refused with the reason, where part of it was dropped before: a picture for a model that cannot see pictures, a picture given as a web address, an unknown role or `tool_choice`, tools together with a JSON schema on llama.cpp, JSON mode on TensorFold without its grammar support.
 - **API:** model names are found whatever their case, `/v1/models` lists the loaded model once and without its folder, and an answer names the model that wrote it.
+- **Settings > Storage**: Reset to default offers to move the models or asks first, and a folder that is listed already, a file or half a path is refused with the reason.
 
 ### Removed
 
@@ -286,6 +287,11 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - The connection for local agents no longer breaks when an agent asks for progress, and a long wait no longer holds up a ping or a cancel.
 - **API:** two programs that ask for different models at once no longer cancel each other's load, and a request during a load waits for it. System and developer messages all reach the model, and each picture stays with its own message.
 - **API:** an answer ends when its client has gone, and stopping the server no longer waits for long answers. In Chat, Stop during a tool step on llama.cpp works at once.
+- **Storage**: after the model folder was moved, Delete, Disk usage and the model lists look in the new folder, and the app's own files are never offered as models to delete. A model folder that is missing (a drive that is not connected) is named in Storage and above the Models pages.
+- **Storage**: when the chosen data folder is gone or empty, the app opens the default one with a notice, and the desktop window reads the same settings as the backend.
+- Damaged, empty and half copied weight files show as broken, not as installed models.
+- An unexpected error or a full disk is told in a sentence in your language, also in Chat, Compare and HTML challenges, where the page showed "Failed to fetch" or raw JSON.
+- **Conversion**: a running conversion is shown again after a reload, with Cancel and its result. **Copy diagnostics** leaves out your account name in more spellings.
 
 ### Known limits
 

@@ -17,6 +17,9 @@ import re
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.text_gguf import is_aux_gguf, shared_table_for
+from backend_service.helpers.weights_format import has_gguf_magic
+
 
 _SHARDED_WEIGHT_RE = re.compile(
     r"(?P<prefix>.+)-(?P<index>\d{5})-of-(?P<total>\d{5})\.(?P<suffix>safetensors|bin)$",
@@ -58,6 +61,57 @@ def _incomplete_sharded_weight_reason(path: Path) -> str | None:
     return None
 
 
+_GGUF_PART_RE = re.compile(r"^.+-(?P<part>\d{5})-of-(?P<total>\d{5})\.gguf$", re.IGNORECASE)
+
+
+def _weight_file_problem(path: Path) -> str | None:
+    """Why this weight file cannot be loaded (MS-13, CHAT-16): it is gone, empty, no GGUF file although it is named so,
+    or a part of a model whose other parts are missing. ``None`` when nothing speaks against it."""
+    try:
+        if path.stat().st_size == 0:
+            return f"The weight file {path.name} is empty."
+    except OSError:
+        # The words "is incomplete" make a Hugging Face entry a download that can be resumed, which brings the file back.
+        return f"The model is incomplete: the weight file {path.name} is missing or cannot be opened."
+    if path.suffix.lower() != ".gguf":
+        return None
+    if has_gguf_magic(path) is False:
+        return f"{path.name} is not a GGUF model: the file is damaged or of another kind."
+    match = _GGUF_PART_RE.match(path.name)
+    if match is None:
+        return None
+    total = int(match["total"])
+    before, after = path.name[:match.start("part")], path.name[match.end("part"):]
+    parts = [path.with_name(f"{before}{index:05d}{after}") for index in range(1, total + 1)]
+    missing = [part.name for part in parts if not part.is_file()]
+    if not missing or (missing == [parts[-1].name] and shared_table_for(parts[0]) is not None):
+        return None
+    more = f" (+{len(missing) - 2} more)" if len(missing) > 2 else ""
+    return f"The model is incomplete: {total - len(missing)} of {total} parts are here. Missing: {', '.join(missing[:2])}{more}."
+
+
+def _main_gguf_problem(files: list[Path]) -> str | None:
+    """The problem of the first model file when no one of them can be loaded. Projectors and drafters are not models."""
+    problems = [_weight_file_problem(file) for file in files if not is_aux_gguf(file.name)]
+    return problems[0] if problems and all(problems) else None
+
+
+def _cache_entry_problem(repo_dir: Path) -> str | None:
+    """Why nothing in this Hugging Face cache entry can be loaded, although it names weight files."""
+    ggufs = sorted(repo_dir.rglob("*.gguf"))
+    problem = _main_gguf_problem(ggufs)
+    if problem is None and any(not is_aux_gguf(file.name) for file in ggufs):
+        return None
+    snapshots = repo_dir / "snapshots"
+    for snapshot in sorted(snapshots.iterdir()) if snapshots.is_dir() else []:
+        weights = [file for pattern in ("*.safetensors", "pytorch_model*.bin") for file in snapshot.rglob(pattern)]
+        problems = [found for file in weights if (found := _weight_file_problem(file))]
+        if weights and not problems:
+            return None
+        problem = problem or next(iter(problems), None)
+    return problem
+
+
 def _incomplete_gguf_directory_reason(path: Path) -> str | None:
     try:
         gguf_files = [entry for entry in path.rglob("*.gguf") if entry.is_file()]
@@ -67,7 +121,7 @@ def _incomplete_gguf_directory_reason(path: Path) -> str | None:
 
     main_files = [entry for entry in gguf_files if "mmproj" not in entry.name.lower()]
     if main_files:
-        return None
+        return _main_gguf_problem(sorted(main_files))
     if part_files:
         sample = ", ".join(entry.name for entry in part_files[:2])
         more = f" (+{len(part_files) - 2} more)" if len(part_files) > 2 else ""
@@ -112,6 +166,7 @@ def _list_weight_files(raw_path: str) -> dict[str, Any]:
             fmt = "Transformers"
         else:
             fmt = "unknown"
+        problem = _weight_file_problem(target)
         return {
             "path": str(target),
             "format": fmt,
@@ -123,12 +178,12 @@ def _list_weight_files(raw_path: str) -> dict[str, Any]:
                     "role": "main",
                 }
             ],
-            "broken": False,
-            "brokenReason": None,
+            "broken": problem is not None,
+            "brokenReason": problem,
         }
 
     # Directory
-    ggufs = sorted(target.rglob("*.gguf"), key=lambda f: f.stat().st_size, reverse=True)
+    ggufs = sorted((f for f in target.rglob("*.gguf") if f.is_file()), key=lambda f: f.stat().st_size, reverse=True)
     gguf_partials = sorted(target.rglob("*.gguf.part"))
     if ggufs or gguf_partials:
         broken_reason = _incomplete_gguf_directory_reason(target)

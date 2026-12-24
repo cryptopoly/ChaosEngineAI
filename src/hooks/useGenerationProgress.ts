@@ -13,9 +13,9 @@ const POLL_INTERVAL_MS = 500;
 const MUSIC_POLL_INTERVAL_MS = 1000;
 
 /** What the loop needs from the page: `restWhileHidden` leaves it out while the window is hidden. */
-export interface FollowProgressOptions {
-  read: () => Promise<GenerationProgressSnapshot>;
-  onSnapshot: (snapshot: GenerationProgressSnapshot) => void;
+export interface FollowProgressOptions<T> {
+  read: () => Promise<T>;
+  onSnapshot: (snapshot: T) => void;
   intervalMs: number;
   restWhileHidden: boolean;
 }
@@ -24,7 +24,7 @@ export interface FollowProgressOptions {
  * Reads the progress now and again `intervalMs` after each answer, until stopped. With `restWhileHidden` nothing is
  * asked while the window is hidden (D0277), and the first look after it shows again comes at once.
  */
-export function followProgress({ read, onSnapshot, intervalMs, restWhileHidden }: FollowProgressOptions): () => void {
+export function followProgress<T>({ read, onSnapshot, intervalMs, restWhileHidden }: FollowProgressOptions<T>): () => void {
   const doc = restWhileHidden && typeof document !== "undefined" ? document : null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let stopped = false;

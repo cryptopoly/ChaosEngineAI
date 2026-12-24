@@ -116,6 +116,8 @@ export interface ModelDirectorySetting {
   path: string;
   enabled: boolean;
   source: "default" | "user";
+  /** Where the built-in entry really is, once the models were moved. */
+  realPath?: string | null;
   exists?: boolean;
   modelCount?: number;
 }

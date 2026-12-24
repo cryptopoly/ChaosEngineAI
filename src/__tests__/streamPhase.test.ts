@@ -361,14 +361,17 @@ describe("generateChatStream: how a reply failed (SC-5)", () => {
     expect(run.errors).toEqual([]);
   });
 
-  it("a message the backend did not take is told apart from one whose reply failed", async () => {
+  it.each([
+    ["A render is running.", 409],
+    [{ message: "x", localized: "The disk is full.", say: { key: "of-a-newer-backend" } }, 500], // MS-11: never the raw object
+  ])("a message the backend did not take is told apart from one whose reply failed: %j", async (detail, status) => {
     vi.stubGlobal("fetch", vi.fn().mockImplementation((url: string) => Promise.resolve(
       url.includes("/api/auth/session")
         ? new Response(JSON.stringify({ apiToken: null }), { status: 200 })
-        : new Response(JSON.stringify({ detail: "A render is running." }), { status: 409 }),
+        : new Response(JSON.stringify({ detail }), { status }),
     )));
     const refused = record({ prompt: "hi" });
     await refused.over;
-    expect(refused.errors).toEqual([["A render is running.", { kind: "refused" }]]);
+    expect(refused.errors).toEqual([[typeof detail === "string" ? detail : detail.localized, { kind: "refused" }]]);
   });
 });

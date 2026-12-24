@@ -8,5 +8,13 @@
     "componentStack": "Stack de componentes",
     "hint": "Erros do frontend também aparecem no console do webview (em builds de release, clique com o botão direito → Inspecionar elemento, ou execute o app com npm run dev). Logs do backend são visíveis em Preferências > Diagnóstico."
   },
+  "backend": {
+    "diskFull": "O disco está cheio, então não foi possível salvar. Libere espaço nele e tente de novo.",
+    "unexpected": "Algo deu errado no app. Tente de novo. Se acontecer outra vez, o log com o motivo está em Preferências > Diagnóstico.",
+    "folderRelative": "Digite o caminho completo da pasta ou comece com ~.",
+    "folderFile": "Isto é um arquivo, não uma pasta. Escolha a pasta em que o arquivo está.",
+    "folderListed": "Esta pasta já está na lista, como {name}.",
+    "folderGone": "Esta pasta não está mais na lista. Outra janela pode tê-la removido."
+  },
   "musicModelsFailed": "Não foi possível carregar os modelos de música."
 }

@@ -45,6 +45,7 @@ from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from starlette.responses import JSONResponse  # noqa: E402
 
 from backend_service.hf_resume_script import HF_RESUME_PATCH
+from backend_service.unexpected_errors import AnswerUnexpectedErrors
 from backend_service.routes import register_routes
 from backend_service.state import ChaosEngineState
 
@@ -435,6 +436,7 @@ def create_app(
 ) -> FastAPI:
     app = FastAPI(title="ChaosEngineAI Sidecar", version="0.2.0", lifespan=_lifespan)
     allowed_origins = _allowed_cors_origins()
+    app.add_middleware(AnswerUnexpectedErrors)  # before CORSMiddleware, so that the page can read the answer
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins,

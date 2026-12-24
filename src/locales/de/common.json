@@ -426,7 +426,6 @@
     "converting": "Wird konvertiert...",
     "convertToMlx": "In MLX konvertieren",
     "clear": "Leeren",
-    "addDirsHint": "Erst Modellverzeichnisse in den Einstellungen hinzufügen, dann erscheinen dort gefundene Konvertierungsquellen hier.",
     "params": "Parameter",
     "unknown": "Unbekannt",
     "diskBefore": "Festplatte vorher",
@@ -485,6 +484,10 @@
     "bitsPerWeightValue": "{bits} (vom Konverter gemessen)",
     "sizeOnDisk": "Größe auf der Festplatte",
     "pickSourceFirst": "Wähle zuerst eine Quelle"
+  },
+  "conversionStart": {
+    "needsModel": "Es gibt noch kein Modell zum Konvertieren. Lade zuerst ein Chat-Modell herunter, das nicht im MLX-Format vorliegt.",
+    "openChatModels": "Chat-Modelle öffnen"
   },
   "benchmarkTab": {
     "progress": {
@@ -1326,6 +1329,9 @@
       "action": "Aktion"
     }
   },
+  "acceleratorCheck": {
+    "checking": "Wird geprüft…"
+  },
   "modelStoragePanel": {
     "phase": {
       "preflight": "Größen und freier Speicherplatz werden geprüft",
@@ -1340,7 +1346,6 @@
     "pathSaved": "Pfad gespeichert.",
     "resetDoneRestart": "Auf Standard zurückgesetzt. Starte das Backend neu, um den Standardort zu verwenden.",
     "resetDone": "Auf Standard zurückgesetzt.",
-    "destinationRequired": "Lege zuerst einen Zielpfad fest (oben eintippen oder „Durchsuchen“ verwenden).",
     "reading": "Speicherinfos werden gelesen...",
     "loading": "Speicherinfos werden geladen...",
     "backendOffline": "Das Backend antwortet nicht, daher lässt sich der Speicher nicht ändern. Die Angaben erscheinen, sobald das Backend wieder da ist.",
@@ -1380,6 +1385,13 @@
     "nothingDeleted": "Es wurde nichts gelöscht, und die App verwendet weiterhin den alten Ordner. Wenn du erneut an denselben Ort verschiebst, geht es mit dem bereits Kopierten weiter.",
     "notMoved": "Diese Dateien und Ordner sind keine Hugging-Face-Downloads und wurden deshalb nicht verschoben. Sie liegen weiterhin in {path}. Falls es Modelle sind, füge diesen Ordner unter „Modellverzeichnisse“ hinzu, damit die App sie weiterhin findet:",
     "moveConfirmShared": "{from} ist der gemeinsame Hugging-Face-Ordner. Andere Programme auf diesem Computer, die ihn nutzen, finden diese Modelle dann nicht mehr und laden sie eventuell erneut herunter."
+  },
+  "modelFolder": {
+    "missing": "Dein Modellordner lässt sich nicht öffnen oder ist leer, deshalb werden seine Modelle nicht angezeigt. Liegt er auf einem Laufwerk, schließe es an und starte die App neu: Du musst die Modelle nicht noch einmal herunterladen. Gibt es den Ordner nicht mehr, wähle in den Einstellungen unter „Speicher“ einen anderen.",
+    "openStorage": "Speicher öffnen",
+    "resetAsk": "Im verwendeten Ordner liegen {size} an Modellen. Vom Standardordner aus findet die App sie nicht: Verschiebe sie dorthin, oder setze ohne sie zurück und wähle diesen Ordner wieder, wenn du sie brauchst.",
+    "resetMove": "Modelle in den Standardordner verschieben",
+    "resetOnly": "Zurücksetzen ohne Verschieben"
   },
   "acceleratorCard": {
     "platform": {
@@ -1601,7 +1613,7 @@
     },
     "unreadable": "{file} ist beschädigt und konnte nicht gelesen werden, deshalb hat die App eine neue begonnen. Deine wurde nicht gelöscht. Sie liegt hier:",
     "busy": "{file} wird von einem anderen Programm verwendet oder lässt sich nicht öffnen, deshalb wird ihr Inhalt nicht angezeigt. Sie wurde nicht überschrieben. Schließe das Programm (zum Beispiel ein Sync- oder Backup-Tool): Der Inhalt kommt mit deiner nächsten Änderung zurück oder wenn du die App neu startest. Bis dahin wird nicht gespeichert, was du änderst.",
-    "missingFolder": "Dein Datenordner ist nicht erreichbar, deshalb hat die App den Standardordner geöffnet. Deine Chats und Einstellungen liegen weiterhin in deinem eigenen Ordner: Schließe das Laufwerk an und starte die App neu. Was du bis dahin schreibst, bleibt im Standardordner.",
+    "missingFolder": "Dein Datenordner ist nicht da oder leer, deshalb hat die App den Standardordner geöffnet. Liegt er auf einem Laufwerk oder in einem synchronisierten Ordner, schließe das Laufwerk an oder warte auf die Synchronisierung und starte die App dann neu: Danach sind deine Chats und Einstellungen wieder da. Was du bis dahin schreibst, bleibt im Standardordner.",
     "unfinishedMove": "Der Datenordner wurde geändert, aber was du zwischen der Änderung und dem Neustart geschrieben hast, konnte nicht übernommen werden. Es liegt noch im alten Ordner:",
     "manyChats": "Du hast {count, number} Chats. Ab etwa 1.000 wird die App langsamer. Kein Chat wird automatisch entfernt: Lösche die, die du nicht mehr brauchst, damit es schneller geht.",
     "oldModels": "Deine Modelle wurden verschoben, aber die App wurde beendet, während sie die alten Kopien löschte. Was davon übrig ist, nutzt die App nicht mehr. Es liegt noch in diesem Ordner:",

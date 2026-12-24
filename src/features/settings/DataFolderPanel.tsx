@@ -74,9 +74,18 @@ export function DataFolderPanel({ fallbackPath, storage, onRefresh, onPickFolder
       })}
     >
       <div className="control-stack">
-        {storage?.notices.map((notice) => (
+        {/* A missing model folder is told in Model storage, beside the folder. */}
+        {storage?.notices.filter((notice) => notice.kind !== "missingModelFolder").map((notice) => (
           <div className={notice.kind === "manyChats" ? "callout quiet" : "callout warning"} key={notice.id} data-testid={`data-notice-${notice.kind}`}>
             <DataNoticeText notice={notice} />
+            {/* Else it is said at every start, also when the folder is gone for good. */}
+            {notice.kind === "missingFolder" && !next ? (
+              <div className="button-row">
+                <button className="secondary-button" type="button" disabled={saving || Boolean(busyAction)} onClick={() => save(current, null)}>
+                  {t("settingsTab.dataDirectory.stay", { defaultValue: "Stay in the current folder" })}
+                </button>
+              </div>
+            ) : null}
           </div>
         ))}
         <div className="directory-add-row">

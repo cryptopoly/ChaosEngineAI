@@ -360,6 +360,8 @@ class AtomicFileTests(unittest.TestCase):
     def test_the_data_folder_and_the_profile_folder_are_looked_at(self) -> None:
         profile, data = self.root / ".chaosengine", self.root / "synced"
         profile.mkdir()
+        data.mkdir()
+        (data / "settings.json").write_text("{}", encoding="utf-8")
         (profile / ".location.json").write_text(json.dumps({"dataDirectory": str(data)}), encoding="utf-8")
         left = [self._killed_save(folder / "settings.json") for folder in (profile, data)]
         with mock.patch.object(Path, "home", return_value=self.root):

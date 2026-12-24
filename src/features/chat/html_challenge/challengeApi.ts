@@ -6,7 +6,7 @@
  * outcome.
  */
 
-import { apiFetch } from "../../../api";
+import { apiFetch, readErrorDetail } from "../../../api";
 import type { CompareTarget } from "../CompareView";
 import type {
   HtmlChallengeManifest,
@@ -14,21 +14,6 @@ import type {
   HtmlValidation,
 } from "../htmlChallengeHelpers";
 import { validationMessage } from "../htmlChallengeHelpers";
-
-export async function readResponseDetail(response: Response, fallback: string) {
-  try {
-    const payload = await response.json();
-    if (payload?.detail) return String(payload.detail);
-  } catch {
-    try {
-      const text = await response.text();
-      if (text.trim()) return text.trim();
-    } catch {
-      // Ignore unreadable error bodies.
-    }
-  }
-  return fallback;
-}
 
 export async function fetchChallengeList(): Promise<HtmlChallengeManifest[]> {
   try {
@@ -64,7 +49,7 @@ export async function fetchChallengeFile(challengeId: string, slotId: CompareTar
   if (response.status === 404 || response.status === 410) {
     return { status: "deleted" };
   }
-  return { status: "error", error: await readResponseDetail(response, "Could not load saved HTML.") };
+  return { status: "error", error: await readErrorDetail(response, "Could not load saved HTML.") };
 }
 
 export async function deleteChallenge(challengeId: string): Promise<{ ok: boolean; error?: string }> {
@@ -72,7 +57,7 @@ export async function deleteChallenge(challengeId: string): Promise<{ ok: boolea
     method: "DELETE",
   });
   if (response.ok) return { ok: true };
-  return { ok: false, error: await readResponseDetail(response, "Delete challenge failed.") };
+  return { ok: false, error: await readErrorDetail(response, "Delete challenge failed.") };
 }
 
 export async function patchSlotValidation(

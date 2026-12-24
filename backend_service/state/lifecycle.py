@@ -38,6 +38,7 @@ from typing import TYPE_CHECKING, Any
 from fastapi import HTTPException
 
 from backend_service.helpers.formatting import _parse_context_label
+from backend_service.helpers.model_delete import NotDeletable, deletable_path
 from backend_service.inference._ended_engine import forget_ended_engine
 from backend_service.model_resolution import infer_hf_repo_from_local_path, looks_like_repo_id, names_a_location
 from backend_service.models import ConvertModelRequest, LoadModelRequest
@@ -488,34 +489,45 @@ _CONVERTING = threading.Lock()
 
 def convert_model(state: ChaosEngineState, request: ConvertModelRequest) -> dict[str, Any]:
     with _CONVERTING:
-        runtime_target, _ = state._resolve_model_target(
-            model_ref=request.modelRef,
-            path=request.path,
-            backend="auto",
-        )
-        conversion = state.runtime.convert_model(
-            source_ref=runtime_target if request.path is None else request.modelRef,
-            source_path=request.path,
-            output_path=request.outputPath,
-            hf_repo=request.hfRepo,
-            quantize=request.quantize,
-            q_bits=request.qBits,
-            q_group_size=request.qGroupSize,
-            dtype=request.dtype,
-            measure_quality=request.measureQuality,
-        )
-        conversion = state._conversion_details(request=request, conversion=conversion)
-        state.add_log(
-            "conversion",
-            "info",
-            f"Converted {conversion['sourceLabel']} to MLX at {conversion['outputPath']}.",
-        )
-        state.add_activity("Model converted", f"{conversion['sourceLabel']} -> {Path(conversion['outputPath']).name}")
+        job: dict[str, Any] = {"request": request.model_dump(), "conversion": None, "error": None}
+        state.conversion_job = job
+        try:
+            job["conversion"] = conversion = _run_conversion(state, request)
+        except Exception as exc:
+            job["error"] = str(exc) or type(exc).__name__
+            raise
     return {
         "conversion": conversion,
         "library": state._library(force=True),
         "runtime": state.runtime.status(active_requests=state.active_requests, requests_served=state.requests_served),
     }
+
+
+def _run_conversion(state: ChaosEngineState, request: ConvertModelRequest) -> dict[str, Any]:
+    runtime_target, _ = state._resolve_model_target(
+        model_ref=request.modelRef,
+        path=request.path,
+        backend="auto",
+    )
+    conversion = state.runtime.convert_model(
+        source_ref=runtime_target if request.path is None else request.modelRef,
+        source_path=request.path,
+        output_path=request.outputPath,
+        hf_repo=request.hfRepo,
+        quantize=request.quantize,
+        q_bits=request.qBits,
+        q_group_size=request.qGroupSize,
+        dtype=request.dtype,
+        measure_quality=request.measureQuality,
+    )
+    conversion = state._conversion_details(request=request, conversion=conversion)
+    state.add_log(
+        "conversion",
+        "info",
+        f"Converted {conversion['sourceLabel']} to MLX at {conversion['outputPath']}.",
+    )
+    state.add_activity("Model converted", f"{conversion['sourceLabel']} -> {Path(conversion['outputPath']).name}")
+    return conversion
 
 
 def reveal_model_path(state: ChaosEngineState, path: str) -> dict[str, Any]:
@@ -531,45 +543,17 @@ def reveal_model_path(state: ChaosEngineState, path: str) -> dict[str, Any]:
 def delete_model_path(state: ChaosEngineState, path: str) -> dict[str, Any]:
     """Delete a local model file or directory on disk. The state lock is not held meanwhile: a large model on a slow
     disk takes a while, and the unload waits for its engine to end."""
-    target = Path(path).expanduser()
-    try:
-        resolved = target.resolve(strict=True)
-    except (OSError, RuntimeError):
-        raise HTTPException(status_code=404, detail=f"Path not found: {path}")
+    from backend_service.app import DATA_LOCATION
 
-    allowed = False
-    for directory in state.settings.get("modelDirectories", []):
-        if not directory.get("enabled", True):
-            continue
-        root_raw = str(directory.get("path") or "").strip()
-        if not root_raw:
-            continue
-        try:
-            root = Path(os.path.expanduser(root_raw)).resolve()
-        except (OSError, RuntimeError):
-            continue
-        if resolved == root:
-            raise HTTPException(
-                status_code=400,
-                detail=(
-                    "Refusing to delete a configured model directory. "
-                    "Only files/subdirectories inside it may be removed."
-                ),
-            )
-        try:
-            resolved.relative_to(root)
-            allowed = True
-            break
-        except ValueError:
-            continue
-    if not allowed:
-        raise HTTPException(
-            status_code=400,
-            detail=(
-                f"Refusing to delete {resolved}: not inside any "
-                f"configured model directory."
-            ),
+    try:
+        resolved = deletable_path(
+            path, state.settings.get("modelDirectories"),
+            data=DATA_LOCATION.data_dir, profile=DATA_LOCATION.bootstrap_dir,
         )
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail=f"Path not found: {path}")
+    except NotDeletable as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
     try:
         loaded = getattr(state.runtime, "loaded_model", None)

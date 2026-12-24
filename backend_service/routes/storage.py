@@ -181,6 +181,10 @@ def storage_settings(request: Request) -> dict[str, Any]:
         "defaultPath": str(_default_hf_home()),
         "lmstudioDir": str(state.settings.get("lmstudioDir") or ""),
         "currentHubSizeBytes": current_hub_size,
+        # What a move would take along. A folder can hold files that are no models (the mark of a finished move).
+        "hasModels": model_move.has_models(hub_dir),
+        # Nothing is chosen, or the default folder is, which a move back to it saves by its name.
+        "usesDefault": not configured or _effective_hf_home(configured) == _default_hf_home().resolve(),
         "currentFreeBytes": current_free,
         # The same answer the save gave, for a screen opened again before the restart. After a cleared folder the paths do
         # not tell: an HF_HOME of the person's own with nothing saved here looks alike, so that save left word.
@@ -408,8 +412,8 @@ def change_data_folder(request: Request, body: DataFolderRequest) -> dict[str, A
 @router.get("/api/settings/storage/notices")
 def storage_notices(request: Request) -> dict[str, Any]:
     """The data folder in use and the one from the next start, and what the user should know about their own files:
-    ones that could not be read, a data folder that is not there, old model copies a stopped move left, a very long
-    chat list."""
+    ones that could not be read, a data folder or a model folder that is not there, old model copies a stopped move
+    left, a very long chat list."""
     from backend_service.app import DATA_LOCATION
     from backend_service.helpers.persistence import data_notices
     from backend_service.helpers.settings import HeldSettings, _load_data_location
@@ -419,10 +423,12 @@ def storage_notices(request: Request) -> dict[str, Any]:
     current = DATA_LOCATION.data_dir.resolve()
     folders = (state._settings_path.parent, state._chat_sessions_path.parent, DATA_LOCATION.data_dir,
                DATA_LOCATION.bootstrap_dir)
-    missing = DATA_LOCATION.missing_dir
     following = _load_data_location(DATA_LOCATION.bootstrap_path, DATA_LOCATION.bootstrap_dir).resolve()
-    moving = following != current and not missing
+    # Settled once another folder was chosen, the default one in use among them.
+    missing = DATA_LOCATION.missing_dir if DATA_LOCATION.missing_dir == following else None
+    moving = following not in (current, missing)
     old_models = model_move.stopped_in(state._settings_path.parent / _MOVE_MARKER, _hf_hub_cache_root())
+    no_models = state.missing_model_folder()
     return {"dataFolder": {
         "path": str(current),
         "isDefault": current == DATA_LOCATION.bootstrap_dir.resolve(),
@@ -431,6 +437,7 @@ def storage_notices(request: Request) -> dict[str, Any]:
         "nextBringsChats": moving and data_folder.brings_chats(current, following),
     }, "notices": [
         *([{"id": f"missing-{missing}", "kind": "missingFolder", "path": str(missing)}] if missing else []),
+        *([{"id": f"missing-models-{no_models}", "kind": "missingModelFolder", "path": no_models}] if no_models else []),
         *data_folder.UNFINISHED,
         *([{"id": f"old-models-{old_models}", "kind": "oldModels", "path": old_models}] if old_models else []),
         *data_notices(*folders, chats=len(visible(state.chat_sessions)),

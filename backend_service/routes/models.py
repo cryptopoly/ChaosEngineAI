@@ -230,15 +230,19 @@ def convert_model(request: Request, body: ConvertModelRequest) -> dict[str, Any]
 
 
 @router.get("/api/models/convert/progress")
-def conversion_progress() -> dict[str, Any]:
+def conversion_progress(request: Request) -> dict[str, Any]:
     """What the running conversion is doing: its phase, files downloaded of total, bytes written so far.
 
     Read from the converter's own output and the output folder. ``totalSteps`` is 0 for a phase
     that cannot be counted; ``detail.expectedBytes`` is an estimate and is labelled as one in the UI.
+    ``job`` is what the last conversion was asked to do. It runs as long as it has neither a result nor an error.
     """
     from backend_service.progress import CONVERSION_PROGRESS
 
-    return {"progress": CONVERSION_PROGRESS.snapshot()}
+    job = request.app.state.chaosengine.conversion_job
+    if job and job["error"]:
+        job = {**job, "error": localized_detail(request, job["error"])["localized"]}
+    return {"progress": CONVERSION_PROGRESS.snapshot(), "job": job}
 
 
 @router.post("/api/models/convert/cancel")

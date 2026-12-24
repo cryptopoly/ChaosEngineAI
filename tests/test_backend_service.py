@@ -3491,7 +3491,7 @@ class ChaosEngineBackendTests(unittest.TestCase):
         gguf_dir = models_root / "Jackrong" / "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-v2-GGUF"
         gguf_dir.mkdir(parents=True)
         (gguf_dir / "config.json").write_text("{}", encoding="utf-8")
-        (gguf_dir / "Qwen3.5-27B.Q4_K_M.gguf").write_bytes(b"x" * 4096)
+        (gguf_dir / "Qwen3.5-27B.Q4_K_M.gguf").write_bytes(b"GGUF" + b"x" * 4096)
         (gguf_dir / "mmproj-BF16.gguf").write_bytes(b"y" * 2048)
 
         library = _discover_local_models(

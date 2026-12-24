@@ -23,6 +23,7 @@ import { mergeSavedSettings, revertSettings } from "../features/settings/setting
 import type {
   ConversionResult,
   LaunchPreferences,
+  ModelDirectoryChange,
   ModelDirectorySetting,
   PreviewMetrics,
   SettingsUpdateResponse,
@@ -222,22 +223,13 @@ export function useSettings(
     });
   }, [launchSettings.contextTokens, launchSettings.fp16Layers, launchSettings.cacheBits, launchSettings.cacheStrategy, launchSettings.speculativeDecoding, launchSettings.vision]);
 
-  // Sync settings draft model directories
+  // The list of model folders is as the backend has it, with what another window changed, except while a change of
+  // this one is on its way.
+  const directoryChangesRef = useRef(0);
   useEffect(() => {
-    if (!workspace.settings?.modelDirectories) return;
-    setSettingsDraft((current) => {
-      const dirs = (current.modelDirectories ?? []);
-      let changed = false;
-      const updated = dirs.map((directory) => {
-        const latest = workspace.settings.modelDirectories.find((item) => item.id === directory.id);
-        if (latest && (directory.exists !== latest.exists || directory.modelCount !== latest.modelCount)) {
-          changed = true;
-          return { ...directory, exists: latest.exists, modelCount: latest.modelCount };
-        }
-        return directory;
-      });
-      return changed ? { ...current, modelDirectories: updated } : current;
-    });
+    const modelDirectories = workspace.settings?.modelDirectories;
+    if (!modelDirectories || directoryChangesRef.current > 0) return;
+    setSettingsDraft((current) => ({ ...current, modelDirectories }));
   }, [workspace.settings?.modelDirectories]);
 
   function updateLaunchSetting<K extends keyof LaunchPreferences>(key: K, value: LaunchPreferences[K]) {
@@ -267,7 +259,7 @@ export function useSettings(
         setSettingsDraft((current) => mergeSavedSettings(current, saved, patch));
         setWorkspace((current) => ({ ...current, settings: response.settings }));
         // A changed model folder list changes the library.
-        if (patch.modelDirectories !== undefined) await refreshWorkspace(activeChatId || undefined);
+        if (patch.modelDirectoryChange !== undefined) await refreshWorkspace(activeChatId || undefined);
         return response;
       } catch (err) {
         if (options.revert) {
@@ -282,9 +274,15 @@ export function useSettings(
     return next;
   }
 
-  function saveModelDirectories(modelDirectories: ModelDirectorySetting[]) {
-    setSettingsDraft((current) => ({ ...current, modelDirectories }));
-    return saveSettingsPatch({ modelDirectories }, { revert: true });
+  /** Sends one change of the list of model folders; ``shown`` is the list as it looks meanwhile. */
+  async function changeModelDirectories(modelDirectoryChange: ModelDirectoryChange, shown?: ModelDirectorySetting[]) {
+    directoryChangesRef.current += 1;
+    if (shown) setSettingsDraft((current) => ({ ...current, modelDirectories: shown }));
+    try {
+      return await saveSettingsPatch({ modelDirectoryChange }, { revert: true });
+    } finally {
+      directoryChangesRef.current -= 1;
+    }
   }
 
   function handleAddDirectory(): Promise<SettingsUpdateResponse> | undefined {
@@ -295,34 +293,34 @@ export function useSettings(
     }
     // Both separators, so a typed Windows path is labelled by its last folder (as Browse does), not the whole path.
     const fallbackLabel = path.split(/[\\/]/).filter(Boolean).pop() || "Custom directory";
-    const nextDirectory: ModelDirectorySetting = {
-      id: `user-${Date.now()}`,
-      label: newDirectoryLabel.trim() || fallbackLabel,
-      path,
-      enabled: true,
-      source: "user",
-    };
-    setNewDirectoryLabel("");
-    setNewDirectoryPath("");
-    return saveModelDirectories([...settingsDraft.modelDirectories, nextDirectory]);
+    return changeModelDirectories({ action: "add", label: newDirectoryLabel.trim() || fallbackLabel, path }).then((answer) => {
+      // Only now, so that a refused path can be corrected; what was typed meanwhile stays.
+      setNewDirectoryLabel((current) => (current === newDirectoryLabel ? "" : current));
+      setNewDirectoryPath((current) => (current === newDirectoryPath ? "" : current));
+      return answer;
+    });
   }
 
   function handleToggleDirectory(directoryId: string) {
-    return saveModelDirectories(
-      settingsDraft.modelDirectories.map((directory) =>
-        directory.id === directoryId ? { ...directory, enabled: !directory.enabled } : directory,
-      ),
+    const enabled = !settingsDraft.modelDirectories.find((directory) => directory.id === directoryId)?.enabled;
+    return changeModelDirectories(
+      { action: "update", id: directoryId, enabled },
+      settingsDraft.modelDirectories.map((directory) => (directory.id === directoryId ? { ...directory, enabled } : directory)),
     );
   }
 
   function handleRemoveDirectory(directoryId: string) {
-    return saveModelDirectories(settingsDraft.modelDirectories.filter((directory) => directory.id !== directoryId));
+    return changeModelDirectories(
+      { action: "remove", id: directoryId },
+      settingsDraft.modelDirectories.filter((directory) => directory.id !== directoryId),
+    );
   }
 
   function handleUpdateDirectoryPath(directoryId: string, nextPath: string) {
-    return saveModelDirectories(
+    return changeModelDirectories(
+      { action: "update", id: directoryId, path: nextPath },
       settingsDraft.modelDirectories.map((directory) =>
-        directory.id === directoryId ? { ...directory, path: nextPath } : directory,
+        directory.id === directoryId ? { ...directory, path: nextPath, realPath: null } : directory,
       ),
     );
   }
@@ -370,7 +368,6 @@ export function useSettings(
     try {
       const prevSettings = workspace.settings ?? { preferredServerPort: 8876, allowRemoteConnections: false };
       const response = await updateSettings({
-        modelDirectories: settingsDraft.modelDirectories,
         preferredServerPort: settingsDraft.preferredServerPort,
         allowRemoteConnections: settingsDraft.allowRemoteConnections,
         requireApiAuth: settingsDraft.requireApiAuth,

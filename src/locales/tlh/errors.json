@@ -8,5 +8,13 @@
     "componentStack": "Component stack",
     "hint": null
   },
+  "backend": {
+    "diskFull": null,
+    "unexpected": null,
+    "folderRelative": null,
+    "folderFile": null,
+    "folderListed": null,
+    "folderGone": null
+  },
   "musicModelsFailed": "QoQ yab qemlaHbe'."
 }

@@ -8,6 +8,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.hf_cache_paths import _hf_hub_cache_root
+
 
 # ---------------------------------------------------------------------------
 # Adapter discovery
@@ -25,7 +27,7 @@ def list_adapters(data_dir: Path, extra_roots: list[Path] | None = None) -> list
     set of folders; opening the tab again in that time does not walk the disk again.
     """
     search_roots: list[Path] = [data_dir]
-    hf_cache = Path.home() / ".cache" / "huggingface" / "hub"
+    hf_cache = _hf_hub_cache_root()
     mlx_cache = Path.home() / ".cache" / "mlx"
     home_models = Path.home() / "Models"
     for extra in (*(extra_roots or []), hf_cache, mlx_cache, home_models):

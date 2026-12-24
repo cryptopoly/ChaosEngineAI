@@ -27,6 +27,7 @@ class DataSafetyCheckTests(unittest.TestCase):
             self.assertEqual(status, "pass", reason)
             self.assertEqual(os.listdir(home), [])
         self.assertEqual(detail["filesMoved"], 6)
+        self.assertGreaterEqual(detail["refused"], 3)
 
     def test_the_backend_it_starts_gets_no_folder_of_the_users(self):
         users = {"HF_HUB_CACHE": "/users/hub", "HUGGINGFACE_HUB_CACHE": "/users/hub", "XDG_CACHE_HOME": "/users/cache",
@@ -36,7 +37,7 @@ class DataSafetyCheckTests(unittest.TestCase):
         self.assertFalse(users.keys() & env.keys())
         self.assertFalse([value for value in env.values() if "/users/" in value])
 
-    def _run_with(self, answers: dict):
+    def _run_with(self, answers: dict, steps: str = "_scenario"):
         """The scenario against made-up answers; returns its result and the calls that would have changed something."""
         writes = []
 
@@ -48,17 +49,18 @@ class DataSafetyCheckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve()
             answers = {route: make(base) for route, make in answers.items()}
-            return self.check._scenario(call, mock.Mock(), base, base / "data", base / "hub", base / "log"), writes
+            return getattr(self.check, steps)(call, mock.Mock(), base, base / "data", base / "hub", base / "log"), writes
 
     def test_it_changes_nothing_when_the_backend_uses_another_folder(self):
         for hub, data in ((lambda base: base / "hub", lambda base: Path.home() / ".chaosengine"),
                           (lambda base: Path.home() / "models", lambda base: base / "data")):
-            (status, reason, _), writes = self._run_with({
-                "/api/settings/storage": lambda base, hub=hub: {"effectiveHubPath": str(hub(base))},
-                "/api/settings/storage/notices": lambda base, data=data: {"dataFolder": {"path": str(data(base))}, "notices": []},
-            })
-            self.assertEqual((status, writes), ("fail", []))
-            self.assertIn("stopped before changing anything", reason)
+            for steps in ("_scenario", "_after_restart"):
+                (status, reason, _), writes = self._run_with({
+                    "/api/settings/storage": lambda base, hub=hub: {"effectiveHubPath": str(hub(base))},
+                    "/api/settings/storage/notices": lambda base, data=data: {"dataFolder": {"path": str(data(base))}, "notices": []},
+                }, steps)
+                self.assertEqual((status, writes), ("fail", []))
+                self.assertIn("stopped before changing anything", reason)
 
     def test_a_damaged_copy_or_a_lost_link_shows_as_a_difference(self):
         with tempfile.TemporaryDirectory() as tmp:

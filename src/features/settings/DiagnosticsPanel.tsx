@@ -153,6 +153,7 @@ export function DiagnosticsPanel({ backendOnline, hostSystem, cacheLabel, onRest
           <DiagnosticsHealth snapshot={snapshot} />
           <DiagnosticsRecoveryActions
             os={snapshot.os}
+            nvidia={snapshot.hardware.gpu?.nvidiaSmiOnPath !== false}
             backendOnline={backendOnline}
             onRestartServer={onRestartServer}
             busyAction={busyAction}

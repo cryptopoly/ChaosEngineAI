@@ -8,5 +8,13 @@
     "componentStack": "Pile des composants",
     "hint": "Les erreurs frontend apparaissent aussi dans la console webview (en builds release, clic droit → Inspecter l'élément, ou lancez l'app avec npm run dev). Les journaux backend sont visibles dans Préférences > Diagnostic."
   },
+  "backend": {
+    "diskFull": "Le disque est plein : l'enregistrement a échoué. Libérez de l'espace, puis réessayez.",
+    "unexpected": "Une erreur s'est produite dans l'application. Réessayez. Si cela se reproduit, le journal avec la raison se trouve dans Préférences > Diagnostic.",
+    "folderRelative": "Saisissez le chemin complet du dossier, ou commencez-le par ~.",
+    "folderFile": "C'est un fichier, pas un dossier. Choisissez le dossier qui contient ce fichier.",
+    "folderListed": "Ce dossier est déjà dans la liste, sous le nom {name}.",
+    "folderGone": "Ce dossier n'est plus dans la liste. Une autre fenêtre l'a peut-être retiré."
+  },
   "musicModelsFailed": "Impossible de charger les modèles de musique."
 }

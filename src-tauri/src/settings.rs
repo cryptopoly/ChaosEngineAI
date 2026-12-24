@@ -55,7 +55,20 @@ fn expand_home(raw: &str, home: &Path) -> PathBuf {
     }
 }
 
-// Mirrors `DataLocation` in backend_service/helpers/settings.py.
+// What makes a folder the app's data folder: `is_data_folder` in backend_service/helpers/data_folder.py.
+const DATA_FOLDER_FILES: [&str; 8] = [
+    "settings.json",
+    "benchmark-history.json",
+    "chat-sessions.json",
+    "workspaces.json",
+    "licence-gate.json",
+    "licence-gate-audit.jsonl",
+    "library_cache.json",
+    ".chaosengine-moved-from.json",
+];
+
+// Mirrors `DataLocation` in backend_service/helpers/settings.py: a chosen folder that is gone or empty (a drive that is
+// not connected) is not followed, or the shell and the backend would read different settings.
 fn settings_path_in(home: &Path) -> PathBuf {
     let bootstrap = home.join(".chaosengine");
     let moved = fs::read_to_string(bootstrap.join(".location.json"))
@@ -63,7 +76,8 @@ fn settings_path_in(home: &Path) -> PathBuf {
         .and_then(|payload| serde_json::from_str::<serde_json::Value>(&payload).ok())
         .and_then(|value| value.get("dataDirectory")?.as_str().map(str::to_owned))
         .filter(|raw| !raw.trim().is_empty())
-        .map(|raw| expand_home(&raw, home));
+        .map(|raw| expand_home(&raw, home))
+        .filter(|folder| DATA_FOLDER_FILES.iter().any(|name| folder.join(name).is_file()));
     moved.unwrap_or(bootstrap).join("settings.json")
 }
 
@@ -213,6 +227,10 @@ mod tests {
     fn a_moved_data_folder_is_followed() {
         let home = temp_home("moved");
         fs::write(home.join(".chaosengine").join(".location.json"), r#"{"dataDirectory": "~/data"}"#).unwrap();
+        assert_eq!(settings_path_in(&home), home.join(".chaosengine").join("settings.json")); // not there
+        fs::create_dir_all(home.join("data")).unwrap();
+        assert_eq!(settings_path_in(&home), home.join(".chaosengine").join("settings.json")); // nothing of the app in it
+        fs::write(home.join("data").join("chat-sessions.json"), "[]").unwrap();
         assert_eq!(settings_path_in(&home), home.join("data").join("settings.json"));
         let _ = fs::remove_dir_all(home);
     }

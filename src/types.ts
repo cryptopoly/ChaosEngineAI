@@ -25,6 +25,7 @@ export type {
 import type { AppSettings } from "./types/settings";
 export type {
   AppSettings,
+  ModelDirectoryChange,
   RemoteProvider,
   SettingsUpdateResponse,
   StrategyInstallLog,

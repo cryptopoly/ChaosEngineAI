@@ -108,6 +108,7 @@ export interface AppTabContext {
   prepareCatalogConversion: (model: ModelVariant) => void;
   prepareLibraryConversion: (item: LibraryItem, resolvedPath?: string) => void;
   handleConvertModel: () => Promise<unknown>;
+  showRunningConversion: () => Promise<void>;
   handleCancelConversion: () => Promise<void>;
   handlePickConversionOutputDir: () => Promise<unknown>;
   openModelSelector: (action: "chat" | "server" | "thread", preselectedKey?: string) => void;

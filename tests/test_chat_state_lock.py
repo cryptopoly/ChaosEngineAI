@@ -365,6 +365,28 @@ class SlowConversionTests(_Lock):
         self.assertEqual([answer().status_code for answer in answers], [200, 200])
         self.assertEqual(gate.most, 1)
 
+    def test_a_window_opened_meanwhile_learns_what_runs_and_how_it_ends(self):
+        """MS-15: after a reload the page knew nothing of the conversion that went on."""
+        status = lambda: self.client.get("/api/models/convert/progress").json()["job"]  # noqa: E731
+        self.assertIsNone(status())
+        self.runtime.converting = gate = self.gate()
+        ask = {"modelRef": LOAD["modelRef"], "outputPath": "/tmp/out", "qBits": 8}
+        answer = self.in_background("POST", "/api/models/convert", json=ask)
+        self.assertTrue(gate.started.wait(WAIT))
+        running = status()
+        self.assertEqual((running["conversion"], running["error"]), (None, None))
+        self.assertEqual(ask, {key: running["request"][key] for key in ask})
+        gate.go.set()
+        self.assertEqual(answer().status_code, 200)
+        self.assertEqual(status()["conversion"]["outputPath"], "/tmp/out")
+
+        def fails():
+            raise RuntimeError("Conversion cancelled")
+
+        self.runtime.converting = fails
+        self.assertEqual(self.client.post("/api/models/convert", json=ask).status_code, 400)
+        self.assertEqual((status()["conversion"], status()["error"]), (None, "Conversion cancelled"))
+
 
 class SlowDeleteTests(_Lock):
     def test_the_app_answers_while_a_large_model_is_deleted(self):

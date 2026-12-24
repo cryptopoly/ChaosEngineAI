@@ -41,7 +41,6 @@ export interface ConversionTabProps {
   };
   launchCacheLabel: string;
   busy: boolean;
-  busyAction: string | null;
   conversionStartedAt: number | null;
   conversionError: string | null;
   showConversionPicker: boolean;
@@ -55,6 +54,7 @@ export interface ConversionTabProps {
   onShowConversionPickerChange: (open: boolean) => void;
   onShowConversionModalChange: (open: boolean) => void;
   onPrepareLibraryConversion: (item: LibraryItem, resolvedPath?: string) => void;
+  onOpenChatModels: () => void;
   onRevealPath: (path: string) => void;
 }
 
@@ -70,7 +70,6 @@ export function ConversionTab({
   workspace,
   launchCacheLabel,
   busy,
-  busyAction,
   conversionStartedAt,
   conversionError,
   showConversionPicker,
@@ -84,18 +83,20 @@ export function ConversionTab({
   onShowConversionPickerChange,
   onShowConversionModalChange,
   onPrepareLibraryConversion,
+  onOpenChatModels,
   onRevealPath,
 }: ConversionTabProps) {
   const { t } = useTranslation("common");
+  const converting = conversionStartedAt !== null;
   // Focus stays in the dialog; Escape closes it once the conversion is over, a running one keeps its Cancel button (FE-5).
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useDialogFocus(dialogRef, {
     active: showConversionModal,
-    onEscape: busyAction === "Converting model..." ? undefined : () => onShowConversionModalChange(false),
+    onEscape: converting ? undefined : () => onShowConversionModalChange(false),
   });
   // The converter's own progress: its phase, files downloaded, bytes written. Nothing in the dialog is timed.
-  const conversionProgress = useGenerationProgress("conversion", busyAction === "Converting model..." && Boolean(conversionStartedAt));
+  const conversionProgress = useGenerationProgress("conversion", converting);
   const conversionPhaseLabels: Record<string, string> = {
     preparing: t("conversionTab.progress.phases.resolve", { defaultValue: "Resolving source" }),
     loading: t("conversionTab.progress.phases.load", { defaultValue: "Loading into MLX" }),
@@ -355,7 +356,10 @@ export function ConversionTab({
               </>
             ) : (
               <div className="empty-state">
-                <p>{t("conversionTab.addDirsHint", { defaultValue: "Add model directories in Settings first, then conversion sources found there will appear here." })}</p>
+                <p>{t("conversionStart.needsModel", { defaultValue: "There is no model to convert yet. Download a chat model first that is not in MLX format." })}</p>
+                <button className="secondary-button" type="button" style={{ marginTop: 10 }} onClick={onOpenChatModels}>
+                  {t("conversionStart.openChatModels", { defaultValue: "Open Chat Models" })}
+                </button>
               </div>
             )}
           </div>
@@ -509,7 +513,7 @@ export function ConversionTab({
           <div ref={dialogRef} className="modal-content" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3 id={titleId}>
-                {busyAction === "Converting model..."
+                {converting
                   ? t("conversionTab.modal.titleConverting", { defaultValue: "Converting model" })
                   : conversionError
                     ? t("conversionTab.modal.titleFailed", { defaultValue: "Conversion failed" })
@@ -517,7 +521,7 @@ export function ConversionTab({
               </h3>
             </div>
             <div className="modal-body">
-              {busyAction === "Converting model..." && conversionStartedAt ? (
+              {conversionStartedAt !== null ? (
                 <>
                 <LiveProgress
                   title={t("conversionTab.progress.title", { defaultValue: "Converting model" })}
@@ -628,7 +632,7 @@ export function ConversionTab({
                 </div>
               ) : null}
             </div>
-            {busyAction !== "Converting model..." ? (
+            {!converting ? (
               <div className="modal-footer">
                 <button
                   ref={focusOnMount}

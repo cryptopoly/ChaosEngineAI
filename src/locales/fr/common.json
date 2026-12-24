@@ -426,7 +426,6 @@
     "converting": "Conversion...",
     "convertToMlx": "Convertir en MLX",
     "clear": "Effacer",
-    "addDirsHint": "Ajoutez d'abord des répertoires de modèles dans Préférences, puis les sources de conversion qui s'y trouvent apparaîtront ici.",
     "params": "Paramètres",
     "unknown": "Inconnu",
     "diskBefore": "Disque avant",
@@ -485,6 +484,10 @@
     "bitsPerWeightValue": "{bits} (mesuré par le convertisseur)",
     "sizeOnDisk": "Taille sur disque",
     "pickSourceFirst": "Choisissez d'abord une source"
+  },
+  "conversionStart": {
+    "needsModel": "Il n'y a pas encore de modèle à convertir. Téléchargez d'abord un modèle de discussion qui n'est pas au format MLX.",
+    "openChatModels": "Ouvrir les modèles de discussion"
   },
   "benchmarkTab": {
     "progress": {
@@ -1326,6 +1329,9 @@
       "action": "Action"
     }
   },
+  "acceleratorCheck": {
+    "checking": "Vérification…"
+  },
   "modelStoragePanel": {
     "phase": {
       "preflight": "Vérification des tailles et de l'espace libre",
@@ -1340,7 +1346,6 @@
     "pathSaved": "Chemin enregistré.",
     "resetDoneRestart": "Rétabli par défaut. Redémarrez le backend pour utiliser l'emplacement par défaut.",
     "resetDone": "Rétabli par défaut.",
-    "destinationRequired": "Définissez d'abord un chemin de destination (saisissez-le ou utilisez Parcourir ci-dessus).",
     "reading": "Lecture des informations de stockage...",
     "loading": "Chargement des informations de stockage...",
     "backendOffline": "Le backend ne répond pas, donc le stockage ne peut pas être modifié. Cela s'affichera quand le backend sera de retour.",
@@ -1380,6 +1385,13 @@
     "nothingDeleted": "Rien n'a été supprimé et l'application utilise toujours l'ancien dossier. Si vous relancez le déplacement vers le même endroit, il reprend à partir de ce qui a été copié.",
     "notMoved": "Ces éléments ne sont pas des téléchargements Hugging Face : ils n'ont donc pas été déplacés. Ils se trouvent toujours dans {path}. S'il s'agit de modèles, ajoutez ce dossier sous Répertoires de modèles pour que l'application les trouve encore :",
     "moveConfirmShared": "{from} est le dossier Hugging Face partagé. Les autres programmes de cet ordinateur qui l'utilisent ne trouveront plus ces modèles et risquent de les télécharger à nouveau."
+  },
+  "modelFolder": {
+    "missing": "Votre dossier de modèles ne peut pas être ouvert ou est vide : ses modèles ne sont pas affichés. S'il se trouve sur un disque, connectez-le et redémarrez l'application : inutile de télécharger à nouveau les modèles. Si le dossier n'existe plus, choisissez-en un autre dans les Préférences, sous Stockage.",
+    "openStorage": "Ouvrir Stockage",
+    "resetAsk": "Le dossier utilisé contient {size} de modèles. L'application ne les trouve pas depuis le dossier par défaut : déplacez-les-y, ou rétablissez le dossier par défaut sans eux et choisissez à nouveau ce dossier quand vous en aurez besoin.",
+    "resetMove": "Déplacer les modèles vers le dossier par défaut",
+    "resetOnly": "Rétablir sans déplacer"
   },
   "acceleratorCard": {
     "platform": {
@@ -1601,7 +1613,7 @@
     },
     "unreadable": "{file} est endommagé et n'a pas pu être lu : l'application en a commencé un nouveau. Le vôtre n'a pas été supprimé. Il est conservé ici :",
     "busy": "{file} est utilisé par un autre programme ou ne peut pas être ouvert : son contenu n'est donc pas affiché. Rien n'a été écrit par-dessus. Fermez ce programme (un outil de synchronisation ou de sauvegarde, par exemple) : le contenu revient à votre prochaine modification ou au redémarrage de l'application. D'ici là, vos modifications ne sont pas enregistrées.",
-    "missingFolder": "Votre dossier de données est inaccessible : l'application a ouvert le dossier par défaut. Vos chats et paramètres sont toujours dans votre propre dossier : connectez son disque et redémarrez l'application. Ce que vous écrivez d'ici là reste dans le dossier par défaut.",
+    "missingFolder": "Votre dossier de données est absent ou vide : l'application a ouvert le dossier par défaut. S'il se trouve sur un disque ou dans un dossier synchronisé, connectez le disque ou attendez la fin de la synchronisation, puis redémarrez l'application : vos chats et paramètres réapparaîtront. Ce que vous écrivez d'ici là reste dans le dossier par défaut.",
     "unfinishedMove": "Le dossier de données a été changé, mais ce que vous avez écrit entre le changement et le redémarrage n'a pas pu être repris. Cela se trouve toujours dans l'ancien dossier :",
     "manyChats": "Vous avez {count, number} chats. Au-delà d'environ 1 000, l'application ralentit. Aucun chat n'est jamais supprimé à votre place : supprimez ceux dont vous n'avez plus besoin pour aller plus vite.",
     "oldModels": "Vos modèles ont été déplacés, mais l'application a été fermée pendant qu'elle supprimait les anciennes copies. Elle n'utilise plus ce qu'il en reste. Cela se trouve toujours dans ce dossier :",

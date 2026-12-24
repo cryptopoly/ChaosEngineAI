@@ -289,6 +289,14 @@ def _names(hub: str) -> list[str]:
     return sorted(name for name in os.listdir(hub) if name.startswith(_REPO_PREFIXES)) if os.path.isdir(hub) else []
 
 
+def has_models(hub: Path) -> bool:
+    """Whether there is anything a move would take along."""
+    try:
+        return bool(_names(str(hub)))
+    except OSError:
+        return False
+
+
 def _others(hub: str) -> list[str]:
     """What else is there, without the small files that caches and file managers leave."""
     return sorted(name for name in os.listdir(hub) if not name.startswith((*_REPO_PREFIXES, "."))

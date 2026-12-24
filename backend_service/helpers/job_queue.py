@@ -3,7 +3,8 @@
 The Studios and the agent bridge both take a slot here before they touch a model, so two heavy
 jobs never run side by side (six images, five clips and browser renders at once crashed a Mac).
 Slots are granted first come, first served. A waiting job can be cancelled; its caller then gets
-``GenerationCancelled``.
+``GenerationCancelled``. A page may give its run an id of its own (``runId``): Cancel with that id stops that run and no
+other, and the progress answers say whose run is making and whose is waiting.
 
 A slot is re-entrant for the job that holds it (FU-206): code that runs inside a held slot (an agent job's
 runner, a Studio route) and asks for a slot again gets the one it already holds, instead of queueing behind
@@ -48,6 +49,7 @@ class _Ticket:
     batch: str | None = None  # a storyboard batch id: one Cancel for all of its tickets
     warned: bool = False  # the long-wait warning was logged
     stop_asked: bool = False  # Cancel reached this running ticket (a render held before its model starts reads it)
+    run_id: str | None = None  # the page's own id for this run (IMG-02)
 
     def describe(self) -> dict[str, Any]:
         return {
@@ -90,7 +92,8 @@ class HeavyJobQueue:
             return ticket if ticket is not None and self._running is ticket else None
 
     @contextmanager
-    def slot(self, kind: str, source: str = "ui", label: str = "", batch: str | None = None) -> Iterator[_Ticket]:
+    def slot(self, kind: str, source: str = "ui", label: str = "", batch: str | None = None,
+             run_id: str | None = None) -> Iterator[_Ticket]:
         """Block until this job is first in line and nothing else runs; release on exit.
 
         Inside a slot this context already holds, it yields that ticket and leaves it held on exit (the outer
@@ -100,16 +103,17 @@ class HeavyJobQueue:
         if outer is not None:
             yield outer
             return
-        ticket = self.enqueue(kind, source, label, batch)
+        ticket = self.enqueue(kind, source, label, batch, run_id)
         try:
             self.wait_turn(ticket)
             yield ticket
         finally:
             self.release(ticket)
 
-    def enqueue(self, kind: str, source: str = "ui", label: str = "", batch: str | None = None) -> _Ticket:
+    def enqueue(self, kind: str, source: str = "ui", label: str = "", batch: str | None = None,
+                run_id: str | None = None) -> _Ticket:
         with self._cond:
-            ticket = _Ticket(next(self._ids), kind, source, label, batch=batch)
+            ticket = _Ticket(next(self._ids), kind, source, label, batch=batch, run_id=run_id)
             self._waiting.append(ticket)
             return ticket
 
@@ -169,8 +173,8 @@ class HeavyJobQueue:
             self._cond.notify_all()
 
     def cancel_waiting(self, kind: str | None = None, ticket_id: int | None = None, source: str | None = None,
-                       batch: str | None = None) -> int:
-        """Cancel waiting jobs (all of a kind, one id, one source, or one batch). A running job is not touched."""
+                       batch: str | None = None, run_id: str | None = None) -> int:
+        """Cancel waiting jobs (all of a kind, one id, one source, one batch, or one run). A running job is not touched."""
         count = 0
         with self._cond:
             for ticket in list(self._waiting):
@@ -181,6 +185,8 @@ class HeavyJobQueue:
                 if source is not None and ticket.source != source:
                     continue
                 if batch is not None and ticket.batch != batch:
+                    continue
+                if run_id is not None and ticket.run_id != run_id:
                     continue
                 ticket.cancelled = True
                 self._waiting.remove(ticket)
@@ -202,11 +208,26 @@ class HeavyJobQueue:
             running = self._running
             return running.source if running is not None and running.kind == kind else None
 
-    def cancel_studio(self, kind: str, stop_running: Callable[[], bool]) -> bool:
-        """What a Studio's Cancel button does: stop its own running job and drop its own waiting jobs.
+    def stop_wanted(self, kind: str) -> bool:
+        """Whether Cancel reached the running job of this kind, also before its model started. Takes no lock: the
+        progress tracker asks this while Cancel may hold the queue and wait for the tracker."""
+        running = self._running
+        return running is not None and running.kind == kind and running.stop_asked
+
+    def cancel_studio(self, kind: str, stop_running: Callable[[], bool], run_id: str | None = None) -> bool:
+        """What a Studio's Cancel button does: stop its own running job and drop its own waiting jobs, or with
+        ``run_id`` that one run only, wherever it stands.
 
         An agent's job (running or waiting) is left alone; an agent cancels its own with ``cancel_job``.
         """
+        if run_id is not None:
+            with self._cond:  # held over the stop, as in ``cancel_batch``: the next job must not get it
+                running = self._running
+                if running is not None and (running.kind, running.source, running.run_id) == (kind, "ui", run_id):
+                    running.stop_asked = True
+                    stop_running()
+                    return True
+            return self.cancel_waiting(kind, source="ui", run_id=run_id) > 0
         stopped = stop_running() if self.running_source(kind) in (None, "ui") else False
         return stopped or self.cancel_waiting(kind, source="ui") > 0
 
@@ -265,8 +286,17 @@ class HeavyJobQueue:
                         "waiting": True,
                         "position": index + 1,
                         "agentAhead": any(t.source == "agent" for t in ahead),
+                        "runId": ticket.run_id,
                     }
-        return {"waiting": False, "position": 0, "agentAhead": False}
+        return {"waiting": False, "position": 0, "agentAhead": False, "runId": None}
+
+    def run_state(self, kind: str) -> dict[str, Any]:
+        """What a Studio's progress answer says besides the tracker: whose run is being made (``runId``, None for a run
+        without one) and the ``queue``."""
+        with self._cond:
+            running = self._running
+            return {"runId": running.run_id if running is not None and running.kind == kind else None,
+                    "queue": self.queue_state(kind)}
 
 
 HEAVY_JOBS = HeavyJobQueue()

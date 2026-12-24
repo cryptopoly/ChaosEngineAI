@@ -10,8 +10,8 @@ def fuse_catalog_lora(pipeline: Any, repo_id: str, filename: str, scale: float |
 
     The load is cache-only and nothing downloads a catalog LoRA ahead of time, so
     the first run fetches it here (a cache hit costs no network). Raises when the
-    file cannot be fetched or fused; callers keep generating without the LoRA and
-    report the error as a note.
+    file cannot be fetched or fused: the image runtime then refuses the run, the
+    video runtime generates without the LoRA and reports the error as a note.
     """
     from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
     from backend_service.helpers.hf_local import fetch_file

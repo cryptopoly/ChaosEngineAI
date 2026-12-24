@@ -13,7 +13,7 @@ one ``mflux-generate-*`` command per image. Either way the weights live outside
 the backend, and a stuck run is killed without touching it.
 
 The engine is a quiet no-op elsewhere: ``probe()`` reports unavailability and
-the manager falls back to the diffusers pipeline.
+the manager refuses the run with that reason.
 """
 
 from __future__ import annotations
@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.addon_python import python_is_gone
+from backend_service.helpers.run_failure import keep_finished
 from backend_service.helpers.stop_on_cancel import cancelled_without_result, stop_on_cancel
 from backend_service.helpers.whole_png import is_whole_png
 from backend_service.image_runtime.device import _resolve_base_seed
@@ -286,6 +287,10 @@ class MfluxImageEngine:
         except GenerationCancelled:
             if not images:
                 raise  # else: the pictures finished before the cancel are kept
+        except Exception as exc:
+            if not images:
+                raise
+            return keep_finished(images, batch, exc)
         finally:
             IMAGE_PROGRESS.finish()
         return images

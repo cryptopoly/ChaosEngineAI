@@ -1338,6 +1338,16 @@
         "missingInChat": "Falta: {what}. Ocurre en Chat",
         "missing": "Falta: {what}"
       },
+      "update": {
+        "name": "Entorno de voz",
+        "ready": "Hay una actualización lista. Solo descarga lo que ha cambiado, como máximo unos {gb} GB.",
+        "button": "Actualizar"
+      },
+      "failed": {
+        "offline": "Sin conexión con el servidor de descargas. Comprueba la red e inténtalo de nuevo.",
+        "diskFull": "El disco está lleno. Libera espacio e inténtalo de nuevo.",
+        "noVersion": "Un paquete necesario no tiene versión para este ordenador."
+      },
       "presetBasic": "Básico: voces rápidas, unos {gb} GB",
       "presetFullPartial": "Completo para esta GPU: los componentes de GPU, unos {gb} GB; el modelo de voz natural se ofrece cuando carga la lista de modelos",
       "presetFull": "Completo para esta GPU: voces naturales, clonación y voz a texto en la GPU, unos {gb} GB",

@@ -1,8 +1,9 @@
 /**
  * Pure rules for the Voice setup card (voice studio UX audit, change 1; D0141 presets, D0143 names): for each task
  * (Quick speech, Natural voices and style, Clone or design, Speech to text on GPU, Calls) whether it is ready, what it
- * lacks with sizes, or why this machine cannot do it; what "Install what is missing" installs; the Basic and Full
- * presets offered before the first install. Sizes come from ``runtimeSize.ts`` and the speech model catalog only.
+ * lacks with sizes, or why this machine cannot do it; the size of an update; what "Install what is missing" installs;
+ * the Basic and Full presets offered before the first install. Sizes come from ``runtimeSize.ts`` and the speech model
+ * catalog only.
  */
 import { readFit } from "../../../components/models/fit";
 import type { VoiceModelRow } from "../../../types";
@@ -156,38 +157,52 @@ export function setupTasks(input: SetupInput): SetupTaskState[] {
   ];
 }
 
-/** What one "Install what is missing" click does: one install job (runtime, update, add-ons), then one download. */
+/**
+ * The most an update of the installed runtime can download: its packages and those of its add-ons (Kokoro's voices are
+ * models and stay). What it really fetches depends on what changed, which only pip knows.
+ */
+export function updateGb(input: SetupInput): number {
+  return installGb(input.extras.filter((extra) => extra.installed && extra.id !== "kokoro").map((extra) => extra.id), null);
+}
+
+/** What one "Install what is missing" click does: one install job (runtime, add-ons), then one download. */
 export interface InstallPlan {
-  /** The install job runs (runtime missing or out of date, or add-ons to add). */
+  /** The install job runs (runtime missing, or add-ons to add). */
   runJob: boolean;
   /** Add-ons the job adds. */
   addons: string[];
   /** The speech model downloaded once the job is done; null for none. */
   modelKey: string | null;
-  /** Known size in GB, one decimal; ``partial`` when a part's size is unknown (the update, an unlisted model). */
+  /** Known size in GB, one decimal; ``partial`` when a part's size is unknown (an unlisted model). */
   gb: number;
   partial: boolean;
 }
 
 /**
  * The parts every task lacks, once each. The cloning model is left to Clone a voice, where the person picks it, so
- * the button installs what the Full preset does (D0141): add-ons and the recommended natural voice model.
+ * the button installs what the Full preset does (D0141): add-ons and the recommended natural voice model. The update
+ * has a row and a button of its own, so that nobody has to download a model to get it (SND-15).
  */
 export function installPlan(tasks: SetupTaskState[]): InstallPlan {
   const parts = new Map<string, SetupPart>();
   for (const task of tasks) {
     if (task.state !== "missing") continue;
-    for (const part of task.parts) if (part.id !== "clone-model" && part.downloading === undefined) parts.set(part.id, part);
+    for (const part of task.parts) {
+      if (part.id !== "clone-model" && part.id !== "update" && part.downloading === undefined) parts.set(part.id, part);
+    }
   }
   const list = [...parts.values()];
   const addons = list.filter((p) => p.id === "kokoro" || p.id === "speech-gpu" || p.id === "stt-gpu").map((p) => p.id);
   const gb = list.reduce((sum, p) => sum + (p.gb ?? 0), 0);
+  const runJob = list.some((p) => p.id === "runtime") || addons.length > 0;
+  const updateDue = tasks.some((task) => task.state === "missing" && task.parts.some((p) => p.id === "update"));
   return {
-    runJob: list.some((p) => p.id === "runtime" || p.id === "update") || addons.length > 0,
+    runJob,
     addons,
     modelKey: parts.get("natural-model")?.modelKey ?? null,
     gb: Math.round(gb * 10) / 10,
-    partial: list.some((p) => p.gb == null),
+    // The job brings the runtime up to date as well, and nobody knows how much of that is new.
+    partial: list.some((p) => p.gb == null) || (runJob && updateDue),
   };
 }
 

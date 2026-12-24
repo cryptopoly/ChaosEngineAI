@@ -278,7 +278,7 @@ function assessImageGenerationSafetyForBudget(opts: {
     deviceMemoryGb: totalMemoryGb,
     effectiveDevice,
     effectiveDeviceWasInferred: judgedFor.effectiveDeviceWasInferred,
-    cardMemoryUnknown: cardMemoryUnknown(effectiveDevice, deviceMemoryGb),
+    cardMemoryUnknown: cardMemoryUnknown(effectiveDevice, deviceMemoryGb, opts.fit?.onProcessor),
   };
   const budgetGb = budgetAfterResidentModels(effectiveBudgetGb(totalMemoryGb, effectiveDevice), opts.otherResidentGb);
 

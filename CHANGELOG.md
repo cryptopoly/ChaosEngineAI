@@ -217,6 +217,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Chat** says when a reply was cut at the token limit, and when documents, pictures or earlier messages did not all fit the context.
 - **Studio Projects, lip sync**: in a film where a shot has a sung vocal, Automatic takes a clip model that can lip-sync, for all of its clips. When none is ready, the film says so before any picture is made, with the model to get, or makes the clips without lip sync.
 - **Studio Projects**: a picture or clip that failed says why in plain words, with a button that helps and the technical details folded away.
+- **Voice**: an update of the voice add-on has its own row, size and button, and a failed install names the cause: no network, no room, or no version for this computer.
 
 ### Removed
 
@@ -306,6 +307,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Chat**: damaged pictures are refused before they are sent, a chat opens at its end with the keyboard in the message box, and a saved file is announced with its name and place.
 - **Documents in chat**: "Summarise the attached document" sent the model nothing of the document. A scan or an empty file is now refused with the reason when it is attached.
 - **Studio Projects**: a click on a shot during a run is no longer lost, the time for sung clips counts every take, and Do the rest stops when the shots move away from the film's length.
+- **Voice**: Cancel ends the speech or transcript it belongs to and no other, one seed holds for a whole text, and a finished transcript or cloned speech that the Library could not take is kept and can be saved again.
 
 ### Known limits
 

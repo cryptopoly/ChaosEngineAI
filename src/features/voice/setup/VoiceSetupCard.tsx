@@ -1,7 +1,8 @@
 /**
  * The Voice setup card (voice studio UX audit, change 1): each task (Quick speech, Natural voices and style, Clone or
  * design, Speech to text on GPU, Calls) as Ready, Missing (what, how big) or Not on this machine (why), and one button
- * that runs the install job and then downloads the natural voice model. Before the first install it offers the two
+ * that runs the install job and then downloads the natural voice model. An update of the runtime has a row and a button
+ * of its own above them. Before the first install it offers the two
  * presets, Basic and Full for this GPU (D0141); the optional parts sit under "Choose parts".
  */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -20,6 +21,7 @@ import {
   installPlan,
   setupPresets,
   setupTasks,
+  updateGb,
   type SetupInput,
   type SetupPart,
   type SetupPreset,
@@ -268,6 +270,26 @@ export function VoiceSetupCard({ runtime, pack, catalog, onRuntimeChanged, onOpe
     <div className="voice-setup">
       <table className="voice-setup__tasks">
         <tbody>
+          {input.needsUpdate ? (
+            <tr data-task="update" data-state="missing">
+              <th scope="row">{t("voice.setup.update.name", { defaultValue: "Voice runtime" })}</th>
+              <td>
+                <span>
+                  {t("voice.setup.update.ready", {
+                    defaultValue: "An update is ready. It downloads only what changed, at most about {gb} GB.",
+                    gb: gbText(updateGb(input)),
+                  })}
+                </span>
+              </td>
+              <td>
+                {working ? null : (
+                  <button type="button" className="primary-button" disabled={busy} onClick={() => void pack.start()}>
+                    {t("voice.setup.update.button", { defaultValue: "Update" })}
+                  </button>
+                )}
+              </td>
+            </tr>
+          ) : null}
           {tasks.map((task) => (
             <tr key={task.task} data-task={task.task} data-state={task.state}>
               <th scope="row">{taskName(task.task)}</th>
@@ -331,7 +353,12 @@ export function VoiceSetupCard({ runtime, pack, catalog, onRuntimeChanged, onOpe
         </div>
       ) : plan.runJob || plan.modelKey ? (
         <div className="button-row">
-          <button type="button" className="primary-button" disabled={busy} onClick={() => void install(plan.addons, plan.modelKey, plan.runJob)}>
+          <button
+            type="button"
+            className={input.needsUpdate ? "secondary-button" : "primary-button"}
+            disabled={busy}
+            onClick={() => void install(plan.addons, plan.modelKey, plan.runJob)}
+          >
             {plan.gb > 0
               ? plan.partial
                 ? t("voice.setup.installMissingOver", { defaultValue: "Install what is missing, over {gb} GB", gb: gbText(plan.gb) })

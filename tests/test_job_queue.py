@@ -45,7 +45,7 @@ class HeavyJobQueueTests(unittest.TestCase):
         self.assertEqual(queue.position(first), 0)
         self.assertEqual(queue.position(second), 1)
         state = queue.queue_state("image")
-        self.assertEqual(state, {"waiting": True, "position": 1, "agentAhead": True})
+        self.assertEqual(state, {"waiting": True, "position": 1, "agentAhead": True, "runId": None})
         self.assertFalse(queue.queue_state("voice")["waiting"])
         queue.release(first)
         queue.wait_turn(second)
@@ -228,7 +228,7 @@ class ProgressRouteQueueTests(unittest.TestCase):
         waiting = HEAVY_JOBS.enqueue("image", "ui", "poster")
         try:
             body = client.get("/api/images/progress").json()["progress"]
-            self.assertEqual(body["queue"], {"waiting": True, "position": 1, "agentAhead": True})
+            self.assertEqual(body["queue"], {"waiting": True, "position": 1, "agentAhead": True, "runId": None})
             self.assertFalse(client.get("/api/video/progress").json()["progress"]["queue"]["waiting"])
             self.assertTrue(client.post("/api/images/cancel").json()["cancelled"])
         finally:

@@ -108,6 +108,36 @@ test("failed install leads with the repair button", async ({ page }) => {
   await expect(page.locator(".voice-setup").getByRole("alert")).toContainText("verify failed");
 });
 
+test("an update has a button of its own and brings no model along (SND-15)", async ({ page }) => {
+  const installs: unknown[] = [];
+  const downloads: string[] = [];
+  await page.route("**/api/voice/install", async (route) => {
+    installs.push(route.request().postDataJSON());
+    await route.fulfill({ json: { ...IDLE_JOB, phase: "done" } });
+  });
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().includes("/download")) downloads.push(request.url());
+  });
+  await openModels(page, { updateAvailable: true, problem: { code: "torch-too-new", version: "2.16.0", message: "" } }, true);
+  const row = page.locator('.voice-setup__tasks tr[data-task="update"]');
+  await expect(row).toContainText("An update is ready. It downloads only what changed, at most about 2.4 GB.");
+  await row.getByRole("button", { name: "Update", exact: true }).click();
+  await expect.poll(() => installs).toEqual([{ extras: ["chinese"] }]);
+  expect(downloads).toEqual([]);
+});
+
+test("a failed step says its cause, with the command under Details (SND-14)", async ({ page }) => {
+  await openModels(page, {
+    install: { ...IDLE_JOB, phase: "error", error: "No connection to the download server. Check the network and try again.",
+      errorCode: "offline", errorDetails: "`python -m pip install ...` exited with code 1.", log: ["$ python -m pip install"] },
+  });
+  const alert = page.locator(".voice-setup").getByRole("alert");
+  await expect(alert).toContainText("No connection to the download server. Check the network and try again.");
+  await expect(alert.getByText("exited with code 1.")).toBeHidden();
+  await alert.getByText("Details").click();
+  await expect(alert.getByText("exited with code 1.")).toBeVisible();
+});
+
 test("a runtime without the Kokoro quick voices is healthy: Kokoro is an optional add-on (D-75)", async ({ page }) => {
   await openModels(page, { ttsModelInstalled: false, ttsAvailable: false });
   await expect(page.getByText(/Installed, checked OK/)).toBeVisible();

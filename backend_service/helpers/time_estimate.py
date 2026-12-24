@@ -93,10 +93,26 @@ def scaled_seconds(
         return _round1(catalog)
 
 
-def catalog_seconds_for_host(variant: dict[str, Any], hardware_kind: str | None = None) -> Any:
+def timed_off_nvidia(row: dict[str, Any]) -> bool:
+    """Whether the row's plain catalogue time (``estimatedGenerationSeconds``) was taken on a computer without an NVIDIA
+    card. A row can say so (``secondsMeasuredOn``); otherwise only the engines that run natively there carry such a
+    figure: mflux and the other MLX engines, and stable-diffusion.cpp rows not marked as measured on a card, or with the
+    card's own figure beside it. A torch pipeline's figure is an NVIDIA one."""
+    if row.get("secondsMeasuredOn"):
+        return row["secondsMeasuredOn"] != "cuda"
+    engine = str(row.get("engine") or "").lower()
+    if engine == "mflux" or "mlx" in str(row.get("runtime") or "").lower():
+        return True
+    return engine == "sdcpp" and (bool(row.get("estimatedGenerationSecondsCuda")) or row.get("footprintMeasuredOn") != "cuda")
+
+
+def catalog_seconds_for_host(variant: dict[str, Any], hardware_kind: str | None = None, kind: str | None = None) -> Any:
     """The row's catalog figure for this machine: ``estimatedGenerationSecondsCuda`` on an NVIDIA GPU when the
     row has one (a cross-platform row's plain figure may come from a Mac), else ``estimatedGenerationSeconds``. With no
-    ``hardware_kind`` it is asked for the computer the app runs on, where a Vulkan build has no known time."""
+    ``hardware_kind`` it is asked for the computer the app runs on, where a Vulkan build has no known time.
+
+    ``kind="image"``: None as well when the only figure was taken on the other kind of computer (``timed_off_nvidia``),
+    since it can be ten times off. The clip rows do not say where theirs come from."""
     if hardware_kind is None:
         from backend_service.helpers.engine_presence import on_vulkan
 
@@ -113,7 +129,24 @@ def catalog_seconds_for_host(variant: dict[str, Any], hardware_kind: str | None 
             return plain
     if hardware_kind == "cpu":  # no row was timed without a card: a figure from a card or a Mac says seconds for minutes
         return None
-    return cuda if hardware_kind == "cuda" and _positive(cuda) is not None else plain
+    if hardware_kind == "cuda" and _positive(cuda) is not None:
+        return cuda
+    # A row that does not say what it runs on says nothing about where its time comes from either.
+    if kind == "image" and variant.get("runtime") and timed_off_nvidia(variant) == (hardware_kind == "cuda"):
+        return None
+    return plain
+
+
+def _run_seconds(variant: dict[str, Any], figure: Any, kind: str, width: Any, height: Any, frames: Any, steps: Any) -> float | None:
+    return scaled_seconds(
+        figure,
+        variant.get("estimateRef"),
+        width,
+        height,
+        1 if kind == "image" else frames,
+        steps,
+        fixed=default_fixed(kind, variant.get("engine")),
+    )
 
 
 def variant_seconds(
@@ -129,15 +162,7 @@ def variant_seconds(
     when the row has none."""
     if not variant:
         return None
-    return scaled_seconds(
-        catalog_seconds_for_host(variant, hardware_kind),
-        variant.get("estimateRef"),
-        width,
-        height,
-        1 if kind == "image" else frames,
-        steps,
-        fixed=default_fixed(kind, variant.get("engine")),
-    )
+    return _run_seconds(variant, catalog_seconds_for_host(variant, hardware_kind, kind), kind, width, height, frames, steps)
 
 
 def curve_seconds(variant: dict[str, Any] | None, kind: str, width: Any, height: Any, frames: Any = 1,
@@ -145,4 +170,7 @@ def curve_seconds(variant: dict[str, Any] | None, kind: str, width: Any, height:
     """``variant_seconds`` for comparing two sizes of a model, or two models, never for a time that is shown: where none is
     known for this kind of computer, the row's time on a card or a Mac still says how much longer one takes than the other."""
     known = variant_seconds(variant, kind, width, height, frames, steps)
-    return known if known is not None else variant_seconds(variant, kind, width, height, frames, steps, hardware_kind="cuda")
+    if known is not None or not variant:
+        return known
+    figure = variant.get("estimatedGenerationSecondsCuda") or variant.get("estimatedGenerationSeconds")
+    return _run_seconds(variant, figure, kind, width, height, frames, steps)

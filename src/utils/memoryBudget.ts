@@ -70,9 +70,11 @@ export function deviceTotalGb(device: EffectiveDevice, deviceMemoryGb: number | 
   return device === "mps" ? DEFAULT_MPS_MEMORY_GB : DEFAULT_CPU_MEMORY_GB;
 }
 
-/** An AMD or Intel graphics card nobody has read the memory of: the total is only a stand-in. */
-export function cardMemoryUnknown(device: EffectiveDevice, deviceMemoryGb: number | null | undefined): boolean {
-  return device === "vulkan" && !(deviceMemoryGb != null && deviceMemoryGb > 0);
+/** An AMD or Intel graphics card nobody has read the memory of: the total is only a stand-in. ``withoutCard``: the
+ * backend judged the model as on a computer without an NVIDIA card (``fit.onProcessor``), where the total it gives is
+ * the computer's own memory. */
+export function cardMemoryUnknown(device: EffectiveDevice, deviceMemoryGb: number | null | undefined, withoutCard = false): boolean {
+  return device === "vulkan" && (withoutCard || !(deviceMemoryGb != null && deviceMemoryGb > 0));
 }
 
 function positiveRuntimeFootprint(value: number | null | undefined): number | null {

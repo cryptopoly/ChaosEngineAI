@@ -6,7 +6,12 @@ from a request or an agent: resolved, a regular file, an image extension, a size
 
 from __future__ import annotations
 
+import logging
+import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 IMAGE_EXTENSIONS = frozenset({".png", ".jpg", ".jpeg", ".webp"})
 MAX_INPUT_IMAGE_BYTES = 30 * 1024 * 1024
@@ -44,15 +49,58 @@ def resolve_input_image(raw: str, *, max_bytes: int | None = None) -> Path:
     return path
 
 
+def _turned(image: Any) -> int:
+    """The picture's EXIF orientation: 1 when it is stored upright, 5 to 8 when it lies on its side (phone photos)."""
+    return image.getexif().get(0x0112) or 1
+
+
 def image_size(path: Path) -> tuple[int, int] | None:
-    """Width and height in pixels, or None when Pillow cannot read the file."""
+    """Width and height in pixels as the picture is seen, or None when Pillow cannot read the file."""
     try:
         from PIL import Image
 
         with Image.open(path) as image:
-            return image.size
+            width, height = image.size
+            return (height, width) if _turned(image) in (5, 6, 7, 8) else (width, height)
     except Exception:
         return None
+
+
+def _check_opens(path: Path) -> None:
+    """Refuse a damaged picture: an engine would fail on it after its load, or draw as if there were none."""
+    from PIL import Image
+
+    try:
+        with Image.open(path) as image:
+            image.load()
+    except Exception as exc:  # noqa: BLE001 - Pillow raises many types on a damaged file
+        raise InputImageError(f"Input image cannot be opened, the file is damaged or not a picture: {path.name}") from exc
+
+
+@contextmanager
+def upright_pictures(paths: list[str] | None) -> Iterator[list[str] | None]:
+    """``paths`` for an engine: a picture that lies on its side comes as an upright copy, gone when the block ends.
+
+    stable-diffusion.cpp reads the plain pixels and not the mark a phone leaves for the rotation. The user's file and
+    the paths saved with the result stay as they are."""
+    if not paths:
+        yield paths
+        return
+    from PIL import Image, ImageOps
+
+    with tempfile.TemporaryDirectory(prefix="chaosengine-upright-") as folder:
+        ready = []
+        for index, path in enumerate(paths):
+            try:
+                with Image.open(path) as image:
+                    if _turned(image) != 1:
+                        copy = Path(folder) / f"{index}.png"
+                        ImageOps.exif_transpose(image).convert("RGBA" if "A" in image.getbands() else "RGB").save(copy)
+                        path = str(copy)
+            except Exception:  # noqa: BLE001 - the engine gets the picture as it is
+                logging.getLogger(__name__).warning("Could not turn a reference picture upright", exc_info=True)
+            ready.append(path)
+        yield ready
 
 
 def picture_input(variant: dict | None, kind: str) -> dict:
@@ -131,4 +179,7 @@ def checked_reference_images(raw_paths: list[str] | None, variant: dict) -> list
         )
     if len(raw_paths) > limit:
         raise InputImageError(f"{name} takes {limit} reference image{'s' if limit != 1 else ''}; got {len(raw_paths)}.")
-    return [str(resolve_input_image(raw)) for raw in raw_paths]
+    paths = [resolve_input_image(raw) for raw in raw_paths]
+    for path in paths:
+        _check_opens(path)
+    return [str(path) for path in paths]

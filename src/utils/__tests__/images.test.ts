@@ -285,6 +285,10 @@ describe("assessImageGenerationSafety() on a Vulkan build of stable-diffusion.cp
     expect(assessImageGenerationSafety({ ...row, device: "vulkan", deviceMemoryGb: null }).cardMemoryUnknown).toBe(true);
     expect(assessImageGenerationSafety({ ...row, device: "vulkan", deviceMemoryGb: 24 }).cardMemoryUnknown).toBe(false);
     expect(assessImageGenerationSafety({ ...row, device: "cpu", deviceMemoryGb: null }).cardMemoryUnknown).toBe(false);
+    // Without an NVIDIA card the backend's total is the computer's own memory (IMG-11), never the graphics card's.
+    const fit = { status: "tight" as const, needGb: 14.5, usableGb: 24, headroomPct: 39, reason: "", basis: "estimated" as const, onProcessor: true };
+    expect(assessImageGenerationSafety({ ...row, device: "vulkan", deviceMemoryGb: 32, fit }).cardMemoryUnknown).toBe(true);
+    expect(assessImageGenerationSafety({ ...row, device: "cpu", deviceMemoryGb: 32, fit })).toMatchObject({ cardMemoryUnknown: false, deviceMemoryGb: 32 });
   });
 });
 

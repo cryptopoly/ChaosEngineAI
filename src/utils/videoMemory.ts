@@ -441,7 +441,7 @@ function assessVideoGenerationSafetyForBudget(opts: {
     deviceMemoryGb: totalMemoryGb,
     effectiveDevice,
     effectiveDeviceWasInferred,
-    cardMemoryUnknown: cardMemoryUnknown(effectiveDevice, deviceMemoryGb),
+    cardMemoryUnknown: cardMemoryUnknown(effectiveDevice, deviceMemoryGb, opts.fit?.onProcessor),
   };
   const budgetGb = budgetAfterResidentModels(
     effectiveMemoryBudgetGb(totalMemoryGb, effectiveDevice), opts.otherResidentGb,

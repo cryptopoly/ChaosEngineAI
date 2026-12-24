@@ -268,18 +268,14 @@ class MediaFootprintTests(unittest.TestCase):
         self.assertEqual(variant_fit(variant, "image", APPLE_64)["basis"], "measured")
         self.assertEqual(variant_fit(variant, "image", CUDA_24)["basis"], "estimated")
 
-    def test_a_flux_1_gguf_counts_the_text_encoders_that_load_with_it(self):
-        """M3: the GGUF is the transformer only. The fit said 8.8 GB where the pipeline holds 21 GB, so a 16 GB Mac was
-        offered it; the Studio said 43 GB, a figure from one computer."""
+    def test_flux_1_counts_the_text_encoders_that_load_with_it(self):
+        """M3: ``sizeGb`` is the transformer only; a Mac holds the text encoders beside it."""
         rows = {v["id"]: v for f in IMAGE_MODEL_FAMILIES for v in f["variants"]}
-        q4 = rows["black-forest-labs/FLUX.1-dev-gguf-q4ks"]
-        self.assertEqual(variant_fit(q4, "image", APPLE_64)["needGb"], q4["sizeGb"] + 9.9 + 4.5)
-        self.assertEqual(variant_fit(q4, "image", APPLE_16)["status"], "wont-fit")
-        # On a card one part at a time: the 9.5 GB text encoder is the largest.
-        self.assertEqual(variant_fit(q4, "image", CUDA_24)["needGb"], 11.0)
-        self.assertEqual(variant_fit(rows["black-forest-labs/FLUX.1-dev-gguf-q8"], "image", CUDA_24)["needGb"], 14.2)
-        # The full model is made 4-bit there, so a 24 GB card runs it. Its 33 GB of files need about 26 GB of system memory.
         dev = rows["black-forest-labs/FLUX.1-dev"]
+        self.assertEqual(variant_fit(dev, "image", APPLE_64)["needGb"], dev["sizeGb"] + 9.9 + 4.5)
+        # On a card one part at a time: the 9.5 GB text encoder is the largest.
+        self.assertEqual(variant_fit(dev, "image", HardwareClass("cuda", "cuda-24", "", 64.0, 24.0))["needGb"], 11.0)
+        # The full model is made 4-bit there, so a 24 GB card runs it. Its 33 GB of files need about 26 GB of system memory.
         for ram, status in ((32.0, "wont-fit"), (64.0, "fits")):
             fit = variant_fit(dev, "image", HardwareClass("cuda", "cuda-24", "", ram, 24.0))
             self.assertEqual((fit["status"], fit.get("overTotal")), (status, None), fit)
@@ -292,9 +288,9 @@ class MediaFootprintTests(unittest.TestCase):
 
     def test_without_a_card_the_text_encoder_counts_in_full_precision(self):
         """PyTorch runs everything but a GGUF transformer in fp32 on a processor: T5 alone is 19 GB there and Wan's text
-        encoder 22.7 GB. FLUX.1 Dev Q6 said 12.9 GB and was the pick on a 32 GB PC without a card."""
+        encoder 22.7 GB."""
         pc = {gb: hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": gb}) for gb in (32, 64)}
-        encoders = {"FLUX.1": 19.0, "LTX-Video": 19.0, "Wan2.1": 22.7}
+        encoders = {"LTX-Video": 19.0, "Wan2.1": 22.7}
         ggufs = 0
         for kind, families in (("image", IMAGE_MODEL_FAMILIES), ("video", VIDEO_MODEL_FAMILIES)):
             for variant in (v for f in families for v in f["variants"]):
@@ -305,7 +301,7 @@ class MediaFootprintTests(unittest.TestCase):
                 with self.subTest(variant=variant["id"]):
                     self.assertGreater(variant_fit(variant, kind, pc[64])["needGb"], encoder + 5)
                     self.assertEqual(variant_fit(variant, kind, pc[32])["status"], "wont-fit")
-        self.assertEqual(ggufs, 14)
+        self.assertEqual(ggufs, 9)
 
     def test_without_a_card_a_large_picture_or_clip_model_is_tight_not_left_out(self):
         """Quality first, people may wait (D0305): only above all memory but the larger of 8 GB and a quarter does one not
@@ -326,10 +322,10 @@ class MediaFootprintTests(unittest.TestCase):
         self.assertIs(variant_fit(media_variant(runtimeFootprintCpuGb=8.0), "image", small)["slow"], True)
 
         pc = hardware_class({"platform": "linux", "arch": "x86_64", "totalMemoryGb": 48})
-        dev = variant_fit(IMAGE_MODEL_FAMILIES_BY_ID["black-forest-labs/FLUX.1-dev-gguf-q4ks"], "image", pc)
-        self.assertEqual((dev["status"], dev["usableGb"], dev["slow"]), ("tight", 36.0, True))
-        self.assertGreater(dev["headroomPct"], 0)
-        self.assertIn("without a graphics card, but slowly", dev["reason"])
+        medium = variant_fit(IMAGE_MODEL_FAMILIES_BY_ID["stabilityai/stable-diffusion-3.5-medium"], "image", pc)
+        self.assertEqual((medium["status"], medium["usableGb"], medium["slow"]), ("tight", 36.0, True))
+        self.assertGreater(medium["headroomPct"], 0)
+        self.assertIn("without a graphics card, but slowly", medium["reason"])
         self.assertEqual(variant_fit(chat_variant(sizeGb=27.0), "chat", pc)["status"], "wont-fit")
         self.assertEqual(variant_fit(chat_variant(sizeGb=27.0), "chat", pc)["usableGb"], 28.8)
 

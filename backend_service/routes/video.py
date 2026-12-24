@@ -32,6 +32,7 @@ from backend_service.helpers.video import (
 )
 from backend_service.models import (
     DownloadModelRequest,
+    RunCancelRequest,
     VideoGenerationRequest,
     VideoRuntimePreloadRequest,
     VideoRuntimeUnloadRequest,
@@ -146,12 +147,12 @@ def video_generation_progress() -> dict[str, Any]:
     """
     from backend_service.helpers.job_queue import HEAVY_JOBS
 
-    return {"progress": {**VIDEO_PROGRESS.snapshot(), "queue": HEAVY_JOBS.queue_state("video")}}
+    return {"progress": {**VIDEO_PROGRESS.snapshot(), **HEAVY_JOBS.run_state("video")}}
 
 
 @router.post("/api/video/cancel")
-def cancel_video_generation(request: Request) -> dict[str, Any]:
-    """Signal the running video generation to abort at the next step.
+def cancel_video_generation(request: Request, body: RunCancelRequest | None = None) -> dict[str, Any]:
+    """Signal the running video generation to abort at the next step, or with a ``runId`` only that run.
 
     Mirrors /api/images/cancel — see that handler for the full rationale.
     The pipeline's step-end callback picks up ``VIDEO_PROGRESS.is_cancelled()``
@@ -161,7 +162,7 @@ def cancel_video_generation(request: Request) -> dict[str, Any]:
     from backend_service.helpers.job_queue import HEAVY_JOBS
 
     state = request.app.state.chaosengine
-    signalled = HEAVY_JOBS.cancel_studio("video", VIDEO_PROGRESS.request_cancel)
+    signalled = HEAVY_JOBS.cancel_studio("video", VIDEO_PROGRESS.request_cancel, body.runId if body else None)
     if signalled:
         state.add_log("video", "info", "Cancel signal sent to running video generation.")
     return {"cancelled": signalled}
@@ -500,7 +501,7 @@ def generate_video(request: Request, body: VideoGenerationRequest) -> dict[str, 
     from backend_service.helpers.job_queue import HEAVY_JOBS
 
     try:
-        with HEAVY_JOBS.slot("video", "ui", body.modelId):
+        with HEAVY_JOBS.slot("video", "ui", body.modelId, run_id=body.runId):
             return _generate_video_locked(request, body)
     except GenerationCancelled:
         raise HTTPException(status_code=409, detail="cancelled") from None
@@ -569,7 +570,11 @@ def _generate_video_locked(request: Request, body: VideoGenerationRequest) -> di
 
     free_idle_worker(state, "video generation")
     _video_memory_gate(request, variant, "video generation", body)
+    from backend_service.helpers.job_queue import HEAVY_JOBS
+
     try:
+        if HEAVY_JOBS.stop_wanted("video"):  # Cancel came while memory was being freed: load nothing
+            raise GenerationCancelled("cancelled")
         artifact, runtime = _generate_video_artifact(body, variant, state.video_runtime)
     except GenerationCancelled:
         stalled = VIDEO_PROGRESS.stall_message()

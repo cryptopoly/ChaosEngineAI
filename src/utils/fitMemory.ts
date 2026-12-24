@@ -9,7 +9,7 @@ import i18next from "i18next";
 import type { ModelFit } from "../types/models";
 import { gbFigure } from "./format";
 
-export type MemoryFit = Pick<ModelFit, "status" | "needGb" | "usableGb" | "overTotal" | "systemMemory" | "inParts">;
+export type MemoryFit = Pick<ModelFit, "status" | "needGb" | "usableGb" | "overTotal" | "systemMemory" | "inParts" | "onProcessor">;
 
 /** The backend's limit for "tight" (``TIGHT_MAX_SHARE`` in ``helpers/fit.py``): above it a run is likely to fail. */
 const DANGER_SHARE = 0.92;

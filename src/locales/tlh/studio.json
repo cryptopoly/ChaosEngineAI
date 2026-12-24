@@ -1338,6 +1338,16 @@
         "missingInChat": null,
         "missing": null
       },
+      "update": {
+        "name": null,
+        "ready": null,
+        "button": null
+      },
+      "failed": {
+        "offline": null,
+        "diskFull": null,
+        "noVersion": null
+      },
       "presetBasic": null,
       "presetFullPartial": null,
       "presetFull": null,

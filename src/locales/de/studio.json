@@ -1338,6 +1338,16 @@
         "missingInChat": "Fehlt: {what}. Passiert im Chat",
         "missing": "Fehlt: {what}"
       },
+      "update": {
+        "name": "Stimm-Laufzeit",
+        "ready": "Ein Update ist bereit. Es lädt nur, was sich geändert hat, höchstens etwa {gb} GB.",
+        "button": "Aktualisieren"
+      },
+      "failed": {
+        "offline": "Keine Verbindung zum Download-Server. Prüfe das Netzwerk und versuche es erneut.",
+        "diskFull": "Der Datenträger ist voll. Gib Speicherplatz frei und versuche es erneut.",
+        "noVersion": "Für ein benötigtes Paket gibt es keine Version für diesen Computer."
+      },
       "presetBasic": "Basis: Schnellstimmen, etwa {gb} GB",
       "presetFullPartial": "Voll für diese GPU: die GPU-Teile, etwa {gb} GB; das Modell für natürliche Stimmen wird angeboten, sobald die Modellliste geladen ist",
       "presetFull": "Voll für diese GPU: natürliche Stimmen, Klonen und Sprache-zu-Text auf der GPU, etwa {gb} GB",

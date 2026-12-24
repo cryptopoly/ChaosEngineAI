@@ -21,7 +21,9 @@ Extracted as part of the v0.8.0 Phase 1a-6 refactor.
 
 from __future__ import annotations
 
+import base64
 import json
+import struct
 import threading
 import time
 import types
@@ -77,6 +79,13 @@ def openai_embeddings(
     the OpenAI-shaped response shape on success so external
     scripts can drop us in for OpenAI without code changes.
     """
+    inputs = [request.input] if isinstance(request.input, str) else list(request.input)
+    if not all(isinstance(text, str) for text in inputs):
+        raise HTTPException(
+            status_code=400,
+            detail="This server embeds text, not token numbers: send `input` as a string or a list of strings.",
+        )
+
     from backend_service.app import DOCUMENTS_DIR
     from backend_service.rag import resolve_embedding_client
     from backend_service.rag.embedding_client import EmbeddingClientUnavailable
@@ -90,11 +99,6 @@ def openai_embeddings(
                 "or drop a *.gguf into <dataDir>/embeddings/."
             ),
         )
-
-    if isinstance(request.input, str):
-        inputs = [request.input]
-    else:
-        inputs = list(request.input)
 
     if not inputs:
         raise HTTPException(
@@ -112,6 +116,8 @@ def openai_embeddings(
     # L2-normalised end-to-end, so cosine similarity stays well-defined.
     if request.dimensions is not None:
         vectors = [vec[: request.dimensions] for vec in vectors]
+    if request.encoding_format == "base64":  # what the official client asks for by itself (AA-04)
+        vectors = [base64.b64encode(struct.pack(f"<{len(vec)}f", *vec)).decode("ascii") for vec in vectors]
 
     prompt_tokens = sum(max(1, len(text.split())) for text in inputs)
     return {
@@ -318,7 +324,7 @@ def _chat_completion(
     last_user = None
     last_user_images: list[str] = []
     history: list[dict[str, Any]] = []
-    system_prompt = None
+    instructions: list[str] = []  # every system and developer message, in order (AA-07)
     for message in request.messages:
         if isinstance(message.content, list):
             text_parts = []
@@ -334,8 +340,8 @@ def _chat_completion(
         else:
             content = str(message.content) if message.content is not None else ""
 
-        if message.role == "system" and system_prompt is None:
-            system_prompt = content
+        if message.role in ("system", "developer"):
+            instructions.append(content)
         elif message.role == "user":
             last_user = content
             history.append({"role": "user", "text": content})
@@ -346,7 +352,11 @@ def _chat_completion(
                 history.append({"role": "assistant", "text": content})
         elif message.role == "tool":
             history.append({"role": "tool", "text": content, "tool_call_id": message.tool_call_id})
+        else:
+            raise HTTPException(status_code=400, detail=(
+                f"The message role {message.role[:40]!r} is not known. Use system, developer, user, assistant or tool."))
 
+    system_prompt = "\n\n".join(filter(None, instructions)) if instructions else None
     if last_user is None:
         raise HTTPException(status_code=400, detail="A user message is required.")
 

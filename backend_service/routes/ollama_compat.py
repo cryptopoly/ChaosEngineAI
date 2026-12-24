@@ -34,7 +34,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from backend_service.models import (
     OpenAIChatCompletionRequest,
@@ -166,6 +166,14 @@ def _done_reason(finish_reason: str | None) -> str:
     return "stop" if finish_reason in (None, "tool_calls") else finish_reason  # it has no reason of its own for calls
 
 
+def _option(options: dict[str, Any], name: str, kind: type) -> Any:
+    try:
+        return kind(options[name])
+    except (TypeError, ValueError, OverflowError):
+        raise HTTPException(
+            status_code=400, detail=f"The option {name} must be a number, not {repr(options[name])[:40]}.") from None
+
+
 def _build_openai_request(
     *,
     model: str | None,
@@ -182,13 +190,18 @@ def _build_openai_request(
     default with a guess.
     """
     opts = options or {}
-    kwargs: dict[str, Any] = {
-        "model": model,
-        "messages": _openai_messages(messages),
-        "stream": stream,
-    }
+    try:
+        kwargs: dict[str, Any] = {
+            "model": model,
+            "messages": _openai_messages(messages),
+            "stream": stream,
+        }
+    except (AttributeError, TypeError, ValueError):
+        raise HTTPException(status_code=400, detail=(
+            "The messages do not have the expected form: `images` is a list of base64 texts, and each of `tool_calls` "
+            "has a `function` with `name` and `arguments`.")) from None
     if "temperature" in opts and opts["temperature"] is not None:
-        kwargs["temperature"] = float(opts["temperature"])
+        kwargs["temperature"] = _option(opts, "temperature", float)
     if "num_predict" in opts and opts["num_predict"] is not None:
         # The native API's -1/-2 mean "unbounded"; the OpenAI model requires a
         # positive int, so only forward sensible positive caps.
@@ -196,14 +209,14 @@ def _build_openai_request(
             n = int(opts["num_predict"])
             if n > 0:
                 kwargs["max_tokens"] = n
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             pass
     if opts.get("top_p") is not None:
-        kwargs["top_p"] = float(opts["top_p"])
+        kwargs["top_p"] = _option(opts, "top_p", float)
     if opts.get("top_k") is not None:
-        kwargs["top_k"] = int(opts["top_k"])
+        kwargs["top_k"] = _option(opts, "top_k", int)
     if opts.get("seed") is not None:
-        kwargs["seed"] = int(opts["seed"])
+        kwargs["seed"] = _option(opts, "seed", int)
     if opts.get("stop") is not None:
         kwargs["stop"] = opts["stop"]
     if tools:
@@ -211,7 +224,11 @@ def _build_openai_request(
     rf = _format_to_response_format(fmt)
     if rf is not None:
         kwargs["response_format"] = rf
-    return OpenAIChatCompletionRequest(**kwargs)
+    try:
+        return OpenAIChatCompletionRequest(**kwargs)
+    except ValidationError as exc:  # an option outside its range (AA-16)
+        first = exc.errors()[0]
+        raise HTTPException(status_code=400, detail=f"{first['loc'][0]}: {first['msg']}.") from None
 
 
 async def _iter_sse_events(body_iterator) -> Any:

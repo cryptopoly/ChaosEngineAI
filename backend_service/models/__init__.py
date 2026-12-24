@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from backend_service.helpers.generation_limits import HARD_MAX_SIDE
 
@@ -294,12 +294,22 @@ class OpenAIMessage(BaseModel):
     tool_call_id: str | None = None
     name: str | None = None
 
+    @model_validator(mode="before")
+    @classmethod
+    def _call_without_content(cls, data: Any) -> Any:
+        """A client that sends a tool call back leaves out its empty ``content``."""
+        return {"content": None, **data} if isinstance(data, dict) and data.get("tool_calls") else data
+
+
+# The longest reply the API asks an engine for. A higher limit is lowered to it, not refused (AA-08).
+_MAX_REPLY_TOKENS = 32768
+
 
 class OpenAIChatCompletionRequest(BaseModel):
     model: str | None = None
     messages: list[OpenAIMessage]
     temperature: float = Field(default=0.7, ge=0.0, le=2.0)
-    max_tokens: int = Field(default=4096, ge=1, le=32768)
+    max_tokens: int = Field(default=4096, ge=1)
     stream: bool = False
     tools: list[dict[str, Any]] | None = None
     tool_choice: Any = None
@@ -323,17 +333,35 @@ class OpenAIChatCompletionRequest(BaseModel):
     mirostat_eta: float | None = Field(default=None, ge=0.0)
     response_format: dict[str, Any] | None = None
 
+    @model_validator(mode="before")
+    @classmethod
+    def _null_is_not_given(cls, data: Any) -> Any:
+        """Some clients write every field, with null for those not set; ``max_completion_tokens`` is the newer name
+        of ``max_tokens`` (AA-08)."""
+        if not isinstance(data, dict):
+            return data
+        data = {key: value for key, value in data.items() if value is not None}
+        if "max_completion_tokens" in data:
+            data.setdefault("max_tokens", data["max_completion_tokens"])
+        return data
+
+    @field_validator("max_tokens")
+    @classmethod
+    def _at_most(cls, value: int) -> int:
+        return min(value, _MAX_REPLY_TOKENS)
+
 
 class OpenAIEmbeddingsRequest(BaseModel):
     """Phase 2.13: OpenAI-shaped embeddings input.
 
     `input` accepts a single string or a list of strings, mirroring
-    the OpenAI spec. The `model` field is informational — we use the
+    the OpenAI spec; lists of token numbers are taken here only to be
+    refused with a reason. The `model` field is informational — we use the
     bundled embedding GGUF regardless.
     """
     model: str | None = None
-    input: str | list[str]
-    encoding_format: Literal["float"] | None = "float"
+    input: str | list[str] | list[int] | list[list[int]]
+    encoding_format: Literal["float", "base64"] | None = "float"
     dimensions: int | None = Field(default=None, ge=8, le=8192)
     user: str | None = None
 

@@ -8,7 +8,7 @@ import platform
 import time
 import gc
 
-from backend_service.helpers.lora import fuse_catalog_lora
+from backend_service.helpers.lora import fuse_catalog_lora, lora_unavailable
 from backend_service.helpers.malloc_release import ModelThread
 from backend_service.helpers.pipeline_kwargs import filter_pipeline_kwargs
 from backend_service.helpers.run_failure import keep_finished
@@ -682,7 +682,8 @@ class DiffusersTextToImageEngine:
             if self._pipeline is not None and self._loaded_variant_key == variant_key:
                 return self._pipeline
 
-            if lora_repo and lora_file:
+            lora_missing = lora_unavailable(lora_file) if lora_repo and lora_file else None
+            if lora_repo and lora_file and not lora_missing:
                 self._fetch_lora(lora_repo, lora_file)
 
             # Loading a pipeline can take 10-60s on cold disk. Surface that
@@ -969,7 +970,9 @@ class DiffusersTextToImageEngine:
             # ``unload_lora_weights`` after fuse drops the un-fused
             # state dict from RAM (the fused weights live in the
             # transformer itself).
-            if lora_repo and lora_file:
+            if lora_missing:
+                self._load_notes.append(lora_missing)
+            elif lora_repo and lora_file:
                 try:
                     self._load_notes.append(
                         fuse_catalog_lora(pipeline, lora_repo, lora_file, lora_scale)

@@ -1,5 +1,6 @@
-"""A picture model with a LoRA (few steps, made for that file) runs with it or says why not; it never runs without it."""
+"""A picture model with a LoRA (few steps, made for that file) runs with it or says why not."""
 
+import importlib.util
 import sys
 import tempfile
 import unittest
@@ -7,6 +8,7 @@ from types import ModuleType, SimpleNamespace
 from unittest import mock
 
 from backend_service.catalog import IMAGE_MODEL_FAMILIES
+from backend_service.helpers.lora import lora_unavailable
 from backend_service.image_runtime import DiffusersTextToImageEngine
 from backend_service.progress import IMAGE_PROGRESS
 
@@ -38,7 +40,7 @@ class _Pipeline:
 
 
 class LoraRunTests(unittest.TestCase):
-    def _load(self, pipeline, *, on_disk=False, download=None):
+    def _load(self, pipeline, *, on_disk=False, download=None, peft=True):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.addCleanup(IMAGE_PROGRESS.finish)
@@ -48,6 +50,8 @@ class LoraRunTests(unittest.TestCase):
         diffusers = ModuleType("diffusers")
         diffusers.AutoPipelineForText2Image = SimpleNamespace(
             from_pretrained=lambda _path, **_kwargs: self.loaded.append("model") or pipeline)
+        diffusers.utils = ModuleType("diffusers.utils")
+        diffusers.utils.USE_PEFT_BACKEND = peft
         hub = ModuleType("huggingface_hub")
         hub.try_to_load_from_cache = lambda *_a, **_k: "/cache/lora" if on_disk else None
 
@@ -58,7 +62,8 @@ class LoraRunTests(unittest.TestCase):
             return "/cache/lora"
 
         hub.hf_hub_download = fetch
-        with mock.patch.dict(sys.modules, {"torch": _torch(), "diffusers": diffusers, "huggingface_hub": hub}), \
+        with mock.patch.dict(sys.modules, {"torch": _torch(), "diffusers": diffusers, "diffusers.utils": diffusers.utils,
+                                           "huggingface_hub": hub}), \
                 mock.patch("backend_service.helpers.hf_local.local_snapshot_path", return_value=folder.name), \
                 mock.patch("backend_service.image_runtime.validate_local_diffusers_snapshot", return_value=None), \
                 mock.patch.object(engine, "_detect_device", return_value="mps"), \
@@ -89,6 +94,27 @@ class LoraRunTests(unittest.TestCase):
     def test_a_lora_that_does_not_fit_the_model_stops_the_run(self):
         with self.assertRaisesRegex(RuntimeError, "could not be added to the model .*Choose the model without the LoRA"):
             self._load(_Pipeline(ValueError("wrong keys")), on_disk=True)
+
+    def test_without_the_peft_package_the_model_runs_without_the_lora_and_says_so(self):
+        """The app does not install peft yet. Refusing left the three rows without a picture on every computer, after a
+        download of the LoRA and a load of the whole model."""
+        pipeline = _Pipeline(ValueError("PEFT backend is required for `load_lora_weights()`."))
+        engine = self._load(pipeline, peft=False)
+        self.assertIs(engine._pipeline, pipeline)
+        self.assertEqual(self.said, [], "a LoRA that cannot be used is not downloaded")
+        note, = [note for note in engine._load_notes if "LoRA" in note]
+        self.assertIn(f"without the LoRA {ROW['loraFile']}", note)
+        self.assertIn("peft", note)
+
+    @unittest.skipUnless(importlib.util.find_spec("diffusers"), "diffusers is not installed here")
+    def test_the_answer_is_the_one_of_the_diffusers_that_is_installed(self):
+        """The pipeline above is a stand-in: here the real one says whether it takes a LoRA."""
+        from diffusers.loaders import FluxLoraLoaderMixin
+
+        with tempfile.TemporaryDirectory() as empty, self.assertRaises(Exception) as refused:
+            FluxLoraLoaderMixin().load_lora_weights(empty, weight_name="lora.safetensors", local_files_only=True)
+        self.assertEqual("PEFT backend is required" in str(refused.exception), lora_unavailable("lora.safetensors") is not None,
+                         refused.exception)
 
 
 if __name__ == "__main__":

@@ -426,7 +426,6 @@
     "converting": "choHlI'...",
     "convertToMlx": "MLX yIchoH",
     "clear": "yIchImmoH",
-    "addDirsHint": "SeHlawDaq yab nav ghom yIchel; ghIq pa' tu'lu'bogh choH Hal naDev nargh.",
     "params": "param",
     "unknown": "Sovbe'lu'",
     "diskBefore": "polmeH Daq nung",
@@ -485,6 +484,10 @@
     "bitsPerWeightValue": null,
     "sizeOnDisk": null,
     "pickSourceFirst": null
+  },
+  "conversionStart": {
+    "needsModel": null,
+    "openChatModels": null
   },
   "benchmarkTab": {
     "progress": {
@@ -841,6 +844,10 @@
     "ctxLabel": null,
     "ctxTitle": null
   },
+  "chatContext": {
+    "full": null,
+    "fullTitle": null
+  },
   "videoStudioRuntimeBanner": {
     "cudaTorchInstalledHeading": "CUDA torch jomlu'ta'.",
     "cudaTorchRestartIntro": "qoD pat QaptaHbogh module cacheDaq torch ngo' ratlh. wheel chu' chu'meH qoD pat yItaghqa'",
@@ -1155,6 +1162,9 @@
     "loadedBadge": null,
     "alreadyLoadedHint": null
   },
+  "launchSettingsKept": {
+    "note": null
+  },
   "modelPicker": {
     "weightFileTitle": "ngI' nav yIwIv: {name}",
     "scanning": "nuDlI'...",
@@ -1326,6 +1336,9 @@
       "action": "ta'"
     }
   },
+  "acceleratorCheck": {
+    "checking": null
+  },
   "modelStoragePanel": {
     "phase": {
       "preflight": "tInghach Daq chIm je nuDlI'",
@@ -1340,7 +1353,6 @@
     "pathSaved": "He pollu'ta'.",
     "resetDoneRestart": "motlh choHqa'lu'ta'. Daq motlh lo'meH qoD pat yItaghqa'.",
     "resetDone": "motlh choHqa'lu'ta'.",
-    "destinationRequired": "ngoQ He yIlan (yIghItlh pagh Dung yInej).",
     "reading": "polmeH Daq De' laDlI'...",
     "loading": "polmeH Daq De' qemlI'...",
     "backendOffline": null,
@@ -1380,6 +1392,13 @@
     "nothingDeleted": null,
     "notMoved": null,
     "moveConfirmShared": null
+  },
+  "modelFolder": {
+    "missing": null,
+    "openStorage": null,
+    "resetAsk": null,
+    "resetMove": null,
+    "resetOnly": null
   },
   "acceleratorCard": {
     "platform": {
@@ -1517,6 +1536,11 @@
       "reason": null,
       "logPath": null
     }
+  },
+  "savedFile": {
+    "started": null,
+    "saved": null,
+    "failed": null
   },
   "secretMask": {
     "note": null

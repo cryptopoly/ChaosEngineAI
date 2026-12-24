@@ -59,4 +59,12 @@ describe("revertSettings", () => {
     expect(next.modelDirectories).toEqual([]);
     expect(next.videoOutputsDirectory).toBe("");
   });
+
+  it("a change of one model folder takes the whole list from the answer, or from what was saved before a refusal (MS-18)", () => {
+    const dir = (id: string) => ({ id, label: id, path: `/${id}`, enabled: true, source: "user" as const });
+    const change = { modelDirectoryChange: { action: "add" as const, label: "b", path: "/b" } };
+    // "a" was added by another window meanwhile.
+    expect(mergeSavedSettings(BASE, { ...BASE, modelDirectories: [dir("a"), dir("b")] }, change).modelDirectories.map((d) => d.id)).toEqual(["a", "b"]);
+    expect(revertSettings({ ...BASE, modelDirectories: [dir("b")] }, { ...BASE, modelDirectories: [dir("a")] }, change).modelDirectories.map((d) => d.id)).toEqual(["a"]);
+  });
 });

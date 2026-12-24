@@ -4,6 +4,7 @@
  * failure, row summaries and the text for Copy and Export.
  */
 import { formatBytes, formatGb } from "../../utils/format";
+import { saveFile } from "../../utils/saveFile";
 
 export type ModelEventKind =
   | "requested"
@@ -304,13 +305,5 @@ export function exportFilename(date = new Date()): string {
 }
 
 export function downloadJson(content: string, filename: string): void {
-  const blob = new Blob([content], { type: "application/json;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  saveFile(new Blob([content], { type: "application/json;charset=utf-8" }), filename);
 }

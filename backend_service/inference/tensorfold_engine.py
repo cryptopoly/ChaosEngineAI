@@ -45,6 +45,7 @@ from backend_service.helpers.stop_on_cancel import stop_process
 from backend_service.inference._constants import MLX_LOAD_TIMEOUT_SECONDS
 from backend_service.reasoning_split import ThinkingTokenFilter
 from backend_service.inference._server_start import ended_while_starting
+from backend_service.inference._stoppable_request import open_stoppable
 from backend_service.inference._tensorfold import (
     TensorFoldMatch,
     match_model,
@@ -576,7 +577,7 @@ class TensorFoldEngine(BaseInferenceEngine):
             method="POST",
         )
         try:
-            return urllib.request.urlopen(request, timeout=_REQUEST_TIMEOUT_SECONDS)
+            return open_stoppable(request, timeout=_REQUEST_TIMEOUT_SECONDS)
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="ignore")
             raise _server_error(detail or str(exc)) from exc

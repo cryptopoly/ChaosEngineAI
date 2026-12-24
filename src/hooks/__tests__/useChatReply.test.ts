@@ -113,7 +113,7 @@ describe("a reply as it arrives", () => {
   it("says that the chats cannot be saved, and goes on", async () => {
     const page = await sent();
     await page.brings((say) => { say.onNotSaved(); say.onToken("Two"); });
-    expect(page.error).toMatch(/^Your chats cannot be saved\./);
+    expect([page.workspace.chatsNotSaved, page.error]).toEqual([true, null]); // the notice on every page says it
     expect(page.reply()?.text).toBe("Two");
   });
 });

@@ -14,11 +14,12 @@ import type { SendItem } from "../storyboard/sendToStoryboardLogic";
 import { useSendToStoryboard, type UseSendToStoryboard } from "../storyboard/useSendToStoryboard";
 import { ALL_PROJECTS, filterByProject, projectOptions, untaggedCount } from "../../utils/galleryProject";
 import { openProjectAt } from "../storyboard/projectRoute";
-import { downloadBlob, formatClock } from "./audio";
+import { formatClock } from "./audio";
 import { exportTranscript, speakerNamer, type ExportFormat } from "./studio/transcript";
 import { clearLibraryFilter, peekLibraryFilter, speechVoice } from "./libraryVoice";
 import { appConfirmAction } from "../../utils/appConfirm";
 import { formatImageTimestamp } from "../../utils";
+import { saveFile } from "../../utils/saveFile";
 import { useRefreshWhileOpen } from "../../hooks/useRefreshWhileOpen";
 
 export interface VoiceLibraryTabProps {
@@ -86,13 +87,13 @@ export function LibraryCard({
       const full = await getLibraryItem(item.id);
       const name = speakerNamer(full.speakers ?? {}, (n) => t("voice.editor.speaker", { defaultValue: "Speaker {n}", n: n + 1 }));
       const out = exportTranscript(format, full, full.segments, name);
-      downloadBlob(new Blob([out.text], { type: out.type }), `${safeName(full.title)}.${format}`);
+      saveFile(new Blob([out.text], { type: out.type }), `${safeName(full.title)}.${format}`);
     });
 
   const exportAudio = (format: "" | "mp3") =>
     run(async () => {
       const blob = await getLibraryAudio(item.id, format);
-      downloadBlob(blob, `${safeName(item.title)}${format ? ".mp3" : item.audio ?? ".wav"}`);
+      saveFile(blob, `${safeName(item.title)}${format ? ".mp3" : item.audio ?? ".wav"}`);
     });
 
   // The full text is read when needed: the list only carries the first 300 characters.

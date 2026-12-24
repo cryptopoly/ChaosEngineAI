@@ -47,6 +47,7 @@ from queue import Empty, Queue, SimpleQueue
 from threading import Condition, Lock, Thread
 from typing import Any, Callable, Iterator
 
+from backend_service.helpers.request_guards import ContextFull
 from backend_service.helpers.stop_on_cancel import stop_process
 from backend_service.inference._constants import (
     DEFAULT_MLX_TIMEOUT_SECONDS,
@@ -336,7 +337,8 @@ class JsonRpcProcess:
                     raise RuntimeError(worker.ended)
 
                 if not response.get("ok", False):
-                    raise RuntimeError(str(response.get("error") or "MLX worker returned an unknown error."))
+                    error = str(response.get("error") or "MLX worker returned an unknown error.")
+                    raise ContextFull(error, response["excess"]) if "excess" in response else RuntimeError(error)
 
                 yield response
                 if _ends_the_answer(response):

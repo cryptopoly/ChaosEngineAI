@@ -57,13 +57,17 @@
     "polls": "{count, plural, other {# 次檢查}}"
   },
   "attachments": {
-    "unsupported": "{name} 不是此對話能讀取的檔案。",
     "pictureOrDocument": "附加圖片或文件",
     "documentOnly": "附加文件（此模型無法辨識圖片）",
     "noVision": "{name} 是圖片，而此模型無法辨識圖片。請附加文件，或載入支援視覺的模型。",
     "tooLarge": "{name} 太大：圖片上限為 {picture} MB，文件上限為 {document} MB。",
     "unreadable": "無法讀取 {name}。請重新拖放，或使用迴紋針按鈕。",
     "noThread": "無法新增執行緒。檔案已保留，並會附加到您開啟的下一個執行緒。"
+  },
+  "composerRefusal": {
+    "noText": "請先輸入訊息",
+    "damaged": "無法將 {name} 當作圖片開啟。檔案已損壞或不是圖片。",
+    "unsupported": "{name} 不是此對話能讀取的檔案。可使用 PDF、文字檔（TXT、MD、CSV、JSON、HTML）、程式碼，使用支援視覺的模型時還可使用圖片（{pictures}）。其他文件請先另存為 PDF。"
   },
   "header": {
     "expandChatList": "展開對話清單",
@@ -240,6 +244,21 @@
       "fork": null,
       "upload": null
     }
+  },
+  "chatContent": {
+    "noText": "未附加 {name}：其中沒有模型能讀取的文字。檔案是空的，或是掃描檔（頁面的圖片）。",
+    "badPicture": "訊息未傳送，因為有附加的圖片無法使用。圖片必須是 PNG、JPEG、WebP、GIF 或 BMP 格式，且不超過 10 MB。",
+    "picture": "圖片 {n}",
+    "pictureLarge": "放大顯示圖片 {n}",
+    "pictureUnseen": "{count, plural, other {模型已看不到這些圖片。要就此提問，請重新附加。}}",
+    "leftOut": "{count, plural, other {上下文已滿，模型沒有收到較早的 {total} 則訊息。可以加大上下文或開新聊天。}}",
+    "leftOutPictures": "{count, plural, other {模型沒有收到較早的 {total} 張圖片：上下文放不下，或是此模型無法辨識圖片。}}",
+    "documentsCut": "上下文放不下完整的文件，因此模型只收到其中一部分。可以加大上下文。",
+    "documentsNamed": "上下文沒有空間放文件內文，因此模型只收到文件名稱。可以加大上下文。",
+    "longerThanContext": "內容超過了已載入的上下文（{used} / {total} 個 token）。這會佔用比計畫更多的記憶體，回答也可能遺漏部分內容。可以加大上下文。",
+    "cutAtLimit": "已在 {total} 個 token 的上限處截斷。要更長的回答，請調高「最大 tokens」。",
+    "cutThinking": "沒有回答：思考用完了 {total} 個 token 的上限。請調高「最大 tokens」或關閉思考。",
+    "cutContextFull": "已截斷：{total} 個 token 的上下文已滿。可以加大上下文或開新聊天。"
   },
   "htmlChallenge": {
     "titlePlaceholder": "挑戰標題",
@@ -430,7 +449,7 @@
     "addModel": "新增模型",
     "queued": "{count}/4 已排隊",
     "duplicateNote": "多個槽位選擇了同一模型；對執行階段設定檔 A/B 測試很有用。",
-    "promptPlaceholder": "輸入要比較的提示...",
+    "promptPlaceholder": "輸入要比較的提示…(Enter 比較,Shift+Enter 換行)",
     "cancel": "取消",
     "compareButton": "比較",
     "loading": "正在載入...",
@@ -498,6 +517,9 @@
     "copied": "已複製",
     "copyCode": "複製程式碼",
     "copy": "複製"
+  },
+  "replyPicture": {
+    "load": "從 {host} 載入圖片"
   },
   "busy": {
     "slowerTitle": "裝置正忙",

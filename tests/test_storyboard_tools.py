@@ -10,7 +10,7 @@ from unittest import mock
 from fastapi.testclient import TestClient
 
 from backend_service.app import create_app
-from backend_service.mcp_bridge import access, files
+from backend_service.mcp_bridge import access, files, storyboard_tools
 from backend_service.mcp_bridge.storyboard_tools import STORYBOARD_TOOLS
 from backend_service.storyboard import formats
 from tests.storyboard_fixtures import FakeGenerators, fake_mp4, fake_wav, png
@@ -30,6 +30,8 @@ class StoryboardToolTests(unittest.TestCase):
             # The test's source folder stands in for the app's output folders (agents may import only from those).
             mock.patch.object(files, "output_roots", lambda: [p.resolve() for p in (self.src, *files._storyboard_exports())]),
             mock.patch.object(files, "inbox_dir", self._inbox),
+            # No model is installed here: the makers are stand-ins (``MissingModelTests`` checks the refusal).
+            mock.patch.object(storyboard_tools, "_refuse_missing_models"),
         ]
         for patcher in patches:
             patcher.start()
@@ -310,8 +312,8 @@ class StoryboardToolTests(unittest.TestCase):
             job = self.call("storyboard_render", {"project_id": pid, "revision": info["revision"], "preview": False})
             done = self.call("wait_for_job", {"job_id": job["jobId"], "timeout_seconds": 10})
         self.assertEqual(done["state"], "done", done)
-        self.assertNotIn("path", done["output"])
-        self.assertNotIn(str(self.base), json.dumps({k: v for k, v in done["output"].items() if k != "download"}))
+        self.assertEqual(Path(done["output"]["path"]).read_bytes(), b"the film")  # AA-23: as every other tool
+        self.assertNotIn("exact path", "".join(done["notes"]))  # that sentence is for Chat
         self.assertTrue(done["output"]["file"].endswith(".mp4"))
         download = done["output"]["download"]
         fetched = self.client.get(download["url"], headers=self.headers)

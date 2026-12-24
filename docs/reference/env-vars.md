@@ -12,6 +12,7 @@ after a change.
 | `CHAOSENGINE_PORT` | `8876` | Its port. |
 | `CHAOSENGINE_API_TOKEN` | new at each start | A fixed API key. The CLI sends it too. |
 | `CHAOSENGINE_REQUIRE_AUTH` | the setting in the app | `0` turns the API key off, `1` turns it on. |
+| `CHAOSENGINE_BEHIND_PROXY` | off | `1` for a backend started with `serve` behind a web server (reverse proxy): no caller gets the API key from `/api/auth/session`, every caller counts as one from another computer, and your site's own name is accepted. Do not set it for the desktop app. |
 | `CHAOSENGINE_ALLOWED_ORIGINS` | none | Web pages that may call the API from a browser, separated by commas. |
 
 `chaosengine-cli` uses the host and port for `serve` and for its own calls. In

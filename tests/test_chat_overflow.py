@@ -70,6 +70,17 @@ class _FullContext(_BothWays):
     def thread(self, session_id):
         return next(s for s in self.state.chat_sessions if s["id"] == session_id)["messages"]
 
+    def tool_calls(self, replies):
+        """The model answers with these, one for each time it is asked with tools."""
+        answer, waiting = self.runtime.generate, iter(replies)
+
+        def generate(**ask):
+            answer(**ask)  # refuses as before
+            text, calls = next(waiting)
+            return GenerationResult(text, "stop", 1, 1, 2, 1.0, 1.0, tool_calls=calls)
+
+        self.runtime.generate = generate
+
     def ask(self, way, prompt="hi", session_id=None, **fields):
         self.asked.clear()
         return super().ask(way, prompt, session_id, **{"contextTokens": self.context, "maxTokens": 200, **fields})
@@ -232,17 +243,6 @@ class FullChatTests(_FullContext):
 
 
 class ToolsAndDocumentsTests(_FullContext):
-    def tool_calls(self, replies):
-        """The model answers with these, one for each time it is asked with tools."""
-        answer, waiting = self.runtime.generate, iter(replies)
-
-        def generate(**ask):
-            answer(**ask)  # refuses as before
-            text, calls = next(waiting)
-            return GenerationResult(text, "stop", 1, 1, 2, 1.0, 1.0, tool_calls=calls)
-
-        self.runtime.generate = generate
-
     def test_a_reply_with_tools_goes_on_too(self):
         call = [{"id": "c1", "function": {"name": "calculator", "arguments": '{"expression": "2+2"}'}}]
         for way in WAYS:
@@ -306,24 +306,14 @@ class ToolsAndDocumentsTests(_FullContext):
 
     def test_all_passages_of_the_documents_are_sent_when_they_fit(self):
         """Five passages of 1,800 tokens in all, which the estimate takes for 2,500."""
-        def search(_session, _prompt, passages=5):
+        def search(_session, _prompt, passages, most_tokens):
+            self.assertLess(_estimate_tokens(KNOWN * 32) * passages, most_tokens)
             return "\n\n".join([KNOWN * 32] * passages), [{"docId": "d1", "chunkIndex": n} for n in range(passages)]
 
         for way in WAYS:
             with self.subTest(way), mock.patch.object(self.state, "_retrieve_session_context", search):
                 self.ask(way, "What does it say?", self.chat("Hi.", "Hello."))
                 self.assertEqual(self.asked[0]["system_prompt"].count(KNOWN * 32), 5)
-
-    def test_fewer_passages_of_the_documents_are_sent_when_they_would_fill_the_context(self):
-        def search(_session, _prompt, passages=5):
-            return "\n\n".join([UNKNOWN * 60] * passages), [{"docId": "d1", "chunkIndex": n} for n in range(passages)]
-
-        for way in WAYS:
-            with self.subTest(way), mock.patch.object(self.state, "_retrieve_session_context", search):
-                self.runtime.loaded_model.contextTokens = 2048
-                self.asked.clear()
-                reply, _why = self.ask(way, "What does it say?", self.chat("Hi.", "Hello."), contextTokens=2048)
-                self.assertEqual(self.asked[0]["system_prompt"].count(UNKNOWN * 60), 1)
 
 
 class RefusalInTheStreamTests(unittest.TestCase):

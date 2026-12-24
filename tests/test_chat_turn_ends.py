@@ -146,8 +146,10 @@ class Served:
         super().setUp()
         import uvicorn
 
+        from backend_service.serving import Server
+
         app = create_app(state=self.state, api_token=TOKEN)
-        self.server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=0, log_level="warning"))
+        self.server = Server(uvicorn.Config(app, host="127.0.0.1", port=0, log_level="warning"))
         thread = threading.Thread(target=self.server.run, daemon=True)
         thread.start()
         self.wait_until(lambda: self.server.started, "the server")

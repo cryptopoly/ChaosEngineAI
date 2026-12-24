@@ -29,18 +29,25 @@ memory**) set most of it; below them are the KV cache type, **Context**, **Max t
 memory**, **Fused attention** and **Speculative decoding**. **Performance preview** shows whether it fits. **Cancel load**
 ends a load at once.
 
+When a load went through, its launch settings are kept: the next model you load starts with them, also after a restart.
+
 ## Threads
 
 Search the list, pin the threads you come back to, and click the name at the top of a thread to rename it. Every
 thread is kept across restarts and remembers the model and settings that wrote it. **Reload these settings**, under **Model
-details** of a reply, brings those back. **Export** saves the thread as Markdown, JSON or text.
+details** of a reply, brings those back. **Export** saves the thread as Markdown, JSON or text in your Downloads folder; the app
+names the file, or says that it could not be saved.
+
+When chats cannot be saved, for example because the disk is full, every page says so until a save works again. Free some
+space before you close the app.
 
 ## Composing
 
-Enter sends, Shift+Enter starts a new line, `/` lists the slash commands. Below the box:
+Enter sends, Shift+Enter starts a new line, `/` lists the slash commands. Each thread keeps what you typed and did not
+send yet, also after a restart. Below the box:
 
 - **The paperclip** adds documents (PDF, text, Markdown, CSV, JSON, HTML and code files, up to 50 MB) and, when the model can
-  see, pictures (up to 10 MB). You can also drop files on the window. Citations show in the reply.
+  see, pictures (up to 10 MB). You can also drop files on the window or paste a picture. Citations show in the reply.
 - **The microphone** dictates into the box. See [Voice](voice.md).
 - **Thinking**: Off, Low, Med or High, for models that can reason before they answer. The reasoning is a fold above
   the reply.
@@ -50,12 +57,17 @@ Enter sends, Shift+Enter starts a new line, `/` lists the slash commands. Below 
 
 **Voice** at the top chooses the voices and dictation, and **Call** starts a hands-free conversation.
 
+## Links, pictures and maths in a reply
+
+A link opens in your browser. A picture from the web is not fetched by itself, because its address can tell the site
+behind it something about your chat: **Load picture** fetches it. Formulas between `$$`, `\(` `\)` or `\[` `\]` are drawn.
+
 ## Turn-level actions
 
 Every reply has:
 
 - **Copy** and **Read aloud**.
-- **Retry.** Asks the same question again. When later messages would go, the app asks first and says how many.
+- **Retry.** Asks the same question again, with its pictures. When later messages would go, the app asks first and says how many.
 - **Fork.** Starts a new thread from that message.
 - **Compare with another warm model.** When a second model is still loaded (warm), the same question goes to it and
   both replies show side by side.
@@ -63,6 +75,28 @@ Every reply has:
 - **Delete.**
 
 To answer one turn with another loaded model, use **Send next via** beside the model name. It counts for one turn.
+
+## Documents and pictures
+
+The model knows which documents are attached to the chat, so you can ask for a summary without naming one. Documents
+that take up to two thirds of the context go along whole. Of longer ones the model gets the beginning and the passages
+that fit your question, as much as that holds, and the reply says so. Load the model with a larger **Context** to give it
+more. A document without text, such as a scan, is refused: there is nothing in it to read.
+
+A picture shows small in its message. Click it to see it large. Your next questions go with the pictures you sent last, so
+you can keep asking about them: as copies of at most 1,024 pixels a side, so that they do not take long to read each
+time. Attach a picture again to ask about something small in it. When the pictures do not fit the context, or the model
+loaded by then cannot see pictures, the reply says that it did not get them. Older pictures say that the model no longer
+sees them: attach one again to ask about it. **Retry** sends the picture of a message again, in full size.
+
+Both are kept with the chat: a fork gets its own copies, and deleting the chat deletes them.
+
+## When a chat gets long
+
+The context holds only so much. When a chat no longer fits, the oldest messages stay on screen but no longer go to the
+model, and the reply says how many. Load the model with a larger **Context**, or start a new chat.
+
+A reply that reached **Max tokens** says that it was cut off, or that the thinking used up the limit before the answer.
 
 ## Tool calls
 

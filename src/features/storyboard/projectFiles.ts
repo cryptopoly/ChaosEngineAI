@@ -4,6 +4,7 @@
  */
 import { isTauri } from "@tauri-apps/api/core";
 import { exportStoryboardBundle, fetchStoryboardFileBlobUrl, storyboardFilePath } from "../../api";
+import { saveFile } from "../../utils/saveFile";
 import { fileNameOf, projectFilePath } from "./mixer/mixerLogic";
 
 /** Shows the file in its folder (desktop) or downloads it. Returns an error message, or null. */
@@ -20,14 +21,7 @@ export async function revealProjectFile(projectId: string, file: string, dataDir
     }
   }
   try {
-    const url = await fetchStoryboardFileBlobUrl(projectId, file);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = fileNameOf(file);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    saveFile(await fetchStoryboardFileBlobUrl(projectId, file), fileNameOf(file));
     return null;
   } catch (err) {
     return err instanceof Error ? err.message : String(err);
@@ -47,13 +41,7 @@ export async function copyProjectFilePath(projectId: string, file: string, dataD
 /** Downloads a project's .chaosfilm bundle. Returns the file name and size. */
 export async function downloadProjectBundle(projectId: string): Promise<{ name: string; bytes: number }> {
   const result = await exportStoryboardBundle(projectId);
-  const url = await fetchStoryboardFileBlobUrl(projectId, result.file);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = result.file.split("/").pop() ?? "project.chaosfilm";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 10000);
-  return { name: link.download, bytes: result.bytes };
+  const name = result.file.split("/").pop() ?? "project.chaosfilm";
+  saveFile(await fetchStoryboardFileBlobUrl(projectId, result.file), name);
+  return { name, bytes: result.bytes };
 }

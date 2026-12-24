@@ -28,7 +28,7 @@ _ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 _FIXED = [
     ("chaosengine://system/status", "System status", "Free memory and the job queue with estimated times."),
-    ("chaosengine://music/library", "Music library", "Tracks in the Music Library, newest first (first 50; use music_library to page)."),
+    ("chaosengine://music/library", "Music and Audio Library", "Tracks in the Music and Audio Library, newest first (first 50; use music_library to page)."),
     ("chaosengine://gallery/recent", "Recent outputs", "The newest images and videos the app made."),
     (GUIDE_URI, "Agent guide", "How to use ChaosEngineAI: connect, every tool, the film workflow, limits and common mistakes. Read first."),
 ]
@@ -36,7 +36,7 @@ TEMPLATES = [
     {"uriTemplate": "chaosengine://storyboard/{id}", "name": "Storyboard project", "mimeType": "application/json",
      "description": "One film project: shots, takes, audio, timeline and revision."},
     {"uriTemplate": "chaosengine://music/{id}", "name": "Music track", "mimeType": "application/json",
-     "description": "One Music Library track with a download link."},
+     "description": "One Music and Audio Library track with a download link."},
 ]
 
 

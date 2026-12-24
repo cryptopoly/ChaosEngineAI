@@ -1,5 +1,6 @@
 import i18next from "i18next";
 import { openHtmlChallengeFile, openMediaFile, revealModelPath } from "../api";
+import { useOwnError } from "./useOwnError";
 
 
 function fileUrlFromPath(path: string): string {
@@ -21,9 +22,12 @@ function fileUrlFromPath(path: string): string {
  */
 export function useFileActions(
   backendOnline: boolean,
-  setError: (msg: string | null) => void,
+  setError: (msg: string | null, only?: string) => void,
 ) {
+  const tellError = useOwnError(setError);
+
   async function handleRevealPath(path: string) {
+    tellError(null);
     try {
       if (backendOnline) {
         await revealModelPath(path);
@@ -35,11 +39,12 @@ export function useFileActions(
       const parentDir = path.replace(/\/[^/]+$/, "");
       await tauriInvoke("plugin:opener|open_path", { path: parentDir });
     } catch {
-      setError(i18next.t("common:actionErrors.openFolder", { defaultValue: "Could not open file location. Try navigating manually to: {path}", path }));
+      tellError(i18next.t("common:actionErrors.openFolder", { defaultValue: "Could not open file location. Try navigating manually to: {path}", path }));
     }
   }
 
   async function handleOpenFilePath(path: string) {
+    tellError(null);
     if (backendOnline) {
       // Pictures, clips and sound the app made: the backend opens them in the system's default app.
       try {
@@ -60,11 +65,12 @@ export function useFileActions(
       const { invoke: tauriInvoke } = await import("@tauri-apps/api/core");
       await tauriInvoke("plugin:opener|open_path", { path });
     } catch {
-      setError(i18next.t("common:actionErrors.openFile", { defaultValue: "Could not open file. Try opening this path manually: {path}", path }));
+      tellError(i18next.t("common:actionErrors.openFile", { defaultValue: "Could not open file. Try opening this path manually: {path}", path }));
     }
   }
 
   async function handleOpenExternalUrl(url: string) {
+    tellError(null);
     if (/^(\/|[A-Za-z]:[\\/])/.test(url)) {
       await handleOpenFilePath(url);
       return;
@@ -78,7 +84,7 @@ export function useFileActions(
       const opened = window.open(url, "_blank", "noopener,noreferrer");
       if (opened) return;
     } catch { /* fall through */ }
-    setError(i18next.t("common:actionErrors.openLink", { defaultValue: "Could not open link. Try opening this URL manually: {url}", url }));
+    tellError(i18next.t("common:actionErrors.openLink", { defaultValue: "Could not open link. Try opening this URL manually: {url}", url }));
   }
 
   return {

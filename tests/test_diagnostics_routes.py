@@ -5,9 +5,11 @@ each section existing) and the redaction rules (API tokens must not
 leak into the shared snapshot).
 """
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from fastapi.testclient import TestClient
 
@@ -76,6 +78,26 @@ class DiagnosticsSnapshotTests(unittest.TestCase):
         body = resp.json()
         self.assertIn("appVersion", body["app"])
         self.assertTrue(body["app"]["appVersion"])
+
+    def test_the_runtime_names_the_llama_server_that_was_found(self):
+        """MS-12: without the variable it said "(not set)" beside a server that runs."""
+        from types import SimpleNamespace
+
+        from backend_service.routes.diagnostics import _runtime_info
+
+        state = SimpleNamespace(runtime=SimpleNamespace(capabilities=SimpleNamespace(
+            llamaServerPath="/found/llama-server", llamaServerTurboPath=None, llamaCliPath="/found/llama-cli")))
+        with mock.patch.dict("os.environ", {"CHAOSENGINE_LLAMA_SERVER_TURBO": "/told/turbo"}):
+            for name in ("CHAOSENGINE_LLAMA_SERVER", "CHAOSENGINE_LLAMA_CLI"):
+                os.environ.pop(name, None)
+            info = _runtime_info(state)
+        self.assertEqual(
+            (info["llamaServerPath"], info["llamaServerTurboPath"], info["llamaCliPath"]),
+            ("/found/llama-server", "/told/turbo", "/found/llama-cli"),
+        )
+
+    def test_snapshot_names_the_home_folder_so_the_copy_can_hide_it(self):
+        self.assertIn(str(Path.home()), self.client.get("/api/diagnostics/snapshot").json()["app"]["homeFolders"])
 
     def test_snapshot_redacts_secret_env_vars(self):
         """Any env var with token/secret/password/api_key in the name
@@ -317,20 +339,32 @@ class StorageChildrenTests(unittest.TestCase):
         ):
             (blobs / "ab" / name).write_bytes(b"x" * size)
             (blobs / "ab" / f"{name}.refs").write_text(ref + "\n")
-        entries = self.client.get(
-            "/api/diagnostics/storage-children", params={"path": str(blobs)}
-        ).json()["entries"]
+        with mock.patch.dict(os.environ, {"HF_HUB_CACHE": str(self.models)}):
+            entries = self.client.get(
+                "/api/diagnostics/storage-children", params={"path": str(blobs)}
+            ).json()["entries"]
         self.assertEqual(
             [(e["repoLabel"], e["sizeBytes"]) for e in entries],
             [("org/big (2 files)", 400), ("other/small (1 file)", 50)],
         )
         self.assertEqual([e["hfRepo"] for e in entries], ["org/big", "other/small"])
         self.assertTrue(all(e["deletable"] for e in entries))
+        # The same store in a folder that is not the cache: the button would free the cache's copy instead.
+        elsewhere = self.client.get(
+            "/api/diagnostics/storage-children", params={"path": str(blobs)}
+        ).json()["entries"]
+        self.assertEqual({(e["hfRepo"], e["deletable"]) for e in elsewhere}, {(None, False)})
+
+    def test_a_copy_outside_the_cache_is_deleted_by_its_path(self):
+        def repo_of_the_row():
+            return next(e["hfRepo"] for e in self.client.get("/api/diagnostics/storage-top").json()["entries"]
+                        if e["repoLabel"] == "org/repo")
+
+        self.assertIsNone(repo_of_the_row())
+        with mock.patch.dict(os.environ, {"HF_HUB_CACHE": str(self.models)}):
+            self.assertEqual(repo_of_the_row(), "org/repo")
 
     def test_delete_hf_repo_frees_it_and_keeps_other_repos(self):
-        import os
-        from unittest import mock
-
         hub = self.models / "hub"
         for name, size in (("org--gone", 300), ("org--kept", 100)):
             repo = hub / f"models--{name}"

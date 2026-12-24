@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { updateSettings as updateSettingsApi } from "../api";
 import { rescanLibrary } from "../api/models";
 import { ChatModelsPage } from "../features/models/ChatModelsPage";
+import { modelsPageRequest } from "../constants";
 import { ConversionTab } from "../features/conversion/ConversionTab";
 import type { AppTabContext } from "./context";
 
@@ -50,7 +52,10 @@ export function ChatModelsView({ ctx }: { ctx: AppTabContext }) {
       activeDownloads={activeDownloads}
       scan={{
         status: workspace.libraryStatus,
-        folders: workspace.settings?.modelDirectories ?? [],
+        // The real folder is the one that cannot be opened. The chosen model folder has a notice of its own above.
+        folders: (workspace.settings?.modelDirectories ?? [])
+          .filter((folder) => folder.id !== "hf-cache" || !workspace.settings?.modelFolderMissing)
+          .map((folder) => ({ ...folder, path: folder.realPath ?? folder.path })),
         onRescan: () => rescanLibrary().then(() => refreshWorkspace()),
       }}
       searchInput={searchInput}
@@ -120,7 +125,7 @@ export function ConversionView({ ctx }: { ctx: AppTabContext }) {
     nativeBackends,
     launchCacheLabel,
     busy,
-    busyAction,
+    backendOnline,
     conversionStartedAt,
     conversionError,
     showConversionPicker,
@@ -129,6 +134,7 @@ export function ConversionView({ ctx }: { ctx: AppTabContext }) {
     setShowConversionPicker,
     setShowConversionModal,
     handleConvertModel,
+    showRunningConversion,
     handleCancelConversion,
     handlePickConversionOutputDir,
     prepareLibraryConversion,
@@ -141,6 +147,11 @@ export function ConversionView({ ctx }: { ctx: AppTabContext }) {
     setConversionDraft,
     updateConversionDraft,
   } = settings;
+  // A conversion goes on when the window is reloaded: its dialog comes back with the page (MS-15).
+  useEffect(() => {
+    if (backendOnline) void showRunningConversion();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [backendOnline]);
   return (
     <ConversionTab
       conversionSource={conversionSource}
@@ -154,7 +165,6 @@ export function ConversionView({ ctx }: { ctx: AppTabContext }) {
       workspace={{ system: workspace.system, library: chatLibrary }}
       launchCacheLabel={launchCacheLabel}
       busy={busy}
-      busyAction={busyAction}
       conversionStartedAt={conversionStartedAt}
       conversionError={conversionError}
       showConversionPicker={showConversionPicker}
@@ -173,6 +183,7 @@ export function ConversionView({ ctx }: { ctx: AppTabContext }) {
       onShowConversionPickerChange={setShowConversionPicker}
       onShowConversionModalChange={setShowConversionModal}
       onPrepareLibraryConversion={prepareLibraryConversion}
+      onOpenChatModels={() => ctx.setActiveTab(modelsPageRequest("chat", "available"))}
       onRevealPath={(path) => void handleRevealPath(path)}
     />
   );

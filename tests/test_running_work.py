@@ -43,7 +43,8 @@ def unfinished(**fields):
 # in the first group, or its name below with the reason why nothing is lost.
 STARTS = {
     "running_work names it: its own record, the shared job slot, a progress tracker, or the reply it belongs to": """
-        agent:_run_tool_call_live state.replies:on_own_thread state.generation:_keep_going_start_guard
+        agent:_run_tool_call_live state.replies:on_own_thread routes._while_wanted:while_wanted
+        state.generation:_keep_going_start_guard
         keep_going.controller:KeepGoing._app_step keep_going.controller:KeepGoing._dispatch keep_going.controller:KeepGoing._schedule
         keep_going.rest:start_music mcp_bridge.jobs:JobStore.submit
         storyboard.ambience:start storyboard.assemble:_run storyboard.batch:Batch.start_thread storyboard.candidates:start

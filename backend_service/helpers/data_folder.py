@@ -12,6 +12,7 @@ import filecmp
 import hashlib
 import json
 import os
+import re
 import shutil
 import time
 from pathlib import Path
@@ -41,6 +42,10 @@ _MEDIA_FOLDERS = ("images", "videos", "agent-inbox", "imported-models", "embeddi
 
 _NOTE = ".chaosengine-moved-from.json"
 _STAGING = ".chaosengine-incoming"
+# What else is the app's in the data folder. ``imported-models`` and ``embeddings`` hold models, which are the person's.
+_KEPT_FOLDERS = ("images/outputs", "videos/outputs", "agent-inbox", "agent_jobs", "logs")
+# Every state file, a damaged one that was set aside, the notes and the staging folder of a move, and what it replaced.
+_KEPT_NAMES = re.compile(r".+\.jsonl?|\.chaosengine-.+|replaced-\d{8}-\d{6}.*", re.IGNORECASE)
 _BIG_FILE = 64 * 1024 * 1024
 
 # What ``finish_move`` could not bring over at this start, for ``data_notices``.
@@ -66,6 +71,24 @@ def _entries(folder: Path) -> list[str]:
         if (folder / name).is_dir():
             found += [f"{name}/{child.name}" for child in sorted((folder / name).iterdir()) if child.name != ".DS_Store"]
     return found
+
+
+def is_data_folder(folder: Path) -> bool:
+    """Whether the app has kept its data in ``folder``, or was told to from this start on (the note of a move, which is
+    there even when nothing was copied). ``library_cache.json`` is the first file it writes for someone new. Raises
+    ``OSError`` when the folder cannot be opened."""
+    return any((folder / name).is_file() for name in (*_MOVED_FILES, "library_cache.json", _NOTE))
+
+
+def kept_by_the_app(folder: Path) -> list[Path]:
+    """The app's own files and folders that are in the data folder ``folder`` now. What else is there is the person's.
+    The folder as a whole when it cannot be listed."""
+    try:
+        found = [name for name in os.listdir(folder) if _KEPT_NAMES.fullmatch(name)]
+    except OSError:
+        return [folder]
+    found += [name for name in (*_MOVED_FOLDERS, *_KEPT_FOLDERS) if os.path.lexists(folder / name)]
+    return [folder / name for name in found]
 
 
 def _skipped_in(key: str) -> tuple[str, ...]:

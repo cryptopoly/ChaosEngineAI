@@ -175,6 +175,10 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - Other pins: imageio-ffmpeg 0.8.1 (bundled ffmpeg 7.1 to 9.0), stable-audio-3 `4007b6f` (documentation changes only) and TriAttention `ee5e2f8` (if you calibrated TriAttention stats for a Qwen3-family model, make them again).
 - `scripts/check-upstreams.py` compares every pin with the newest release (D-78); Playwright 1.65.2 for the E2E suite (own lockfile).
 - **Install GPU runtime again** in Settings > Diagnostics, for a runtime that lacks a package or has a broken one. It asks first and names the download and the folder; messages about a missing package name this button.
+- `CHAOSENGINE_BEHIND_PROXY=1` for a backend behind a web server (reverse proxy), and a guide with an example for it: nobody gets the API key without having it, and every caller counts as one from another computer.
+- **API:** embeddings as base64, `max_completion_tokens`, `tool_choice`, JSON mode, a usage chunk (`stream_options.include_usage`), the model's thinking in streams (`reasoning_content`) and a sign of life while the model is silent. With tools on llama.cpp the text arrives word by word.
+- **Chat**: each chat keeps its own draft, also over a reload, and a message that was not taken goes back into its chat. Pictures and files can be pasted, and maths written in `\( \)` and `\[ \]` is drawn. Compare goes on while another page is open.
+- **Chat**: pictures stay in the chat, also after a restart; a click shows them large, Retry sends them again, and the next questions still see the last ones.
 
 ### Changed
 
@@ -198,6 +202,18 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - Music and Audio > Models offers first what Music and Audio Studio recommends (ACE Music V1 Flash, whose licence is accepted before the download).
 - Video > Upscale on a Mac installs its picture engine on the page itself.
 - Texts name the screens, engines and models that exist, with each language's own menu names. Errors of installs, downloads, loading and conversion follow the app's language.
+- Without the API key, `GET /api/health` tells other computers only the status and the version.
+- An agent's film job whose shots all failed ends as failed, and a missing picture or clip model is refused before the start. A finished film's answer has the file's path.
+- `chaosengine-cli load` finds a model that was copied into a model folder since the last scan; `serve` never ends the script or terminal that started it; repeated `--query` adds up; bad input ends with one sentence.
+- Server shows first the address by which other computers reach this one.
+- **API:** a request that cannot be done as asked is refused with the reason, where part of it was dropped before: a picture for a model that cannot see pictures, a picture given as a web address, an unknown role or `tool_choice`, tools together with a JSON schema on llama.cpp, JSON mode on TensorFold without its grammar support.
+- **API:** model names are found whatever their case, `/v1/models` lists the loaded model once and without its folder, and an answer names the model that wrote it.
+- **Settings > Storage**: Reset to default offers to move the models or asks first, and a folder that is listed already, a file or half a path is refused with the reason.
+- **Error notices** stay until you dismiss them or the action works; they no longer vanish by themselves.
+- **Links in replies** open in your browser, and pictures from the web load only after a click. The desktop window loads nothing but the app's own pages, so on macOS and Linux a web page inside an HTML preview no longer shows.
+- **Launch settings** chosen in Select model are kept for the next model and after a restart, and a Max tokens value under 4,096 stays as set.
+- **Documents in chat**: the model always gets the names of the attached files. A document that takes up to two thirds of the context goes along whole, and a longer one with its beginning and the passages that fit the question best.
+- **Chat** says when a reply was cut at the token limit, and when documents, pictures or earlier messages did not all fit the context.
 
 ### Removed
 
@@ -274,6 +290,18 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Studio Projects open faster**: the list of films reads only the films that changed.
 - **Studio Projects say what stops them**: a time that did not come is asked for again, Make on Style and Cast is off while no picture model can run, with the reason, and Clips and Overview name the same clip size.
 - After an install of the GPU runtime and a restart, Video Studio no longer refuses every clip until the window is reloaded.
+- **Security:** a web server in front of the app could hand out the API key to strangers, because its requests come from this computer. The app now refuses the key to any request that a web server passed on. A web server that adds no header of its own needs the setting above.
+- The connection for local agents no longer breaks when an agent asks for progress, and a long wait no longer holds up a ping or a cancel.
+- **API:** two programs that ask for different models at once no longer cancel each other's load, and a request during a load waits for it. System and developer messages all reach the model, and each picture stays with its own message.
+- **API:** an answer ends when its client has gone, and stopping the server no longer waits for long answers. In Chat, Stop during a tool step on llama.cpp works at once.
+- **Storage**: after the model folder was moved, Delete, Disk usage and the model lists look in the new folder, and the app's own files are never offered as models to delete. A model folder that is missing (a drive that is not connected) is named in Storage and above the Models pages.
+- **Storage**: when the chosen data folder is gone or empty, the app opens the default one with a notice, and the desktop window reads the same settings as the backend.
+- Damaged, empty and half copied weight files show as broken, not as installed models.
+- An unexpected error or a full disk is told in a sentence in your language, also in Chat, Compare and HTML challenges, where the page showed "Failed to fetch" or raw JSON.
+- **Conversion**: a running conversion is shown again after a reload, with Cancel and its result. **Copy diagnostics** leaves out your account name in more spellings.
+- **Chat**: when chats cannot be saved (a full disk), a notice stands on every page until a save works again, and the app tries again by itself.
+- **Chat**: damaged pictures are refused before they are sent, a chat opens at its end with the keyboard in the message box, and a saved file is announced with its name and place.
+- **Documents in chat**: "Summarise the attached document" sent the model nothing of the document. A scan or an empty file is now refused with the reason when it is attached.
 
 ### Known limits
 

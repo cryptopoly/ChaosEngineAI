@@ -25,6 +25,7 @@ import { deriveModelSelections } from "./app/modelSelections";
 import { WorkspaceHeader } from "./app/WorkspaceHeader";
 import { StatusBanners } from "./app/StatusBanners";
 import { EngineStoppedBanner } from "./features/chat/EngineStoppedBanner";
+import { useOpenDraft } from "./features/chat/draftText";
 import { requestSettingsSection } from "./features/settings/settingsSection";
 import { backendOfflineKind, shellReportsBackendDown } from "./app/backendOffline";
 import { LaunchModalHost, GenerationModals } from "./app/AppModals";
@@ -95,6 +96,7 @@ import {
   useFileActions,
 } from "./hooks";
 import { useMtplxInstall } from "./hooks/useMtplxInstall";
+import { useOwnError } from "./hooks/useOwnError";
 import { isGpuBundleActive } from "./features/video/installActions";
 import { useTensorfoldInstall } from "./hooks/useTensorfoldInstall";
 import type { TensorfoldLaunchControls } from "./components/tensorfoldSupport";
@@ -378,6 +380,7 @@ export default function App() {
     activeChat,
     persistSessionChanges,
   } = chat;
+  useOpenDraft(chat.draftMessage, activeChat, chat.pendingImages, chat.setPendingImages);
 
   // ── Benchmarks ─────────────────────────────────────────────
   const benchmarks = useBenchmarks(
@@ -638,7 +641,8 @@ export default function App() {
     return () => el.removeEventListener("scroll", onScroll);
   }, [chatShown, activeChat?.id, chatScrollRef]);
   useEffect(() => {
-    chatSticky.current.stuck = true;
+    // Also without the place where the last chat stood: this one, lower than that, read as scrolled up (CHAT-18).
+    chatSticky.current = newStickyScroll();
   }, [activeChat?.id, activeChat?.messages.length]);
   useEffect(() => {
     if (!chatShown) return;
@@ -837,14 +841,17 @@ export default function App() {
       handleLoadModel,
       persistSessionChanges,
       sanitizeSpeculativeForModel,
+      keepLaunchSettings: settings.launchSettingsKeeper(),
     });
   }
 
+  const tellCopyError = useOwnError(setError);
   function copyText(text: string) {
     // SHELL-12: a failed copy says so instead of failing silently.
-    navigator.clipboard.writeText(text).catch(() => {
-      setError(tCommon("actions.copyFailed", { defaultValue: "Could not copy" }));
-    });
+    navigator.clipboard.writeText(text).then(
+      () => tellCopyError(null),
+      () => tellCopyError(tCommon("actions.copyFailed", { defaultValue: "Could not copy" })),
+    );
   }
 
   const { handleDetailsToggle } = useDetailsWindowResize();
@@ -931,6 +938,7 @@ export default function App() {
           rebuildOutput={rebuildOutput}
           setRebuildOutput={setRebuildOutput}
           backendOffline={!loading && !backendOnline}
+          chatsNotSaved={workspace.chatsNotSaved}
           backendInfo={tauriBackend}
           onRestartBackend={() => void settings.handleRestartServer()}
           restartBusy={busy}

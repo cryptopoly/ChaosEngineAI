@@ -265,7 +265,7 @@ Chat models: catalog, library, download, convert, load, unload
 | POST | `/api/models/unload` | Unload Model |
 
 ### /api/music
-Music, sounds and the Music Library
+Music, sounds and the Music and Audio Library
 
 | Method | Path | Operation |
 |---|---|---|

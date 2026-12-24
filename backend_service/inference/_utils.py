@@ -18,6 +18,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from backend_service.inference._stoppable_request import open_stoppable
+
 
 def _now_label() -> str:
     """ISO-ish timestamp for ``LoadedModelInfo.loadedAt`` and similar fields."""
@@ -123,7 +125,9 @@ def _http_json(
     request = urllib.request.Request(
         url, data=data, headers=headers, method="POST" if payload is not None else "GET"
     )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    # Only a reply is worth ending when nobody waits for it: the question whether a loading engine is ready goes on.
+    asked = urllib.request.urlopen if payload is None else open_stoppable
+    with asked(request, timeout=timeout) as response:
         return json.loads(response.read().decode("utf-8"))
 
 

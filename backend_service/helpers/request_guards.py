@@ -194,6 +194,8 @@ def llama_error(detail: str, fallback: str) -> RuntimeError:
             return ContextFull(message, prompt_tokens - context if prompt_tokens and context else None)
     except (ValueError, AttributeError, TypeError):
         pass
+    if "Failed to load image" in message:
+        return RequestNotUsable("The picture could not be read. Send a PNG or JPEG that opens in a picture viewer.")
     return RuntimeError(message)
 
 

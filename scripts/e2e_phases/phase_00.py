@@ -425,7 +425,8 @@ def run(cap: Any, suite: Any) -> Any:
          lambda: _model_folders.installed_models_have_a_folder(suite)),
         ("model advice: each row says what pictures it takes, one best and one faster pick a job, Automatic keeps a cast's look",
          lambda: _model_advice.advice_and_picture_inputs(suite)),
-        ("an unreadable chat file is kept, and a model folder moves whole (own backend, temporary folder)",
+        ("an unreadable chat file is kept, unsaved chats are reported, a model folder moves whole, and is scanned, measured "
+         "and deleted from after it (own backend, temporary folder)",
          lambda: _data_safety.kept_and_moved(suite)),
     ]:
         phase.checks.append(suite._check(name, fn))

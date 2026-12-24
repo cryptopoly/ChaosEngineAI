@@ -13,13 +13,16 @@ Press **Select** on a slot and pick a model. Nothing loads yet. Each slot has it
 context, max tokens, temperature and speculative decoding. **Add model** adds a third and a fourth slot. The same
 model in two slots compares two settings.
 
-Write the prompt and press **Compare**.
+Write the prompt and press **Compare** or Enter. Shift+Enter starts a new line, so code and lists keep their form.
 
 ## Running
 
 The models run **one after another**. Each one loads, answers and unloads before the next one starts, so each gets
 the whole computer and the figures are fair. The model loaded in Chat is unloaded first. While one model writes, the
 others show **Waiting…**. **Cancel** stops the run.
+
+You can open another page meanwhile. The run goes on, and the models, the prompt and the replies are still there when
+you come back, until the app is closed or the page is reloaded.
 
 Each slot shows its reply as it arrives, then its speed and a note of what really ran, such as which speculative
 decoding method. When a draft model is missing and the app falls back to normal generation, the note says so.

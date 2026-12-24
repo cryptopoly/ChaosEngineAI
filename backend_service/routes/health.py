@@ -5,17 +5,32 @@ from typing import Any
 from fastapi import APIRouter, Request
 
 from backend_service.helpers.gpu import gpu_status_snapshot
+from backend_service.helpers.network import same_token
 from backend_service.helpers.system import _runtime_label
 from backend_service.state.page_answer import known_to_page
 
 router = APIRouter()
 
 
+def _may_see_details(request: Request) -> bool:
+    """The route needs no key, so a stranger on the network hears only that the backend runs. The key, or being a
+    program on this computer (which may read the key anyway), opens the folder, the loaded model and the engines."""
+    from backend_service.app import _extract_auth_token
+    from backend_service.routes.auth import session_refusal
+
+    app = request.app
+    if not getattr(app.state, "chaosengine_require_api_auth", True) or session_refusal(request) is None:
+        return True
+    return same_token(_extract_auth_token(request), str(app.state.chaosengine_api_token))
+
+
 @router.get("/api/health")
 def health(request: Request) -> dict[str, Any]:
-    state = request.app.state.chaosengine
     from backend_service.app import WORKSPACE_ROOT, app_version
 
+    if not _may_see_details(request):
+        return {"status": "ok", "appVersion": app_version}
+    state = request.app.state.chaosengine
     capabilities = state.runtime.capabilities
     loaded_model = state.runtime.loaded_model
     return {

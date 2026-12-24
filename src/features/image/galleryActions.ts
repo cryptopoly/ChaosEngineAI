@@ -136,6 +136,7 @@ export async function deleteArtifact(
   artifactId: string,
   deps: DeleteArtifactDeps,
 ): Promise<void> {
+  deps.setError(null);
   try {
     await deleteImageOutput(artifactId);
     // One entry, as the backend deletes one: a copied outputs folder shows the same id twice.

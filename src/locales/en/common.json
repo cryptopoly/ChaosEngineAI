@@ -426,7 +426,6 @@
     "converting": "Converting...",
     "convertToMlx": "Convert to MLX",
     "clear": "Clear",
-    "addDirsHint": "Add model directories in Settings first, then conversion sources found there will appear here.",
     "params": "Params",
     "unknown": "Unknown",
     "diskBefore": "Disk before",
@@ -485,6 +484,10 @@
     "bitsPerWeightValue": "{bits} (measured by the converter)",
     "sizeOnDisk": "Size on disk",
     "pickSourceFirst": "Pick a source first"
+  },
+  "conversionStart": {
+    "needsModel": "There is no model to convert yet. Download a chat model first that is not in MLX format.",
+    "openChatModels": "Open Chat Models"
   },
   "benchmarkTab": {
     "progress": {
@@ -841,6 +844,10 @@
     "ctxLabel": "Context {value}%",
     "ctxTitle": "{used} of {total} context tokens in use after this reply"
   },
+  "chatContext": {
+    "full": "Context full",
+    "fullTitle": "Earlier messages of this chat no longer fit the context of {total} tokens"
+  },
   "videoStudioRuntimeBanner": {
     "cudaTorchInstalledHeading": "CUDA torch installed.",
     "cudaTorchRestartIntro": "The running backend still has the old torch in its module cache. Restart the backend to activate the new wheel",
@@ -1155,6 +1162,9 @@
     "loadedBadge": "Loaded",
     "alreadyLoadedHint": "This model is loaded with these settings. Change a launch setting to reload it."
   },
+  "launchSettingsKept": {
+    "note": "When the model has loaded, these settings are kept for every model you load after it, also after a restart."
+  },
   "modelPicker": {
     "weightFileTitle": "Select weight file: {name}",
     "scanning": "Scanning...",
@@ -1326,6 +1336,9 @@
       "action": "Action"
     }
   },
+  "acceleratorCheck": {
+    "checking": "Checking…"
+  },
   "modelStoragePanel": {
     "phase": {
       "preflight": "Checking sizes + free space",
@@ -1340,7 +1353,6 @@
     "pathSaved": "Path saved.",
     "resetDoneRestart": "Reset to default. Restart the backend to use the default location.",
     "resetDone": "Reset to default.",
-    "destinationRequired": "Set a destination path first (type or Browse above).",
     "reading": "Reading storage info...",
     "loading": "Loading storage info...",
     "backendOffline": "The backend is not answering, so storage cannot be changed. It fills in when the backend is back.",
@@ -1380,6 +1392,13 @@
     "nothingDeleted": "Nothing was deleted, and the app still uses the old folder. If you move again to the same place, it goes on from what was copied.",
     "notMoved": "These are not Hugging Face downloads, so they were not moved. They are still in {path}. If they are models, add that folder under Model directories so the app still finds them:",
     "moveConfirmShared": "{from} is the shared Hugging Face folder. Other programs on this computer that use it will no longer find these models and may download them again."
+  },
+  "modelFolder": {
+    "missing": "Your model folder cannot be opened or is empty, so its models are not shown. If it is on a drive, connect the drive and restart the app: you do not have to download the models again. If the folder is gone, choose another one in Settings, under Storage.",
+    "openStorage": "Open Storage",
+    "resetAsk": "The folder in use holds {size} of models. The app does not find them from the default folder: move them there, or reset without them and choose this folder again when you need them.",
+    "resetMove": "Move the models to the default folder",
+    "resetOnly": "Reset without moving"
   },
   "acceleratorCard": {
     "platform": {
@@ -1518,6 +1537,11 @@
       "logPath": "Full log: {path}"
     }
   },
+  "savedFile": {
+    "started": "Your browser is saving {name}.",
+    "saved": "{name} is saved.",
+    "failed": "{name} could not be saved. Check that your Downloads folder has space and can be written to, then try again."
+  },
   "secretMask": {
     "note": "The key is hidden on screen. Copy always copies the real key."
   },
@@ -1601,7 +1625,7 @@
     },
     "unreadable": "{file} is damaged and could not be read, so the app started a new one. Yours was not deleted. It is kept here:",
     "busy": "{file} is in use by another program or cannot be opened, so what is in it is not shown. Nothing was written over it. Close that program (a sync or backup tool, for example): what is in the file comes back with your next change, or when you restart the app. Until then, what you change is not saved.",
-    "missingFolder": "Your data folder cannot be reached, so the app opened the default folder instead. Your chats and settings are still in your own folder: connect its drive and restart the app. What you write until then stays in the default folder.",
+    "missingFolder": "Your data folder is not there or is empty, so the app opened the default folder instead. If it is on a drive or in a synced folder, connect the drive or let the sync finish, then restart the app: your chats and settings are back then. What you write until then stays in the default folder.",
     "unfinishedMove": "The data folder was changed, but what you wrote between the change and the restart could not be brought over. It is still in the old folder:",
     "manyChats": "You have {count, number} chats. With more than about 1,000 the app gets slower. No chat is ever removed for you: delete the ones you no longer need to make it faster.",
     "oldModels": "Your models were moved, but the app was closed while it deleted the old copies. The app no longer uses what is left of them. It is still in this folder:",

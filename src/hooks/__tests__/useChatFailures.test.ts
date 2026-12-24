@@ -124,6 +124,50 @@ describe("something else that was asked for", () => {
     expect(page.messages()).toEqual([question, answer]);
   });
 
+  // The composer does it for a document, which may come with files that are refused at once.
+  it.each(asks.filter(([what]) => what !== "a document"))("%s that works puts away the error of the time before", async (_what, call, ask) => {
+    const page = await openChatPage();
+    (api[call] as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error("disk full")).mockResolvedValueOnce(thread("c1"));
+    await page.act(ask);
+    expect(page.error).toBe("disk full");
+    await page.act(ask);
+    expect(page.error).toBeNull();
+  });
+
+  it("so does putting a deleted message back", async () => {
+    const page = await openChatPage();
+    let putBack: (() => void) | null = null;
+    api.updateSession.mockResolvedValueOnce(thread("c1", { messages: [question] }));
+    await page.act(async (chat) => { putBack = await chat.handleDeleteMessage(1); });
+    api.updateSession.mockRejectedValueOnce(new Error("disk full")).mockResolvedValueOnce(thread("c1"));
+    await page.act(() => putBack?.());
+    expect(page.error).toBe("The message could not be put back.");
+    await page.act(() => putBack?.());
+    expect(page.error).toBeNull();
+  });
+
+  it("a chat is deleted some seconds after the click: only its own error goes then, and what was typed in it with the chat", async () => {
+    const page = await openChatPage();
+    await page.act((chat) => chat.draftMessage.open("c1", false, []));
+    await page.act((chat) => chat.setDraftMessage("for c1"));
+    await page.act((chat) => chat.draftMessage.open("c2", false, []));
+    const kept = () => {
+      page.chat.draftMessage.open("c1", false, []);
+      const text = page.chat.draftMessage.get();
+      page.chat.draftMessage.open("c2", false, []);
+      return text;
+    };
+    api.deleteSession.mockRejectedValueOnce(new Error("disk full")).mockResolvedValue(undefined);
+    await page.act((chat) => chat.handleDeleteSession("c1"));
+    expect([page.error, kept()]).toEqual(["Failed to delete session.", "for c1"]);
+    await page.act((chat) => chat.handleDeleteSession("c1"));
+    expect([page.error, kept()]).toEqual([null, ""]);
+    await page.send("Hello");
+    await page.brings((say) => say.onError("no room", { kind: "refused" }));
+    await page.act((chat) => chat.handleDeleteSession("c3"));
+    expect(page.error).toBe("Chat error: no room");
+  });
+
   it("a chat that is not deleted stays, and a load without a model says to choose one", async () => {
     api.deleteSession.mockRejectedValue(new Error("disk full"));
     const page = await openChatPage({ model: null, chats: [thread("c1", { modelRef: null })] });
@@ -171,6 +215,14 @@ describe("a dropped file", () => {
     expect(page.chat.pendingImages).toEqual(["b.png"]);
     expect(page.error).not.toBeNull();
     expect(api.uploadSessionDocument).not.toHaveBeenCalled();
+  });
+
+  it("that has no text says so for each of them, beside what was refused at once", async () => {
+    api.uploadSessionDocument.mockRejectedValueOnce(new api.DocumentWithoutText("no text"));
+    api.uploadSessionDocument.mockRejectedValueOnce(new api.DocumentWithoutText("no text"));
+    const page = await drop([new File(["a"], "a.exe"), new File([""], "scan.pdf"), new File([""], "empty.txt")], true);
+    for (const name of ["a.exe", "scan.pdf", "empty.txt"]) expect(page.error).toContain(name);
+    expect(page.error).toContain("no text the model could read");
   });
 });
 

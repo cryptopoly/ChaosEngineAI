@@ -285,6 +285,20 @@ def strip_thinking_tokens(text: str) -> str:
     return f"{result.text}{flushed.text}".strip()
 
 
+def split_at_unopened_close(text: str) -> tuple[str, str]:
+    """``text`` of a whole reply without a closing tag that was never opened: what stood before the tag, and the answer
+    after it. A model that was given an empty thinking block may close it once more after its first words and then
+    answer again (LFM3 with Thinking off). A stream has sent those words by then, so this is for the reply that is
+    kept. A tag in code or in quotes is what the answer is about. Without an answer after it, only the tag goes."""
+    at = text.rfind(_THINK_CLOSE)
+    while at != -1 and (text.count("`", 0, at) % 2 or text[:at].endswith(('"', "'", "\u201c", "\u201e", "\u00ab"))):
+        at = text.rfind(_THINK_CLOSE, 0, at)
+    if at == -1:
+        return "", text
+    before, answer = text[:at].replace(_THINK_CLOSE, "").strip(), text[at + len(_THINK_CLOSE):].strip()
+    return (before, answer) if answer else ("", before)
+
+
 class ThinkingTokenFilter:
     """Split streamed reasoning from final text for both XML and raw dumps.
 

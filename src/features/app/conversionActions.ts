@@ -11,7 +11,8 @@
 import type { Dispatch, SetStateAction } from "react";
 import i18next from "i18next";
 
-import { convertModel as convertModelApi } from "../../api";
+import { convertModel as convertModelApi, getConversionStatus } from "../../api";
+import { followProgress } from "../../hooks/useGenerationProgress";
 import {
   findLibraryItemForVariant,
   libraryItemFormat,
@@ -152,6 +153,68 @@ export async function performConvertModel(deps: {
     setBusyAction(null);
     setConversionStartedAt(null);
   }
+}
+
+
+/**
+ * Shows the conversion that runs although this window did not start it: after a reload, or from another window (MS-15).
+ * Its dialog comes back with Cancel, and then with the result. Answers when there is nothing (more) to follow.
+ */
+export async function followRunningConversion(deps: {
+  /** Also the result of one that has ended. */
+  showFinished: boolean;
+  conversionDraft: ConversionDraft;
+  setConversionDraft: (draft: ConversionDraft) => void;
+  setError: (msg: string | null) => void;
+  setConversionStartedAt: (value: number | null) => void;
+  setConversionError: (msg: string | null) => void;
+  setShowConversionModal: (visible: boolean) => void;
+  setLastConversion: SetLastConversion;
+  refreshWorkspace: (preferredChatId?: string) => Promise<unknown>;
+  activeChatId: string;
+}): Promise<void> {
+  const status = await getConversionStatus().catch(() => null);
+  if (!status?.job) return;
+  const { request, conversion, error } = status.job;
+  if (conversion || error) {
+    // It ended while no window waited for it. A source picked meanwhile keeps its own figures.
+    if (conversion && deps.showFinished && !deps.conversionDraft.path) deps.setLastConversion(conversion);
+    return;
+  }
+  deps.setConversionDraft({
+    modelRef: request.modelRef ?? "",
+    path: request.path ?? "",
+    hfRepo: request.hfRepo ?? "",
+    outputPath: request.outputPath ?? "",
+    quantize: request.quantize ?? true,
+    qBits: request.qBits ?? 4,
+    qGroupSize: request.qGroupSize ?? 64,
+    dtype: request.dtype ?? "float16",
+    measureQuality: request.measureQuality ?? false,
+  });
+  deps.setLastConversion(null);
+  deps.setConversionError(null);
+  deps.setConversionStartedAt(Date.now() - status.progress.elapsedSeconds * 1000);
+  deps.setShowConversionModal(true);
+  await new Promise<void>((resolve) => {
+    const stop = followProgress({
+      read: getConversionStatus,
+      intervalMs: 1000,
+      restWhileHidden: false,
+      onSnapshot: ({ job }) => {
+        if (job && !job.conversion && !job.error) return;
+        stop();
+        if (job?.conversion) deps.setLastConversion(job.conversion);
+        else if (job?.error) {
+          deps.setError(job.error);
+          deps.setConversionError(job.error);
+        } else deps.setShowConversionModal(false); // the backend was restarted: nobody knows how it ended
+        deps.setConversionStartedAt(null);
+        resolve();
+      },
+    });
+  });
+  await deps.refreshWorkspace(deps.activeChatId || undefined);
 }
 
 

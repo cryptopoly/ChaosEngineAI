@@ -1,7 +1,6 @@
 """System monitoring: hardware snapshots, GPU, battery, memory, processes."""
 from __future__ import annotations
 
-import os
 import platform
 import time
 from pathlib import Path
@@ -12,6 +11,7 @@ import psutil
 from backend_service.helpers.addon_python import python_gone_reason
 from backend_service.helpers.formatting import _bytes_to_gb
 from backend_service.helpers.hardware_class import vulkan_graphics
+from backend_service.helpers.hf_cache_paths import model_directory_roots
 from backend_service.helpers.system_hardware import (
     _apple_hardware_summary,
     _detect_gpu_utilization,
@@ -36,15 +36,8 @@ WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 
 def _get_disk_usage_for_models(settings: dict[str, Any]) -> dict[str, float] | None:
     """Return disk usage of the first enabled model directory."""
-    dirs = settings.get("modelDirectories") or []
-    for entry in dirs:
-        if not entry.get("enabled", True):
-            continue
-        raw_path = str(entry.get("path") or "").strip()
-        if not raw_path:
-            continue
+    for _entry, expanded in model_directory_roots(settings.get("modelDirectories")):
         try:
-            expanded = Path(os.path.expanduser(raw_path))
             if not expanded.exists():
                 continue
             usage = psutil.disk_usage(str(expanded))

@@ -210,6 +210,7 @@ export interface ChatMessage {
   text: string;
   /** Epoch milliseconds when the message was sent (assistant: when it finished); absent on old sessions. */
   createdAt?: number | null;
+  /** Its pictures: the names of their files beside the chat, or `data:` addresses while only this window has them. */
   images?: string[];
   reasoning?: string;
   reasoningDone?: boolean | null;

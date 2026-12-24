@@ -45,6 +45,12 @@ export function launchSettingsChanged(settings: LaunchPreferences, maxContext?: 
     + (moeLayers != null ? 1 : 0);
 }
 
+/** What these settings change in the saved ones, or null. The saved ones leave out what the backend does not keep. */
+export function changedLaunchSettings(used: LaunchPreferences, saved: LaunchPreferences): Partial<LaunchPreferences> | null {
+  const changed = LAUNCH_SETTING_KEYS.filter((key) => key in saved && used[key] !== undefined && used[key] !== saved[key]);
+  return changed.length > 0 ? Object.fromEntries(changed.map((key) => [key, used[key]])) : null;
+}
+
 export function contextLabel(tokens: number): string {
   return tokens >= 1024 ? `${Math.round(tokens / 1024)}K` : String(tokens);
 }

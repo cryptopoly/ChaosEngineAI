@@ -43,6 +43,8 @@ export interface AcceleratorCardProps {
   /** Live capability snapshot. Used to read ``meta.capabilityField``
    * + ``meta.versionField`` for installed-state display. */
   capabilities: NativeBackendStatus | null;
+  /** The first answer about what is installed is still on its way: the row says so and offers no install (MS-16). */
+  checking?: boolean;
   /** Card layout density. Defaults to ``"card"``. */
   variant?: "card" | "pill" | "row";
   /** True while *this specific* accelerator's install is in flight.
@@ -134,6 +136,7 @@ export function AcceleratorCard(props: AcceleratorCardProps) {
   const {
     meta,
     capabilities,
+    checking = false,
     variant = "card",
     installing = false,
     installError = null,
@@ -260,14 +263,16 @@ export function AcceleratorCard(props: AcceleratorCardProps) {
           {statusBadge ?? (meta.manualSetup ? <span className="muted-text">{manualLabel}</span> : (
             // The Status column used to be empty on every row not installed.
             <span className="muted-text">
-              {compatible
+              {checking
+                ? t("acceleratorCheck.checking", { defaultValue: "Checking…" })
+                : compatible
                 ? t("acceleratorCard.notInstalled", { defaultValue: "Not installed" })
                 : t("acceleratorCard.notForThisComputer", { defaultValue: "Does not run here" })}
             </span>
           ))}
         </td>
         <td className="accelerator-card-row-action">
-          {!readOnly && actionLabel && (
+          {!readOnly && actionLabel && !checking && (
             <button
               type="button"
               className="secondary-button"

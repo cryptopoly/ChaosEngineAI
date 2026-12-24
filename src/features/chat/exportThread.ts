@@ -1,4 +1,5 @@
 import type { ChatSession, ChatMessage } from "../../types";
+import { saveFile } from "../../utils/saveFile";
 
 export type ExportFormat = "md" | "json" | "txt";
 
@@ -111,14 +112,5 @@ export function buildExportContent(session: ChatSession, format: ExportFormat): 
 
 export function downloadExport(session: ChatSession, format: ExportFormat): void {
   const { content, filename, mime } = buildExportContent(session, format);
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  // Defer revoke so the browser has time to start the download
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  saveFile(new Blob([content], { type: mime }), filename);
 }

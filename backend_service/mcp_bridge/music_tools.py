@@ -1,4 +1,4 @@
-"""The ``make_music`` agent tool: a song or instrumental into the Music Library, as a job.
+"""The ``make_music`` agent tool: a song or instrumental into the Music and Audio Library, as a job.
 
 It runs the same request model and generation code as ``/api/music/generate`` on the shared heavy-job
 queue (kind ``music``, source ``agent``); ``wait_for_job`` returns the FLAC paths with a ``download``
@@ -19,7 +19,7 @@ MUSIC_TOOLS: list[dict[str, Any]] = [
     {
         "name": "make_music",
         "description": "Make: start a music job (returns a job id): a song with lyrics, or instrumental=true. 10 to 600 s, "
-        "FLAC into the Music Library. Cancellable while running.",
+        "FLAC into the Music and Audio Library. Cancellable while running.",
         "inputSchema": _obj(
             {
                 "caption": {"type": "string", "minLength": 1, "maxLength": 512, "description": "Style: genre, instruments, mood, voice."},

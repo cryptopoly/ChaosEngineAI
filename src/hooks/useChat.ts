@@ -11,9 +11,11 @@ import {
   delveMessage,
   forkChatSession,
   generateChatStream,
+  getChat,
   getTauriBackendInfo,
   restartManagedBackend,
   uploadSessionDocument,
+  DocumentWithoutText,
   updateSession,
 } from "../api";
 import {
@@ -30,6 +32,7 @@ import {
 } from "../utils/chatRuntime";
 import { appConfirm } from "../utils/appConfirm";
 import { readKvStrategyOverride } from "../features/chat/kvStrategyOverride";
+import { isOwnPicture, ownPicture, picturesToSendAgain } from "../features/chat/sentPictures";
 import { putMessageBack } from "../features/chat/messageUndo";
 import { useOpenChatMessages } from "../features/chat/openChat";
 import {
@@ -50,6 +53,7 @@ import { patchLastAssistant, streamHandlers, turnErrorText } from "../features/c
 import {
   isLoaded, loadRequest, streamPayload, turnModel, type ChatOverrides, type LoadModelRequest,
 } from "../features/chat/turnPayload";
+import { useOwnError } from "./useOwnError";
 import type {
   ChatMessage,
   ChatSession,
@@ -86,7 +90,7 @@ export function useChat(
   setWorkspace: React.Dispatch<React.SetStateAction<WorkspaceData>>,
   backendOnline: boolean,
   setBackendOnline: (online: boolean) => void,
-  setError: (msg: string | null) => void,
+  setError: (msg: string | null, only?: string) => void,
   launchSettings: LaunchPreferences,
   handleLoadModel: (payload: LoadModelRequest) => Promise<LoadModelActionResult>,
   defaultChatVariant: ModelVariant | null,
@@ -100,6 +104,8 @@ export function useChat(
   const [threadTitleDraft, setThreadTitleDraft] = useState("");
   const [draftMessage] = useState(() => new DraftText());
   const setDraftMessage = draftMessage.set;
+  // A chat is deleted some seconds after the click: what came up since then stays.
+  const tellDeleteError = useOwnError(setError);
   const [busySessionIds, setBusySessionIds] = useState<string[]>([]);
   const [turns] = useState(() => new ChatTurns(setBusySessionIds));
   const [pendingImages, setPendingImages] = useState<string[]>([]);
@@ -182,6 +188,7 @@ export function useChat(
     const currentSession = workspace.chatSessions.find((session) => session.id === sessionId);
     const skipBackendPersist = currentSession ? isUnsavedEmptySession(currentSession) : sessionId.startsWith("draft-");
 
+    setError(null);
     setWorkspace((current) => ({
       ...current,
       chatSessions: current.chatSessions.map((session) =>
@@ -328,6 +335,8 @@ export function useChat(
   async function handleDeleteSession(sessionId: string) {
     try {
       await deleteSession(sessionId);
+      tellDeleteError(null);
+      draftMessage.forget(sessionId);
       setWorkspace((current) => ({
         ...current,
         chatSessions: current.chatSessions.filter((s) => s.id !== sessionId),
@@ -338,7 +347,7 @@ export function useChat(
       }
       if (busySessionIds.includes(sessionId)) turns.stop(sessionId, endLoad); // nobody will read its reply
     } catch {
-      setError(t("thread.failed.delete", { defaultValue: "Failed to delete session." }));
+      tellDeleteError(t("thread.failed.delete", { defaultValue: "Failed to delete session." }));
     }
   }
 
@@ -383,14 +392,20 @@ export function useChat(
       showMessages(chatId, activeChat.messages.filter((_, i) => i !== index));
       return showAgain;
     }
+    let saved = message;
+    setError(null);
     try {
+      if (message.images?.some(isOwnPicture)) { // Undo names its pictures, and only the saved message has the names yet
+        saved = (await getChat(chatId)).messages.find((m) => m.id === id) ?? message;
+      }
       showSaved(await updateSession(chatId, { deleteMessage: id }));
     } catch (err) {
       setError(err instanceof Error ? err.message : t("thread.failed.deleteMessage", { defaultValue: "The message was not deleted" }));
       return null;
     }
     return () => {
-      const undo: RestoreMessagePayload = { restoreMessage: { message, before: earlier.flatMap((m) => m.id ?? []) } };
+      setError(null);
+      const undo: RestoreMessagePayload = { restoreMessage: { message: saved, before: earlier.flatMap((m) => m.id ?? []) } };
       void updateSession(chatId, undo)
         .then((session) => {
           if (!session.messages.some((m) => m.id === id)) throw new Error("not restored");
@@ -414,6 +429,7 @@ export function useChat(
     // through the standard chat error path.
     if (!activeChat) return;
     if (messageIndex < 0 || messageIndex >= activeChat.messages.length) return;
+    setError(null);
     try {
       const updated = await addMessageVariant(activeChat.id, {
         messageIndex,
@@ -439,6 +455,7 @@ export function useChat(
     // on the message so the existing variant card surfaces it.
     if (!activeChat) return;
     if (messageIndex < 0 || messageIndex >= activeChat.messages.length) return;
+    setError(null);
     try {
       const updated = await delveMessage(activeChat.id, messageIndex, shownId(messageIndex));
       setWorkspace((current) => ({
@@ -458,6 +475,7 @@ export function useChat(
     // `parentSessionId` for the sidebar hint.
     if (!activeChat) return;
     if (index < 0 || index >= activeChat.messages.length) return;
+    setError(null);
     try {
       const fork = await forkChatSession(activeChat.id, index, shownId(index));
       setWorkspace((current) => ({
@@ -515,7 +533,12 @@ export function useChat(
         try {
           await uploadSessionDocument(activeChat.id, file);
         } catch (err) {
-          setError(err instanceof Error ? err.message : t("thread.failed.upload", { defaultValue: "Upload failed" }));
+          if (err instanceof DocumentWithoutText) {
+            refused.push({ name: file.name, reason: "noText" });
+            setError(refusalText(refused, t));
+          } else {
+            setError(err instanceof Error ? err.message : t("thread.failed.upload", { defaultValue: "Upload failed" }));
+          }
         }
       }
     }
@@ -545,6 +568,7 @@ export function useChat(
     const messageId = newMessageId();
     // What waits in the composer goes with the message written there, not with one sent again.
     const pendingImagesSnapshot = retry ? [] : [...pendingImages];
+    const shownImages = retry ? retry.thread[retry.index].images : pendingImagesSnapshot.map(ownPicture);
     const threadModelLoaded = isLoaded(threadModel, workspace.runtime.loadedModel);
     let streamStarted = false;
 
@@ -556,8 +580,10 @@ export function useChat(
         return;
       }
       if (sessionId) rollbackOptimisticTurn(setWorkspace, sessionId, messageId);
-      if (fromComposer) setDraftMessage((typed) => (typed.trim() ? `${rawPrompt}\n\n${typed}` : rawPrompt));
-      setPendingImages((added) => [...pendingImagesSnapshot, ...added]);
+      // To its own chat, also when another one is open by now.
+      const isNew = activeChat ? isUnsavedEmptySession(activeChat) : !sessionId;
+      const here = draftMessage.putBack(sessionId ?? undefined, isNew, fromComposer ? rawPrompt : "", pendingImagesSnapshot);
+      setPendingImages((added) => [...here, ...added]);
     };
 
     if (fromComposer) setDraftMessage("");
@@ -569,7 +595,7 @@ export function useChat(
 
     // The message shows at once, also while its model still has to load.
     if (sendingSessionId) {
-      appendOptimisticTurn(setWorkspace, sendingSessionId, trimmed, messageId, retry?.thread.slice(0, retry.index));
+      appendOptimisticTurn(setWorkspace, sendingSessionId, trimmed, messageId, retry?.thread.slice(0, retry.index), shownImages);
     }
 
     const { online: isOnline, startupError } = await ensureBackendAvailable(sendingSessionId ?? undefined);
@@ -583,12 +609,13 @@ export function useChat(
         takeBackTurn();
         if (!startupError) setError(reply); // a retry has no place for it in its thread
       } else if (sendingSessionId) {
-        replaceOptimisticAssistant(setWorkspace, sendingSessionId, trimmed, messageId, reply);
+        replaceOptimisticAssistant(setWorkspace, sendingSessionId, trimmed, messageId, reply, shownImages);
         setActiveChatId(sendingSessionId);
       } else {
         const chat = offlineChat({
           title: titleFromPrompt(trimmed, workspace.chatSessions),
           prompt: trimmed,
+          images: shownImages ?? [],
           reply,
           model: threadModel,
           thinkingMode: activeThinkingMode,
@@ -621,7 +648,7 @@ export function useChat(
         setActiveChatId(session.id);
         sessionId = session.id;
         turns.setSession(turn, session.id);
-        appendOptimisticTurn(setWorkspace, session.id, trimmed, messageId);
+        appendOptimisticTurn(setWorkspace, session.id, trimmed, messageId, undefined, shownImages);
       }
       const chatId = sessionId;
       if (turn.stopping) { // before there was a stream to end
@@ -635,7 +662,7 @@ export function useChat(
         prompt: trimmed,
         messageId,
         replaces: retry?.thread.slice(retry.index),
-        images: pendingImagesSnapshot,
+        images: retry ? picturesToSendAgain(shownImages) : pendingImagesSnapshot,
         voice: Boolean(options.voice),
         model: threadModel,
         oneTurnModel: oneTurnOverride,

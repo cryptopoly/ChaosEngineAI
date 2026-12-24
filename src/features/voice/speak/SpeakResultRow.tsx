@@ -5,7 +5,8 @@ import { encodeMp3, getLibraryAudio, getLibraryItem, revealModelPath, saveSpeech
 import type { TabId, VoiceEntryKind } from "../../../types";
 import { shotTitleFrom, type SendItem } from "../../storyboard/sendToStoryboardLogic";
 import { useSendToStoryboard } from "../../storyboard/useSendToStoryboard";
-import { clipFileName, downloadBlob, firstWords, formatClock } from "../audio";
+import { saveFile } from "../../../utils/saveFile";
+import { clipFileName, firstWords, formatClock } from "../audio";
 
 export interface SpeakOutput {
   url: string;
@@ -56,7 +57,7 @@ export function SpeakResultRow({
     setBusyExport(true);
     try {
       const blob = output.cloned && output.libraryId ? await getLibraryAudio(output.libraryId, "mp3") : await encodeMp3(output.blob);
-      downloadBlob(blob, clipFileName(output.text, output.voiceName, "mp3"));
+      saveFile(blob, clipFileName(output.text, output.voiceName, "mp3"));
     } catch (err) {
       fail(err);
     } finally {
@@ -110,7 +111,7 @@ export function SpeakResultRow({
       <div className="button-row">
         <span className="muted-text">{formatClock(output.durationS)}</span>
         {output.cloned ? <span className="badge">{t("voice.clone.tagged", { defaultValue: "Labelled as AI-made" })}</span> : null}
-        <button type="button" className="secondary-button" onClick={() => downloadBlob(output.blob, clipFileName(output.text, output.voiceName, "wav"))}>
+        <button type="button" className="secondary-button" onClick={() => saveFile(output.blob, clipFileName(output.text, output.voiceName, "wav"))}>
           WAV
         </button>
         <button type="button" className="secondary-button" disabled={busyExport} onClick={() => void exportMp3()}>

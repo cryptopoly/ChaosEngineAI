@@ -8,6 +8,7 @@ from backend_service.reasoning_split import (
     ThinkingTokenFilter,
     prompt_opens_reasoning,
     reasoning_delimiters_for,
+    split_at_unopened_close,
     strip_harmony_boilerplate,
 )
 
@@ -204,6 +205,29 @@ class PromptOpensReasoningTests(unittest.TestCase):
         filt = ThinkingTokenFilter(detect_raw_reasoning=False)
         out = filt.feed("plan</think>answer")
         self.assertIn("</think>", out.text + filt.flush().text)
+
+
+class UnopenedCloseTests(unittest.TestCase):
+    """CHAT-09: a closing tag that was never opened, in the reply that is kept."""
+
+    def test_what_stood_before_the_tag_is_no_part_of_the_answer(self):
+        for text, expected in (
+            ("5 + 7 = 12</think>5 + 7 = 12", ("5 + 7 = 12", "5 + 7 = 12")),
+            ("Hm.</think>\n\nIt is `</think>`.", ("Hm.", "It is `</think>`.")),
+            ("One.</think>Two.</think>Three.", ("One.Two.", "Three.")),
+            ("</think>Hello!", ("", "Hello!")),
+        ):
+            with self.subTest(text):
+                self.assertEqual(split_at_unopened_close(text), expected)
+
+    def test_without_an_answer_after_it_only_the_tag_goes(self):
+        self.assertEqual(split_at_unopened_close("5 + 7 = 12</think>\n"), ("", "5 + 7 = 12"))
+
+    def test_an_answer_about_the_tag_stays_whole(self):
+        for text in ("Write `</think>` at the end.", "```\n<b>\n</think>\n```\nThat closes it.",
+                     'The tag "</think>" ends it.', "No tag at all.  "):
+            with self.subTest(text):
+                self.assertEqual(split_at_unopened_close(text), ("", text))
 
 
 if __name__ == "__main__":

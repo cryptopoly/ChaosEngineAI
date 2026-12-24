@@ -49,7 +49,7 @@ Pass the path of an earlier output as an input image. Only models with `acceptsI
 
 ## Music
 
-`list_models` kind `music`, then `make_music` with a style `caption` (genre, instruments, mood, voice) and `lyrics` with `[verse]` / `[chorus]` tags, or `instrumental: true`; `seconds` 10 to 600; the same `seed` gives the same track. `variations` 2 or 4 gives takes with seeds `seed`, `seed+1`, ... in `output.tracks`. The result is a FLAC in the Music Library; `music_library` lists, gets (with a download), renames or tags, and deletes tracks (delete is permanent: ask the user first). Write your own lyrics; do not name an artist in the caption, describe the sound. For a sound effect use `make_sound`. When a storyboard has a music lane, ask for clips with "no music" in the prompt so the clip's own sound does not fight the soundtrack.
+`list_models` kind `music`, then `make_music` with a style `caption` (genre, instruments, mood, voice) and `lyrics` with `[verse]` / `[chorus]` tags, or `instrumental: true`; `seconds` 10 to 600; the same `seed` gives the same track. `variations` 2 or 4 gives takes with seeds `seed`, `seed+1`, ... in `output.tracks`. The result is a FLAC in the Music and Audio Library; `music_library` lists, gets (with a download), renames or tags, and deletes tracks (delete is permanent: ask the user first). Write your own lyrics; do not name an artist in the caption, describe the sound. For a sound effect use `make_sound`. When a storyboard has a music lane, ask for clips with "no music" in the prompt so the clip's own sound does not fight the soundtrack.
 
 ## Film with music
 

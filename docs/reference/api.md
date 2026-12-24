@@ -61,8 +61,16 @@ Every `/api/` and `/v1/` call needs the API key:
 curl http://127.0.0.1:8876/v1/models -H "Authorization: Bearer $CHAOSENGINE_API_TOKEN"
 ```
 
-Without it the answer is `401`. Only `GET /api/health` works without a key, and
-`GET /api/auth/session`, which gives the key to programs on this computer.
+Without it the answer is `401`. Three calls work without a key:
+
+- `GET /api/health`. To another computer it says only `status` and `appVersion`;
+  with the key, and to programs on this computer, it also names the loaded model,
+  the engines and the app's folder.
+- `GET /api/auth/session`, which gives the key to programs on this computer. It
+  answers `403` to other computers, to a request passed on by a web server, and to
+  everybody when `CHAOSENGINE_BEHIND_PROXY=1` is set.
+- `GET /api/system/gpu-status`, which says the platform and whether PyTorch can use the
+  graphics card.
 
 - **Server > Overview** shows the key. It is new at each start, unless you set
   `CHAOSENGINE_API_TOKEN`.
@@ -73,7 +81,10 @@ Without it the answer is `401`. Only `GET /api/health` works without a key, and
   **Settings > Integrations > Agent access**.
 
 The server uses plain HTTP. For use over the internet, put a reverse proxy with
-TLS in front of it.
+TLS in front of it, and block `/api/auth/session` there: a proxy on the same
+computer looks like a program on this computer. The
+[example](../usage/server-mode.md#behind-a-web-server-reverse-proxy) shows how, and
+when LAN access must be on.
 
 ## Long-running endpoints
 
@@ -112,7 +123,8 @@ failed.
 ## Changes between versions
 
 `/api/` routes are made for the app and can change with any version. `/v1/`
-follows the OpenAI API. There is no rate limit.
+follows the OpenAI API ([what a request can hold](../usage/server-mode.md#what-a-request-can-hold)). There is no rate
+limit.
 
 ## See also
 

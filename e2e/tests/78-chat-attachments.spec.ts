@@ -99,7 +99,7 @@ test.describe("first run, no threads", () => {
 test.describe("dropped on the desktop window", () => {
   /** Stands in for the shell after the app has started: the drop events, and the one command that reads a file. */
   async function becomeDesktop(page: Page) {
-    await page.evaluate(() => {
+    await page.evaluate((pictureBytes) => {
       const callbacks: Record<number, (event: unknown) => void> = {};
       const listeners: { id: number; event: string; handler: number }[] = [];
       let next = 1;
@@ -117,13 +117,13 @@ test.describe("dropped on the desktop window", () => {
           if (command !== "read_dropped_file") return null;
           (world.reads as string[]).push(args.path!);
           if (args.path!.includes("big")) throw "tooLarge";
-          return new TextEncoder().encode("tide table").buffer;
+          return args.path!.endsWith(".png") ? pictureBytes : new TextEncoder().encode("tide table").buffer;
         },
       };
       world.fire = (event: string, payload: unknown) =>
         listeners.filter((entry) => entry.event === `tauri://${event}`).forEach((entry) => callbacks[entry.handler]({ event, id: entry.id, payload }));
       world.listening = () => listeners.filter((entry) => entry.event === "tauri://drag-drop").length;
-    });
+    }, [...png]);
   }
   const fire = (page: Page, event: string, paths: string[] = []) =>
     page.evaluate(([name, list]) => (window as unknown as { fire: (event: string, payload: unknown) => void }).fire(name as string, { paths: list, position: { x: 5, y: 5 } }), [event, paths] as const);

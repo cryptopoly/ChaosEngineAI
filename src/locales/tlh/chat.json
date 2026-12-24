@@ -57,13 +57,17 @@
     "polls": null
   },
   "attachments": {
-    "unsupported": null,
     "pictureOrDocument": null,
     "documentOnly": null,
     "noVision": null,
     "tooLarge": null,
     "unreadable": null,
     "noThread": null
+  },
+  "composerRefusal": {
+    "noText": null,
+    "damaged": null,
+    "unsupported": null
   },
   "header": {
     "expandChatList": "ja'chuq tetlh yIcha'",
@@ -240,6 +244,21 @@
       "fork": null,
       "upload": null
     }
+  },
+  "chatContent": {
+    "noText": null,
+    "badPicture": null,
+    "picture": null,
+    "pictureLarge": null,
+    "pictureUnseen": null,
+    "leftOut": null,
+    "leftOutPictures": null,
+    "documentsCut": null,
+    "documentsNamed": null,
+    "longerThanContext": null,
+    "cutAtLimit": null,
+    "cutThinking": null,
+    "cutContextFull": null
   },
   "htmlChallenge": {
     "titlePlaceholder": "qaD pong",
@@ -498,6 +517,9 @@
     "copied": "qonlu'ta'",
     "copyCode": "ngoq yIqon",
     "copy": "yIqon"
+  },
+  "replyPicture": {
+    "load": null
   },
   "busy": {
     "slowerTitle": "vumtaH De'wI'",

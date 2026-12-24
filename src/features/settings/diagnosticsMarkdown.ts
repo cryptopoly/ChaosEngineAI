@@ -106,8 +106,25 @@ export function formatSnapshotAsMarkdown(snapshot: DiagnosticsSnapshot): string 
   lines.push(snapshot.logs.tailLines.join("\n") || "(no log content)");
   lines.push("```");
 
-  return lines.join("\n");
+  return withoutHome(lines.join("\n"), snapshot.app.homeFolders ?? []);
 }
+
+/** ``text`` with the home folder written as ~: people paste this where others read it, and the folder is named after
+ * the account (MS-21). In every spelling a path has in it: \\, a doubled \\ and / on Windows, any capitals, /mnt/c from
+ * inside WSL, an accented letter as one character or as two, and all of it as an address (%20). */
+export function withoutHome(text: string, homes: string[]): string {
+  const spellings = homes.flatMap((home) => [home.normalize("NFC"), home.normalize("NFD")]);
+  return spellings.reduce((out, home) => {
+    const drive = /^[a-z]:/i.exec(home)?.[0] ?? "";
+    const parts = home.slice(drive.length).split(/[\\/]+/).filter(Boolean);
+    if (parts.length === 0) return out;
+    const start = drive ? `(?:${drive}|/mnt/${drive[0]})` : "";
+    const path = parts.map((part) => `(?:${literal(part)}|${literal(encodeURI(part))})`).join("[\\\\/]+");
+    return out.replace(new RegExp(`${start}[\\\\/]+${path}(?![\\p{L}\\p{M}\\p{N}_-]|\\.[\\p{L}\\p{N}])`, "giu"), "~");
+  }, text);
+}
+
+const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function renderKvTable(data: Record<string, unknown>): string {
   const rows: string[] = ["| Key | Value |", "|---|---|"];

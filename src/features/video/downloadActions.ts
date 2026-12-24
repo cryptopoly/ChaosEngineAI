@@ -77,6 +77,7 @@ export async function handleVideoDownload(
   },
 ): Promise<void> {
   const { setActiveVideoDownloads, setError, refreshVideoData } = deps;
+  setError(null);
   const activeKey = modelId ?? repo;
   try {
     setActiveVideoDownloads((prev) => ({
@@ -117,6 +118,7 @@ export async function handleCancelVideoDownload(
   },
 ): Promise<void> {
   const { setActiveVideoDownloads, setError } = deps;
+  setError(null);
   try {
     const download = await cancelVideoDownload(repo);
     setActiveVideoDownloads((prev) => ({ ...prev, [repo]: download }));
@@ -135,6 +137,7 @@ export async function handleDeleteVideoDownload(
   },
 ): Promise<void> {
   const { setActiveVideoDownloads, setError, refreshVideoData } = deps;
+  setError(null);
   try {
     await deleteVideoDownload(repo);
     const statuses = await getVideoDownloadStatus();

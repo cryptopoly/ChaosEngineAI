@@ -79,6 +79,11 @@ def _read_config_max_context(config_path: Path) -> int | None:
             config = json.load(fh)
     except (OSError, ValueError):
         return None
+    return config_max_context(config)
+
+
+def config_max_context(config: Any) -> int | None:
+    """The most tokens a model says it can read, from its config.json."""
     if not isinstance(config, dict):
         return None
 

@@ -579,9 +579,9 @@ class ChaosEngineBackendTests(unittest.TestCase):
                 mock.patch.object(app_module, "_apply_bind_host", side_effect=lambda h: order.append(("host", h))), \
                 mock.patch.object(app_module, "_watch_parent_and_exit"), \
                 mock.patch("backend_service.windows_job.attach_kill_on_close_job"), \
-                mock.patch("uvicorn.run", side_effect=lambda *a, **k: order.append(("run", k["host"]))):
+                mock.patch("backend_service.serving.serve", side_effect=lambda *a: order.append(("serve", *a))):
             app_module.main()
-        self.assertEqual(order, [("host", "0.0.0.0"), ("run", "0.0.0.0")])
+        self.assertEqual(order, [("host", "0.0.0.0"), ("serve", app_module.app, "0.0.0.0", 9)])
 
     def test_test_client_host_is_allowed_only_under_pytest(self):
         from backend_service.app import _is_allowed_host_header
@@ -3074,6 +3074,7 @@ class ChaosEngineBackendTests(unittest.TestCase):
         self.assertEqual(settings["preferredServerPort"], 8899)
         self.assertTrue(settings["allowRemoteConnections"])
         self.assertEqual(settings["launchPreferences"]["contextTokens"], 16384)
+        self.assertEqual(settings["launchPreferences"]["maxTokens"], 1024)
         self.assertEqual(settings["launchPreferences"]["cacheStrategy"], "native")
         self.assertIs(settings["launchPreferences"]["speculativeDecoding"], True)
         self.assertEqual(settings["launchPreferences"]["treeBudget"], 12)
@@ -3491,7 +3492,7 @@ class ChaosEngineBackendTests(unittest.TestCase):
         gguf_dir = models_root / "Jackrong" / "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-v2-GGUF"
         gguf_dir.mkdir(parents=True)
         (gguf_dir / "config.json").write_text("{}", encoding="utf-8")
-        (gguf_dir / "Qwen3.5-27B.Q4_K_M.gguf").write_bytes(b"x" * 4096)
+        (gguf_dir / "Qwen3.5-27B.Q4_K_M.gguf").write_bytes(b"GGUF" + b"x" * 4096)
         (gguf_dir / "mmproj-BF16.gguf").write_bytes(b"y" * 2048)
 
         library = _discover_local_models(

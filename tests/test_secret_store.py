@@ -106,6 +106,8 @@ class SecretStoreTests(unittest.TestCase):
     def test_a_moved_data_folder_holds_no_keys(self):
         home, moved = self.root / "home", self.root / "synced"
         (home / ".chaosengine").mkdir(parents=True)
+        moved.mkdir()
+        (moved / "settings.json").write_text("{}", encoding="utf-8")
         (home / ".chaosengine" / ".location.json").write_text(
             json.dumps({"dataDirectory": str(moved)}), encoding="utf-8")
         with mock.patch("pathlib.Path.home", return_value=home):

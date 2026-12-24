@@ -109,12 +109,15 @@ def _copy_path(real: Path, image_outputs_dir: Path, size: int) -> Path:
 
 def _reduced(real: Path, size: int) -> bytes | None:
     """A WebP copy at most ``size`` a side, or None when the picture fits already and can be sent as it is."""
-    from PIL import Image  # lazy: only when a picture is asked for
+    from PIL import Image, ImageOps  # lazy: only when a picture is asked for
 
-    with Image.open(real) as image:
+    with Image.open(real) as opened:
+        image = opened
         if max(image.size) <= size and real.stat().st_size <= _WHOLE_FILE_MAX_BYTES:
             image.verify()
             return None
+        if image.getexif().get(0x0112, 1) != 1:  # a photo from a phone lies on its side, and the copy has no such note
+            image = ImageOps.exif_transpose(image)
         mode = "RGBA" if "A" in image.getbands() or "transparency" in image.info else "RGB"
         # reduce() first: much quicker than a full-quality resize from 67 megapixels.
         small = image.convert(mode).reduce(max(1, max(image.size) // (size * 2)))

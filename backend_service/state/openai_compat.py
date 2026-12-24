@@ -2,9 +2,8 @@
 
 Three endpoints lifted out of ``state/__init__.py``:
 
-* ``openai_models`` — ``/v1/models`` shape; lists the loaded model +
-  any ``runtimeTarget`` alias so external scripts can probe before
-  calling completions.
+* ``openai_models`` — ``/v1/models`` shape; lists the loaded model so
+  external scripts can probe before calling completions.
 * ``openai_embeddings`` — ``/v1/embeddings`` (Phase 2.13) routed
   through the bundled GGUF embedding client.
 * ``openai_chat_completion`` — ``/v1/chat/completions`` with both
@@ -21,23 +20,35 @@ Extracted as part of the v0.8.0 Phase 1a-6 refactor.
 
 from __future__ import annotations
 
+import base64
 import json
+import re
+import struct
 import threading
 import time
 import types
 import uuid
+from pathlib import PurePosixPath, PureWindowsPath
 from typing import TYPE_CHECKING, Any
 
 from fastapi import HTTPException
 
 from backend_service.helpers.request_guards import RequestNotUsable
+from backend_service.inference._reply_stop import ReplyStopped, stop_asked
 from backend_service.models import (
     LoadModelRequest,
     OpenAIChatCompletionRequest,
     OpenAIEmbeddingsRequest,
 )
-from backend_service.state.chat_turn import _refuse_while_chat_model_away
-from backend_service.state.replies import ReplyCount, StreamingReply, on_own_thread, reply_failure
+from backend_service.reasoning_split import split_at_unopened_close
+from backend_service.state.chat_turn import VISION_OFF_DETAIL, _refuse_while_chat_model_away
+from backend_service.state.replies import (
+    STILL_WORKING_SECONDS,
+    ReplyCount,
+    StreamingReply,
+    on_own_thread,
+    reply_failure,
+)
 
 
 if TYPE_CHECKING:
@@ -52,19 +63,15 @@ def openai_models(state: ChaosEngineState) -> dict[str, Any]:
     loaded = runtime["loadedModel"]
     if loaded is None:
         return {"object": "list", "data": []}
-    created = int(time.time())
-    seen: set[str] = set()
-    data: list[dict[str, Any]] = []
-    for model_id in (loaded["ref"], loaded.get("runtimeTarget")):
-        if model_id and model_id not in seen:
-            seen.add(model_id)
-            data.append({
-                "id": model_id,
-                "object": "model",
-                "created": created,
-                "owned_by": "chaosengine",
-            })
-    return {"object": "list", "data": data}
+    # Once, and by a name that says nothing about this computer's folders (AA-15).
+    ref = str(loaded["ref"])
+    is_path = ref.startswith("~") or PurePosixPath(ref).is_absolute() or PureWindowsPath(ref).is_absolute()
+    return {"object": "list", "data": [{
+        "id": loaded["name"] if is_path else ref,
+        "object": "model",
+        "created": int(time.time()),
+        "owned_by": "chaosengine",
+    }]}
 
 
 def openai_embeddings(
@@ -77,6 +84,13 @@ def openai_embeddings(
     the OpenAI-shaped response shape on success so external
     scripts can drop us in for OpenAI without code changes.
     """
+    inputs = [request.input] if isinstance(request.input, str) else list(request.input)
+    if not all(isinstance(text, str) for text in inputs):
+        raise HTTPException(
+            status_code=400,
+            detail="This server embeds text, not token numbers: send `input` as a string or a list of strings.",
+        )
+
     from backend_service.app import DOCUMENTS_DIR
     from backend_service.rag import resolve_embedding_client
     from backend_service.rag.embedding_client import EmbeddingClientUnavailable
@@ -90,11 +104,6 @@ def openai_embeddings(
                 "or drop a *.gguf into <dataDir>/embeddings/."
             ),
         )
-
-    if isinstance(request.input, str):
-        inputs = [request.input]
-    else:
-        inputs = list(request.input)
 
     if not inputs:
         raise HTTPException(
@@ -112,6 +121,8 @@ def openai_embeddings(
     # L2-normalised end-to-end, so cosine similarity stays well-defined.
     if request.dimensions is not None:
         vectors = [vec[: request.dimensions] for vec in vectors]
+    if request.encoding_format == "base64":  # what the official client asks for by itself (AA-04)
+        vectors = [base64.b64encode(struct.pack(f"<{len(vec)}f", *vec)).decode("ascii") for vec in vectors]
 
     prompt_tokens = sum(max(1, len(text.split())) for text in inputs)
     return {
@@ -178,6 +189,10 @@ def names_known_model(state: ChaosEngineState, model: str | None) -> bool:
         for key in ("ref", "runtimeTarget", "path", "name"):
             if wanted & _model_keys(info.get(key)):
                 return True
+    # The one that is loading now, which a person may have picked from a folder outside the library.
+    coming = (getattr(state, "_loading_state", None) or {}).get("sessionModel") or {}
+    if any(wanted & _model_keys(coming.get(key)) for key in ("model", "modelRef", "modelPath")):
+        return True
     raw = str(model).strip()
     if state._find_catalog_entry(raw) is not None or state._find_library_entry(None, raw) is not None:
         return True
@@ -216,6 +231,194 @@ def _reply_tool_calls(result: Any, tools: list[dict[str, Any]] | None) -> tuple[
     return calls, _strip_tool_call_xml(result.text)
 
 
+# Where a tool call written in the text begins (``agent_parse`` reads them), and the end of a text that may become one.
+_CALL_BEGINS = re.compile(r'<tool_call|<\|tool_call_start\|>|<function=|\{\s*"name"\s*:', re.IGNORECASE)
+_MAY_BEGIN = re.compile(r'(?:<\|?[a-z_]{0,15}\|?|\{\s*(?:"[a-z]{0,4}"?\s*)?)$', re.IGNORECASE)
+
+
+class _TextBesideCalls:
+    """The text of a streamed reply to a request with tools. A call may be written in it (the MLX path), so it is held
+    and sent once the calls are known (FU-258). ``flows``: the engine gives its calls apart from the text, so only what
+    looks like the beginning of a call is held (AA-14)."""
+
+    def __init__(self, flows: bool) -> None:
+        self._flows = flows
+        self._all: list[str] = []
+        self._held = ""
+
+    def feed(self, text: str) -> str:
+        """What can be sent now."""
+        self._all.append(text)
+        if not self._flows:
+            return ""
+        self._held += text
+        begins = _CALL_BEGINS.search(self._held) or _MAY_BEGIN.search(self._held)
+        ready = self._held[:begins.start()] if begins else self._held
+        self._held = self._held[len(ready):]
+        return ready
+
+    def finish(self, tool_calls: Any, finish: str, tools: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], str]:
+        """The calls, and the text that is still to be sent."""
+        def read(text: str) -> tuple[list[dict[str, Any]], str]:
+            return _reply_tool_calls(types.SimpleNamespace(text=text, tool_calls=tool_calls, finishReason=finish), tools)
+
+        whole = "".join(self._all)
+        calls, visible = read(self._held if self._flows else whole)
+        if self._flows and not calls:
+            calls = read(whole)[0]  # a call that only its end gives away has been sent as text by now
+        return calls, visible
+
+
+def _offered_tools(
+    request: OpenAIChatCompletionRequest, engine: str | None
+) -> tuple[list[dict[str, Any]] | None, str | None]:
+    """The tools this request offers, and the ``tool_choice`` when it is more than the usual "auto" (AA-13).
+
+    Only llama.cpp can be made to call a tool or not to; its older versions know no named function, so that one is
+    offered alone. The other engines get the same tools without the wish, and none for "none"."""
+    tools, choice = request.tools, request.tool_choice
+    if not tools or choice in (None, "auto", {"type": "auto"}):
+        return tools, None
+    function = choice.get("function") if isinstance(choice, dict) else None
+    if isinstance(function, dict) and function.get("name"):
+        name = str(function["name"])
+        tools = [tool for tool in tools if (tool.get("function") or {}).get("name") == name]
+        if not tools:
+            raise HTTPException(status_code=400, detail=f"`tool_choice` names {name[:60]!r}, which is not one of the `tools`.")
+        choice = "required"
+    elif choice not in ("none", "required"):
+        raise HTTPException(status_code=400, detail=(
+            '`tool_choice` must be "auto", "none", "required" or {"type": "function", "function": {"name": "..."}}.'))
+    if engine == "llama.cpp":
+        return tools, choice
+    return (None if choice == "none" else tools), None
+
+
+def _reply_schema(request: OpenAIChatCompletionRequest, tools: list[dict[str, Any]] | None) -> dict[str, Any] | None:
+    """The JSON schema of ``response_format``. JSON mode (``json_object``) is a schema that takes any object, as on the
+    native API; beside tools it stays the hint it was, for a schema would keep the model from calling them."""
+    wanted = request.response_format or {}
+    if wanted.get("type") == "json_object":
+        return None if tools else {"type": "object"}
+    schema = (wanted.get("json_schema") or {}) if wanted.get("type") == "json_schema" else {}
+    return schema["schema"] if isinstance(schema.get("schema"), dict) else None
+
+
+def _picture(part: dict[str, Any]) -> str:
+    """The base64 data of an ``image_url`` part. Only a picture inside the request is used: this server never fetches an
+    address a request names."""
+    value = part.get("image_url")
+    url = value.get("url") if isinstance(value, dict) else value
+    head, _, data = url.partition(";base64,") if isinstance(url, str) else ("", "", "")
+    try:
+        if head.startswith("data:") and base64.b64decode(data):
+            return data
+    except ValueError:
+        pass
+    raise HTTPException(status_code=400, detail=(
+        "A picture must be in the request itself, as `data:image/png;base64,...` in `image_url.url`. This server does "
+        "not fetch pictures from an address."))
+
+
+def _refuse_unseen_pictures(answering: Any) -> None:
+    """On the API a picture the model cannot see is an error: there is no note in the reply to say it was left out."""
+    if getattr(answering, "visionEnabled", True):
+        return
+    raise HTTPException(status_code=400, detail=(
+        VISION_OFF_DETAIL if getattr(answering, "visionAvailable", False) is True else
+        f"{answering.name} cannot read images. Send the messages without pictures, or load a model that reads them."))
+
+
+# A request that needs a model takes its turn (AA-17). To the runtime the newest load wins, which is right for a person
+# who picks another model; two programs that ask at the same moment ended each other's loads.
+_AUTOMATIC_LOAD = threading.Lock()
+
+
+def _go_on() -> None:
+    """Give up when the client has gone (AA-11): neither a load nor an answer is for anybody then."""
+    if stop_asked():
+        raise ReplyStopped("The client left before its answer was begun.")
+
+
+def _wait_for_load(state: ChaosEngineState) -> bool:
+    """Wait while a model loads, whoever asked for it. True when the runtime was at it, so a load that is gone
+    afterwards was stopped; one refused before that (a broken file) leaves nothing behind."""
+    seen = False
+    while getattr(state, "_loading_state", None) is not None:
+        seen = seen or _load_begun(state)
+        _go_on()
+        time.sleep(0.1)
+    return seen
+
+
+def _load_begun(state: ChaosEngineState) -> bool:
+    return getattr(state.runtime, "_latest_load_key", "") is not None
+
+
+def _answers_beside_a_load(state: ChaosEngineState, model: str | None) -> bool:
+    """``model`` is kept warm and is not the active one, which a load replaces: it can answer whatever loads."""
+    wanted, warm_models = _model_keys(model), getattr(state.runtime, "warm_models", None)
+    if not wanted or state.runtime.loaded_model is None or not callable(warm_models):
+        return False
+    named = [info.get("active") for info in warm_models()
+             if any(wanted & _model_keys(info.get(key)) for key in ("ref", "runtimeTarget", "path", "name"))]
+    return bool(named) and not any(active is not False for active in named)
+
+
+def _have_a_model(state: ChaosEngineState, model: str | None) -> None:
+    """Return with a model loaded: the one that is, the one that is loading now, or ``model``, loaded here. The state
+    lock is not held for any of it, and Stop or an unload ends the load and those that wait for it."""
+    runtime = state.runtime
+    if _answers_beside_a_load(state, model):
+        return
+    waited = _wait_for_load(state)
+    if runtime.loaded_model is not None:
+        return
+    _refuse_while_chat_model_away(state)
+    if not model:
+        raise HTTPException(status_code=409, detail="Load a model before calling /v1/chat/completions.")
+    preferences = state._launch_preferences()
+    wanted = LoadModelRequest(
+        modelRef=model,
+        modelName=model,
+        canonicalRepo=state._resolve_canonical_repo(model_ref=model, path=None, canonical_repo=None),
+        source="openai",
+        backend="auto",
+        cacheStrategy=preferences["cacheStrategy"],
+        cacheBits=preferences["cacheBits"],
+        fp16Layers=preferences["fp16Layers"],
+        fusedAttention=preferences["fusedAttention"],
+        fitModelInMemory=preferences["fitModelInMemory"],
+        contextTokens=preferences["contextTokens"],
+        vision=bool(preferences.get("vision", False)),
+    )
+    if not _AUTOMATIC_LOAD.acquire(blocking=False):
+        waited = waited or _load_begun(state)
+        while not _AUTOMATIC_LOAD.acquire(timeout=0.25):
+            waited = waited or _load_begun(state)
+            _go_on()
+    try:
+        while True:
+            waited = _wait_for_load(state) or waited
+            _go_on()
+            if runtime.loaded_model is not None:
+                return
+            _refuse_while_chat_model_away(state)
+            if waited and not _load_begun(state):  # stopped or unloaded meanwhile
+                raise HTTPException(status_code=409, detail="Model load cancelled.")
+            state.add_log("server", "info", f"[{model}] Auto-loading model for /v1/chat/completions...")
+            try:
+                state.load_model(wanted)
+                return
+            except RuntimeError as exc:
+                # A model that is not on this machine (or fails to load) is the caller's 409, not a bare 500. A load that
+                # gave way to one a person started is neither: that model answers.
+                if getattr(state, "_loading_state", None) is None and runtime.loaded_model is None:
+                    raise HTTPException(status_code=409, detail=str(exc)) from exc
+    finally:
+        _AUTOMATIC_LOAD.release()
+
+
 def openai_chat_completion(
     state: ChaosEngineState, request: OpenAIChatCompletionRequest
 ) -> dict[str, Any] | StreamingReply:
@@ -236,11 +439,12 @@ def _chat_completion(
         # The Settings integration snippets name this when no model is loaded: it means the loaded one, like no name.
         request = request.model_copy(update={"model": None})
 
-    last_user = None
-    last_user_images: list[str] = []
+    last_user: dict[str, Any] | None = None
+    other_images: list[str] = []  # in a tool result, say: these go with the last user message
     history: list[dict[str, Any]] = []
-    system_prompt = None
+    instructions: list[str] = []  # every system and developer message, in order (AA-07)
     for message in request.messages:
+        images: list[str] = []
         if isinstance(message.content, list):
             text_parts = []
             for part in message.content:
@@ -248,18 +452,18 @@ def _chat_completion(
                     if part.get("type") == "text":
                         text_parts.append(str(part.get("text", "")))
                     elif part.get("type") == "image_url":
-                        url = (part.get("image_url") or {}).get("url", "")
-                        if url.startswith("data:") and ";base64," in url:
-                            last_user_images.append(url.split(";base64,", 1)[1])
+                        images.append(_picture(part))
             content = " ".join(text_parts) if text_parts else ""
         else:
             content = str(message.content) if message.content is not None else ""
 
-        if message.role == "system" and system_prompt is None:
-            system_prompt = content
+        if message.role != "user":
+            other_images.extend(images)
+        if message.role in ("system", "developer"):
+            instructions.append(content)
         elif message.role == "user":
-            last_user = content
-            history.append({"role": "user", "text": content})
+            last_user = {"role": "user", "text": content, **({"images": images} if images else {})}
+            history.append(last_user)
         elif message.role == "assistant":
             if message.tool_calls:
                 history.append({"role": "assistant", "text": content, "tool_calls": message.tool_calls})
@@ -267,15 +471,25 @@ def _chat_completion(
                 history.append({"role": "assistant", "text": content})
         elif message.role == "tool":
             history.append({"role": "tool", "text": content, "tool_call_id": message.tool_call_id})
+        else:
+            raise HTTPException(status_code=400, detail=(
+                f"The message role {message.role[:40]!r} is not known. Use system, developer, user, assistant or tool."))
 
+    system_prompt = "\n\n".join(filter(None, instructions)) if instructions else None
     if last_user is None:
         raise HTTPException(status_code=400, detail="A user message is required.")
 
     # The turn to answer is the last one. A conversation that ends with a tool result keeps every turn as history
-    # and sends an empty prompt, which the engines turn into no extra user turn (B1337).
+    # and sends an empty prompt, which the engines turn into no extra user turn (B1337). So does one that ends with a
+    # picture and no words: with an empty prompt the engines put pictures on the user turn before.
+    has_pictures = bool(other_images) or any(turn.get("images") for turn in history)
     prompt = ""
-    if history[-1]["role"] == "user":
-        prompt, history = history[-1]["text"], history[:-1]
+    only_picture = bool(last_user.get("images")) and not last_user["text"] and any(
+        turn["role"] == "user" and turn is not last_user for turn in history)
+    # The pictures of the last user message go beside the prompt; those of earlier ones stay in their turn (AA-06).
+    last_user_images = [*(() if only_picture else last_user.pop("images", ())), *other_images]
+    if history[-1] is last_user and not only_picture:
+        prompt, history = last_user["text"], history[:-1]
 
     msg_count = len(request.messages)
 
@@ -283,48 +497,15 @@ def _chat_completion(
     counted.begin()
     if not names_known_model(state, request.model):
         raise ModelNotFound(str(request.model).strip())
-    if state.runtime.loaded_model is None:
-        _refuse_while_chat_model_away(state)
-    launch_preferences = state._launch_preferences()
-    if state.runtime.loaded_model is None and request.model:
-        state.add_log(
-            "server", "info",
-            f"[{request.model}] Auto-loading model for /v1/chat/completions...",
-        )
-        # A model that is not on this machine (or fails to load) is the caller's 409, not a bare 500.
-        try:
-            state.load_model(
-                LoadModelRequest(
-                    modelRef=request.model,
-                    modelName=request.model,
-                    canonicalRepo=state._resolve_canonical_repo(
-                        model_ref=request.model,
-                        path=None,
-                        canonical_repo=None,
-                    ),
-                    source="openai",
-                    backend="auto",
-                    cacheStrategy=launch_preferences["cacheStrategy"],
-                    cacheBits=launch_preferences["cacheBits"],
-                    fp16Layers=launch_preferences["fp16Layers"],
-                    fusedAttention=launch_preferences["fusedAttention"],
-                    fitModelInMemory=launch_preferences["fitModelInMemory"],
-                    contextTokens=launch_preferences["contextTokens"],
-                    vision=bool(launch_preferences.get("vision", False)),
-                )
-            )
-        except RuntimeError as exc:
-            raise HTTPException(status_code=409, detail=str(exc)) from exc
-    if state.runtime.loaded_model is None:
-        raise HTTPException(
-            status_code=409,
-            detail="Load a model before calling /v1/chat/completions.",
-        )
-
+    _have_a_model(state, request.model)
+    _go_on()
     try:
         target_engine, target_info = state.runtime.get_engine_for_request(request.model)
     except RuntimeError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    if has_pictures:
+        _refuse_unseen_pictures(target_info)
 
     model_ref = target_info.ref
     model_tag = target_info.name
@@ -367,19 +548,30 @@ def _chat_completion(
     if request.mirostat_eta is not None:
         oai_samplers["mirostat_eta"] = request.mirostat_eta
 
-    # Phase 2.13: pull a JSON schema out of OpenAI's response_format
-    # envelope so the constrained-decode path lights up. Anything
-    # other than `json_schema` → no constraint (json_object would
-    # require a different code path llama-server already handles
-    # via response_format= but we don't surface that here).
-    oai_json_schema: dict[str, Any] | None = None
-    if isinstance(request.response_format, dict):
-        rf_type = request.response_format.get("type")
-        if rf_type == "json_schema":
-            schema_envelope = request.response_format.get("json_schema") or {}
-            schema_obj = schema_envelope.get("schema")
-            if isinstance(schema_obj, dict):
-                oai_json_schema = schema_obj
+    engine_name = getattr(target_info, "engine", None)
+    tools, tool_choice = _offered_tools(request, engine_name)
+    schema = _reply_schema(request, None if tool_choice == "none" else tools)
+    if schema and tools and engine_name == "llama.cpp":
+        if tool_choice != "none":
+            raise HTTPException(status_code=400, detail=(
+                "llama.cpp cannot offer tools together with a JSON schema. Send either `tools` or a `response_format` "
+                "with a schema."))
+        tools = tool_choice = None
+    asked: dict[str, Any] = {
+        "prompt": prompt,
+        "history": history,
+        "system_prompt": system_prompt,
+        "max_tokens": request.max_tokens,
+        "temperature": request.temperature,
+        "images": last_user_images or None,
+        "tools": tools,
+        "engine": target_engine,
+        "samplers": oai_samplers or None,
+        "json_schema": schema,
+        **({"tool_choice": tool_choice} if tool_choice else {}),
+    }
+    if tool_choice == "none":
+        tools = None  # what the reply says is text, whatever it looks like
 
     if request.stream:
         gone = threading.Event()  # the client closed the stream: stop writing for it
@@ -390,7 +582,7 @@ def _chat_completion(
                 state.add_log("server", "info", f"[{model_tag}] Streaming response...")
             token_count = 0
             prompt_tokens = 0
-            held_text: list[str] = []
+            beside = _TextBesideCalls(flows=engine_name == "llama.cpp")
 
             def _sse_delta(delta: dict[str, Any]) -> str:
                 return "data: " + json.dumps({
@@ -400,28 +592,18 @@ def _chat_completion(
 
             try:
                 first = True
-                for chunk in state.runtime.stream_generate(
-                    prompt=prompt,
-                    history=history,
-                    system_prompt=system_prompt,
-                    max_tokens=request.max_tokens,
-                    temperature=request.temperature,
-                    images=last_user_images or None,
-                    tools=request.tools,
-                    engine=target_engine,
-                    samplers=oai_samplers or None,
-                    json_schema=oai_json_schema,
-                ):
+                for chunk in state.runtime.stream_generate(**asked):
                     if gone.is_set():
                         break
-                    if chunk.text and request.tools:
-                        # A call may sit in the text (the MLX path), so with tools the text is held and
-                        # sent once the calls are known (FU-258).
+                    if chunk.reasoning:
+                        yield _sse_delta({"reasoning_content": chunk.reasoning})
+                    text = chunk.text
+                    if text:
                         token_count += 1
-                        held_text.append(chunk.text)
-                    elif chunk.text:
-                        token_count += 1
-                        delta = {"content": chunk.text}
+                        if tools:
+                            text = beside.feed(text)
+                    if text:
+                        delta = {"content": text}
                         if first:
                             delta["role"] = "assistant"
                             first = False
@@ -445,15 +627,10 @@ def _chat_completion(
                         if hasattr(chunk, "completion_tokens") and chunk.completion_tokens:
                             token_count = chunk.completion_tokens
                         finish = chunk.finish_reason or "stop"
-                        if request.tools:
-                            calls, visible = _reply_tool_calls(
-                                types.SimpleNamespace(
-                                    text="".join(held_text), tool_calls=chunk.tool_calls, finishReason=finish,
-                                ),
-                                request.tools,
-                            )
+                        if tools:
+                            calls, visible = beside.finish(chunk.tool_calls, finish, tools)
                             if visible:
-                                yield _sse_delta({"role": "assistant", "content": visible})
+                                yield _sse_delta({**({"role": "assistant"} if first else {}), "content": visible})
                             if calls:
                                 yield _sse_delta({"tool_calls": [{"index": i, **call} for i, call in enumerate(calls)]})
                                 finish = "tool_calls"
@@ -471,6 +648,13 @@ def _chat_completion(
                             ],
                         }
                         yield f"data: {json.dumps(done_chunk)}\n\n"
+                        if isinstance(request.stream_options, dict) and request.stream_options.get("include_usage"):
+                            yield "data: " + json.dumps({
+                                "id": completion_id, "object": "chat.completion.chunk", "created": created,
+                                "model": model_ref, "choices": [],
+                                "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": token_count,
+                                          "total_tokens": prompt_tokens + token_count},
+                            }) + "\n\n"
                 yield "data: [DONE]\n\n"
             except Exception as exc:  # not only RuntimeError: an engine can also lose its connection
                 if not gone.is_set():
@@ -495,7 +679,8 @@ def _chat_completion(
                     )
 
         return StreamingReply(
-            on_own_thread(_stream_chunks(), name=f"api-reply-{completion_id}", gone=gone, stopped=gone.is_set),
+            on_own_thread(_stream_chunks(), name=f"api-reply-{completion_id}", gone=gone, stopped=gone.is_set,
+                          still_working=STILL_WORKING_SECONDS),
             gone=gone,
             media_type="text/event-stream",
             headers={"Cache-Control": "no-cache", "Connection": "keep-alive"},
@@ -505,18 +690,10 @@ def _chat_completion(
         state.add_log("server", "info", f"[{model_tag}] Generating response...")
     gen_start = time.perf_counter()
     try:
-        result = state.runtime.generate(
-            prompt=prompt,
-            history=history,
-            system_prompt=system_prompt,
-            max_tokens=request.max_tokens,
-            temperature=request.temperature,
-            images=last_user_images or None,
-            tools=request.tools,
-            engine=target_engine,
-            samplers=oai_samplers or None,
-            json_schema=oai_json_schema,
-        )
+        result = state.runtime.generate(**asked)
+    except ReplyStopped:
+        state.add_log("server", "info", f"[{model_tag}] The client left, so its response was stopped.")
+        raise
     except Exception as exc:  # not only RuntimeError: an engine can also lose its connection
         failure = reply_failure(state, exc)
         with state._lock:
@@ -525,9 +702,9 @@ def _chat_completion(
                             detail=failure.text) from exc
 
     gen_elapsed = round(time.perf_counter() - gen_start, 2)
-    message: dict[str, Any] = {"role": "assistant", "content": result.text}
     finish_reason = result.finishReason
-    calls, visible = _reply_tool_calls(result, request.tools)
+    calls, visible = _reply_tool_calls(result, tools)
+    message: dict[str, Any] = {"role": "assistant", "content": split_at_unopened_close(visible)[1]}
     if calls:
         message = {"role": "assistant", "content": visible or None, "tool_calls": calls}
         finish_reason = "tool_calls"

@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
 import { getStorageSettings, updateHfCachePath, updateSharedModelsDir, type StorageSettingsSnapshot } from "../../api";
-import { startModelMove } from "../../api/admin";
+import { startModelMove, type DataNotice } from "../../api/admin";
 import { appConfirmAction } from "../../utils/appConfirm";
+import { DataNoticeText } from "./dataNotices";
 import { folderExample } from "./folderExample";
 import { ModelMoveStatus, isMoveActive, useMoveJobPoll } from "./ModelMoveStatus";
 import { formatBytes } from "../../utils/format";
@@ -16,6 +17,8 @@ export interface ModelStoragePanelProps {
   onPickDirectory: (currentPath?: string) => Promise<string | null>;
   /** The computer's system, for the example folders. */
   platform?: string;
+  /** The chosen folder cannot be opened. */
+  missing?: DataNotice;
 }
 
 export function ModelStoragePanel({
@@ -24,6 +27,7 @@ export function ModelStoragePanel({
   busyAction,
   onPickDirectory,
   platform,
+  missing,
 }: ModelStoragePanelProps) {
   const { t } = useTranslation("common");
   // ``restartRequired``: the backend's own answer, so the restart button is still there when this tab is opened again.
@@ -35,6 +39,7 @@ export function ModelStoragePanel({
   const [error, setError] = useState<string | null>(null);
   const [startingMove, setStartingMove] = useState(false);
   const [deleteOld, setDeleteOld] = useState(true);
+  const [resetAsked, setResetAsked] = useState(false);
   const [lmDraft, setLmDraft] = useState<string | null>(null);
   const { notes, run } = useSaveNotes();
   const lmSaving = notes.sharedDir?.status === "saving";
@@ -90,9 +95,16 @@ export function ModelStoragePanel({
     void refresh();
   });
 
+  /** Another path in the field: what was said about the one before, and the question about a reset, are over. */
+  function changeDraft(path: string) {
+    setDraftPath(path);
+    setSavedMessage(null);
+    setResetAsked(false);
+  }
+
   async function handleBrowse() {
     const next = await onPickDirectory(draftPath);
-    if (next) setDraftPath(next);
+    if (next) changeDraft(next);
   }
 
   /** The cache path is read when the backend starts, so it saves with a restart (SHELL-5). */
@@ -116,6 +128,7 @@ export function ModelStoragePanel({
   async function handleReset() {
     if (saving) return;
     setDraftPath("");
+    setResetAsked(false);
     setSaving(true);
     setError(null);
     setSavedMessage(null);
@@ -134,13 +147,8 @@ export function ModelStoragePanel({
     }
   }
 
-  async function handleMove() {
+  async function handleMove(target: string) {
     if (!snapshot) return;
-    const target = (draftPath || snapshot.configuredPath || "").trim();
-    if (!target) {
-      setError(t("modelStoragePanel.destinationRequired", { defaultValue: "Set a destination path first (type or Browse above)." }));
-      return;
-    }
     const values = { size: formatBytes(snapshot.currentHubSizeBytes), from: snapshot.effectiveHubPath, to: target };
     // The folder every Hugging Face program uses, or the one HF_HOME names for all of them. Not one chosen in this app.
     const shared = !snapshot.configuredPath || snapshot.effectivePath === snapshot.defaultPath;
@@ -168,6 +176,7 @@ export function ModelStoragePanel({
     try {
       const job = await startModelMove(target, deleteOld);
       setSnapshot((prev) => (prev ? { ...prev, moveJob: job } : prev));
+      setResetAsked(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -180,11 +189,10 @@ export function ModelStoragePanel({
   const moveDone = moveJob?.phase === "done";
   // After a move the backend still looks at the folder the models left: only a restart makes another change safe.
   const moveHolds = moveActive || moveDone;
-  const showMoveButton =
-    !!snapshot
-    && snapshot.currentHubSizeBytes > 0
-    && !moveHolds
-    && pathDirty;
+  const showMoveButton = !!snapshot?.hasModels && !moveHolds && pathDirty && draftPath.trim() !== "";
+  // An emptied field stands for the default folder too. Back there the models of this folder are not found (MS-04).
+  const toDefault = resetAsked || (pathDirty && draftPath.trim() === "");
+  const askReset = !!snapshot?.hasModels && !moveHolds && toDefault && snapshot.effectivePath !== snapshot.defaultPath;
 
   return (
     <Panel
@@ -211,6 +219,11 @@ export function ModelStoragePanel({
 
       {snapshot ? (
         <div className="control-stack">
+          {missing ? (
+            <div className="callout warning" data-testid="data-notice-missingModelFolder">
+              <DataNoticeText notice={missing} />
+            </div>
+          ) : null}
           <div className="field-label-row">
             <label className="field-label">{t("modelStoragePanel.currentLocation", { defaultValue: "Current cache location" })}</label>
           </div>
@@ -228,7 +241,7 @@ export function ModelStoragePanel({
 
           <div className="field-label-row" style={{ marginTop: 14 }}>
             <label className="field-label">{t("modelStoragePanel.overridePath", { defaultValue: "Override path (requires restart)" })}</label>
-            {!configuredPath ? <span className="badge muted">{t("modelStoragePanel.usingDefault", { defaultValue: "using default" })}</span> : null}
+            {snapshot.usesDefault ? <span className="badge muted">{t("modelStoragePanel.usingDefault", { defaultValue: "using default" })}</span> : null}
           </div>
           <div className="directory-add-row">
             <input
@@ -237,7 +250,7 @@ export function ModelStoragePanel({
               placeholder={folderExample(platform, "huggingface", true)}
               aria-label={t("modelStoragePanel.overridePath", { defaultValue: "Override path (requires restart)" })}
               value={draftPath}
-              onChange={(event) => setDraftPath(event.target.value)}
+              onChange={(event) => changeDraft(event.target.value)}
               disabled={saving || moveHolds}
             />
             <button
@@ -252,7 +265,7 @@ export function ModelStoragePanel({
               className="primary-button"
               type="button"
               onClick={() => void handleSaveAndRestart()}
-              disabled={saving || moveHolds || !pathDirty || Boolean(busyAction)}
+              disabled={saving || moveHolds || !pathDirty || askReset || Boolean(busyAction)}
             >
               {saving
                 ? t("modelStoragePanel.saving", { defaultValue: "Saving..." })
@@ -261,8 +274,14 @@ export function ModelStoragePanel({
             <button
               className="secondary-button"
               type="button"
-              onClick={() => void handleReset()}
-              disabled={saving || moveHolds || !configuredPath}
+              onClick={() => {
+                if (!snapshot.hasModels || snapshot.effectivePath === snapshot.defaultPath) void handleReset();
+                else {
+                  changeDraft(configuredPath);
+                  setResetAsked(true);
+                }
+              }}
+              disabled={saving || moveHolds || snapshot.usesDefault}
             >
               {t("modelStoragePanel.resetToDefault", { defaultValue: "Reset to default" })}
             </button>
@@ -286,13 +305,18 @@ export function ModelStoragePanel({
             </div>
           ) : null}
 
-          {showMoveButton ? (
-            <div style={{ marginTop: 14 }}>
-              <p className="help-text" style={{ margin: "0 0 6px" }}>
-                {t("modelStoragePanel.moveHint", {
-                  size: formatBytes(snapshot.currentHubSizeBytes),
-                  defaultValue: "You have {size} of models at the old location. Move them so they keep working from the new path. On a spinning HDD, budget ~1 minute per 6 GB.",
-                })}
+          {showMoveButton || askReset ? (
+            <div style={{ marginTop: 14 }} data-testid={askReset ? "model-folder-reset" : "model-folder-move"}>
+              <p className="help-text" style={{ margin: "0 0 6px" }} role={askReset ? "status" : undefined}>
+                {askReset
+                  ? t("modelFolder.resetAsk", {
+                    size: formatBytes(snapshot.currentHubSizeBytes),
+                    defaultValue: "The folder in use holds {size} of models. The app does not find them from the default folder: move them there, or reset without them and choose this folder again when you need them.",
+                  })
+                  : t("modelStoragePanel.moveHint", {
+                    size: formatBytes(snapshot.currentHubSizeBytes),
+                    defaultValue: "You have {size} of models at the old location. Move them so they keep working from the new path. On a spinning HDD, budget ~1 minute per 6 GB.",
+                  })}
               </p>
               <label className="check-row" style={{ margin: "0 0 8px" }}>
                 <input type="checkbox" checked={deleteOld} onChange={(event) => setDeleteOld(event.target.checked)} />
@@ -302,13 +326,25 @@ export function ModelStoragePanel({
                 <button
                   className="secondary-button"
                   type="button"
-                  onClick={() => void handleMove()}
-                  disabled={startingMove || !backendOnline}
+                  onClick={() => void handleMove(askReset ? snapshot.defaultPath : draftPath.trim())}
+                  disabled={startingMove || saving || !backendOnline}
                 >
                   {startingMove
                     ? t("modelStoragePanel.starting", { defaultValue: "Starting..." })
-                    : t("modelStoragePanel.moveModels", { defaultValue: "Move existing models to new path" })}
+                    : askReset
+                      ? t("modelFolder.resetMove", { defaultValue: "Move the models to the default folder" })
+                      : t("modelStoragePanel.moveModels", { defaultValue: "Move existing models to new path" })}
                 </button>
+                {askReset ? (
+                  <>
+                    <button className="secondary-button" type="button" onClick={() => void handleReset()} disabled={startingMove || saving}>
+                      {t("modelFolder.resetOnly", { defaultValue: "Reset without moving" })}
+                    </button>
+                    <button className="secondary-button" type="button" onClick={() => changeDraft(configuredPath)} disabled={startingMove || saving}>
+                      {t("actions.cancel", { defaultValue: "Cancel" })}
+                    </button>
+                  </>
+                ) : null}
               </div>
             </div>
           ) : null}

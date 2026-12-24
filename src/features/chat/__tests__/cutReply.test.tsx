@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { ChatMessage, ChatSession } from "../../../types";
+import type { ChatMessage, ChatSession, GenerationMetrics } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
@@ -42,6 +42,38 @@ describe("a reply that is not whole says so (BC-01, BC-02)", () => {
     for (const message of [answered(), answered(null)]) {
       expect(thread([asked, message])).not.toMatch(/Stopped|Cut off/);
     }
+  });
+});
+
+describe("a reply says what the limits did to it (CHAT-06, CHAT-07, CHAT-08)", () => {
+  const notes = (metrics: Partial<GenerationMetrics>, more: Partial<ChatMessage> = {}) => {
+    const html = thread([asked, {
+      ...answered(),
+      metrics: { finishReason: "stop", promptTokens: 700, completionTokens: 60, totalTokens: 760, tokS: 9, contextTokens: 8192, ...metrics } as GenerationMetrics,
+      ...more,
+    }]);
+    return [...html.matchAll(/reply-note">([^<]*)</g)].map((found) => found[1]);
+  };
+
+  it.each([
+    ["ended at Max tokens", { finishReason: "length" }, {}, /^Cut off at the limit of 60 tokens\. Raise Max tokens/],
+    ["ended with the context", { finishReason: "length", completionTokens: 7485 }, {}, /^Cut off: the context of .* tokens is full/],
+    ["thought until the limit", { finishReason: "length" }, { text: "", reasoning: "Hm." }, /^No answer: the thinking used up the limit of 60 tokens/],
+    ["was longer than the context", { promptTokens: 9000 }, {}, /^This was longer than the loaded context/],
+    ["did not get one message", { leftOutMessages: 1 }, {}, /did not get 1 earlier message\./],
+    ["did not get some messages", { leftOutMessages: 4 }, {}, /did not get 4 earlier messages\./],
+    ["did not get one picture", { leftOutPictures: 1 }, {}, /did not get 1 earlier picture: it does not fit/],
+    ["did not get some pictures", { leftOutPictures: 8 }, {}, /did not get 8 earlier pictures: they do not fit/],
+    ["got a part of the documents", { documentsCut: true }, {}, /^The documents do not fit the context whole/],
+    ["got only the names of the documents", { documentsCut: "all" }, {}, /^There was no room for the text of the documents/],
+  ] as const)("%s", (_name, metrics, more, text) => {
+    expect(notes(metrics, more)).toEqual([expect.stringMatching(text)]);
+  });
+
+  it("a whole reply, and one with a mark of its own, has none", () => {
+    expect(notes({})).toEqual([]);
+    expect(notes({ finishReason: "length" }, { cut: { reason: "stopped" } })).toEqual([]);
+    expect(notes({ contextTokens: null, promptTokens: 9000 })).toEqual([]);
   });
 });
 

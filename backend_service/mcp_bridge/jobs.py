@@ -133,6 +133,14 @@ def _id_number(job_id: str) -> int:
     return int(tail) if tail.isdigit() else 0
 
 
+class JobFailed(RuntimeError):
+    """The work ended and nothing came of it. What it says about each part is kept beside the reason."""
+
+    def __init__(self, reason: str, output: dict[str, Any], notes: list[str]) -> None:
+        super().__init__(reason)
+        self.output, self.notes = output, notes
+
+
 class JobStore:
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -256,6 +264,8 @@ class JobStore:
             else:
                 job.state = "failed"
                 job.error = _readable(exc)
+                if isinstance(exc, JobFailed):
+                    job.output, job.notes = exc.output, exc.notes
         finally:
             if job.ticket is not None:
                 HEAVY_JOBS.release(job.ticket)

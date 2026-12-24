@@ -24,17 +24,12 @@ _ALLOWED_EXTENSIONS = {
 
 def _configured_allowed_roots() -> tuple[Path, ...]:
     from backend_service.app import DATA_LOCATION, _load_settings
+    from backend_service.helpers.hf_cache_paths import model_directory_roots
 
     roots: list[Path] = [DATA_LOCATION.data_dir.resolve()]
-    settings = _load_settings()
-    for entry in settings.get("modelDirectories") or []:
-        if not bool(entry.get("enabled", True)):
-            continue
-        raw_path = str(entry.get("path") or "").strip()
-        if not raw_path:
-            continue
+    for _entry, folder in model_directory_roots(_load_settings().get("modelDirectories")):
         try:
-            roots.append(Path(os.path.expanduser(raw_path)).resolve())
+            roots.append(folder.resolve())
         except (OSError, RuntimeError):
             continue
 

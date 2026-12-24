@@ -181,8 +181,19 @@ export async function getBenchmarkProgress(): Promise<GenerationProgressSnapshot
 
 /** What the running conversion is doing (phase, files downloaded of total, bytes written). */
 export async function getConversionProgress(): Promise<GenerationProgressSnapshot> {
-  const result = await fetchJson<{ progress: GenerationProgressSnapshot }>("/api/models/convert/progress", 5000);
-  return result.progress;
+  return (await getConversionStatus()).progress;
+}
+
+/** What the last conversion was asked to do. It runs as long as it has neither a result nor an error. */
+export interface ConversionJob {
+  request: ConvertModelPayload;
+  conversion: ConvertModelResponse["conversion"] | null;
+  error: string | null;
+}
+
+/** The progress together with the job, for a window that did not start the conversion (MS-15). */
+export async function getConversionStatus(): Promise<{ progress: GenerationProgressSnapshot; job: ConversionJob | null }> {
+  return await fetchJson<{ progress: GenerationProgressSnapshot; job: ConversionJob | null }>("/api/models/convert/progress", 5000);
 }
 
 /** Ask the backend to stop the benchmark in progress; the waiting run request then answers ``cancelled: true``. */

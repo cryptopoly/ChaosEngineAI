@@ -101,7 +101,7 @@ ANNOTATIONS: dict[str, dict[str, Any]] = {
     "storyboard_render": _ann("Storyboard render"),
     "storyboard_captions": _ann("Storyboard captions", destructive=True),
     "storyboard_export_otio": _ann("Export timeline (OTIO)", idempotent=True),
-    "music_library": _ann("Music library", destructive=True),
+    "music_library": _ann("Music and Audio Library", destructive=True),
     "list_cloned_voices": _ann("List cloned voices", read_only=True, idempotent=True),
     "speak_cloned": _ann("Speak in a cloned voice"),
 }

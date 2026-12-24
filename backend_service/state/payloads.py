@@ -33,6 +33,7 @@ from backend_service.helpers.system import (
     _describe_process,
     _get_disk_usage_for_models,
 )
+from backend_service.state.sessions import still_unsaved
 
 
 if TYPE_CHECKING:
@@ -294,6 +295,7 @@ def workspace(state: ChaosEngineState) -> dict[str, Any]:
         "libraryStatus": "ready" if state._library_scan_done.is_set() else "scanning",
         "settings": state._settings_payload(library),
         "chatSessions": _visible_sessions(state.chat_sessions),  # D0230: a lead thread is its project's
+        "chatsNotSaved": still_unsaved(state),
         "runtime": runtime,
         "server": server_status(state, runtime),
         "benchmarks": state.benchmark_runs,

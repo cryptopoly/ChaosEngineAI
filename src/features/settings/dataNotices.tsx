@@ -1,6 +1,6 @@
 /**
- * What the user should know about their own files (BC-05, BC-10): one that could not be read, a data folder that is
- * not there, old model copies a stopped move left, a very long chat list. Settings > Storage lists all of them; ``DataNoticesDialog`` shows the ones that
+ * What the user should know about their own files (BC-05, BC-10): one that could not be read, a data folder or a model
+ * folder that is not there, old model copies a stopped move left, a very long chat list. Settings > Storage lists all of them; ``DataNoticesDialog`` shows the ones that
  * hide data when the app opens.
  */
 
@@ -59,7 +59,14 @@ export function DataNoticeText({ notice }: { notice: DataNotice }) {
     case "missingFolder":
       return (
         <>
-          <p>{t("dataNotices.missingFolder", { defaultValue: "Your data folder cannot be reached, so the app opened the default folder instead. Your chats and settings are still in your own folder: connect its drive and restart the app. What you write until then stays in the default folder." })}</p>
+          <p>{t("dataNotices.missingFolder", { defaultValue: "Your data folder is not there or is empty, so the app opened the default folder instead. If it is on a drive or in a synced folder, connect the drive or let the sync finish, then restart the app: your chats and settings are back then. What you write until then stays in the default folder." })}</p>
+          <p className="mono-text">{notice.path}</p>
+        </>
+      );
+    case "missingModelFolder":
+      return (
+        <>
+          <p>{t("modelFolder.missing", { defaultValue: "Your model folder cannot be opened or is empty, so its models are not shown. If it is on a drive, connect the drive and restart the app: you do not have to download the models again. If the folder is gone, choose another one in Settings, under Storage." })}</p>
           <p className="mono-text">{notice.path}</p>
         </>
       );

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import secrets
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
@@ -10,6 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
 from backend_service.helpers import torch_status
+from backend_service.helpers.network import came_through_proxy, same_token
 from backend_service.mcp_bridge import access
 from backend_service.mcp_bridge.protocol import handle_message
 from backend_service.mcp_bridge.scopes import scope_error
@@ -26,15 +26,15 @@ class AgentAccessUpdate(BaseModel):
 
 
 def _bearer(request: Request) -> str:
-    header = request.headers.get("authorization", "").strip()
+    header = request.headers.get("authorization", "").strip(" \t")  # as app._extract_auth_token does
     if header.lower().startswith("bearer "):
-        return header[7:].strip()
-    return request.headers.get("x-chaosengine-token", "").strip()
+        return header[7:].strip(" \t")
+    return request.headers.get("x-chaosengine-token", "").strip(" \t")
 
 
 def _is_loopback(request: Request) -> bool:
     host = request.client.host if request.client else ""
-    return host in ("127.0.0.1", "::1", "localhost") or host.startswith("::ffff:127.")
+    return (host in ("127.0.0.1", "::1", "localhost") or host.startswith("::ffff:127.")) and not came_through_proxy(request)
 
 
 def _principal(request: Request) -> access.Principal | None:
@@ -43,7 +43,7 @@ def _principal(request: Request) -> access.Principal | None:
     if not provided:
         return None
     app_token = str(getattr(request.app.state, "chaosengine_api_token", "") or "")
-    if app_token and secrets.compare_digest(provided, app_token):
+    if app_token and same_token(provided, app_token):
         return access.Principal(access.ALL_SCOPES, "app")
     return access.principal_for(provided, _is_loopback(request))
 
@@ -52,6 +52,16 @@ def _authorized(request: Request) -> bool:
     principal = _principal(request)
     request.state.agent_principal = principal
     return principal is not None
+
+
+async def _answer(message: Any, request: Request) -> dict[str, Any] | None:
+    """``handle_message`` in a thread. The app has about 40 for all its requests and a ``wait_for_job`` keeps one for up
+    to a minute, so each wait gets a thread that is not counted: many at once held up every other request."""
+    import anyio
+
+    params = message.get("params") if isinstance(message, dict) else None
+    waits = isinstance(params, dict) and params.get("name") == "wait_for_job"
+    return await anyio.to_thread.run_sync(handle_message, message, request, limiter=anyio.CapacityLimiter(1) if waits else None)
 
 
 @router.post("/mcp")
@@ -65,13 +75,11 @@ async def mcp_endpoint(request: Request) -> Response:
         )
     try:
         payload = await request.json()
-    except ValueError:
+    except (ValueError, RecursionError):  # the second: brackets nested thousands deep
         return JSONResponse(
             status_code=400,
             content={"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error."}},
         )
-    import anyio
-
     from backend_service.mcp_bridge import progress
 
     token = progress.token_of(payload)
@@ -81,9 +89,9 @@ async def mcp_endpoint(request: Request) -> Response:
         return StreamingResponse(progress.stream(handle_message, payload, request, token), media_type="text/event-stream",
                                  headers={"Cache-Control": "no-cache"})
     if isinstance(payload, list):
-        responses = [r for r in [await anyio.to_thread.run_sync(handle_message, m, request) for m in payload] if r]
+        responses = [r for r in [await _answer(m, request) for m in payload] if r]
         return JSONResponse(responses) if responses else Response(status_code=202)
-    response = await anyio.to_thread.run_sync(handle_message, payload, request)
+    response = await _answer(payload, request)
     return JSONResponse(response) if response is not None else Response(status_code=202)
 
 
@@ -139,6 +147,8 @@ def download_output_file(request: Request, path: str) -> FileResponse:
     _require_agent(request)
     from backend_service.mcp_bridge.files import fetchable
 
+    if "\0" in path:  # no system has such a path, and only some of them say so
+        raise HTTPException(status_code=400, detail="That is not a file path.")
     real = fetchable(path)
     if real is None:
         raise HTTPException(status_code=404, detail="Not an output file of this app.")

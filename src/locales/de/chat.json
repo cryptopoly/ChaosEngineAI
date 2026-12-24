@@ -57,13 +57,17 @@
     "polls": "{count, plural, one {# Prüfung} other {# Prüfungen}}"
   },
   "attachments": {
-    "unsupported": "{name} ist keine Datei, die dieser Chat lesen kann.",
     "pictureOrDocument": "Bild oder Dokument anhängen",
     "documentOnly": "Dokument anhängen (dieses Modell kann keine Bilder sehen)",
     "noVision": "{name} ist ein Bild, und dieses Modell kann keine Bilder sehen. Hänge ein Dokument an oder lade ein Modell mit Bildverständnis.",
     "tooLarge": "{name} ist zu groß: Ein Bild darf bis zu {picture} MB und ein Dokument bis zu {document} MB groß sein.",
     "unreadable": "{name} konnte nicht gelesen werden. Lege die Datei erneut ab oder nutze die Büroklammer.",
     "noThread": "Ein neuer Thread konnte nicht gestartet werden. Deine Dateien bleiben erhalten und werden an den nächsten Thread angehängt, den du öffnest."
+  },
+  "composerRefusal": {
+    "noText": "Schreibe zuerst eine Nachricht",
+    "damaged": "{name} lässt sich nicht als Bild öffnen. Die Datei ist beschädigt oder kein Bild.",
+    "unsupported": "{name} ist keine Datei, die dieser Chat lesen kann. Er nimmt PDF, Textdateien (TXT, MD, CSV, JSON, HTML), Programmcode und mit einem Modell mit Bildverständnis auch Bilder ({pictures}). Speichere andere Dokumente zuerst als PDF."
   },
   "header": {
     "expandChatList": "Chat-Liste ausklappen",
@@ -240,6 +244,21 @@
       "fork": null,
       "upload": null
     }
+  },
+  "chatContent": {
+    "noText": "{name} wurde nicht angehängt: Die Datei enthält keinen Text, den das Modell lesen könnte. Sie ist leer oder ein Scan (Bilder der Seiten).",
+    "badPicture": "Die Nachricht wurde nicht gesendet, weil ein angehängtes Bild nicht verwendet werden kann. Es muss ein PNG-, JPEG-, WebP-, GIF- oder BMP-Bild von höchstens 10 MB sein.",
+    "picture": "Bild {n}",
+    "pictureLarge": "Bild {n} groß anzeigen",
+    "pictureUnseen": "{count, plural, one {Das Modell sieht dieses Bild nicht mehr. Hänge es erneut an, um dazu zu fragen.} other {Das Modell sieht diese Bilder nicht mehr. Hänge sie erneut an, um dazu zu fragen.}}",
+    "leftOut": "{count, plural, one {Der Kontext ist voll, daher hat das Modell 1 frühere Nachricht nicht bekommen. Ein größerer Kontext oder ein neuer Chat hilft.} other {Der Kontext ist voll, daher hat das Modell {total} frühere Nachrichten nicht bekommen. Ein größerer Kontext oder ein neuer Chat hilft.}}",
+    "leftOutPictures": "{count, plural, one {Das Modell hat 1 früheres Bild nicht bekommen: Es passt nicht in den Kontext, oder dieses Modell kann keine Bilder sehen.} other {Das Modell hat {total} frühere Bilder nicht bekommen: Sie passen nicht in den Kontext, oder dieses Modell kann keine Bilder sehen.}}",
+    "documentsCut": "Die Dokumente passen nicht ganz in den Kontext, daher hat das Modell nur einen Teil davon bekommen. Ein größerer Kontext hilft.",
+    "documentsNamed": "Für den Text der Dokumente war kein Platz, daher hat das Modell nur ihre Namen bekommen. Ein größerer Kontext hilft.",
+    "longerThanContext": "Das war länger als der geladene Kontext ({used} von {total} Tokens). Es braucht mehr Speicher als geplant, und der Antwort können Teile fehlen. Ein größerer Kontext hilft.",
+    "cutAtLimit": "Am Limit von {total} Tokens abgeschnitten. Erhöhe „Max. Tokens“ für längere Antworten.",
+    "cutThinking": "Keine Antwort: Das Denken hat das Limit von {total} Tokens aufgebraucht. Erhöhe „Max. Tokens“ oder schalte „Denken“ aus.",
+    "cutContextFull": "Abgeschnitten: Der Kontext von {total} Tokens ist voll. Ein größerer Kontext oder ein neuer Chat hilft."
   },
   "htmlChallenge": {
     "titlePlaceholder": "Challenge-Titel",
@@ -430,7 +449,7 @@
     "addModel": "Modell hinzufügen",
     "queued": "{count}/4 in Warteschlange",
     "duplicateNote": "Dasselbe Modell in mehreren Slots ausgewählt; nützlich für Runtime-Profil-A/B-Tests.",
-    "promptPlaceholder": "Prompt zum Vergleichen eingeben...",
+    "promptPlaceholder": "Prompt zum Vergleichen eingeben… (Enter zum Vergleichen, Shift+Enter für neue Zeile)",
     "cancel": "Abbrechen",
     "compareButton": "Vergleichen",
     "loading": "Wird geladen...",
@@ -498,6 +517,9 @@
     "copied": "Kopiert",
     "copyCode": "Code kopieren",
     "copy": "Kopieren"
+  },
+  "replyPicture": {
+    "load": "Bild von {host} laden"
   },
   "busy": {
     "slowerTitle": "Rechner ist ausgelastet",

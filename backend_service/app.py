@@ -39,11 +39,13 @@ ensure_ca_bundle()
 from collections.abc import Collection  # noqa: E402
 from urllib.parse import urlsplit  # noqa: E402
 
+import psutil  # noqa: E402
 from fastapi import FastAPI, Request  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from starlette.responses import JSONResponse  # noqa: E402
 
 from backend_service.hf_resume_script import HF_RESUME_PATCH
+from backend_service.unexpected_errors import AnswerUnexpectedErrors
 from backend_service.routes import register_routes
 from backend_service.state import ChaosEngineState
 from backend_service.state.downloads import stop_downloads
@@ -73,6 +75,7 @@ from backend_service.helpers.settings import (
     _load_settings as _load_settings_impl,
     _save_settings as _save_settings_impl,
 )
+from backend_service.helpers.network import behind_proxy, same_token
 from backend_service.helpers.cache import (
     compute_cache_preview as compute_cache_preview_impl,
 )
@@ -387,10 +390,11 @@ def _is_from_another_website(request: Request, allowed_origins: Collection[str])
 
 
 def _extract_auth_token(request: Request) -> str:
-    authorization = request.headers.get("authorization", "").strip()
+    # Only the spaces HTTP allows around a value: strip() also takes the last byte of an "à" for one.
+    authorization = request.headers.get("authorization", "").strip(" \t")
     if authorization.lower().startswith("bearer "):
-        return authorization[7:].strip()
-    return request.headers.get("x-chaosengine-token", "").strip()
+        return authorization[7:].strip(" \t")
+    return request.headers.get("x-chaosengine-token", "").strip(" \t")
 
 
 # Functions that remain in app.py because they couple tightly to module-level
@@ -433,6 +437,7 @@ def create_app(
 ) -> FastAPI:
     app = FastAPI(title="ChaosEngineAI Sidecar", version="0.2.0", lifespan=_lifespan)
     allowed_origins = _allowed_cors_origins()
+    app.add_middleware(AnswerUnexpectedErrors)  # before CORSMiddleware, so that the page can read the answer
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins,
@@ -548,7 +553,7 @@ def create_app(
 
         provided_token = _extract_auth_token(request)
         expected_token = str(app.state.chaosengine_api_token)
-        if not provided_token or not secrets.compare_digest(provided_token, expected_token):
+        if not provided_token or not same_token(provided_token, expected_token):
             # FU-195: this middleware sits outside CORSMiddleware, so without these headers the app's window
             # (another origin) saw a network error instead of the 401 and never re-read the token.
             origin = request.headers.get("origin", "").strip()
@@ -563,8 +568,8 @@ def create_app(
         return await call_next(request)
 
     # D0159: with remote access on the backend binds every interface and LAN clients ask by the machine's own
-    # address or name, so only the loopback-only bind checks the Host.
-    app.state.chaosengine_check_host = _is_loopback_host(DEFAULT_HOST)
+    # address or name, so only the loopback-only bind checks the Host. A web server in front asks by its site's name.
+    app.state.chaosengine_check_host = _is_loopback_host(DEFAULT_HOST) and not behind_proxy()
 
     @app.middleware("http")
     async def require_loopback_host(request: Request, call_next):
@@ -628,9 +633,12 @@ def _watch_parent_and_exit():
 
     Platform semantics:
       - Unix (macOS / Linux): the backend was started inside its own
-        session via setsid() in Tauri's pre_exec hook, so all our
+        session (setsid() in Tauri's pre_exec hook, start_new_session
+        in ``chaosengine-cli serve``), so all our
         descendants share our process group. killpg signals the whole
-        tree atomically. We send SIGTERM then SIGKILL 300ms later as a
+        tree atomically. Started any other way we share the group of
+        whoever started us, so then only our own descendants are ended
+        (AA-10). We send SIGTERM then SIGKILL 300ms later as a
         belt-and-braces — SIGTERM gives llama-server a chance to flush
         caches / release GPU handles cleanly, SIGKILL catches anything
         that was ignoring SIGTERM.
@@ -655,7 +663,16 @@ def _watch_parent_and_exit():
             current_ppid = os.getppid()
             if current_ppid != initial_ppid or current_ppid == 1:
                 try:
-                    if hasattr(os, "killpg"):
+                    if hasattr(os, "killpg") and os.getpgrp() != os.getpid():
+                        children = psutil.Process().children(recursive=True)
+                        for end in (psutil.Process.terminate, psutil.Process.kill):
+                            for child in children:
+                                try:
+                                    end(child)
+                                except psutil.Error:
+                                    pass  # gone already
+                            time.sleep(0.3)
+                    elif hasattr(os, "killpg"):
                         # Unix: SIGTERM the whole process group, give
                         # llama-server a moment to release GPU VRAM,
                         # then SIGKILL as backup. killpg(pgrp, SIGKILL)
@@ -694,12 +711,14 @@ def _apply_bind_host(host: str) -> None:
     os.environ["CHAOSENGINE_HOST"] = host
     module = importlib.import_module("backend_service.app")
     module.DEFAULT_HOST = host
-    module.app.state.chaosengine_check_host = _is_loopback_host(host)
+    module.app.state.chaosengine_check_host = _is_loopback_host(host) and not behind_proxy()
 
 
 def main() -> None:
     import argparse
-    import uvicorn
+    import importlib
+
+    from backend_service.serving import serve
 
     # CLI args take precedence over env vars which take precedence over
     # the hardcoded DEFAULT_*. Honoring CHAOSENGINE_PORT lines up with
@@ -728,12 +747,8 @@ def main() -> None:
 
     attach_kill_on_close_job()
 
-    uvicorn.run(
-        "backend_service.app:app",
-        host=args.host,
-        port=args.port,
-        reload=False,
-    )
+    # Not this module's own ``app``: under ``python -m`` that is a second one, see _apply_bind_host.
+    serve(importlib.import_module("backend_service.app").app, args.host, args.port)
 
 
 if __name__ == "__main__":

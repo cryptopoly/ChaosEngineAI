@@ -46,6 +46,19 @@ from backend_service.inference.jsonrpc import JsonRpcProcess
 from backend_service.model_resolution import resolve_dflash_target_ref
 
 
+def _pictures_in_order(
+    history: list[dict[str, Any]], images: list[str] | None
+) -> tuple[list[dict[str, Any]], list[str] | None]:
+    """The worker takes one list of pictures: those of earlier turns go first, and each of these turns says how many
+    are its own (``pictures``)."""
+    earlier = [image for message in history for image in message.get("images") or ()]
+    if not earlier:
+        return history, images
+    turns = [{**{key: value for key, value in message.items() if key != "images"}, "pictures": len(message["images"])}
+             if message.get("images") else message for message in history]
+    return turns, [*earlier, *(images or ())]
+
+
 class MLXWorkerEngine(BaseInferenceEngine):
     engine_name = "mlx"
     engine_label = "MLX"
@@ -290,6 +303,7 @@ class MLXWorkerEngine(BaseInferenceEngine):
                 "Please load the model again."
             )
 
+        history, images = _pictures_in_order(history, images)
         started_at = time.perf_counter()
         payload: dict[str, Any] = {
             "op": "generate",
@@ -370,6 +384,7 @@ class MLXWorkerEngine(BaseInferenceEngine):
                 "Please load the model again."
             )
 
+        history, images = _pictures_in_order(history, images)
         payload: dict[str, Any] = {
             "op": "stream_generate",
             "prompt": prompt,

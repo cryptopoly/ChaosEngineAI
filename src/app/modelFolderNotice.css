@@ -1,0 +1,9 @@
+/* The notice about a missing model folder stands above a Models page. The frame lays its content out in a row, so without
+   this the notice became a column beside the list. */
+.workspace-content-frame:has(> .model-folder-notice) {
+  flex-direction: column;
+  gap: var(--app-gap);
+}
+.workspace-content-frame:has(> .model-folder-notice) > * {
+  flex: none;
+}

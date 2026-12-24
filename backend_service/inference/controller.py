@@ -418,16 +418,16 @@ class RuntimeController:
     def _expire_orphan_records(self) -> None:
         stale_processes.expire_orphan_records(self)
 
+    @staticmethod
+    def _is_named(info: LoadedModelInfo, model_ref: str) -> bool:
+        """Whether a client that says ``model_ref`` means ``info``. Upper and lower case count as the same, and so does a
+        name with the tag ``:latest`` (AA-03)."""
+        wanted = model_ref.strip().casefold()
+        names = {str(name).casefold() for name in (info.ref, info.runtimeTarget, info.path, info.name) if name}
+        return bool({wanted, wanted.removesuffix(":latest")} & names)
+
     def _matches_active(self, model_ref: str) -> bool:
-        if self.loaded_model is None:
-            return False
-        candidates = {
-            self.loaded_model.ref,
-            self.loaded_model.runtimeTarget,
-            self.loaded_model.path,
-            self.loaded_model.name,
-        }
-        return model_ref in {c for c in candidates if c}
+        return self.loaded_model is not None and self._is_named(self.loaded_model, model_ref)
 
     def get_engine_for_request(
         self, model_ref: str | None
@@ -448,9 +448,16 @@ class RuntimeController:
             return self.engine, self.loaded_model
         with self._pool_lock:
             for _, (eng, info) in reversed(list(self._warm_pool.items())):
-                if model_ref in {info.ref, info.runtimeTarget, info.path, info.name}:
+                if self._is_named(info, model_ref):
                     return eng, info
         return self.engine, self.loaded_model
+
+    def _answering_model(self, engine: BaseInferenceEngine | None) -> LoadedModelInfo:
+        """The model a request to ``engine`` is answered by: a warm one, or else the active one."""
+        if engine is None or engine is self.engine:
+            return self.loaded_model
+        with self._pool_lock:
+            return next((info for warm, info in self._warm_pool.values() if warm is engine), self.loaded_model)
 
     def unload_warm_model_by_ref(self, ref: str) -> bool:
         """Pop a single entry from the warm pool and unload it. No-op if not found.
@@ -462,7 +469,7 @@ class RuntimeController:
         with self._pool_lock:
             match_key: str | None = None
             for key, (_, info) in reversed(list(self._warm_pool.items())):
-                if ref in {info.ref, info.runtimeTarget, info.path, info.name}:
+                if self._is_named(info, ref):
                     match_key = key
                     break
             if match_key is None:
@@ -1026,14 +1033,16 @@ class RuntimeController:
         samplers: dict[str, Any] | None = None,
         reasoning_effort: str | None = None,
         json_schema: dict[str, Any] | None = None,
+        tool_choice: str | None = None,
     ) -> GenerationResult:
         if self.loaded_model is None:
             raise RuntimeError("Load a model before sending prompts.")
 
         target_engine = engine or self.engine
+        answering = self._answering_model(engine)
         guard = guard_chat_request(
-            engine=self.loaded_model.engine,
-            vision_enabled=self.loaded_model.visionEnabled,
+            engine=answering.engine,
+            vision_enabled=answering.visionEnabled,
             images=images,
             samplers=samplers,
             json_schema=json_schema,
@@ -1051,6 +1060,7 @@ class RuntimeController:
             samplers=guard.samplers,
             reasoning_effort=reasoning_effort,
             json_schema=guard.jsonSchema,
+            **({"tool_choice": tool_choice} if tool_choice and guard.tools else {}),  # llama.cpp only
         )
         if result.runtimeNote is None:
             result.runtimeNote = self.runtime_note
@@ -1059,7 +1069,7 @@ class RuntimeController:
             guard.jsonSchema
             and not result.text.strip()
             and not result.tool_calls
-            and self.loaded_model.engine == "llama.cpp"
+            and answering.engine == "llama.cpp"
         ):
             # A reasoning model under a JSON grammar can answer with nothing at all; ask for the
             # JSON in words instead and say so.
@@ -1109,14 +1119,16 @@ class RuntimeController:
         samplers: dict[str, Any] | None = None,
         reasoning_effort: str | None = None,
         json_schema: dict[str, Any] | None = None,
+        tool_choice: str | None = None,
     ) -> Iterator[StreamChunk]:
         if self.loaded_model is None:
             raise RuntimeError("Load a model before sending prompts.")
 
         target_engine = engine or self.engine
+        answering = self._answering_model(engine)
         guard = guard_chat_request(
-            engine=self.loaded_model.engine,
-            vision_enabled=self.loaded_model.visionEnabled,
+            engine=answering.engine,
+            vision_enabled=answering.visionEnabled,
             images=images,
             samplers=samplers,
             json_schema=json_schema,
@@ -1136,6 +1148,7 @@ class RuntimeController:
             samplers=guard.samplers,
             reasoning_effort=reasoning_effort,
             json_schema=guard.jsonSchema,
+            **({"tool_choice": tool_choice} if tool_choice and guard.tools else {}),  # llama.cpp only
         ):
             saw_text = saw_text or bool(chunk.text)
             saw_reasoning = saw_reasoning or bool(chunk.reasoning)
@@ -1144,7 +1157,7 @@ class RuntimeController:
                 if (
                     not saw_text
                     and guard.jsonSchema
-                    and self.loaded_model.engine == "llama.cpp"
+                    and answering.engine == "llama.cpp"
                 ):
                     retry = target_engine.generate(
                         prompt=prompt,

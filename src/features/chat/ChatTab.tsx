@@ -1,5 +1,5 @@
 import type { Ref } from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
 import type { ChatMessage, ChatSession, ChatThinkingMode, ModelCapabilities, ModelLoadingState, LaunchPreferences, SystemStats, WarmModel } from "../../types";
@@ -51,7 +51,7 @@ import type { LoadModelRequest } from "./turnPayload";
 const NARROW_CHAT_QUERY = "(max-width: 1180px)";
 /** How long a deleted thread can be brought back before it is deleted for good (CHAT-2). */
 const DELETE_UNDO_MS = 8000;
-/** After Undo: its button goes with the notice, and the keyboard goes on from here. */
+/** The keyboard goes on from here after New thread, a chat opened, Retry and Undo, whose buttons go or stay behind. */
 const focusComposer = () => document.querySelector<HTMLTextAreaElement>(".composer textarea")?.focus();
 
 function useNarrowChat(): boolean {
@@ -224,6 +224,19 @@ export function ChatTab({
   const { t } = useTranslation("chat");
   const narrow = useNarrowChat();
   const [threadDrawerOpen, setThreadDrawerOpen] = useState(false);
+  // After the render: a drawer that closes gives the focus back to its button first.
+  const [composerAsked, askForComposer] = useReducer((count: number) => count + 1, 0);
+  useEffect(() => {
+    if (composerAsked > 0) focusComposer();
+  }, [composerAsked]);
+  const openChat = (id: string) => {
+    onSetActiveChatId(id);
+    askForComposer();
+  };
+  const startThread = () => {
+    void onCreateSession();
+    askForComposer();
+  };
   useEffect(() => {
     if (!narrow) setThreadDrawerOpen(false);
   }, [narrow]);
@@ -418,8 +431,8 @@ export function ChatTab({
       {showSidebar ? (
         <ChatSidebar
           {...threadListProps}
-          onSetActiveChatId={onSetActiveChatId}
-          onCreateSession={onCreateSession}
+          onSetActiveChatId={openChat}
+          onCreateSession={startThread}
           onToggleCollapsed={toggleSidebar}
         />
       ) : null}
@@ -434,7 +447,7 @@ export function ChatTab({
             type="button"
             onClick={() => {
               setThreadDrawerOpen(false);
-              void onCreateSession();
+              startThread();
             }}
           >
             {t("sidebar.newThread", { defaultValue: "New thread" })}
@@ -442,7 +455,7 @@ export function ChatTab({
           <ChatThreadList
             {...threadListProps}
             onSetActiveChatId={(id) => {
-              onSetActiveChatId(id);
+              openChat(id);
               setThreadDrawerOpen(false);
             }}
           />
@@ -483,7 +496,10 @@ export function ChatTab({
           busy={busy}
           onChatFileDrop={(files) => attachRef.current?.(files)}
           onCopyMessage={onCopyMessage}
-          onRetryMessage={onRetryMessage}
+          onRetryMessage={(index) => {
+            focusComposer(); // first: the question before a Retry gives the focus back to where it was
+            onRetryMessage(index);
+          }}
           onDeleteMessage={(index) => void deleteMessage(index)}
           onForkAtMessage={onForkAtMessage}
           warmModels={warmModels}

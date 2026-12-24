@@ -30,7 +30,7 @@ export function providersPayload(draft: SettingsDraft): ProviderPatch[] {
  */
 export function mergeSavedSettings(current: SettingsDraft, saved: SettingsDraft, patch: UpdateSettingsPayload): SettingsDraft {
   const next: SettingsDraft = { ...current };
-  if (patch.modelDirectories !== undefined) next.modelDirectories = saved.modelDirectories;
+  if (patch.modelDirectories !== undefined || patch.modelDirectoryChange !== undefined) next.modelDirectories = saved.modelDirectories;
   if (patch.dataDirectory !== undefined) next.dataDirectory = saved.dataDirectory;
   if (patch.imageOutputsDirectory !== undefined) next.imageOutputsDirectory = saved.imageOutputsDirectory;
   if (patch.videoOutputsDirectory !== undefined) next.videoOutputsDirectory = saved.videoOutputsDirectory;
@@ -62,6 +62,7 @@ export function mergeSavedSettings(current: SettingsDraft, saved: SettingsDraft,
 /** ``current`` with the fields in ``patch`` put back to their last saved values (a refused list change). */
 export function revertSettings(current: SettingsDraft, saved: SettingsDraft, patch: UpdateSettingsPayload): SettingsDraft {
   const next: SettingsDraft = { ...current };
+  if (patch.modelDirectoryChange !== undefined) next.modelDirectories = saved.modelDirectories;
   for (const key of Object.keys(patch) as (keyof UpdateSettingsPayload)[]) {
     if (key in saved && key !== "huggingFaceToken" && key !== "remoteProviders") {
       (next as Record<string, unknown>)[key] = (saved as Record<string, unknown>)[key];

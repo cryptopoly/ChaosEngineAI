@@ -94,6 +94,7 @@ class NativeToolAndPictureTests(_Base):
                          [calls["tool_calls"][1]["id"], calls["tool_calls"][0]["id"]])
 
     def test_pictures_reach_the_model(self):
+        self.runtime.loaded_model.visionEnabled = True
         for path, body in (
             ("/api/chat", {"messages": [{"role": "user", "content": "What is this?", "images": ["aGk="]}]}),
             ("/api/generate", {"prompt": "What is this?", "images": ["aGk="]}),

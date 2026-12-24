@@ -57,13 +57,17 @@
     "polls": "{count, plural, one {# verificação} other {# verificações}}"
   },
   "attachments": {
-    "unsupported": "{name} não é um arquivo que este chat consiga ler.",
     "pictureOrDocument": "Anexar uma imagem ou um documento",
     "documentOnly": "Anexar um documento (este modelo não vê imagens)",
     "noVision": "{name} é uma imagem, e este modelo não vê imagens. Anexe um documento ou carregue um modelo com visão.",
     "tooLarge": "{name} é grande demais: uma imagem pode ter até {picture} MB e um documento até {document} MB.",
     "unreadable": "Não foi possível ler {name}. Solte-o novamente ou use o clipe.",
     "noThread": "Não foi possível iniciar uma nova thread. Seus arquivos foram mantidos e serão anexados à próxima thread que você abrir."
+  },
+  "composerRefusal": {
+    "noText": "Escreva uma mensagem primeiro",
+    "damaged": "Não é possível abrir {name} como imagem. O arquivo está danificado ou não é uma imagem.",
+    "unsupported": "{name} não é um arquivo que este chat consiga ler. Ele aceita PDF, arquivos de texto (TXT, MD, CSV, JSON, HTML), código de programa e, com um modelo com visão, imagens ({pictures}). Salve antes os outros documentos como PDF."
   },
   "header": {
     "expandChatList": "Expandir a lista de chats",
@@ -240,6 +244,21 @@
       "fork": null,
       "upload": null
     }
+  },
+  "chatContent": {
+    "noText": "{name} não foi anexado: não tem texto que o modelo consiga ler. Está vazio ou é uma digitalização (imagens das páginas).",
+    "badPicture": "A mensagem não foi enviada porque uma imagem anexada não pode ser usada. Ela precisa ser PNG, JPEG, WebP, GIF ou BMP, com no máximo 10 MB.",
+    "picture": "Imagem {n}",
+    "pictureLarge": "Ver a imagem {n} em tamanho grande",
+    "pictureUnseen": "{count, plural, one {O modelo não vê mais esta imagem. Anexe-a de novo para perguntar sobre ela.} other {O modelo não vê mais estas imagens. Anexe-as de novo para perguntar sobre elas.}}",
+    "leftOut": "{count, plural, one {O contexto está cheio e o modelo não recebeu 1 mensagem anterior. Um contexto maior ou um chat novo ajuda.} other {O contexto está cheio e o modelo não recebeu {total} mensagens anteriores. Um contexto maior ou um chat novo ajuda.}}",
+    "leftOutPictures": "{count, plural, one {O modelo não recebeu 1 imagem anterior: ela não cabe no contexto, ou este modelo não vê imagens.} other {O modelo não recebeu {total} imagens anteriores: elas não cabem no contexto, ou este modelo não vê imagens.}}",
+    "documentsCut": "Os documentos não cabem inteiros no contexto, e o modelo só recebeu uma parte. Um contexto maior ajuda.",
+    "documentsNamed": "Não havia espaço para o texto dos documentos, e o modelo só recebeu os nomes deles. Um contexto maior ajuda.",
+    "longerThanContext": "Isto era maior que o contexto carregado ({used} de {total} tokens). Usa mais memória que o previsto, e a resposta pode omitir partes. Um contexto maior ajuda.",
+    "cutAtLimit": "Cortada no limite de {total} tokens. Aumente “Tokens máx.” para respostas mais longas.",
+    "cutThinking": "Sem resposta: o raciocínio usou todo o limite de {total} tokens. Aumente “Tokens máx.” ou desative o raciocínio.",
+    "cutContextFull": "Cortada: o contexto de {total} tokens está cheio. Um contexto maior ou um chat novo ajuda."
   },
   "htmlChallenge": {
     "titlePlaceholder": "Título do desafio",
@@ -430,7 +449,7 @@
     "addModel": "Adicionar modelo",
     "queued": "{count}/4 na fila",
     "duplicateNote": "Mesmo modelo selecionado em vários slots; útil para testes A/B de perfil de runtime.",
-    "promptPlaceholder": "Digite um prompt para comparar...",
+    "promptPlaceholder": "Digite um prompt para comparar… (Enter para comparar, Shift+Enter para nova linha)",
     "cancel": "Cancelar",
     "compareButton": "Comparar",
     "loading": "Carregando...",
@@ -498,6 +517,9 @@
     "copied": "Copiado",
     "copyCode": "Copiar código",
     "copy": "Copiar"
+  },
+  "replyPicture": {
+    "load": "Carregar imagem de {host}"
   },
   "busy": {
     "slowerTitle": "A máquina está ocupada",

@@ -16,9 +16,10 @@ export function offlineReplyText(startupError: string | null, t: TFunction<"chat
 }
 
 /** A chat that only this window has, for a message sent while there was none. */
-export function offlineChat({ title, prompt, reply, model, thinkingMode, cacheLabel, launch }: {
+export function offlineChat({ title, prompt, images, reply, model, thinkingMode, cacheLabel, launch }: {
   title: string;
   prompt: string;
+  images: string[];
   reply: string;
   model: TurnModel | null;
   thinkingMode: ChatThinkingMode;
@@ -47,7 +48,7 @@ export function offlineChat({ title, prompt, reply, model, thinkingMode, cacheLa
     dflashDraftModel: null,
     treeBudget: launch.treeBudget,
     messages: [
-      { role: "user", text: prompt, metrics: null },
+      { role: "user", text: prompt, metrics: null, ...(images.length > 0 && { images }) },
       { role: "assistant", text: reply, metrics: null },
     ],
   };

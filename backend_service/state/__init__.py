@@ -62,7 +62,7 @@ from backend_service.helpers.persistence import (
     _save_library_cache,
     is_busy,
 )
-from backend_service.helpers.hf_cache_paths import model_directory_root
+from backend_service.helpers.hf_cache_paths import _hf_hub_cache_root, model_directory_root
 from backend_service.model_resolution import (
     infer_hf_repo_from_local_path,
     looks_like_repo_id,
@@ -171,6 +171,8 @@ class ChaosEngineState:
         self.runtime.events = self.model_events
         self.requests_served = 0
         self.active_requests = 0
+        # What was asked of the last conversion and how it ended, for a window opened while it runs (MS-15).
+        self.conversion_job: dict[str, Any] | None = None
         self._loading_state: dict[str, Any] | None = None
         self._downloads: dict[str, dict[str, Any]] = {}
         self._paused_downloads_read = False  # those of an earlier run, see ``downloads.download_status``
@@ -379,7 +381,26 @@ class ChaosEngineState:
             held = [item for item in cached if item.get("directoryPath") == root] if folder.get("enabled", True) else []
             away = bool(held) and not _folder_reachable(root)
             folder["awayModelCount"] = sum(not os.path.exists(str(item.get("path") or "")) for item in held) if away else 0
+        payload["modelFolderMissing"] = self.missing_model_folder()
         return payload
+
+    def missing_model_folder(self) -> str | None:
+        """The model folder chosen in Settings when this process uses it and it cannot be opened: a drive that is not
+        connected, or its empty mount point where models were found before (MS-04). Without models but with other files
+        it is there: the person deleted the models themselves."""
+        chosen = str(self.settings.get("hfCachePath") or "").strip()
+        hub = _hf_hub_cache_root()
+        if not chosen or Path(os.path.expanduser(chosen)) not in (hub, hub.parent):
+            return None
+        cached = (self._library_cache or (0.0, []))[1]
+        held = any(item.get("directoryPath") in (str(hub), str(hub.parent)) for item in cached)
+        try:
+            names = os.listdir(os.path.expanduser(chosen))
+        except OSError:
+            return chosen
+        if not held or _folder_reachable(str(hub)):
+            return None
+        return chosen if os.path.lexists(hub) or all(name.startswith(".") for name in names) else None
 
     def _system_snapshot(self) -> dict[str, Any]:
         try:
@@ -1003,8 +1024,9 @@ class ChaosEngineState:
     def delete_session(self, session_id: str) -> dict[str, Any]:
         return _sessions.delete_session(self, session_id)
 
-    def _retrieve_session_context(self, session_id: str, prompt: str, top_k: int = 5) -> tuple[str, list[dict[str, Any]]]:
-        return _docs.retrieve_session_context(self, session_id, prompt, top_k)
+    def _retrieve_session_context(self, session_id: str, prompt: str, top_k: int = 5,
+                                  most_tokens: int | None = None) -> tuple[str, list[dict[str, Any]]]:
+        return _docs.retrieve_session_context(self, session_id, prompt, top_k, most_tokens)
 
     def generate(self, request: GenerateRequest) -> dict[str, Any]:
         return _generation.generate(self, request)

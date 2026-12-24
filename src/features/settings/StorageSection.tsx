@@ -52,7 +52,7 @@ export function StorageSection({
   platform,
 }: StorageSectionProps) {
   const { t } = useTranslation("common");
-  const { notes, run } = useSaveNotes();
+  const { notes, run, clear } = useSaveNotes();
   // Every restart from this section asks first when work is running (SC-11). A path saved before a "no" stays saved:
   // both panels then say it waits for the restart and offer it again.
   const restart = () => void confirmRestart().then((yes) => { if (yes) onRestartServer(); });
@@ -176,6 +176,7 @@ export function StorageSection({
           busyAction={busyAction}
           onPickDirectory={onPickDirectory}
           platform={platform}
+          missing={storage?.notices.find((notice) => notice.kind === "missingModelFolder")}
         />
       </div>
       <Panel
@@ -205,7 +206,10 @@ export function StorageSection({
               placeholder={folderExample(platform, "AI_Models")}
               aria-label={t("settingsTab.modelDirectories.pathLabel", { defaultValue: "Folder path" })}
               value={newDirectoryPath}
-              onChange={(event) => onNewDirectoryPathChange(event.target.value)}
+              onChange={(event) => {
+                onNewDirectoryPathChange(event.target.value);
+                clear("modelDirectories");
+              }}
             />
             <button
               className="secondary-button"
@@ -213,6 +217,7 @@ export function StorageSection({
               onClick={async () => {
                 const picked = await onPickDirectory(newDirectoryPath);
                 if (picked) {
+                  clear("modelDirectories");
                   onNewDirectoryPathChange(picked);
                   if (!newDirectoryLabel.trim()) {
                     const leaf = picked.split(/[\\/]/).filter(Boolean).pop();
@@ -226,6 +231,7 @@ export function StorageSection({
             <button
               className="secondary-button"
               type="button"
+              disabled={notes.modelDirectories?.status === "saving"}
               onClick={() => {
                 const saving = onAddDirectory();
                 if (saving) void run("modelDirectories", () => saving);
@@ -240,7 +246,7 @@ export function StorageSection({
               <div className="list-row directory-row" key={directory.id}>
                 <div className="directory-row-info">
                   <strong>{directory.label}</strong>
-                  <p className="mono-text">{directory.path}</p>
+                  <p className="mono-text">{directory.realPath ?? directory.path}</p>
                 </div>
                 <div className="directory-row-actions">
                   <span className={`badge ${directory.exists ? "success" : "warning"}`}>
@@ -258,7 +264,7 @@ export function StorageSection({
                     className="secondary-button small-button"
                     type="button"
                     onClick={async () => {
-                      const picked = await onPickDirectory(directory.path);
+                      const picked = await onPickDirectory(directory.realPath ?? directory.path);
                       if (picked) void run(`dir:${directory.id}`, () => onUpdateDirectoryPath(directory.id, picked));
                     }}
                   >

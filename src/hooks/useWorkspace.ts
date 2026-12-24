@@ -1,5 +1,5 @@
 import i18next from "i18next";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   checkBackend,
   getWorkspace,
@@ -10,7 +10,7 @@ import { emptyWorkspace } from "../defaults";
 import { mergeBackendSessions } from "../utils";
 import type { TauriBackendInfo, WorkspaceData } from "../types";
 
-/** Words in the backend's notes about an outdated llama-server (llama_cpp_engine.py); such an error stays up. */
+/** Words in the backend's notes about an outdated llama-server (llama_cpp_engine.py). */
 export const LLAMA_SERVER_TOO_OLD = "needs a newer llama-server";
 
 function shouldKeepLocalOnlySession(session: WorkspaceData["chatSessions"][number]) {
@@ -30,18 +30,20 @@ export function useWorkspace() {
   const [loadingElapsedSeconds, setLoadingElapsedSeconds] = useState(0);
   const [backendOnline, setBackendOnline] = useState(false);
   const [tauriBackend, setTauriBackend] = useState<TauriBackendInfo | null>(null);
-  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [busyAction, setBusyActionState] = useState<string | null>(null);
   const busy = busyAction !== null;
 
   const [error, setErrorState] = useState<string | null>(null);
-  const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  function setError(msg: string | null) {
-    if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
-    setErrorState(msg);
-    const isSticky = !!msg && msg.includes(LLAMA_SERVER_TOO_OLD);
-    if (msg && !isSticky) {
-      errorTimerRef.current = setTimeout(() => setErrorState(null), 8000);
-    }
+  /** An error stands until it is dismissed, another page is opened or the next action begins: one that went by itself
+   * was gone before the person came back to the window (CHAT-15). `only` takes down that one text and no other. */
+  function setError(msg: string | null, only?: string) {
+    setErrorState((shown) => (only === undefined || shown === only ? msg : shown));
+  }
+
+  /** What the person started now takes down the error of what they did before. */
+  function setBusyAction(label: string | null) {
+    if (label !== null) setError(null);
+    setBusyActionState(label);
   }
 
   const [rebuildingLlama, setRebuildingLlama] = useState(false);

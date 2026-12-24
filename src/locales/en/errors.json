@@ -8,5 +8,13 @@
     "componentStack": "Component stack",
     "hint": "Frontend errors also appear in the webview console (right-click → Inspect Element in release builds, or run the app with npm run dev). Backend logs are visible under Settings > Diagnostics."
   },
+  "backend": {
+    "diskFull": "The disk is full, so this could not be saved. Free some space on it, then try again.",
+    "unexpected": "Something went wrong in the app. Try again. If it happens again, Settings > Diagnostics has the log with the reason.",
+    "folderRelative": "Enter the full path of the folder, or start it with ~.",
+    "folderFile": "This is a file, not a folder. Choose the folder the file is in.",
+    "folderListed": "This folder is in the list already, as {name}.",
+    "folderGone": "This folder is no longer in the list. Another window may have removed it."
+  },
   "musicModelsFailed": "The music models could not be loaded."
 }

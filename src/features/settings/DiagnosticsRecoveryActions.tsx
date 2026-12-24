@@ -21,6 +21,8 @@ import { GpuRuntimeAgain } from "./GpuRuntimeAgain";
 export interface DiagnosticsRecoveryActionsProps {
   /** ``snapshot.os``: decides which install button this host gets. */
   os: Record<string, unknown>;
+  /** False when the snapshot is sure that there is no NVIDIA card: then CUDA torch is not offered. */
+  nvidia: boolean;
   backendOnline: boolean;
   onRestartServer: () => void;
   busyAction: string | null;
@@ -30,6 +32,7 @@ export interface DiagnosticsRecoveryActionsProps {
 
 export function DiagnosticsRecoveryActions({
   os,
+  nvidia,
   backendOnline,
   onRestartServer,
   busyAction,
@@ -147,7 +150,7 @@ export function DiagnosticsRecoveryActions({
   const osSystem = String(os.system ?? "").toLowerCase();
   const osMachine = String(os.machine ?? "").toLowerCase();
   const isAppleSilicon = osSystem === "darwin" && (osMachine === "arm64" || osMachine === "aarch64");
-  const isCudaHost = osSystem === "windows" || osSystem === "linux";
+  const isCudaHost = nvidia && (osSystem === "windows" || osSystem === "linux");
   const pipOutput = t("panel.pipOutput", { defaultValue: "pip output" });
 
   return (

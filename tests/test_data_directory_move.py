@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import tempfile
 import unittest
@@ -406,6 +407,52 @@ class DataFolderChangeTests(unittest.TestCase):
         self.new.write_text("in the way")
         self.assertEqual(self._start_app().data_dir, self.old)
         self.assertEqual([(n["kind"], n["path"]) for n in self._notices()], [("missingFolder", str(self.new))])
+
+    def test_a_chosen_folder_that_is_gone_or_empty_is_told_and_not_made_again(self):
+        """MS-02: a drive that is not connected, its empty mount point, a sync that has not begun."""
+        self._change(self.new)
+        self._start_app()
+        _write(self.new / "chat-sessions.json", _chats("mine"))
+        away = self.home / "unplugged"
+        os.rename(self.new, away)
+        self.assertEqual(self._start_app().data_dir, self.old)
+        self.assertFalse(self.new.exists())
+        self.assertEqual([(n["kind"], n["path"]) for n in self._notices()], [("missingFolder", str(self.new))])
+        self.new.mkdir()
+        (self.new / "holiday.jpg").write_bytes(b"another program's")
+        self.assertEqual(self._start_app().data_dir, self.old)
+        self.assertEqual(os.listdir(self.new), ["holiday.jpg"])
+        self.assertEqual([n["kind"] for n in self._notices()], ["missingFolder"])
+        self.assertEqual(self._folder()["nextPath"], None)
+        # Another folder chosen meanwhile is the one the next start opens.
+        self._change(self.home / "third")
+        self.assertEqual(self._folder()["nextPath"], str(self.home / "third"))
+        self._change(self.new, keep=None)
+        self.assertEqual(self._start_app().data_dir, self.new)  # chosen again, so it is used, empty or not
+        shutil.rmtree(self.new)
+        os.rename(away, self.new)
+        self._start_app()
+        self.assertEqual(self._shown(), ["mine"])
+        self.assertEqual(self._notices(), [])
+
+    def test_a_first_start_and_a_folder_chosen_before_anything_was_saved_work(self):
+        shutil.rmtree(self.old)
+        self.assertEqual(self._start_app().data_dir, self.old)
+        self.assertEqual(self._notices(), [])
+        self._change(self.new)
+        self.assertEqual(self._start_app().data_dir, self.new)
+        # The start took the note of the move. The list of models is the first file the app writes by itself.
+        self.assertEqual(os.listdir(self.new), [])
+        _write(self.new / "library_cache.json", "{}")
+        self.assertEqual(self._start_app().data_dir, self.new)
+        self.assertEqual(self._notices(), [])
+
+    def test_the_desktop_shell_knows_a_data_folder_by_the_same_files(self):
+        """It reads the port and the key's settings before the backend runs."""
+        rust = (Path(__file__).resolve().parents[1] / "src-tauri/src/settings.rs").read_text(encoding="utf-8")
+        names = re.search(r"DATA_FOLDER_FILES: \[&str; \d+\] = \[(.*?)\];", rust, re.S).group(1)
+        self.assertEqual(re.findall(r'"([^"]+)"', names),
+                         [*data_folder._MOVED_FILES, "library_cache.json", data_folder._NOTE])
 
 
 if __name__ == "__main__":

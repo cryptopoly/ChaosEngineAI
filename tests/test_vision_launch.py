@@ -12,6 +12,7 @@ from backend_service.models import GenerateRequest
 from backend_service.state import ChaosEngineState
 from backend_service.state.generation import _desired_vision, _refuse_images_without_vision
 from tests.test_backend_service import FakeRuntime, fake_library, fake_system_snapshot, make_test_client
+from tests.test_chat_both_ways import PICTURE
 
 MODEL = {"modelRef": "google/gemma-4-E4B-it", "modelName": "Gemma", "source": "catalog", "backend": "mock"}
 
@@ -59,7 +60,7 @@ class VisionReloadTests(unittest.TestCase):
     def test_images_for_a_model_loaded_with_vision_off_are_refused(self):
         self._load()
         self.runtime.loaded_model.visionAvailable = True
-        response = self.client.post("/api/chat/generate", json={"prompt": "What is this?", "images": ["aGk="], "maxTokens": 8})
+        response = self.client.post("/api/chat/generate", json={"prompt": "What is this?", "images": [PICTURE], "maxTokens": 8})
         self.assertEqual(response.status_code, 409)
         self.assertIn("Vision on", response.json()["detail"])
 

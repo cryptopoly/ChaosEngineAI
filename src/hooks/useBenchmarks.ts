@@ -186,6 +186,7 @@ export function useBenchmarks(
   }
 
   async function handleDeleteBenchmark(runId: string) {
+    setError(null);
     try {
       const response = await deleteBenchmark(runId);
       setWorkspace((current) => ({ ...current, benchmarks: response.benchmarks }));

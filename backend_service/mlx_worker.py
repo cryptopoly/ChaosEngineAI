@@ -9,6 +9,7 @@ from queue import SimpleQueue
 from threading import Thread
 from typing import Any
 
+from backend_service.helpers.request_guards import ContextFull
 from backend_service.reasoning_split import (
     ThinkingTokenFilter,
     strip_thinking_tokens as _strip_thinking_tokens,
@@ -284,6 +285,7 @@ def serve() -> int:
                     "ok": False,
                     "error": str(exc),
                     "traceback": traceback.format_exc(limit=4),
+                    **({"excess": exc.excess} if isinstance(exc, ContextFull) else {}),
                 }
             )
         finally:

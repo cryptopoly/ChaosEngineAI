@@ -251,3 +251,14 @@ def host_hardware_class() -> HardwareClass:
     with _host_lock:
         _host_cache["value"] = (time.monotonic(), value)
     return value
+
+
+def run_memory_gb() -> float | None:
+    """All the memory a picture or clip run has here, in GB, for the Studios: a card's own, a Mac's, and without an NVIDIA
+    card the computer's (the total ``fit`` judges by). None when a card is there and its memory cannot be read."""
+    from backend_service.helpers.gpu import get_device_vram_total_gb, nvidia_gpu_present
+
+    card = get_device_vram_total_gb()
+    if card is not None or nvidia_gpu_present():
+        return card
+    return host_hardware_class().total_gb or None

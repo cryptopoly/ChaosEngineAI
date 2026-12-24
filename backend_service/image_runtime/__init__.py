@@ -132,12 +132,12 @@ WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 
 
 
-def _placeholder_device_memory_gb() -> float | None:
-    """Total GPU (or unified) memory without importing torch, for the status of a runtime not installed yet."""
+def _device_memory_gb() -> float | None:
+    """All the memory a run has here (``run_memory_gb``), without importing torch."""
     try:
-        from backend_service.helpers.gpu import get_device_vram_total_gb
+        from backend_service.helpers.hardware_class import run_memory_gb
 
-        return get_device_vram_total_gb()
+        return run_memory_gb()
     except Exception:  # noqa: BLE001 - best effort; the Studio falls back to its default
         return None
 
@@ -208,19 +208,13 @@ class DiffusersTextToImageEngine:
                 loadedModelRepo=self._loaded_repo,
                 # nvidia-smi / sysctl, no torch: without it the Studio's fit check assumed a 12 GB GPU and told a
                 # new user on a 24 GB card that FLUX would crash the backend.
-                deviceMemoryGb=_placeholder_device_memory_gb(),
+                deviceMemoryGb=_device_memory_gb(),
                 torchInstallWarning=_torch_install_warning(),
             )
 
         message = (
             "Real local generation is available. Download an image model locally to generate images."
         )
-        device_memory_gb: float | None = None
-        try:
-            from backend_service.helpers.gpu import get_device_vram_total_gb
-            device_memory_gb = get_device_vram_total_gb()
-        except Exception:
-            device_memory_gb = None
         return ImageRuntimeStatus(
             activeEngine="diffusers",
             realGenerationAvailable=True,
@@ -233,7 +227,7 @@ class DiffusersTextToImageEngine:
             pythonExecutable=_resolve_image_python(),
             message=message,
             loadedModelRepo=self._loaded_repo,
-            deviceMemoryGb=device_memory_gb,
+            deviceMemoryGb=_device_memory_gb(),
             torchInstallWarning=_torch_install_warning(),
         )
 

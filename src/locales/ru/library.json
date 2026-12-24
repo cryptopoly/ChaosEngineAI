@@ -49,7 +49,6 @@
       "downloadedDetail": "Скачано: {size}."
     },
     "action": {
-      "deleteModel": "Удалить модель",
       "unstarModel": "Убрать из избранного",
       "starModel": "Добавить в избранное"
     }

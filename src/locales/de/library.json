@@ -49,7 +49,6 @@
       "downloadedDetail": "{size} heruntergeladen."
     },
     "action": {
-      "deleteModel": "Modell löschen",
       "unstarModel": "Aus Favoriten entfernen",
       "starModel": "Als Favorit markieren"
     }

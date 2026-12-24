@@ -49,7 +49,6 @@
       "downloadedDetail": "已下载 {size}。"
     },
     "action": {
-      "deleteModel": "删除模型",
       "unstarModel": "从收藏中移除",
       "starModel": "添加到收藏"
     }

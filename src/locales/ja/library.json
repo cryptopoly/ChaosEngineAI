@@ -49,7 +49,6 @@
       "downloadedDetail": "{size} ダウンロード済み。"
     },
     "action": {
-      "deleteModel": "モデルを削除",
       "unstarModel": "お気に入りから削除",
       "starModel": "お気に入りに追加"
     }

@@ -49,7 +49,6 @@
       "downloadedDetail": "{size} 다운로드됨."
     },
     "action": {
-      "deleteModel": "모델 삭제",
       "unstarModel": "즐겨찾기에서 제거",
       "starModel": "즐겨찾기에 추가"
     }

@@ -388,10 +388,11 @@ def _is_from_another_website(request: Request, allowed_origins: Collection[str])
 
 
 def _extract_auth_token(request: Request) -> str:
-    authorization = request.headers.get("authorization", "").strip()
+    # Only the spaces HTTP allows around a value: strip() also takes the last byte of an "à" for one.
+    authorization = request.headers.get("authorization", "").strip(" \t")
     if authorization.lower().startswith("bearer "):
-        return authorization[7:].strip()
-    return request.headers.get("x-chaosengine-token", "").strip()
+        return authorization[7:].strip(" \t")
+    return request.headers.get("x-chaosengine-token", "").strip(" \t")
 
 
 # Functions that remain in app.py because they couple tightly to module-level

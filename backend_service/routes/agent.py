@@ -26,10 +26,10 @@ class AgentAccessUpdate(BaseModel):
 
 
 def _bearer(request: Request) -> str:
-    header = request.headers.get("authorization", "").strip()
+    header = request.headers.get("authorization", "").strip(" \t")  # as app._extract_auth_token does
     if header.lower().startswith("bearer "):
-        return header[7:].strip()
-    return request.headers.get("x-chaosengine-token", "").strip()
+        return header[7:].strip(" \t")
+    return request.headers.get("x-chaosengine-token", "").strip(" \t")
 
 
 def _is_loopback(request: Request) -> bool:
@@ -54,6 +54,16 @@ def _authorized(request: Request) -> bool:
     return principal is not None
 
 
+async def _answer(message: Any, request: Request) -> dict[str, Any] | None:
+    """``handle_message`` in a thread. The app has about 40 for all its requests and a ``wait_for_job`` keeps one for up
+    to a minute, so each wait gets a thread that is not counted: many at once held up every other request."""
+    import anyio
+
+    params = message.get("params") if isinstance(message, dict) else None
+    waits = isinstance(params, dict) and params.get("name") == "wait_for_job"
+    return await anyio.to_thread.run_sync(handle_message, message, request, limiter=anyio.CapacityLimiter(1) if waits else None)
+
+
 @router.post("/mcp")
 async def mcp_endpoint(request: Request) -> Response:
     # /mcp sits outside the /api/ auth middleware, so check here. While access is off, every call is
@@ -70,8 +80,6 @@ async def mcp_endpoint(request: Request) -> Response:
             status_code=400,
             content={"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error."}},
         )
-    import anyio
-
     from backend_service.mcp_bridge import progress
 
     token = progress.token_of(payload)
@@ -81,9 +89,9 @@ async def mcp_endpoint(request: Request) -> Response:
         return StreamingResponse(progress.stream(handle_message, payload, request, token), media_type="text/event-stream",
                                  headers={"Cache-Control": "no-cache"})
     if isinstance(payload, list):
-        responses = [r for r in [await anyio.to_thread.run_sync(handle_message, m, request) for m in payload] if r]
+        responses = [r for r in [await _answer(m, request) for m in payload] if r]
         return JSONResponse(responses) if responses else Response(status_code=202)
-    response = await anyio.to_thread.run_sync(handle_message, payload, request)
+    response = await _answer(payload, request)
     return JSONResponse(response) if response is not None else Response(status_code=202)
 
 

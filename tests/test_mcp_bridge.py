@@ -71,6 +71,60 @@ class McpBridgeTests(unittest.TestCase):
         for sent, code in (("schl\u00fcssel-\u20ac".encode(), 200), (b"schl?ssel-?", 401)):
             self.assertEqual(client.get("/v1/models", headers={"Authorization": b"Bearer " + sent}).status_code, code)
 
+    def test_an_own_key_may_end_in_a_byte_that_reads_as_a_space(self):
+        access.set_enabled(True)
+        for key in ("cl\u00e9-voil\u00e0", "token\u00c5"):
+            client = TestClient(create_app(api_token=key))
+            for headers in ({"Authorization": b"Bearer " + key.encode()}, {"X-ChaosEngine-Token": key.encode()}):
+                self.assertEqual(client.get("/v1/models", headers=headers).status_code, 200, (key, headers))
+                self.assertEqual(rpc(client, "ping", headers=headers).status_code, 200, (key, headers))
+
+    def test_waits_leave_the_threads_of_the_app_to_others(self):
+        """A wait takes up to a minute. As many as the app has threads held up every other request, the health check too."""
+        import asyncio
+        import threading
+
+        import anyio.to_thread
+        import httpx
+
+        from backend_service.mcp_bridge.jobs import STORE
+        from backend_service.routes import agent
+
+        access.set_enabled(True)
+        over, waiting = threading.Event(), threading.Event()
+        self.addCleanup(over.set)
+        job = STORE.submit("storyboard", "a stand-in", lambda: (over.wait(60) and {} or {}, []))
+        real = agent.handle_message
+
+        def handle(message, request):
+            if message["method"] == "tools/call":
+                waiting.set()
+            return real(message, request)
+
+        async def ask() -> None:
+            anyio.to_thread.current_default_thread_limiter().total_tokens = 1
+            transport = httpx.ASGITransport(self.client.app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1", headers=self.auth(), timeout=60) as client:
+                wait = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                        "params": {"name": "wait_for_job", "arguments": {"job_id": job.id, "timeout_seconds": 60}}}
+                for body in (wait, [wait]):
+                    waiting.clear()
+                    asked = asyncio.create_task(client.post("/mcp", json=body))
+                    while not waiting.is_set():
+                        await asyncio.sleep(0.01)
+                    ping = client.post("/mcp", json={"jsonrpc": "2.0", "id": 2, "method": "ping"})
+                    self.assertEqual((await asyncio.wait_for(ping, 20)).json()["result"], {})
+                    self.assertEqual((await asyncio.wait_for(client.get("/api/health"), 20)).status_code, 200)
+                    self.assertFalse(asked.done())
+                    waits.append(asked)
+                over.set()
+                for asked in waits:
+                    self.assertIn('\\"state\\": \\"done\\"', (await asked).text)
+
+        waits: list[asyncio.Task] = []
+        with mock.patch.object(agent, "handle_message", handle):
+            asyncio.run(ask())
+
     def test_a_call_that_is_no_good_is_answered(self):
         """AA-16: a list or a text as ``params``, and brackets nested deep, ended in a 500."""
         access.set_enabled(True)

@@ -79,8 +79,45 @@
     },
     "backendReadiness": {
       "title": "バックエンドの準備状況",
-      "ready": null,
-      "missing": null
+      "ready": "チャットエンジンの準備ができました",
+      "missing": "準備未完了: {missing}"
+    }
+  },
+  "activityText": {
+    "modelLoaded": "モデルを読み込みました",
+    "modelUnloaded": "モデルをアンロードしました",
+    "warmModelUnloaded": "ウォーム状態のモデルをアンロードしました",
+    "modelConverted": "モデルを変換しました",
+    "modelNotLoadedAgain": "モデルを再び読み込めませんでした",
+    "benchmarkCompleted": "ベンチマークが完了しました",
+    "chatCreated": "チャットを作成しました",
+    "chatForked": "チャットを分岐しました",
+    "threadUpdated": "スレッドを更新しました",
+    "chatCompletion": "チャットの応答が完了しました",
+    "settingsUpdated": "設定を更新しました",
+    "settingsFound": "設定された {folders} 個のディレクトリで {n} 件のモデルが見つかりました。",
+    "imageModelLoaded": "画像モデルを読み込みました",
+    "imageModelUnloaded": "画像モデルをアンロードしました",
+    "videoModelLoaded": "動画モデルを読み込みました",
+    "videoModelUnloaded": "動画モデルをアンロードしました",
+    "musicModelLoaded": "音楽モデルを読み込みました",
+    "musicModelUnloaded": "音楽モデルをアンロードしました",
+    "musicWorkerStopped": "音楽ワーカーを停止しました",
+    "musicGenerated": "音楽を生成しました",
+    "soundGenerated": "効果音を生成しました",
+    "imageGenerated": "画像を生成しました",
+    "imageUpscaled": "画像をアップスケールしました",
+    "videoGenerated": "動画を生成しました",
+    "lipsyncGenerated": "リップシンクのクリップを生成しました",
+    "musicFilesCopied": "音楽モデルのファイルをコピーしました",
+    "filesCopied": "{n} 個のファイル、{gb, number} GB",
+    "freedFor": {
+      "image-preload": "画像モデルの事前読み込みのためにメモリを解放しました",
+      "image-generation": "画像の生成のためにメモリを解放しました",
+      "image-upscale": "画像のアップスケールのためにメモリを解放しました",
+      "video-preload": "動画モデルの事前読み込みのためにメモリを解放しました",
+      "video-generation": "動画の生成のためにメモリを解放しました",
+      "lip-sync": "リップシンクのためにメモリを解放しました"
     }
   },
   "recommendation": {

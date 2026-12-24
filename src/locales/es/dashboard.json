@@ -79,8 +79,45 @@
     },
     "backendReadiness": {
       "title": "Disponibilidad del backend",
-      "ready": null,
-      "missing": null
+      "ready": "Motores de chat listos",
+      "missing": "No está listo: {missing}"
+    }
+  },
+  "activityText": {
+    "modelLoaded": "Modelo cargado",
+    "modelUnloaded": "Modelo descargado de la memoria",
+    "warmModelUnloaded": "Modelo en caliente descargado de la memoria",
+    "modelConverted": "Modelo convertido",
+    "modelNotLoadedAgain": "El modelo no se volvió a cargar",
+    "benchmarkCompleted": "Benchmark completado",
+    "chatCreated": "Chat creado",
+    "chatForked": "Chat bifurcado",
+    "threadUpdated": "Hilo actualizado",
+    "chatCompletion": "Respuesta del chat completada",
+    "settingsUpdated": "Preferencias actualizadas",
+    "settingsFound": "{n, plural, one {# modelo encontrado} other {# modelos encontrados}} en {folders, plural, one {# directorio configurado} other {# directorios configurados}}.",
+    "imageModelLoaded": "Modelo de imagen cargado",
+    "imageModelUnloaded": "Modelo de imagen descargado de la memoria",
+    "videoModelLoaded": "Modelo de video cargado",
+    "videoModelUnloaded": "Modelo de video descargado de la memoria",
+    "musicModelLoaded": "Modelo de música cargado",
+    "musicModelUnloaded": "Modelo de música descargado de la memoria",
+    "musicWorkerStopped": "Proceso de música detenido",
+    "musicGenerated": "Música generada",
+    "soundGenerated": "Sonido generado",
+    "imageGenerated": "Imagen generada",
+    "imageUpscaled": "Imagen escalada",
+    "videoGenerated": "Video generado",
+    "lipsyncGenerated": "Clip con sincronía labial generado",
+    "musicFilesCopied": "Archivos del modelo de música copiados",
+    "filesCopied": "{n, plural, one {# archivo} other {# archivos}}, {gb, number} GB",
+    "freedFor": {
+      "image-preload": "Memoria liberada para precargar un modelo de imagen",
+      "image-generation": "Memoria liberada para generar una imagen",
+      "image-upscale": "Memoria liberada para escalar una imagen",
+      "video-preload": "Memoria liberada para precargar un modelo de video",
+      "video-generation": "Memoria liberada para generar un video",
+      "lip-sync": "Memoria liberada para la sincronía labial"
     }
   },
   "recommendation": {

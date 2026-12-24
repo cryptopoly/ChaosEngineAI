@@ -79,8 +79,45 @@
     },
     "backendReadiness": {
       "title": "后端就绪状态",
-      "ready": null,
-      "missing": null
+      "ready": "对话引擎已就绪",
+      "missing": "未就绪：{missing}"
+    }
+  },
+  "activityText": {
+    "modelLoaded": "模型已加载",
+    "modelUnloaded": "模型已卸载",
+    "warmModelUnloaded": "预热的模型已卸载",
+    "modelConverted": "模型已转换",
+    "modelNotLoadedAgain": "模型未能重新加载",
+    "benchmarkCompleted": "基准测试已完成",
+    "chatCreated": "已新建对话",
+    "chatForked": "已从对话创建分支",
+    "threadUpdated": "线程已更新",
+    "chatCompletion": "对话已回复",
+    "settingsUpdated": "首选项已更新",
+    "settingsFound": "在 {folders} 个已配置的目录中发现 {n} 个模型。",
+    "imageModelLoaded": "图像模型已加载",
+    "imageModelUnloaded": "图像模型已卸载",
+    "videoModelLoaded": "视频模型已加载",
+    "videoModelUnloaded": "视频模型已卸载",
+    "musicModelLoaded": "音乐模型已加载",
+    "musicModelUnloaded": "音乐模型已卸载",
+    "musicWorkerStopped": "音乐工作进程已停止",
+    "musicGenerated": "音乐已生成",
+    "soundGenerated": "音效已生成",
+    "imageGenerated": "图片已生成",
+    "imageUpscaled": "图片已放大",
+    "videoGenerated": "视频已生成",
+    "lipsyncGenerated": "口型同步片段已生成",
+    "musicFilesCopied": "音乐模型文件已复制",
+    "filesCopied": "{n} 个文件，{gb, number} GB",
+    "freedFor": {
+      "image-preload": "已为预加载图像模型释放内存",
+      "image-generation": "已为生成图片释放内存",
+      "image-upscale": "已为放大图片释放内存",
+      "video-preload": "已为预加载视频模型释放内存",
+      "video-generation": "已为生成视频释放内存",
+      "lip-sync": "已为口型同步释放内存"
     }
   },
   "recommendation": {

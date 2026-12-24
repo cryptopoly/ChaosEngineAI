@@ -83,6 +83,43 @@
       "missing": "Not ready: {missing}"
     }
   },
+  "activityText": {
+    "modelLoaded": "Model loaded",
+    "modelUnloaded": "Model unloaded",
+    "warmModelUnloaded": "Warm model unloaded",
+    "modelConverted": "Model converted",
+    "modelNotLoadedAgain": "Model not loaded again",
+    "benchmarkCompleted": "Benchmark completed",
+    "chatCreated": "Chat session created",
+    "chatForked": "Chat session forked",
+    "threadUpdated": "Thread updated",
+    "chatCompletion": "Chat completion",
+    "settingsUpdated": "Settings updated",
+    "settingsFound": "{n, plural, one {# model} other {# models}} discovered across {folders, plural, one {# configured directory} other {# configured directories}}.",
+    "imageModelLoaded": "Image model loaded",
+    "imageModelUnloaded": "Image model unloaded",
+    "videoModelLoaded": "Video model loaded",
+    "videoModelUnloaded": "Video model unloaded",
+    "musicModelLoaded": "Music model loaded",
+    "musicModelUnloaded": "Music model unloaded",
+    "musicWorkerStopped": "Music worker stopped",
+    "musicGenerated": "Music generated",
+    "soundGenerated": "Sound generated",
+    "imageGenerated": "Image generated",
+    "imageUpscaled": "Image upscaled",
+    "videoGenerated": "Video generated",
+    "lipsyncGenerated": "Lip-sync clip generated",
+    "musicFilesCopied": "Music model files copied",
+    "filesCopied": "{n, plural, one {# file} other {# files}}, {gb, number} GB",
+    "freedFor": {
+      "image-preload": "Freed memory for image preload",
+      "image-generation": "Freed memory for image generation",
+      "image-upscale": "Freed memory for image upscale",
+      "video-preload": "Freed memory for video preload",
+      "video-generation": "Freed memory for video generation",
+      "lip-sync": "Freed memory for lip sync"
+    }
+  },
   "recommendation": {
     "mlxTitle": "Recommended target: {modelSize} class at 4-bit",
     "mlxDetail": "This forecast is relative to a recommended {modelSize} class local target on {hardware}, not a currently selected chat model.",

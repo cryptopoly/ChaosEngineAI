@@ -78,7 +78,11 @@ def _unload_idle_image_runtime_for_video(request: Request, action: str) -> None:
         "info",
         f"Unloaded image model {loaded_repo} before {action} to free memory.",
     )
-    state.add_activity("Image model unloaded", f"Freed memory for {action}")
+    state.add_activity(
+        "Image model unloaded",
+        f"Freed memory for {action}",
+        detail_key=f"activityText.freedFor.{action.replace(' ', '-')}",
+    )
 
 
 @router.get("/api/video/catalog")

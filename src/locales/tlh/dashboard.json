@@ -83,6 +83,43 @@
       "missing": null
     }
   },
+  "activityText": {
+    "modelLoaded": null,
+    "modelUnloaded": null,
+    "warmModelUnloaded": null,
+    "modelConverted": null,
+    "modelNotLoadedAgain": null,
+    "benchmarkCompleted": null,
+    "chatCreated": null,
+    "chatForked": null,
+    "threadUpdated": null,
+    "chatCompletion": null,
+    "settingsUpdated": null,
+    "settingsFound": null,
+    "imageModelLoaded": null,
+    "imageModelUnloaded": null,
+    "videoModelLoaded": null,
+    "videoModelUnloaded": null,
+    "musicModelLoaded": null,
+    "musicModelUnloaded": null,
+    "musicWorkerStopped": null,
+    "musicGenerated": null,
+    "soundGenerated": null,
+    "imageGenerated": null,
+    "imageUpscaled": null,
+    "videoGenerated": null,
+    "lipsyncGenerated": null,
+    "musicFilesCopied": null,
+    "filesCopied": null,
+    "freedFor": {
+      "image-preload": null,
+      "image-generation": null,
+      "image-upscale": null,
+      "video-preload": null,
+      "video-generation": null,
+      "lip-sync": null
+    }
+  },
   "recommendation": {
     "mlxTitle": null,
     "mlxDetail": "{hardware}Daq {modelSize} Seg ngoQ chuplu'bogh bop noHvam; ja'chuq yab wIvlu'ta'bogh bopbe'.",

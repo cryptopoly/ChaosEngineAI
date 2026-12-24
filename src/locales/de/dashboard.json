@@ -79,8 +79,45 @@
     },
     "backendReadiness": {
       "title": "Backend-Bereitschaft",
-      "ready": null,
-      "missing": null
+      "ready": "Chat-Engines bereit",
+      "missing": "Nicht bereit: {missing}"
+    }
+  },
+  "activityText": {
+    "modelLoaded": "Modell geladen",
+    "modelUnloaded": "Modell entladen",
+    "warmModelUnloaded": "Warm gehaltenes Modell entladen",
+    "modelConverted": "Modell konvertiert",
+    "modelNotLoadedAgain": "Modell nicht wieder geladen",
+    "benchmarkCompleted": "Benchmark abgeschlossen",
+    "chatCreated": "Neuer Chat erstellt",
+    "chatForked": "Chat verzweigt",
+    "threadUpdated": "Thread aktualisiert",
+    "chatCompletion": "Antwort im Chat fertig",
+    "settingsUpdated": "Einstellungen aktualisiert",
+    "settingsFound": "{n, plural, one {# Modell} other {# Modelle}} in {folders, plural, one {# konfigurierten Verzeichnis} other {# konfigurierten Verzeichnissen}} gefunden.",
+    "imageModelLoaded": "Bildmodell geladen",
+    "imageModelUnloaded": "Bildmodell entladen",
+    "videoModelLoaded": "Videomodell geladen",
+    "videoModelUnloaded": "Videomodell entladen",
+    "musicModelLoaded": "Musikmodell geladen",
+    "musicModelUnloaded": "Musikmodell entladen",
+    "musicWorkerStopped": "Musik-Worker beendet",
+    "musicGenerated": "Musik erzeugt",
+    "soundGenerated": "Sound erzeugt",
+    "imageGenerated": "Bild erzeugt",
+    "imageUpscaled": "Bild hochskaliert",
+    "videoGenerated": "Video erzeugt",
+    "lipsyncGenerated": "Clip mit Lippensynchronisation erzeugt",
+    "musicFilesCopied": "Dateien des Musikmodells kopiert",
+    "filesCopied": "{n, plural, one {# Datei} other {# Dateien}}, {gb, number} GB",
+    "freedFor": {
+      "image-preload": "Speicher freigegeben, um ein Bildmodell vorab zu laden",
+      "image-generation": "Speicher für die Bilderzeugung freigegeben",
+      "image-upscale": "Speicher für das Hochskalieren eines Bildes freigegeben",
+      "video-preload": "Speicher freigegeben, um ein Videomodell vorab zu laden",
+      "video-generation": "Speicher für die Videoerzeugung freigegeben",
+      "lip-sync": "Speicher für die Lippensynchronisation freigegeben"
     }
   },
   "recommendation": {

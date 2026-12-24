@@ -79,8 +79,45 @@
     },
     "backendReadiness": {
       "title": "後端就緒狀態",
-      "ready": null,
-      "missing": null
+      "ready": "對話引擎已就緒",
+      "missing": "未就緒：{missing}"
+    }
+  },
+  "activityText": {
+    "modelLoaded": "模型已載入",
+    "modelUnloaded": "模型已卸載",
+    "warmModelUnloaded": "已預熱的模型已卸載",
+    "modelConverted": "模型已轉換",
+    "modelNotLoadedAgain": "模型未能重新載入",
+    "benchmarkCompleted": "基準測試已完成",
+    "chatCreated": "已建立新對話",
+    "chatForked": "已從對話建立分支",
+    "threadUpdated": "執行緒已更新",
+    "chatCompletion": "對話已回覆",
+    "settingsUpdated": "偏好設定已更新",
+    "settingsFound": "在 {folders} 個已設定的目錄中找到 {n} 個模型。",
+    "imageModelLoaded": "影像模型已載入",
+    "imageModelUnloaded": "影像模型已卸載",
+    "videoModelLoaded": "影片模型已載入",
+    "videoModelUnloaded": "影片模型已卸載",
+    "musicModelLoaded": "音樂模型已載入",
+    "musicModelUnloaded": "音樂模型已卸載",
+    "musicWorkerStopped": "音樂工作程序已停止",
+    "musicGenerated": "音樂已產生",
+    "soundGenerated": "音效已產生",
+    "imageGenerated": "圖片已產生",
+    "imageUpscaled": "圖片已放大",
+    "videoGenerated": "影片已產生",
+    "lipsyncGenerated": "嘴型同步片段已產生",
+    "musicFilesCopied": "音樂模型檔案已複製",
+    "filesCopied": "{n} 個檔案，{gb, number} GB",
+    "freedFor": {
+      "image-preload": "已為預先載入影像模型釋放記憶體",
+      "image-generation": "已為產生圖片釋放記憶體",
+      "image-upscale": "已為放大圖片釋放記憶體",
+      "video-preload": "已為預先載入影片模型釋放記憶體",
+      "video-generation": "已為產生影片釋放記憶體",
+      "lip-sync": "已為嘴型同步釋放記憶體"
     }
   },
   "recommendation": {

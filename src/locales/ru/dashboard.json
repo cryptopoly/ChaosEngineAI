@@ -79,8 +79,45 @@
     },
     "backendReadiness": {
       "title": "Готовность бэкенда",
-      "ready": null,
-      "missing": null
+      "ready": "Движки чата готовы",
+      "missing": "Не готово: {missing}"
+    }
+  },
+  "activityText": {
+    "modelLoaded": "Модель загружена",
+    "modelUnloaded": "Модель выгружена",
+    "warmModelUnloaded": "Тёплая модель выгружена",
+    "modelConverted": "Модель сконвертирована",
+    "modelNotLoadedAgain": "Модель не загрузилась снова",
+    "benchmarkCompleted": "Бенчмарк завершён",
+    "chatCreated": "Чат создан",
+    "chatForked": "Создана ветка чата",
+    "threadUpdated": "Поток обновлён",
+    "chatCompletion": "Ответ в чате готов",
+    "settingsUpdated": "Настройки обновлены",
+    "settingsFound": "{n, plural, one {Найдена # модель} few {Найдено # модели} many {Найдено # моделей} other {Найдено # модели}}, {folders, plural, one {настроен # каталог} few {настроено # каталога} many {настроено # каталогов} other {настроено # каталога}}.",
+    "imageModelLoaded": "Модель изображений загружена",
+    "imageModelUnloaded": "Модель изображений выгружена",
+    "videoModelLoaded": "Модель видео загружена",
+    "videoModelUnloaded": "Модель видео выгружена",
+    "musicModelLoaded": "Модель музыки загружена",
+    "musicModelUnloaded": "Модель музыки выгружена",
+    "musicWorkerStopped": "Процесс музыки остановлен",
+    "musicGenerated": "Музыка создана",
+    "soundGenerated": "Звук создан",
+    "imageGenerated": "Изображение создано",
+    "imageUpscaled": "Изображение увеличено",
+    "videoGenerated": "Видео создано",
+    "lipsyncGenerated": "Клип с синхронизацией губ создан",
+    "musicFilesCopied": "Файлы модели музыки скопированы",
+    "filesCopied": "{n, plural, one {# файл} few {# файла} many {# файлов} other {# файла}}, {gb, number} ГБ",
+    "freedFor": {
+      "image-preload": "Память освобождена для предзагрузки модели изображений",
+      "image-generation": "Память освобождена для создания изображения",
+      "image-upscale": "Память освобождена для увеличения изображения",
+      "video-preload": "Память освобождена для предзагрузки модели видео",
+      "video-generation": "Память освобождена для создания видео",
+      "lip-sync": "Память освобождена для синхронизации губ"
     }
   },
   "recommendation": {

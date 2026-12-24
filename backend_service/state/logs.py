@@ -25,6 +25,36 @@ from collections import deque
 from typing import Any
 
 
+# The titles the Dashboard shows in the app's language: English -> key in ``activityText`` of the ``dashboard`` texts.
+# A call of ``add_activity`` needs no ``title_key`` for these; a new title gets a line here (tests/test_activity_texts.py).
+ACTIVITY_TITLES = {
+    "Model loaded": "modelLoaded",
+    "Model unloaded": "modelUnloaded",
+    "Warm model unloaded": "warmModelUnloaded",
+    "Model converted": "modelConverted",
+    "Model not loaded again": "modelNotLoadedAgain",
+    "Benchmark completed": "benchmarkCompleted",
+    "Chat session created": "chatCreated",
+    "Chat session forked": "chatForked",
+    "Thread updated": "threadUpdated",
+    "Chat completion": "chatCompletion",
+    "Settings updated": "settingsUpdated",
+    "Image model loaded": "imageModelLoaded",
+    "Image model unloaded": "imageModelUnloaded",
+    "Video model loaded": "videoModelLoaded",
+    "Video model unloaded": "videoModelUnloaded",
+    "Music model loaded": "musicModelLoaded",
+    "Music model unloaded": "musicModelUnloaded",
+    "Music generated": "musicGenerated",
+    "Sound generated": "soundGenerated",
+    "Image generated": "imageGenerated",
+    "Image upscaled": "imageUpscaled",
+    "Video generated": "videoGenerated",
+    "Lip-sync clip generated": "lipsyncGenerated",
+    "Music model files copied": "musicFilesCopied",
+}
+
+
 def _time_label() -> str:
     return time.strftime("%Y-%m-%d %H:%M:%S")
 
@@ -88,6 +118,8 @@ class LogManager:
             "title": title,
             "detail": detail,
         }
+        if not title_key and title in ACTIVITY_TITLES:
+            title_key = f"activityText.{ACTIVITY_TITLES[title]}"
         if title_key:
             entry["titleKey"] = title_key
         if detail_key:

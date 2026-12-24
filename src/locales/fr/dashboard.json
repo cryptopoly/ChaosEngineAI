@@ -79,8 +79,45 @@
     },
     "backendReadiness": {
       "title": "État du backend",
-      "ready": null,
-      "missing": null
+      "ready": "Moteurs de discussion prêts",
+      "missing": "Pas prêt : {missing}"
+    }
+  },
+  "activityText": {
+    "modelLoaded": "Modèle chargé",
+    "modelUnloaded": "Modèle déchargé",
+    "warmModelUnloaded": "Modèle gardé chaud déchargé",
+    "modelConverted": "Modèle converti",
+    "modelNotLoadedAgain": "Modèle non rechargé",
+    "benchmarkCompleted": "Benchmark terminé",
+    "chatCreated": "Discussion créée",
+    "chatForked": "Discussion dérivée",
+    "threadUpdated": "Fil mis à jour",
+    "chatCompletion": "Réponse de la discussion terminée",
+    "settingsUpdated": "Préférences mises à jour",
+    "settingsFound": "{n, plural, one {# modèle trouvé} other {# modèles trouvés}} dans {folders, plural, one {# dossier configuré} other {# dossiers configurés}}.",
+    "imageModelLoaded": "Modèle d’image chargé",
+    "imageModelUnloaded": "Modèle d’image déchargé",
+    "videoModelLoaded": "Modèle vidéo chargé",
+    "videoModelUnloaded": "Modèle vidéo déchargé",
+    "musicModelLoaded": "Modèle de musique chargé",
+    "musicModelUnloaded": "Modèle de musique déchargé",
+    "musicWorkerStopped": "Processus de musique arrêté",
+    "musicGenerated": "Musique générée",
+    "soundGenerated": "Son généré",
+    "imageGenerated": "Image générée",
+    "imageUpscaled": "Image agrandie",
+    "videoGenerated": "Vidéo générée",
+    "lipsyncGenerated": "Clip avec synchro labiale généré",
+    "musicFilesCopied": "Fichiers du modèle de musique copiés",
+    "filesCopied": "{n, plural, one {# fichier} other {# fichiers}}, {gb, number} Go",
+    "freedFor": {
+      "image-preload": "Mémoire libérée pour précharger un modèle d’image",
+      "image-generation": "Mémoire libérée pour générer une image",
+      "image-upscale": "Mémoire libérée pour agrandir une image",
+      "video-preload": "Mémoire libérée pour précharger un modèle vidéo",
+      "video-generation": "Mémoire libérée pour générer une vidéo",
+      "lip-sync": "Mémoire libérée pour la synchro labiale"
     }
   },
   "recommendation": {

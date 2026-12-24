@@ -31,14 +31,14 @@ _WORKER = textwrap.dedent(
         out.setnchannels(1); out.setsampwidth(2); out.setframerate(8000); out.writeframes(b"\\0\\0" * 800)
     for line in sys.stdin:
         req = json.loads(line)
-        name = Path(req["path"]).read_text() if req["cmd"] == "transcribe" else str(req.get("text"))
+        name = Path(req["path"]).read_text(errors="replace")[:40] if req["cmd"] == "transcribe" else str(req.get("text"))
         reply = {"id": req["id"], "ok": True, "text": name, "segments": [], "durationS": 0.1, "seconds": 0.0,
                  "wavB64": base64.b64encode(sound.getvalue()).decode()}
         if req["cmd"] == "length":
             name, reply["durationS"] = "length", 6.0
         if req["cmd"] == "child":
             reply["pid"] = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"]).pid
-        with (folder / "asked.txt").open("a") as log:
+        with (folder / "asked.txt").open("a", encoding="utf-8") as log:
             log.write(name + "\\n")
         while (folder / "hold").exists():
             time.sleep(0.01)
@@ -88,7 +88,7 @@ class StandInWorkerCase(unittest.TestCase):
 
     def asked(self) -> list[str]:
         log = self.folder / "asked.txt"
-        return log.read_text().split("\n")[:-1] if log.exists() else []
+        return log.read_text(encoding="utf-8").split("\n")[:-1] if log.exists() else []
 
     # -- the page ------------------------------------------------------
 

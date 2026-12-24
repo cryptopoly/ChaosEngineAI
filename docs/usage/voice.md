@@ -21,6 +21,10 @@ style**, **Clone or design a voice**, **Speech to text on GPU**, **Voice calls**
    pick them one by one.
 2. Press the install button. Later, **Install what is missing** adds the rest.
 
+When the voice runtime needs an update, the card shows it in a row of its own with **Update** and the most it can
+download. An update never brings a model along. When an install or update fails for want of a network, of room on the disk
+or of a package for this computer, the card says so; the command that failed is under **Details**.
+
 The optional parts are tick boxes. Tick one to install it, untick it to remove it:
 
 - **Quick voices (Kokoro)**: fast voices that need no graphics card.
@@ -85,7 +89,8 @@ opens the list, in five groups:
 - **Recommended**: the best voices for this computer and your language.
 - **Quick**: the Kokoro voices.
 - **Cloned**: your cloned voices, and **Clone a voice**.
-- **Designed**: a voice made from a written description. It changes on every run unless you set a seed.
+- **Designed**: a voice made from a written description. It changes on every run unless you set a seed; all sentences
+  of one run are made with the same seed.
 - **More**: the other natural voices, and **Get more voices**.
 
 Below it are the controls that voice has: **Style**, sound tags, **Speech language**, **Expression**, and **Speed**.
@@ -118,7 +123,8 @@ Every clip is labelled as AI-made and watermarked, and neither can be turned off
 
 1. **Permission**: say whose voice it is and tick the statement.
 2. **Sample**: 3 to 30 seconds of the same person speaking clearly; 10 to 20 seconds works best. Upload a WAV, MP3,
-   M4A, FLAC or OGG file, or record it.
+   M4A, FLAC or OGG file, or record it. Type its words, or leave them out: a downloaded speech-to-text model then
+   writes them down. Without such a model the app says which one to download.
 3. **Name**: the speaker's name, and a name for the voice if you want one.
 4. **Model**: pick one, then **Save voice**.
 
@@ -148,3 +154,15 @@ but is not used in calls. A voice that starts slowly is labelled **Slow for call
 The Voice Library keeps every transcript and every clip you made. Search it, show only transcripts or only speech,
 filter by the kind of voice, and sort. Speech cards have **Play**, **Speak again**, which opens Speak with the same text
 and voice, and, under **More actions**, **Send to storyboard**. Clips made with a cloned voice are marked as AI-made.
+
+## For programs
+
+- `POST /api/voice/speak` (JSON) and `POST /api/voice/transcribe` (a form) take a `runId` of your own, up to 64
+  characters. `POST /api/voice/speak/cancel` and `POST /api/voice/transcribe/cancel` with the same `runId` stop that run
+  and no other, waiting or running. The cancelled request answers 499, and nothing of it is saved.
+- `GET /api/voice/speak/queue` names the run that is made now (`runningRunId`) and the first one that waits (`runId`).
+- The answer of `speak` has the `seed` that all its sentences were made with; send it again for the same speech. The
+  quick voices have none.
+- With `save`, `transcribe` answers `saved`. When the Library cannot be written, the text comes back all the same, with
+  `saved: false` and the reason in `saveError`. `POST /api/voice/library/transcript` saves it later: a form with the
+  answer as a JSON file (`transcript`) and, if you like, the recording (`audio`).

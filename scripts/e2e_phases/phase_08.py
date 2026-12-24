@@ -10,6 +10,7 @@ from typing import Any
 from e2e_phases import phase_08_speech
 from e2e_phases import d0150_rows as _d0150
 from e2e_phases import rtx4090_pass as _rtx4090
+from e2e_phases import voice_cancel as _voice_cancel
 
 
 def run(cap: Any, suite: Any) -> Any:
@@ -167,13 +168,16 @@ def run(cap: Any, suite: Any) -> Any:
             detail["speakers"] = 2
         return "pass", "", detail
 
-    def _transcribe():
-        if not runtime_payload.get("sttAvailable"):
-            return "skip", "STT backend not installed", {}
-        installed = [
+    def _stt_installed() -> list[dict[str, Any]]:
+        return [
             m for m in (runtime_payload.get("sttModels") or [])
             if m.get("installed") and m.get("backendInstalled") is not False and not m.get("gpuFacts")
         ]
+
+    def _transcribe():
+        if not runtime_payload.get("sttAvailable"):
+            return "skip", "STT backend not installed", {}
+        installed = _stt_installed()
         if not installed:
             return "skip", "no STT model downloaded (won't pull one in a test run)", {}
         wav = synth_result["wav"] or suite._silence_wav()
@@ -529,6 +533,8 @@ def run(cap: Any, suite: Any) -> Any:
         ("stt rejects unknown model", _stt_rejects_unknown_model),
         ("synthesize smoke", _synthesize),
         ("Nemotron 3.5 ASR listed", _nemotron_asr_listed), ("transcribe smoke", _transcribe),
+        ("Cancel ends a waiting speech or the running transcript, and nothing else (SND-04, SND-10)",
+         lambda: _voice_cancel.check(suite, next((m["id"] for m in _stt_installed()), None), synth_result["wav"])),
         ("stt on the NVIDIA GPU", _stt_gpu), ("Cohere Transcribe 2", _cohere_asr), ("library with speaker labels", _library),
         ("Fluid Speech Pro word times (D0150; live when installed)",
          lambda: _d0150.fluid_dictation(suite, synth_result["wav"])),

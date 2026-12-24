@@ -24,6 +24,7 @@ Everything else follows the everyday test rule in [CLAUDE.md](../../CLAUDE.md#te
 - [ ] `./scripts/e2e_test_suite.py --smoke` — fast smoke (≤60s) confirms backend + CLI surface intact
 - [ ] `cargo test --manifest-path src-tauri/Cargo.toml` — Tauri shell tests (sidecar lifecycle, port wait)
 - [ ] `.venv/bin/python scripts/audit-catalog-repos.py` — every Hub repo and pinned file in the catalogs exists (needs network; run when a catalog row changes and before a release)
+- [ ] `.venv/bin/python scripts/measure-download-sizes.py` — the download size of every picture and clip model still matches the Hub; `--write` corrects the table (needs network; run when a catalog row changes)
 - [ ] `./scripts/e2e_test_suite.py` (full) — every phase passes (or correctly skips). **Required for release builds and any PR touching inference routing, engine implementations, cache strategies, or setup install endpoints.** See [docs/E2E_TESTING.md](../../docs/E2E_TESTING.md).
 - [ ] **New feature gate**: any user-visible feature, new engine wiring, new model family in catalog, new install endpoint, or new cache/spec-dec strategy MUST land alongside an E2E check in the relevant phase of `scripts/e2e_test_suite.py`. PRs that add a feature but no E2E check are incomplete. See *Adding new checks* in `docs/E2E_TESTING.md`.
 

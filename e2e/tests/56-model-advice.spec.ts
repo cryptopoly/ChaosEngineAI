@@ -42,7 +42,7 @@ const KEEPS = "Keeps a character's look from up to 4 pictures, and close to the 
 const BEST = "The best open model for pictures from words on the public boards, strong at text in the picture.";
 
 function imageRows(template: Row, world: { kleinInstalled: boolean }) {
-  const base = { sizeGb: 6, coreWeightsGb: 6, onDiskGb: 6, repoSizeGb: 6, runtimeFootprintGb: 9, runtimeFootprintCudaGb: 9, runtimeFootprintMpsGb: 9, runtimeFootprintCpuGb: 9, maxSide: 4096, maxPixels: null, defaultSteps: null, recommendedSettings: null };
+  const base = { sizeGb: 6, downloadGb: null, coreWeightsGb: 6, onDiskGb: 6, repoSizeGb: 6, runtimeFootprintGb: 9, runtimeFootprintCudaGb: 9, runtimeFootprintMpsGb: 9, runtimeFootprintCpuGb: 9, maxSide: 4096, maxPixels: null, defaultSteps: null, recommendedSettings: null };
   const iris = clone(template, "advice/iris", "Iris-3B Turbo", true, { ...base, maxReferenceImages: 0, pictureInput: takes("none", 0) });
   const klein = clone(template, "advice/klein", "FLUX 3 Image Klein", world.kleinInstalled, { ...base, sizeGb: 8.1, maxReferenceImages: 4, pictureInput: takes("look", 4) });
   const qwen = clone(template, "advice/qwen", "Qwen-Image-2.1", false, { ...base, sizeGb: 23, maxReferenceImages: 1, pictureInput: takes("redraw", 1), licence: NON_COMMERCIAL });

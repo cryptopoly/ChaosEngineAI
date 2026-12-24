@@ -58,6 +58,9 @@ export interface VideoModelVariant {
   styleTags: string[];
   taskSupport: VideoModelTask[];
   sizeGb: number;
+  /** What its download fetches, every part together (decimal GB): the figure beside a download. ``sizeGb`` is mostly
+   * the weights in memory. None on a row that comes from the Hub's list. */
+  downloadGb?: number | null;
   /** Resident peak memory at runtime (transformer + text encoder + VAE
    * during the heaviest phase, typically text encoding). When present, the
    * safety estimator uses this instead of multiplying ``sizeGb`` by a fudge

@@ -30,6 +30,12 @@ describe("what the card of a Studio without a model says before the download", (
     expect(buttons(html)).toEqual(["Download model", "Other models"]);
   });
 
+  it("names the size of the whole download, with the engine it brings", () => {
+    const engineMissing = { engine: "mflux", name: "mflux", installable: true, noBuild: false, downloadGb: 1.3, message: "" };
+    expect(card(row({ sizeGb: 2, downloadGb: 28.4 }))).toContain("First Model · 28.4 GB");
+    expect(card(row({ sizeGb: 2, downloadGb: 28.4, engineMissing }))).toContain("First Model · 29.7 GB");
+  });
+
   it("names the terms and the token a gated model asks for, with the way to the page", () => {
     for (const gated of [row({ advice: [pick({ gated: true })] }), row({ advice: [], licence: licence(true, "https://example.org/licence") })]) {
       const html = card(gated);

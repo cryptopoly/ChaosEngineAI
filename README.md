@@ -390,7 +390,7 @@ Images and videos run on the engine that suits your computer: mflux and [ltx-2-m
 
 | Model | Provider | Engines | Notes |
 |---|---|---|---|
-| **FLUX 3 Image Klein** | Black Forest Labs | mflux, diffusers, stable-diffusion.cpp | Takes reference pictures. The 4-bit build (3.5 GB) suits computers with 16 GB. Non-commercial or revenue-limited licence |
+| **FLUX 3 Image Klein** | Black Forest Labs | mflux, diffusers, stable-diffusion.cpp | Takes reference pictures. The 4-bit build (6.3 GB download) suits computers with 16 GB. Non-commercial or revenue-limited licence |
 | **FLUX.2 Klein 4B / Dev** | Black Forest Labs | mflux, diffusers | |
 | **FLUX.1 Schnell / Dev** | Black Forest Labs | mflux, diffusers, stable-diffusion.cpp, Nunchaku (NVIDIA) | |
 | **Qwen-Image, Qwen-Image-2.1 and Turbo** | Alibaba Qwen | mflux, diffusers, stable-diffusion.cpp | |

@@ -1,5 +1,6 @@
 import type { ImageModelFamily, ImageModelVariant, ImageOutputArtifact } from "../types";
 import type { ImageGalleryOrientationFilter } from "../types/image";
+import { mediaDownloadGb } from "./format";
 import { openingModel } from "./openingModel";
 
 export * from "./imageMemory";
@@ -120,7 +121,7 @@ export function imageDiscoverVariantHaystack(variant: ImageModelVariant) {
     variant.pipelineTag ?? "",
     variant.downloadsLabel ?? "",
     variant.likesLabel ?? "",
-    String(variant.sizeGb),
+    String(mediaDownloadGb(variant)),
     String(variant.repoSizeGb ?? ""),
     String(variant.coreWeightsGb ?? ""),
     variant.gated ? "gated access" : "open access",

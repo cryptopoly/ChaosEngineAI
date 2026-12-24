@@ -20,6 +20,8 @@ import {
   imageOrVideoVariantPlatformGate,
   imagePrimarySizeLabel,
   imageSecondarySizeLabel,
+  mediaDownloadGb,
+  showsDiskSize,
   sizeLabel,
   isVariantCompatibleWithHost,
 } from "../../../utils";
@@ -68,8 +70,8 @@ function firstPositive(values: Array<number | null | undefined>): number | null 
 }
 
 export function imageSizeSortKey(variant: ImageModelVariant): number | null {
-  // D-108: the catalogue size before the Hub repo's weight total.
-  return firstPositive([variant.onDiskGb, variant.sizeGb, variant.coreWeightsGb, variant.repoSizeGb]);
+  // D-108: the catalogue's download size before the Hub repo's weight total.
+  return firstPositive([showsDiskSize(variant) ? variant.onDiskGb : null, mediaDownloadGb(variant), variant.coreWeightsGb, variant.repoSizeGb]);
 }
 
 export function imageVariantToEntry(variant: ImageModelVariant, ctx: ImageEntryContext = {}): ImageModelEntry {

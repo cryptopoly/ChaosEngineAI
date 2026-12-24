@@ -226,7 +226,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
         "summary": (
             "The newest open video model that ships for torch: video and stereo sound made together, text to video, "
             "from a start picture, or between a start and an end picture. The 4-bit pack (about 31 GB) runs on a 24 GB "
-            "card with offloading; the official bf16 packs (about 100 GB) are for 80 GB cards and for machines with "
+            "card with offloading; the official bf16 packs (about 95 GB) are for 80 GB cards and for machines with "
             "unified memory such as the DGX Spark. The distilled models run 8 steps with no guidance. "
             "Weights: LTX-2 community licence (free below US$10M annual revenue)."
         ),
@@ -698,7 +698,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "cfgOverride": 5.0,
                 "recommendedResolution": "832x480",
                 "defaultDurationSeconds": 4.0,
-                "note": "1.3B transformer + UMT5 text encoder. ~16GB on disk. Best starter pick for trying local video end-to-end on modest hardware.",
+                "note": "1.3B transformer + UMT5 text encoder. 29 GB download. Best starter pick for trying local video end-to-end on modest hardware.",
                 "estimatedGenerationSeconds": 98.4,
                 "estimateRef": {"width": 832, "height": 480, "frames": 65, "steps": 50},  # FU-165 reference: 4 s x 16 fps + 1; row defaultSteps
                 "slowOn": [SLOW_APPLE_WAN, SLOW_CPU_ONLY_EXPECTED],
@@ -729,7 +729,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "cfgOverride": 5.0,
                 "recommendedResolution": "832x480",
                 "defaultDurationSeconds": 5.0,
-                "note": "Wan 2.1 quality tier. ~45GB. Same WanPipeline class as the 1.3B and Wan 2.2.",
+                "note": "Wan 2.1 quality tier. 80 GB download. Same WanPipeline class as the 1.3B and Wan 2.2.",
                 "estimatedGenerationSeconds": 295.2,
                 "estimateRef": {"width": 832, "height": 480, "frames": 81, "steps": 50},  # FU-165 reference: 5 s x 16 fps + 1; row defaultSteps
                 "slowOn": [SLOW_APPLE_WAN, SLOW_CPU_ONLY_EXPECTED],
@@ -1247,7 +1247,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "cfgOverride": 6.0,
                 "recommendedResolution": "720x480",
                 "defaultDurationSeconds": 6.0,
-                "note": "Smallest CogVideoX. Apache 2.0 weights, ~9 GB on disk.",
+                "note": "Smallest CogVideoX. Apache 2.0 weights, 14 GB download.",
                 "estimatedGenerationSeconds": 90.0,
                 "slowOn": [SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
@@ -1275,7 +1275,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "cfgOverride": 6.0,
                 "recommendedResolution": "720x480",
                 "defaultDurationSeconds": 6.0,
-                "note": "Quality tier. ~18 GB on disk. On a 24 GB card its parts take turns.",
+                "note": "Quality tier. 22 GB download. On a 24 GB card its parts take turns.",
                 "estimatedGenerationSeconds": 200.0,
                 "slowOn": [SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
@@ -1332,3 +1332,9 @@ VIDEO_MODEL_FAMILIES.append(MINIMAX_H3_FAMILY)
 from backend_service.catalog.size_limits import apply_video_size_limits  # noqa: E402
 
 apply_video_size_limits(VIDEO_MODEL_FAMILIES)
+
+
+# What the download of each variant fetches (downloadGb).
+from backend_service.catalog.download_sizes import apply_download_sizes  # noqa: E402
+
+apply_download_sizes(VIDEO_MODEL_FAMILIES)

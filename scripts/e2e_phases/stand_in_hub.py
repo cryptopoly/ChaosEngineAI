@@ -113,7 +113,11 @@ class StandInHub:
             "id": repo, "modelId": repo, "sha": self.sha(repo), "private": False, "gated": False, "disabled": False,
             "downloads": 10, "likes": 1, "tags": [], "createdAt": "2026-01-01T00:00:00.000Z",
             "lastModified": "2026-01-01T00:00:00.000Z",
-            "siblings": [{"rfilename": path, "size": self._size(content)} for path, content in files.items()],
+            "siblings": [
+                {"rfilename": path, "size": self._size(content),
+                 "lfs": {"sha256": self._etag(path, content), "size": self._size(content), "pointerSize": 134}}
+                for path, content in files.items()
+            ],
             **self.extra.get(repo, {}),
         }
 

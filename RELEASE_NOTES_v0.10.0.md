@@ -7,7 +7,7 @@
 - **Films from a song.** Attach a song and the app cuts the shots to its sections and beats, writes the lyrics as captions and, if someone sings on screen, makes lip-sync clips.
 - **Recommended models.** On a new computer the Dashboard starts with "Start here" and names the chat model to get. The Studios name the model they recommend for this computer, with the reason. On the Models pages every row says whether it fits before you download, and **Best fit** marks the pick of each family.
 - **Install buttons for the engines.** Settings > Accelerators, the Studios and the Models pages install what a model needs, stable-diffusion.cpp included, on Mac, Windows and Linux.
-- **Better on 16 GB.** FLUX 3 Image Klein in 4-bit (3.5 GB download, about 7 GB of memory) makes pictures on a computer with 16 GB, and ACE Music V1 Flash runs from 8 GB of graphics memory.
+- **Better on 16 GB.** FLUX 3 Image Klein in 4-bit (6.3 GB download, about 7 GB of memory) makes pictures on a computer with 16 GB, and ACE Music V1 Flash runs from 8 GB of graphics memory.
 - **Music and sound effects.** Songs with lyrics or instrumentals, 10 to 600 seconds, with ACE Music V1 Flash or ACE-Step 1.5, on Apple Silicon and on Windows and Linux with an NVIDIA card. Stable Audio makes sound effects.
 - **Voice calls, dictation and cloned voices**, all on your computer, with one Voice setup card that installs what is missing.
 - **Let an agent drive the app.** An optional MCP endpoint (off until you switch it on in Settings > Integrations > Agent access) lets an agent such as Claude Code make images, video, speech, music, sounds, lip-sync shots and films, with 28 tools, on the same queue as the Studios.

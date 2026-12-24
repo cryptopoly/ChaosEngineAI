@@ -47,7 +47,7 @@ import {
   type HostLike,
   type ImageModelEntry,
 } from "../../components/models/adapters/image";
-import { formatImageAccessError, formatImageLicenseLabel, isGatedImageAccessError } from "../../utils";
+import { formatImageAccessError, formatImageLicenseLabel, isGatedImageAccessError, sizeLabel } from "../../utils";
 
 export interface ImageModelsPageProps {
   /** Curated families (``imgState.imageCatalog``). */
@@ -432,6 +432,9 @@ export function ImageModelsPage({
             variant.runtime ? { label: t("models.detail.engine", { defaultValue: "Engine" }), value: variant.runtimeLabel || variant.runtime } : null,
             variant.recommendedResolution
               ? { label: t("models.detail.resolution", { defaultValue: "Recommended size" }), value: variant.recommendedResolution }
+              : null,
+            variant.downloadGb
+              ? { label: t("downloadSize.detail", { defaultValue: "Full download" }), value: sizeLabel(variant.downloadGb) }
               : null,
             license ? { label: t("models.detail.license", { defaultValue: "Licence" }), value: license } : null,
             entry.fit

@@ -106,12 +106,14 @@ def _licence_hints(family: dict[str, Any], variant: dict[str, Any]) -> dict[str,
 
 def _row(family: dict[str, Any], variant: dict[str, Any], kind: str) -> dict[str, Any]:
     fit = variant.get("fit") or {}
+    installed = bool(variant.get("availableLocally"))
     row: dict[str, Any] = {
         "id": variant.get("id"),
         "name": variant.get("name"),
         "family": family.get("name"),
-        "sizeGb": variant.get("sizeGb"),
-        "installed": bool(variant.get("availableLocally")),
+        # Not on the disk: the download, every part together. ``studio_gate`` reads the weights of a downloaded one.
+        "sizeGb": (None if installed else variant.get("downloadGb")) or variant.get("sizeGb"),
+        "installed": installed,
         "fit": fit.get("status"),
         "fitReason": fit.get("reason"),
         "recommendedResolution": variant.get("recommendedResolution"),

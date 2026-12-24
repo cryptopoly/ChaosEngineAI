@@ -583,6 +583,10 @@ _VIDEO_DIFFUSERS_ALLOW_PATTERNS: list[str] = [
     "feature_extractor/**",
     "image_encoder/**",
     "safety_checker/**",
+    # LTX-2.3 and Kandinsky 6.0 make sound too: their pipelines do not open without these.
+    "connectors/**",
+    "audio_vae/**",
+    "vocoder/**",
     "*.md",
     "LICENSE*",
 ]

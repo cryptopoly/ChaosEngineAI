@@ -12,6 +12,7 @@ imports keep working.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 from pathlib import Path
@@ -25,6 +26,20 @@ _SHARDED_WEIGHT_RE = re.compile(
     r"(?P<prefix>.+)-(?P<index>\d{5})-of-(?P<total>\d{5})\.(?P<suffix>safetensors|bin)$",
     re.IGNORECASE,
 )
+
+
+def _parts_from_zero(path: Path, prefix: str, suffix: str) -> set[int]:
+    """The numbers of the parts that the folder's index names, when it counts from 0; empty for every other set.
+
+    MiniMax-M2.7 names its 125 parts 00000 to 00124 "of 00130". The numbers in such names do not say how many there are.
+    """
+    try:
+        index = json.loads((path / f"{prefix}.{suffix}.index.json").read_text(encoding="utf-8"))
+        names = {name for name in index["weight_map"].values() if isinstance(name, str)}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return set()
+    parts = {int(match["index"]) for name in names if (match := _SHARDED_WEIGHT_RE.match(name)) and match["prefix"] == prefix}
+    return parts if 0 in parts else set()
 
 
 def _incomplete_sharded_weight_reason(path: Path) -> str | None:
@@ -45,12 +60,14 @@ def _incomplete_sharded_weight_reason(path: Path) -> str | None:
         group["expected_total"] = max(int(group["expected_total"]), expected_total)
         group["present"].add(shard_index)
 
-    for (_prefix, suffix), group in shard_groups.items():
+    for (prefix, suffix), group in shard_groups.items():
         expected_total = int(group["expected_total"])
         present = set(group["present"])
         if expected_total <= 1:
             continue
-        missing = [index for index in range(1, expected_total + 1) if index not in present]
+        expected = _parts_from_zero(path, prefix, suffix) or set(range(1, expected_total + 1))
+        expected_total = len(expected)
+        missing = sorted(expected - present)
         if missing:
             sample = ", ".join(f"{index:05d}" for index in missing[:3])
             more = f" (+{len(missing) - 3} more)" if len(missing) > 3 else ""

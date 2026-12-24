@@ -1,5 +1,6 @@
 import i18next from "i18next";
 import { isRequestTimeout } from "../api/requestErrors";
+import { mediaDownloadGb } from "./format";
 import { openingModel } from "./openingModel";
 import type { VideoModelFamily, VideoModelVariant, VideoRuntimeStatus } from "../types";
 
@@ -100,7 +101,7 @@ export function videoDiscoverVariantHaystack(variant: VideoModelVariant): string
     variant.runtime,
     variant.recommendedResolution,
     variant.note,
-    String(variant.sizeGb),
+    String(mediaDownloadGb(variant)),
     String(variant.defaultDurationSeconds),
     variant.taskSupport.join(" "),
     variant.styleTags.join(" "),

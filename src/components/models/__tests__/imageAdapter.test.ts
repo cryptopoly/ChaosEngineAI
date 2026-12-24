@@ -26,6 +26,12 @@ describe("collectImageVariants", () => {
 });
 
 describe("imageVariantToEntry", () => {
+  it("shows the whole download until the model is installed, then what is on disk", () => {
+    const before = makeImageVariant({ sizeGb: 11.9, downloadGb: 16.3, availableLocally: false, onDiskGb: 5 });
+    expect(imageVariantToEntry(before)).toMatchObject({ sizeGb: 16.3, sizeLabel: "16.3 GB", sizeTitle: "16.3 GB download" });
+    expect(imageVariantToEntry({ ...before, availableLocally: true, onDiskGb: 25.5 })).toMatchObject({ sizeGb: 25.5, sizeTitle: "25.5 GB on disk" });
+  });
+
   it("maps the fields the shared page reads", () => {
     const entry = imageVariantToEntry(makeImageVariant({ license: "apache-2.0", gated: false }), { host: MAC });
     expect(entry).toMatchObject({

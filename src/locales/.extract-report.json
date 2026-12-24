@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T08:42:54.842Z",
+  "generatedAt": "2026-12-24T09:42:11.367Z",
   "namespaces": {
     "common": {
       "used": [
@@ -11472,6 +11472,7 @@
         "download.sizeTotalGb",
         "download.speed",
         "download.speedLeft",
+        "downloadSize.detail",
         "hubStats.created",
         "hubStats.downloads30",
         "hubStats.downloadsAllTime",
@@ -11600,7 +11601,6 @@
         "models.delete.confirmSharedMore",
         "models.delete.confirmTarget",
         "models.delete.confirmTitle",
-        "models.detail.catalogSize",
         "models.detail.engine",
         "models.detail.fit",
         "models.detail.ggufFile",
@@ -11857,6 +11857,7 @@
         "download.sizeTotalGb",
         "download.speed",
         "download.speedLeft",
+        "downloadSize.detail",
         "familyDetail.context",
         "familyDetail.memory",
         "familyDetail.params",
@@ -12039,7 +12040,6 @@
         "models.delete.confirmSharedMore",
         "models.delete.confirmTarget",
         "models.delete.confirmTitle",
-        "models.detail.catalogSize",
         "models.detail.engine",
         "models.detail.fit",
         "models.detail.ggufFile",

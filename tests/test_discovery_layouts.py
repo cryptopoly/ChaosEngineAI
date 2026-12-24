@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 from backend_service.helpers.discovery import _discover_local_models, _directory_model_name
+from backend_service.helpers.snapshot_integrity import _incomplete_sharded_weight_reason
 
 
 def _write_gguf(path: Path) -> Path:
@@ -159,6 +160,34 @@ class PartialBlobTests(unittest.TestCase):
             with self.subTest(opened=opened):
                 (self.repo / "refs" / "main").write_text(opened, encoding="utf-8")
                 self.assertEqual(self._broken()[0], broken)
+
+
+class PartsCountedFromZeroTests(unittest.TestCase):
+    """MiniMax-M2.7 names its parts 00000 to 00124 "of 00130": a whole download was called broken."""
+
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+
+    def _reason(self, present: list[int], named: list[int]) -> str | None:
+        for number in present:
+            (self.root / f"model-{number:05d}-of-00006.safetensors").write_bytes(b"x")
+        weights = {f"layer.{number}": f"model-{number:05d}-of-00006.safetensors" for number in named}
+        (self.root / "model.safetensors.index.json").write_text(json.dumps({"weight_map": weights}), encoding="utf-8")
+        return _incomplete_sharded_weight_reason(self.root)
+
+    def test_every_part_that_the_index_names_is_a_whole_model(self) -> None:
+        self.assertIsNone(self._reason([0, 1, 2, 3], [0, 1, 2, 3]))
+
+    def test_a_part_that_the_index_names_and_is_not_here_is_missing(self) -> None:
+        reason = self._reason([0, 1, 3], [0, 1, 2, 3])
+        self.assertIn("found 3 of 4 shard files", reason or "")
+        self.assertIn("00002", reason or "")
+
+    def test_a_set_that_counts_from_one_still_needs_every_number(self) -> None:
+        # Nemotron-3-Nano-30B-FP8: the index names 9 of its 10 parts, and the loaders want all 10.
+        self.assertIn("found 5 of 6", self._reason([1, 2, 3, 4, 5], [1, 2, 3, 4, 5]) or "")
 
 
 class UnusableWeightFileTests(unittest.TestCase):

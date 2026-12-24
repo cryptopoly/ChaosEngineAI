@@ -30,7 +30,7 @@ def _missing_bytes(repo: str, patterns: list[str] | None) -> int | None:
         if entry["path"] not in present
         and (patterns is None or any(fnmatch.fnmatch(entry["path"], pattern) for pattern in patterns))
     )
-    return max(0, wanted - _incomplete_sizes(cache_dir)[1])
+    return max(0, wanted - _incomplete_sizes(cache_dir, files, patterns)[1])
 
 
 def bytes_to_fetch(repo: str, patterns: list[str] | None, total_gb: float | None) -> int:
@@ -71,17 +71,6 @@ def check(repo: str, needed: int) -> None:
 
 
 def check_download(repo: str, patterns: list[str] | None, total_gb: float | None) -> None:
-    """The check every model download passes once its size is known."""
-    try:
-        check(repo, bytes_to_fetch(repo, patterns, total_gb))
-    except SelectionError:
-        # The download leaves out weight files that no index uses (38 GB on LTX-2.3 distilled): count without them.
-        try:
-            from backend_service.helpers.shard_index import pruned_allow_patterns
-
-            pruned = pruned_allow_patterns(repo, patterns)
-        except Exception:  # noqa: BLE001 - as the download itself: the patterns stay as they are
-            pruned = None
-        if pruned is None:
-            raise
-        check(repo, bytes_to_fetch(repo, pruned[0], total_gb))
+    """The check every model download passes once its size is known. ``patterns`` leave out the files that the download
+    leaves out (``shard_index``)."""
+    check(repo, bytes_to_fetch(repo, patterns, total_gb))

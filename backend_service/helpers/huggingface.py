@@ -346,6 +346,8 @@ def _hub_repo_files(repo_id: str) -> dict[str, Any]:
             "sizeBytes": size_int,
             "sizeGb": _bytes_to_gb(size_int),
             "kind": _classify_hub_file(path),
+            # Its name in the cache, where a part of it is all there is of an unfinished file.
+            "blob": str(lfs.get("sha256") or sibling.get("blobId") or ""),
         }
         total_bytes += size_int
         all_files.append(record)
@@ -377,7 +379,8 @@ def _hub_repo_files(repo_id: str) -> dict[str, Any]:
 
 
 def _known_repo_size_gb(repo_id: str, catalog_only: bool = False) -> float | None:
-    """Size of a repo in GB: the cached Hub total (the whole repo), else the catalog row's ``sizeGb``.
+    """Size of a repo in GB: the cached Hub total (the whole repo), else the download the catalog row names: ``downloadGb``
+    of a picture or clip row (its ``sizeGb`` is mostly the weights in memory), else ``sizeGb``.
 
     ``catalog_only`` skips the Hub total, for rows whose download fetches only some of the repo's files.
     """
@@ -403,7 +406,7 @@ def _known_repo_size_gb(repo_id: str, catalog_only: bool = False) -> float | Non
             if str(variant.get("repo") or "") != repo_id:
                 continue
             try:
-                size_gb = float(variant.get("sizeGb") or 0)
+                size_gb = float(variant.get("downloadGb") or variant.get("sizeGb") or 0)
             except (TypeError, ValueError):
                 size_gb = 0.0
             if size_gb > 0:
@@ -414,7 +417,7 @@ def _known_repo_size_gb(repo_id: str, catalog_only: bool = False) -> float | Non
             if str(variant.get("repo") or "") != repo_id:
                 continue
             try:
-                size_gb = float(variant.get("sizeGb") or 0)
+                size_gb = float(variant.get("downloadGb") or variant.get("sizeGb") or 0)
             except (TypeError, ValueError):
                 size_gb = 0.0
             if size_gb > 0:
@@ -423,8 +426,27 @@ def _known_repo_size_gb(repo_id: str, catalog_only: bool = False) -> float | Non
     return None
 
 
+def _kept_hub_files(repo_id: str) -> list[dict[str, Any]]:
+    """The file list of a repo as it was read last, without a request; empty when it was not."""
+    return (_HUB_FILE_CACHE.get((repo_id, _hf_token_cache_key())) or {}).get("allFiles") or []
+
+
 def _hf_repo_preflight_size_gb(repo_id: str) -> float | None:
-    payload = _hub_repo_files(repo_id)
+    """The size of the whole repo, for a download that starts now: its file list is read anew.
+
+    The download asks for files by the names in the list. With a list from before the author changed the repo, it and
+    every retry would fail until the app is restarted. A list that was read stays when the Hub does not give a new one.
+    """
+    cache_key = (repo_id, _hf_token_cache_key())
+    kept = _HUB_FILE_CACHE.pop(cache_key, None)
+    try:
+        payload = _hub_repo_files(repo_id)
+    except RuntimeError:
+        if kept is None:
+            raise
+        payload = {}
+    if kept is not None and not payload.get("allFiles"):
+        _HUB_FILE_CACHE[cache_key] = payload = kept
     total_gb = payload.get("totalSizeGb")
     if isinstance(total_gb, (int, float)) and total_gb > 0:
         return float(total_gb)

@@ -318,8 +318,7 @@
       "sharedWith": "Partage son téléchargement avec",
       "warning": "Remarque",
       "ggufFile": "Fichier GGUF",
-      "textEncoder": "Encodeur de texte",
-      "catalogSize": "Taille au catalogue"
+      "textEncoder": "Encodeur de texte"
     },
     "empty": {
       "availability": "Aucun modèle dans « {bucket} » avec les filtres actuels.",
@@ -614,6 +613,9 @@
     "withCompanions": "Modèle de {size} Go + fichiers associés",
     "fullRepo": "{size} pour le dépôt complet",
     "peak": "pic ~{size}"
+  },
+  "downloadSize": {
+    "detail": "Téléchargement complet"
   },
   "sourceKind": {
     "file": "Fichier",

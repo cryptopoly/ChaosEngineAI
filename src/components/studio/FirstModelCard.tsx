@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import type { DownloadStatus } from "../../api";
 import type { AdviceJob, EngineMissing, ModelAdvicePick } from "../../types";
 import type { ModelFit } from "../../types/models";
+import { mediaDownloadGb } from "../../utils/format";
 import { cannotRunHere, emptyPick, onlyJustFits, openingModel } from "../../utils/openingModel";
 import { formatGb } from "../RunEstimateStrip";
 import { adviceLicenceText } from "./adviceText";
@@ -20,6 +21,7 @@ export interface FirstModelRow extends GatedRow {
   name: string;
   link?: string;
   sizeGb?: number | null;
+  downloadGb?: number | null;
   advice?: ModelAdvicePick[];
   fit?: ModelFit | null;
   engineMissing?: EngineMissing | null;
@@ -67,7 +69,8 @@ export function FirstModelCard<T extends FirstModelRow>({
     );
   }
   const gap = row.engineMissing?.installable ? row.engineMissing : null;
-  const size = row.sizeGb && row.sizeGb > 0 ? formatGb(tf, row.sizeGb + (gap?.downloadGb ?? 0)) : null;
+  const modelGb = mediaDownloadGb(row);
+  const size = modelGb ? formatGb(tf, modelGb + (gap?.downloadGb ?? 0)) : null;
   const pick = row.advice?.find((item) => jobs.includes(item.job));
   const tight = row.fit?.status === "tight" || onlyJustFits(row.fit);
   const terms = termsPage({ ...row, gated: row.gated || pick?.gated });

@@ -13,6 +13,7 @@ imports keep working.
 
 from __future__ import annotations
 
+import fnmatch
 import os
 import time
 from pathlib import Path
@@ -205,7 +206,9 @@ def _hf_repo_downloaded_bytes(repo_id: str, allow_patterns: list[str] | None = N
 
     cache_dir = _hf_repo_cache_dir(repo_id)
     if allow_patterns:
-        return _matching_cache_bytes(cache_dir, allow_patterns)
+        from backend_service.helpers.huggingface import _kept_hub_files
+
+        return _matching_cache_bytes(cache_dir, allow_patterns, _kept_hub_files(repo_id))
     try:
         if not cache_dir.exists():
             return 0
@@ -218,11 +221,17 @@ def _hf_repo_downloaded_bytes(repo_id: str, allow_patterns: list[str] | None = N
         return 0
 
 
-def _incomplete_sizes(cache_dir: Path) -> tuple[int, int]:
+def _incomplete_sizes(
+    cache_dir: Path, files: Iterable[dict[str, Any]] = (), allow_patterns: list[str] | None = None,
+) -> tuple[int, int]:
     """(all ``.incomplete`` bytes, bytes of the largest ``.incomplete`` part per blob).
 
     A download that was stopped and restarted leaves older partial files for the same blob next to the new
     one; only the largest is the live copy, so the progress bar must not add the stale ones.
+
+    ``files`` is the repo's list on the Hub. The parts of a file in it that ``allow_patterns`` leave out are not live:
+    an earlier download began it, this one does not go on with it. A part that the list does not name counts, because
+    a download of a pinned version can have files that the list, which is of the newest one, does not.
     """
     every = 0
     largest: dict[str, int] = {}
@@ -240,6 +249,14 @@ def _incomplete_sizes(cache_dir: Path) -> tuple[int, int]:
             largest[key] = max(largest.get(key, 0), size)
     except OSError:
         pass
+    if allow_patterns and largest:
+        names: dict[str, list[str]] = {}
+        for entry in files:
+            if entry.get("blob") in largest:
+                names.setdefault(entry["blob"], []).append(entry["path"])
+        for key, paths in names.items():
+            if not any(fnmatch.fnmatch(path, pattern) for path in paths for pattern in allow_patterns):
+                del largest[key]
     return every, sum(largest.values())
 
 
@@ -287,9 +304,7 @@ def prune_stale_partials(cache_dir: Path) -> int:
     return freed
 
 
-def _matching_cache_bytes(cache_dir: Path, allow_patterns: list[str]) -> int:
-    import fnmatch
-
+def _matching_cache_bytes(cache_dir: Path, allow_patterns: list[str], files: Iterable[dict[str, Any]] = ()) -> int:
     seen: set[str] = set()
     total = 0
     snapshots = cache_dir / "snapshots"
@@ -309,7 +324,7 @@ def _matching_cache_bytes(cache_dir: Path, allow_patterns: list[str]) -> int:
                 continue
     except OSError:
         return total
-    return total + _incomplete_sizes(cache_dir)[1]
+    return total + _incomplete_sizes(cache_dir, files, allow_patterns)[1]
 
 
 def _hf_repo_snapshot_dir(repo_id: str) -> Path | None:

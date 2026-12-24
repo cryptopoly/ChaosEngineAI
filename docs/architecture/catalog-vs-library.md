@@ -25,7 +25,10 @@ Each entry is a typed dict carrying:
 
 - **`repo`** — canonical Hugging Face repo id.
 - **`id`**, **`name`**, **`note`**, **`licence`**.
-- **`paramsB`**, **`sizeGb`** — parameters in billions, download size.
+- **`paramsB`**, **`sizeGb`** — parameters in billions, size of the weights
+  (chat models: the download).
+- **`downloadGb`** — picture and clip models: everything the download fetches,
+  from `backend_service/catalog/download_sizes.py`.
 - **`format`**, **`quantization`** — for example `"GGUF"`, `"Q4_0"`.
 - **`capabilities`** — for example `vision`, `reasoning`, `coding`.
 - **`backend`**, **`launchMode`** — the engine, and whether the weights have

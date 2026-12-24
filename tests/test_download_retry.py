@@ -105,14 +105,17 @@ class RetryTests(unittest.TestCase):
         self.assertEqual(self._record()["error"], download_retry.LOST)
         self.assertIn(f"Download failed: {REPO}: {download_retry.LOST}", self._activity())
 
-    def test_one_file_from_before_is_not_taken_for_the_model_when_the_line_is_gone_at_the_start(self) -> None:
-        # Another page of the app fetched the settings of the model before. The Hub library then answers "is here" when
-        # it cannot ask what else there is.
+    def _one_file_from_before(self) -> None:
         folder = self.cache / "models--acme--Tiny-Chat"
         (folder / "snapshots" / self.hub.sha(REPO)).mkdir(parents=True)
         (folder / "snapshots" / self.hub.sha(REPO) / "config.json").write_bytes(b"{}")
         (folder / "refs").mkdir()
         (folder / "refs" / "main").write_text(self.hub.sha(REPO))
+
+    def test_one_file_from_before_is_not_taken_for_the_model_when_the_line_is_gone_at_the_start(self) -> None:
+        # Another page of the app fetched the settings of the model before. The Hub library then answers "is here" when
+        # it cannot ask what else there is.
+        self._one_file_from_before()
         with socket.socket() as nobody:
             nobody.bind(("127.0.0.1", 0))
             no_answer = f"http://127.0.0.1:{nobody.getsockname()[1]}"
@@ -136,6 +139,7 @@ class RetryTests(unittest.TestCase):
                 self.state.start_download(REPO)
                 self._wait(lambda: self._record()["state"] != "downloading", "the first end")
                 self.state.delete_download(REPO)
+                self._one_file_from_before()
                 # The app's own look at the repo went well, the download process is refused.
                 self.hub.refuse[REPO] = status
                 with mock.patch("backend_service.state.downloads.download_retry.Tries") as tries:
@@ -144,6 +148,7 @@ class RetryTests(unittest.TestCase):
                 tries.return_value.wait.assert_not_called()
                 self.assertEqual(self._record()["state"], "failed")
                 self.hub.refuse.clear()
+                self.state.delete_download(REPO)
 
     def test_the_backend_takes_its_download_processes_along(self) -> None:
         self.hub.hold_after = 40 * MB

@@ -30,7 +30,7 @@ def _missing_bytes(repo: str, patterns: list[str] | None) -> int | None:
         if entry["path"] not in present
         and (patterns is None or any(fnmatch.fnmatch(entry["path"], pattern) for pattern in patterns))
     )
-    return max(0, wanted - _incomplete_sizes(cache_dir)[1])
+    return max(0, wanted - _incomplete_sizes(cache_dir, files, patterns)[1])
 
 
 def bytes_to_fetch(repo: str, patterns: list[str] | None, total_gb: float | None) -> int:

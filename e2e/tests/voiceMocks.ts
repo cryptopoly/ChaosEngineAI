@@ -148,6 +148,8 @@ export interface VoiceMockOptions {
   noKokoro?: boolean;
   /** Speech, speech-to-text and turn detection all report ready, so Read aloud and Call are enabled. */
   ready?: boolean;
+  /** "Send the message as soon as dictation finishes" is on. */
+  autoSend?: boolean;
   /** Catalog keys whose download is running; Cancel on one stops it (the mock records the key in ``cancels``). */
   downloading?: string[];
 }
@@ -174,6 +176,7 @@ export async function mockVoiceApi(
     Object.assign(runtime, { installed: true });
     if (options.ready) Object.assign(runtime, { ttsAvailable: true, sttAvailable: true, vadAvailable: true });
     runtime.settings = { ...(runtime.settings ?? {}), speakVoice, ttsVoice, callVoice, fallbackVoice };
+    if (options.autoSend) runtime.settings.autoSend = true;
     // The Kokoro add-on (D-75) follows the mocked voice list: installed unless ``noKokoro``. The throwaway backend has
     // no Kokoro files, so without this the runtime would say "not installed" while the voices say available.
     runtime.ttsModelInstalled = !options.noKokoro;

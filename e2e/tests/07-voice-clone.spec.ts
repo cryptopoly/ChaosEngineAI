@@ -103,6 +103,30 @@ test("an uploaded sample: Save needs whose voice, a name, the tick and a support
   expect(field(body, "permissionConfirmed")).toBe("true");
 });
 
+test("Speak with it, after a voice was saved, opens Speak with that voice", async ({ page }) => {
+  const voices: Array<typeof ADA> = [];
+  await mockClone(page, voices);
+  await page.route("**/api/voice/clone/voices", (route: Route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    voices.push({ ...ADA_VOICE, id: "voice-2", name: "Grace" });
+    return route.fulfill({ json: voices[0] });
+  });
+  await openClonePanel(page);
+  await page.getByRole("button", { name: "New cloned voice" }).click();
+  await fillDetails(page);
+  await confirmBox(page).check();
+  await page.getByLabel("Voice sample file").setInputFiles({ name: "grace.mp3", mimeType: "audio/mpeg", buffer: Buffer.from("ID3 fake mp3 bytes") });
+  await page.getByRole("button", { name: "Save voice" }).click();
+  await expect(page.locator('[data-voice-row="clone:voice-2"]')).toBeVisible();
+  await page.getByRole("button", { name: "Speak with it" }).click();
+  await expect(page.getByRole("tab", { name: "Speak", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(".voice-row__name")).toContainText("Grace");
+  // The form is put away, not left open and empty.
+  await page.getByRole("tab", { name: "Voices", exact: true }).click();
+  await expect(page.locator(".voice-clone__new")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "New cloned voice" })).toBeEnabled();
+});
+
 /** Two or more downloaded cloning models, with the 1.7B row flagged as the backend's default. */
 async function mockTwoCloneModels(page: Page, installed: string[]) {
   const saved = await mockClone(page, [], installed);

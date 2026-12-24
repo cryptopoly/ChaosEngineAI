@@ -1,10 +1,11 @@
 import { test, expect } from "./fixtures";
 import type { Page, Route } from "@playwright/test";
-import { goTo, openTab } from "./helpers";
+import { CHAT_MODEL, mockChat, savedThread, scriptStream, sentBodies } from "./chatMocks";
+import { answerAppConfirm, goTo, openChatSettings, openTab } from "./helpers";
 import { mockVoiceApi, speakAnswer } from "./voiceMocks";
 
 // The microphone is on only while the page shows it, and nothing a person spoke, typed or queued is lost by a click
-// (SND-01, SND-02, SND-05, SND-08). The microphone is Chromium's fake one, every engine answer is mocked here: no
+// (SND-01, SND-02, SND-05, SND-07, SND-08, SND-19). The microphone is Chromium's fake one, every engine answer is mocked here: no
 // model runs, nothing is downloaded and no real microphone is opened.
 
 test.use({
@@ -50,8 +51,8 @@ const transcript = { language: "en", segments: [{ start: 0, end: 1, text: "Hello
 
 /** Answer transcriptions; ``fail`` turns the next ones into errors. Library items are kept as the backend keeps them. */
 async function mockTranscribe(page: Page) {
-  const seen = { sent: [] as string[], fail: 0, failSaves: 0, patches: [] as unknown[] };
   const items: Record<string, Record<string, unknown>> = {};
+  const seen = { sent: [] as string[], fail: 0, failSaves: 0, patches: [] as unknown[], items };
   await page.route("**/api/voice/transcribe", (route: Route) => {
     seen.sent.push(route.request().postDataBuffer()?.toString("latin1") ?? "");
     if (seen.fail > 0) {
@@ -64,6 +65,7 @@ async function mockTranscribe(page: Page) {
   });
   await page.route(/\/api\/voice\/library\/1790000000_\w+$/, (route) => {
     const id = route.request().url().split("/").pop() ?? "";
+    if (!items[id]) return route.fulfill({ status: 404, json: { detail: "Item not found." } });
     if (route.request().method() === "GET") return route.fulfill({ json: items[id] });
     if (seen.failSaves > 0) {
       seen.failSaves -= 1;
@@ -171,6 +173,66 @@ test("a dictation in Chat that failed is kept with the reason, and Try again bri
   expect(seen.sent).toHaveLength(2);
 });
 
+/** Start or stop the dictation of Chat from the keyboard. */
+async function pressMic(page: Page) {
+  await page.locator(".composer-mic__button").focus();
+  await page.keyboard.press("Enter");
+}
+
+test("a dictation is not sent by itself into another chat that was opened before its text came", async ({ page }) => {
+  await watchMic(page);
+  await scriptStream(page);
+  await mockVoiceApi(page, { ready: true, autoSend: true });
+  await mockChat(page, { sameSettings: true, otherThreads: [savedThread("pc", { id: "session-boats", title: "Boat hire" })] });
+  let bringText = async () => {};
+  await page.route("**/api/voice/transcribe", (route) => {
+    bringText = () => route.fulfill({ json: { text: "Only for the trip.", ...transcript } });
+  });
+  await goTo(page, "Chat", "Chat");
+  const title = page.locator(".thread-title");
+  await expect(title).toContainText("Trip plan");
+  await expect(page.getByText(CHAT_MODEL).first()).toBeVisible();
+  await pressMic(page);
+  await expect(page.locator(".composer-mic__time")).toHaveText("0:01");
+  const asked = page.waitForRequest("**/api/voice/transcribe");
+  await pressMic(page);
+  await asked;
+  await page.getByRole("button", { name: /Boat hire/ }).first().click();
+  await expect(title).toContainText("Boat hire");
+  await bringText();
+
+  // The text is there to be looked at; it goes when Send is pressed, once.
+  await expect(page.locator(".composer textarea")).toHaveValue("Only for the trip.");
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await expect.poll(async () => (await sentBodies(page)).length).toBe(1);
+  expect((await sentBodies(page))[0]).toMatchObject({ prompt: "Only for the trip.", sessionId: "session-boats" });
+});
+
+test("Escape that closes a menu in Chat leaves a dictation running, and the next one drops it", async ({ page }) => {
+  await watchMic(page);
+  await mockVoiceApi(page, { ready: true });
+  const seen = await mockTranscribe(page);
+  await goTo(page, "Chat", "Chat");
+  await pressMic(page);
+  const clock = page.locator(".composer-mic__time");
+  await expect(clock).toHaveText("0:01");
+  const settings = page.getByRole("dialog", { name: "Chat settings" });
+  await openChatSettings(page);
+  await page.keyboard.press("Escape");
+  await expect(settings).toHaveCount(0);
+  await page.locator(".voice-popover").getByRole("button").first().click();
+  const voice = page.locator(".voice-popover__panel");
+  await expect(voice).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(voice).toHaveCount(0);
+  await expect(clock).toBeVisible();
+  expect((await mic(page)).on).toBe(1);
+  await page.keyboard.press("Escape");
+  await expect(clock).toHaveCount(0);
+  await expect.poll(async () => (await mic(page)).on).toBe(0);
+  expect(seen.sent).toHaveLength(0);
+});
+
 test("the text of Speak is there after another page and after a reload", async ({ page }) => {
   await mockVoiceApi(page);
   await goTo(page, "Voice", "Studio");
@@ -261,4 +323,145 @@ test("a correction that could not be saved stays, with the reason, and is saved 
   await expect(box).toHaveCount(0);
   await expect(page.locator(".voice-editor__save")).toHaveText("Saved to Library");
   expect(seen.patches).toEqual([{ title: "Interview" }]);
+});
+
+for (const width of [1280, 390]) {
+  test(`a clip that is done takes the focus, is said and is in view at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await mockVoiceApi(page, { speakVoice: "qwen3:Ryan" });
+    let answer = async () => {};
+    await page.route("**/api/voice/speak", (route) => {
+      answer = () => route.fulfill({ json: speakAnswer({ kind: "preset", voice: "qwen3:Ryan" }) });
+    });
+    let saved = 0;
+    await page.route("**/api/voice/library/speech", (route) => route.fulfill({ json: { id: `speech-${++saved}` } }));
+    await goTo(page, "Voice", "Studio");
+    await openStudio(page, "Speak");
+    await page.getByLabel("Text to speak").fill("First part.\n\nSecond part.");
+    const generate = page.getByRole("button", { name: /^Generate audio/ });
+    const said = page.locator(".voice-speak__generate").getByRole("status");
+    const clip = page.locator(".voice-studio__result");
+    for (const clips of [1, 2]) {
+      await generate.focus();
+      for (const part of [1, 2]) {
+        const asked = page.waitForRequest("**/api/voice/speak");
+        if (part === 1) await page.keyboard.press("Enter");
+        else await answer();
+        await asked;
+        await expect(page.getByRole("button", { name: "Cancel" })).toBeFocused();
+        await expect(said).toHaveText("");
+      }
+      await answer();
+      await expect(clip).toHaveCount(clips);
+      await expect(said).toHaveText("Audio ready");
+      await expect(clip.first()).toBeFocused();
+      await expect(clip.first()).toBeInViewport({ ratio: 1 });
+    }
+  });
+}
+
+test("Continue says that it speaks the old text when a finished part was changed as well", async ({ page }) => {
+  await mockVoiceApi(page, { speakVoice: "qwen3:Ryan" });
+  const texts: string[] = [];
+  await page.route("**/api/voice/speak", (route) => {
+    texts.push((route.request().postDataJSON() as { text: string }).text);
+    return texts.length === 2
+      ? route.fulfill({ status: 500, json: { detail: "worker died", code: "worker_stopped", message: "", action: "retry", extra: null } })
+      : route.fulfill({ json: speakAnswer({ kind: "preset", voice: "qwen3:Ryan" }) });
+  });
+  await page.route("**/api/voice/library/speech", (route) => route.fulfill({ json: { id: "speech-1" } }));
+  await goTo(page, "Voice", "Studio");
+  await openStudio(page, "Speak");
+  const text = page.getByLabel("Text to speak");
+  await text.fill("One.\n\nTwo.");
+  await page.getByRole("button", { name: /^Generate audio/ }).click();
+  const kept = page.locator(".voice-speak__kept");
+  await expect(kept).toContainText("1 of 2 parts are finished and kept.");
+  const old = kept.getByText("so Continue speaks the text as it was when you started");
+  await expect(old).toHaveCount(0);
+  await text.fill("One.\n\nTwo, mended.");
+  await expect(old).toHaveCount(0);
+  await text.fill("One, mended.\n\nTwo, mended.");
+  await expect(old).toBeVisible();
+  await kept.getByRole("button", { name: "Continue from part 2" }).click();
+  await expect(page.locator(".voice-studio__result")).toHaveCount(1);
+  expect(texts).toEqual(["One.", "Two.", "Two."]);
+});
+
+/** Record one transcript in Transcribe; it opens in the editor. */
+async function recordTranscript(page: Page) {
+  await goTo(page, "Voice", "Studio");
+  await openStudio(page, "Transcribe");
+  await record(page).click();
+  await expect(page.locator(".voice-drop").getByRole("timer")).toHaveText("0:01");
+  await stop(page).click();
+  await expect(row(page)).toContainText("Done");
+}
+
+test("a transcript that was deleted elsewhere says so when it is changed, and Discard lets it go", async ({ page }) => {
+  await watchMic(page);
+  await mockVoiceApi(page, { ready: true });
+  const seen = await mockTranscribe(page);
+  await recordTranscript(page);
+  for (const id of Object.keys(seen.items)) delete seen.items[id];
+  const title = page.locator(".voice-editor__title");
+  await title.fill("Interview");
+  const box = page.locator(".voice-editor__not-saved");
+  await expect(box).toContainText("This transcript was deleted from the Library, so your changes cannot be saved.");
+  await expect(box.getByRole("button", { name: "Try again" })).toHaveCount(0);
+  await expect(title).toHaveValue("Interview");
+  await box.getByRole("button", { name: "Discard" }).click();
+  await expect(page.locator(".voice-editor")).toHaveCount(0);
+  await expect(row(page)).toHaveCount(0);
+});
+
+const film = (id: string, projectId: string | null) => ({
+  id, kind: "speech", title: `Clip ${id}`, preview: "", createdAt: 1_790_000_000, updatedAt: 1_790_000_000, audio: ".wav",
+  speakers: {}, speakerCount: 0, durationS: 1, projectId, projectName: projectId && "Harbour film",
+});
+
+test("Delete selected in the Voice Library deletes only what the project filter shows", async ({ page }) => {
+  await mockVoiceApi(page);
+  let items = [film("a", "p1"), film("b", "p1"), film("c", null)];
+  await page.route(/\/api\/voice\/library(\?.*)?$/, (route) => route.fulfill({ json: { items } }));
+  const asked: string[][] = [];
+  await page.route("**/api/voice/library/delete", (route) => {
+    const { ids } = route.request().postDataJSON() as { ids: string[] };
+    asked.push(ids);
+    items = items.filter((item) => !ids.includes(item.id));
+    return route.fulfill({ json: { deleted: ids } });
+  });
+  await goTo(page, "Voice", "Library");
+  for (const { title } of items) await page.getByRole("checkbox", { name: `Select ${title}` }).check();
+  await expect(page.getByRole("button", { name: "Delete selected (3)" })).toBeVisible();
+  await page.locator(".gallery-toolbar").getByRole("button", { name: /^Filters/ }).click();
+  await page.locator(".project-filter__button").click();
+  await page.getByRole("listbox", { name: "Project" }).getByRole("option", { name: /Harbour film/ }).click();
+  await page.getByRole("button", { name: "Delete selected (2)" }).click();
+  expect(await answerAppConfirm(page, true)).toContain("Delete 2 items");
+  await expect.poll(() => asked.map((ids) => [...ids].sort())).toEqual([["a", "b"]]);
+});
+
+test("a transcript that is deleted in the Library is not left open in Transcribe", async ({ page }) => {
+  await watchMic(page);
+  await mockVoiceApi(page, { ready: true });
+  const seen = await mockTranscribe(page);
+  await recordTranscript(page);
+  await expect(page.locator(".voice-editor")).toBeVisible();
+  const listed = () => Object.values(seen.items).map((item) => ({ ...film(String(item.id), null), kind: "transcript", title: "Recording" }));
+  await page.route(/\/api\/voice\/library(\?.*)?$/, (route) => route.fulfill({ json: { items: listed() } }));
+  await page.route("**/api/voice/library/delete", (route) => {
+    const { ids } = route.request().postDataJSON() as { ids: string[] };
+    for (const id of ids) delete seen.items[id];
+    return route.fulfill({ json: { deleted: ids } });
+  });
+  await openTab(page, "Voice", "Library");
+  await page.getByRole("checkbox", { name: "Select Recording" }).check();
+  await page.getByRole("button", { name: "Delete selected (1)" }).click();
+  await answerAppConfirm(page, true);
+  await expect(page.getByRole("checkbox", { name: "Select Recording" })).toHaveCount(0);
+  await openTab(page, "Voice", "Studio");
+  await openStudio(page, "Transcribe");
+  await expect(page.getByText("Finished transcripts open here and are kept in the Library.")).toBeVisible();
+  await expect(row(page)).toHaveCount(0);
 });

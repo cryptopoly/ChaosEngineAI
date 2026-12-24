@@ -15,7 +15,7 @@ from unittest import mock
 
 from backend_service.helpers import hub_api, hub_search, hub_selection
 from backend_service.helpers.hardware_class import HardwareClass
-from backend_service.helpers.hub_fit import best_quant, quant_fits, whole_repo_fit
+from backend_service.helpers.hub_fit import _catalog_variants, best_quant, quant_fits, whole_repo_fit
 from backend_service.helpers.hub_quants import default_quant, group_quants, quant_label, selection_files
 from backend_service.helpers.hub_readme import readme_markdown
 from backend_service.helpers.discovery import _snapshot_has_complete_weights
@@ -353,6 +353,24 @@ class TransformersOnAMacTests(unittest.TestCase):
 
     def test_an_nvidia_computer_uses_its_own_engine(self) -> None:
         self.assertEqual(self._fit("a/Other", self.CARD, model_type="other"), "fits")
+
+    def test_an_nvidia_computer_judges_a_catalogue_repository_by_its_own_engine(self) -> None:
+        # The catalogue names the engine of a Mac on these rows, and hides them elsewhere; search does not.
+        large = HardwareClass(
+            kind="cuda", bucket="cuda-128", label="NVIDIA GPU, 128 GB unified", total_gb=128.0, usable_gb=110.0, unified=True,
+        )
+        repos = [row["repo"] for row in _catalog_variants() if row["format"] == "Transformers"]
+        self.assertGreater(len(repos), 30)
+        for hardware in (self.CARD, large):
+            for repo in repos:
+                with self.subTest(repo=repo, hardware=hardware.bucket):
+                    self.assertIn(self._fit(repo, hardware), ("fits", "tight", "wont-fit"))
+        self.assertEqual(self._fit("Qwen/Qwen2.5-3B-Instruct", self.CARD, size=6 * GB, model_type="qwen2"), "fits")
+        nemo = "mistralai/Mistral-Nemo-Instruct-2407"
+        self.assertEqual(self._fit(nemo, large, size=49 * 10 ** 9), "fits")
+        self.assertEqual(self._fit("a/Nemo", large, size=100 * 10 ** 9), "wont-fit")
+        nothing = HardwareClass(kind="cpu", bucket="cpu", label="No GPU", total_gb=64.0, usable_gb=48.0)
+        self.assertEqual(self._fit(nemo, nothing), "unknown")
 
 
 class _SelectionCase(unittest.TestCase):

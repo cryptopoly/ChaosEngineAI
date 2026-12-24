@@ -193,6 +193,8 @@ def whole_repo_fit(
     row = next((item for item in model.rows if item.get("format") != "GGUF"), None)
     if row is not None:
         # As the catalogue: a repo may hold its weights twice, and only one copy is loaded (Mistral Nemo).
+        if row.get("format") == "Transformers" and hardware.kind != "apple":
+            row = {**row, "backend": "vllm"}  # the row names the engine of a Mac; elsewhere vLLM loads these files
         return variant_fit(
             row, "chat", hardware, arch=local_kv_architecture(repo), explicit_memory_gb=row.get("estimatedMemoryGb"),
         )

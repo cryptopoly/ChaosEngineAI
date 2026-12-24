@@ -20,6 +20,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from backend_service.helpers.formatting import config_max_context
+from backend_service.helpers.request_guards import ContextFull
 from backend_service.mlx_worker_io import _emit
 from backend_service.mlx_worker_prompt import (
     _build_prompt_text,
@@ -52,9 +54,27 @@ if TYPE_CHECKING:
     from backend_service.mlx_worker import WorkerState
 
 
+def _refuse_beyond_the_model(state: WorkerState, request: dict[str, Any]) -> None:
+    """CHAT-07: past the most tokens it was made for a model reads for minutes and answers nonsense. A request longer
+    than the loaded context only is answered: that context is not reserved here, it says what the memory was planned for.
+    """
+    limit = config_max_context(state.config)
+    parts = [_format_tools_for_prompt(request.get("tools")), request.get("systemPrompt"),
+             *(message.get("text") for message in request.get("history") or []), request.get("prompt")]
+    text = "\n".join(str(part) for part in parts if part)
+    if limit is None or len(text.encode("utf-8", "replace")) < limit:  # a token is at least one byte
+        return
+    tokens = len(state.tokenizer.encode(text))
+    if tokens >= limit:
+        raise ContextFull(
+            f"The conversation is about {tokens} tokens, but this model can read {limit} at most. "
+            "Shorten the message or start a new chat.", tokens - limit)
+
+
 def generate(state: WorkerState, request: dict[str, Any]) -> dict[str, Any]:
     if state.model is None or state.tokenizer is None:
         raise RuntimeError("No MLX model is loaded.")
+    _refuse_beyond_the_model(state, request)
 
     # Multimodal short-circuit: vision-capable models loaded via
     # mlx_vlm always route through the multimodal generate path,
@@ -269,6 +289,7 @@ def generate_standard(state: WorkerState, request: dict[str, Any]) -> dict[str, 
 def stream_generate(state: WorkerState, request: dict[str, Any]) -> None:
     if state.model is None or state.tokenizer is None:
         raise RuntimeError("No MLX model is loaded.")
+    _refuse_beyond_the_model(state, request)
 
     # Multimodal short-circuit (see ``generate`` for context). The
     # streaming variant emits chunks via ``_emit`` so the caller

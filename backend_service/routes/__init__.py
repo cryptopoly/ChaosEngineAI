@@ -13,6 +13,7 @@ def register_routes(app: FastAPI) -> None:
     from .chat import router as chat_router
     from .images import router as images_router
     from .video import router as video_router
+    from .video_inputs import router as video_inputs_router
     from .video_upscale import router as video_upscale_router
     from .image_upscale import router as image_upscale_router
     from .benchmarks import router as benchmarks_router
@@ -58,6 +59,7 @@ def register_routes(app: FastAPI) -> None:
     app.include_router(images_router)
     app.include_router(image_upscale_router)
     app.include_router(video_router)
+    app.include_router(video_inputs_router)
     app.include_router(video_upscale_router)
     app.include_router(benchmarks_router)
     app.include_router(cache_router)

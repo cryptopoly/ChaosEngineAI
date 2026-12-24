@@ -323,6 +323,17 @@ def align_video_frames(repo: str, frames: int) -> tuple[int, str | None]:
     return frames, None
 
 
+def video_grid(repo: str) -> dict[str, int]:
+    """The steps a clip's size and length go in, for the page's fields: sides are multiples of ``sizeStep``, frames
+    ``frameStep * k + frameOffset``. MiniMax H3 has its own grid (``sdcpp_video_runtime.h3_shape``)."""
+    from backend_service.sdcpp_video_runtime import requires_sdcpp
+
+    if requires_sdcpp(repo):
+        return {"sizeStep": 32, "frameStep": 17, "frameOffset": 5}
+    step, offset = next(((step, offset) for tag, step, offset in _FRAME_RULES if tag in repo.lower()), (4, 1))
+    return {"sizeStep": video_size_multiple(repo), "frameStep": step, "frameOffset": offset}
+
+
 def align_video_frames_up(repo: str, frames: int, cap: int = 257) -> int:
     """The smallest valid ``step * k + offset`` frame count at or above ``frames`` (at most ``cap``; past it, the count
     rounded down). For a clip that is trimmed back to an exact length, like a shot cut to a song's beats."""

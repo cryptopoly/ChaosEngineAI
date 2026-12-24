@@ -562,6 +562,8 @@ Video generation, gallery, models and upscaling
 | POST | `/api/video/download/delete` | Delete Video Download |
 | GET | `/api/video/download/status` | Video Download Status |
 | POST | `/api/video/generate` | Generate Video |
+| POST | `/api/video/inputs/picture` | Start Picture |
+| POST | `/api/video/inputs/vocal` | Vocal Length |
 | GET | `/api/video/library` | Video Library |
 | GET | `/api/video/mlx-runtime` | Mlx Video Runtime Status |
 | GET | `/api/video/outputs` | Video Outputs |

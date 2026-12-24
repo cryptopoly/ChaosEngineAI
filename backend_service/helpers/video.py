@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any
 from backend_service.catalog import VIDEO_MODEL_FAMILIES
 from backend_service.helpers.fit import annotate_fit
 from backend_service.helpers.formatting import _bytes_to_gb
-from backend_service.helpers.generation_limits import size_limit_fields
+from backend_service.helpers.generation_limits import size_limit_fields, video_grid
 from backend_service.helpers.recommendations import annotate_recommendations
 from backend_service.helpers.step_presets import step_presets
 from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
@@ -115,6 +115,7 @@ def _video_model_payloads(
             enriched["fixedSampler"] = is_ltx2_distilled_repo(str(enriched.get("repo") or ""))
             # False: the engine reads the model in each clip's own run, so "Load into memory" is not offered.
             enriched["canPreload"] = can_preload(repo)
+            enriched.update(video_grid(repo))
             validation_error = _video_variant_validation_error(enriched)
             local_data_repos = _video_variant_local_data_repos(enriched)
             enriched["availableLocally"] = validation_error is None

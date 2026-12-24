@@ -38,6 +38,11 @@ class MusicDownloadRequest(BaseModel):
     repo: str = Field(min_length=3, max_length=200)
 
 
+class DeleteMusicDownloadRequest(MusicDownloadRequest):
+    # Cancel download and Delete download: a model that was here before the download stays. Delete model leaves it out.
+    downloadOnly: bool = False
+
+
 def _library_id(item_id: str) -> str:
     from backend_service.music_library import is_valid_id
 
@@ -266,5 +271,6 @@ def cancel_music_download(request: Request, body: MusicDownloadRequest) -> dict[
 
 
 @router.post("/api/music/download/delete")
-def delete_music_download(request: Request, body: MusicDownloadRequest) -> dict[str, Any]:
-    return {"result": request.app.state.chaosengine.delete_download(_music_repo(body.repo))}
+def delete_music_download(request: Request, body: DeleteMusicDownloadRequest) -> dict[str, Any]:
+    state = request.app.state.chaosengine
+    return {"result": state.delete_download(_music_repo(body.repo), keep_complete=body.downloadOnly)}

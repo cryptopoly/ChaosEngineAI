@@ -42,8 +42,9 @@ def _new_selection(repo: str, files: list[dict[str, Any]], model_file: str) -> d
         selection["before"] = previous["before"]
         return selection
     parts = next(quant["parts"] for quant in group_quants(files) if quant["file"] == model_file)
-    # What the repo folder held before this pick: deleting the pick must leave it alone.
-    selection["before"] = sorted(present_files(_hf_repo_cache_dir(repo)) - set(parts))
+    # What the repo folder held before this pick: deleting the pick must leave it alone, the same size too if it was whole.
+    present = present_files(_hf_repo_cache_dir(repo))
+    selection["before"] = sorted(present if present.issuperset(parts) else present - set(parts))
     return selection
 
 
@@ -176,11 +177,11 @@ def missing_files(repo_dir: Path, selection: dict[str, Any]) -> list[str]:
 
 
 def only_helpers(repo_dir: Path) -> bool:
-    """Whether every GGUF file here belongs beside a model (a drafter, a projector) and none is one."""
+    """Whether every weights file here belongs beside a model (a drafter, a projector) and none is one."""
     from backend_service.helpers.hub_quants import is_model_file
 
-    files = [name for name in present_files(repo_dir) if name.lower().endswith(".gguf")]
-    return bool(files) and not any(map(is_model_file, files))
+    files = [name for name in present_files(repo_dir) if name.lower().endswith((".gguf", ".safetensors", ".bin", ".pt", ".pth", ".npz"))]
+    return bool(files) and all(name.lower().endswith(".gguf") and not is_model_file(name) for name in files)
 
 
 def never_started(repo_dir: Path, model_file: str) -> bool:
@@ -249,8 +250,32 @@ def discard_model_file(repo: str, model_file: str, *, partials: bool) -> bool:
     return removed
 
 
-def _remove_files(repo_dir: Path, names: list[str]) -> bool:
-    """Remove these files from every snapshot, and their blobs when no other file uses them. True when one was there."""
+def revision(repo_dir: Path) -> str | None:
+    """The version (a folder in ``snapshots``) that the repo is opened at."""
+    try:
+        name = (repo_dir / "refs" / "main").read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    return name if name and Path(name).name == name else None
+
+
+def put_back(repo_dir: Path, before: str | None) -> bool:
+    """Open the version ``before`` again and remove the newer one that a download began over it. False when none was."""
+    newer = revision(repo_dir)
+    snapshots = repo_dir / "snapshots"
+    if not before or not newer or newer == before or Path(before).name != before or not (snapshots / before).is_dir():
+        return False
+    write_atomic(repo_dir / "refs" / "main", before)
+    if (snapshots / newer).is_dir() and holds_its_own(repo_dir, snapshots / newer):
+        names = [path.relative_to(snapshots / newer).as_posix() for path in (snapshots / newer).rglob("*") if not path.is_dir()]
+        _remove_files(repo_dir, names, only=newer)
+        shutil.rmtree(snapshots / newer, ignore_errors=True)
+    return True
+
+
+def _remove_files(repo_dir: Path, names: list[str], *, only: str | None = None) -> bool:
+    """Remove these files from every snapshot (or ``only`` that one), and their blobs when no other file uses them.
+    True when one was there."""
     try:
         snapshots = [entry for entry in (repo_dir / "snapshots").iterdir() if entry.is_dir()]
     except OSError:
@@ -258,7 +283,7 @@ def _remove_files(repo_dir: Path, names: list[str]) -> bool:
     doomed: list[Path] = []
     removed = False
     for snapshot in snapshots:
-        for name in names:
+        for name in names if only in (None, snapshot.name) else ():
             path = snapshot / name
             if (path.is_symlink() or path.is_file()) and holds_its_own(repo_dir, path.parent):
                 removed = True

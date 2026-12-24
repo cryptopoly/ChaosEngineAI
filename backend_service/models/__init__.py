@@ -454,6 +454,11 @@ class DownloadModelRequest(BaseModel):
     file: str | None = Field(default=None, min_length=1, max_length=512)
 
 
+class DeleteMediaDownloadRequest(DownloadModelRequest):
+    # Cancel download and Delete download: a model that was here before the download stays. Delete model leaves it out.
+    downloadOnly: bool = False
+
+
 class DeleteDownloadRequest(DownloadModelRequest):
     # The copy to delete, when the repo lies in several model folders.
     path: str | None = Field(default=None, min_length=1, max_length=4096)

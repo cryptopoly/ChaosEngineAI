@@ -257,9 +257,9 @@ class DeleteTests(unittest.TestCase):
 
     def test_a_drafter_alone_is_no_model_that_was_there_before(self) -> None:
         _put(self.hub / NAME / "snapshots" / "rev" / "mtp-model.gguf", whole=True)
-        self.assertFalse(downloads._had_model(self.hub / NAME))
+        self.assertFalse(downloads._had_before(self.hub / NAME)["hadModel"])
         _put(self.hub / NAME / "snapshots" / "rev" / "model.gguf", whole=True)
-        self.assertTrue(downloads._had_model(self.hub / NAME))
+        self.assertTrue(downloads._had_before(self.hub / NAME)["hadModel"])
 
     def test_a_link_from_one_model_folder_to_another_is_refused(self) -> None:
         other = self._copy(self.hub, "complete")

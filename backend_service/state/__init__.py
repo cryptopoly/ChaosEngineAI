@@ -1082,8 +1082,8 @@ class ChaosEngineState:
     def delete_download(self, repo: str, path: str | None = None, *, keep_complete: bool = False) -> dict[str, Any]:
         return _downloads.delete_download(self, repo, path, keep_complete=keep_complete)
 
-    def delete_model_file(self, repo: str, model_file: str) -> dict[str, Any]:
-        return _downloads.delete_model_file(self, repo, model_file)
+    def delete_model_file(self, repo: str, model_file: str, *, keep_complete: bool = False) -> dict[str, Any]:
+        return _downloads.delete_model_file(self, repo, model_file, keep_complete=keep_complete)
 
     def server_status(self) -> dict[str, Any]:
         return _payloads.server_status(self)

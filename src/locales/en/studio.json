@@ -3041,6 +3041,17 @@
     "noPictures": "No picture model is installed. Get one under Images > Models.",
     "noClips": "No clip model is installed. Get one under Video > Models."
   },
+  "lipSyncModel": {
+    "cannot": "{n, plural, one {# shot has} other {# shots have}} a vocal to lip-sync, and {model} cannot do that.",
+    "none": "{n, plural, one {# shot has} other {# shots have}} a vocal to lip-sync, and no clip model that can do that is ready.",
+    "nobody": "None that can runs on this computer. Without their vocals, these shots are made as ordinary clips.",
+    "use": "{model} can. It then makes every clip of this film.",
+    "get": "{model} can, after a download of {size}. It then makes every clip of this film.",
+    "getPlain": "{model} can, once it is downloaded. It then makes every clip of this film.",
+    "without": "Film without lip sync",
+    "withoutHint": "Takes the vocals off these shots, so they are made as ordinary clips. Undo brings them back.",
+    "row": "The film's clip model cannot lip-sync this shot's vocal."
+  },
   "emptyPick": {
     "pictures": "No picture model here fits this computer well.",
     "clips": "No clip model here fits this computer well.",

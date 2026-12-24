@@ -954,6 +954,8 @@ export interface StoryboardOpArgs {
   /** The picture a clip should end on (LTX-2 models only); `image` is a path, an `upload:` handle or a project `media/` path, empty or absent clears it. */
   set_end_image: { shotId: string; image?: string | null };
   set_vocal_clip: { shotId: string; audio?: string | null };
+  /** Film these shots without lip sync; one Undo brings their vocals back. */
+  clear_vocals: { shotIds: string[] };
   relink: { id: string; path: string };
   add_audio: StoryboardAudioFields & {
     kind: StoryboardAudioClip["kind"];

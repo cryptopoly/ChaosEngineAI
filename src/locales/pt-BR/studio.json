@@ -3041,6 +3041,17 @@
     "noPictures": "Nenhum modelo de imagem está instalado. Obtenha um em Imagens > Modelos.",
     "noClips": "Nenhum modelo de clipe está instalado. Obtenha um em Vídeo > Modelos."
   },
+  "lipSyncModel": {
+    "cannot": "{n, plural, one {# plano tem} other {# planos têm}} um vocal para sincronizar com os lábios, e {model} não consegue fazer isso.",
+    "none": "{n, plural, one {# plano tem} other {# planos têm}} um vocal para sincronizar com os lábios, e nenhum modelo de clipe que consiga fazer isso está pronto.",
+    "nobody": "Nenhum que consiga roda neste computador. Sem o vocal, estes planos são feitos como clipes comuns.",
+    "use": "{model} consegue. Ele então faz todos os clipes deste filme.",
+    "get": "{model} consegue, depois de um download de {size}. Ele então faz todos os clipes deste filme.",
+    "getPlain": "{model} consegue, depois de baixado. Ele então faz todos os clipes deste filme.",
+    "without": "Filmar sem sincronia labial",
+    "withoutHint": "Tira o vocal destes planos, que então são feitos como clipes comuns. Desfazer o traz de volta.",
+    "row": "O modelo de clipe do filme não consegue sincronizar os lábios com o vocal deste plano."
+  },
   "emptyPick": {
     "pictures": "Nenhum modelo de imagem se ajusta bem a este computador.",
     "clips": "Nenhum modelo de clipes se ajusta bem a este computador.",

@@ -33,6 +33,7 @@ import { LeadStatusLine } from "./lead/LeadStatusLine";
 import { readDismissed, runLines, writeDismissed, writerPicksByStep } from "./lead/runNotes";
 import { leadStatus } from "./lead/leadStatus";
 import { useLead } from "./lead/useLead";
+import { LipSyncGapContext } from "./LipSyncGap";
 import type { PlanChatDeps } from "./planChatDeps";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
 import { isMusicVideo, MusicVideoListProvider, normalizeProjectTab, setProjectName, shownTab, useMusicVideoList, type ProjectTabId } from "./projectRoute";
@@ -132,8 +133,10 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   const render = holdText ? { ...rawRender, start: async () => false } : rawRender;
   // The ready check (the models and what fits), read again when the format, a model or the chat model changes.
   const d = project?.defaults;
-  const readyKey = d ? `${d.width}x${d.height}@${d.fps}|${d.imageModel}|${d.finalImageModel}|${d.videoModel}|${deps.chat?.loadedChatModel ?? ""}` : "";
+  const vocals = project?.shots.filter((shot) => shot.vocalClip && !hasClipInFilm(shot)).length;  // the clips model must lip-sync these
+  const readyKey = d ? `${d.width}x${d.height}@${d.fps}|${d.imageModel}|${d.finalImageModel}|${d.videoModel}|${deps.chat?.loadedChatModel ?? ""}|${vocals}` : "";
   const ready = useLeadReady(projectId, readyKey, Boolean(project) && !editorProject);
+  const lipSync = ready?.lines.find((line) => line.id === "clips")?.lipSync;
   const pause = leadPause(lead.lead?.run ?? null, ready, Boolean(deps.chat?.loadedChatModel), deps.chat?.chatModels?.length ?? 0);
   const pauseFacts = { size: d?.resolution ?? "720p", minutes: lead.lead?.run?.stallMinutes };
   // A change of size, shape or frame rate puts made shots out of date: asked once, with how many (D0230).
@@ -273,7 +276,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
       <LeadStatusLine status={leadState} run={lead.lead?.run ?? null} pause={pause} facts={pauseFacts} busy={lead.busy || story.busy}
         step={lead.lead?.rest?.current ? stageNames[lead.lead.rest.current] : null}
         onStop={() => void lead.stop()} onCarryOn={() => void carryOn()}
-        error={carryRefused ? lead.error : null} writerLoaded={Boolean(deps.chat?.loadedChatModel)}
+        error={carryRefused && lead.error ? refusalText(lead.error, ready) : null} writerLoaded={Boolean(deps.chat?.loadedChatModel)}
         onExport={tab === "export" ? null : () => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} onGet={() => deps.onOpenAppTab?.("chat-models")}
         onDismiss={() => {
           setDismissed(runKey);
@@ -341,6 +344,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
 
   return (
     <OpenFilmSettings.Provider value={openSettings}>
+    <LipSyncGapContext.Provider value={lipSync ? { gap: lipSync, op: story.op, onOpenAppTab: deps.onOpenAppTab } : null}>
     <UnsavedTextContext.Provider value={story.unsaved ?? null}>
       <LeadHoldProvider value={holdText}>
       <RunKeepsBatchProvider value={runCard !== null && runKeepsBatch(leadState, lead.lead?.run, pause, story.batch)}>
@@ -414,6 +418,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
       </RunKeepsBatchProvider>
       </LeadHoldProvider>
     </UnsavedTextContext.Provider>
+    </LipSyncGapContext.Provider>
     </OpenFilmSettings.Provider>
   );
 }

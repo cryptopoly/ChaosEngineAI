@@ -23,6 +23,7 @@ export function opPhrase(t: StudioT, op: string | null | undefined): string | nu
     case "remove_takes": return t("history.op.removeTakes", { defaultValue: "discard takes" });
     case "import_take": return t("history.op.importTake", { defaultValue: "import footage" });
     case "set_end_image": return t("history.op.setEndImage", { defaultValue: "change an end frame" });
+    case "clear_vocals":
     case "set_vocal_clip": return t("history.op.setVocalClip", { defaultValue: "change a vocal" });
     case "edit_project": return t("history.op.editProject", { defaultValue: "change the film's settings" });
     case "add_reference":

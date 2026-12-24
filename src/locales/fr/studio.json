@@ -3041,6 +3041,17 @@
     "noPictures": "Aucun modèle d’image n’est installé. Obtenez-en un dans Images > Modèles.",
     "noClips": "Aucun modèle de clip n’est installé. Obtenez-en un dans Vidéo > Modèles."
   },
+  "lipSyncModel": {
+    "cannot": "{n, plural, one {# plan a} other {# plans ont}} une voix à synchroniser sur les lèvres, et {model} ne sait pas le faire.",
+    "none": "{n, plural, one {# plan a} other {# plans ont}} une voix à synchroniser sur les lèvres, et aucun modèle de clip capable de le faire n’est prêt.",
+    "nobody": "Aucun modèle qui sait le faire ne fonctionne sur cet ordinateur. Sans leur voix, ces plans sont faits comme des clips ordinaires.",
+    "use": "{model} sait le faire. Il fait alors tous les clips de ce film.",
+    "get": "{model} sait le faire, après un téléchargement de {size}. Il fait alors tous les clips de ce film.",
+    "getPlain": "{model} sait le faire, une fois téléchargé. Il fait alors tous les clips de ce film.",
+    "without": "Filmer sans synchro labiale",
+    "withoutHint": "Retire la voix de ces plans, qui sont alors faits comme des clips ordinaires. Annuler la rétablit.",
+    "row": "Le modèle de clip du film ne peut pas synchroniser la voix de ce plan sur les lèvres."
+  },
   "emptyPick": {
     "pictures": "Aucun modèle d’image ne convient bien à cet ordinateur.",
     "clips": "Aucun modèle de clip ne convient bien à cet ordinateur.",

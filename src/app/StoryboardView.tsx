@@ -111,6 +111,7 @@ export function StoryboardView({ ctx }: { ctx: AppTabContext }) {
       const film = projectName(route.projectId);
       setFilmReturn(film ? { tab, film, ...(tab === "music-models" && search ? { pick: search } : {}) } : null);
       if (tab === "chat-models" && search) ctx.models.setSearchInput(search);
+      if (tab === "video-models" && search) ctx.videoState.setVideoDiscoverSearchInput(search);
       // A Studio opens on the film's model, to install the engine it waits for.
       if (tab === "image-studio") return ctx.imgState.openImageStudio(search);
       if (tab === "video-studio") return ctx.videoState.openVideoStudio(search);

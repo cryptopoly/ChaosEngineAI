@@ -3041,6 +3041,17 @@
     "noPictures": "Kein Bildmodell ist installiert. Hol dir eines unter Bilder > Modelle.",
     "noClips": "Kein Clipmodell ist installiert. Hol dir eines unter Video > Modelle."
   },
+  "lipSyncModel": {
+    "cannot": "{n, plural, one {# Shot hat} other {# Shots haben}} Gesang für die Lippensynchronisation, und {model} kann das nicht.",
+    "none": "{n, plural, one {# Shot hat} other {# Shots haben}} Gesang für die Lippensynchronisation, und kein Clipmodell, das das kann, ist bereit.",
+    "nobody": "Keines, das es kann, läuft auf diesem Computer. Ohne Gesang werden diese Shots als gewöhnliche Clips gemacht.",
+    "use": "{model} kann es. Es macht dann alle Clips dieses Films.",
+    "get": "{model} kann es, nach einem Download von {size}. Es macht dann alle Clips dieses Films.",
+    "getPlain": "{model} kann es, sobald es heruntergeladen ist. Es macht dann alle Clips dieses Films.",
+    "without": "Ohne Lippensynchronisation filmen",
+    "withoutHint": "Nimmt diesen Shots den Gesang, damit sie als gewöhnliche Clips gemacht werden. „Rückgängig“ bringt ihn zurück.",
+    "row": "Das Clipmodell des Films kann den Gesang dieses Shots nicht lippensynchron umsetzen."
+  },
   "emptyPick": {
     "pictures": "Kein Bildmodell hier passt gut auf diesen Computer.",
     "clips": "Kein Clipmodell hier passt gut auf diesen Computer.",

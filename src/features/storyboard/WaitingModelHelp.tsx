@@ -13,6 +13,7 @@ import { engineMissingBothText, engineMissingText, engineStatusText } from "../.
 import { useSdcppCheck, type SdcppCheck } from "../../hooks/useSdcppInstall";
 import type { StoryboardEstimate } from "../../api/storyboard";
 import type { EngineMissing, TooLarge, WaitingModel } from "../../types";
+import { lipSyncGapText } from "./LipSyncGap";
 import type { ProjectAppTab } from "./ProjectShell";
 import type { UseCandidateJob } from "./flow/style/useCandidateJob";
 import type { UseStoryboardResult } from "./useStoryboard";
@@ -117,6 +118,8 @@ export function WaitingModelLine({ model, kind, pictures, onOpenAppTab }: { mode
 
 /** A refused start as the app says it: in its own language when it names a model that is on the disk and not used. */
 export function refusalText(error: string, ready: LeadReady | null | undefined): string {
+  const gap = ready?.lines.map((line) => line.lipSync).find(Boolean);
+  if (gap && error.includes("lip-sync")) return lipSyncGapText(gap);  // `automatic.lip_sync_sentence`
   const model = ready?.lines.map((line) => line.waiting).find((entry) => entry && error.includes(entry.name));
   return model ? waitingText(model) : error;
 }

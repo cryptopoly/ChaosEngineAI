@@ -68,7 +68,7 @@ class SungFilmCase(StoryboardRouteCase):
         return next(line for line in ready["lines"] if line["id"] == "clips"), ready["canStart"]
 
     def gap(self, pid):
-        return self.post(f"/projects/{pid}/estimate", {"what": "clip"})["lipSync"]
+        return self.clips_line(pid)[0].get("lipSync")
 
     def start(self, pid, code=200):
         with mock.patch("backend_service.lead.service.start") as began, \
@@ -104,7 +104,6 @@ class AutomaticTests(SungFilmCase):
         self.assertEqual((gap["shotIds"], gap["chosen"], gap["model"]), (self.ids[:1], False, row(MAC_LTX_25)["name"]))
         self.assertEqual((gap["pick"]["id"], gap["pick"]["installed"], gap["pick"]["sizeGb"]), (MAC_LTX_23, False, row(MAC_LTX_23)["sizeGb"]))
         self.assertEqual(line["recommended"]["id"], MAC_LTX_23)
-        self.assertEqual(self.gap(pid), gap)
         said = str(self.start(pid, 400)["detail"])
         self.assertIn(row(MAC_LTX_23)["name"], said)
         self.assertIsNone(self.get(f"/projects/{pid}")["project"]["defaults"]["videoModel"])  # nothing was named for it

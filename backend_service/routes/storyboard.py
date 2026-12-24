@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend_service.storyboard import store as store_module
-from backend_service.storyboard.automatic import film_model_id, has_cast, lip_sync_gap
+from backend_service.storyboard.automatic import film_model_id, has_cast
 from backend_service.storyboard.models import Line, RunAnyway, dump
 from backend_service.voice_clone_safety import CloneRefused, check_film_voices, film_edits_for
 
@@ -552,7 +552,6 @@ def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> 
             if why and kind not in out["waiting"] and film_model_id(request, project, kind) is None}
     out["noModel"] = [none.get(line) for line in out["missing"]]
     out["tooLarge"] = _too_large(request, image=project.defaults.imageModel and image, video=project.defaults.videoModel and video)
-    out["lipSync"] = lip_sync_gap(request, project, video)
     return out
 
 

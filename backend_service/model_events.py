@@ -29,6 +29,12 @@ from backend_service.helpers.torch_status import GPU_RUNTIME_AGAIN, GPU_RUNTIME_
 # picture, clip or music render and is loaded again afterwards (``helpers/chat_room.py``, Keep going's GPU swap).
 UNLOAD_REASONS = ("user", "swap", "memory", "idle", "error", "render")
 
+# What an answer writes. The first one after a load also says that the model is idle now. Later answers find it idle and
+# leave it so: saying it each time took half of the ring and pushed failures and loads out of Activity (AA-24). It is
+# said again after this many events, so that the newest 200, which the page reads first, hold one.
+_ANSWER_KINDS = frozenset({"first_token", "generation", "generation_failed", "idle"})
+_IDLE_AGAIN = 100
+
 DEFAULT_CAPACITY = 1000
 DEFAULT_MAX_BYTES = 1_000_000
 DEFAULT_BACKUPS = 3
@@ -178,6 +184,7 @@ class ModelEventLog:
         self._lock = threading.Lock()
         self._subscribers: list[_queue_mod.Queue] = []
         self._inflight: dict[str, int] = {}
+        self._idle: dict[str, int] = {}  # the models whose last state on record is idle -> the event that says so
         self._writes: _queue_mod.Queue | None = _queue_mod.Queue(maxsize=queue_size) if self.path else None
         self._writer: threading.Thread | None = None
         next_id = 1
@@ -261,8 +268,15 @@ class ModelEventLog:
             "data": dict(data or {}),
             "detail": _redact_value(dict(detail or {})),
         }
+        who = event["model"] or event["modelRef"]
         with self._lock:
+            if kind == "idle" and who in self._idle and self._ring[-1]["id"] - self._idle[who] < _IDLE_AGAIN:
+                return event  # not recorded: id 0
             event["id"] = next(self._ids)
+            if kind == "idle" and who:
+                self._idle[who] = event["id"]
+            elif kind not in _ANSWER_KINDS:
+                self._idle.pop(who, None)
             self._ring.append(event)
             subscribers = list(self._subscribers)
         for q in subscribers:

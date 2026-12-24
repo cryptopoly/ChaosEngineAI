@@ -39,7 +39,7 @@ The server runs whenever the app runs. **Server** in the sidebar has two views, 
   idle and warm phases, over 15 minutes, an hour, a day or everything kept.
 - **Events**: requested, resolving, loading (weights size), loaded (seconds,
   memory), kept warm, first token (prefill time), generation (tokens per
-  second), idle, unloaded (by you, another model, to free memory) and
+  second), idle (after the first answer), unloaded (by you, another model, to free memory) and
   failures, each with its request id, engine, cache strategy and speculative
   method. Filter by model, level, request id or text; open a row for the full
   command line, the engine's environment and its last output.

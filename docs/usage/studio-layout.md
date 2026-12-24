@@ -44,8 +44,8 @@ It changes as you change a setting.
 - **Measured**: timed for this model on a computer like this one.
 - **Estimated**: from the model card or a similar computer, not timed here yet.
 
-When a run is likely to run out of memory, or has only just enough, the Studio asks you to confirm **Run anyway**. If another job is running,
-yours waits its turn.
+When a run is likely to run out of memory, or has only just enough, the Studio asks you to confirm **Run anyway**. If
+another job is running, yours waits its turn.
 
 ## While it runs
 

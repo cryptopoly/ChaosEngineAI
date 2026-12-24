@@ -952,21 +952,18 @@
   color: var(--red-2);
 }
 
+/* Part of the model details it opens in, which scroll: floating over them, its top and its right edge were cut off. */
 .swap-menu__popover {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 0;
-  z-index: 25;
-  min-width: 240px;
-  max-width: 320px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, calc(0.45 * var(--shadow-k)));
+  margin-top: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+.swap-menu:has(.swap-menu__popover) {
+  flex-basis: 100%;
 }
 
 .swap-menu__heading {

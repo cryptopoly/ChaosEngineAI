@@ -37,6 +37,28 @@ const composer = (page: Page) => page.locator(".composer");
 const settingsDialog = (page: Page) => page.getByRole("dialog", { name: "Chat settings" });
 const selectModel = (page: Page) => page.getByRole("dialog", { name: "Select model" });
 
+for (const [width, height] of [[1400, 920], [390, 560]]) {
+  test(`the list of loaded models to send the next message through can be read and reached whole at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const warm = ["Coder 14B", "Tiny 2B", "Writer 9B", "Planner 30B with a rather long name", "Reader 7B"];
+    await mockChat(page, { host: "pc", warmModels: warm.map((name) => ({ ref: `org/${name}`, name, engine: "llama.cpp" })) });
+    await openThread(page);
+    await page.locator(".composer-model__more, .composer-model__split button").last().click();
+    const details = page.getByRole("dialog", { name: "Model details" });
+    await details.getByRole("button", { name: "Send via..." }).click();
+    const list = page.locator(".swap-menu__popover");
+    for (const part of [list.getByText("Override applies for one turn only."), list.getByRole("button", { name: /^Coder/ }), list.getByRole("button", { name: /^Reader/ })]) {
+      await part.scrollIntoViewIfNeeded();
+      await expect(part).toBeInViewport({ ratio: 0.95 });
+      const [inner, outer] = [(await part.boundingBox())!, (await details.boundingBox())!];
+      expect([inner.x >= outer.x, inner.y >= outer.y, inner.x + inner.width <= outer.x + outer.width, inner.y + inner.height <= outer.y + outer.height])
+        .toEqual([true, true, true, true]);
+    }
+    await list.getByRole("button", { name: /^Coder/ }).click();
+    await expect(details.getByRole("button", { name: /^Next: Coder/ })).toBeVisible();
+  });
+}
+
 test.describe("1400 x 920", () => {
   test.use({ viewport: { width: 1400, height: 920 } });
 

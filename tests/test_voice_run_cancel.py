@@ -101,7 +101,14 @@ class RunCancelTests(StandInWorkerCase):
         self.addCleanup(lambda: child.is_running() and child.kill())
         with mock.patch.object(voice_env, "lane", return_value="portable"):
             worker.interrupt()
-        until(lambda: not child.is_running() or child.status() == psutil.STATUS_ZOMBIE)
+
+        def ended() -> bool:
+            try:
+                return not child.is_running() or child.status() == psutil.STATUS_ZOMBIE
+            except psutil.NoSuchProcess:  # it ended between the two questions
+                return True
+
+        until(ended)
         self.assertEqual(worker.request("synthesize", text="again")["text"], "again")
 
     def test_what_is_no_run_of_this_page_is_left_alone(self) -> None:

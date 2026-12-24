@@ -328,6 +328,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Chat**: a dictation is sent by itself only into the chat it was spoken in.
 - **Music and sounds**: a finished track that the Library could not take (a full disk, a locked folder) is kept and can be saved again; Cancel stops only your own track, and after a reload the page shows it again, with the form as you left it.
 - **Music and sounds**: the page names a model only when it runs on this computer, long lyrics are not cut without a word, and Delete selected takes only the tracks that are shown.
+- **Chat**: the list of loaded models to send the next message through is no longer cut off in the model details.
 
 ### Known limits
 

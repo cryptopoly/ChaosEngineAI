@@ -14,6 +14,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::BackendManager;
 
+/// The page's own wait for the list of running work, LIST_WITHIN_MS in restartConfirm.ts, must stay below this.
 const PAGE_ANSWERS_WITHIN: Duration = Duration::from_secs(2);
 /// A double click on the close button and the repeats of a held key are one press.
 const SAME_PRESS: Duration = Duration::from_secs(1);
@@ -142,6 +143,7 @@ mod tests {
 
     #[test]
     fn a_page_that_says_nothing_does_not_keep_the_window_open() {
+        assert!(PAGE_ANSWERS_WITHIN <= Duration::from_secs(2));
         let mut presses = Presses::default();
         presses.press(Instant::now());
         assert!(presses.unanswered(1));

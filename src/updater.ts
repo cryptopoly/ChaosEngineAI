@@ -50,10 +50,14 @@ function fail(at: "check" | "download" | "install", error: unknown, update: Upda
   tell({ step: "failed", at, version: update?.version ?? "", current: update?.currentVersion ?? "", offline, raw });
 }
 
+/** A download, or a version that only waits for the restart, is not started over. The start never replaces a notice. */
+function checkHasNoSay(silent: boolean): boolean {
+  return state !== null && (silent || state.step !== "offered" && state.step !== "failed");
+}
+
 /** `silent`: the check at the start. It says nothing when there is no news, no connection or a version that was skipped. */
 export async function checkForUpdates({ silent = false }: { silent?: boolean } = {}): Promise<void> {
-  // A download, or a version that only waits for the restart, is not started over. The start never replaces a notice.
-  if (state && (silent || state.step !== "offered" && state.step !== "failed")) return;
+  if (checkHasNoSay(silent)) return;
   let update: Update | null;
   try {
     checking ??= check({ timeout: CHECK_MS }).finally(() => { checking = null; });
@@ -61,9 +65,10 @@ export async function checkForUpdates({ silent = false }: { silent?: boolean } =
   } catch (error) {
     // eslint-disable-next-line no-console
     if (silent) console.warn("[updater] silent check failed", error);
-    else fail("check", error, null);
+    else if (!checkHasNoSay(silent)) fail("check", error, null);
     return;
   }
+  if (checkHasNoSay(silent)) return; // the person went on while it ran
   if (!update) {
     if (silent) return;
     if (state) tell(null); // what was offered is gone
@@ -97,7 +102,7 @@ export function skipUpdate(): void {
   tell(null);
 }
 
-/** Later, or Dismiss after a failure. What is downloaded stays. */
+/** Later, or Dismiss after a failure. What is downloaded stays; an offer comes again at the next start. */
 export function dismissUpdate(): void {
   tell(downloaded ? { step: "ready", version: downloaded.version, later: true } : null);
 }

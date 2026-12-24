@@ -72,7 +72,7 @@ window is optional: the app starts with sensible values.
 | No GPU detected on a computer that has one | The check ran before the driver was ready | Restart the app, or Settings > Diagnostics > **Refresh**. |
 | Model load fails with "MLX is not available" | The bundled Python's `mlx` didn't import | Confirm Apple Silicon hardware; on Windows and Linux, use GGUF models with `llama.cpp` instead. |
 | An update could not be downloaded or installed | No connection, a full disk, or an app folder that cannot be written to | You can go on with the version you have. Open **Details** in the line above the page to see why, then press **Try again**. |
-| A version you skipped is not offered any more | **Skip this version** holds until a newer one is out | Settings > General > About > **Check for updates** offers it again. |
+| A version you skipped is not offered any more | **Skip this version** holds until a newer one is out; **Later** holds only until the next start | Settings > General > About > **Check for updates** offers it again. |
 
 See [Troubleshooting](../troubleshooting/faq.md) for the longer list.
 

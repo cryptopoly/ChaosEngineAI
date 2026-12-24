@@ -1575,7 +1575,7 @@
     "restartNow": "立即重启",
     "restartAndInstall": "重启并安装版本 {version}",
     "restartTitle": "要重启以安装版本 {version} 吗？",
-    "typedText": "当前页面上的文字：请确认已发送或保存",
+    "typedText": "你输入的文字：请确认已发送或保存",
     "installing": "正在安装版本 {version}。应用会自动重启。",
     "installed": "版本 {version} 已安装。如果应用没有自动重启，请关闭后重新打开。",
     "offline": "无法连接到更新服务器。请检查网络连接，然后重试。",

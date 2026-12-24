@@ -1575,7 +1575,7 @@
     "restartNow": "지금 다시 시작",
     "restartAndInstall": "다시 시작하고 버전 {version} 설치",
     "restartTitle": "다시 시작하여 버전 {version}을(를) 설치할까요?",
-    "typedText": "열린 페이지의 텍스트: 보냈거나 저장했는지 확인하세요",
+    "typedText": "입력한 텍스트: 보냈거나 저장했는지 확인하세요",
     "installing": "버전 {version} 설치 중. 앱이 자동으로 다시 시작됩니다.",
     "installed": "버전 {version}을(를) 설치했습니다. 앱이 자동으로 다시 시작되지 않으면 닫았다가 다시 여세요.",
     "offline": "업데이트 서버에 연결할 수 없습니다. 인터넷 연결을 확인한 다음 다시 시도하세요.",

@@ -1,5 +1,6 @@
 import i18next from "i18next";
 import { getRunningWork, type RunningWork } from "../../api/models";
+import { hasTypedText } from "../../hooks/useTypedText";
 import { appConfirmAction } from "../../utils/appConfirm";
 
 /** One line for each thing a restart would end. */
@@ -64,10 +65,10 @@ export async function confirmRestart(update?: string): Promise<boolean> {
 }
 
 async function askToRestart(update?: string): Promise<boolean> {
-  const typed = update !== undefined && [...document.querySelectorAll("textarea")].some((field) => !field.readOnly && field.value.trim());
+  const typed = update !== undefined && hasTypedText();
   const message = question(
     await getRunningWork().catch(() => null),
-    typed ? [i18next.t("common:updateNotice.typedText", { defaultValue: "Text on the open page: check that it is sent or saved" })] : [],
+    typed ? [i18next.t("common:updateNotice.typedText", { defaultValue: "Text you typed: check that it is sent or saved" })] : [],
     (list) => i18next.t("common:serverTab.restartConfirm.body", {
       defaultValue: "A restart ends this work:\n{list}\n\nWhat is not finished is lost or has to be started again. Finished pictures, clips and files stay.",
       list,
@@ -89,7 +90,7 @@ async function askToRestart(update?: string): Promise<boolean> {
     });
 }
 
-/** The shell closes the window by itself when the page says nothing for two seconds (closing.rs). */
+/** Must stay below PAGE_ANSWERS_WITHIN in closing.rs (2 s), after which the shell closes the window by itself. */
 const LIST_WITHIN_MS = 1500;
 
 /**

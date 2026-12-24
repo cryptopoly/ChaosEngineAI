@@ -85,24 +85,24 @@ function Buttons({ update }: { update: UpdateState }) {
   const { t } = useTranslation("common");
   if (update.step === "offered") {
     return (
-      <Pair
-        no={[t("updateNotice.skip", { defaultValue: "Skip this version" }), skipUpdate]}
+      <Choices
+        no={[[t("updateNotice.skip", { defaultValue: "Skip this version" }), skipUpdate], [t("updateNotice.later", { defaultValue: "Later" }), dismissUpdate]]}
         yes={[t("actions.download", { defaultValue: "Download" }), downloadUpdate]}
       />
     );
   }
   if (update.step === "ready") {
     return (
-      <Pair
-        no={[t("updateNotice.later", { defaultValue: "Later" }), dismissUpdate]}
+      <Choices
+        no={[[t("updateNotice.later", { defaultValue: "Later" }), dismissUpdate]]}
         yes={[t("updateNotice.restartNow", { defaultValue: "Restart now" }), installUpdate]}
       />
     );
   }
   if (update.step === "failed") {
     return (
-      <Pair
-        no={[t("actions.dismiss", { defaultValue: "Dismiss" }), dismissUpdate]}
+      <Choices
+        no={[[t("actions.dismiss", { defaultValue: "Dismiss" }), dismissUpdate]]}
         yes={[t("actions.tryAgain", { defaultValue: "Try again" }), { check: checkForUpdates, download: downloadUpdate, install: installUpdate }[update.at]]}
       />
     );
@@ -112,10 +112,12 @@ function Buttons({ update }: { update: UpdateState }) {
 
 type Choice = [label: string, act: () => void | Promise<void>];
 
-function Pair({ no, yes }: { no: Choice; yes: Choice }) {
+function Choices({ no, yes }: { no: Choice[]; yes: Choice }) {
   return (
     <div className="update-notice__actions">
-      <button className="secondary-button" type="button" onClick={() => void no[1]()}>{no[0]}</button>
+      {no.map(([label, act]) => (
+        <button key={label} className="secondary-button" type="button" onClick={() => void act()}>{label}</button>
+      ))}
       <button className="primary-button" type="button" onClick={() => void yes[1]()}>{yes[0]}</button>
     </div>
   );

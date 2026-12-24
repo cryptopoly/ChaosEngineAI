@@ -1575,7 +1575,7 @@
     "restartNow": "立即重新啟動",
     "restartAndInstall": "重新啟動並安裝版本 {version}",
     "restartTitle": "要重新啟動以安裝版本 {version} 嗎？",
-    "typedText": "目前頁面上的文字：請確認已傳送或儲存",
+    "typedText": "你輸入的文字：請確認已傳送或儲存",
     "installing": "正在安裝版本 {version}。應用程式會自動重新啟動。",
     "installed": "版本 {version} 已安裝。如果應用程式沒有自動重新啟動，請關閉後重新開啟。",
     "offline": "無法連線到更新伺服器。請檢查網路連線，然後再試一次。",

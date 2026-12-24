@@ -20,6 +20,7 @@ describe("closing the app (D0319)", () => {
   beforeEach(() => {
     shell.invoke.mockClear();
     shell.exit.mockClear();
+    asked = undefined;
     stop = subscribeConfirm((queue) => { asked = queue[0]; });
   });
   afterEach(() => {
@@ -65,6 +66,14 @@ describe("closing the app (D0319)", () => {
     answerConfirm(asked!.id, true);
     await answer;
     expect(shell.exit).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes without a question while the terms screen is up: it would lie behind it", async () => {
+    vi.mocked(getRunningWork).mockResolvedValue(busy);
+    await answerClose(true);
+    expect(shell.exit).toHaveBeenCalledWith(0);
+    expect(shell.invoke).not.toHaveBeenCalled();
+    expect(asked).toBeUndefined();
   });
 
   it("shows before a question that is already open, which is there again afterwards", async () => {

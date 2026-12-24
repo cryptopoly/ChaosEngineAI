@@ -1575,7 +1575,7 @@
     "restartNow": "Reiniciar agora",
     "restartAndInstall": "Reiniciar e instalar a versão {version}",
     "restartTitle": "Reiniciar para instalar a versão {version}?",
-    "typedText": "Texto na página aberta: verifique se foi enviado ou salvo",
+    "typedText": "Texto que você digitou: verifique se foi enviado ou salvo",
     "installing": "Instalando a versão {version}. O aplicativo reinicia sozinho.",
     "installed": "A versão {version} está instalada. Se o aplicativo não reiniciar sozinho, feche-o e abra-o de novo.",
     "offline": "Sem conexão com o servidor de atualizações. Verifique sua conexão com a internet e tente de novo.",

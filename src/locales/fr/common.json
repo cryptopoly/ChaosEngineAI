@@ -1575,7 +1575,7 @@
     "restartNow": "Redémarrer maintenant",
     "restartAndInstall": "Redémarrer et installer la version {version}",
     "restartTitle": "Redémarrer pour installer la version {version} ?",
-    "typedText": "Texte sur la page ouverte : vérifiez qu'il est envoyé ou enregistré",
+    "typedText": "Texte que vous avez saisi : vérifiez qu'il est envoyé ou enregistré",
     "installing": "Installation de la version {version}. L'application redémarre toute seule.",
     "installed": "La version {version} est installée. Si l'application ne redémarre pas toute seule, fermez-la et rouvrez-la.",
     "offline": "Pas de connexion au serveur de mise à jour. Vérifiez votre connexion internet, puis réessayez.",

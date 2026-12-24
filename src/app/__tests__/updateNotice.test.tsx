@@ -18,7 +18,7 @@ describe("the update line", () => {
     expect(page).toContain("Version 0.11.0 is available. You have 0.10.0.");
     expect(page).toContain("The app restarts afterwards to install it.");
     expect(page).toContain("<li>Faster chat</li><li>&lt;b&gt;x&lt;/b&gt;</li>");
-    expect(buttons(page)).toEqual(["Skip this version", "Download"]);
+    expect(buttons(page)).toEqual(["Skip this version", "Later", "Download"]);
   });
 
   it("shows the percent of a download, and none before it is known", () => {

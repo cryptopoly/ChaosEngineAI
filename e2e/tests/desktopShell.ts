@@ -14,6 +14,9 @@ interface PretendedShell {
   setup: ShellSetup;
   calls: string[];
   send(event: string): void;
+  /** The next checks wait for `answerCheck`. */
+  holdCheck(): void;
+  answerCheck(): void;
   /** Bytes of 1000. */
   chunk(bytes: number): void;
   downloaded(): void;
@@ -33,6 +36,8 @@ export async function desktopShell(page: Page, setup: ShellSetup = {}): Promise<
     let channel = 0;
     let settle = { resolve: (_rid: number) => {}, reject: (_reason: string) => {} };
     let begin = () => {};
+    let held = Promise.resolve();
+    let release = () => {};
     const begun = new Promise<void>((resolve) => { begin = resolve; });
     const heard: Record<string, number[]> = {};
     const callback = (id: number) => all[`_${id}`] as (value: unknown) => void;
@@ -42,6 +47,8 @@ export async function desktopShell(page: Page, setup: ShellSetup = {}): Promise<
       setup: given,
       calls: [],
       send: (event) => (heard[event] ?? []).forEach((id) => callback(id)({ event, id, payload: null })),
+      holdCheck: () => { held = new Promise((resolve) => { release = resolve; }); },
+      answerCheck: () => release(),
       chunk: (chunkLength) => void begun.then(() => tell({ event: "Progress", data: { chunkLength } })),
       downloaded: () => void begun.then(() => settle.resolve(8)),
       downloadFails: (reason) => void begun.then(() => settle.reject(reason)),
@@ -57,6 +64,7 @@ export async function desktopShell(page: Page, setup: ShellSetup = {}): Promise<
           delete setup.startupError;
           return null;
         case "plugin:updater|check":
+          await held;
           if (setup.checkError) throw setup.checkError;
           return setup.update ? { rid: 7, currentVersion: "0.10.0", version: setup.update.version, body: setup.update.notes ?? "" } : null;
         case "plugin:updater|download":

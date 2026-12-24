@@ -8,6 +8,8 @@ vi.mock("../features/server/restartConfirm", () => ({ confirmRestart: mocks.conf
 
 type Event = { event: string; data?: { contentLength?: number; chunkLength?: number } };
 
+type Answer = { resolve: (update: unknown) => void; reject: (reason: unknown) => void };
+
 /** A download the test moves along by hand. */
 function makeUpdate(version = "0.11.0", body?: string) {
   let hear: (event: Event) => void = () => undefined;
@@ -110,6 +112,35 @@ describe("the check", () => {
     await Promise.all(both);
     expect(mocks.check).toHaveBeenCalledTimes(1);
     expect(updater.updateState.get()).toMatchObject({ step: "offered" });
+  });
+
+  it.each([
+    ["finds the version again", (answer: Answer) => answer.resolve(makeUpdate())],
+    ["finds nothing", (answer: Answer) => answer.resolve(null)],
+    ["fails", (answer: Answer) => answer.reject("timed out")],
+  ])("leaves a download alone that began before its answer, when it %s", async (_, settle) => {
+    const update = makeUpdate();
+    mocks.check.mockResolvedValueOnce(update);
+    await updater.checkForUpdates({ silent: true });
+    let answer!: Answer;
+    mocks.check.mockReturnValue(new Promise((resolve, reject) => { answer = { resolve, reject }; }));
+    const check = updater.checkForUpdates();
+    const download = updater.downloadUpdate();
+    settle(answer);
+    await check;
+    expect(updater.updateState.get()).toMatchObject({ step: "downloading" });
+    expect(mocks.message).not.toHaveBeenCalled();
+    update.finish();
+    await download;
+    expect(updater.updateState.get()).toMatchObject({ step: "ready" });
+  });
+
+  it("Later on the offer puts it away for this session: the next start offers it again", async () => {
+    mocks.check.mockResolvedValue(makeUpdate());
+    await updater.checkForUpdates({ silent: true });
+    updater.dismissUpdate();
+    expect(updater.updateState.get()).toBeNull();
+    expect(store.size).toBe(0);
   });
 });
 

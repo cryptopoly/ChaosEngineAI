@@ -74,18 +74,51 @@ test.describe("An update (FS-01, FS-02, FS-10, FS-11)", () => {
     await expect(question(page)).toHaveCount(0);
   });
 
-  test("text typed on the page is asked about before the restart", async ({ page }) => {
+  test("text typed on any page is asked about before the restart, from the line and from Settings", async ({ page }) => {
     await runningWork(page);
     await desktopShell(page, { update: UPDATE });
     await offered(page);
+    await openTab(page, "Images", "Studio");
+    const prompt = page.locator("main textarea").first();
+    await prompt.fill("A harbour at dawn");
+    await (await primaryNav(page)).locator(".nav-button", { hasText: /^Dashboard/ }).click();
+    await expect(prompt).toHaveCount(0);
     await download(page);
     await inShell(page, (shell) => shell.downloaded());
-    await openTab(page, "Images", "Studio");
-    await page.locator("main textarea").first().fill("A harbour at dawn");
+
     await press(page, "Restart now");
-    await expect(question(page)).toContainText("Text on the open page: check that it is sent or saved");
+    await expect(question(page)).toContainText("Text you typed: check that it is sent or saved");
+    await question(page).getByRole("button", { name: "Later" }).click();
+    await press(page, "Later");
+
+    await (await openAbout(page)).getByRole("button", { name: "Restart and install version 0.11.0" }).click();
+    await expect(question(page)).toContainText("Text you typed: check that it is sent or saved");
+    expect(await shellCalls(page)).not.toContain("plugin:updater|install");
     await question(page).getByRole("button", { name: "Restart now" }).click();
     await expect.poll(() => shellCalls(page)).toContain("plugin:process|restart");
+  });
+
+  test("a check that answers late leaves the download that began meanwhile alone", async ({ page }) => {
+    await runningWork(page);
+    await desktopShell(page, { update: UPDATE });
+    await offered(page);
+    const about = await openAbout(page);
+    await inShell(page, (shell) => shell.holdCheck());
+    await about.getByRole("button", { name: "Check for updates" }).click();
+    await download(page);
+    await inShell(page, (shell) => { shell.chunk(340); shell.answerCheck(); });
+    await expect(notice(page)).toContainText("34%");
+    await expect(about.getByRole("button", { name: "Check for updates" })).toBeVisible(); // no longer Checking
+    await expect(notice(page)).toContainText("Downloading version 0.11.0");
+    await expect(notice(page).getByRole("button")).toHaveCount(0);
+  });
+
+  test("Later puts the offer away for this session only", async ({ page }) => {
+    await desktopShell(page, { update: UPDATE });
+    await offered(page);
+    await press(page, "Later");
+    await expect(notice(page)).toHaveCount(0);
+    await offered(page);
   });
 
   test("says a failed download and a failed install, each in its own words, and can try again", async ({ page }) => {
@@ -192,6 +225,22 @@ test.describe("Closing the app (D0319)", () => {
     await close(page);
     await expect(question(page)).toContainText("The app could not check everything that may be running. Closing it ends");
     expect(await answers(page)).toEqual(["hold_close"]);
+  });
+
+  test("closes without a question while the terms are not accepted, as Quit does there", async ({ page }) => {
+    await runningWork(page, null);
+    await page.route("**/api/workspace", async (route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      body.settings.termsAcceptedVersion = 0;
+      await route.fulfill({ response, json: body });
+    });
+    await desktopShell(page);
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "I agree" })).toBeVisible({ timeout: 60_000 });
+    await close(page);
+    await expect.poll(() => answers(page)).toEqual(["plugin:process|exit"]);
+    await expect(question(page)).toHaveCount(0);
   });
 });
 

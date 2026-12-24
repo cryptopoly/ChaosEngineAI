@@ -1575,7 +1575,7 @@
     "restartNow": "Restart now",
     "restartAndInstall": "Restart and install version {version}",
     "restartTitle": "Restart to install version {version}?",
-    "typedText": "Text on the open page: check that it is sent or saved",
+    "typedText": "Text you typed: check that it is sent or saved",
     "installing": "Installing version {version}. The app restarts by itself.",
     "installed": "Version {version} is installed. If the app does not restart by itself, close it and open it again.",
     "offline": "No connection to the update server. Check your internet connection, then try again.",

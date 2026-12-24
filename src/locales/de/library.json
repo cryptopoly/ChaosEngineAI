@@ -548,7 +548,8 @@
         "title": "{name} trotzdem herunterladen?",
         "body": "{reason}\n\nDer Download belegt {size} auf der Festplatte.",
         "confirm": "Trotzdem herunterladen"
-      }
+      },
+      "noneFits": "Bisher {count, plural, one {# Repository} other {# Repositorys}} gelesen, keines davon ist ein Sprachmodell mit allen Wörtern dieser Suche."
     }
   },
   "hubStats": {

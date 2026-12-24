@@ -39,6 +39,8 @@ export interface HubSearchResponse {
   nextCursor: string | null;
   /** The query was a repo id or link, and this is that repo. */
   exact: boolean;
+  /** Repositories of this answer that ``results`` leaves out: no language model, or a typed word is missing. */
+  leftOut?: number;
   error: HubError | null;
 }
 

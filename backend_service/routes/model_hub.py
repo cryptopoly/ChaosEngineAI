@@ -44,7 +44,7 @@ def search_hub(
     try:
         found = hub_search.search(query.strip(), sort, cursor)
     except HubError as exc:
-        return {"query": query, "results": [], "nextCursor": None, "exact": False, "error": _error(exc)}
+        return {"query": query, "results": [], "nextCursor": None, "exact": False, "leftOut": 0, "error": _error(exc)}
     for row in found["results"]:
         row["availableLocally"] = _on_disk(row["repo"])
     return {"query": query, **found, "error": None}

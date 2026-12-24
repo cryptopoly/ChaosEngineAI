@@ -270,6 +270,29 @@ describe("ChatModelsPage: Hugging Face in the same table", () => {
     expect(markup).toContain(`data-model-id="catalog:${variant.id}"`);
   });
 
+  it("says that Hugging Face has nothing only when nothing was left out", () => {
+    const none = "Hugging Face has no language model for this search.";
+    expect(render({ searchInput: "zzz", hub: makeHubState({ query: "zzz" }) })).toContain(none);
+    const markup = render({ searchInput: "zzz", hub: makeHubState({ query: "zzz", leftOut: 40, hasMore: true }) });
+    expect(markup).not.toContain(none);
+    expect(markup).toContain("40 repositories read so far, none of them a language model with every word of this search.");
+  });
+
+  it("puts a model that is called what was typed above one whose description mentions it", () => {
+    const large = makeChatVariant({ id: "large", name: "Large 70B", repo: "a/Large-70B" });
+    const tiny = makeChatVariant({ id: "small", name: "Tiny 1B", repo: "a/Tiny-1B" });
+    const markup = render({
+      families: [
+        makeChatFamily({ id: "large", description: "Not one of the tiny ones." }, [large]),
+        makeChatFamily({ id: "small", description: "" }, [tiny]),
+      ],
+      searchInput: "tin",
+      hub: makeHubState({ query: "tin" }),
+    });
+    expect(markup.indexOf('data-model-id="catalog:small"')).toBeGreaterThan(-1);
+    expect(markup.indexOf('data-model-id="catalog:large"')).toBeGreaterThan(markup.indexOf('data-model-id="catalog:small"'));
+  });
+
   it("hides Hub rows under a filter Hugging Face has no facts for", () => {
     const markup = render({ searchInput: "glm", hub: answered(), capFilter: "coding" });
     expect(markup).not.toContain(`data-model-id="hub:${glm.repo}"`);

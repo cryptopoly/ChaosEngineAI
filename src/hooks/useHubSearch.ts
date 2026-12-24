@@ -25,6 +25,8 @@ export interface HubSearchState {
   hasMore: boolean;
   /** The query was a repo id or link and ``results`` is that repo. */
   exact: boolean;
+  /** What Hugging Face answered so far that ``results`` leaves out. */
+  leftOut: number;
   error: HubError | null;
   sort: HubSort;
   setSort: (sort: HubSort) => void;
@@ -51,8 +53,8 @@ export function useHubSearch(searchInput: string, backendOnline: boolean): HubSe
   const [sort, setSort] = useState<HubSort>("best");
   const [kind, setKind] = useState("all");
   const [runs, setRuns] = useState("all");
-  const [page, setPage] = useState<{ query: string; results: HubModel[]; cursor: string | null; exact: boolean; error: HubError | null }>(
-    { query: "", results: [], cursor: null, exact: false, error: null },
+  const [page, setPage] = useState<{ query: string; results: HubModel[]; cursor: string | null; exact: boolean; leftOut: number; error: HubError | null }>(
+    { query: "", results: [], cursor: null, exact: false, leftOut: 0, error: null },
   );
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -69,7 +71,7 @@ export function useHubSearch(searchInput: string, backendOnline: boolean): HubSe
     const mine = ++sequence.current;
     setLoadingMore(false);
     if (query.length < 2 || !backendOnline) {
-      setPage({ query: "", results: [], cursor: null, exact: false, error: null });
+      setPage({ query: "", results: [], cursor: null, exact: false, leftOut: 0, error: null });
       setLoading(false);
       return;
     }
@@ -78,11 +80,11 @@ export function useHubSearch(searchInput: string, backendOnline: boolean): HubSe
       searchHub(query, hubSort)
         .then((answer) => {
           if (sequence.current !== mine) return;
-          setPage({ query, results: answer.results, cursor: answer.nextCursor, exact: answer.exact, error: answer.error });
+          setPage({ query, results: answer.results, cursor: answer.nextCursor, exact: answer.exact, leftOut: answer.leftOut ?? 0, error: answer.error });
         })
         .catch((err: unknown) => {
           if (sequence.current !== mine) return;
-          setPage({ query, results: [], cursor: null, exact: false, error: failure(err) });
+          setPage({ query, results: [], cursor: null, exact: false, leftOut: 0, error: failure(err) });
         })
         .finally(() => {
           if (sequence.current === mine) setLoading(false);
@@ -104,6 +106,7 @@ export function useHubSearch(searchInput: string, backendOnline: boolean): HubSe
             ...previous,
             results: [...previous.results, ...answer.results.filter((model) => !seen.has(model.repo))],
             cursor: answer.error ? previous.cursor : answer.nextCursor,
+            leftOut: previous.leftOut + (answer.leftOut ?? 0),
             error: answer.error,
           };
         });
@@ -195,6 +198,7 @@ export function useHubSearch(searchInput: string, backendOnline: boolean): HubSe
       loadingMore,
       hasMore: current && Boolean(page.cursor),
       exact: current && page.exact,
+      leftOut: current ? page.leftOut : 0,
       error: current ? page.error : null,
       sort,
       setSort,

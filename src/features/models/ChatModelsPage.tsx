@@ -241,6 +241,7 @@ export function ChatModelsPage({
 
   const hubTable = useHubTable({
     active: searching,
+    query: searchInput,
     hub,
     matched: searching ? searchMatched : [],
     library,

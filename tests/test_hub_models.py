@@ -136,6 +136,28 @@ class SearchTests(unittest.TestCase):
         self.assertFalse(hub_search.matches("org/Qwen3-4B-GGUF", "qwen4"))
         self.assertFalse(hub_search.matches("org/Qwen3.6-35B-Q4_K_M-GGUF", "qwen4"))
 
+    def test_the_last_word_may_be_the_beginning_of_a_word(self) -> None:
+        for query in ("tiny-cro", "crow", "gg", "acme tiny-crow-1b-gg", "qwe"):
+            with self.subTest(query=query):
+                self.assertTrue(hub_search.matches("acme/Tiny-Crow-1B-GGUF Qwen/Qwen4-1B", query))
+        for query in ("cro tiny", "row", "tin crow"):
+            with self.subTest(query=query):
+                self.assertFalse(hub_search.matches("acme/Tiny-Crow-1B-GGUF", query))
+
+    def test_the_answer_says_how_many_repositories_it_leaves_out_and_names_come_first(self) -> None:
+        body = json.dumps([
+            {"id": "a/Big-70B", "tags": ["transformers", "tiny"], "pipeline_tag": "text-generation", "downloads": 9},
+            {"id": "a/Tiny-Picture", "tags": ["diffusers"], "pipeline_tag": "text-to-image", "downloads": 8},
+            {"id": "tiny-org/Small-1B", "tags": ["gguf"], "downloads": 7},
+            {"id": "a/Tiny-1B", "tags": ["gguf"], "downloads": 5},
+        ]).encode()
+        with mock.patch.object(hub_search, "hub_get", return_value=(body, "")):
+            found = hub_search.search("tiny")
+            nothing = hub_search.search("tiny other")
+        self.assertEqual([row["repo"] for row in found["results"]], ["a/Tiny-1B", "tiny-org/Small-1B", "a/Big-70B"])
+        self.assertEqual(found["leftOut"], 1)
+        self.assertEqual((nothing["results"], nothing["leftOut"]), ([], 4))
+
     def test_repos_without_a_pipeline_tag_show_and_media_repos_do_not(self) -> None:
         row = hub_search.shape_result({
             "id": "lmstudio-community/Qwen4-35B-A3B-GGUF",

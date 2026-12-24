@@ -131,6 +131,7 @@ export function makeHubState(overrides: Partial<HubSearchState> = {}): HubSearch
     loadingMore: false,
     hasMore: false,
     exact: false,
+    leftOut: 0,
     error: null,
     sort: "best",
     setSort: () => {},

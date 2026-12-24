@@ -250,6 +250,12 @@ export function chatEntryMatchesQuery(entry: ChatModelEntry, query: string): boo
   return false;
 }
 
+/** Whether the name or repository itself matches, not only a description or a tag of the row. */
+export function chatEntryNameMatches(entry: ChatModelEntry, query: string): boolean {
+  const name = `${entry.name} ${entry.repo}`;
+  return discoverTextMatches(normalizeDiscoverSearchText(name), query) || name.toLowerCase().includes(query.trim().toLowerCase());
+}
+
 // ── Acceleration filter (R7) ──────────────────────────────────────────
 
 export type ChatAccelId = "dflash" | "mtplx" | "tensorfold" | "turboquant";

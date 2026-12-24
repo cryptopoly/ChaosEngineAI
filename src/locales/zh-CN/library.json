@@ -548,7 +548,8 @@
         "title": "仍要下载 {name} 吗？",
         "body": "{reason}\n\n下载将占用 {size} 磁盘空间。",
         "confirm": "仍要下载"
-      }
+      },
+      "noneFits": "目前已读取 {count} 个仓库，其中没有包含所有搜索词的语言模型。"
     }
   },
   "hubStats": {

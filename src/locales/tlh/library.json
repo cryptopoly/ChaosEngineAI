@@ -548,7 +548,8 @@
         "title": null,
         "body": null,
         "confirm": null
-      }
+      },
+      "noneFits": null
     }
   },
   "hubStats": {

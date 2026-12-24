@@ -548,7 +548,8 @@
         "title": "Baixar {name} mesmo assim?",
         "body": "{reason}\n\nO download ocupa {size} em disco.",
         "confirm": "Baixar mesmo assim"
-      }
+      },
+      "noneFits": "{count, plural, one {# repositório lido} other {# repositórios lidos}} até agora; nenhum é um modelo de linguagem com todas as palavras desta busca."
     }
   },
   "hubStats": {

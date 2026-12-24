@@ -1565,11 +1565,32 @@
   },
   "updater": {
     "noUpdatesMessage": null,
-    "noUpdatesTitle": null,
-    "availableMessage": null,
-    "availableTitle": null,
-    "failedMessage": null,
-    "failedTitle": null
+    "noUpdatesTitle": null
+  },
+  "updateNotice": {
+    "offered": null,
+    "skip": null,
+    "downloading": null,
+    "percent": null,
+    "ready": null,
+    "later": null,
+    "restartNow": null,
+    "restartAndInstall": null,
+    "restartTitle": null,
+    "typedText": null,
+    "installing": null,
+    "installed": null,
+    "offline": null,
+    "checkFailed": null,
+    "downloadFailed": null,
+    "installFailed": null,
+    "details": null
+  },
+  "closeApp": {
+    "title": null,
+    "confirm": null,
+    "body": null,
+    "unknown": null
   },
   "modelActions": {
     "unloading": null,

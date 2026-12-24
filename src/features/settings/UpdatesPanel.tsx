@@ -1,17 +1,19 @@
 /**
  * Updates (Settings > General > About): a manual "Check for updates" next to the silent check the app runs at
- * start-up. It uses the same `checkForUpdates` (Tauri updater), which says when the app is up to date, offers a
- * newer version, or reports a failed check. Shown only in the desktop app, where the updater exists.
+ * start-up. What it finds shows above the page (app/UpdateNotice.tsx); a version that was downloaded and left for later
+ * is installed from here. Shown only in the desktop app, where the updater exists.
  */
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
-import { checkForUpdates } from "../../updater";
+import { checkForUpdates, installUpdate, updateState } from "../../updater";
 
 export function UpdatesRow({ desktop = isTauri() }: { desktop?: boolean }) {
   const { t } = useTranslation("common");
   const [checking, setChecking] = useState(false);
+  const update = useSyncExternalStore(updateState.subscribe, updateState.get, updateState.get);
   if (!desktop) return null;
+  const underWay = update?.step === "downloading" || update?.step === "installing" || update?.step === "installed";
   const check = async () => {
     setChecking(true);
     try {
@@ -29,11 +31,17 @@ export function UpdatesRow({ desktop = isTauri() }: { desktop?: boolean }) {
         })}
       </p>
       <div className="button-row">
-        <button type="button" className="secondary-button" disabled={checking} onClick={() => void check()}>
-          {checking
-            ? t("settingsTab.updates.checking", { defaultValue: "Checking…" })
-            : t("settingsTab.updates.check", { defaultValue: "Check for updates" })}
-        </button>
+        {update?.step === "ready" ? (
+          <button type="button" className="primary-button" onClick={() => void installUpdate()}>
+            {t("updateNotice.restartAndInstall", { defaultValue: "Restart and install version {version}", version: update.version })}
+          </button>
+        ) : (
+          <button type="button" className="secondary-button" disabled={checking || underWay} onClick={() => void check()}>
+            {checking
+              ? t("settingsTab.updates.checking", { defaultValue: "Checking…" })
+              : t("settingsTab.updates.check", { defaultValue: "Check for updates" })}
+          </button>
+        )}
       </div>
     </div>
   );

@@ -1565,11 +1565,32 @@
   },
   "updater": {
     "noUpdatesMessage": "Tienes la última versión de ChaosEngineAI.",
-    "noUpdatesTitle": "Sin actualizaciones",
-    "availableMessage": "La versión {version} está disponible (tienes la {current}).\n\n¿Descargar e instalar ahora?",
-    "availableTitle": "Actualización de ChaosEngineAI disponible",
-    "failedMessage": "Falló la búsqueda de actualizaciones: {error}",
-    "failedTitle": "Error de actualización"
+    "noUpdatesTitle": "Sin actualizaciones"
+  },
+  "updateNotice": {
+    "offered": "La versión {version} está disponible. Tienes la {current}. Puedes seguir trabajando mientras se descarga. Después la aplicación se reinicia para instalarla.",
+    "skip": "Omitir esta versión",
+    "downloading": "Descargando la versión {version}",
+    "percent": "{percent} %",
+    "ready": "La versión {version} está descargada. La aplicación se reinicia para instalarla.",
+    "later": "Más tarde",
+    "restartNow": "Reiniciar ahora",
+    "restartAndInstall": "Reiniciar e instalar la versión {version}",
+    "restartTitle": "¿Reiniciar para instalar la versión {version}?",
+    "typedText": "Texto en la página abierta: comprueba que esté enviado o guardado",
+    "installing": "Instalando la versión {version}. La aplicación se reinicia sola.",
+    "installed": "La versión {version} está instalada. Si la aplicación no se reinicia sola, ciérrala y vuelve a abrirla.",
+    "offline": "Sin conexión con el servidor de actualizaciones. Comprueba tu conexión a internet y vuelve a intentarlo.",
+    "checkFailed": "La aplicación no pudo buscar actualizaciones.",
+    "downloadFailed": "No se pudo descargar la versión {version}. Puedes seguir trabajando con la versión {current}.",
+    "installFailed": "No se pudo instalar la versión {version}. Puedes seguir trabajando con la versión {current}.",
+    "details": "Detalles"
+  },
+  "closeApp": {
+    "title": "¿Cerrar la aplicación?",
+    "confirm": "Cerrar",
+    "body": "Cerrar la aplicación termina este trabajo:\n{list}\n\nLo que no esté acabado se pierde o hay que volver a iniciarlo. Las imágenes, los clips y los archivos acabados se conservan.",
+    "unknown": "La aplicación no ha podido comprobar todo lo que puede estar en marcha. Cerrarla termina cualquier respuesta, render, descarga o instalación sin acabar."
   },
   "modelActions": {
     "unloading": "Descargando el modelo de la memoria…",

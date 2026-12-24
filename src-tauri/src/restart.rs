@@ -58,6 +58,11 @@ pub(crate) struct RestartTracker {
 }
 
 impl RestartTracker {
+    /// True once the current sidecar has answered, until it is stopped on purpose.
+    pub(crate) fn has_served(&self) -> bool {
+        self.armed
+    }
+
     pub(crate) fn state(&self) -> RestartState {
         self.state
     }

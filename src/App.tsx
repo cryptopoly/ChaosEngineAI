@@ -24,6 +24,8 @@ import { loadTabsWhenIdle, loadTabView, tabViewFor } from "./app/tabViews";
 import { deriveModelSelections } from "./app/modelSelections";
 import { WorkspaceHeader } from "./app/WorkspaceHeader";
 import { StatusBanners } from "./app/StatusBanners";
+import { UpdateNotice } from "./app/UpdateNotice";
+import { useCloseQuestion } from "./app/useCloseQuestion";
 import { EngineStoppedBanner } from "./features/chat/EngineStoppedBanner";
 import { useOpenDraft } from "./features/chat/draftText";
 import { requestSettingsSection } from "./features/settings/settingsSection";
@@ -874,6 +876,7 @@ export default function App() {
   };
 
   const terms = useTermsAcceptance(setWorkspace);
+  useCloseQuestion();
 
   return (
     <div
@@ -926,6 +929,7 @@ export default function App() {
       <main className="workspace">
         <WorkspaceHeader activeTab={activeTab} onOpenTab={setActiveTab} />
 
+        <UpdateNotice />
         <StatusBanners
           gpuStatus={gpuStatus}
           cudaTorchResult={cudaTorchResult}

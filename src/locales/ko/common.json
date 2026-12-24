@@ -1565,11 +1565,32 @@
   },
   "updater": {
     "noUpdatesMessage": "ChaosEngineAI가 최신 버전입니다.",
-    "noUpdatesTitle": "업데이트 없음",
-    "availableMessage": "버전 {version}을(를) 사용할 수 있습니다(현재 {current}).\n\n지금 다운로드하고 설치할까요?",
-    "availableTitle": "ChaosEngineAI 업데이트 사용 가능",
-    "failedMessage": "업데이트 확인 실패: {error}",
-    "failedTitle": "업데이트 오류"
+    "noUpdatesTitle": "업데이트 없음"
+  },
+  "updateNotice": {
+    "offered": "버전 {version}이(가) 나왔습니다. 현재 버전은 {current}입니다. 다운로드하는 동안 계속 작업할 수 있습니다. 그다음 설치를 위해 앱이 다시 시작됩니다.",
+    "skip": "이 버전 건너뛰기",
+    "downloading": "버전 {version} 다운로드 중",
+    "percent": "{percent}%",
+    "ready": "버전 {version}을(를) 다운로드했습니다. 설치하려면 앱이 다시 시작됩니다.",
+    "later": "나중에",
+    "restartNow": "지금 다시 시작",
+    "restartAndInstall": "다시 시작하고 버전 {version} 설치",
+    "restartTitle": "다시 시작하여 버전 {version}을(를) 설치할까요?",
+    "typedText": "열린 페이지의 텍스트: 보냈거나 저장했는지 확인하세요",
+    "installing": "버전 {version} 설치 중. 앱이 자동으로 다시 시작됩니다.",
+    "installed": "버전 {version}을(를) 설치했습니다. 앱이 자동으로 다시 시작되지 않으면 닫았다가 다시 여세요.",
+    "offline": "업데이트 서버에 연결할 수 없습니다. 인터넷 연결을 확인한 다음 다시 시도하세요.",
+    "checkFailed": "업데이트를 확인하지 못했습니다.",
+    "downloadFailed": "버전 {version}을(를) 다운로드하지 못했습니다. 버전 {current}(으)로 계속 작업할 수 있습니다.",
+    "installFailed": "버전 {version}을(를) 설치하지 못했습니다. 버전 {current}(으)로 계속 작업할 수 있습니다.",
+    "details": "세부 정보"
+  },
+  "closeApp": {
+    "title": "앱을 닫을까요?",
+    "confirm": "닫기",
+    "body": "앱을 닫으면 다음 작업이 끝납니다:\n{list}\n\n끝나지 않은 작업은 사라지거나 다시 시작해야 합니다. 완성된 이미지, 클립, 파일은 남습니다.",
+    "unknown": "실행 중일 수 있는 작업을 모두 확인하지는 못했습니다. 앱을 닫으면 끝나지 않은 답변, 렌더링, 다운로드, 설치가 모두 끝납니다."
   },
   "modelActions": {
     "unloading": "모델 언로드 중…",

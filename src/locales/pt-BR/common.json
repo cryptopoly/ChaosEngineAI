@@ -1565,11 +1565,32 @@
   },
   "updater": {
     "noUpdatesMessage": "Você está na versão mais recente do ChaosEngineAI.",
-    "noUpdatesTitle": "Nenhuma atualização",
-    "availableMessage": "A versão {version} está disponível (você está na {current}).\n\nBaixar e instalar agora?",
-    "availableTitle": "Atualização do ChaosEngineAI disponível",
-    "failedMessage": "Falha ao verificar atualizações: {error}",
-    "failedTitle": "Erro de atualização"
+    "noUpdatesTitle": "Nenhuma atualização"
+  },
+  "updateNotice": {
+    "offered": "A versão {version} está disponível. Você tem a {current}. Você pode continuar trabalhando enquanto ela é baixada. Depois o aplicativo reinicia para instalá-la.",
+    "skip": "Pular esta versão",
+    "downloading": "Baixando a versão {version}",
+    "percent": "{percent}%",
+    "ready": "A versão {version} foi baixada. O aplicativo reinicia para instalá-la.",
+    "later": "Mais tarde",
+    "restartNow": "Reiniciar agora",
+    "restartAndInstall": "Reiniciar e instalar a versão {version}",
+    "restartTitle": "Reiniciar para instalar a versão {version}?",
+    "typedText": "Texto na página aberta: verifique se foi enviado ou salvo",
+    "installing": "Instalando a versão {version}. O aplicativo reinicia sozinho.",
+    "installed": "A versão {version} está instalada. Se o aplicativo não reiniciar sozinho, feche-o e abra-o de novo.",
+    "offline": "Sem conexão com o servidor de atualizações. Verifique sua conexão com a internet e tente de novo.",
+    "checkFailed": "O aplicativo não conseguiu procurar atualizações.",
+    "downloadFailed": "Não foi possível baixar a versão {version}. Você pode continuar trabalhando com a versão {current}.",
+    "installFailed": "Não foi possível instalar a versão {version}. Você pode continuar trabalhando com a versão {current}.",
+    "details": "Detalhes"
+  },
+  "closeApp": {
+    "title": "Fechar o aplicativo?",
+    "confirm": "Fechar",
+    "body": "Fechar o aplicativo encerra este trabalho:\n{list}\n\nO que não terminou se perde ou precisa ser iniciado de novo. Imagens, clipes e arquivos prontos são mantidos.",
+    "unknown": "O aplicativo não conseguiu verificar tudo o que pode estar em execução. Fechá-lo encerra qualquer resposta, renderização, download ou instalação não concluída."
   },
   "modelActions": {
     "unloading": "Descarregando o modelo da memória…",

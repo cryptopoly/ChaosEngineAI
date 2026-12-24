@@ -1565,11 +1565,32 @@
   },
   "updater": {
     "noUpdatesMessage": "You're on the latest version of ChaosEngineAI.",
-    "noUpdatesTitle": "No updates",
-    "availableMessage": "Version {version} is available (you're on {current}).\n\nDownload and install now?",
-    "availableTitle": "ChaosEngineAI update available",
-    "failedMessage": "Update check failed: {error}",
-    "failedTitle": "Update error"
+    "noUpdatesTitle": "No updates"
+  },
+  "updateNotice": {
+    "offered": "Version {version} is available. You have {current}. You can go on working while it downloads. The app restarts afterwards to install it.",
+    "skip": "Skip this version",
+    "downloading": "Downloading version {version}",
+    "percent": "{percent}%",
+    "ready": "Version {version} is downloaded. The app restarts to install it.",
+    "later": "Later",
+    "restartNow": "Restart now",
+    "restartAndInstall": "Restart and install version {version}",
+    "restartTitle": "Restart to install version {version}?",
+    "typedText": "Text on the open page: check that it is sent or saved",
+    "installing": "Installing version {version}. The app restarts by itself.",
+    "installed": "Version {version} is installed. If the app does not restart by itself, close it and open it again.",
+    "offline": "No connection to the update server. Check your internet connection, then try again.",
+    "checkFailed": "The app could not check for updates.",
+    "downloadFailed": "Version {version} could not be downloaded. You can go on working with version {current}.",
+    "installFailed": "Version {version} could not be installed. You can go on working with version {current}.",
+    "details": "Details"
+  },
+  "closeApp": {
+    "title": "Close the app?",
+    "confirm": "Close",
+    "body": "Closing the app ends this work:\n{list}\n\nWhat is not finished is lost or has to be started again. Finished pictures, clips and files stay.",
+    "unknown": "The app could not check everything that may be running. Closing it ends any reply, render, download or install that is not finished."
   },
   "modelActions": {
     "unloading": "Unloading model…",

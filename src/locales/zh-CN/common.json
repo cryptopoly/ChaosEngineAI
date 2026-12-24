@@ -1565,11 +1565,32 @@
   },
   "updater": {
     "noUpdatesMessage": "你使用的已是 ChaosEngineAI 的最新版本。",
-    "noUpdatesTitle": "没有更新",
-    "availableMessage": "版本 {version} 可用(你当前使用的是 {current})。\n\n现在下载并安装吗?",
-    "availableTitle": "ChaosEngineAI 有可用更新",
-    "failedMessage": "检查更新失败:{error}",
-    "failedTitle": "更新错误"
+    "noUpdatesTitle": "没有更新"
+  },
+  "updateNotice": {
+    "offered": "版本 {version} 已可用。你当前的版本是 {current}。下载时可以继续工作。之后应用会重启以完成安装。",
+    "skip": "跳过此版本",
+    "downloading": "正在下载版本 {version}",
+    "percent": "{percent}%",
+    "ready": "版本 {version} 已下载。应用会重启以完成安装。",
+    "later": "稍后",
+    "restartNow": "立即重启",
+    "restartAndInstall": "重启并安装版本 {version}",
+    "restartTitle": "要重启以安装版本 {version} 吗？",
+    "typedText": "当前页面上的文字：请确认已发送或保存",
+    "installing": "正在安装版本 {version}。应用会自动重启。",
+    "installed": "版本 {version} 已安装。如果应用没有自动重启，请关闭后重新打开。",
+    "offline": "无法连接到更新服务器。请检查网络连接，然后重试。",
+    "checkFailed": "应用无法检查更新。",
+    "downloadFailed": "版本 {version} 无法下载。你可以继续使用版本 {current}。",
+    "installFailed": "版本 {version} 无法安装。你可以继续使用版本 {current}。",
+    "details": "详细信息"
+  },
+  "closeApp": {
+    "title": "要关闭应用吗？",
+    "confirm": "关闭",
+    "body": "关闭应用会结束以下工作：\n{list}\n\n未完成的内容会丢失或需要重新开始。已完成的图片、片段和文件会保留。",
+    "unknown": "应用无法检查所有可能正在运行的内容。关闭应用会结束所有未完成的回复、渲染、下载或安装。"
   },
   "modelActions": {
     "unloading": "正在卸载模型…",

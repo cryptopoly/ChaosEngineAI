@@ -1565,11 +1565,32 @@
   },
   "updater": {
     "noUpdatesMessage": "Vous utilisez la dernière version de ChaosEngineAI.",
-    "noUpdatesTitle": "Aucune mise à jour",
-    "availableMessage": "La version {version} est disponible (vous utilisez la {current}).\n\nTélécharger et installer maintenant ?",
-    "availableTitle": "Mise à jour de ChaosEngineAI disponible",
-    "failedMessage": "Échec de la recherche de mises à jour : {error}",
-    "failedTitle": "Erreur de mise à jour"
+    "noUpdatesTitle": "Aucune mise à jour"
+  },
+  "updateNotice": {
+    "offered": "La version {version} est disponible. Vous avez la {current}. Vous pouvez continuer à travailler pendant le téléchargement. L'application redémarre ensuite pour l'installer.",
+    "skip": "Ignorer cette version",
+    "downloading": "Téléchargement de la version {version}",
+    "percent": "{percent} %",
+    "ready": "La version {version} est téléchargée. L'application redémarre pour l'installer.",
+    "later": "Plus tard",
+    "restartNow": "Redémarrer maintenant",
+    "restartAndInstall": "Redémarrer et installer la version {version}",
+    "restartTitle": "Redémarrer pour installer la version {version} ?",
+    "typedText": "Texte sur la page ouverte : vérifiez qu'il est envoyé ou enregistré",
+    "installing": "Installation de la version {version}. L'application redémarre toute seule.",
+    "installed": "La version {version} est installée. Si l'application ne redémarre pas toute seule, fermez-la et rouvrez-la.",
+    "offline": "Pas de connexion au serveur de mise à jour. Vérifiez votre connexion internet, puis réessayez.",
+    "checkFailed": "L'application n'a pas pu rechercher de mises à jour.",
+    "downloadFailed": "La version {version} n'a pas pu être téléchargée. Vous pouvez continuer à travailler avec la version {current}.",
+    "installFailed": "La version {version} n'a pas pu être installée. Vous pouvez continuer à travailler avec la version {current}.",
+    "details": "Détails"
+  },
+  "closeApp": {
+    "title": "Fermer l'application ?",
+    "confirm": "Fermer",
+    "body": "Fermer l'application met fin à ce travail :\n{list}\n\nCe qui n'est pas terminé est perdu ou à relancer. Les images, clips et fichiers terminés sont conservés.",
+    "unknown": "L'application n'a pas pu vérifier tout ce qui est peut-être en cours. La fermer met fin à toute réponse, tout rendu, tout téléchargement ou toute installation non terminés."
   },
   "modelActions": {
     "unloading": "Déchargement du modèle…",

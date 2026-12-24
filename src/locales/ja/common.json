@@ -1565,11 +1565,32 @@
   },
   "updater": {
     "noUpdatesMessage": "ChaosEngineAI は最新バージョンです。",
-    "noUpdatesTitle": "アップデートなし",
-    "availableMessage": "バージョン {version} が利用可能です(現在のバージョン: {current})。\n\n今すぐダウンロードしてインストールしますか?",
-    "availableTitle": "ChaosEngineAI のアップデートがあります",
-    "failedMessage": "アップデートの確認に失敗しました: {error}",
-    "failedTitle": "アップデートエラー"
+    "noUpdatesTitle": "アップデートなし"
+  },
+  "updateNotice": {
+    "offered": "バージョン {version} があります。現在は {current} です。ダウンロード中も作業を続けられます。その後、インストールのためにアプリが再起動します。",
+    "skip": "このバージョンをスキップ",
+    "downloading": "バージョン {version} をダウンロード中",
+    "percent": "{percent}%",
+    "ready": "バージョン {version} をダウンロードしました。インストールするにはアプリを再起動します。",
+    "later": "後で",
+    "restartNow": "今すぐ再起動",
+    "restartAndInstall": "再起動してバージョン {version} をインストール",
+    "restartTitle": "再起動してバージョン {version} をインストールしますか?",
+    "typedText": "開いているページのテキスト: 送信または保存したか確認してください",
+    "installing": "バージョン {version} をインストール中。アプリは自動で再起動します。",
+    "installed": "バージョン {version} をインストールしました。アプリが自動で再起動しない場合は、閉じてもう一度開いてください。",
+    "offline": "更新サーバーに接続できません。インターネット接続を確認してから、もう一度お試しください。",
+    "checkFailed": "アップデートを確認できませんでした。",
+    "downloadFailed": "バージョン {version} をダウンロードできませんでした。バージョン {current} のまま作業を続けられます。",
+    "installFailed": "バージョン {version} をインストールできませんでした。バージョン {current} のまま作業を続けられます。",
+    "details": "詳細"
+  },
+  "closeApp": {
+    "title": "アプリを閉じますか?",
+    "confirm": "閉じる",
+    "body": "アプリを閉じると次の作業が終了します:\n{list}\n\n終わっていない作業は失われるか、改めて開始する必要があります。完成した画像、クリップ、ファイルは残ります。",
+    "unknown": "実行中かもしれない作業をすべては確認できませんでした。アプリを閉じると、終わっていない返信、レンダリング、ダウンロード、インストールはすべて終了します。"
   },
   "modelActions": {
     "unloading": "モデルをアンロード中…",

@@ -1565,11 +1565,32 @@
   },
   "updater": {
     "noUpdatesMessage": "Du verwendest die neueste Version von ChaosEngineAI.",
-    "noUpdatesTitle": "Keine Updates",
-    "availableMessage": "Version {version} ist verfügbar (du verwendest {current}).\n\nJetzt herunterladen und installieren?",
-    "availableTitle": "ChaosEngineAI-Update verfügbar",
-    "failedMessage": "Update-Prüfung fehlgeschlagen: {error}",
-    "failedTitle": "Update-Fehler"
+    "noUpdatesTitle": "Keine Updates"
+  },
+  "updateNotice": {
+    "offered": "Version {version} ist verfügbar. Du hast {current}. Du kannst weiterarbeiten, während sie heruntergeladen wird. Danach startet die App neu, um sie zu installieren.",
+    "skip": "Diese Version überspringen",
+    "downloading": "Version {version} wird heruntergeladen",
+    "percent": "{percent} %",
+    "ready": "Version {version} ist heruntergeladen. Die App startet neu, um sie zu installieren.",
+    "later": "Später",
+    "restartNow": "Jetzt neu starten",
+    "restartAndInstall": "Neu starten und Version {version} installieren",
+    "restartTitle": "Neu starten, um Version {version} zu installieren?",
+    "typedText": "Text auf der offenen Seite: Prüfe, ob er gesendet oder gespeichert ist",
+    "installing": "Version {version} wird installiert. Die App startet von selbst neu.",
+    "installed": "Version {version} ist installiert. Wenn die App nicht von selbst neu startet, schließe sie und öffne sie wieder.",
+    "offline": "Keine Verbindung zum Update-Server. Prüfe deine Internetverbindung und versuche es dann noch einmal.",
+    "checkFailed": "Die App konnte nicht nach Updates suchen.",
+    "downloadFailed": "Version {version} konnte nicht heruntergeladen werden. Du kannst mit Version {current} weiterarbeiten.",
+    "installFailed": "Version {version} konnte nicht installiert werden. Du kannst mit Version {current} weiterarbeiten.",
+    "details": "Details"
+  },
+  "closeApp": {
+    "title": "App schließen?",
+    "confirm": "Schließen",
+    "body": "Das Schließen der App beendet diese Arbeit:\n{list}\n\nWas noch nicht fertig ist, geht verloren oder muss neu gestartet werden. Fertige Bilder, Clips und Dateien bleiben.",
+    "unknown": "Die App konnte nicht alles prüfen, was vielleicht gerade läuft. Das Schließen beendet jede Antwort, jedes Rendern, jeden Download und jede Installation, die noch nicht fertig sind."
   },
   "modelActions": {
     "unloading": "Modell wird entladen…",

@@ -15,6 +15,7 @@ from backend_service import lipsync_runtime
 from tests.test_video_routes import make_client, restore_env
 
 DIFFUSERS = "Lightricks/LTX-Video"
+LTX2_CUDA = "OzzyGT/LTX-2.3-Distilled-bnb-nf4"
 LTX2_MLX = "dgrauet/ltx-2.3-mlx-q4"
 MLX_VIDEO = "prince-canuma/LTX-2-distilled"
 SDCPP = "leejet/MiniMax-H3-GGUF~fl2va-pruned-q4km"
@@ -47,7 +48,9 @@ class _Engine:
         return False
 
 
-class ClipRuntimeStatusTests(unittest.TestCase):
+class ClipRoutesCase(unittest.TestCase):
+    """The clip routes with stand-in engines and folders of their own."""
+
     def setUp(self) -> None:
         self.client, tempdir, snapshot = make_client()
         self.addCleanup(tempdir.cleanup)
@@ -72,6 +75,20 @@ class ClipRuntimeStatusTests(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
 
+    def lip_sync(self, model: str, **made):
+        """The answer to a lip-sync request whose engine makes ``made`` (the fields the gallery saves), or raises ``error``."""
+        fields = {"videoBytes": b"clip", "videoExtension": "mp4", "artifactId": "vid-lips", "modelId": model, **made}
+        error = fields.pop("error", None)
+        with mock.patch("backend_service.routes.video._checked_input_images", side_effect=lambda body, _row: body), \
+                mock.patch.object(lipsync_runtime, "resolve_audio", return_value="line.wav"), \
+                mock.patch.object(lipsync_runtime, "generate", side_effect=error, return_value=fields), \
+                mock.patch.object(lipsync_runtime, "loaded_repo", return_value=model):
+            return self.client.post("/api/video/generate", json={
+                "modelId": model, "prompt": "she sings", "width": 256, "height": 256, "numFrames": 97, "fps": 24,
+                "startImagePath": "still.png", "audioPath": "line.wav"})
+
+
+class ClipRuntimeStatusTests(ClipRoutesCase):
     def assert_whole(self, runtime: dict, engine: str | None = None) -> None:
         self.assertEqual(set(runtime), set(self.client.get("/api/video/runtime").json()["runtime"]))
         self.assertTrue(runtime["realGenerationAvailable"])
@@ -94,21 +111,16 @@ class ClipRuntimeStatusTests(unittest.TestCase):
         self.assert_whole(self.post("/api/video/unload")["runtime"])
 
     def test_a_lip_sync_clip_on_both_engines(self) -> None:
-        clip = {"modelId": "", "prompt": "she sings", "width": 256, "height": 256, "numFrames": 97, "fps": 24,
-                "startImagePath": "still.png", "audioPath": "line.wav"}
-        for model, engine in (("OzzyGT/LTX-2.3-Distilled-bnb-nf4", "lipsync-cuda"), (LTX2_MLX, "lipsync-mlx")):
-            fields = {"videoBytes": b"clip", "videoExtension": "mp4", "artifactId": "vid-" + engine, "modelId": model}
-            with self.subTest(engine=engine), \
-                    mock.patch("backend_service.routes.video._checked_input_images", side_effect=lambda body, _row: body), \
-                    mock.patch.object(lipsync_runtime, "resolve_audio", return_value="line.wav"), \
-                    mock.patch.object(lipsync_runtime, "generate", return_value=fields), \
-                    mock.patch.object(lipsync_runtime, "loaded_repo", return_value=model):
-                runtime = self.post("/api/video/generate", {**clip, "modelId": model})["runtime"]
-            self.assert_whole(runtime, engine)
-            self.assertEqual(runtime["loadedModelRepo"], model)
+        for model, engine in ((LTX2_CUDA, "lipsync-cuda"), (LTX2_MLX, "lipsync-mlx")):
+            with self.subTest(engine=engine):
+                answer = self.lip_sync(model)
+                self.assertEqual(answer.status_code, 200, answer.text)
+                runtime = answer.json()["runtime"]
+                self.assert_whole(runtime, engine)
+                self.assertEqual(runtime["loadedModelRepo"], model)
 
     def test_unload_stops_the_lip_sync_worker_that_holds_the_model(self) -> None:
-        repo = "OzzyGT/LTX-2.3-Distilled-bnb-nf4"
+        repo = LTX2_CUDA
         with mock.patch.object(lipsync_runtime, "loaded_repo", return_value=repo), \
                 mock.patch.object(lipsync_runtime, "release_worker") as release:
             self.post("/api/video/unload", {"modelId": DIFFUSERS})

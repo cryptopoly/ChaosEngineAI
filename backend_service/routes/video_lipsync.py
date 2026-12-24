@@ -12,6 +12,9 @@ from typing import Any
 
 from fastapi import HTTPException, Request
 
+from backend_service.helpers.clip_failure import with_advice
+from backend_service.helpers.run_failure import with_note
+from backend_service.helpers.video import ClipNotSaved
 from backend_service.progress import VIDEO_PROGRESS, GenerationCancelled
 
 
@@ -97,12 +100,21 @@ def generate_lipsync_locked(request: Request, body: Any, variant: dict[str, Any]
         if VIDEO_PROGRESS.is_cancelled():
             raise HTTPException(status_code=409, detail="cancelled") from None
         state.add_log("video", "error", f"Lip sync failed for {variant['name']}: {type(exc).__name__}: {exc}")
-        raise HTTPException(status_code=500, detail=f"Lip sync failed for {variant['name']}: {exc}") from exc
+        raise HTTPException(status_code=500, detail=with_advice(exc, f"Lip sync failed for {variant['name']}: {exc}")) from exc
     others = fields.pop("otherTakes", None) or []
     saved = []  # the takes the score did not keep stay one click away in the Video Gallery (D-110)
-    for other in others:
-        saved.append(_save_video_artifact({**{k: v for k, v in fields.items() if k != "lipSyncTakes"}, **other}))
-    artifact = _save_video_artifact(fields)
+    try:
+        artifact = _save_video_artifact(fields)
+    except ClipNotSaved as exc:
+        state.add_log("video", "error", f"{exc} ({exc.__cause__})")
+        raise HTTPException(status_code=507, detail=str(exc)) from exc
+    try:
+        for other in others:
+            saved.append(_save_video_artifact({**{k: v for k, v in fields.items() if k != "lipSyncTakes"}, **other}))
+    except ClipNotSaved as exc:  # the kept take is safe: the run is not thrown away for the others
+        state.add_log("video", "error", f"{exc} ({exc.__cause__})")
+        note = f"Only {len(saved) + 1} of {len(others) + 1} takes could be saved: {exc}"
+        artifact = {**artifact, "runtimeNote": with_note(note, artifact.get("runtimeNote"))}
     if others:
         state.add_log("video", "info", f"Lip sync made {len(others) + 1} takes; kept {artifact.get('artifactId')} "
                                        f"(seed {artifact.get('seed')}).")

@@ -31,6 +31,7 @@ from backend_service.helpers.platform_filter import (
     is_apple_silicon,
 )
 from backend_service.helpers.video_artifacts import (
+    ClipNotSaved,
     _delete_video_output,
     _find_video_output,
     _load_video_outputs,

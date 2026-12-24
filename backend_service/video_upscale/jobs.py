@@ -29,6 +29,7 @@ from typing import Any, Callable
 
 from backend_service.catalog.video_upscale_models import find_model, find_quality_model, is_quality_model, is_seedvr2, offered_here
 from backend_service.helpers.atomic_file import write_atomic
+from backend_service.helpers.clip_failure import with_advice
 from backend_service.video_upscale import addon, pipeline, quality, quality_addon, seedvr2
 from backend_service.video_upscale.engine import UpscaleError
 
@@ -316,7 +317,9 @@ class UpscaleJobs:
             job.state = "cancelled"
         except Exception as exc:  # noqa: BLE001 - shown in the status
             job.kept_frames = _kept_frames(pipeline.read_manifest(work))
-            job.state, job.error = ("cancelled", None) if job.cancel_event.is_set() else ("failed", str(exc)[:400])
+            job.state, job.error = "cancelled", None
+            if not job.cancel_event.is_set():
+                job.state, job.error = "failed", with_advice(exc, str(exc), upscale=True)[:400]
         finally:
             self.queue.release(ticket)
             job.finished_at = job.finished_at or time.time()

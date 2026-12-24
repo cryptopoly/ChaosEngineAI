@@ -2638,7 +2638,6 @@
       "copied": "路徑已複製",
       "copiedShort": "已複製",
       "copyPath": "複製路徑",
-      "details": "技術細節",
       "done": "已匯出 · {size} · {duration}",
       "download": "下載",
       "editor": "匯出給剪輯軟體（.otio）",
@@ -3509,7 +3508,6 @@
       "shape": "形狀",
       "export": "匯出 MP4",
       "exporting": "正在匯出您的影片…",
-      "failed": "匯出未完成。",
       "done": "已匯出 {name}",
       "show": "顯示檔案"
     },
@@ -3518,6 +3516,9 @@
       "name": "變體名稱",
       "saving": "正在儲存…",
       "hint": "這部影片的副本，用來嘗試另一種剪法。它使用相同的檔案，因此不占額外空間。"
+    },
+    "trim": {
+      "range": "此處可設為 {min, number} 到 {max, number}。"
     }
   },
   "imageUpscale": {
@@ -4777,5 +4778,12 @@
     "videoUnavailable": "影片執行環境無法使用。",
     "videoNoAnswer": "影片執行環境沒有回應，後端可能仍在載入 PyTorch。在 Windows 或 Linux 上首次啟動可能需要 30–60 秒。此頁面會自動重試；如果持續超過一分鐘，請使用「重新啟動後端」。",
     "videoTimedOut": "影片執行環境檢查在 30 秒後逾時，後端仍在匯入 PyTorch。在 Windows/Linux 上首次啟動最多可能需要約 60 秒。此頁面會自動重試；如果持續超過一分鐘，請使用「重新啟動後端」。"
+  },
+  "exportFailure": {
+    "shot": "匯出在「{shot}」處停止，未寫入任何檔案。",
+    "unreadable": "匯出在「{shot}」處停止：無法讀取其檔案。請將該鏡頭移出影片或換一個檔案，然後重新匯出。"
+  },
+  "ownFilm": {
+    "noTag": "這部影片中沒有任何生成的內容，因此不會寫入 AI 標籤。"
   }
 }

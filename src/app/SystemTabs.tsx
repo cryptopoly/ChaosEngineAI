@@ -36,6 +36,7 @@ export function ServerView({ ctx }: { ctx: AppTabContext }) {
       remoteAccessActive={remoteAccessActive}
       remoteAccessRequested={remoteAccessRequested}
       preferredPortUnavailable={preferredPortUnavailable}
+      apiKeyRequired={workspace.settings?.requireApiAuth ?? true}
       busyAction={busyAction}
       busy={busy}
       backendOnline={backendOnline}

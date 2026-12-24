@@ -103,6 +103,56 @@ class HeldPictureTimelineTests(StoreCase):
         self.assertEqual(compute_timeline(p, ready_only=True).shots, [])
 
 
+class TrimTests(StoreCase):
+    """VID-14: a clip's start and end cannot cross; the refusal says so and nothing is changed."""
+
+    def setUp(self):
+        super().setUp()
+        with mock.patch("backend_service.storyboard.media.probe_seconds", side_effect=lambda path: 4.0):
+            self.p = self.op(self.new(), "add_media", paths=[str(fake_mp4(self.src / "clip.mp4"))])
+        self.shot = self.p.shots[0].id
+
+    def trim(self, **args):
+        self.p = self.op(self.p, "edit_shot", shotId=self.shot, **args)
+        return self.p.shots[0].trimIn, self.p.shots[0].trimOut
+
+    def refused(self, **args):
+        with self.assertRaisesRegex(OpError, "has to start before it ends"):
+            self.trim(**args)
+
+    def test_a_start_after_the_end_is_refused(self):
+        self.assertEqual(self.trim(trimIn=1.0, trimOut=3.0), (1.0, 3.0))
+        self.refused(trimIn=3.0)
+        self.refused(trimIn=3.5)
+        self.refused(trimOut=0.5)
+        self.refused(trimIn=2.0, trimOut=1.0)
+        after = self.store.load(self.p.id)
+        self.assertEqual((after.shots[0].trimIn, after.shots[0].trimOut, after.revision), (1.0, 3.0, self.p.revision))
+        self.assertEqual(self.trim(trimIn=3.2, trimOut=3.9), (3.2, 3.9))  # both at once: only the pair counts
+
+    def test_a_start_after_the_clips_own_end_is_refused(self):
+        self.refused(trimIn=4.0)
+        self.refused(trimIn=5.0, trimOut=6.0)
+        self.assertEqual(self.trim(trimIn=3.9), (3.9, None))
+
+    def test_an_older_crossed_clip_can_still_be_edited_and_put_right(self):
+        def crossed(project, folder):
+            project.shots[0].trimIn, project.shots[0].trimOut = 3.0, 1.0
+
+        self.p = self.store.mutate(self.p.id, self.p.revision, crossed, "test")
+        self.assertEqual(self.trim(title="Beach"), (3.0, 1.0))
+        self.assertEqual(self.trim(trimOut=None), (3.0, None))
+
+    def test_a_held_picture_has_no_start_or_end(self):
+        self.p = self.op(self.p, "add_media", paths=[str(png(self.src / "a.png"))])
+        self.shot = self.p.shots[1].id
+        self.op(self.p, "edit_shot", shotId=self.shot, trimIn=1.0, trimOut=1.0)
+
+    def test_a_planned_shot_is_checked_too(self):
+        with self.assertRaisesRegex(OpError, "has to start before it ends"):
+            self.op(self.p, "add_shot", title="b", trimIn=2.0, trimOut=1.0)
+
+
 class SplitTests(StoreCase):
     def _clip_project(self, seconds=6.0):
         p = self.new()

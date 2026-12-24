@@ -18,7 +18,7 @@ from typing import Any, Callable, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from backend_service.storyboard import audio_level, deps, media
+from backend_service.storyboard import audio_level, deps, made_here, media
 from backend_service.storyboard.models import (
     SONG_SHOT_NATIVE_SOUND_DB,
     Anchor,
@@ -236,6 +236,7 @@ class _Staged:
     path: Path
     digest: str
     seconds: float | None
+    generated: bool = False  # made by this app (``made_here``)
     level: audio_level.Level | None = None  # a new voice lane's file, measured before the lock (FU-218)
 
 
@@ -309,6 +310,7 @@ def _stage_one(staging: "_Staging", folder: Path, raw: str, allowed: set[str], m
     path = media.stage(folder, src)
     staging.files[raw] = _Staged(src, path, "", None)
     staging.files[raw].digest = media.sha256_file(path)
+    staging.files[raw].generated = made_here.by_app(src)
     if media.kind_of(src) in ("video", "audio"):
         staging.files[raw].seconds = media.probe_seconds(path)
     if measure:
@@ -341,6 +343,13 @@ def _seconds(folder: Path, rel: str) -> float | None:
     if staging is not None and rel in staging.placed:
         return staging.placed[rel].seconds
     return media.probe_seconds(media.inside(folder, rel))
+
+
+def _generated(folder: Path, rel: str) -> bool:
+    staging: _Staging | None = getattr(_STAGING, "current", None)
+    if staging is not None and rel in staging.placed:
+        return staging.placed[rel].generated
+    return made_here.by_app(media.inside(folder, rel))
 
 
 # ---- ops ----
@@ -404,6 +413,20 @@ def _tidy_cast(shot: Shot, a: ShotFields) -> None:
     tidy(shot, cast_out_wins="castOut" in a.model_fields_set)
 
 
+def _check_trims(shot: Shot, a: ShotFields) -> None:
+    """A clip's start and end cannot cross (VID-14): the timeline would play the whole clip instead. Asked only when a
+    trim is being set, so a clip crossed in an older project can still be edited."""
+    from backend_service.storyboard.timeline import MIN_SHOT_SECONDS, holds_still
+
+    if not {"trimIn", "trimOut"} & a.model_fields_set or holds_still(shot):
+        return
+    take = shot.active()
+    ends = [s for s in (shot.trimOut, take.measuredSeconds if take is not None else None) if s is not None]
+    if ends and min(ends) - shot.trimIn < MIN_SHOT_SECONDS:
+        raise OpError(f"A clip has to start before it ends: a start at {shot.trimIn:g} s and an end at {min(ends):g} s "
+                      "leave nothing of it.")
+
+
 def add_shot(p: Project, folder: Path, a: AddShot) -> None:
     _check_refs(p, a.referenceImages)
     _check_cast_out(p, a.castOut)
@@ -411,6 +434,7 @@ def add_shot(p: Project, folder: Path, a: AddShot) -> None:
     if p.song is not None:
         shot.nativeSoundDb = SONG_SHOT_NATIVE_SOUND_DB
     _set_fields(shot, a, {"index", "lines"})
+    _check_trims(shot, a)
     _tidy_cast(shot, a)
     _lines(p, shot, a)
     index = len(p.shots) if a.index is None else min(a.index, len(p.shots))
@@ -422,6 +446,7 @@ def edit_shot(p: Project, folder: Path, a: EditShot) -> None:
     _check_cast_out(p, a.castOut)
     shot = _shot(p, a.shotId)
     _set_fields(shot, a, {"shotId", "lines"})
+    _check_trims(shot, a)
     _tidy_cast(shot, a)
     _lines(p, shot, a)
 
@@ -503,6 +528,7 @@ def import_take(p: Project, folder: Path, a: ImportTake) -> None:
         take.clip, digest, _ = _import(folder, a.clip, {"video"}, f"{stem}/clip")
         take.hashes = {**take.hashes, "clip": digest}
         take.measuredSeconds = _seconds(folder, take.clip)
+    take.generated = _generated(folder, take.clip or take.still)  # type: ignore[arg-type]
     shot.takes.append(take)
     shot.activeTake = take.id
     shot.status = "done"
@@ -543,7 +569,7 @@ def relink(p: Project, folder: Path, a: Relink) -> None:
     if clip is not None:
         rel, digest, _ = _import(folder, a.path, {"audio", "video"}, f"media/audio/{clip.id}-{stamp}")
         clip.source = AudioSource(**{**clip.source.model_dump(), "path": rel, "hash": digest,
-                                     "measuredSeconds": _seconds(folder, rel)})
+                                     "measuredSeconds": _seconds(folder, rel), "generated": _generated(folder, rel)})
         clip.status = "ok"
         return
     assert shot is not None
@@ -562,6 +588,8 @@ def relink(p: Project, folder: Path, a: Relink) -> None:
     else:
         take.still, digest, _ = _import(folder, a.path, {"image"}, f"{stem}/still-{stamp}")
         take.hashes = {**take.hashes, "still": digest}
+    if kind == "video" or not take.clip:  # the file the film shows
+        take.generated = _generated(folder, take.clip or take.still)  # type: ignore[arg-type]
     shot.status = "done"
 
 
@@ -589,7 +617,7 @@ def add_audio(p: Project, folder: Path, a: AddAudio) -> None:
     # A clip carrying the cloned-voice tag is always marked, whatever the caller said (D-28 / D-47).
     cloned = a.clonedVoice or bool((voice_clone_safety.read_wav_tag(folder / rel) or {}).get("clonedVoice"))
     source = AudioSource(path=rel, hash=digest, measuredSeconds=_seconds(folder, rel),
-                         clonedVoice=cloned, label=a.label or "")
+                         clonedVoice=cloned, generated=_generated(folder, rel), label=a.label or "")
     # A new music clip ducks under the narration unless the caller says duck: false (FU-212), and a new voice clip
     # starts louder by what its own level needs so the narration sits clearly over the ducked bed (FU-216, FU-218);
     # explicit values win and a clip that is already in a project keeps what it has.

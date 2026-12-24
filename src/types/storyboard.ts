@@ -722,6 +722,8 @@ export interface StoryboardGuide {
   unheard?: string[];
   /** B1548: what an export of the film now would write, to compare with the key an export recorded. */
   filmKey?: string;
+  /** Whether anything an export would write now was generated (VID-06); without that its file has no AI tag. */
+  machineGenerated?: boolean | null;
   /** ST-15: title cards with no title to show; null or missing when none. */
   titleAsk?: StoryboardTitleAsk | null;
 }
@@ -886,6 +888,8 @@ export interface StoryboardRenderJob {
   /** Project-relative path of the finished film (`exports/...`), when done. */
   file?: string;
   error?: string;
+  /** The shot that stopped the export, with its place and title then; `unreadable`: nothing of its file could be read. */
+  failedShot?: { id: string; number: number; title: string; unreadable: boolean };
   /** Epoch seconds. */
   startedAt?: number;
   /** Files written next to the film (project-relative): the caption file and the lane stems. */

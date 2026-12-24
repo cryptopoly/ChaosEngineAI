@@ -148,6 +148,7 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
       method,
       previewStale: previewIsStale(rendered, project.revision),
       clonedVoice: hasClonedVoice(project),
+      generated: guide?.machineGenerated ?? true,
       captions: filmCaptionCount(project, timeline),
     }),
     // A film of own files has the Editor in place of the steps the fixes name (SF-18).
@@ -234,6 +235,7 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
           </>
         }
         project={project}
+        generated={guide?.machineGenerated ?? true}
         filmSeconds={exportedSeconds(timeline) + (canRender(timeline) ? brandSeconds(project) : 0)}
         empty={!allowed}
         emptyReason={stopReason(readiness)}

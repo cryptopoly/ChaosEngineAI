@@ -122,7 +122,9 @@ function LocalText({ line }: { line: LocalLine }) {
             ? t("exportTab.line.cloned", { defaultValue: "A cloned voice is used, so the AI tag is always written." })
             : line.on
               ? t("exportTab.line.aiTagOn", { defaultValue: "A machine-readable AI tag is written into the file." })
-              : t("exportTab.line.aiTagOff", { defaultValue: "No AI tag is written." })}
+              : line.own
+                ? t("ownFilm.noTag", { defaultValue: "Nothing in this film was generated, so no AI tag is written." })
+                : t("exportTab.line.aiTagOff", { defaultValue: "No AI tag is written." })}
         </>
       );
     default:

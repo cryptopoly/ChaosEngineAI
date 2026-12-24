@@ -25,9 +25,10 @@ import threading
 import time
 import uuid
 from collections import deque
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 from backend_service.storyboard import colour as colour_module, encoders, ffmpeg_bin, fonts
 from backend_service.storyboard.assemble_graphs import (  # noqa: F401 - re-exported for callers and tests
@@ -78,6 +79,23 @@ class RenderCancelled(Exception):
 
 class RenderError(RuntimeError):
     """ffmpeg failed or lacks a filter; the message is meant for the user."""
+
+
+class ShotRenderError(RenderError):
+    """One shot stopped the render (VID-04): the export names it. ``unreadable``: nothing of its file could be read."""
+
+    def __init__(self, shot_id: str, message: str, unreadable: bool = False) -> None:
+        super().__init__(message)
+        self.shot_id, self.unreadable = shot_id, unreadable
+
+
+@contextmanager
+def _in_shot(shot_id: str, unreadable: bool = False) -> Iterator[None]:
+    """A failure in here is this shot's. A cancel, and ffmpeg itself missing, stay what they are."""
+    try:
+        yield
+    except (ValueError, RenderError, subprocess.TimeoutExpired) as exc:
+        raise ShotRenderError(shot_id, str(exc), unreadable) from exc
 
 
 @dataclass
@@ -319,7 +337,7 @@ def _fast_upscale(plan: RenderPlan, names: list[str], work: Path, run_id: str, s
         except Exception as exc:
             if cancel_event is not None and cancel_event.is_set():
                 raise RenderCancelled() from exc
-            raise RenderError(f"The fast upscale stopped on shot {index + 1}: {exc}") from exc
+            raise ShotRenderError(plan.shots[index].id, f"The fast upscale stopped on shot {index + 1}: {exc}") from exc
         if cancel_event is not None and cancel_event.is_set():
             raise RenderCancelled()
         os.replace(tmp, target)
@@ -536,12 +554,14 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
 
     try:
         # Stage 1: per-shot intermediates.
-        infos = [_still_info(s) if s.still else ffmpeg_bin.probe(s.video) for s in plan.shots]
-        spans = []
-        for shot, info in zip(plan.shots, infos):
-            if not info["has_video"]:
-                raise RenderError(f"shot {shot.id}: the file has no video stream")
-            spans.append(shot_frames(shot, info["duration"], plan.fps))
+        infos, spans = [], []
+        for shot in plan.shots:
+            with _in_shot(shot.id, unreadable=True):
+                infos.append(_still_info(shot) if shot.still else ffmpeg_bin.probe(shot.video))
+                if not infos[-1]["has_video"]:
+                    raise RenderError(f"shot {shot.id}: the file has no video stream")
+            with _in_shot(shot.id):
+                spans.append(shot_frames(shot, infos[-1]["duration"], plan.fps))
         own = [span[0] for span in spans]
         spans = [(frames, a, b) for frames, (_, a, b) in
                  zip(placed_frames(spans, [s.speed for s in plan.shots], plan.fps), spans)]
@@ -569,7 +589,7 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
                 try:
                     colour_filter = finisher.lut_filter(shot, lut.name)
                 except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
-                    raise RenderError(f"shot {shot.id}: the colour match could not read the clip ({exc})") from exc
+                    raise ShotRenderError(shot.id, f"shot {shot.id}: the colour match could not read the clip ({exc})") from exc
             graph = script(f"shot{index}.txt", build_shot_graph(shot, plan, info["has_audio"], frames,
                                                                  src_in, src_out, colour_filter))
             tmp = work / f"{run_id}-{name}"
@@ -578,10 +598,11 @@ def render(plan: RenderPlan, progress_cb: ProgressCb | None = None,
             if shot.still:  # a picture, looped at the film's rate for as long as it is held
                 source = _inp(_upright_still(shot.video, work, run_id, scratch), "-loop", "1", "-framerate",
                               str(plan.fps), "-t", _f(src_out))
-            _run([*source, _filter_script_flag(), graph, "-map", "[v]", "-map", "[a]",
-                  *_codec_args(plan), "-c:a", "pcm_s16le", "-map_metadata", "-1", "-f", "mov",
-                  tmp.name], cwd=work, expected_s=frames / plan.fps, report=report,
-                 cancel_event=cancel_event)
+            with _in_shot(shot.id):
+                _run([*source, _filter_script_flag(), graph, "-map", "[v]", "-map", "[a]",
+                      *_codec_args(plan), "-c:a", "pcm_s16le", "-map_metadata", "-1", "-f", "mov",
+                      tmp.name], cwd=work, expected_s=frames / plan.fps, report=report,
+                     cancel_event=cancel_event)
             os.replace(tmp, target)
             rendered += 1
         if _fast_upscale_size(plan) is not None:

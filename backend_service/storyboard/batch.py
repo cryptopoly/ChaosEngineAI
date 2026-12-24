@@ -243,6 +243,7 @@ def put_media(folder: Path, shot: Shot, take: Take, kind: str, path: Path, info:
         look = info.get("look")
         take.look = look if isinstance(look, ClipLook) else None  # the picture check of the clip (D0234)
     take.settings = settings
+    take.generated = True  # also in a take that came with the person's own picture (VID-06)
 
 
 def other_takes(folder: Path, shot: Shot, made: Take, info: dict[str, Any]) -> None:

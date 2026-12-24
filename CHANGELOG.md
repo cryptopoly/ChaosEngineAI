@@ -226,6 +226,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - A picture's expected time is shown only for the kind of computer it was measured on.
 - **Voice**: recordings end by themselves (15 minutes, a voice sample at 30 seconds), and the seed of a spoken clip shows on it, with Use this seed.
 - Error messages, busy lines, slash commands, Compare and the HTML challenge page follow the chosen language too.
+- Clip editor: a new project no longer matches the colours of its clips. An older one in which nobody chose a colour setting is switched off once; films made in Studio Projects keep Medium.
+- A film with nothing generated in it is exported without the AI tag, and the Export step says so. A clip made in the app from your own picture still counts as generated, and a cloned voice always sets the tag.
 
 ### Removed
 
@@ -329,6 +331,9 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Music and sounds**: a finished track that the Library could not take (a full disk, a locked folder) is kept and can be saved again; Cancel stops only your own track, and after a reload the page shows it again, with the form as you left it.
 - **Music and sounds**: the page names a model only when it runs on this computer, long lyrics are not cut without a word, and Delete selected takes only the tracks that are shown.
 - **Chat**: the list of loaded models to send the next message through is no longer cut off in the model details.
+- A failed export names the shot by its place and title, with the technical text folded away.
+- Clip editor: Starts at and Ends at can no longer cross.
+- Server page: the key card says when no key is needed, a warning shows before network access without the key is saved, the port field keeps what is typed, and Copy gives the name a program has to send. Agent access says when other computers can reach the server.
 
 ### Known limits
 

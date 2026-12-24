@@ -1707,5 +1707,16 @@
     "restartToApply": null,
     "stopping": null,
     "restarting": null
+  },
+  "serverFacts": {
+    "keyNotRequired": null,
+    "keyOffBelow": null,
+    "portRange": null,
+    "running": null,
+    "idle": null
+  },
+  "agentReach": {
+    "on": null,
+    "off": null
   }
 }

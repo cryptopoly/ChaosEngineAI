@@ -327,6 +327,30 @@ describe("AiLabelNotice and ExportPanel", () => {
     expect(html).toContain("Retry");
   });
 
+  it("says that a film with nothing generated in it gets no AI tag, and a cloned voice still does (VID-06)", () => {
+    const own = panel({ generated: false });
+    expect(own).toContain("No AI tag · No captions");
+    expect(own).toContain("Nothing in this film was generated, so no AI tag is written.");
+    expect(panel({ generated: true })).toContain(">AI tag · No captions");
+    const cloned = project();
+    cloned.audio[0].source.clonedVoice = true;
+    const html = panel({ generated: false, project: cloned });
+    expect(html).toContain(">AI tag · No captions");
+    expect(html).toContain("so the AI tag is always written.");
+  });
+
+  it("names the shot that stopped the export by its place and title now (VID-04)", () => {
+    const failed = (failedShot: StoryboardRenderJob["failedShot"]): StoryboardRenderJob =>
+      ({ renderId: "r", projectId: "abc", preview: false, state: "failed", progress: 0.2, message: "shots", error: "ShotRenderError: moov atom not found", failedShot });
+    const html = panel({ exportJob: failed({ id: "s1", number: 9, title: "Older name", unreadable: true }) });
+    expect(html).toContain("The export stopped at &quot;Shot 1: Arrival&quot;: its file cannot be read.");
+    expect(html).toMatch(/<details class="debug-details"><summary>Technical details<\/summary><pre>ShotRenderError: moov atom not found<\/pre>/);
+    // A shot taken out since keeps the name it had; one without a title has its place alone.
+    expect(panel({ exportJob: failed({ id: "gone", number: 9, title: "Older name", unreadable: false }) }))
+      .toContain("The export stopped at &quot;Shot 9: Older name&quot;. Nothing was written.");
+    expect(panel({ exportJob: failed({ id: "gone", number: 9, title: "", unreadable: false }) })).toContain("&quot;Shot 9&quot;.");
+  });
+
   it("puts the render progress on the storyboard accent for a preview too", () => {
     const job: StoryboardRenderJob = { renderId: "r", projectId: "abc", preview: true, state: "running", progress: 0.5, message: "shots" };
     const html = renderToStaticMarkup(<RenderProgress job={job} startedAt={0} filmSeconds={20} title="Rendering preview…" />);

@@ -205,9 +205,12 @@ def _string_metadata(meta: dict[str, Any]) -> dict[str, str]:
     return {str(k): v if isinstance(v, str) else json.dumps(v, separators=(",", ":")) for k, v in meta.items()}
 
 
-def provenance(project: Project) -> dict[str, Any]:
-    """Prompt-free provenance for the MP4 comment tag, or {} when the tag is off (D-34)."""
-    if not project.embed_tag():
+def provenance(project: Project, folder: Path) -> dict[str, Any]:
+    """Prompt-free provenance for the MP4 comment tag, or {} when the tag is off (D-34) or nothing in the film was
+    generated (VID-06)."""
+    from backend_service.storyboard.made_here import in_film
+
+    if not project.embed_tag() or not in_film(project, folder):
         return {}
     models = sorted({str(t.settings["model"]) for s in project.shots for t in [s.active()]
                      if t is not None and t.settings.get("model")})
@@ -343,7 +346,7 @@ def build_render_plan(project: Project, preview: bool, folder: Path | None = Non
         "work_dir": str(work_dir),
         "shots": shots,
         "audio": audio,
-        "metadata": _string_metadata(provenance(project)),
+        "metadata": _string_metadata(provenance(project, folder)),
         "captions_srt": str(captions_srt) if captions_srt else None,
         "captions_style": captions_module.look_for(project, " ".join(c.text for c in cue_list)).as_dict() if captions_srt else None,
         "stems_base": stems_base,
@@ -354,4 +357,6 @@ def build_render_plan(project: Project, preview: bool, folder: Path | None = Non
         "native_gain_db": project.export.sound.clipDb,
         "duck_db": project.export.sound.duckDb,
         "sidecar_srt": sidecar,  # not read by RenderPlan: the render manager writes it once the film exists
+        # not read by RenderPlan either: how the render manager names a shot that stops the export (VID-04)
+        "shot_names": {s.id: {"number": n, "title": s.title} for n, s in enumerate(project.shots, 1)},
     }

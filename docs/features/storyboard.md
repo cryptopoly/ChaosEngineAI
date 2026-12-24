@@ -101,7 +101,10 @@ A project cannot be deleted while one of its batches or renders runs (409).
 
 The MP4 carries a prompt-free comment tag (app version, "machine generated", model names, a hash of the
 project id and name; never a folder path) unless `export.aiLabel.embedTag` is off. A project with any
-cloned-voice clip is always tagged. There is no visible end card; disclosure on screen is up to the author.
+cloned-voice clip is always tagged. A film with nothing generated in it has no tag (`storyboard/made_here.py`: a file is
+noted when it is imported, by the app's mark in it or its record in a library, and a take when the app makes its clip);
+the guide's `machineGenerated` is the same answer for the Export step. There is no visible end card; disclosure on
+screen is up to the author.
 
 ## API and agent tools
 

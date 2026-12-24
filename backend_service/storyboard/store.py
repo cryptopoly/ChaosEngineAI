@@ -28,7 +28,7 @@ from typing import Any, Callable
 
 from pydantic import ValidationError
 
-from backend_service.storyboard import deps
+from backend_service.storyboard import deps, editor_colour
 from backend_service.storyboard.media import MediaError, inside, read_file, replace_file
 from backend_service.storyboard.models import PROJECT_ID_RE, SCHEMA_VERSION, Defaults, Project, dump, new_project_id
 from backend_service.voice_clone_safety import check_film_voices
@@ -411,8 +411,9 @@ def _apply_side(data: dict[str, Any], side: dict[str, Any], other: dict[str, Any
             continue
         if key == "references":
             data[key] = _keep_candidates(data.get(key), side[key], other.get(key))
-        elif key == "defaults" and isinstance(data.get(key), dict) and isinstance(other.get(key), dict):
-            # Setting by setting, as an item's fields: the models a start named since (ST-1) stay named.
+        elif key in ("defaults", "export") and isinstance(data.get(key), dict) and isinstance(other.get(key), dict):
+            # Setting by setting, as an item's fields: the models a start named since (ST-1) stay named, and the clip
+            # editor's colour matching switched off since (``editor_colour``) stays off.
             left = other[key]
             data[key] = {**data[key], **{k: v for k, v in side[key].items() if v != left.get(k) and data[key].get(k) == left.get(k)}}
         else:
@@ -536,7 +537,8 @@ class ProjectStore:
         return project
 
     def reconcile_all(self) -> int:
-        """Reset the stale work of every project on disk (the start-up pass); the number of projects changed.
+        """Reset the stale work of every project on disk (the start-up pass); the number of projects changed. An older
+        project of the clip editor nobody chose a colour setting in stops matching colours (``editor_colour``).
         A project that cannot be read is skipped: opening it shows the reason."""
         changed = 0
         if not self.root.is_dir():
@@ -549,9 +551,21 @@ class ProjectStore:
                 if reconcile(before, dry_run=True, folder=entry):
                     self.load(entry.name)
                     changed += 1
+                if editor_colour.never_chosen(before, entry):
+                    self._stop_matching(entry.name)
+                    changed += 1
             except (StoreError, OSError):
                 continue
         return changed
+
+    def _stop_matching(self, project_id: str) -> None:
+        path = self.folder(project_id) / PROJECT_FILE
+        with self.lock(project_id):
+            project = parse_project(read_file(path))
+            if editor_colour.never_chosen(project, path.parent):  # asked again: an edit may have come first
+                project.export.colour.match = "off"
+                project.revision += 1
+                atomic_write(path, _encode(project))
 
     # ---- write ----
     def create(self, name: str, defaults: dict[str, Any] | None = None, editor: bool = False) -> Project:
@@ -559,6 +573,8 @@ class ProjectStore:
         project_id = new_project_id()
         project = Project(id=project_id, name=name, createdAt=time.time(), defaults=Defaults(**(defaults or {})),
                           editor=editor)
+        if editor:
+            project.export.colour.match = "off"  # a person's own clips stay as they are (D0246)
         check_film_voices({}, dump(project))
         folder = self.folder(project_id)
         for sub in ("media/audio", "cache", "history", "exports"):

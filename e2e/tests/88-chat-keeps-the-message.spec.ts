@@ -185,7 +185,7 @@ test("CHAT-22: Select model has the keyboard when it opens and after a model is 
   await expect(dialog.getByRole("searchbox")).toBeFocused();
   await dialog.locator(".model-select-item").nth(1).focus();
   await page.keyboard.press("Enter");
-  await expect(dialog.getByRole("button", { name: "Change" })).toBeFocused();
+  await expect(dialog.locator(".modal-footer .primary-button")).toBeFocused(); // the next step (AA-25)
 });
 
 test.describe("narrow window", () => {

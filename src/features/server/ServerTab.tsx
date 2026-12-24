@@ -24,6 +24,8 @@ export interface ServerTabProps {
   remoteAccessActive: boolean;
   remoteAccessRequested: boolean;
   preferredPortUnavailable: boolean;
+  /** Whether the server asks for the API key now: the saved setting, not the one being edited. */
+  apiKeyRequired: boolean;
   busyAction: string | null;
   busy: boolean;
   backendOnline: boolean;

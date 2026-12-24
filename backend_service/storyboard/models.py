@@ -333,6 +333,7 @@ class Take(_Model):
     measuredSeconds: float | None = Field(None, ge=0, le=3600)
     createdAt: float = 0.0
     origin: Literal["generate", "upload", "batch"] = "upload"
+    generated: bool | None = None  # an upload that was made by this app all the same (``made_here``); None: not noted
     basis: Annotated[str, Field(max_length=128)] | None = None  # fingerprint of the inputs (deps.py)
     renderPass: Literal["draft", "final"] = "final"  # a quick draft or a full take; takes saved before S6 are final
     sound: TakeSound | None = None  # the clip's own sound, measured (B1491); None: not measured yet
@@ -424,6 +425,7 @@ class AudioSource(_Model):
     hash: Sha256 | None = None
     measuredSeconds: float | None = Field(None, ge=0, le=36000)
     clonedVoice: bool = False
+    generated: bool | None = None  # made by this app (``made_here``); None: not noted
     label: Line = ""
 
 

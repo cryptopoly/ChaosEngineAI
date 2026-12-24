@@ -54,22 +54,29 @@ describe("localLines", () => {
   const base = { export: { aiLabel: { embedTag: true }, loudnessLufs: null, captionsSrt: true, captionsBurn: true, stems: false, upscale: "1440p" as const } };
 
   it("names the upscale size and method, the caption mode and the AI tag", () => {
-    const lines = localLines(base, { upscaledTo: "2560 × 1440", method: "fast", previewStale: false, clonedVoice: false, captions: 2 });
+    const lines = localLines(base, { upscaledTo: "2560 × 1440", method: "fast", previewStale: false, clonedVoice: false, generated: true, captions: 2 });
     expect(lines).toEqual([
       { id: "upscale", size: "2560 × 1440", method: "fast" },
       { id: "loudness", lufs: null },
       { id: "colour", match: "medium", look: "none", grain: "fine" },
       { id: "captions", count: 2, how: "srt+burn" },
-      { id: "aiTag", on: true, cloned: false },
+      { id: "aiTag", on: true, cloned: false, own: false },
     ]);
   });
 
   it("forces the AI tag line on for a cloned voice and adds the preview line only when it is stale", () => {
     const off = { export: { ...base.export, aiLabel: { embedTag: false }, captionsSrt: false, captionsBurn: false } };
-    const lines = localLines(off, { upscaledTo: null, method: "lanczos", previewStale: true, clonedVoice: true, captions: 0 });
-    expect(lines.find((l) => l.id === "aiTag")).toEqual({ id: "aiTag", on: true, cloned: true });
+    const lines = localLines(off, { upscaledTo: null, method: "lanczos", previewStale: true, clonedVoice: true, generated: true, captions: 0 });
+    expect(lines.find((l) => l.id === "aiTag")).toEqual({ id: "aiTag", on: true, cloned: true, own: false });
     expect(lines.find((l) => l.id === "captions")).toEqual({ id: "captions", count: 0, how: "none" });
     expect(lines[lines.length - 1]).toEqual({ id: "preview" });
+  });
+
+  it("a film with nothing generated in it gets no AI tag; a cloned voice forces it (VID-06)", () => {
+    const facts = { upscaledTo: null, method: "lanczos" as const, previewStale: false, captions: 0, generated: false };
+    const tag = (clonedVoice: boolean) => localLines(base, { ...facts, clonedVoice }).find((l) => l.id === "aiTag");
+    expect(tag(false)).toEqual({ id: "aiTag", on: false, cloned: false, own: true });
+    expect(tag(true)).toEqual({ id: "aiTag", on: true, cloned: true, own: false });
   });
 });
 

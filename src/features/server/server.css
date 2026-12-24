@@ -25,6 +25,20 @@
   }
 }
 
+/* A model's card: the buttons go under its name when the two do not fit on one line (AA-25). */
+.server-main-col .warm-pool-row {
+  flex-wrap: wrap;
+}
+.server-main-col .warm-pool-row .row-meta {
+  flex-basis: 320px;
+}
+.server-main-col .warm-pool-row .row-meta p {
+  overflow-wrap: anywhere;
+}
+.server-main-col .warm-pool-row .row-actions {
+  flex-shrink: 1;
+}
+
 /* CHAT-23: port, LAN access and the API key rule in one Network card, with its own Save. */
 .server-network-card {
   display: flex;

@@ -11,6 +11,7 @@ from unittest import mock
 from fastapi.testclient import TestClient
 
 from backend_service.app import create_app
+from backend_service.helpers.output_metadata import embed_mp4_settings
 from backend_service.storyboard.ffmpeg_bin import ffmpeg_exe
 
 H = {"Authorization": "Bearer app-token"}
@@ -49,6 +50,8 @@ class StoryboardIntegrationTests(unittest.TestCase):
         return response.json()
 
     def test_a_project_renders_to_a_tagged_mp4(self):
+        # One of the clips is a generated one: with nothing generated in it a film has no AI tag (VID-06).
+        self.assertTrue(embed_mp4_settings(self.clips[0], {"modelId": "Lightricks/LTX-2.3"}))
         data = self.client.post("/api/storyboard/projects", json={"name": "Mini film"}, headers=H).json()
         pid = data["project"]["id"]
         for i in range(3):
@@ -86,6 +89,7 @@ class StoryboardIntegrationTests(unittest.TestCase):
         self.assertIn("Video:", info)
         comment = next(line for line in info.splitlines() if line.strip().startswith("comment"))
         self.assertIn("chaosengine:", comment)        # the AI-label tag is on by default
+        self.assertIn("machineGenerated", comment)
         self.assertNotIn("Mini film", comment)        # no project name in the tag
         self.assertNotIn(str(self.base), comment)     # no local paths in the tag
 

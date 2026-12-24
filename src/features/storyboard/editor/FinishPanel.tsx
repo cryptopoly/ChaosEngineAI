@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { saveStoryboardVariant } from "../../../api";
 import type { StoryboardExportPreset, StoryboardProject, StoryboardTimeline } from "../../../types";
+import { ExportFailure } from "../mixer/ExportFailure";
 import { RenderProgress } from "../mixer/ExportPanel";
 import { fileNameOf, isRenderRunning } from "../mixer/mixerLogic";
 import { revealProjectFile } from "../projectFiles";
@@ -138,8 +139,7 @@ export function FinishPanel({ story, project, timeline, render, dataDirectory }:
       ) : null}
       {job?.state === "failed" ? (
         <div className="callout error" role="alert">
-          <p>{t("editor.finish.failed", { defaultValue: "The export did not finish." })}</p>
-          {job.error ? <p className="muted-text">{job.error}</p> : null}
+          <ExportFailure project={project} job={job} />
         </div>
       ) : null}
       {done && !running ? (

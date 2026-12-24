@@ -82,6 +82,17 @@ describe("the Editor tab (D0224)", () => {
     film.failed = [];
   });
 
+  it("names the shot that stopped the export, with the technical text folded away (VID-04)", () => {
+    const p = project({ shots: [shot("beach"), shot("sunset")] });
+    const job = {
+      renderId: "r", projectId: p.id, preview: false, state: "failed", progress: 0, message: "", error: "ShotRenderError: moov atom not found",
+      failedShot: { id: "sunset", number: 2, title: "sunset", unreadable: true },
+    };
+    const html = renderToStaticMarkup(<EditorTab story={story(p)} project={p} timeline={timeline(p)} render={{ ...render, job } as never} onTab={noop} />);
+    expect(html).toContain("The export stopped at &quot;Shot 2: sunset&quot;: its file cannot be read.");
+    expect(html).toMatch(/<details class="debug-details">.*moov atom not found<\/pre>/);
+  });
+
   it("offers trim fields for a clip and a length for a picture, and splits only inside", () => {
     const p = project({ shots: [shot("beach"), shot("sunset", { holdStill: true, seconds: 3 })] });
     const t = timeline(p);
@@ -89,6 +100,10 @@ describe("the Editor tab (D0224)", () => {
     expect(clip).toContain("Starts at (s)");
     expect(clip).not.toContain("Comes in with"); // the first clip has nothing to come in from
     expect(clip).toMatch(/<button[^>]*disabled=""[^>]*title="Move the playhead/);
+    const cut = { ...p.shots[0], trimIn: 1, trimOut: 3 };
+    const fields = renderToStaticMarkup(<ClipPanel shot={cut} index={0} span={t.shots[0]} sourceSeconds={4.0417} playheadS={9} disabled={false} op={vi.fn()} onRemoved={noop} />);
+    expect(fields).toMatch(/min="0" max="2\.9"[^>]*value="1"/); // the two cannot cross (VID-14)
+    expect(fields).toMatch(/min="1\.1" max="4\.04"[^>]*value="3"/);
     const picture = renderToStaticMarkup(<ClipPanel shot={p.shots[1]} index={1} span={t.shots[1]} sourceSeconds={null} playheadS={5} disabled={false} op={vi.fn()} onRemoved={noop} />);
     expect(picture).toContain("Seconds on screen");
     expect(picture).toContain("Comes in with");

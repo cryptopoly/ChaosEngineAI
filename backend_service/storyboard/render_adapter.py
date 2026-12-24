@@ -74,6 +74,7 @@ class RenderJob:
         self.fraction = 0.0
         self.message = ""
         self.error: str | None = None
+        self.failed_shot: dict[str, Any] | None = None  # the shot that stopped it: id, number, title, unreadable (VID-04)
         self.warnings: list[str] = []
         self.extras: list[str] = []  # project-relative files written next to the film (captions, stems)
         self.shots: list[str] = []  # the per-shot intermediates this render uses
@@ -100,6 +101,7 @@ class RenderJob:
         job.fraction = float(data.get("progress", 0.0))
         job.message = str(data.get("message", ""))
         job.error = data.get("error")
+        job.failed_shot = data.get("failedShot")
         job.warnings = list(data.get("warnings", []))
         job.extras = list(data.get("extras", []))
         job.shots = list(data.get("shots", []))
@@ -127,6 +129,7 @@ class RenderJob:
             "warnings": self.warnings,
             "extras": self.extras,
             "error": self.error,
+            "failedShot": self.failed_shot,
             "film": self.film,
         }
 
@@ -165,6 +168,8 @@ class RenderJob:
             info.update(self.film)  # filmKey, filmSeconds, shotCount: what the file holds (B1548)
         if self.error:
             info["error"] = self.error
+        if self.failed_shot:
+            info["failedShot"] = self.failed_shot
         if self.warnings:
             info["warnings"] = self.warnings
         if self.extras:
@@ -220,6 +225,8 @@ class RenderManager:
             else:
                 plain = isinstance(exc, (MediaError, ProjectNotFound))  # a sentence already
                 job.state, job.error = "failed", scrub(str(exc) if plain else f"{type(exc).__name__}: {exc}")
+                if isinstance(exc, assemble.ShotRenderError):
+                    job.failed_shot = {"id": exc.shot_id, **job.plan["shot_names"][exc.shot_id], "unreadable": exc.unreadable}
         finally:
             job.finished_at = time.time()
             job.save()
@@ -251,7 +258,10 @@ class RenderManager:
         if job.state == "done":
             longrun.notify("Your film is ready", job.out_path.name)
         elif job.state == "failed":
-            longrun.notify("The render stopped", (job.error or "It failed.")[:160])
+            shot = job.failed_shot
+            title = f" ({shot['title']})" if shot and shot["title"] else ""
+            longrun.notify("The render stopped", f"It stopped at shot {shot['number']}{title}."[:160] if shot
+                           else (job.error or "It failed.")[:160])
 
     def status(self, project_id: str, folder: Path | None = None) -> RenderJob | None:
         """The newest render of the project: the live or last one of this process, else the newest manifest."""

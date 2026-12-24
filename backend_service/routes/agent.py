@@ -179,6 +179,8 @@ def get_agent_access(request: Request) -> dict[str, Any]:
         "enabled": access.is_enabled(),
         "token": access.get_token(),
         "mcpUrl": f"http://127.0.0.1:{port}/mcp",
+        # The Host check is off exactly when other computers can reach this server (see app.py).
+        "remoteAccess": not getattr(request.app.state, "chaosengine_check_host", True),
         "stdioCommand": _stdio_command(port),
         "scopes": access.get_scopes(),
         "remoteClone": access.remote_clone_allowed(),

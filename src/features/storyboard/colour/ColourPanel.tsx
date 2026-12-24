@@ -11,11 +11,11 @@ import { summaryLine } from "../../../components/studioSummary";
 import type { StoryboardColourOverview, StoryboardColourSettings, StoryboardProject } from "../../../types";
 import type { SaveResult } from "../unsavedText";
 import {
-  COLOUR_DEFAULTS,
   COLOUR_GRAINS,
   COLOUR_LOOKS,
   COLOUR_MATCHES,
   colourChanged,
+  colourDefaults,
   colourOf,
   colourPatch,
   shotChoice,
@@ -168,8 +168,8 @@ export function ColourPanel({ project, disabled, onChange }: ColourPanelProps) {
       id="export-colour"
       title={t("colourFinish.title", { defaultValue: "Colour" })}
       summary={summary}
-      changed={colourChanged(settings)}
-      onReset={() => void onChange(colourPatch({ ...COLOUR_DEFAULTS }))}
+      changed={colourChanged(settings, colourDefaults(project))}
+      onReset={() => void onChange(colourPatch({ ...colourDefaults(project) }))}
       open={open}
       onToggle={setOpen}
     >

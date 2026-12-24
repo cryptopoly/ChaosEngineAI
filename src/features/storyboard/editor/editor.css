@@ -115,6 +115,9 @@
   margin: 0;
   font-size: 0.8rem;
 }
+.editor-panel__field > .editor-panel__note:not(:empty) {
+  margin-top: 4px;
+}
 
 .editor-strip {
   display: flex;

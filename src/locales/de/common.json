@@ -1707,5 +1707,16 @@
     "restartToApply": null,
     "stopping": null,
     "restarting": null
+  },
+  "serverFacts": {
+    "keyNotRequired": "Zurzeit nicht erforderlich: Ein Programm, das diesen Server erreicht, kann ihn ohne den Schlüssel nutzen.",
+    "keyOffBelow": "Mit den Netzwerkeinstellungen unten kann jeder in deinem Netzwerk diesen Server ohne den API-Schlüssel nutzen.",
+    "portRange": "Ein Port von {min} bis {max}.",
+    "running": "Läuft",
+    "idle": "Untätig"
+  },
+  "agentReach": {
+    "on": "Agenten führen jeweils nur einen Auftrag aus und können nur Modelle nutzen, die du schon heruntergeladen hast. Dieser Server ist für andere Computer offen. Ein Agent dort kann ihn mit dem Token unten also auch nutzen: Gib das Token nur Personen, denen du vertraust.",
+    "off": "Standardmäßig aus. Eingeschaltet führen Agenten jeweils nur einen Auftrag aus und können nur Modelle nutzen, die du schon heruntergeladen hast. Dieser Server ist für andere Computer offen. Ein Agent dort kann ihn mit dem hier angezeigten Token also auch nutzen."
   }
 }

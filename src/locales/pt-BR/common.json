@@ -1707,5 +1707,16 @@
     "restartToApply": null,
     "stopping": null,
     "restarting": null
+  },
+  "serverFacts": {
+    "keyNotRequired": "Não é exigida no momento: um programa que alcança este servidor pode usá-lo sem a chave.",
+    "keyOffBelow": "Com as configurações de rede abaixo, qualquer pessoa na sua rede pode usar este servidor sem a chave de API.",
+    "portRange": "Uma porta de {min} a {max}.",
+    "running": "Em execução",
+    "idle": "Ocioso"
+  },
+  "agentReach": {
+    "on": "Os agentes executam uma tarefa por vez e só podem usar modelos que você já baixou. Este servidor está aberto a outros computadores, então um agente em um deles também pode usá-lo com o token abaixo: dê o token só a pessoas de confiança.",
+    "off": "Desligado por padrão. Quando ligado, os agentes executam uma tarefa por vez e só podem usar modelos que você já baixou. Este servidor está aberto a outros computadores, então um agente em um deles também pode usá-lo com o token mostrado aqui."
   }
 }

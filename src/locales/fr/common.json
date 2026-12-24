@@ -1707,5 +1707,16 @@
     "restartToApply": null,
     "stopping": null,
     "restarting": null
+  },
+  "serverFacts": {
+    "keyNotRequired": "Pas exigée pour le moment : un programme qui atteint ce serveur peut l’utiliser sans la clé.",
+    "keyOffBelow": "Avec les réglages réseau ci-dessous, n’importe qui sur votre réseau peut utiliser ce serveur sans la clé API.",
+    "portRange": "Un port entre {min} et {max}.",
+    "running": "En cours",
+    "idle": "Inactif"
+  },
+  "agentReach": {
+    "on": "Les agents exécutent une tâche à la fois et ne peuvent utiliser que des modèles déjà téléchargés. Ce serveur est ouvert à d’autres ordinateurs : un agent sur l’un d’eux peut donc aussi l’utiliser avec le jeton ci-dessous. Ne donnez ce jeton qu’à des personnes de confiance.",
+    "off": "Désactivé par défaut. Une fois activé, les agents exécutent une tâche à la fois et ne peuvent utiliser que des modèles déjà téléchargés. Ce serveur est ouvert à d’autres ordinateurs : un agent sur l’un d’eux peut donc aussi l’utiliser avec le jeton affiché ici."
   }
 }

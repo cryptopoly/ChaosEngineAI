@@ -12,9 +12,11 @@ import {
   nextVariantName,
   percentToDb,
   sameOrder,
+  settleNumber,
   shotAt,
   sortFiles,
   splitPoint,
+  trimRange,
   withPreviewCopies,
 } from "../editorLogic";
 
@@ -24,6 +26,27 @@ function span(id: string, start: number, end: number, sourceIn = 0): StoryboardS
     transition_type: "cut", transition_seconds: 0, measured: true, ready: true,
   };
 }
+
+describe("where a clip may start and end (VID-14)", () => {
+  it("the start stays before the end and the end after the start", () => {
+    expect(trimRange(1, 3, 4)).toEqual({ startMax: 2.9, endMin: 1.1 });
+    expect(trimRange(0, null, 4)).toEqual({ startMax: 3.9, endMin: 0.1 });
+    expect(trimRange(3, 9, 4)).toEqual({ startMax: 3.9, endMin: 3.1 }); // the clip's own end counts
+    expect(trimRange(0.3, 0.6, 4)).toEqual({ startMax: 0.5, endMin: 0.4 }); // 0.3 + 0.1 and 0.6 - 0.1 in floating point
+  });
+
+  it("a clip shorter than the shortest part has no room at all, never a negative one", () => {
+    expect(trimRange(0, null, 0.05)).toEqual({ startMax: 0, endMin: 0.05 });
+  });
+
+  it("a number typed outside moves to the nearest one possible and says so", () => {
+    expect(settleNumber("5", 1, 0, 2.9)).toEqual({ value: 2.9, moved: true });
+    expect(settleNumber("0.5", 3, 1.1, 4)).toEqual({ value: 1.1, moved: true });
+    expect(settleNumber("2", 1, 0, 2.9)).toEqual({ value: 2, moved: false });
+    expect(settleNumber("", 1, 0, 2.9)).toEqual({ value: 1, moved: false });
+    expect(settleNumber("1.0", 1, 0, 2.9)).toEqual({ value: 1, moved: false });
+  });
+});
 
 describe("files the Editor takes", () => {
   it("reads the kind from the extension, any case", () => {

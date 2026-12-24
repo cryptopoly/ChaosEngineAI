@@ -20,11 +20,13 @@ export interface AiLabelNoticeProps {
   metadata: boolean;
   /** A cloned voice is in the project: the tag cannot be turned off. */
   forced: boolean;
+  /** Nothing in the film was generated: the export has no tag, whatever the switch says (VID-06). */
+  own?: boolean;
   disabled?: boolean;
   onChange: (change: { metadata?: boolean }) => void;
 }
 
-export function AiLabelNotice({ metadata, forced, disabled, onChange }: AiLabelNoticeProps) {
+export function AiLabelNotice({ metadata, forced, own, disabled, onChange }: AiLabelNoticeProps) {
   const { t } = useTranslation("studio");
   return (
     <fieldset className="ai-label-notice">
@@ -47,6 +49,10 @@ export function AiLabelNotice({ metadata, forced, disabled, onChange }: AiLabelN
       {forced ? (
         <p className="muted-text ai-label-notice__reason">
           {t("aiLabel.forced", { defaultValue: "This project uses a cloned voice, so the AI tag is always written." })}
+        </p>
+      ) : own && metadata ? (
+        <p className="muted-text ai-label-notice__reason">
+          {t("ownFilm.noTag", { defaultValue: "Nothing in this film was generated, so no AI tag is written." })}
         </p>
       ) : null}
     </fieldset>
@@ -265,17 +271,20 @@ export function ExportFormatSettings(props: ExportFormatSettingsProps) {
 // ---- captions and extras ----
 export interface ExportExtrasProps {
   project: StoryboardProject;
+  /** Whether anything in the film was generated (the guide's `machineGenerated`). */
+  generated?: boolean;
   disabled: boolean;
   onAiLabel: (change: { metadata?: boolean }) => void;
   onCaptionOptions: (change: CaptionsExportChange) => void;
 }
 
-export function ExportExtras({ project, disabled, onAiLabel, onCaptionOptions }: ExportExtrasProps) {
+export function ExportExtras({ project, generated = true, disabled, onAiLabel, onCaptionOptions }: ExportExtrasProps) {
   const { t } = useTranslation("studio");
   const ai = aiLabelState(project);
+  const own = !generated && !ai.forced;
   const { captionsSrt, captionsBurn, stems } = project.export;
   const summary = summaryLine([
-    ai.metadata
+    ai.metadata && !own
       ? t("exportTab.extrasAiOn", { defaultValue: "AI tag" })
       : t("exportTab.extrasAiOff", { defaultValue: "No AI tag" }),
     captionsSrt ? t("exportTab.extrasSrt", { defaultValue: "SRT file" }) : null,
@@ -286,7 +295,7 @@ export function ExportExtras({ project, disabled, onAiLabel, onCaptionOptions }:
   return (
     <Disclosure id="export-extras" title={t("exportTab.extrasTitle", { defaultValue: "Captions and extras" })} summary={summary}>
       <div className="export-panel__options">
-        <AiLabelNotice metadata={ai.metadata} forced={ai.forced} disabled={disabled} onChange={onAiLabel} />
+        <AiLabelNotice metadata={ai.metadata} forced={ai.forced} own={own} disabled={disabled} onChange={onAiLabel} />
         <fieldset className="export-panel__captions" disabled={disabled}>
           <legend className="eyebrow">{t("mixer.captions.label", { defaultValue: "Captions" })}</legend>
           <label className="check-row">

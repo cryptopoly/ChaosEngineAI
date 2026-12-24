@@ -121,9 +121,16 @@ export async function getVideoOutputs(): Promise<VideoOutputArtifact[]> {
 export async function deleteVideoOutput(
   artifactId: string,
 ): Promise<{ deleted: string; outputs: VideoOutputArtifact[] }> {
-  return await deleteJson<{ deleted: string; outputs: VideoOutputArtifact[] }>(
-    `/api/video/outputs/${encodeURIComponent(artifactId)}`,
-  );
+  try {
+    return await deleteJson<{ deleted: string; outputs: VideoOutputArtifact[] }>(
+      `/api/video/outputs/${encodeURIComponent(artifactId)}`,
+    );
+  } catch (err) {
+    // As for pictures: another window may have deleted it first.
+    const outputs = await getVideoOutputs().catch(() => null);
+    if (!outputs || outputs.some((output) => output.artifactId === artifactId)) throw err;
+    return { deleted: artifactId, outputs };
+  }
 }
 
 /** The start and end pictures of a saved clip that are no longer on disk, as the paths it saved. */

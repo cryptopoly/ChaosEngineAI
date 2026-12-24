@@ -143,7 +143,14 @@ export async function cancelImageGeneration(runId: string | null): Promise<{ can
 }
 
 export async function deleteImageOutput(artifactId: string): Promise<{ deleted: string }> {
-  return await deleteJson<{ deleted: string }>(
-    `/api/images/outputs/${encodeURIComponent(artifactId)}`,
-  );
+  try {
+    return await deleteJson<{ deleted: string }>(
+      `/api/images/outputs/${encodeURIComponent(artifactId)}`,
+    );
+  } catch (err) {
+    // Another window may have deleted it first: what the list no longer has is gone, as was asked.
+    const left = await getImageOutputs().catch(() => null);
+    if (!left || left.some((output) => output.artifactId === artifactId)) throw err;
+    return { deleted: artifactId };
+  }
 }

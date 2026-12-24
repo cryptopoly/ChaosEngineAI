@@ -18,14 +18,17 @@ from backend_service.app import create_app
 from backend_service.helpers import hub_selection
 from backend_service.helpers.hf_cache_paths import prune_stale_partials, publish_model_directories, removable_repo_dir
 from backend_service.state import ChaosEngineState, downloads
+from tests.test_discovery_layouts import _write_gguf as write_gguf
 
 REPO = "org/model"
 NAME = "models--org--model"
 
 
-def _put(path: Path, size: int = 4) -> Path:
+def _put(path: Path, size: int = 4, *, whole: bool = False) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(b"0" * size)
+    if whole:
+        write_gguf(path)
     return path
 
 
@@ -244,7 +247,7 @@ class DeleteTests(unittest.TestCase):
         for had, kept in ((False, False), (True, True), (None, True)):  # a note from before says nothing: keep it
             with self.subTest(had=had):
                 shutil.rmtree(self.hub / NAME, ignore_errors=True)
-                model = _put(self.hub / NAME / "snapshots" / "rev" / "big.gguf")
+                model = _put(self.hub / NAME / "snapshots" / "rev" / "big.gguf", whole=True)
                 partial = _put(self.hub / NAME / "blobs" / "side.1.incomplete")
                 (self.hub / NAME / hub_selection.NOTE_NAME).write_text(json.dumps({**note, "hadModel": had}), encoding="utf-8")
                 self.state._paused_downloads_read = False
@@ -253,9 +256,9 @@ class DeleteTests(unittest.TestCase):
                 self.assertEqual((model.exists(), partial.exists()), (kept, False))
 
     def test_a_drafter_alone_is_no_model_that_was_there_before(self) -> None:
-        _put(self.hub / NAME / "snapshots" / "rev" / "mtp-model.gguf")
+        _put(self.hub / NAME / "snapshots" / "rev" / "mtp-model.gguf", whole=True)
         self.assertFalse(downloads._had_model(self.hub / NAME))
-        _put(self.hub / NAME / "snapshots" / "rev" / "model.gguf")
+        _put(self.hub / NAME / "snapshots" / "rev" / "model.gguf", whole=True)
         self.assertTrue(downloads._had_model(self.hub / NAME))
 
     def test_a_link_from_one_model_folder_to_another_is_refused(self) -> None:

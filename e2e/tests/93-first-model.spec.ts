@@ -14,7 +14,7 @@ const FIT = { status: "fits", needGb: 3.4, usableGb: 5.3, headroomPct: 36, reaso
 
 type Variant = Record<string, unknown> & { id: string; repo: string; quickTry?: boolean };
 
-/** No model on disk, no ranked model for this computer, and a best fit: a small Mac, or a PC without a card. */
+/** No model on disk, no chat, no ranked model for this computer, and a best fit: a small Mac, or a PC without a card. */
 async function smallComputer(page: Page, change: (body: any) => void = () => undefined): Promise<void> {
   await page.route("**/api/workspace", async (route) => {
     // As if the page had nothing yet: a later answer leaves out the models it has.
@@ -22,6 +22,8 @@ async function smallComputer(page: Page, change: (body: any) => void = () => und
     const body = await response.json();
     body.library = [];
     body.libraryStatus = "ready";
+    body.chatIds = []; // a chat that another spec left would open, and name its own model
+    body.chatRows = [];
     body.runtime = { ...body.runtime, loadedModel: null };
     const variants: Variant[] = (body.featuredModels ?? []).flatMap((family: { variants: Variant[] }) => family.variants);
     for (const variant of variants) {

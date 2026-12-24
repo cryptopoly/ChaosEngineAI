@@ -3,7 +3,7 @@ import { VIDEO_ASPECTS } from "../../../utils/sizePresets";
 import { videoEngineProblem } from "../videoStudioStatus";
 import { clampNumFrames, defaultNumFramesFor } from "../../../hooks/videoStateDefaults";
 import {
-  framesForSeconds, lengthChoices, offeredAspects, offeredLengths, offeredResolutions, sizeForPicture, snapSide, type SizeRisk,
+  framesForSeconds, isOtherShape, lengthChoices, offeredAspects, offeredLengths, offeredResolutions, sizeForPicture, snapSide, type SizeRisk,
 } from "../videoStudioFit";
 
 const WIDE = VIDEO_ASPECTS[0];
@@ -137,9 +137,16 @@ describe("the size for a start picture of another shape (VID-11)", () => {
     expect(sizeForPicture({ width: 1024, height: 1024 }, landscape, 480, NO_LIMIT)).toEqual({ width: 512, height: 512 });
   });
 
-  it("offers nothing for shapes that are near enough, or where the model makes no size that comes closer", () => {
-    expect(sizeForPicture({ width: 1216, height: 832 }, landscape, 480, NO_LIMIT)).toBeNull();
+  it("speaks of a shape only when it is clearly another: a tenth off, not a twentieth", () => {
+    const off = (share: number) => isOtherShape({ width: 1500 * (1 + share), height: 1000 }, landscape);
+    expect([0, 0.05, -0.05, 0.15, -0.15].map(off)).toEqual([false, false, false, true, true]);
+    expect(isOtherShape({ width: 6000, height: 300 }, landscape)).toBe(true);
+    expect(isOtherShape({ width: 768, height: 1344 }, { width: Number.NaN, height: 512 })).toBe(false); // a side is being typed
+  });
+
+  it("offers no size where the model makes none that comes closer", () => {
     expect(sizeForPicture({ width: 6000, height: 300 }, landscape, 480, { maxSide: 1280 })).toBeNull();
+    expect(sizeForPicture({ width: 200, height: 4000 }, landscape, 480, { maxSide: 1280 })).toBeNull();
   });
 
   it("takes a smaller size where the model's limit asks for one", () => {

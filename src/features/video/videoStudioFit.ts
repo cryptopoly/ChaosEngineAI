@@ -69,23 +69,30 @@ export function offeredAspects(opts: { shortEdge: number; limit: SizeLimit; acti
 /** How far a picture's shape may be off the clip's (log of the ratio) before the page speaks of it: a tenth. */
 const CLEARLY_OTHER_SHAPE = 0.1;
 
+type Sides = { width: number; height: number };
+
+const shapeGap = (one: Sides, other: Sides) => Math.abs(Math.log(one.width / one.height / (other.width / other.height)));
+
+/** A start picture whose shape is clearly not the clip's, so that parts of it can be cut off. */
+export function isOtherShape(picture: Sides, clip: Sides): boolean {
+  return shapeGap(picture, clip) > CLEARLY_OTHER_SHAPE;
+}
+
 /**
  * The clip size in a start picture's shape at the same short edge, or a smaller one where the model allows no more.
- * Null when the shapes are near enough, or when no size the model makes comes closer.
+ * Null when no size the model makes comes closer than the clip's own.
  */
 export function sizeForPicture(
-  picture: { width: number; height: number },
-  clip: { width: number; height: number },
+  picture: Sides,
+  clip: Sides,
   shortEdge: number,
   limit: SizeLimit,
-): { width: number; height: number } | null {
-  const off = (size: { width: number; height: number }) => Math.abs(Math.log(size.width / size.height / (picture.width / picture.height)));
-  if (!(off(clip) > CLEARLY_OTHER_SHAPE)) return null;
+): Sides | null {
   const aspect = nearestAspect(picture.width, picture.height, VIDEO_ASPECTS)
     ?? { id: "picture", label: "", w: picture.width, h: picture.height };
   for (let edge = shortEdge; edge >= Math.max(256, limit.minSide ?? 0); edge -= 64) {
     const size = sizeForShortEdge(aspect, edge);
-    if (fitsLimit(size, limit)) return off(size) < off(clip) ? size : null;
+    if (fitsLimit(size, limit)) return shapeGap(size, picture) < shapeGap(clip, picture) ? size : null;
   }
   return null;
 }

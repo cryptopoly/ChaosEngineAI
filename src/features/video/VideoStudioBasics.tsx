@@ -16,7 +16,7 @@ import { shapeUse } from "../../utils/shapeUse";
 import { useClipPicture } from "./useClipInputs";
 import type { VideoStudioModel } from "./useVideoStudioModel";
 import type { VideoStudioRun } from "./useVideoStudioRun";
-import { APP_MAX_SIDE, offeredAspects, sizeForPicture, type LengthTile, type Offered } from "./videoStudioFit";
+import { APP_MAX_SIDE, isOtherShape, offeredAspects, sizeForPicture, type LengthTile, type Offered } from "./videoStudioFit";
 import type { VideoStudioTabProps } from "./videoStudioProps";
 
 /** Shapes shown before "More": the rest are a click away, and shown at once when one of them is in use. */
@@ -46,7 +46,9 @@ export function VideoStudioBasics({ p, m, run, sizes, lengths, onCustomLength }:
     p.onVideoHeightChange(size.height);
   };
   const picture = useClipPicture(variant?.acceptsImageInput ? p.videoStartImage?.path : null);
-  const ownShape = picture.facts && sizeForPicture(picture.facts, { width: p.videoWidth, height: p.videoHeight }, shortEdge, m.videoSizeLimit);
+  const clipSize = { width: p.videoWidth, height: p.videoHeight };
+  const otherShape = picture.facts && isOtherShape(picture.facts, clipSize) ? picture.facts : null;
+  const ownShape = otherShape && sizeForPicture(otherShape, clipSize, shortEdge, m.videoSizeLimit);
   const framesKnown = Number.isFinite(p.videoNumFrames) && Number.isFinite(p.videoFps) && p.videoFps > 0;
   const activeLength = lengths.tiles.find((tile) => tile.frames === p.videoNumFrames) ?? null;
   const { generationSafety } = run;
@@ -91,16 +93,18 @@ export function VideoStudioBasics({ p, m, run, sizes, lengths, onCustomLength }:
             gallery={p.imageGallery}
           />
           {picture.problem ? <p className="caution-text" role="alert">{picture.problem}</p> : null}
-          {picture.facts && ownShape ? (
+          {otherShape ? (
             <p className="caution-text video-studio__other-shape" role="note">
               {t("clipsPage.otherShape", {
-                picture: `${picture.facts.width} × ${picture.facts.height}`,
+                picture: `${otherShape.width} × ${otherShape.height}`,
                 clip: `${p.videoWidth} × ${p.videoHeight}`,
                 defaultValue: "The picture ({picture}) has another shape than the clip ({clip}), so parts of it can be cut off.",
               })}{" "}
-              <button type="button" className="secondary-button small-button" disabled={p.videoBusy} onClick={() => setSize(ownShape)}>
-                {t("clipsPage.useShape", { size: `${ownShape.width} × ${ownShape.height}`, defaultValue: "Use the picture's shape ({size})" })}
-              </button>
+              {ownShape ? (
+                <button type="button" className="secondary-button small-button" disabled={p.videoBusy} onClick={() => setSize(ownShape)}>
+                  {t("clipsPage.useShape", { size: `${ownShape.width} × ${ownShape.height}`, defaultValue: "Use the picture's shape ({size})" })}
+                </button>
+              ) : null}
             </p>
           ) : null}
         </div>

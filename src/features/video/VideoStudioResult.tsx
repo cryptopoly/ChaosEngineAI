@@ -151,20 +151,23 @@ export function VideoStudioResult({ p, hasModels }: { p: VideoStudioTabProps; ha
     p.onVideoEndImageChange(images.find((image) => image.path === endImagePath) ?? null);
     const vocalThere = images.some((file) => file.path === audioPath);
     if (vocalThere) p.onVideoLipSyncChange?.(lipSyncOfClip(artifact));
+    const notes: string[] = [];
+    if (gone.length > 0) {
+      notes.push(
+        t("savedPictures.gone", {
+          names: gone.join(", "),
+          defaultValue: "Made with {names}, which can no longer be found on this computer. The other settings are in the form, but the result will look different.",
+        }),
+      );
+    }
     if (vocalThere && artifact.audioStartSeconds == null) {
-      setNote(
+      notes.push(
         t("clipsPage.oldVocal", {
           defaultValue: "This clip was saved before the app kept where in the vocal it starts and whether the vocal is sung. Check both before you generate.",
         }),
       );
     }
-    if (gone.length === 0) return;
-    setNote(
-      t("savedPictures.gone", {
-        names: gone.join(", "),
-        defaultValue: "Made with {names}, which can no longer be found on this computer. The other settings are in the form, but the result will look different.",
-      }),
-    );
+    setNote(notes.join(" ") || null);
   }
 
   function useSettings(artifact: VideoOutputArtifact) {

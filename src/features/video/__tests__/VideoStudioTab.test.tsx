@@ -635,6 +635,10 @@ describe("Video Studio on the split shell (D0173 to D0175)", () => {
     expect(html).toContain("A red kite");
     expect(html).toContain("Use settings");
     expect(html).toContain("Upscale this");
+    // Before the list of models is there, the clip's model would be said not to be installed (VID-07).
+    const useSettings = (over: Partial<VideoStudioTabProps>) => render({ videoOutputs: [clip], ...over }).match(/<button[^>]*>Use settings</)![0];
+    expect(useSettings({ catalogLoading: true })).toContain("disabled");
+    expect(useSettings({ catalogLoading: false })).not.toContain("disabled");
   });
 });
 

@@ -151,6 +151,46 @@ test("a clip without a vocal clears one left in the form", async ({ page }, info
   await expect(picker.locator("code")).toHaveCount(0);
 });
 
+test("an older clip's vocal is to be checked, also when its picture is gone; a shape the model cannot make has no button (VID-07, VID-11)", async ({ page }, info) => {
+  const wide = writePicture(info.outputPath("wide.png"), 6000, 300);
+  const vocal = writeVocal(info.outputPath("old.wav"), 6);
+  let gone: string[] = [];
+  await openStudio(page, { clipOverrides: { 0: { startImagePath: wide, audioPath: vocal } } }, () => gone);
+  const result = page.locator(".video-studio__result-note");
+  await page.getByRole("button", { name: "Use settings" }).click();
+  await expect(result).toContainText("saved before the app kept where in the vocal it starts");
+  await expect(result).not.toContainText("can no longer be found");
+  const startRow = page.locator(".video-studio__start");
+  await expect(startRow.getByRole("note")).toContainText("The picture (6000 × 300) has another shape than the clip (768 × 512)");
+  await expect(startRow.getByRole("button", { name: /Use the picture's shape/ })).toHaveCount(0);
+
+  gone = [wide];
+  await page.getByRole("button", { name: "Use settings" }).click();
+  await expect(result).toContainText("Made with wide.png, which can no longer be found");
+  await expect(result).toContainText("saved before the app kept where in the vocal it starts");
+  await expect(startRow.getByRole("note")).toHaveCount(0);
+});
+
+test("Use settings leaves the negative prompt empty for a clip made without one", async ({ page }) => {
+  await openStudio(page, {
+    installed: [WAN_SMALL], clips: 2,
+    clipOverrides: { 0: { modelId: WAN_SMALL, negativePrompt: null }, 1: { modelId: WAN_SMALL, negativePrompt: "blurry" } },
+  });
+  await options(page).locator("summary").click();
+  const negative = options(page).locator("label").filter({ hasText: "Negative prompt" }).getByRole("textbox");
+  await expect(negative).not.toHaveValue(""); // the model's default
+  const useClip = async (n: number) => {
+    await page.locator(".studio-result__strip button").nth(n).click();
+    await page.getByRole("button", { name: "Use settings" }).click();
+  };
+  await useClip(0);
+  await expect(negative).toHaveValue("");
+  await useClip(1);
+  await expect(negative).toHaveValue("blurry");
+  await useClip(0);
+  await expect(negative).toHaveValue("");
+});
+
 test("a run says its step and the time left, and a refusal for free memory offers Run anyway (VID-16, VID-19, VID-09)", async ({ page }) => {
   await openStudio(page);
   await prompt(page).fill("a red kite");

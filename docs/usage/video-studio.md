@@ -48,7 +48,8 @@ and **Try again** show there.
    another model suits your computer better, **Better options** opens to the **Recommended** one, with the reason. If the
    engine is missing, its install button is right there.
 2. Write the **Prompt**. Add a **Start image** to begin the clip from a picture, if the model takes one. When the picture
-   has another shape than the clip, a line says so, and **Use the picture's shape** changes the clip's size.
+   has another shape than the clip, a line says so, and **Use the picture's shape** changes the clip's
+   size, if the model makes one that comes closer.
 3. Pick the **Aspect ratio**, the **Resolution** (480p up to 1440p) and the **Length** (2, 4, 6 or 8 seconds, or
    **Custom**).
 4. Press **Generate video**. The line above the button shows the time and memory it takes.

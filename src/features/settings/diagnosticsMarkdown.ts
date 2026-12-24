@@ -106,7 +106,19 @@ export function formatSnapshotAsMarkdown(snapshot: DiagnosticsSnapshot): string 
   lines.push(snapshot.logs.tailLines.join("\n") || "(no log content)");
   lines.push("```");
 
-  return lines.join("\n");
+  return withoutHome(lines.join("\n"), snapshot.app.homeFolders ?? []);
+}
+
+/** ``text`` with the home folder written as ~: people paste this where others read it, and the folder is named after
+ * the account (MS-21). In every spelling a path has in it: \\, a doubled \\ and / on Windows, any capitals. */
+export function withoutHome(text: string, homes: string[]): string {
+  return homes.reduce((out, home) => {
+    const drive = /^[a-z]:/i.exec(home)?.[0] ?? "";
+    const parts = home.slice(drive.length).split(/[\\/]+/).filter(Boolean);
+    if (parts.length === 0) return out;
+    const path = parts.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\\\/]+");
+    return out.replace(new RegExp(`${drive}[\\\\/]+${path}(?![\\p{L}\\p{N}_-]|\\.[\\p{L}\\p{N}])`, "giu"), "~");
+  }, text);
 }
 
 function renderKvTable(data: Record<string, unknown>): string {

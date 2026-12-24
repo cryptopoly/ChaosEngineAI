@@ -28,6 +28,8 @@ export interface DiagnosticsSnapshot {
   app: {
     appVersion: string;
     workspaceRoot: string;
+    /** The home folder as paths name it, for a copy that others read. */
+    homeFolders?: string[];
     logCount: number;
     activeRequests: number;
     requestsServed: number;

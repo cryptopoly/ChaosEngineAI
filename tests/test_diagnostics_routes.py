@@ -79,6 +79,26 @@ class DiagnosticsSnapshotTests(unittest.TestCase):
         self.assertIn("appVersion", body["app"])
         self.assertTrue(body["app"]["appVersion"])
 
+    def test_the_runtime_names_the_llama_server_that_was_found(self):
+        """MS-12: without the variable it said "(not set)" beside a server that runs."""
+        from types import SimpleNamespace
+
+        from backend_service.routes.diagnostics import _runtime_info
+
+        state = SimpleNamespace(runtime=SimpleNamespace(capabilities=SimpleNamespace(
+            llamaServerPath="/found/llama-server", llamaServerTurboPath=None, llamaCliPath="/found/llama-cli")))
+        with mock.patch.dict("os.environ", {"CHAOSENGINE_LLAMA_SERVER_TURBO": "/told/turbo"}):
+            for name in ("CHAOSENGINE_LLAMA_SERVER", "CHAOSENGINE_LLAMA_CLI"):
+                os.environ.pop(name, None)
+            info = _runtime_info(state)
+        self.assertEqual(
+            (info["llamaServerPath"], info["llamaServerTurboPath"], info["llamaCliPath"]),
+            ("/found/llama-server", "/told/turbo", "/found/llama-cli"),
+        )
+
+    def test_snapshot_names_the_home_folder_so_the_copy_can_hide_it(self):
+        self.assertIn(str(Path.home()), self.client.get("/api/diagnostics/snapshot").json()["app"]["homeFolders"])
+
     def test_snapshot_redacts_secret_env_vars(self):
         """Any env var with token/secret/password/api_key in the name
         must be redacted before leaving the backend — users paste these

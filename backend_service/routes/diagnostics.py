@@ -471,10 +471,25 @@ def _app_info(state: Any) -> dict[str, Any]:
     return {
         "appVersion": app_version,
         "workspaceRoot": str(WORKSPACE_ROOT),
+        "homeFolders": _home_folders(),
         "logCount": len(getattr(state, "logs", [])),
         "activeRequests": int(getattr(state, "active_requests", 0)),
         "requestsServed": int(getattr(state, "requests_served", 0)),
     }
+
+
+def _home_folders() -> list[str]:
+    """The home folder in each form a path can name it (MS-21): as set, with links followed, and on Windows the short
+    form (``C:\\Users\\SOMEON~1``) that TEMP uses for a long account name."""
+    home = Path.home()
+    names = [str(home), os.path.realpath(home)]
+    if os.name == "nt":
+        import ctypes
+
+        short = ctypes.create_unicode_buffer(32768)
+        if ctypes.windll.kernel32.GetShortPathNameW(str(home), short, len(short)):
+            names.append(short.value)
+    return list(dict.fromkeys(names))
 
 
 def _os_info() -> dict[str, Any]:
@@ -591,6 +606,8 @@ def _runtime_info(state: Any) -> dict[str, Any]:
     runtime = getattr(state, "runtime", None)
     engine = getattr(runtime, "engine", None) if runtime is not None else None
     loaded_model = getattr(runtime, "loaded_model", None) if runtime is not None else None
+    # The path the app runs, not only the one it was told (MS-12): without the variable it finds the program itself.
+    found = getattr(runtime, "capabilities", None)
     return {
         "engineName": getattr(engine, "engine_name", None) if engine else None,
         "engineLabel": getattr(engine, "engine_label", None) if engine else None,
@@ -598,9 +615,9 @@ def _runtime_info(state: Any) -> dict[str, Any]:
         "warmPoolCount": _safe(
             lambda: len(getattr(runtime, "_warm_pool", {}) or {})
         ),
-        "llamaServerPath": os.environ.get("CHAOSENGINE_LLAMA_SERVER"),
-        "llamaServerTurboPath": os.environ.get("CHAOSENGINE_LLAMA_SERVER_TURBO"),
-        "llamaCliPath": os.environ.get("CHAOSENGINE_LLAMA_CLI"),
+        "llamaServerPath": getattr(found, "llamaServerPath", None) or os.environ.get("CHAOSENGINE_LLAMA_SERVER"),
+        "llamaServerTurboPath": getattr(found, "llamaServerTurboPath", None) or os.environ.get("CHAOSENGINE_LLAMA_SERVER_TURBO"),
+        "llamaCliPath": getattr(found, "llamaCliPath", None) or os.environ.get("CHAOSENGINE_LLAMA_CLI"),
     }
 
 

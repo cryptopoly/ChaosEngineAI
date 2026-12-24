@@ -1685,5 +1685,13 @@
     "failed": "This page could not be loaded.",
     "reload": "This page still cannot be loaded. Loading the whole window again may help, but it stops a reply under way, and text you have not sent or saved is lost.",
     "reloadWindow": "Load the window again"
+  },
+  "serverFacts": {
+    "keyNotRequired": "Not required at the moment: a program that reaches this server can use it without the key.",
+    "portRange": "A port from {min} to {max}."
+  },
+  "agentReach": {
+    "on": "Agents run one job at a time and can only use models you have already downloaded. This server is open to other computers, so an agent on one of them can use it too with the token below: give the token only to people you trust.",
+    "off": "Off by default. Once it is on, agents run one job at a time and can only use models you have already downloaded. This server is open to other computers, so an agent on one of them can use it too with the token shown here."
   }
 }

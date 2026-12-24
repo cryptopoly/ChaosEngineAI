@@ -1685,5 +1685,13 @@
     "failed": "Impossible de charger cette page.",
     "reload": "Cette page ne se charge toujours pas. Recharger toute la fenêtre peut aider, mais cela arrête une réponse en cours, et le texte non envoyé ou non enregistré est perdu.",
     "reloadWindow": "Recharger la fenêtre"
+  },
+  "serverFacts": {
+    "keyNotRequired": "Pas exigée pour le moment : un programme qui atteint ce serveur peut l’utiliser sans la clé.",
+    "portRange": "Un port entre {min} et {max}."
+  },
+  "agentReach": {
+    "on": "Les agents exécutent une tâche à la fois et ne peuvent utiliser que des modèles déjà téléchargés. Ce serveur est ouvert à d’autres ordinateurs : un agent sur l’un d’eux peut donc aussi l’utiliser avec le jeton ci-dessous. Ne donnez ce jeton qu’à des personnes de confiance.",
+    "off": "Désactivé par défaut. Une fois activé, les agents exécutent une tâche à la fois et ne peuvent utiliser que des modèles déjà téléchargés. Ce serveur est ouvert à d’autres ordinateurs : un agent sur l’un d’eux peut donc aussi l’utiliser avec le jeton affiché ici."
   }
 }

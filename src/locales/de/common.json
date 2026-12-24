@@ -1685,5 +1685,13 @@
     "failed": "Diese Seite konnte nicht geladen werden.",
     "reload": "Diese Seite lässt sich noch immer nicht laden. Das ganze Fenster neu zu laden kann helfen, bricht aber eine laufende Antwort ab, und nicht gesendeter oder nicht gespeicherter Text geht verloren.",
     "reloadWindow": "Fenster neu laden"
+  },
+  "serverFacts": {
+    "keyNotRequired": "Zurzeit nicht erforderlich: Ein Programm, das diesen Server erreicht, kann ihn ohne den Schlüssel nutzen.",
+    "portRange": "Ein Port von {min} bis {max}."
+  },
+  "agentReach": {
+    "on": "Agenten führen jeweils nur einen Auftrag aus und können nur Modelle nutzen, die du schon heruntergeladen hast. Dieser Server ist für andere Computer offen. Ein Agent dort kann ihn mit dem Token unten also auch nutzen: Gib das Token nur Personen, denen du vertraust.",
+    "off": "Standardmäßig aus. Eingeschaltet führen Agenten jeweils nur einen Auftrag aus und können nur Modelle nutzen, die du schon heruntergeladen hast. Dieser Server ist für andere Computer offen. Ein Agent dort kann ihn mit dem hier angezeigten Token also auch nutzen."
   }
 }

@@ -1685,5 +1685,13 @@
     "failed": null,
     "reload": null,
     "reloadWindow": null
+  },
+  "serverFacts": {
+    "keyNotRequired": null,
+    "portRange": null
+  },
+  "agentReach": {
+    "on": null,
+    "off": null
   }
 }

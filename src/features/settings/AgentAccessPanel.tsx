@@ -44,6 +44,39 @@ export function agentConfigJson(access: AgentAccess): string {
   );
 }
 
+/** What agents may do here and from where: while other computers can reach the server they can use it too (AA-21). */
+export function AgentAccessHint({ enabled, remote = false }: { enabled: boolean; remote?: boolean }) {
+  const { t } = useTranslation("common");
+  if (remote) {
+    return (
+      <p className="muted-text">
+        {enabled
+          ? t("agentReach.on", {
+              defaultValue:
+                "Agents run one job at a time and can only use models you have already downloaded. This server is open to other computers, so an agent on one of them can use it too with the token below: give the token only to people you trust.",
+            })
+          : t("agentReach.off", {
+              defaultValue:
+                "Off by default. Once it is on, agents run one job at a time and can only use models you have already downloaded. This server is open to other computers, so an agent on one of them can use it too with the token shown here.",
+            })}
+      </p>
+    );
+  }
+  return (
+    <p className="muted-text">
+      {enabled
+        ? t("settingsTab.agentAccess.hint", {
+            defaultValue:
+              "Agents run one job at a time, only on this computer, and need the token below. They can only use models you have already downloaded.",
+          })
+        : t("settingsTab.agentAccess.hintOff", {
+            defaultValue:
+              "Off by default. Once it is on, agents run one job at a time, only on this computer, and need the token shown here. They can only use models you have already downloaded.",
+          })}
+    </p>
+  );
+}
+
 export function AgentAccessPanel({ backendOnline }: AgentAccessPanelProps) {
   const { t } = useTranslation("common");
   const [access, setAccess] = useState<AgentAccess | null>(null);
@@ -99,17 +132,7 @@ export function AgentAccessPanel({ backendOnline }: AgentAccessPanelProps) {
           />
           {t("settingsTab.agentAccess.switch", { defaultValue: "Allow agents to use ChaosEngineAI" })}
         </label>
-        <p className="muted-text">
-          {access?.enabled
-            ? t("settingsTab.agentAccess.hint", {
-                defaultValue:
-                  "Agents run one job at a time, only on this computer, and need the token below. They can only use models you have already downloaded.",
-              })
-            : t("settingsTab.agentAccess.hintOff", {
-                defaultValue:
-                  "Off by default. Once it is on, agents run one job at a time, only on this computer, and need the token shown here. They can only use models you have already downloaded.",
-              })}
-        </p>
+        <AgentAccessHint enabled={access?.enabled ?? false} remote={access?.remoteAccess} />
         {error ? <p className="error-text">{error}</p> : null}
         {/* The setup lines, token and permissions only matter once agents are allowed (SHELL-4). */}
         {access?.enabled ? (

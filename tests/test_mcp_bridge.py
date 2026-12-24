@@ -151,6 +151,13 @@ class McpBridgeTests(unittest.TestCase):
         self.assertNotEqual(rotated["token"], on["token"])
         self.assertTrue(rotated["mcpUrl"].endswith("/mcp"))
 
+    def test_the_access_card_says_whether_other_computers_reach_the_server(self):
+        """AA-21: the Settings card told everybody "only on this computer", with LAN access on too."""
+        headers = {"Authorization": "Bearer app-token"}
+        self.assertFalse(self.client.get("/api/agent/access", headers=headers).json()["remoteAccess"])
+        self.client.app.state.chaosengine_check_host = False  # what a bind to every address sets
+        self.assertTrue(self.client.get("/api/agent/access", headers=headers).json()["remoteAccess"])
+
     def test_bad_input_is_a_readable_tool_error(self):
         access.set_enabled(True)
         for name, args, needle in (

@@ -295,6 +295,8 @@ export interface AgentAccess {
   enabled: boolean;
   token: string;
   mcpUrl: string;
+  /** Whether other computers can reach this server now (LAN access on, or a web server in front of it). */
+  remoteAccess?: boolean;
   /** Command that starts the stdio relay, or null when the CLI script is not installed. */
   stdioCommand: string[] | null;
   /** Scopes of the main token: read, generate, files, download, clone. */

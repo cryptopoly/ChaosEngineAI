@@ -1685,5 +1685,13 @@
     "failed": "Não foi possível carregar esta página.",
     "reload": "Esta página ainda não pôde ser carregada. Recarregar a janela inteira pode ajudar, mas interrompe uma resposta em andamento, e o texto não enviado ou não salvo se perde.",
     "reloadWindow": "Recarregar a janela"
+  },
+  "serverFacts": {
+    "keyNotRequired": "Não é exigida no momento: um programa que alcança este servidor pode usá-lo sem a chave.",
+    "portRange": "Uma porta de {min} a {max}."
+  },
+  "agentReach": {
+    "on": "Os agentes executam uma tarefa por vez e só podem usar modelos que você já baixou. Este servidor está aberto a outros computadores, então um agente em um deles também pode usá-lo com o token abaixo: dê o token só a pessoas de confiança.",
+    "off": "Desligado por padrão. Quando ligado, os agentes executam uma tarefa por vez e só podem usar modelos que você já baixou. Este servidor está aberto a outros computadores, então um agente em um deles também pode usá-lo com o token mostrado aqui."
   }
 }

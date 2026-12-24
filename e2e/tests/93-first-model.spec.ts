@@ -17,7 +17,8 @@ type Variant = Record<string, unknown> & { id: string; repo: string; quickTry?: 
 /** No model on disk, no ranked model for this computer, and a best fit: a small Mac, or a PC without a card. */
 async function smallComputer(page: Page, change: (body: any) => void = () => undefined): Promise<void> {
   await page.route("**/api/workspace", async (route) => {
-    const response = await route.fetch();
+    // As if the page had nothing yet: a later answer leaves out the models it has.
+    const response = await route.fetch({ headers: { ...route.request().headers(), accept: "application/json;page=0" } });
     const body = await response.json();
     body.library = [];
     body.libraryStatus = "ready";

@@ -3545,6 +3545,29 @@
       "shot": "컷 {n} 열기"
     }
   },
+  "exportPoint": {
+    "no-shots": "프로젝트에 아직 컷이 없습니다.",
+    "no-clips": "아직 클립이 있는 컷이 없어 내보낼 것이 없습니다.",
+    "failed-pictures": "이미지 {n}개를 만들지 못했습니다.",
+    "failed-clips": "클립 {n}개를 만들지 못했습니다.",
+    "missing-clips": "컷 {total}개 중 {n}개는 클립이 없어 빠집니다.",
+    "stale-shots": "컷 {n}개가 만들어진 뒤에 바뀌었습니다.",
+    "song-lines": "노래 가사 {lines}줄이 대사로도 들어 있습니다.",
+    "song-beds": "노래 아래에 앰비언스가 재생됩니다.",
+    "song-length": "영화는 {film}, 노래는 {song}입니다.",
+    "clip-sound-audible": "컷 {n}개의 자체 소리가 노래 위에 재생됩니다.",
+    "clip-sound-muted": "컷 {n}개에서 클립 소리가 노래 아래에서 음소거됩니다.",
+    "lipsync-waiting": "보컬이 있는 컷 {n}개에 아직 립싱크 클립이 없습니다.",
+    "lipsync-no-singing": "컷 {n}개에는 노래가 없어 일반 클립으로 재생됩니다.",
+    "lipsync-coverage": "컷 {total}개 중 {synced}개가 립싱크되었습니다.",
+    "lipsync-gap": {
+      "other-speed": "컷 {number}은(는) 다른 속도로 재생됩니다. 립싱크에는 실제 속도가 필요하므로 립싱크되지 않았습니다.",
+      "locked": "컷 {number}은(는) 잠겨 있어 립싱크되지 않았습니다.",
+      "too-short": "컷 {number}은(는) {seconds}초입니다. 립싱크 컷은 {min}초 이상이어야 하므로 립싱크되지 않았습니다.",
+      "too-long": "컷 {number}은(는) {seconds}초입니다. 립싱크 컷은 최대 {max}초이므로 립싱크되지 않았습니다."
+    },
+    "format": "{width} × {height} · {fps} fps"
+  },
   "editor": {
     "clip": {
       "label": "선택한 클립",

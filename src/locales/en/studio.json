@@ -3545,6 +3545,29 @@
       "shot": "Open shot {n}"
     }
   },
+  "exportPoint": {
+    "no-shots": "The project has no shots yet.",
+    "no-clips": "No shot has a clip yet, so there is nothing to export.",
+    "failed-pictures": "{n, plural, one {# picture did not render.} other {# pictures did not render.}}",
+    "failed-clips": "{n, plural, one {# clip did not render.} other {# clips did not render.}}",
+    "missing-clips": "{n} of {total} shots have no clip and are left out.",
+    "stale-shots": "{n, plural, one {# shot changed since it was made.} other {# shots changed since they were made.}}",
+    "song-lines": "{lines, plural, one {# of the song's lines is also a spoken line.} other {# of the song's lines are also spoken lines.}}",
+    "song-beds": "An ambience bed plays under the song.",
+    "song-length": "The film is {film}, the song {song}.",
+    "clip-sound-audible": "{n, plural, one {# shot plays its own sound over the song.} other {# shots play their own sound over the song.}}",
+    "clip-sound-muted": "{n, plural, one {Clip sound is muted under the song in # shot.} other {Clip sound is muted under the song in # shots.}}",
+    "lipsync-waiting": "{n, plural, one {# shot with a vocal has no lip-synced clip yet.} other {# shots with a vocal have no lip-synced clip yet.}}",
+    "lipsync-no-singing": "{n, plural, one {# shot has no singing and plays as an ordinary clip.} other {# shots have no singing and play as ordinary clips.}}",
+    "lipsync-coverage": "{synced} of {total} shots are lip-synced.",
+    "lipsync-gap": {
+      "other-speed": "Shot {number} plays at another speed; lip sync needs real time. It is not lip-synced.",
+      "locked": "Shot {number} is locked. It is not lip-synced.",
+      "too-short": "Shot {number} lasts {seconds} s; a lip-sync shot needs at least {min} s. It is not lip-synced.",
+      "too-long": "Shot {number} lasts {seconds} s; a lip-sync shot lasts at most {max} s. It is not lip-synced."
+    },
+    "format": "{width} × {height} · {fps} fps"
+  },
   "editor": {
     "clip": {
       "label": "Selected clip",

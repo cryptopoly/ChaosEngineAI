@@ -14,6 +14,7 @@ import type {
   StoryboardReadiness,
 } from "../../types";
 import { COLOUR_DEFAULTS } from "./colour/colourLogic";
+import { exportPointText } from "./exportPoint";
 import type { ProjectTabId } from "./projectRoute";
 
 /** Which button an action gives: where it goes and what the button says (the words come from the tab). */
@@ -109,7 +110,7 @@ export function exportAnyway(readiness: StoryboardReadiness | null): boolean {
   return Boolean(readiness && readiness.ready && readiness.worthFixing.length > 0);
 }
 
-/** The first thing that stops the export, in the backend's words, for the line under a disabled button. */
+/** The first thing that stops the export, for the line under a disabled button. */
 export function stopReason(readiness: StoryboardReadiness | null): string | null {
-  return readiness && !readiness.ready ? (readiness.stops[0]?.message ?? null) : null;
+  return readiness && !readiness.ready && readiness.stops[0] ? exportPointText(readiness.stops[0]) : null;
 }

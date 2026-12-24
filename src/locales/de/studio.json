@@ -3545,6 +3545,29 @@
       "shot": "Shot {n} öffnen"
     }
   },
+  "exportPoint": {
+    "no-shots": "Das Projekt hat noch keine Shots.",
+    "no-clips": "Noch kein Shot hat einen Clip, daher gibt es nichts zu exportieren.",
+    "failed-pictures": "{n, plural, one {# Bild wurde nicht erstellt.} other {# Bilder wurden nicht erstellt.}}",
+    "failed-clips": "{n, plural, one {# Clip wurde nicht erstellt.} other {# Clips wurden nicht erstellt.}}",
+    "missing-clips": "{n, plural, one {# von {total} Shots hat keinen Clip und wird ausgelassen.} other {# von {total} Shots haben keinen Clip und werden ausgelassen.}}",
+    "stale-shots": "{n, plural, one {# Shot wurde seit dem Erstellen geändert.} other {# Shots wurden seit dem Erstellen geändert.}}",
+    "song-lines": "{lines, plural, one {# Zeile des Songs ist auch eine gesprochene Zeile.} other {# Zeilen des Songs sind auch gesprochene Zeilen.}}",
+    "song-beds": "Unter dem Song läuft eine Atmo.",
+    "song-length": "Der Film dauert {film}, der Song {song}.",
+    "clip-sound-audible": "{n, plural, one {# Shot spielt seinen eigenen Ton über dem Song.} other {# Shots spielen ihren eigenen Ton über dem Song.}}",
+    "clip-sound-muted": "{n, plural, one {In # Shot ist der Ton des Clips unter dem Song stummgeschaltet.} other {In # Shots ist der Ton der Clips unter dem Song stummgeschaltet.}}",
+    "lipsync-waiting": "{n, plural, one {# Shot mit Gesang hat noch keinen Clip mit Lippensynchronisation.} other {# Shots mit Gesang haben noch keinen Clip mit Lippensynchronisation.}}",
+    "lipsync-no-singing": "{n, plural, one {In # Shot wird nicht gesungen; er läuft als normaler Clip.} other {In # Shots wird nicht gesungen; sie laufen als normale Clips.}}",
+    "lipsync-coverage": "{synced} von {total} Shots sind lippensynchron.",
+    "lipsync-gap": {
+      "other-speed": "Shot {number} läuft mit anderem Tempo; Lippensynchronisation braucht Echtzeit. Er ist nicht lippensynchron.",
+      "locked": "Shot {number} ist gesperrt. Er ist nicht lippensynchron.",
+      "too-short": "Shot {number} dauert {seconds} s; ein Shot mit Lippensynchronisation braucht mindestens {min} s. Er ist nicht lippensynchron.",
+      "too-long": "Shot {number} dauert {seconds} s; ein Shot mit Lippensynchronisation dauert höchstens {max} s. Er ist nicht lippensynchron."
+    },
+    "format": "{width} × {height} · {fps} fps"
+  },
   "editor": {
     "clip": {
       "label": "Ausgewählter Clip",

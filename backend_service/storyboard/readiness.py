@@ -137,7 +137,8 @@ def _coverage_items(cov: dict[str, Any] | None, worth: list, info: list) -> None
     for row in rows:
         if row["state"] == "skipped" and row["fix"]:
             worth.append(_item("lipsync-gap", f"{row['message']} It is not lip-synced.", [row["shotId"]], row["fix"],
-                               reason=row["code"]))
+                               reason=row["code"], number=row["number"], seconds=round(row["seconds"], 1),
+                               min=row["minSeconds"], max=round(row["maxSeconds"], 1)))
     plain = [r["shotId"] for r in rows if r["state"] == "skipped" and not r["fix"]]
     if plain:
         info.append(_item("lipsync-no-singing", f"{_shots(len(plain))} have no singing and play as ordinary clips.",
@@ -171,7 +172,7 @@ def readiness(project: Project, timeline: Any, cov: dict[str, Any] | None, qual:
     missing = [s.id for s in shots if s.id not in set(ready) and s.id not in failed]
     if shots and ready and missing:
         worth.append(_item("missing-clips", f"{len(missing)} of {len(shots)} shots have no clip and are left out.",
-                           missing, "make-clips"))
+                           missing, "make-clips", total=len(shots)))
     drafts = list(qual["draftShots"])
     if drafts:
         size = qual["draftSize"]

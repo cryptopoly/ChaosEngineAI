@@ -3545,6 +3545,29 @@
       "shot": "Abrir o plano {n}"
     }
   },
+  "exportPoint": {
+    "no-shots": "O projeto ainda não tem planos.",
+    "no-clips": "Nenhum plano tem clipe ainda, então não há nada para exportar.",
+    "failed-pictures": "{n, plural, one {# imagem não foi gerada.} other {# imagens não foram geradas.}}",
+    "failed-clips": "{n, plural, one {# clipe não foi gerado.} other {# clipes não foram gerados.}}",
+    "missing-clips": "{n, plural, one {# de {total} planos não tem clipe e fica de fora.} other {# de {total} planos não têm clipe e ficam de fora.}}",
+    "stale-shots": "{n, plural, one {# plano mudou desde que foi feito.} other {# planos mudaram desde que foram feitos.}}",
+    "song-lines": "{lines, plural, one {# verso da música também é uma fala.} other {# versos da música também são falas.}}",
+    "song-beds": "Um som ambiente toca sob a música.",
+    "song-length": "O filme dura {film}, a música {song}.",
+    "clip-sound-audible": "{n, plural, one {# plano toca o próprio som por cima da música.} other {# planos tocam o próprio som por cima da música.}}",
+    "clip-sound-muted": "{n, plural, one {O som do clipe está mudo sob a música em # plano.} other {O som dos clipes está mudo sob a música em # planos.}}",
+    "lipsync-waiting": "{n, plural, one {# plano com vocal ainda não tem clipe com sincronia labial.} other {# planos com vocal ainda não têm clipe com sincronia labial.}}",
+    "lipsync-no-singing": "{n, plural, one {# plano não tem canto e toca como um clipe comum.} other {# planos não têm canto e tocam como clipes comuns.}}",
+    "lipsync-coverage": "{synced, plural, one {# de {total} planos tem sincronia labial.} other {# de {total} planos têm sincronia labial.}}",
+    "lipsync-gap": {
+      "other-speed": "O plano {number} toca em outra velocidade; a sincronia labial exige tempo real. Ele está sem sincronia labial.",
+      "locked": "O plano {number} está bloqueado. Ele está sem sincronia labial.",
+      "too-short": "O plano {number} dura {seconds} s; um plano com sincronia labial precisa de pelo menos {min} s. Ele está sem sincronia labial.",
+      "too-long": "O plano {number} dura {seconds} s; um plano com sincronia labial dura no máximo {max} s. Ele está sem sincronia labial."
+    },
+    "format": "{width} × {height} · {fps} fps"
+  },
   "editor": {
     "clip": {
       "label": "Clipe selecionado",

@@ -31,5 +31,5 @@ function worded(prefix: string, say: unknown): string | null {
 /** `prefix` is the group of the texts, with its dot: "library:fitText.". Several `say`s are said one after the other. */
 export function saidText(prefix: string, say: unknown, english: string): string {
   const parts = (Array.isArray(say) ? say : [say]).map((one) => worded(prefix, one));
-  return parts.length === 0 || parts.includes(null) ? english : parts.join(" ");
+  return parts.length === 0 || parts.includes(null) ? english : parts.join(/^(ja|zh)/.test(i18next.language) ? "" : " ");
 }

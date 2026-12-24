@@ -3545,6 +3545,29 @@
       "shot": null
     }
   },
+  "exportPoint": {
+    "no-shots": null,
+    "no-clips": null,
+    "failed-pictures": null,
+    "failed-clips": null,
+    "missing-clips": null,
+    "stale-shots": null,
+    "song-lines": null,
+    "song-beds": null,
+    "song-length": null,
+    "clip-sound-audible": null,
+    "clip-sound-muted": null,
+    "lipsync-waiting": null,
+    "lipsync-no-singing": null,
+    "lipsync-coverage": null,
+    "lipsync-gap": {
+      "other-speed": null,
+      "locked": null,
+      "too-short": null,
+      "too-long": null
+    },
+    "format": null
+  },
   "editor": {
     "clip": {
       "label": null,

@@ -3545,6 +3545,29 @@
       "shot": "開啟鏡頭 {n}"
     }
   },
+  "exportPoint": {
+    "no-shots": "專案還沒有鏡頭。",
+    "no-clips": "還沒有鏡頭有片段，因此沒有可匯出的內容。",
+    "failed-pictures": "{n} 張圖片未能產生。",
+    "failed-clips": "{n} 個片段未能產生。",
+    "missing-clips": "{total} 個鏡頭中有 {n} 個沒有片段，會被略過。",
+    "stale-shots": "{n} 個鏡頭在製作之後有變更。",
+    "song-lines": "有 {lines} 句歌詞同時也是台詞。",
+    "song-beds": "歌曲下方有環境音在播放。",
+    "song-length": "影片長 {film}，歌曲 {song}。",
+    "clip-sound-audible": "{n} 個鏡頭的自帶聲音會蓋在歌曲之上播放。",
+    "clip-sound-muted": "{n} 個鏡頭的片段聲音在歌曲下靜音。",
+    "lipsync-waiting": "{n} 個有人聲的鏡頭還沒有嘴型同步片段。",
+    "lipsync-no-singing": "{n} 個鏡頭沒有歌聲，作為一般片段播放。",
+    "lipsync-coverage": "{total} 個鏡頭中有 {synced} 個已做嘴型同步。",
+    "lipsync-gap": {
+      "other-speed": "鏡頭 {number} 以其他速度播放；嘴型同步需要實際速度。它沒有嘴型同步。",
+      "locked": "鏡頭 {number} 已鎖定。它沒有嘴型同步。",
+      "too-short": "鏡頭 {number} 長 {seconds} 秒；嘴型同步的鏡頭至少需要 {min} 秒。它沒有嘴型同步。",
+      "too-long": "鏡頭 {number} 長 {seconds} 秒；嘴型同步的鏡頭最長 {max} 秒。它沒有嘴型同步。"
+    },
+    "format": "{width} × {height} · {fps} fps"
+  },
   "editor": {
     "clip": {
       "label": "所選片段",

@@ -3545,6 +3545,29 @@
       "shot": "Abrir el plano {n}"
     }
   },
+  "exportPoint": {
+    "no-shots": "El proyecto aún no tiene planos.",
+    "no-clips": "Ningún plano tiene clip todavía, así que no hay nada que exportar.",
+    "failed-pictures": "{n, plural, one {# imagen no se generó.} other {# imágenes no se generaron.}}",
+    "failed-clips": "{n, plural, one {# clip no se generó.} other {# clips no se generaron.}}",
+    "missing-clips": "{n, plural, one {# de {total} planos no tiene clip y queda fuera.} other {# de {total} planos no tienen clip y quedan fuera.}}",
+    "stale-shots": "{n, plural, one {# plano cambió desde que se hizo.} other {# planos cambiaron desde que se hicieron.}}",
+    "song-lines": "{lines, plural, one {# línea de la canción es también una frase hablada.} other {# líneas de la canción son también frases habladas.}}",
+    "song-beds": "Bajo la canción suena un ambiente.",
+    "song-length": "La película dura {film}, la canción {song}.",
+    "clip-sound-audible": "{n, plural, one {# plano reproduce su propio sonido sobre la canción.} other {# planos reproducen su propio sonido sobre la canción.}}",
+    "clip-sound-muted": "{n, plural, one {El sonido del clip está silenciado bajo la canción en # plano.} other {El sonido de los clips está silenciado bajo la canción en # planos.}}",
+    "lipsync-waiting": "{n, plural, one {# plano con voz aún no tiene clip con sincronía labial.} other {# planos con voz aún no tienen clip con sincronía labial.}}",
+    "lipsync-no-singing": "{n, plural, one {# plano no tiene canto y se reproduce como un clip normal.} other {# planos no tienen canto y se reproducen como clips normales.}}",
+    "lipsync-coverage": "{synced, plural, one {# de {total} planos tiene sincronía labial.} other {# de {total} planos tienen sincronía labial.}}",
+    "lipsync-gap": {
+      "other-speed": "El plano {number} se reproduce a otra velocidad; la sincronía labial necesita tiempo real. No tiene sincronía labial.",
+      "locked": "El plano {number} está bloqueado. No tiene sincronía labial.",
+      "too-short": "El plano {number} dura {seconds} s; un plano con sincronía labial necesita al menos {min} s. No tiene sincronía labial.",
+      "too-long": "El plano {number} dura {seconds} s; un plano con sincronía labial dura como máximo {max} s. No tiene sincronía labial."
+    },
+    "format": "{width} × {height} · {fps} fps"
+  },
   "editor": {
     "clip": {
       "label": "Clip seleccionado",

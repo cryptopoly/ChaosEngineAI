@@ -3545,6 +3545,29 @@
       "shot": "打开镜头 {n}"
     }
   },
+  "exportPoint": {
+    "no-shots": "项目还没有镜头。",
+    "no-clips": "还没有镜头有片段，因此没有可导出的内容。",
+    "failed-pictures": "{n} 张图片未能生成。",
+    "failed-clips": "{n} 个片段未能生成。",
+    "missing-clips": "{total} 个镜头中有 {n} 个没有片段，会被略过。",
+    "stale-shots": "{n} 个镜头在制作之后有改动。",
+    "song-lines": "有 {lines} 句歌词同时也是台词。",
+    "song-beds": "歌曲下方有环境声在播放。",
+    "song-length": "影片时长 {film}，歌曲 {song}。",
+    "clip-sound-audible": "{n} 个镜头的自带声音会盖在歌曲之上播放。",
+    "clip-sound-muted": "{n} 个镜头的片段声音在歌曲下静音。",
+    "lipsync-waiting": "{n} 个有人声的镜头还没有口型同步片段。",
+    "lipsync-no-singing": "{n} 个镜头没有歌声，作为普通片段播放。",
+    "lipsync-coverage": "{total} 个镜头中有 {synced} 个已做口型同步。",
+    "lipsync-gap": {
+      "other-speed": "镜头 {number} 以其他速度播放；口型同步需要真实速度。它没有口型同步。",
+      "locked": "镜头 {number} 已锁定。它没有口型同步。",
+      "too-short": "镜头 {number} 时长 {seconds} 秒；口型同步的镜头至少需要 {min} 秒。它没有口型同步。",
+      "too-long": "镜头 {number} 时长 {seconds} 秒；口型同步的镜头最长 {max} 秒。它没有口型同步。"
+    },
+    "format": "{width} × {height} · {fps} fps"
+  },
   "editor": {
     "clip": {
       "label": "所选片段",

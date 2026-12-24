@@ -3545,6 +3545,29 @@
       "shot": "ショット {n} を開く"
     }
   },
+  "exportPoint": {
+    "no-shots": "プロジェクトにはまだショットがありません。",
+    "no-clips": "まだクリップのあるショットがないため、書き出すものがありません。",
+    "failed-pictures": "{n} 枚の画像を生成できませんでした。",
+    "failed-clips": "{n} 本のクリップを生成できませんでした。",
+    "missing-clips": "{total} ショット中 {n} ショットにクリップがなく、除外されます。",
+    "stale-shots": "{n} ショットは、作成後に変更されています。",
+    "song-lines": "曲の歌詞のうち {lines} 行が、セリフとしても入っています。",
+    "song-beds": "曲の下で環境音が流れます。",
+    "song-length": "映画は {film}、曲は {song} です。",
+    "clip-sound-audible": "{n} ショット自身の音が、曲に重ねて再生されます。",
+    "clip-sound-muted": "{n} ショットで、クリップの音は曲の下でミュートされています。",
+    "lipsync-waiting": "ボーカルのある {n} ショットに、リップシンクのクリップがまだありません。",
+    "lipsync-no-singing": "{n} ショットには歌声がなく、通常のクリップとして再生されます。",
+    "lipsync-coverage": "{total} ショット中 {synced} ショットがリップシンク済みです。",
+    "lipsync-gap": {
+      "other-speed": "ショット {number} は別の速度で再生されます。リップシンクには実速度が必要なため、リップシンクされません。",
+      "locked": "ショット {number} はロックされているため、リップシンクされていません。",
+      "too-short": "ショット {number} は {seconds} 秒です。リップシンクには {min} 秒以上必要なため、リップシンクされていません。",
+      "too-long": "ショット {number} は {seconds} 秒です。リップシンクは最長 {max} 秒までのため、リップシンクされていません。"
+    },
+    "format": "{width} × {height} · {fps} fps"
+  },
   "editor": {
     "clip": {
       "label": "選択中のクリップ",

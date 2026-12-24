@@ -3545,6 +3545,29 @@
       "shot": "Ouvrir le plan {n}"
     }
   },
+  "exportPoint": {
+    "no-shots": "Le projet n’a pas encore de plans.",
+    "no-clips": "Aucun plan n’a encore de clip, il n’y a donc rien à exporter.",
+    "failed-pictures": "{n, plural, one {# image n’a pas pu être générée.} other {# images n’ont pas pu être générées.}}",
+    "failed-clips": "{n, plural, one {# clip n’a pas pu être généré.} other {# clips n’ont pas pu être générés.}}",
+    "missing-clips": "{n, plural, one {# plan sur {total} n’a pas de clip et sera omis.} other {# plans sur {total} n’ont pas de clip et seront omis.}}",
+    "stale-shots": "{n, plural, one {# plan a changé depuis sa création.} other {# plans ont changé depuis leur création.}}",
+    "song-lines": "{lines, plural, one {# ligne de la chanson est aussi une réplique parlée.} other {# lignes de la chanson sont aussi des répliques parlées.}}",
+    "song-beds": "Une ambiance est lue sous la chanson.",
+    "song-length": "Le film dure {film}, la chanson {song}.",
+    "clip-sound-audible": "{n, plural, one {Le son propre de # plan est lu par-dessus la chanson.} other {Le son propre de # plans est lu par-dessus la chanson.}}",
+    "clip-sound-muted": "{n, plural, one {Le son du clip est coupé sous la chanson dans # plan.} other {Le son des clips est coupé sous la chanson dans # plans.}}",
+    "lipsync-waiting": "{n, plural, one {# plan avec voix n’a pas encore de clip avec synchro labiale.} other {# plans avec voix n’ont pas encore de clip avec synchro labiale.}}",
+    "lipsync-no-singing": "{n, plural, one {# plan ne contient pas de chant et sera lu comme un clip ordinaire.} other {# plans ne contiennent pas de chant et seront lus comme des clips ordinaires.}}",
+    "lipsync-coverage": "{synced, plural, one {# plan sur {total} a la synchro labiale.} other {# plans sur {total} ont la synchro labiale.}}",
+    "lipsync-gap": {
+      "other-speed": "Le plan {number} est lu à une autre vitesse ; la synchro labiale exige le temps réel. Il n’a pas de synchro labiale.",
+      "locked": "Le plan {number} est verrouillé. Il n’a pas de synchro labiale.",
+      "too-short": "Le plan {number} dure {seconds} s ; un plan avec synchro labiale demande au moins {min} s. Il n’a pas de synchro labiale.",
+      "too-long": "Le plan {number} dure {seconds} s ; un plan avec synchro labiale dure au plus {max} s. Il n’a pas de synchro labiale."
+    },
+    "format": "{width} × {height} · {fps} i/s"
+  },
   "editor": {
     "clip": {
       "label": "Clip sélectionné",

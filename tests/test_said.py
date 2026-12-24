@@ -92,6 +92,17 @@ class PageTextTests(unittest.TestCase):
         lines = {text.say["key"]: str(text) for entry in entries for text in entry.reasons.values() if say_of(text)}
         self.assertEqual(page_texts("studio", "settingsReason"), {**as_page(SENTENCES), **lines})
 
+    def test_every_point_of_the_export_check_has_a_text(self):
+        """The page words these from the code and the figures (``exportPoint.ts``), so only the codes are compared."""
+        from backend_service.storyboard import coverage, readiness
+
+        codes = set(re.findall(r'_item\(\s*"([\w-]+)"', Path(readiness.__file__).read_text(encoding="utf-8")))
+        own = {"drafts", "font-letters", "font-order"}  # lines of the step itself (``exportCheckLogic.ts``)
+        page = json.loads((LOCALES / "en/studio.json").read_text(encoding="utf-8"))["exportPoint"]
+        self.assertEqual(codes - own - {"failed-shots"} | {"failed-pictures", "failed-clips", "song-beds"}, set(page))
+        # A shot is named only for a reason that has a button and is no missing vocal (``_coverage_items``).
+        self.assertEqual(set(page["lipsync-gap"]), {code for code, fix in coverage.SKIP_CODES.items() if fix} - {"not-assigned"})
+
 
 if __name__ == "__main__":
     unittest.main()

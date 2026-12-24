@@ -7,6 +7,7 @@
  * `clipSize` says. Clips made at the full size of a smaller film are kept and named with their size (D0306).
  */
 import type { StoryboardGuide, StoryboardProject, StoryboardStage, StoryboardTimeline } from "../../../../types";
+import { exportPointText } from "../../exportPoint";
 import { fixForAction, type LocalLine, type ReadinessFix } from "../../exportReadiness";
 import { exportedSeconds } from "../../mixer/mixerLogic";
 import { castOutOfShots } from "../shots/shotsLogic";
@@ -264,7 +265,7 @@ export function checkList(
   const add = (level: CheckLevel, items: StoryboardGuide["readiness"]["stops"]) => {
     for (const item of items) {
       if (OWN_LINES.has(item.code)) continue;
-      lines.push({ level, source: "guide", code: item.code, message: item.message, shotIds: item.shotIds, fix: fixForAction(item.action, item.shotIds) });
+      lines.push({ level, source: "guide", code: item.code, message: exportPointText(item), shotIds: item.shotIds, fix: fixForAction(item.action, item.shotIds) });
     }
   };
   if (readiness) {

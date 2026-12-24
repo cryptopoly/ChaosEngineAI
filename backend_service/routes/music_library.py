@@ -55,7 +55,30 @@ def list_library(request: Request, q: str = "", tag: str = "") -> dict[str, Any]
     from backend_service import music_library
 
     items = music_library.list_items(q[:200], tag[:40])
-    return {"items": items, "count": len(items), "diskBytes": music_library.disk_bytes()}
+    return {"items": items, "count": len(items), "diskBytes": music_library.disk_bytes(), "unsaved": music_library.unsaved_items()}
+
+
+@router.post("/api/music/library/unsaved/{item_id}/save")
+def save_unsaved_item(item_id: str) -> dict[str, Any]:
+    """Save a finished track the library could not take before. 507 when it still cannot: the track stays kept."""
+    from backend_service import music_library
+
+    try:
+        item = music_library.save_unsaved(_library_id(item_id))
+    except music_library.TrackNotSaved as exc:
+        raise HTTPException(status_code=507, detail=str(exc)) from exc
+    if item is None:
+        raise HTTPException(status_code=404, detail="Item not found.")
+    return item
+
+
+@router.delete("/api/music/library/unsaved/{item_id}")
+def delete_unsaved_item(item_id: str) -> dict[str, Any]:
+    from backend_service import music_library
+
+    if not music_library.delete_unsaved(_library_id(item_id)):
+        raise HTTPException(status_code=404, detail="Item not found.")
+    return {"deleted": True}
 
 
 @router.post("/api/music/library/delete")

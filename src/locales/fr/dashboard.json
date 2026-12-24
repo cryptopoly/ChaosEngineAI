@@ -89,7 +89,7 @@
   },
   "recommendation": {
     "mlxTitle": "Cible recommandée : classe {modelSize} en 4 bits",
-    "mlxDetail": "Cette prévision est relative à une cible locale recommandée de classe {modelSize} sur {hardware}, pas à un modèle de chat actuellement sélectionné.",
+    "mlxDetail": "Cette prévision est relative à une cible locale recommandée de classe {modelSize} sur {hardware}, pas à un modèle de discussion actuellement sélectionné.",
     "ggufTitle": "Cible recommandée : {modelSize} GGUF",
     "ggufDetail": "Le mode multiplateforme préférera llama.cpp GGUF pour une prise en charge matérielle étendue."
   },
@@ -114,9 +114,9 @@
     "voiceModels": "Modèles vocaux",
     "musicModels": "Modèles musique",
     "getPick": "Obtenir {name}",
-    "pickDownloading": "Téléchargement de {name} : à voir dans Modèles de chat",
-    "pickSummary": "Le modèle de chat le mieux classé pour cet ordinateur. Environ {size} à télécharger. {fit}",
-    "pickSummaryNoSize": "Le modèle de chat le mieux classé pour cet ordinateur. {fit}",
+    "pickDownloading": "Téléchargement de {name} : à voir dans Modèles de discussion",
+    "pickSummary": "Le modèle de discussion le mieux classé pour cet ordinateur. Environ {size} à télécharger. {fit}",
+    "pickSummaryNoSize": "Le modèle de discussion le mieux classé pour cet ordinateur. {fit}",
     "pickFits": "Il tient sur cet ordinateur.",
     "pickTight": "Fonctionne sur cet ordinateur, avec peu de mémoire libre."
   },
@@ -124,7 +124,7 @@
     "badge": "Recommandé pour commencer",
     "quickBadge": "Pour un essai rapide",
     "quickSummary": "Un petit modèle vite prêt. Environ {size} à télécharger.",
-    "suitsSummary": "Un modèle de chat qui fonctionne bien sur cet ordinateur. Environ {size} à télécharger.",
+    "suitsSummary": "Un modèle de discussion qui fonctionne bien sur cet ordinateur. Environ {size} à télécharger.",
     "fitPartly": "Une partie reste dans la mémoire ordinaire, hors de la carte graphique : les réponses sont donc plus lentes.",
     "tryAgain": "Réessayer : {name}",
     "failed": "Le téléchargement a échoué. {reason}",

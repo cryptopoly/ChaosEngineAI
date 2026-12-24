@@ -128,7 +128,7 @@
     "health": {
       "ok": "Aucun problème détecté.",
       "problems": "{count, plural, one {# point à vérifier} other {# points à vérifier}}",
-      "noLlamaServer": "llama-server est introuvable : les modèles de chat GGUF ne peuvent pas se charger.",
+      "noLlamaServer": "llama-server est introuvable : les modèles de discussion GGUF ne peuvent pas se charger.",
       "torchCpu": "Un GPU NVIDIA a été détecté, mais torch ne peut pas l'utiliser. Réinstallez CUDA torch ci-dessous."
     },
     "gpuRuntime": {

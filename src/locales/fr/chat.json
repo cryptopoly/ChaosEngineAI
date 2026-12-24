@@ -89,11 +89,11 @@
     "unload": "Décharger",
     "startCall": "Parler au modèle à la voix",
     "call": "Appel",
-    "callNeedsModel": "Chargez un modèle de chat pour lancer un appel vocal",
+    "callNeedsModel": "Chargez un modèle de discussion pour lancer un appel vocal",
     "callNeeds": "Nécessite :",
     "callReady": "Prêt",
     "callMissing": "Manquant",
-    "callNeedModel": "un modèle de chat chargé",
+    "callNeedModel": "un modèle de discussion chargé",
     "callNeedDictation": "la dictée",
     "callNeedTurns": "la détection des tours de parole",
     "callNeedVoice": "une voix",
@@ -326,7 +326,7 @@
       "titleForSlot": "Sélectionner {slot}",
       "confirm": "Utiliser ce modèle",
       "confirmForSlot": "Utiliser pour {slot}",
-      "pickNote": "Rien ne se charge maintenant. Le défi charge un modèle à la fois et décharge d'abord votre modèle de chat : chaque modèle ne partage la mémoire qu'avec ce qui reste chargé, les modèles d'image, de vidéo et d'audio et les autres apps."
+      "pickNote": "Rien ne se charge maintenant. Le défi charge un modèle à la fois et décharge d'abord votre modèle de discussion : chaque modèle ne partage la mémoire qu'avec ce qui reste chargé, les modèles d'image, de vidéo et d'audio et les autres apps."
     },
     "promptLibrary": {
       "tabs": {
@@ -633,7 +633,7 @@
     "pickerTitle": "Sélectionner un modèle",
     "useForSlot": "Utiliser pour {slot}",
     "useModel": "Utiliser ce modèle",
-    "pickNote": "Rien ne se charge maintenant. La comparaison charge un modèle à la fois et décharge d'abord votre modèle de chat : chaque modèle ne partage la mémoire qu'avec ce qui reste chargé, les modèles d'image, de vidéo et d'audio et les autres apps.",
+    "pickNote": "Rien ne se charge maintenant. La comparaison charge un modèle à la fois et décharge d'abord votre modèle de discussion : chaque modèle ne partage la mémoire qu'avec ce qui reste chargé, les modèles d'image, de vidéo et d'audio et les autres apps.",
     "promptLabel": "Prompt à comparer",
     "pickModelHint": "Choisissez un modèle ci-dessus.",
     "noCachePreview": "Aperçu du cache indisponible pour ce modèle.",
@@ -694,7 +694,7 @@
   },
   "emptyBanner": {
     "welcomeTitle": "Bienvenue dans le chat ChaosEngineAI",
-    "welcomeBody": "Choisissez un modèle de chat dans Discussion > Modèles pour commencer. Pour un premier essai, prenez l'un des petits modèles (1 à 2 Go) : ils se téléchargent en une à deux minutes et tournent sur n'importe quel ordinateur portable.",
+    "welcomeBody": "Choisissez un modèle de discussion dans Discussion > Modèles pour commencer. Pour un premier essai, prenez l'un des petits modèles (1 à 2 Go) : ils se téléchargent en une à deux minutes et tournent sur n'importe quel ordinateur portable.",
     "browseDiscover": "Parcourir les modèles",
     "noModelLoaded": "Un modèle doit être chargé avant de pouvoir discuter. Choisissez-en un dans votre bibliothèque pour le charger en mémoire.",
     "getStartedAriaLabel": "Démarrer avec la discussion",
@@ -765,7 +765,7 @@
       "memoryFree": "Environ {gb} Go libres.",
       "memoryLoadedGpu": "{model} reste chargé : environ {gb} Go de mémoire GPU libres.",
       "memoryFreeGpu": "Environ {gb} Go de mémoire GPU libres.",
-      "memoryChatUnloads": "Le modèle de chat est déchargé pendant ce rendu, puis rechargé ensuite.",
+      "memoryChatUnloads": "Le modèle de discussion est déchargé pendant ce rendu, puis rechargé ensuite.",
       "approveThisLabel": "Approuver uniquement cet élément ({kind}) : {prompt}",
       "perShot": "Temps par plan",
       "shotNumber": "Plan {n}",
@@ -814,7 +814,7 @@
       "running": "Cette réponse est encore en cours de génération. Elle s'affichera ici à la fin."
     },
     "moved": {
-      "text": "Ce chat a utilisé les outils du Studio. Ils fonctionnent désormais dans un projet, où « Fais le reste pour moi » réalise le film.",
+      "text": "Ce chat a utilisé les outils du Studio. Ils fonctionnent désormais dans un projet, où « Faire le reste pour moi » réalise le film.",
       "openProject": "Ouvrir son projet",
       "openProjects": "Ouvrir Projets"
     }

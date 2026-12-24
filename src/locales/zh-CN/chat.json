@@ -89,11 +89,11 @@
     "unload": "卸载",
     "startCall": "通过语音与模型对话",
     "call": "通话",
-    "callNeedsModel": "加载聊天模型后即可开始语音通话",
+    "callNeedsModel": "加载对话模型后即可开始语音通话",
     "callNeeds": "需要：",
     "callReady": "就绪",
     "callMissing": "缺少",
-    "callNeedModel": "已加载的聊天模型",
+    "callNeedModel": "已加载的对话模型",
     "callNeedDictation": "听写",
     "callNeedTurns": "轮次检测",
     "callNeedVoice": "语音",
@@ -326,7 +326,7 @@
       "titleForSlot": "选择 {slot}",
       "confirm": "使用模型",
       "confirmForSlot": "用于 {slot}",
-      "pickNote": "现在不会加载任何内容。挑战一次只加载一个模型，并会先卸载你的聊天模型，所以每个模型只与仍在加载的内容共享内存：图像、视频和音频模型以及其他应用。"
+      "pickNote": "现在不会加载任何内容。挑战一次只加载一个模型，并会先卸载你的对话模型，所以每个模型只与仍在加载的内容共享内存：图像、视频和音频模型以及其他应用。"
     },
     "promptLibrary": {
       "tabs": {
@@ -633,7 +633,7 @@
     "pickerTitle": "选择模型",
     "useForSlot": "用于 {slot}",
     "useModel": "使用模型",
-    "pickNote": "现在不会加载任何内容。对比一次只加载一个模型，并会先卸载你的聊天模型，所以每个模型只与仍在加载的内容共享内存：图像、视频和音频模型以及其他应用。",
+    "pickNote": "现在不会加载任何内容。对比一次只加载一个模型，并会先卸载你的对话模型，所以每个模型只与仍在加载的内容共享内存：图像、视频和音频模型以及其他应用。",
     "promptLabel": "要比较的提示词",
     "pickModelHint": "请在上方选择模型。",
     "noCachePreview": "此模型没有可用的缓存预览。",
@@ -694,7 +694,7 @@
   },
   "emptyBanner": {
     "welcomeTitle": "欢迎使用 ChaosEngineAI 对话",
-    "welcomeBody": "请先在“对话 > 模型”中选择一个聊天模型。首次使用建议选择较小的模型（1 到 2 GB），下载只需一两分钟，任何笔记本电脑都能运行。",
+    "welcomeBody": "请先在“对话 > 模型”中选择一个对话模型。首次使用建议选择较小的模型（1 到 2 GB），下载只需一两分钟，任何笔记本电脑都能运行。",
     "browseDiscover": "浏览模型",
     "noModelLoaded": "需要先加载模型才能聊天。请从模型库中选择一个，将其载入内存。",
     "getStartedAriaLabel": "开始使用对话",

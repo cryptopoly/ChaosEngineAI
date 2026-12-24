@@ -96,7 +96,7 @@
       "noLog": "(sin contenido de registro)"
     },
     "mlxVideo": {
-      "hint": "Úsalo cuando el vídeo LTX-2 no arranca en un Mac, o cuando una instalación de mlx-video se quedó a medias.",
+      "hint": "Úsalo cuando el video LTX-2 no arranca en un Mac, o cuando una instalación de mlx-video se quedó a medias.",
       "install": "Instalar / reinstalar mlx-video",
       "installing": "Instalando mlx-video...",
       "installed": "mlx-video instalado. Reinicia el backend para activarlo.",

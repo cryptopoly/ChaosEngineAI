@@ -1512,8 +1512,8 @@
       "rates": "Les parties ont des fréquences d'échantillonnage différentes."
     }
   },
-  "residentChatModelNote": "Un modèle de chat chargé occupe environ {gb} Go de cette mémoire ; le décharger la libère.",
-  "residentChatModelsNote": "{count} modèles de chat chargés occupent environ {gb} Go de cette mémoire ; les décharger la libère.",
+  "residentChatModelNote": "Un modèle de discussion chargé occupe environ {gb} Go de cette mémoire ; le décharger la libère.",
+  "residentChatModelsNote": "{count} modèles de discussion chargés occupent environ {gb} Go de cette mémoire ; les décharger la libère.",
   "mediaStudioBoosters": {
     "title": "Boosters de performance",
     "forModel": "pour {model}",
@@ -1669,7 +1669,7 @@
     "queueRunning": "{what} est en cours, il reste environ {time}. Votre tâche démarre ensuite.",
     "queuePosition": "En attente de la fin d'une autre tâche (position {position})",
     "dangerAck": "Exécuter quand même. J'accepte que le backend puisse planter.",
-    "chatUnloads": "Le modèle de chat est déchargé pendant ce rendu, puis rechargé ensuite.",
+    "chatUnloads": "Le modèle de discussion est déchargé pendant ce rendu, puis rechargé ensuite.",
     "duration": {
       "seconds": "{n} s",
       "minutes": "{n} min",
@@ -2080,7 +2080,7 @@
       "lock": "Verrouiller ce plan",
       "lockedNote": "Ce plan est verrouillé. Déverrouillez-le pour le modifier ou le créer.",
       "menu": {
-        "import": "Importer des images"
+        "import": "Importer une séquence"
       },
       "relink": "Relier",
       "unlock": "Déverrouiller ce plan",
@@ -2227,13 +2227,13 @@
         "load": "Charger",
         "loading": "Chargement…",
         "noVision": "· lit vos images en mots et en couleurs",
-        "noneBody": "Le scénariste est un modèle de chat : il écrit les plans quand vous le demandez. Chargez-en un pour commencer ; rien n'est rendu tant que vous ne le dites pas.",
+        "noneBody": "Le scénariste est un modèle de discussion : il écrit les plans quand vous le demandez. Chargez-en un pour commencer ; rien n'est rendu tant que vous ne le dites pas.",
         "noneInstalled": "Aucun modèle de discussion n'est encore installé. Téléchargez-en un dans Discussion > Modèles, puis revenez.",
         "noneTitle": "Aucun modèle de discussion n'est chargé.",
         "pickLabel": "Modèle de discussion à charger",
         "using": "Le scénariste : {name}",
         "vision": "· lit vos images",
-        "leadHas": "« Faire le reste » utilise le modèle de chat. Il sera de nouveau libre à la fin."
+        "leadHas": "« Faire le reste » utilise le modèle de discussion. Il sera de nouveau libre à la fin."
       },
       "proposal": {
         "confirmTitle": "Remplacer les plans ?",
@@ -3572,13 +3572,13 @@
   "startFilm": {
     "title": "Quel film voulez-vous faire ?",
     "placeholder": "Une bande-annonce d’une minute pour un film fantastique de marionnettes. Un personnage principal qui a le même aspect dans chaque plan. Une musique tendue. Le titre à la fin. 1080p.",
-    "noChatModel": "Aucun modèle de chat n’est encore installé. Vous pouvez quand même démarrer : l’écran suivant montre quoi télécharger.",
+    "noChatModel": "Aucun modèle de discussion n’est encore installé. Vous pouvez quand même démarrer : l’écran suivant montre quoi télécharger.",
     "start": "Démarrer",
     "failed": "Le projet n’a pas pu être démarré.",
     "byHand": "Ou démarrez à la main :",
     "blank": "Vide ou modèle",
     "musicVideo": "Clip musical",
-    "betaNote": "Bêta : « Fais le reste pour moi » est nouveau. Il peut se bloquer ; votre film est toujours enregistré et chaque étape se fait à la main.",
+    "betaNote": "Bêta : « Faire le reste pour moi » est nouveau. Il peut se bloquer ; votre film est toujours enregistré et chaque étape se fait à la main.",
     "read": {
       "noLength": "aucune durée indiquée",
       "minutes": "environ {n} min",
@@ -3600,9 +3600,9 @@
       "castNotMade": "{n, plural, one {# image a été créée} other {# images ont été créées}} avant l’image de distribution : la distribution n’est entrée qu’en mots.",
       "tries": "Le plan {shot} a demandé {tries} essais.",
       "failed": "{n, plural, one {Le plan {list} a échoué} other {Les plans {list} ont échoué}} et demande encore un coup d’œil.",
-      "picks": "{n, plural, one {# choix de l’auteur} other {# choix de l’auteur}} dans {step}",
+      "picks": "{n, plural, one {# choix du scénariste} other {# choix du scénariste}} dans {step}",
       "noMusicGet": "Le film n’a pas de musique : rien sur cet ordinateur ne peut encore en faire. Obtenez un modèle de musique et son pack dans Musique > Modèles.",
-      "picksTitle": "Choix de l’auteur :",
+      "picksTitle": "Choix du scénariste :",
       "pickOn": "{step} ({n})",
       "count": "{n, plural, one {# note} other {# notes}}"
     },
@@ -3612,7 +3612,7 @@
       "renderingEta": "Création de {what} · environ {minutes} min restantes.",
       "rendering": "Création de {what}.",
       "renderingPlain": "Un rendu est en cours.",
-      "resting": "L’auteur se repose.",
+      "resting": "Le scénariste se repose.",
       "thinking": "Détermine la prochaine étape…",
       "question": "A une question pour vous.",
       "finished": "Le film est terminé.",
@@ -3628,7 +3628,7 @@
       "short": {
         "other": "En pause.",
         "size": "En pause : {size} ne tient pas.",
-        "reload": "En pause : le modèle de chat ne s’est pas rechargé.",
+        "reload": "En pause : le modèle de discussion ne s’est pas rechargé.",
         "full": "En pause : la conversation est pleine.",
         "stopped": "En pause : vous l’avez arrêté.",
         "message": "En pause pour lire votre message.",
@@ -3637,19 +3637,19 @@
         "declined": "En pause : vous avez refusé le plan.",
         "unanswered": "En pause : un plan est resté sans réponse.",
         "long": "En pause : il travaille depuis très longtemps.",
-        "stuck": "En pause : l’auteur est bloqué.",
+        "stuck": "En pause : le scénariste est bloqué.",
         "owner": "En pause : il a besoin de votre décision.",
         "stalled": "En pause : un rendu ne progresse plus.",
-        "failed": "En pause : le modèle de chat a échoué.",
-        "reloaded": "En pause : le modèle de chat est rechargé.",
-        "notLoaded": "En pause : le modèle de chat n’est pas chargé.",
-        "noModel": "En pause : aucun modèle de chat n’est installé."
+        "failed": "En pause : le modèle de discussion a échoué.",
+        "reloaded": "En pause : le modèle de discussion est rechargé.",
+        "notLoaded": "En pause : le modèle de discussion n’est pas chargé.",
+        "noModel": "En pause : aucun modèle de discussion n’est installé."
       },
       "fix": {
         "useSize": "Utiliser {size}",
         "reload": "Recharger le modèle",
-        "get": "Obtenir un modèle de chat",
-        "load": "Charger le modèle de chat"
+        "get": "Obtenir un modèle de discussion",
+        "load": "Charger le modèle de discussion"
       }
     },
     "hold": {
@@ -3657,7 +3657,7 @@
       "rendering": "« Faire le reste » a un rendu en cours.",
       "waiting": "« Faire le reste » attend votre accord dans Vue d’ensemble.",
       "working": "« Faire le reste » travaille.",
-      "note": "Pendant que « Faire le reste » travaille, créer, exporter et charger un modèle de chat sont désactivés. Vous pouvez toujours modifier le texte, l’ordre et la distribution."
+      "note": "Pendant que « Faire le reste » travaille, créer, exporter et charger un modèle de discussion sont désactivés. Vous pouvez toujours modifier le texte, l’ordre et la distribution."
     },
     "what": {
       "pictures": "les images",
@@ -3790,73 +3790,73 @@
     },
     "line": {
       "overview": {
-        "done": null,
-        "noBrief": null,
-        "todo": null
+        "done": "Le film est configuré.",
+        "noBrief": "Le film est configuré, mais n’a pas encore de brief. Dites de quoi il parle.",
+        "todo": "Décrivez le film, puis choisissez sa durée, sa taille et les modèles qui le créent."
       },
       "song": {
-        "done": null,
-        "todo": null
+        "done": "La chanson est jointe.",
+        "todo": "Ajoutez la chanson sur laquelle ce film est monté."
       },
       "style": {
-        "done": null,
-        "skipped": null,
-        "pickOne": null,
-        "todo": null
+        "done": "Le style du film est choisi.",
+        "skipped": "Pas d’image de style : les plans suivent les mots.",
+        "pickOne": "Choisissez l’image que tout le film suit.",
+        "todo": "Créez des images de style et choisissez celle que tout le film suit (facultatif)."
       },
       "cast": {
-        "none": null,
-        "todo": null,
-        "done": null,
-        "left": null
+        "none": "Ce film n’a pas de personnages.",
+        "todo": "Ajoutez les personnages et choisissez une image de chacun (facultatif).",
+        "done": "Chaque personnage a une image.",
+        "left": "{n, plural, one {Créez des images pour # personnage et choisissez-en une.} many {Créez des images pour # personnages et choisissez-en une pour chacun.} other {Créez des images pour # personnages et choisissez-en une pour chacun.}}"
       },
       "shots": {
-        "cut": null,
-        "write": null,
-        "blank": null,
-        "length": null,
-        "done": null
+        "cut": "Découpez la chanson en plans.",
+        "write": "Écrivez les plans.",
+        "blank": "{n, plural, one {# plan n’a} many {# plans n’ont} other {# plans n’ont}} pas encore de texte.",
+        "length": "Les plans totalisent {total} ; le film doit durer {target}.",
+        "done": "Les plans sont écrits."
       },
-      "shotsFirst": null,
+      "shotsFirst": "Écrivez d’abord les plans.",
       "pictures": {
-        "making": null,
-        "paused": null,
-        "done": null,
-        "noneNeeded": null,
-        "failed": null,
-        "left": null
+        "making": "Les images sont en cours de création.",
+        "paused": "La création des images est en pause.",
+        "done": "Chaque plan a une image.",
+        "noneNeeded": "Aucun plan n’a besoin de sa propre image.",
+        "failed": "{n, plural, one {# image n’a pas été générée.} many {# images n’ont pas été générées.} other {# images n’ont pas été générées.}}",
+        "left": "{n, plural, one {Créez des images pour # plan et choisissez-en une.} many {Créez des images pour # plans et choisissez-en une pour chacun.} other {Créez des images pour # plans et choisissez-en une pour chacun.}}"
       },
       "clips": {
-        "making": null,
-        "paused": null,
-        "failed": null,
-        "left": null,
-        "stale": null,
-        "done": null
+        "making": "Les clips sont en cours de création.",
+        "paused": "La création des clips est en pause.",
+        "failed": "{n, plural, one {# clip n’a pas été généré.} many {# clips n’ont pas été générés.} other {# clips n’ont pas été générés.}}",
+        "left": "{n, plural, one {Créez des clips pour # plan et choisissez-en un.} many {Créez des clips pour # plans et choisissez-en un pour chacun.} other {Créez des clips pour # plans et choisissez-en un pour chacun.}}",
+        "stale": "{n, plural, one {# plan a changé depuis sa création.} many {# plans ont changé depuis leur création.} other {# plans ont changé depuis leur création.}}",
+        "done": "Chaque plan a un clip."
       },
       "lipsync": {
-        "noSong": null,
-        "todo": null,
-        "done": null,
-        "failed": null,
-        "waiting": null,
-        "gaps": null
+        "noSong": "Joignez une chanson pour synchroniser son chant avec les lèvres.",
+        "todo": "Synchronisez le chant avec les lèvres (facultatif) : donnez à chaque plan sa voix.",
+        "done": "Plans en synchro labiale : {synced} sur {total}.",
+        "failed": "Plans en synchro labiale : {synced} sur {total}. {n, plural, one {# clip n’a pas été généré.} many {# clips n’ont pas été générés.} other {# clips n’ont pas été générés.}}",
+        "waiting": "Plans en synchro labiale : {synced} sur {total}. {n, plural, one {# clip reste} many {# clips restent} other {# clips restent}} à créer.",
+        "gaps": "Plans en synchro labiale : {synced} sur {total}. {n, plural, one {# plan peut être corrigé.} many {# plans peuvent être corrigés.} other {# plans peuvent être corrigés.}}"
       },
       "timeline": {
-        "song": null,
-        "music": null,
-        "noMusic": null,
-        "score": null,
-        "sound": null,
-        "todo": null,
-        "loud": null
+        "song": "La chanson accompagne le film.",
+        "music": "La musique est en place.",
+        "noMusic": "Ce film n’a pas de musique.",
+        "score": "Il manque la musique du film : environ {seconds} s sous tous les plans.",
+        "sound": "Le son est en place.",
+        "todo": "Ajoutez de la musique, une voix ou des effets (facultatif).",
+        "loud": "{n, plural, one {# plan joue son propre son} many {# plans jouent leur propre son} other {# plans jouent leur propre son}} par-dessus la chanson."
       },
       "export": {
-        "stops": null,
-        "part": null,
-        "done": null,
-        "worth": null,
-        "todo": null
+        "stops": "{n, plural, one {# point bloque} many {# points bloquent} other {# points bloquent}} l’export.",
+        "part": "Le film a été exporté sans {n, plural, one {# plan qui n’avait pas de clip.} many {# plans qui n’avaient pas de clip.} other {# plans qui n’avaient pas de clip.}}",
+        "done": "Le film est exporté.",
+        "worth": "{n, plural, one {# point mérite} many {# points méritent} other {# points méritent}} un coup d’œil avant l’export.",
+        "todo": "Rien n’empêche l’export. Exportez le film."
       }
     }
   },
@@ -3867,7 +3867,7 @@
       "clips": "Clips",
       "timeline": "Timeline"
     },
-    "doTheRest": "Fais le reste pour moi",
+    "doTheRest": "Faire le reste pour moi",
     "line": {
       "position": "Étape {n} sur {count}",
       "back": "Retour : {step}",
@@ -3908,8 +3908,8 @@
       "addPlace": "Ajouter un lieu",
       "describe": "Décrire ce personnage",
       "describePlace": "Décrire ce lieu",
-      "emptyNoLook": "Décrivez d'abord le personnage, ou laissez l'auteur le faire.",
-      "emptyNoPlace": "Décrivez d'abord le lieu, ou laissez l'auteur le faire.",
+      "emptyNoLook": "Décrivez d'abord le personnage, ou laissez le scénariste le faire.",
+      "emptyNoPlace": "Décrivez d'abord le lieu, ou laissez le scénariste le faire.",
       "emptyReady": "Créez {count} images de {name} et choisissez-en une.",
       "everyShot": "Dans chaque plan",
       "lead": "Chaque personnage a une image. Chaque plan où il apparaît l'utilise, pour que le visage, les yeux et les vêtements restent les mêmes.",
@@ -3918,9 +3918,9 @@
       "madeWith": "Créé avec",
       "name": "Nom",
       "noStyle": "Aucun style choisi",
-      "none": "Pas encore de personnages. Demandez à l'auteur ou ajoutez-en un vous-même. Un film sans personnages fonctionne aussi.",
+      "none": "Pas encore de personnages. Demandez au scénariste ou ajoutez-en un vous-même. Un film sans personnages fonctionne aussi.",
       "noneSkipped": "Ce film n'a pas de personnages. Ajoutez-en un à tout moment.",
-      "nothingNew": "L'auteur n'a trouvé aucun personnage absent de la distribution.",
+      "nothingNew": "Le scénariste n'a trouvé aucun personnage absent de la distribution.",
       "ownTitle": "Ajouter une image de {name}",
       "pickOne": "Choisissez-en une. Si aucune ne convient, changez les mots et créez-en d'autres.",
       "pickedNote": "Choisie. Chaque plan avec {name} utilise cette image.",
@@ -3985,7 +3985,7 @@
       "timeMeasured": "Environ {time} pour {count} images, mesuré sur ce film",
       "timeUnknown": "{count} images ; aucune durée connue pour ce modèle",
       "unpickTitle": "Cliquez à nouveau pour annuler le choix",
-      "wordsFirst": "Décrivez d'abord le style, ou laissez l'auteur le faire.",
+      "wordsFirst": "Décrivez d'abord le style, ou laissez le scénariste le faire.",
       "wordsLabel": "Le style en mots",
       "wordsPlaceholder": "Matières, lumière, couleurs, pellicule, époque.",
       "write": "L'écrire à partir du brief",
@@ -3994,7 +3994,7 @@
       "inUse": "Dans le film",
       "openLarge": "Ouvrir {name} en grand",
       "dropHint": "Déposez ou collez une image ici pour l'ajouter comme la vôtre.",
-      "noWriterLoaded": "Aucun modèle de chat n'est chargé. Chargez-en un sous Rédacteur dans Vue d'ensemble, ou dans Discussion, et le rédacteur pourra écrire."
+      "noWriterLoaded": "Aucun modèle de discussion n'est chargé. Chargez-en un sous Scénariste dans Vue d'ensemble, ou dans Discussion, et le scénariste pourra écrire."
     },
     "shots": {
       "shotN": "Plan {n}",
@@ -4051,7 +4051,7 @@
       "needBrief": "Écrivez d’abord quelques mots sur le film dans la Vue d’ensemble.",
       "writingShots": "Écriture des plans…",
       "add": "Ajouter un plan",
-      "kept": "L’auteur a écrit {n, plural, one {# plan} other {# plans}} pour ce film.",
+      "kept": "Le scénariste a écrit {n, plural, one {# plan} other {# plans}} pour ce film.",
       "keptUse": "Les utiliser",
       "keptDrop": "Abandonner",
       "landedRedo": "Nouveaux plans : {n, plural, one {# plan} other {# plans}}, {seconds} s. Modifiez-les à votre guise ; Annuler ramène les anciens.",
@@ -4063,15 +4063,15 @@
       "addByHand": "Ajouter un plan à la main",
       "toOverview": "Aller à la Vue d'ensemble",
       "redo": "Réécrire tous les plans",
-      "noWriterLoaded": "Aucun modèle de chat n'est chargé. Chargez-en un en haut de cette étape et le scénariste pourra écrire.",
-      "noWriterInstalled": "Aucun modèle de chat n'est installé. Obtenez-en un dans Discussion > Modèles et le scénariste pourra écrire.",
+      "noWriterLoaded": "Aucun modèle de discussion n'est chargé. Chargez-en un en haut de cette étape et le scénariste pourra écrire.",
+      "noWriterInstalled": "Aucun modèle de discussion n'est installé. Obtenez-en un dans Discussion > Modèles et le scénariste pourra écrire.",
       "fromShot": "Suite du plan {n}",
       "uncast": "{names} {count, plural, one {est nommé dans {n, plural, one {# plan} other {# plans}} et n’est pas dans la distribution} other {sont nommés dans {n, plural, one {# plan} other {# plans}} et ne sont pas dans la distribution}}, un visage peut donc changer d’un plan à l’autre.",
       "uncastAdd": "{count, plural, one {Ajouter {names} à la distribution} other {Les ajouter à la distribution}}",
       "clipMade": "clip {n} s",
       "whyBrief": "Écrivez d'abord le brief dans la Vue d'ensemble",
       "whyLead": "« Faire le reste » est en cours",
-      "whyWriter": "Nécessite un modèle de chat",
+      "whyWriter": "Nécessite un modèle de discussion",
       "redoAsk": "Réécrire tous les plans ?",
       "redoLoses": "Ce qui a été créé pour les plans actuels quitte le film avec eux : {pictures, plural, =0 {aucune image} one {# image} other {# images}} et {clips, plural, =0 {aucun clip} one {# clip} other {# clips}}. Annuler ramène tout.",
       "nowLocked": "Le plan {n} est verrouillé.",
@@ -4168,14 +4168,14 @@
         "clipSoundOnly": "Son des clips uniquement",
         "music": "Musique",
         "effects": "Effets",
-        "writer": "Rédacteur",
-        "writerAny": "Le modèle de chat chargé",
+        "writer": "Scénariste",
+        "writerAny": "Le modèle de discussion chargé",
         "automaticNamed": "Automatique ({name})",
         "automaticNone": "Automatique (aucun installé pour l’instant)",
         "title": "Modèles",
         "subtitle": "Un seul endroit pour chaque modèle du film.",
-        "writerLoaded": "Le modèle de chat chargé ({name})",
-        "writerNone": "Le modèle de chat chargé (aucun chargé)",
+        "writerLoaded": "Le modèle de discussion chargé ({name})",
+        "writerNone": "Le modèle de discussion chargé (aucun chargé)",
         "writerNote": "Écrit quand vous le demandez : le brief, le style, la distribution, les plans, la musique.",
         "loading": "Chargement…",
         "load": "Charger {model}",
@@ -4238,8 +4238,8 @@
         "briefPlaceholder": "De quoi parle le film, l’ambiance voulue, qui y figure et comment il se termine.",
         "writing": "Rédaction… {seconds} s",
         "tidy": "Le mettre au propre",
-        "tidyNote": "Le rédacteur ne change le brief que si vous choisissez Utiliser ceci.",
-        "suggests": "Le rédacteur propose",
+        "tidyNote": "Le scénariste ne change le brief que si vous choisissez Utiliser ceci.",
+        "suggests": "Le scénariste propose",
         "fromChat": "Depuis votre chat Studio",
         "useThis": "Utiliser ceci",
         "keepMine": "Garder le mien",
@@ -4484,24 +4484,24 @@
       "nothingLeft": "Toutes les étapes avant l’export sont faites.",
       "leadAtWork": "« Faire le reste » travaille sur ce film.",
       "title": "Fait les étapes pas encore faites, dans l’ordre, et prend la première image de chacune. S’arrête avant l’export.",
-      "writerPick": "Choix de l’auteur",
-      "writerPickTitle": "Choisi par « Fais le reste pour moi ». Choisissez-en un autre pour le changer.",
-      "writerChipTitle": "Le modèle de chat, qui sert d’auteur quand vous le demandez.",
-      "writerChip": "Auteur : {model}",
-      "noWriter": "Pas d’auteur",
+      "writerPick": "Choix du scénariste",
+      "writerPickTitle": "Choisi par « Faire le reste pour moi ». Choisissez-en un autre pour le changer.",
+      "writerChipTitle": "Le modèle de discussion, qui sert de scénariste quand vous le demandez.",
+      "writerChip": "Scénariste : {model}",
+      "noWriter": "Pas de scénariste",
       "dialog": {
         "none": "aucun",
-        "writer": "Auteur",
+        "writer": "Scénariste",
         "picturesModel": "Images",
         "clipsModel": "Clips",
         "musicModel": "Musique",
         "pick": "{n, plural, one {prend la première image faite} other {prend la première image de chacun des #}}",
         "make": "{n, plural, one {fait 1 image et la prend} other {fait 1 image de chacun des # et la prend}}",
-        "describeStyle": "l’auteur décrit le style, puis 1 image est faite et prise",
-        "writeCast": "l’auteur propose la distribution à partir du brief, puis 1 image de chacun est faite et prise",
-        "finishShots": "l’auteur termine les plans",
-        "writeShots": "l’auteur écrit les plans pour remplir {time}",
-        "writeShotsPlain": "l’auteur écrit les plans",
+        "describeStyle": "le scénariste décrit le style, puis 1 image est faite et prise",
+        "writeCast": "le scénariste propose la distribution à partir du brief, puis 1 image de chacun est faite et prise",
+        "finishShots": "le scénariste termine les plans",
+        "writeShots": "le scénariste écrit les plans pour remplir {time}",
+        "writeShotsPlain": "le scénariste écrit les plans",
         "picturesEach": "1 image pour chaque plan",
         "picturesWork": "{n, plural, one {# image} other {# images}}, une par plan",
         "clipsEach": "1 clip pour chaque plan, à sa taille de clip",
@@ -4512,9 +4512,9 @@
         "unknown": "durée inconnue",
         "measured": "environ {time}, mesuré",
         "estimated": "environ {time}, estimé",
-        "noWriter": "Aucun modèle de chat n’est installé. L’auteur en a besoin.",
-        "getWriter": "Obtenir un modèle de chat",
-        "writerNotLoaded": "L’auteur n’est pas chargé.",
+        "noWriter": "Aucun modèle de discussion n’est installé. Le scénariste en a besoin.",
+        "getWriter": "Obtenir un modèle de discussion",
+        "writerNotLoaded": "Le scénariste n’est pas chargé.",
         "load": "Charger {model}",
         "noPictures": "Aucun modèle d’image n’est installé.",
         "getPictures": "Obtenir un modèle d’image",
@@ -4524,7 +4524,7 @@
         "total": "Le tout",
         "totalPlus": "environ {time}, plus l’écriture",
         "totalAbout": "environ {time}",
-        "grant": "{hours, plural, one {Les rendus sont approuvés pour # heure au plus.} other {Les rendus sont approuvés pour # heures au plus.}} Il prend la première image de chacun, la marque Choix de l’auteur et s’arrête avant l’export. Vous pouvez l’arrêter à tout moment.",
+        "grant": "{hours, plural, one {Les rendus sont approuvés pour # heure au plus.} other {Les rendus sont approuvés pour # heures au plus.}} Il prend la première image de chacun, la marque Choix du scénariste et s’arrête avant l’export. Vous pouvez l’arrêter à tout moment.",
         "start": "Démarrer",
         "linesSilent": "{n, plural, one {# réplique reste muette} other {# répliques restent muettes}} : aucune voix n'est prête",
         "linesWork": "{n, plural, one {dit # réplique} other {dit # répliques}}, chacune avec la voix de son personnage",
@@ -4748,7 +4748,7 @@
       "editReference": "modifier la distribution",
       "editShot": "modifier un plan",
       "extendShot": "prolonger un plan",
-      "importTake": "importer des images",
+      "importTake": "importer une séquence",
       "lock": "verrouiller ou déverrouiller un plan",
       "pickTake": "choisir une prise",
       "removeAudio": "retirer un son",

@@ -481,7 +481,7 @@ test("no video model installed: Make is held and says why (FU-474)", async ({ pa
   await openProjectTab(page, "Overview");
   // The shot has a still, so its Clips step asks for the clip.
   await stage(page, "Clips").click();
-  await expect(rail(page)).toContainText("Make a clip for 1 shot and pick one for each.");
+  await expect(rail(page)).toContainText("Make a clip for 1 shot and pick it.");
   await expect(rail(page).getByRole("button", { name: "Make the clips" })).toHaveCount(0);
   await expect(make).toBeDisabled();
 });

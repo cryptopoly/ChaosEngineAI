@@ -2227,7 +2227,7 @@
         "load": "Laden",
         "loading": "Wird geladen …",
         "noVision": "· liest deine Bilder als Worte und Farben",
-        "noneBody": "Der Autor ist ein Chatmodell: Er schreibt die Shots, wenn du ihn bittest. Lade eines, um zu beginnen; nichts wird gerendert, bevor du es sagst.",
+        "noneBody": "Der Autor ist ein Chat-Modell: Er schreibt die Shots, wenn du ihn bittest. Lade eines, um zu beginnen; nichts wird gerendert, bevor du es sagst.",
         "noneInstalled": "Noch kein Chat-Modell installiert. Lade eins unter Chat > Modelle herunter und komm dann zurück.",
         "noneTitle": "Kein Chat-Modell geladen.",
         "pickLabel": "Zu ladendes Chat-Modell",
@@ -2712,7 +2712,7 @@
       "anchorTo": "Verankert an",
       "duck": "Unter Stimme absenken",
       "duckTitle": "Senkt diesen Clip ab, solange jemand spricht (Sidechain-Kompression).",
-      "empty": "Wähle auf der Timeline einen Clip, um seinen Ton zu bearbeiten.",
+      "empty": "Wähle in der Zeitleiste einen Clip, um seinen Ton zu bearbeiten.",
       "fadeIn": "Einblenden",
       "fadeOut": "Ausblenden",
       "gain": "Pegel",
@@ -2747,9 +2747,9 @@
       "stale": "Veraltet. Rendere erneut, um deine letzten Änderungen zu hören."
     },
     "relinkFor": "Datei für {name} suchen",
-    "ruler": "Timeline-Lineal. Klicken, um die Abspielposition zu verschieben.",
+    "ruler": "Lineal der Zeitleiste. Klicken, um die Abspielposition zu verschieben.",
     "subtitle": "{seconds} s · {aspect} · Vorschau {width} × {height}",
-    "timeline": "Timeline",
+    "timeline": "Zeitleiste",
     "transitionsNote": "Übergänge verkürzen den Film um ihre Länge; das Lineal zeigt die tatsächliche Gesamtdauer.",
     "transport": {
       "keys": "Leertaste oder K: Wiedergabe / Pause. J und L: 5 s zurück / vor. Links und Rechts: 1 s (Umschalt 10 s, Alt ein Bild). Pos1 / Ende. + und -: zoomen.",
@@ -3578,7 +3578,7 @@
     "byHand": "Oder von Hand beginnen:",
     "blank": "Leer oder Vorlage",
     "musicVideo": "Musikvideo",
-    "betaNote": "Beta: „Mach den Rest für mich“ ist neu. Es kann hängen bleiben; dein Film ist immer gespeichert und jeder Schritt funktioniert von Hand.",
+    "betaNote": "Beta: „Den Rest für mich erledigen“ ist neu. Es kann hängen bleiben; dein Film ist immer gespeichert und jeder Schritt funktioniert von Hand.",
     "read": {
       "noLength": "keine Länge genannt",
       "minutes": "etwa {n} min",
@@ -3790,73 +3790,73 @@
     },
     "line": {
       "overview": {
-        "done": null,
-        "noBrief": null,
-        "todo": null
+        "done": "Der Film ist eingerichtet.",
+        "noBrief": "Der Film ist eingerichtet, aber noch ohne Briefing. Beschreibe, worum es im Film geht.",
+        "todo": "Lege fest, was für ein Film es wird, wie lang und wie groß er sein soll und welche Modelle ihn erstellen."
       },
       "song": {
-        "done": null,
-        "todo": null
+        "done": "Der Song ist angehängt.",
+        "todo": "Füge den Song hinzu, auf den dieser Film geschnitten wird."
       },
       "style": {
-        "done": null,
-        "skipped": null,
-        "pickOne": null,
-        "todo": null
+        "done": "Der Stil des Films ist gewählt.",
+        "skipped": "Kein Stilbild: Die Shots folgen den Worten.",
+        "pickOne": "Wähle das Bild, dem der ganze Film folgt.",
+        "todo": "Erstelle Stilbilder und wähle das, dem der ganze Film folgt (optional)."
       },
       "cast": {
-        "none": null,
-        "todo": null,
-        "done": null,
-        "left": null
+        "none": "Dieser Film hat keine Figuren.",
+        "todo": "Füge die Figuren hinzu und wähle für jede ein Bild (optional).",
+        "done": "Jede Figur hat ein Bild.",
+        "left": "{n, plural, one {Erstelle Bilder für # Figur und wähle eins.} other {Erstelle Bilder für # Figuren und wähle für jede eins.}}"
       },
       "shots": {
-        "cut": null,
-        "write": null,
-        "blank": null,
-        "length": null,
-        "done": null
+        "cut": "Schneide den Song in Shots.",
+        "write": "Schreibe die Shots.",
+        "blank": "{n, plural, one {# Shot hat} other {# Shots haben}} noch keinen Text.",
+        "length": "Die Shots ergeben zusammen {total}; der Film soll {target} dauern.",
+        "done": "Die Shots sind geschrieben."
       },
-      "shotsFirst": null,
+      "shotsFirst": "Schreibe zuerst die Shots.",
       "pictures": {
-        "making": null,
-        "paused": null,
-        "done": null,
-        "noneNeeded": null,
-        "failed": null,
-        "left": null
+        "making": "Die Bilder werden erstellt.",
+        "paused": "Das Erstellen der Bilder ist pausiert.",
+        "done": "Jeder Shot hat ein Bild.",
+        "noneNeeded": "Kein Shot braucht ein eigenes Bild.",
+        "failed": "{n, plural, one {# Bild wurde} other {# Bilder wurden}} nicht erstellt.",
+        "left": "{n, plural, one {Erstelle Bilder für # Shot und wähle eins.} other {Erstelle Bilder für # Shots und wähle für jeden eins.}}"
       },
       "clips": {
-        "making": null,
-        "paused": null,
-        "failed": null,
-        "left": null,
-        "stale": null,
-        "done": null
+        "making": "Die Clips werden erstellt.",
+        "paused": "Das Erstellen der Clips ist pausiert.",
+        "failed": "{n, plural, one {# Clip wurde} other {# Clips wurden}} nicht erstellt.",
+        "left": "{n, plural, one {Erstelle Clips für # Shot und wähle einen.} other {Erstelle Clips für # Shots und wähle für jeden einen.}}",
+        "stale": "{n, plural, one {# Shot wurde nach dem Erstellen geändert.} other {# Shots wurden nach dem Erstellen geändert.}}",
+        "done": "Jeder Shot hat einen Clip."
       },
       "lipsync": {
-        "noSong": null,
-        "todo": null,
-        "done": null,
-        "failed": null,
-        "waiting": null,
-        "gaps": null
+        "noSong": "Hänge einen Song an, um seinen Gesang lippensynchron umzusetzen.",
+        "todo": "Lippensynchronisation für den Gesang (optional): Weise jedem Shot seinen Gesang zu.",
+        "done": "Lippensynchrone Shots: {synced} von {total}.",
+        "failed": "Lippensynchrone Shots: {synced} von {total}. {n, plural, one {# Clip wurde} other {# Clips wurden}} nicht erstellt.",
+        "waiting": "Lippensynchrone Shots: {synced} von {total}. {n, plural, one {# Clip muss} other {# Clips müssen}} noch erstellt werden.",
+        "gaps": "Lippensynchrone Shots: {synced} von {total}. {n, plural, one {# Shot lässt} other {# Shots lassen}} sich korrigieren."
       },
       "timeline": {
-        "song": null,
-        "music": null,
-        "noMusic": null,
-        "score": null,
-        "sound": null,
-        "todo": null,
-        "loud": null
+        "song": "Im Film läuft der Song.",
+        "music": "Die Musik ist drin.",
+        "noMusic": "Dieser Film hat keine Musik.",
+        "score": "Der Film braucht noch seine Filmmusik: etwa {seconds} s Musik unter allen Shots.",
+        "sound": "Der Ton ist drin.",
+        "todo": "Füge Musik, Stimme oder Effekte hinzu (optional).",
+        "loud": "{n, plural, one {# Shot spielt seinen} other {# Shots spielen ihren}} eigenen Ton über dem Song."
       },
       "export": {
-        "stops": null,
-        "part": null,
-        "done": null,
-        "worth": null,
-        "todo": null
+        "stops": "{n, plural, one {# Punkt hält} other {# Punkte halten}} den Export auf.",
+        "part": "Der Film wurde ohne {n, plural, one {# Shot exportiert, der keinen Clip hatte.} other {# Shots exportiert, die keinen Clip hatten.}}",
+        "done": "Der Film ist exportiert.",
+        "worth": "{n, plural, one {# Punkt ist} other {# Punkte sind}} vor dem Export einen Blick wert.",
+        "todo": "Nichts hält den Export auf. Exportiere den Film."
       }
     }
   },
@@ -3867,7 +3867,7 @@
       "clips": "Clips",
       "timeline": "Zeitleiste"
     },
-    "doTheRest": "Mach den Rest für mich",
+    "doTheRest": "Den Rest für mich erledigen",
     "line": {
       "position": "Schritt {n} von {count}",
       "back": "Zurück: {step}",
@@ -3994,7 +3994,7 @@
       "inUse": "Im Film",
       "openLarge": "{name} groß öffnen",
       "dropHint": "Lege ein Bild hier ab oder füge es ein, um es als eigenes hinzuzufügen.",
-      "noWriterLoaded": "Es ist kein Chatmodell geladen. Lade eines unter Autor in der Übersicht oder im Chat, dann kann der Autor schreiben."
+      "noWriterLoaded": "Es ist kein Chat-Modell geladen. Lade eines unter Autor in der Übersicht oder im Chat, dann kann der Autor schreiben."
     },
     "shots": {
       "shotN": "Shot {n}",
@@ -4063,8 +4063,8 @@
       "addByHand": "Shot von Hand hinzufügen",
       "toOverview": "Zur Übersicht",
       "redo": "Alle Shots neu schreiben",
-      "noWriterLoaded": "Es ist kein Chatmodell geladen. Lade oben in diesem Schritt eines, dann kann der Autor schreiben.",
-      "noWriterInstalled": "Es ist kein Chatmodell installiert. Hol dir eines unter Chat > Modelle, dann kann der Autor schreiben.",
+      "noWriterLoaded": "Es ist kein Chat-Modell geladen. Lade oben in diesem Schritt eines, dann kann der Autor schreiben.",
+      "noWriterInstalled": "Es ist kein Chat-Modell installiert. Hol dir eines unter Chat > Modelle, dann kann der Autor schreiben.",
       "fromShot": "Aus Shot {n}",
       "uncast": "{names} {count, plural, one {wird in {n, plural, one {# Shot} other {# Shots}} genannt und ist nicht in der Besetzung} other {werden in {n, plural, one {# Shot} other {# Shots}} genannt und sind nicht in der Besetzung}}, daher kann sich ein Gesicht von Shot zu Shot ändern.",
       "uncastAdd": "{count, plural, one {{names} zur Besetzung hinzufügen} other {Zur Besetzung hinzufügen}}",
@@ -4169,13 +4169,13 @@
         "music": "Musik",
         "effects": "Effekte",
         "writer": "Autor",
-        "writerAny": "Das geladene Chatmodell",
+        "writerAny": "Das geladene Chat-Modell",
         "automaticNamed": "Automatisch ({name})",
         "automaticNone": "Automatisch (noch keins installiert)",
         "title": "Modelle",
         "subtitle": "Ein Ort für jedes Modell, das der Film nutzt.",
-        "writerLoaded": "Das geladene Chatmodell ({name})",
-        "writerNone": "Das geladene Chatmodell (keins geladen)",
+        "writerLoaded": "Das geladene Chat-Modell ({name})",
+        "writerNone": "Das geladene Chat-Modell (keins geladen)",
         "writerNote": "Schreibt, wenn du fragst: das Briefing, den Stil, die Besetzung, die Shots, die Musik.",
         "loading": "Wird geladen…",
         "load": "{model} laden",
@@ -4485,7 +4485,7 @@
       "leadAtWork": "„Den Rest erledigen“ arbeitet gerade an diesem Film.",
       "title": "Erledigt die noch offenen Schritte der Reihe nach und nimmt jeweils das erste Bild. Hält vor dem Export an.",
       "writerPick": "Wahl des Autors",
-      "writerPickTitle": "Gewählt von „Mach den Rest für mich“. Wähle ein anderes, um es zu ändern.",
+      "writerPickTitle": "Gewählt von „Den Rest für mich erledigen“. Wähle ein anderes, um es zu ändern.",
       "writerChipTitle": "Das Chat-Modell, das als Autor arbeitet, wenn du darum bittest.",
       "writerChip": "Autor: {model}",
       "noWriter": "Kein Autor",

@@ -89,11 +89,11 @@
     "unload": "卸載",
     "startCall": "透過語音與模型對話",
     "call": "通話",
-    "callNeedsModel": "載入聊天模型後即可開始語音通話",
+    "callNeedsModel": "載入對話模型後即可開始語音通話",
     "callNeeds": "需要：",
     "callReady": "就緒",
     "callMissing": "缺少",
-    "callNeedModel": "已載入的聊天模型",
+    "callNeedModel": "已載入的對話模型",
     "callNeedDictation": "語音輸入",
     "callNeedTurns": "輪次偵測",
     "callNeedVoice": "語音",
@@ -326,7 +326,7 @@
       "titleForSlot": "選擇 {slot}",
       "confirm": "使用模型",
       "confirmForSlot": "用於 {slot}",
-      "pickNote": "現在不會載入任何內容。挑戰一次只載入一個模型，並會先卸載你的聊天模型，所以每個模型只與仍在載入的內容共用記憶體：圖像、影片和音訊模型以及其他應用程式。"
+      "pickNote": "現在不會載入任何內容。挑戰一次只載入一個模型，並會先卸載你的對話模型，所以每個模型只與仍在載入的內容共用記憶體：圖像、影片和音訊模型以及其他應用程式。"
     },
     "promptLibrary": {
       "tabs": {
@@ -633,7 +633,7 @@
     "pickerTitle": "選擇模型",
     "useForSlot": "用於 {slot}",
     "useModel": "使用模型",
-    "pickNote": "現在不會載入任何內容。比較一次只載入一個模型，並會先卸載你的聊天模型，所以每個模型只與仍在載入的內容共用記憶體：圖像、影片和音訊模型以及其他應用程式。",
+    "pickNote": "現在不會載入任何內容。比較一次只載入一個模型，並會先卸載你的對話模型，所以每個模型只與仍在載入的內容共用記憶體：圖像、影片和音訊模型以及其他應用程式。",
     "promptLabel": "要比較的提示詞",
     "pickModelHint": "請在上方選擇模型。",
     "noCachePreview": "此模型沒有可用的快取預覽。",
@@ -694,7 +694,7 @@
   },
   "emptyBanner": {
     "welcomeTitle": "歡迎使用 ChaosEngineAI 對話",
-    "welcomeBody": "請先在「對話 > 模型」中選擇一個聊天模型。首次使用建議選擇較小的模型（1 到 2 GB），下載只需一兩分鐘，任何筆記型電腦都能執行。",
+    "welcomeBody": "請先在「對話 > 模型」中選擇一個對話模型。首次使用建議選擇較小的模型（1 到 2 GB），下載只需一兩分鐘，任何筆記型電腦都能執行。",
     "browseDiscover": "瀏覽模型",
     "noModelLoaded": "需要先載入模型才能聊天。請從模型庫中選擇一個，將它載入記憶體。",
     "getStartedAriaLabel": "開始使用對話",
@@ -833,7 +833,7 @@
     "fix": "安裝缺少的項目",
     "noRuntime": "對話中的語音需要語音執行階段。請從 語音 > 模型 安裝一次。",
     "sameAsChat": "(與對話相同)",
-    "title": "對話中的語音:哪個聲音朗讀、通話和語音輸入",
+    "title": "對話中的語音：由哪個語音負責朗讀、通話和語音輸入",
     "noFallback": "未設定",
     "changeFor": "變更{use}",
     "openStudio": "開啟語音工作室",

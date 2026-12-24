@@ -3814,7 +3814,7 @@
         "cut": "Cut the song into shots.",
         "write": "Write the shots.",
         "blank": "{n, plural, one {# shot has} other {# shots have}} no words yet.",
-        "length": "The shots run {total} of the film's {target}.",
+        "length": "The shots add up to {total}; the film is set to {target}.",
         "done": "The shots are written."
       },
       "shotsFirst": "Write the shots first.",
@@ -3824,23 +3824,23 @@
         "done": "Every shot has a picture.",
         "noneNeeded": "No shot needs a picture of its own.",
         "failed": "{n, plural, one {# picture} other {# pictures}} did not render.",
-        "left": "Make a picture for {n, plural, one {# shot} other {# shots}} and pick one for each."
+        "left": "Make a picture for {n, plural, one {# shot and pick it.} other {# shots and pick one for each.}}"
       },
       "clips": {
         "making": "The clips are being made.",
         "paused": "Making the clips is paused.",
         "failed": "{n, plural, one {# clip} other {# clips}} did not render.",
-        "left": "Make a clip for {n, plural, one {# shot} other {# shots}} and pick one for each.",
-        "stale": "{n, plural, one {# shot changed since it was made.} other {# shots changed since they were made.}}",
+        "left": "Make a clip for {n, plural, one {# shot and pick it.} other {# shots and pick one for each.}}",
+        "stale": "{n, plural, one {# shot changed since its clip was made.} other {# shots changed since their clips were made.}}",
         "done": "Every shot has a clip."
       },
       "lipsync": {
         "noSong": "Attach a song to lip-sync its singing.",
         "todo": "Lip-sync the singing (optional): give each shot its vocal.",
-        "done": "{synced} of {total} shots are lip-synced.",
-        "failed": "{synced} of {total} shots are lip-synced. {n, plural, one {# clip} other {# clips}} did not render.",
-        "waiting": "{synced} of {total} shots are lip-synced. {n, plural, one {# clip} other {# clips}} to make.",
-        "gaps": "{synced} of {total} shots are lip-synced. {n, plural, one {# shot} other {# shots}} can be fixed."
+        "done": "{synced} of {total} shots lip-synced.",
+        "failed": "{synced} of {total} shots lip-synced. {n, plural, one {# clip} other {# clips}} did not render.",
+        "waiting": "{synced} of {total} shots lip-synced. {n, plural, one {# clip} other {# clips}} to make.",
+        "gaps": "{synced} of {total} shots lip-synced. {n, plural, one {# shot} other {# shots}} can be fixed."
       },
       "timeline": {
         "song": "The film plays the song.",

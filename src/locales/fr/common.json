@@ -56,7 +56,7 @@
     "musicModels": "Trouver, télécharger et gérer les modèles de musique et de sons",
     "musicStudio": "Créer des morceaux et des effets sonores",
     "musicLibrary": "Les morceaux et sons que vous avez créés",
-    "projects": "Films réalisés étape par étape, ou avec « Fais le reste pour moi »",
+    "projects": "Films réalisés étape par étape, ou avec « Faire le reste pour moi »",
     "videoUpscale": "Rendre une vidéo plus nette et plus grande"
   },
   "tabShortLabels": {
@@ -1329,7 +1329,7 @@
     "reinstall": "Réinstaller",
     "install": "Installer vLLM",
     "title": "vLLM (NVIDIA)",
-    "description": "Exécute des modèles de chat safetensors, avec des brouillons DFlash quand il en existe. Il s’installe dans son propre environnement avec son propre PyTorch, donc il ne modifie jamais le runtime GPU utilisé pour les images et la vidéo. TriAttention ne fonctionne pas avec lui.",
+    "description": "Exécute des modèles de discussion safetensors, avec des brouillons DFlash quand il en existe. Il s’installe dans son propre environnement avec son propre PyTorch, donc il ne modifie jamais le runtime GPU utilisé pour les images et la vidéo. TriAttention ne fonctionne pas avec lui.",
     "installed": "vLLM {version} est installé dans {path}.",
     "notInstalled": "Non installé. vLLM {version} ira dans {path} ; le téléchargement fait plusieurs Go.",
     "sharedUnused": "Un ancien vLLM {version} se trouve encore dans le dossier de paquets partagé {path}. L’app ne l’utilise plus et n’a rien supprimé. Il a pu remplacer le PyTorch du runtime GPU : cliquez sur Réinstaller le runtime GPU dans Préférences > Diagnostic pour remettre la version testée. Pour libérer l’espace, supprimez le dossier vllm et son dossier vllm-*.dist-info.",
@@ -1446,21 +1446,21 @@
     "files": "Afficher dans Fichiers"
   },
   "llamaCuda": {
-    "description": "Exécute les modèles de chat GGUF avec CUDA {cuda} (llama.cpp {tag}) au lieu de la version Vulkan fournie : les prompts sont lus plus vite, les réponses vont à peu près à la même vitesse. Le téléchargement inclut le runtime CUDA.",
+    "description": "Exécute les modèles de discussion GGUF avec CUDA {cuda} (llama.cpp {tag}) au lieu de la version Vulkan fournie : les prompts sont lus plus vite, les réponses vont à peu près à la même vitesse. Le téléchargement inclut le runtime CUDA.",
     "driverTooOld": "Le pilote NVIDIA est trop ancien pour le llama-server CUDA. Mettez à jour le pilote, puis réinstallez.",
-    "inUse": "En service : les modèles de chat GGUF tournent avec CUDA.",
+    "inUse": "En service : les modèles de discussion GGUF tournent avec CUDA.",
     "install": "Installer",
     "installedNoDevice": "Installé, mais aucun appareil CUDA n'a été trouvé. Vérifiez le pilote NVIDIA (nvidia-smi).",
-    "notInstalled": "Non installée. Les modèles de chat GGUF tournent avec la version Vulkan fournie, qui utilise aussi le GPU.",
-    "notice": "Les modèles de chat tournent avec la version Vulkan. Sur cette carte NVIDIA, la version CUDA lit les prompts plus vite ; les réponses vont à la même vitesse.",
+    "notInstalled": "Non installée. Les modèles de discussion GGUF tournent avec la version Vulkan fournie, qui utilise aussi le GPU.",
+    "notice": "Les modèles de discussion tournent avec la version Vulkan. Sur cette carte NVIDIA, la version CUDA lit les prompts plus vite ; les réponses vont à la même vitesse.",
     "noticeDone": "Version CUDA installée. Le prochain modèle que vous chargez l'utilisera.",
     "noticeHide": "Masquer",
     "noticeInstall": "Installer la version CUDA",
     "noticeInstalling": "Installation de la version CUDA...",
-    "noticeOutdated": "Votre build CUDA ({old}) est plus ancien que ce dont cette version de l’app a besoin ({tag}). Les modèles de chat tournent avec le build Vulkan jusqu’à la mise à jour.",
+    "noticeOutdated": "Votre build CUDA ({old}) est plus ancien que ce dont cette version de l’app a besoin ({tag}). Les modèles de discussion tournent avec le build Vulkan jusqu’à la mise à jour.",
     "noticeUpdate": "Mettre à jour le build CUDA",
     "reinstall": "Réinstaller",
-    "title": "Version CUDA pour les modèles de chat (NVIDIA)"
+    "title": "Version CUDA pour les modèles de discussion (NVIDIA)"
   },
   "sdcpp": {
     "buildYourself": "Si vous avez le code source de l'application, {script} compile stable-diffusion.cpp.",
@@ -1572,7 +1572,7 @@
     "overFree": "Plus que la mémoire libre actuellement. Le lancement est possible, mais d'autres applications seront sorties de la RAM et le système pourra utiliser le swap. Fermer d'abord des applications aide.",
     "overFreeCard": "Plus que ce que la carte a de libre maintenant. Avec « Tenir en mémoire » activé, il démarre quand même, avec une partie du modèle dans la RAM système ou un contexte plus court, et répond plus lentement. Décharger les modèles d'image, de vidéo ou d'audio, ou fermer les apps qui utilisent le GPU, aide.",
     "inSystemRam": "{value} Go de plus restent en mémoire système.",
-    "reclaim": "Libre inclut les {value} Go que le modèle de chat chargé libère au chargement de celui-ci.",
+    "reclaim": "Libre inclut les {value} Go que le modèle de discussion chargé libère au chargement de celui-ci.",
     "embeddingsInRam": "{value} Go d’embeddings restent en RAM système (llama.cpp les garde toujours sur le CPU).",
     "expertsInRam": "{value} Go d’experts attendent en RAM système."
   },
@@ -1635,13 +1635,13 @@
       "shortLabel": "Attention rapide (DiT)"
     },
     "dflash-mlx": {
-      "speedupClaim": "≈1,5-2× plus de tokens/s sur les modèles de chat Qwen3.x et DeepSeek",
+      "speedupClaim": "≈1,5-2× plus de tokens/s sur les modèles de discussion Qwen3.x et DeepSeek",
       "appliesTo": "Apple Silicon : tout LLM avec un modèle brouillon enregistré",
       "sizeOnDiskLabel": "~80 Mo",
       "shortLabel": "Décodage spéculatif"
     },
     "dflash-cuda": {
-      "speedupClaim": "≈1,5-2× plus de tokens/s sur les modèles de chat Qwen3.x et DeepSeek",
+      "speedupClaim": "≈1,5-2× plus de tokens/s sur les modèles de discussion Qwen3.x et DeepSeek",
       "appliesTo": "CUDA : tout LLM avec un modèle brouillon enregistré",
       "sizeOnDiskLabel": "~9 Go (vLLM 0.28+ ; dans WSL2 sous Windows)",
       "shortLabel": "Décodage spéculatif"

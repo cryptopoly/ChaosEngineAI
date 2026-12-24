@@ -44,8 +44,8 @@
     "captured": "{timestamp}에 수집",
     "logTail": "백엔드 로그 끝부분({count, plural, other {#줄}})",
     "pipOutput": "pip 출력",
-    "restart": "백엔드 재시작",
-    "restarting": "재시작 중...",
+    "restart": "백엔드 다시 시작",
+    "restarting": "다시 시작 중...",
     "sections": {
       "os": "OS",
       "hardware": "하드웨어",
@@ -99,7 +99,7 @@
       "hint": "Mac에서 LTX-2 동영상이 시작되지 않거나 mlx-video 설치가 중간에 멈췄을 때 사용하세요.",
       "install": "mlx-video 설치 / 재설치",
       "installing": "mlx-video 설치 중...",
-      "installed": "mlx-video가 설치되었습니다. 적용하려면 백엔드를 재시작하세요.",
+      "installed": "mlx-video가 설치되었습니다. 적용하려면 백엔드를 다시 시작하세요.",
       "failed": "설치에 실패했습니다. 아래 pip 출력을 확인하세요.",
       "confirm": "Blaizzy/mlx-video git 소스에서 mlx-video를 다시 설치할까요? GitHub에서 패키지를 새로 받아 오며(오래된 설치나 PyPI 패키지에 가려진 설치를 대체합니다) 1-2분이 걸립니다. Apple Silicon에서 LTX-2 네이티브 생성을 사용하려는 경우나, 설치 실패로 패키지가 일부만 설치된 경우에 사용하세요."
     },
@@ -107,7 +107,7 @@
       "hint": "CUDA torch를 extras 디렉터리에 다시 설치합니다. Windows/Linux에서 NVIDIA GPU가 감지되었는데 torch가 CPU 전용으로 가져와지는 경우나, 이전 설치가 extras에 오래되었거나 서로 맞지 않는 torch 파일을 남긴 경우에 사용하세요. 메인 페이지의 배너에서도 같은 작업을 할 수 있지만 배너는 닫을 수 있습니다. 이 버튼은 항상 사용할 수 있습니다.",
       "install": "CUDA torch 설치 / 재설치",
       "installing": "CUDA torch 설치 중...",
-      "installedFrom": "{index}에서 설치했습니다. 적용하려면 백엔드를 재시작하세요.",
+      "installedFrom": "{index}에서 설치했습니다. 적용하려면 백엔드를 다시 시작하세요.",
       "unknownIndex": "(알 수 없는 인덱스)",
       "noWheel": "Python {version}용 CUDA torch wheel이 없습니다. ChaosEngineAI를 지원되는 Python(3.13 권장)으로 실행해야 합니다.",
       "unknownPython": "(알 수 없음)",
@@ -115,13 +115,13 @@
       "confirm": "CUDA torch를 extras 디렉터리에 다시 설치할까요? 약 2 GB를 다운로드하고 1-5분이 걸리며, 현재 설치된 오래된 torch나 CPU 전용 torch를 대체합니다. GPU가 감지되었는데 torch가 계속 CPU로만 가져와질 때 사용하세요."
     },
     "reextract": {
-      "hint": "고급: 캐시된 임베디드 런타임을 삭제하고 다음 재시작 때 다시 추출합니다. 런타임 트리가 손상된 것으로 보일 때만 사용하세요(드문 경우이며, 보통 설치가 비정상 종료된 뒤에 발생합니다).",
+      "hint": "고급: 캐시된 임베디드 런타임을 삭제하고 다음 시작 때 다시 추출합니다. 런타임 트리가 손상된 것으로 보일 때만 사용하세요(드문 경우이며, 보통 설치가 비정상 종료된 뒤에 발생합니다).",
       "button": "런타임 다시 추출",
       "deleting": "삭제 중...",
-      "confirm": "캐시된 임베디드 런타임 추출본을 삭제할까요? 백엔드가 다음 재시작 때 처음부터 다시 추출합니다. 런타임 트리가 손상된 것으로 보일 때 사용하세요(드문 경우이며, 보통 설치가 비정상 종료된 뒤에 발생합니다).",
+      "confirm": "캐시된 임베디드 런타임 추출본을 삭제할까요? 백엔드가 다음 시작 때 처음부터 다시 추출합니다. 런타임 트리가 손상된 것으로 보일 때 사용하세요(드문 경우이며, 보통 설치가 비정상 종료된 뒤에 발생합니다).",
       "failed": "다시 추출하지 못했습니다: {error}",
-      "deleted": "{path}의 런타임 캐시를 삭제했습니다. '백엔드 재시작'을 클릭하면 다시 추출합니다.",
-      "nothing": "{path}에 삭제할 런타임 캐시가 없습니다. 다음 재시작 때 새로 추출합니다.",
+      "deleted": "{path}의 런타임 캐시를 삭제했습니다. '백엔드 다시 시작'을 클릭하면 다시 추출합니다.",
+      "nothing": "{path}에 삭제할 런타임 캐시가 없습니다. 다음 시작 때 새로 추출합니다.",
       "unknownPath": "(알 수 없는 경로)"
     },
     "details": "세부 정보",
@@ -136,7 +136,7 @@
       "button": "GPU 런타임 다시 설치",
       "installing": "GPU 런타임 설치 중...",
       "confirm": "GPU 런타임을 다시 설치할까요? 최대 약 {size} GB를 다운로드하고 {folder}의 패키지를 바꿉니다. 중간에 멈추면 다시 설치할 때까지 이미지와 클립을 만들지 못할 수 있습니다.",
-      "installed": "GPU 런타임을 설치했습니다. 사용하려면 백엔드 재시작을 클릭하세요."
+      "installed": "GPU 런타임을 설치했습니다. 사용하려면 ‘백엔드 다시 시작’을 클릭하세요."
     }
   }
 }

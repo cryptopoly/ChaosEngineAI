@@ -187,10 +187,10 @@ _FILM_BEFORE = re.compile(rf"(?<!{_L})(?:{_FILM_WORDS})\s+(?:(?:of|von|mit|de|н
 _ENDS_THERE = re.compile(
     rf"\s*(?:$|[.,;:!?)]|(?:for|about|with|für|über|mit|pour|sur|avec|para|sobre|con|com|для|про|о)(?!{_L}))", re.I)
 # The length of each shot, however long: "20 second clips", "four shots of 20 seconds", "30 seconds each".
-_SHOT_WORDS = (f"shots|clips|scenes|takes|einstellungen|szenen|plans|planos|tomas|escenas|cenas|кадр{_L}*|план{_L}*"
-               f"|сцен{_L}*")
+_SHOT_WORDS = (f"shots|clips|scenes|takes|einstellungen|szenen|plans|planos|tomas|escenas|cenas|шот{_L}*|кадр{_L}*"
+               f"|план{_L}*|сцен{_L}*")
 _SHOTS_AFTER = re.compile(
-    rf"[\s-]*(?:{_SHOT_WORDS}|each|per|jeweils|chacun{_L}*|cada)(?!{_L})|\s*(?:ずつ|の(?:カット|ショット)|的(?:镜头|鏡頭)|씩)", re.I)
+    rf"[\s-]*(?:{_SHOT_WORDS}|each|per|jeweils|chacun{_L}*|cada)(?!{_L})|\s*(?:ずつ|の(?:カット|ショット)|的(?:镜头|鏡頭)|씩|(?:짜리\s*)?(?:컷|샷))", re.I)
 _SHOTS_BEFORE = re.compile(rf"(?<!{_L})(?:{_SHOT_WORDS})\s+(?:of|von|à|de|по)\s+$", re.I)
 
 # ---- "1:30" ----

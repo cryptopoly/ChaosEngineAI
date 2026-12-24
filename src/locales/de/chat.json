@@ -326,7 +326,7 @@
       "titleForSlot": "{slot} auswählen",
       "confirm": "Modell verwenden",
       "confirmForSlot": "Für {slot} verwenden",
-      "pickNote": "Jetzt wird nichts geladen. Die Challenge lädt ein Modell nach dem anderen und entlädt zuerst dein Chatmodell, daher teilt sich jedes Modell den Speicher nur mit dem, was geladen bleibt: Bild-, Video- und Audiomodelle und andere Apps."
+      "pickNote": "Jetzt wird nichts geladen. Die Challenge lädt ein Modell nach dem anderen und entlädt zuerst dein Chat-Modell, daher teilt sich jedes Modell den Speicher nur mit dem, was geladen bleibt: Bild-, Video- und Audiomodelle und andere Apps."
     },
     "promptLibrary": {
       "tabs": {
@@ -633,7 +633,7 @@
     "pickerTitle": "Modell auswählen",
     "useForSlot": "Für {slot} verwenden",
     "useModel": "Modell verwenden",
-    "pickNote": "Jetzt wird nichts geladen. Der Vergleich lädt ein Modell nach dem anderen und entlädt zuerst dein Chatmodell, daher teilt sich jedes Modell den Speicher nur mit dem, was geladen bleibt: Bild-, Video- und Audiomodelle und andere Apps.",
+    "pickNote": "Jetzt wird nichts geladen. Der Vergleich lädt ein Modell nach dem anderen und entlädt zuerst dein Chat-Modell, daher teilt sich jedes Modell den Speicher nur mit dem, was geladen bleibt: Bild-, Video- und Audiomodelle und andere Apps.",
     "promptLabel": "Prompt zum Vergleichen",
     "pickModelHint": "Wähle oben ein Modell.",
     "noCachePreview": "Für dieses Modell ist keine Cache-Vorschau verfügbar.",
@@ -814,7 +814,7 @@
       "running": "Diese Antwort wird noch erstellt. Sie erscheint hier, wenn sie fertig ist."
     },
     "moved": {
-      "text": "Dieser Chat hat die Studio-Werkzeuge benutzt. Sie arbeiten jetzt in einem Projekt, in dem „Mach den Rest für mich“ den Film macht.",
+      "text": "Dieser Chat hat die Studio-Werkzeuge benutzt. Sie arbeiten jetzt in einem Projekt, in dem „Den Rest für mich erledigen“ den Film macht.",
       "openProject": "Projekt dazu öffnen",
       "openProjects": "Projekte öffnen"
     }

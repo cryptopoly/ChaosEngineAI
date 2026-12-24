@@ -98,7 +98,7 @@
     "sectionMake": "創作",
     "sectionRun": "執行",
     "menuButton": "選單",
-    "leadWaiting": "{n, plural, other {「完成剩下的」在 # 個專案中等您}}",
+    "leadWaiting": "{n, plural, other {「剩下的交給我」在 # 個專案中等您}}",
     "engineIdle": "閒置",
     "openServer": "開啟伺服器",
     "openDiagnostics": "開啟診斷"
@@ -1027,7 +1027,7 @@
       "rotateHint": "舊權杖會立即失效。代理程式需要使用新的那一行。",
       "permissions": "權限",
       "permissionsHint": "主權杖可以讀取、產生內容和移動檔案。除非你勾選，否則沒有其他權限。",
-      "scopeClone": "允許聲音複製",
+      "scopeClone": "允許語音複製",
       "remoteClone": "同時允許從其他電腦進行複製",
       "readTokenMake": "產生唯讀權杖",
       "readTokenRemove": "移除唯讀權杖",
@@ -1446,13 +1446,13 @@
     "files": "在「檔案」中顯示"
   },
   "llamaCuda": {
-    "description": "以 CUDA {cuda}（llama.cpp {tag}）取代內建的 Vulkan 版本執行 GGUF 聊天模型：讀取提示詞更快，回覆速度大致相同。下載內容包含 CUDA 執行階段。",
+    "description": "以 CUDA {cuda}（llama.cpp {tag}）取代內建的 Vulkan 版本執行 GGUF 對話模型：讀取提示詞更快，回覆速度大致相同。下載內容包含 CUDA 執行階段。",
     "driverTooOld": "NVIDIA 驅動程式版本過舊,無法執行 CUDA 版 llama-server。請更新驅動程式後再重新安裝。",
-    "inUse": "使用中：GGUF 聊天模型在 CUDA 上執行。",
+    "inUse": "使用中：GGUF 對話模型在 CUDA 上執行。",
     "install": "安裝",
     "installedNoDevice": "已安裝，但找不到 CUDA 裝置。請檢查 NVIDIA 驅動程式（nvidia-smi）。",
-    "notInstalled": "未安裝。GGUF 聊天模型在內建的 Vulkan 版本上執行，它同樣使用 GPU。",
-    "notice": "聊天模型正在 Vulkan 版本上執行。在這張 NVIDIA 顯示卡上，CUDA 版本讀取提示詞更快，回覆速度相同。",
+    "notInstalled": "未安裝。GGUF 對話模型在內建的 Vulkan 版本上執行，它同樣使用 GPU。",
+    "notice": "對話模型正在 Vulkan 版本上執行。在這張 NVIDIA 顯示卡上，CUDA 版本讀取提示詞更快，回覆速度相同。",
     "noticeDone": "CUDA 版本已安裝。接下來載入的模型將在它上面執行。",
     "noticeHide": "隱藏",
     "noticeInstall": "安裝 CUDA 版本",
@@ -1460,7 +1460,7 @@
     "noticeOutdated": "您的 CUDA 版本（{old}）比此版應用程式需要的（{tag}）更舊。更新之前，對話模型會以 Vulkan 版本執行。",
     "noticeUpdate": "更新 CUDA 版本",
     "reinstall": "重新安裝",
-    "title": "聊天模型的 CUDA 版本（NVIDIA）"
+    "title": "對話模型的 CUDA 版本（NVIDIA）"
   },
   "sdcpp": {
     "buildYourself": "如果你有應用程式的原始碼，可以用 {script} 自行建置。",
@@ -1572,7 +1572,7 @@
     "overFree": "超過了目前的可用記憶體。仍可啟動，但其他應用程式會被移出 RAM，可能會用到交換。建議先關閉一些應用程式。",
     "overFreeCard": "超過了顯示卡目前的可用記憶體。開啟「適配記憶體」後仍會啟動，但部分模型會放在系統記憶體中或縮短上下文，回覆也會變慢。卸載圖像、影片或音訊模型，或關閉使用 GPU 的應用程式會有幫助。",
     "inSystemRam": "另有 {value} GB 留在系統記憶體中。",
-    "reclaim": "可用空間包含載入此模型時，已載入的聊天模型釋放的 {value} GB。",
+    "reclaim": "可用空間包含載入此模型時，已載入的對話模型釋放的 {value} GB。",
     "embeddingsInRam": "{value} GB 的嵌入資料保留在系統記憶體中（llama.cpp 一律把它們放在 CPU 上）。",
     "expertsInRam": "{value} GB 的專家資料在系統記憶體中等待。"
   },
@@ -1635,13 +1635,13 @@
       "shortLabel": "快速注意力 DiT"
     },
     "dflash-mlx": {
-      "speedupClaim": "Qwen3.x 和 DeepSeek 聊天模型的每秒 token 數約為 1.5-2 倍",
+      "speedupClaim": "Qwen3.x 和 DeepSeek 對話模型的每秒 token 數約為 1.5-2 倍",
       "appliesTo": "Apple Silicon：任何有已登錄草稿模型的 LLM",
       "sizeOnDiskLabel": "約 80 MB",
       "shortLabel": "推測解碼"
     },
     "dflash-cuda": {
-      "speedupClaim": "Qwen3.x 和 DeepSeek 聊天模型的每秒 token 數約為 1.5-2 倍",
+      "speedupClaim": "Qwen3.x 和 DeepSeek 對話模型的每秒 token 數約為 1.5-2 倍",
       "appliesTo": "CUDA：任何有已登錄草稿模型的 LLM",
       "sizeOnDiskLabel": "約 9 GB（vLLM 0.28+；Windows 上裝在 WSL2 中）",
       "shortLabel": "推測解碼"

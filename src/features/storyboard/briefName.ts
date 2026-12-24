@@ -79,7 +79,7 @@ const JOINED_ARTICLE: Record<string, string> = { du: "le", des: "les", del: "el"
 const HOW = /^(?:with|in|at|from|by|that|which|who|mit|im|avec|en|dans|qui|con|que|com|em|с|в|на|котор\p{L}+)(?=\s|$)/u;
 const HAS = /^(?:with|avec|con|com)\s+/u;
 /** The owner's wishes for the film, not its story: "The title at the end", "One lead in every shot", "1080p". */
-const WISH = /(?:^|[^\p{L}\p{N}])(?:shots?|scenes?|characters?|score|music|soundtrack|titles?|voice(?:-?over)?|narrator|camera|captions?|subtitles|style|looks?|mood|tone|light(?:ing)?|colou?rs?|format|text|\d+[pk]|musik|titel|figur(?:en)?|szenen?|einstellung(?:en)?|stimme|untertitel|musique|titre|personnages?|plans?|voix|música|títulos?|personajes?|personage[mn]s?|planos?|voz|музык\p{L}*|титр\p{L}*|названи\p{L}*|персонаж\p{L}*|кадр\p{L}*|голос\p{L}*)(?=[^\p{L}\p{N}]|$)|音楽|タイトル|字幕|カット|音乐|音樂|标题|標題|镜头|鏡頭|음악|제목|자막|장면/u;
+const WISH = /(?:^|[^\p{L}\p{N}])(?:shots?|scenes?|characters?|score|music|soundtrack|titles?|voice(?:-?over)?|narrator|camera|captions?|subtitles|style|looks?|mood|tone|light(?:ing)?|colou?rs?|format|text|\d+[pk]|musik|titel|figur(?:en)?|szenen?|einstellung(?:en)?|stimme|untertitel|musique|titre|personnages?|plans?|voix|música|títulos?|personajes?|personage[mn]s?|planos?|voz|музык\p{L}*|титр\p{L}*|названи\p{L}*|персонаж\p{L}*|шот\p{L}*|кадр\p{L}*|голос\p{L}*)(?=[^\p{L}\p{N}]|$)|音楽|タイトル|字幕|カット|ショット|音乐|音樂|标题|標題|镜头|鏡頭|음악|제목|자막|장면|컷|샷/u;
 
 /** Chinese, Japanese and Korean: patterns instead of word lists, as there are no spaces to split on. */
 const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u;

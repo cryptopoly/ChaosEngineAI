@@ -793,7 +793,7 @@
       "family": {
         "chatterbox": "効果音タグ、表現ダイヤル、クローン",
         "orpheus": "効果音タグ付きの、表現豊かな英語ボイス 8 種",
-        "qwen3-tts": "自然なボイス、スタイル指示、ボイスデザイン、クローン",
+        "qwen3-tts": "ナチュラルボイス、スタイル指示、ボイスデザイン、クローン",
         "voxcpm2": "30 言語でのボイスデザインとクローン"
       },
       "filter": {
@@ -1098,10 +1098,10 @@
         "other": "別のジョブの完了を待っています。完了後すぐに音声が始まります。"
       },
       "needsSpeechGpu": "音声 GPU パーツが必要です。音声セットアップ > パーツを選ぶ でチェックを入れてください。",
-      "styleNeedsNatural": "スタイルには自然なボイスが必要です。",
+      "styleNeedsNatural": "スタイルにはナチュラルボイスが必要です。",
       "getNatural": "入手する（{gb} GB）",
       "downloadForStyleSized": "スタイル用に {name} をダウンロード（{gb} GB）",
-      "chooseNatural": "自然なボイスを選ぶ",
+      "chooseNatural": "ナチュラルボイスを選ぶ",
       "errorDetails": "詳細",
       "noFile": "このクリップには表示できるファイルがありません。",
       "showFile": "ファイルを表示",
@@ -1410,11 +1410,11 @@
       "chooseParts": "パーツを選ぶ",
       "optionalParts": "オプションのパーツ",
       "part": {
-        "model": "自然なボイスのモデル: {name}（{gb} GB、インストール後にダウンロード）",
-        "modelNoSize": "自然なボイスのモデル: {name}（インストール後にダウンロード）",
+        "model": "ナチュラルボイスのモデル: {name}（{gb} GB、インストール後にダウンロード）",
+        "modelNoSize": "ナチュラルボイスのモデル: {name}（インストール後にダウンロード）",
         "kokoro": "クイックボイス（Kokoro、約 {size}）",
-        "chinese": "中国語（普通話）のクイックボイス（8 種類、約 {size}）",
-        "speech-gpu": "この GPU で自然なボイス、クローン、ボイスデザイン（約 {size}）",
+        "chinese": "中国語（北京語）のクイックボイス（8 種類、約 {size}）",
+        "speech-gpu": "この GPU でナチュラルボイス、クローン、ボイスデザイン（約 {size}）",
         "stt-gpu": "この GPU でより高精度な音声認識（約 {size}）"
       },
       "partsHint": "チェックを入れたパーツがインストールされます。チェックを外すと削除されます。",
@@ -1422,7 +1422,7 @@
       "details": "詳細",
       "task": {
         "quick": "クイック読み上げ",
-        "natural": "自然なボイスとスタイル",
+        "natural": "ナチュラルボイスとスタイル",
         "clone": "ボイスのクローンまたはデザイン",
         "stt": "GPU での音声認識",
         "calls": "音声通話"
@@ -1436,7 +1436,7 @@
         "speechGpu": "GPU 音声パーツ {gb} GB",
         "sttGpu": "GPU 音声認識パーツ {gb} GB",
         "naturalModel": "{name} {gb} GB",
-        "naturalModelUnknown": "自然なボイスのモデル",
+        "naturalModelUnknown": "ナチュラルボイスのモデル",
         "cloneModel": "クローン用モデル（例: {name} {gb} GB）",
         "cloneModelUnknown": "クローン用モデル"
       },
@@ -1465,8 +1465,8 @@
         "noVersion": "必要なパッケージに、このコンピューター向けのバージョンがありません。"
       },
       "presetBasic": "ベーシック: クイックボイス、約 {gb} GB",
-      "presetFullPartial": "この GPU のフル構成: GPU パーツ、約 {gb} GB。自然なボイスのモデルは、モデル一覧の読み込み後に表示されます",
-      "presetFull": "この GPU のフル構成: GPU での自然なボイス、クローン、音声認識、約 {gb} GB",
+      "presetFullPartial": "この GPU のフル構成: GPU パーツ、約 {gb} GB。ナチュラルボイスのモデルは、モデル一覧の読み込み後に表示されます",
+      "presetFull": "この GPU のフル構成: GPU でのナチュラルボイス、クローン、音声認識、約 {gb} GB",
       "openChat": "チャットを開く",
       "chooseCloneModel": "クローン用モデルを選ぶ",
       "presets": "インストールする内容",
@@ -1487,8 +1487,8 @@
       "readyChip": "ボイス設定完了",
       "partFor": {
         "kokoro": "チャットの返信の読み上げと通話に使う高速なボイスです。設定できるのは速度だけです。",
-        "chinese": "クイックボイスに中国語（普通話）を追加します。",
-        "speech-gpu": "自然なボイスのモデルを NVIDIA GPU で動かします。より生き生きした音声、ボイスのクローン、説明文からの新しいボイスの作成ができます。",
+        "chinese": "クイックボイスに中国語（北京語）を追加します。",
+        "speech-gpu": "ナチュラルボイスのモデルを NVIDIA GPU で動かします。より生き生きした音声、ボイスのクローン、説明文からの新しいボイスの作成ができます。",
         "stt-gpu": "大きめの音声入力モデルを NVIDIA GPU で動かし、より正確に文字にします。"
       }
     },
@@ -3790,73 +3790,73 @@
     },
     "line": {
       "overview": {
-        "done": null,
-        "noBrief": null,
-        "todo": null
+        "done": "映画の設定はできています。",
+        "noBrief": "映画の設定はできていますが、ブリーフがまだありません。どんな映画かを書いてください。",
+        "todo": "どんな映画か、長さとサイズ、使うモデルを決めてください。"
       },
       "song": {
-        "done": null,
-        "todo": null
+        "done": "曲は添付済みです。",
+        "todo": "この映画のカットを合わせる曲を追加してください。"
       },
       "style": {
-        "done": null,
-        "skipped": null,
-        "pickOne": null,
-        "todo": null
+        "done": "映画のスタイルは選択済みです。",
+        "skipped": "スタイル画像なし: ショットにはスタイルが言葉だけで渡されます。",
+        "pickOne": "映画全体の基準にする画像を選んでください。",
+        "todo": "スタイル画像を作り、映画全体の基準にする 1 枚を選んでください（任意）。"
       },
       "cast": {
-        "none": null,
-        "todo": null,
-        "done": null,
-        "left": null
+        "none": "この映画にはキャラクターがいません。",
+        "todo": "キャラクターを追加し、それぞれ画像を 1 枚選んでください（任意）。",
+        "done": "すべてのキャラクターに画像があります。",
+        "left": "{n, plural, other {キャラクター # 人}}の画像を作り、1 枚ずつ選んでください。"
       },
       "shots": {
-        "cut": null,
-        "write": null,
-        "blank": null,
-        "length": null,
-        "done": null
+        "cut": "曲をショットに切り分けてください。",
+        "write": "ショットを書いてください。",
+        "blank": "{n, plural, other {# 件のショット}}にまだ文章がありません。",
+        "length": "ショットの合計は {total}、映画の長さの指定は {target} です。",
+        "done": "ショットは書けています。"
       },
-      "shotsFirst": null,
+      "shotsFirst": "先にショットを書いてください。",
       "pictures": {
-        "making": null,
-        "paused": null,
-        "done": null,
-        "noneNeeded": null,
-        "failed": null,
-        "left": null
+        "making": "画像を作成中です。",
+        "paused": "画像の作成は一時停止中です。",
+        "done": "すべてのショットに画像があります。",
+        "noneNeeded": "専用の画像が必要なショットはありません。",
+        "failed": "{n, plural, other {# 枚の画像}}を生成できませんでした。",
+        "left": "{n, plural, other {# 件のショット}}の画像を作り、1 枚ずつ選んでください。"
       },
       "clips": {
-        "making": null,
-        "paused": null,
-        "failed": null,
-        "left": null,
-        "stale": null,
-        "done": null
+        "making": "クリップを作成中です。",
+        "paused": "クリップの作成は一時停止中です。",
+        "failed": "{n, plural, other {# 本のクリップ}}を生成できませんでした。",
+        "left": "{n, plural, other {# 件のショット}}のクリップを作り、1 本ずつ選んでください。",
+        "stale": "{n, plural, other {# 件のショット}}が、クリップの作成後に変更されています。",
+        "done": "すべてのショットにクリップがあります。"
       },
       "lipsync": {
-        "noSong": null,
-        "todo": null,
-        "done": null,
-        "failed": null,
-        "waiting": null,
-        "gaps": null
+        "noSong": "歌にリップシンクを付けるには、曲を添付してください。",
+        "todo": "歌にリップシンクを付けられます（任意）。各ショットにボーカルを割り当ててください。",
+        "done": "{total} 件中 {synced} 件のショットにリップシンクが付いています。",
+        "failed": "{total} 件中 {synced} 件のショットにリップシンクが付いています。{n, plural, other {# 本のクリップ}}を生成できませんでした。",
+        "waiting": "{total} 件中 {synced} 件のショットにリップシンクが付いています。作成するクリップは残り {n, plural, other {# 本}}です。",
+        "gaps": "{total} 件中 {synced} 件のショットにリップシンクが付いています。修正できるショットが {n, plural, other {# 件}}あります。"
       },
       "timeline": {
-        "song": null,
-        "music": null,
-        "noMusic": null,
-        "score": null,
-        "sound": null,
-        "todo": null,
-        "loud": null
+        "song": "映画ではこの曲が流れます。",
+        "music": "音楽が入っています。",
+        "noMusic": "この映画には音楽がありません。",
+        "score": "映画には劇伴が必要です。すべてのショットに流れる、約 {seconds} 秒の音楽です。",
+        "sound": "音は入っています。",
+        "todo": "音楽、ボイス、効果音を追加してください（任意）。",
+        "loud": "{n, plural, other {# 件のショット}}で、ショット自体の音が曲に重なって再生されます。"
       },
       "export": {
-        "stops": null,
-        "part": null,
-        "done": null,
-        "worth": null,
-        "todo": null
+        "stops": "書き出しを止めている点が {n, plural, other {# 件}}あります。",
+        "part": "クリップのない {n, plural, other {# 件のショット}}を除いて、映画を書き出しました。",
+        "done": "映画は書き出し済みです。",
+        "worth": "{n, plural, other {書き出す前に確認したい点が # 件あります。}}",
+        "todo": "書き出しを止めるものはありません。映画を書き出しましょう。"
       }
     }
   },
@@ -4315,7 +4315,7 @@
         "songIn": "曲が入っています。",
         "noMusic": "音楽なし（選択どおり）。",
         "noMusicYet": "まだ音楽がありません。",
-        "lengthPart": "映像の長さは計画 {planned} のうち {length} です。求められた長さは {target} です。{n, plural, other {# 件のショットにまだクリップがなく、省かれます。}}",
+        "lengthPart": "映画の長さは計画 {planned} のうち {length} です。求められた長さは {target} です。{n, plural, other {# 件のショットにまだクリップがなく、省かれます。}}",
         "uncast": "{names} は {n} 件のショットに名前が出ていますが、キャストにいません。ショットごとに顔が変わることがあります。",
         "castInNoShot": "{name} はどのショットにも入っていません。",
         "noPicture": "{n, plural, other {ショット {shots} のクリップはショットの画像なしで言葉だけから作られたため、}}キャストとスタイルの画像が使われていません。顔や場所が変わることがあります。画像を作ってから、クリップを作り直してください。",
@@ -4343,7 +4343,7 @@
       },
       "makeFull": "{n} 本をフルサイズで作る",
       "worthALook": "{n, plural, other {書き出す前に確認したい点が # 件あります。}}",
-      "nothingStops": "書き出しを止めるものはありません。映像を書き出しましょう。",
+      "nothingStops": "書き出しを止めるものはありません。映画を書き出しましょう。",
       "songLinesOut": "曲だけに戻す"
     },
     "pictures": {

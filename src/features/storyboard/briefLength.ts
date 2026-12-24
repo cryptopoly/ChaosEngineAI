@@ -156,8 +156,8 @@ const FILM_AFTER = new RegExp(
 const FILM_BEFORE = new RegExp(`(?<!\\p{L})(?:${FILM_WORDS})\\s+(?:(?:of|von|mit|de|на|в)\\s+)?$`, "iu");
 const ENDS_THERE = /^\s*(?:$|[.,;:!?)]|(?:for|about|with|für|über|mit|pour|sur|avec|para|sobre|con|com|для|про|о)(?!\p{L}))/iu;
 // The length of each shot, however long: "20 second clips", "four shots of 20 seconds", "30 seconds each".
-const SHOT_WORDS = "shots|clips|scenes|takes|einstellungen|szenen|plans|planos|tomas|escenas|cenas|кадр\\p{L}*|план\\p{L}*|сцен\\p{L}*";
-const SHOTS_AFTER = new RegExp(`^[\\s-]*(?:${SHOT_WORDS}|each|per|jeweils|chacun\\p{L}*|cada)(?!\\p{L})|^\\s*(?:ずつ|の(?:カット|ショット)|的(?:镜头|鏡頭)|씩)`, "iu");
+const SHOT_WORDS = "shots|clips|scenes|takes|einstellungen|szenen|plans|planos|tomas|escenas|cenas|шот\\p{L}*|кадр\\p{L}*|план\\p{L}*|сцен\\p{L}*";
+const SHOTS_AFTER = new RegExp(`^[\\s-]*(?:${SHOT_WORDS}|each|per|jeweils|chacun\\p{L}*|cada)(?!\\p{L})|^\\s*(?:ずつ|の(?:カット|ショット)|的(?:镜头|鏡頭)|씩|(?:짜리\\s*)?(?:컷|샷))`, "iu");
 const SHOTS_BEFORE = new RegExp(`(?<!\\p{L})(?:${SHOT_WORDS})\\s+(?:of|von|à|de|по)\\s+$`, "iu");
 
 // ---- "1:30" ----

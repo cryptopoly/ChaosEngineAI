@@ -910,7 +910,7 @@
       },
       "designRowDetail": "任意语言。每次运行都根据你的描述生成新语音。",
       "kindDesign": "设计",
-      "noneCloned": "还没有克隆语音。请使用上方的“新建克隆声音”。",
+      "noneCloned": "还没有克隆语音。请使用上方的“新建克隆语音”。",
       "stopSample": "停止 {name} 的试听",
       "useInSpeak": "在朗读中使用",
       "badge": {
@@ -931,7 +931,7 @@
       "openModels": "打开语音模型",
       "macOnlyHidden": "适用于 Apple Silicon Mac 的语音模型的 {count} 个语音未列出：它们无法在这台电脑上运行。",
       "openLanguage": "{language}：{count, plural, other {# 种语音}}",
-      "designMacOnly": "设计声音需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。",
+      "designMacOnly": "设计语音需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。",
       "backupNoteVoice": "如果所选语音无法朗读（模型未下载或加载失败），将改由备用语音 {name} 朗读，并在对话中说明。",
       "backupNoteNone": "未设置备用语音：如果所选语音无法朗读，朗读和通话会显示错误，而不会切换语音。",
       "useNameInSpeak": "在朗读中使用 {name}",
@@ -981,7 +981,7 @@
     "speak": {
       "title": "朗读",
       "placeholder": "输入或粘贴文字。朗读前会先整理 Markdown 和代码。",
-      "voice": "声音",
+      "voice": "语音",
       "speed": "速度",
       "generate": "生成音频",
       "subtitleLong": "把文字转成语音。空行开始新段落；[pause] 插入停顿。",
@@ -1125,11 +1125,11 @@
       "summaryRandomSeed": "随机种子",
       "summaryGuidance": "紧贴样本 {n}",
       "noVoiceYet": "还没有可用来朗读的语音：语音设置中没有选择快速语音，也没有下载自然语音模型。请下载自然语音模型，或在“语音设置 > 选择组件”中勾选快速语音（约 330 MB）。",
-      "modelsNeed": "这些声音需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。",
+      "modelsNeed": "这些语音需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。",
       "needsMacOrNvidia": "需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。"
     },
     "speakRun": {
-      "kept": "已完成并保留 {done}/{total} 部分。继续时使用相同的声音和设置。",
+      "kept": "已完成并保留 {done}/{total} 部分。继续时使用相同的语音和设置。",
       "oldText": "已完成部分的文字已更改，因此继续时会使用开始时的文本。",
       "continue": "从第 {n} 部分继续",
       "saveDone": "保存已完成部分",
@@ -1246,20 +1246,20 @@
     },
     "clone": {
       "statement": "只克隆你本人的声音，或已授权你使用其声音之人的声音。不得克隆公众人物、儿童或已故之人的声音。使用克隆语音生成的每个片段都会在文件内标注为 AI 生成，并附带听不见的水印；两者都无法关闭。",
-      "macOnly": "克隆声音需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。",
+      "macOnly": "克隆语音需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。",
       "deleteConfirm": "删除语音“{name}”吗？其样本和授权记录也会一并删除。此操作无法撤销。",
       "downloading": "下载中…",
-      "notHere": "克隆声音只能在这台电脑上的 ChaosEngineAI 窗口中使用。",
+      "notHere": "克隆语音只能在这台电脑上的 ChaosEngineAI 窗口中使用。",
       "consentOwn": "本人声音，确认于 {date}",
       "consentPermission": "{name} 已授权，确认于 {date}",
       "delete": "删除",
-      "new": "新建克隆声音",
+      "new": "新建克隆语音",
       "tagged": "已标注为 AI 生成",
       "whose": "这是谁的声音？",
       "basisOwn": "我自己的声音",
       "basisPermission": "已获授权之人",
       "speakerName": "说话者姓名",
-      "voiceName": "此声音的名称（可选）",
+      "voiceName": "此语音的名称（可选）",
       "confirm": "这是我本人的声音，或说话人已授权我克隆其声音。",
       "recordAgain": "重新录制",
       "sampleHelp": "同一人清晰说话 3 到 30 秒。可上传 WAV、MP3、M4A、FLAC 或 OGG 文件，或用麦克风录制。10 到 20 秒效果最好。",
@@ -1268,8 +1268,8 @@
       "tooLong": "录音超过 30 秒。请录制更短的样本。",
       "save": "保存语音",
       "installingWatermark": "正在安装水印组件…",
-      "deleteVoice": "删除声音 {name}",
-      "sampleFile": "声音样本文件",
+      "deleteVoice": "删除语音 {name}",
+      "sampleFile": "语音样本文件",
       "recordingPlayback": "你的录音",
       "saving": "正在保存语音…",
       "sampleType": "请选择 WAV、MP3、M4A、FLAC 或 OGG 文件。",
@@ -1512,8 +1512,8 @@
       "rates": "各部分的采样率不同。"
     }
   },
-  "residentChatModelNote": "已加载的聊天模型占用了其中约 {gb} GB 内存；卸载它即可释放这部分内存。",
-  "residentChatModelsNote": "{count} 个已加载的聊天模型占用了其中约 {gb} GB 内存；卸载它们即可释放。",
+  "residentChatModelNote": "已加载的对话模型占用了其中约 {gb} GB 内存；卸载它即可释放这部分内存。",
+  "residentChatModelsNote": "{count} 个已加载的对话模型占用了其中约 {gb} GB 内存；卸载它们即可释放。",
   "mediaStudioBoosters": {
     "title": "性能增强",
     "forModel": "适用于 {model}",
@@ -2133,7 +2133,7 @@
     },
     "captions": {
       "toggle": "显示字幕（C）",
-      "none": "还没有字幕。可在时间线的人声轨道中生成。",
+      "none": "还没有字幕。可在时间线的语音轨道中生成。",
       "short": "CC"
     },
     "compare": {
@@ -2227,13 +2227,13 @@
         "load": "加载",
         "loading": "正在加载…",
         "noVision": "· 将你的图片读取为文字和色彩",
-        "noneBody": "编剧是一个聊天模型：你要求时它会写出镜头。加载一个即可开始；在你确认之前不会渲染任何内容。",
+        "noneBody": "编剧是一个对话模型：你要求时它会写出镜头。加载一个即可开始；在你确认之前不会渲染任何内容。",
         "noneInstalled": "尚未安装对话模型。请在“对话 > 模型”中下载一个，然后回来。",
         "noneTitle": "尚未加载对话模型。",
         "pickLabel": "要加载的对话模型",
         "using": "编剧：{name}",
         "vision": "· 可读取你的图片",
-        "leadHas": "“完成剩下的”正在使用对话模型。运行结束后，它会再次空出。"
+        "leadHas": "“剩下的交给我”正在使用对话模型。运行结束后，它会再次空出。"
       },
       "proposal": {
         "confirmTitle": "替换这些镜头？",
@@ -2558,7 +2558,7 @@
       "name": "名称",
       "resolution": "分辨率",
       "save": "保存",
-      "voice": "声音",
+      "voice": "语音",
       "models": "模型"
     },
     "empty": "还没有项目。一个项目把你的镜头、版本和声音放在同一个文件夹里，方便你移动或备份。",
@@ -2613,7 +2613,7 @@
   },
   "mixer": {
     "add": {
-      "cloned": "此片段使用了克隆声音"
+      "cloned": "此片段使用了克隆语音"
     },
     "addAudioTo": "向 {lane} 添加音频",
     "addButton": "添加",
@@ -2625,10 +2625,10 @@
       "add": "在播放头处添加",
       "burnIn": "嵌入画面",
       "exportSrt": "写入 .srt",
-      "generate": "根据声音生成",
+      "generate": "根据语音生成",
       "generating": "正在聆听…",
       "label": "字幕",
-      "needVoice": "请先在声音轨道中添加语音，才能据此生成字幕。",
+      "needVoice": "请先在语音轨道中添加语音，才能据此生成字幕。",
       "newText": "新字幕",
       "remove": "移除",
       "srt": "SRT 文件",
@@ -2695,7 +2695,7 @@
       "methodNeedsAddon": "放大附加组件尚未安装，因此选择此项时导出无法开始。请安装它，或改选“标准拉伸”。",
       "methodOpenUpscale": "打开“放大”标签",
       "anyway": "仍然导出",
-      "whyLead": "“完成剩下的”结束前，导出不可用。",
+      "whyLead": "“剩下的交给我”结束前，导出不可用。",
       "shape": "画幅",
       "shapeLine": "{shape} · {width} × {height} px,按概览中的设置。",
       "changeShape": "以其他画幅导出",
@@ -2710,7 +2710,7 @@
       "anchorShot": "镜头 {n}：{name}",
       "anchorSummary": "随镜头 {n} 移动。偏移 {offset} 秒。",
       "anchorTo": "锚定到",
-      "duck": "人声出现时压低",
+      "duck": "语音出现时压低",
       "duckTitle": "有人说话时降低此片段的音量（侧链压缩）。",
       "empty": "在时间线上选择一个片段来编辑它的声音。",
       "fadeIn": "淡入",
@@ -2734,7 +2734,7 @@
       "native": "镜头声音",
       "picture": "画面",
       "sfx": "效果",
-      "voice": "声音"
+      "voice": "语音"
     },
     "leftOut": "{n, plural, other {# 个镜头还没有片段。监视器在其位置显示它们的图片；渲染的预览和导出会略过它们。}}",
     "noLibraryYet": "音乐库暂不可用。请选择文件或输入其路径。",
@@ -2780,7 +2780,7 @@
     }
   },
   "aiLabel": {
-    "forced": "此项目使用了克隆声音，因此始终会写入 AI 标签。",
+    "forced": "此项目使用了克隆语音，因此始终会写入 AI 标签。",
     "metadata": "添加机器可读的 AI 标签",
     "metadataTitle": "MP4 元数据中的机器可读标签。其中不包含提示词或文件夹名称。",
     "title": "AI 标签"
@@ -3027,7 +3027,7 @@
     "bundleBody": "一个 .chaosfilm 文件，包含镜头、版本、角色图片和声音，用于备份项目或在另一台电脑上打开。",
     "bundleTitle": "项目包",
     "line": {
-      "cloned": "使用了克隆声音，因此始终写入 AI 标记。",
+      "cloned": "使用了克隆语音，因此始终写入 AI 标记。",
       "noCaptions": "没有字幕。",
       "preview": "预览已过时（不影响导出）。",
       "aiTagOff": "不写入 AI 标记。",
@@ -3138,9 +3138,9 @@
     "blankNote": "打开概览，在那里写简介并选择镜头列表：预告片、对话场景、音乐视频或自由。"
   },
   "voicePicker": {
-    "automatic": "无声音（自动）",
-    "change": "更换声音",
-    "cloneNote": "克隆声音的片段始终带有 AI 标记。",
+    "automatic": "无语音（自动）",
+    "change": "更换语音",
+    "cloneNote": "克隆语音的片段始终带有 AI 标记。",
     "close": "关闭",
     "group": {
       "builtin": "内置",
@@ -3148,18 +3148,18 @@
       "design": "设计",
       "preset": "预设"
     },
-    "loading": "正在加载声音…",
+    "loading": "正在加载语音…",
     "needsModel": "需要该模型",
-    "none": "没有匹配的声音。",
+    "none": "没有匹配的语音。",
     "play": "播放 {voice} 的试听",
     "sampleText": "你好。这就是我在你的影片中的声音。",
-    "search": "搜索声音",
+    "search": "搜索语音",
     "stop": "停止 {voice} 的试听",
-    "typeLabel": "声音 ID",
-    "typeLink": "改为输入声音 ID",
-    "typePlaceholder": "声音 ID，即智能体或其他应用使用的名称",
-    "useTyped": "使用这个声音",
-    "failed": "无法读取声音列表。",
+    "typeLabel": "语音 ID",
+    "typeLink": "改为输入语音 ID",
+    "typePlaceholder": "语音 ID，即智能体或其他应用使用的名称",
+    "useTyped": "使用这个语音",
+    "failed": "无法读取语音列表。",
     "retry": "重试"
   },
   "slowRow": {
@@ -3653,11 +3653,11 @@
       }
     },
     "hold": {
-      "making": "“完成剩下的”正在制作 {what}。",
-      "rendering": "“完成剩下的”有一个渲染正在运行。",
-      "waiting": "“完成剩下的”正在概览中等你同意。",
-      "working": "“完成剩下的”正在工作。",
-      "note": "“完成剩下的”工作期间，不能制作、导出和加载对话模型。你仍可编辑文字、顺序和角色。"
+      "making": "“剩下的交给我”正在制作 {what}。",
+      "rendering": "“剩下的交给我”有一个渲染正在运行。",
+      "waiting": "“剩下的交给我”正在概览中等你同意。",
+      "working": "“剩下的交给我”正在工作。",
+      "note": "“剩下的交给我”工作期间，不能制作、导出和加载对话模型。你仍可编辑文字、顺序和角色。"
     },
     "what": {
       "pictures": "图片",
@@ -3767,7 +3767,7 @@
       "stylePickedUploads": "这里制作的画面遵循选定的风格；{n, plural, other {# 张你自己的画面保持各自的样子。}}"
     },
     "captions": {
-      "noRuntime": "根据声音生成字幕需要语音运行时，但它尚未安装。请在“语音 > 模型”中安装，然后再次点击“根据声音生成”。"
+      "noRuntime": "根据语音生成字幕需要语音运行时，但它尚未安装。请在“语音 > 模型”中安装，然后再次点击“根据语音生成”。"
     },
     "editor": {
       "broken": "无法读取，已排除：{names}"
@@ -3790,73 +3790,73 @@
     },
     "line": {
       "overview": {
-        "done": null,
-        "noBrief": null,
-        "todo": null
+        "done": "影片已设置好。",
+        "noBrief": "影片已设置好，但还没有简介。请写下影片讲什么。",
+        "todo": "说明影片讲什么，设定时长和尺寸，并选择制作所用的模型。"
       },
       "song": {
-        "done": null,
-        "todo": null
+        "done": "歌曲已附加。",
+        "todo": "添加歌曲，影片会按它来剪辑。"
       },
       "style": {
-        "done": null,
-        "skipped": null,
-        "pickOne": null,
-        "todo": null
+        "done": "影片的风格已选定。",
+        "skipped": "没有风格图片：镜头遵循用文字描述的风格。",
+        "pickOne": "选一张图片，让整部影片都遵循它。",
+        "todo": "生成风格图片，并选一张让整部影片都遵循它（可选）。"
       },
       "cast": {
-        "none": null,
-        "todo": null,
-        "done": null,
-        "left": null
+        "none": "这部影片没有角色。",
+        "todo": "添加角色，并为每个角色选一张图片（可选）。",
+        "done": "每个角色都有图片。",
+        "left": "{n, plural, other {为 # 个角色制作图片，并各选一张。}}"
       },
       "shots": {
-        "cut": null,
-        "write": null,
-        "blank": null,
-        "length": null,
-        "done": null
+        "cut": "把歌曲剪成镜头。",
+        "write": "写出各个镜头。",
+        "blank": "{n, plural, other {# 个镜头还没有文字。}}",
+        "length": "镜头总长 {total}，影片设定时长为 {target}。",
+        "done": "镜头已写好。"
       },
-      "shotsFirst": null,
+      "shotsFirst": "请先写镜头。",
       "pictures": {
-        "making": null,
-        "paused": null,
-        "done": null,
-        "noneNeeded": null,
-        "failed": null,
-        "left": null
+        "making": "正在制作画面。",
+        "paused": "画面制作已暂停。",
+        "done": "每个镜头都有图片。",
+        "noneNeeded": "没有镜头需要自己的图片。",
+        "failed": "{n, plural, other {# 张图片未能生成。}}",
+        "left": "{n, plural, other {为 # 个镜头制作图片，并各选一张。}}"
       },
       "clips": {
-        "making": null,
-        "paused": null,
-        "failed": null,
-        "left": null,
-        "stale": null,
-        "done": null
+        "making": "正在制作片段。",
+        "paused": "片段制作已暂停。",
+        "failed": "{n, plural, other {# 个片段未能生成。}}",
+        "left": "{n, plural, other {为 # 个镜头制作片段，并各选一个。}}",
+        "stale": "{n, plural, other {# 个镜头在制作之后有改动。}}",
+        "done": "每个镜头都有片段。"
       },
       "lipsync": {
-        "noSong": null,
-        "todo": null,
-        "done": null,
-        "failed": null,
-        "waiting": null,
-        "gaps": null
+        "noSong": "附加歌曲后，才能为演唱做口型同步。",
+        "todo": "为演唱做口型同步（可选）：为每个镜头分配人声。",
+        "done": "{total} 个镜头中有 {synced} 个已做口型同步。",
+        "failed": "{total} 个镜头中有 {synced} 个已做口型同步。{n, plural, other {# 个片段未能生成。}}",
+        "waiting": "{total} 个镜头中有 {synced} 个已做口型同步。{n, plural, other {还要制作 # 个片段。}}",
+        "gaps": "{total} 个镜头中有 {synced} 个已做口型同步。{n, plural, other {有 # 个镜头可以修正。}}"
       },
       "timeline": {
-        "song": null,
-        "music": null,
-        "noMusic": null,
-        "score": null,
-        "sound": null,
-        "todo": null,
-        "loud": null
+        "song": "影片会播放这首歌曲。",
+        "music": "音乐已加入。",
+        "noMusic": "这部影片没有音乐。",
+        "score": "影片还需要配乐：约 {seconds} 秒的音乐，铺在所有镜头之下。",
+        "sound": "声音已加入。",
+        "todo": "添加音乐、语音或音效（可选）。",
+        "loud": "{n, plural, other {# 个镜头自带的声音会盖在歌曲之上播放。}}"
       },
       "export": {
-        "stops": null,
-        "part": null,
-        "done": null,
-        "worth": null,
-        "todo": null
+        "stops": "{n, plural, other {有 # 处问题会阻止导出。}}",
+        "part": "{n, plural, other {影片已导出，但缺少 # 个没有片段的镜头。}}",
+        "done": "影片已导出。",
+        "worth": "{n, plural, other {导出前有 # 处值得看一看。}}",
+        "todo": "没有任何问题会阻止导出。导出影片吧。"
       }
     }
   },
@@ -3939,25 +3939,25 @@
       "inNoShot": "{name} 不在任何镜头里，所以影片不会等这张图片。在“镜头”里给某个镜头勾选 {name}，或删除这张卡片。",
       "voice": {
         "hello": "你好,我是{name}。",
-        "label": "声音",
+        "label": "语音",
         "automatic": "自动:说台词时选择",
-        "pickFirst": "请先选择一个声音。",
-        "stopOf": "停止{name}的声音",
-        "hearOf": "试听{name}的声音",
+        "pickFirst": "请先选择一个语音。",
+        "stopOf": "停止{name}的语音",
+        "hearOf": "试听{name}的语音",
         "stop": "停止",
         "hear": "试听",
-        "allSet": "每个角色都有声音。",
-        "pick": "帮我选择声音",
-        "shared": "{names}共用一个声音。",
-        "noteAutomatic": "说台词时会为{name}选择一个声音。",
-        "pickFailed": "无法选择声音。请再试一次“帮我选择声音”。",
+        "allSet": "每个角色都有语音。",
+        "pick": "帮我选择语音",
+        "shared": "{names}共用一个语音。",
+        "noteAutomatic": "说台词时会为{name}选择一个语音。",
+        "pickFailed": "无法选择语音。请再试一次“帮我选择语音”。",
         "wordsLabel": "{name} 在片段中的声音",
         "wordsAutomatic": "自动：根据外貌判断，例如年长女性的声音，轻柔，缓慢",
         "wordsNote": "{name} 在画面中时，片段会用这个声音说出台词：年龄、口音、音色和语速。",
-        "noteOffScreen": "{name} 在画面外说的台词使用这个声音。",
-        "noFit": "这里没有像 {name}（{age, select, old {年长的} other {}}{sex, select, female {女性} male {男性} other {人}}）的声音，所以 {name} 在画面外或由语音说的台词保持静音。请在上方选择一个声音，或在“语音 > 模型”中添加一个能用文字生成声音的模型。",
+        "noteOffScreen": "{name} 在画面外说的台词使用这个语音。",
+        "noFit": "这里没有像 {name}（{age, select, old {年长的} other {}}{sex, select, female {女性} male {男性} other {人}}）的语音，所以 {name} 在画面外或由语音说的台词保持静音。请在上方选择一个语音，或在“语音 > 模型”中添加一个能用文字生成语音的模型。",
         "keepInClip": "把 {name} 的台词留在片段里",
-        "designNote": "{name} 在画面外说的台词使用由这些文字生成的声音，说出后即可听到。"
+        "designNote": "{name} 在画面外说的台词使用由这些文字生成的语音，说出后即可听到。"
       }
     },
     "style": {
@@ -3994,7 +3994,7 @@
       "inUse": "用在影片中",
       "openLarge": "放大查看 {name}",
       "dropHint": "把图片拖到这里或粘贴到这里，即可作为自己的图片添加。",
-      "noWriterLoaded": "尚未加载聊天模型。在“概览”的“写作模型”中或在“对话”中加载一个，就能开始写了。"
+      "noWriterLoaded": "尚未加载对话模型。在“概览”的“写作模型”中或在“对话”中加载一个，就能开始写了。"
     },
     "shots": {
       "shotN": "镜头 {n}",
@@ -4063,14 +4063,14 @@
       "addByHand": "手动添加镜头",
       "toOverview": "前往概览",
       "redo": "重写所有镜头",
-      "noWriterLoaded": "尚未加载聊天模型。在此步骤顶部加载一个，编剧即可开始写。",
-      "noWriterInstalled": "尚未安装聊天模型。在“对话 > 模型”中获取一个，编剧即可开始写。",
+      "noWriterLoaded": "尚未加载对话模型。在此步骤顶部加载一个，编剧即可开始写。",
+      "noWriterInstalled": "尚未安装对话模型。在“对话 > 模型”中获取一个，编剧即可开始写。",
       "fromShot": "接续镜头 {n}",
       "uncast": "{names} 出现在 {n} 个镜头里，但不在角色里，所以不同镜头里的脸可能会变。",
       "uncastAdd": "{count, plural, other {加入角色}}",
       "clipMade": "片段 {n} 秒",
       "whyBrief": "请先在“概览”中写简介",
-      "whyLead": "“完成剩下的”正在运行",
+      "whyLead": "“剩下的交给我”正在运行",
       "whyWriter": "需要一个对话模型",
       "redoAsk": "重写所有镜头？",
       "redoLoses": "为现有镜头制作的内容会随它们一起离开影片：{pictures} 张图片和 {clips} 个片段。撤销可全部恢复。",
@@ -4147,7 +4147,7 @@
         "ariaLabel": "{lane}，{name}，从 {start} 秒到 {end} 秒"
       },
       "together": {
-        "body": "所有轨道集中在一处：按顺序排列的片段、下方的音乐、人声台词、音效和标题。拖动声音可移动它，拖动边缘可裁剪。",
+        "body": "所有轨道集中在一处：按顺序排列的片段、下方的音乐、语音台词、音效和标题。拖动声音可移动它，拖动边缘可裁剪。",
         "clipSound": "片段保留自己的声音",
         "clipSoundMixed": "有些镜头播放自己的声音，有些不播放。每个镜头的音量在其检查器中。",
         "endText": "标题",
@@ -4169,13 +4169,13 @@
         "music": "音乐",
         "effects": "音效",
         "writer": "写作模型",
-        "writerAny": "已加载的聊天模型",
+        "writerAny": "已加载的对话模型",
         "automaticNamed": "自动（{name}）",
         "automaticNone": "自动（尚未安装）",
         "title": "模型",
         "subtitle": "影片用到的每个模型都在这里。",
-        "writerLoaded": "已加载的聊天模型（{name}）",
-        "writerNone": "已加载的聊天模型（未加载）",
+        "writerLoaded": "已加载的对话模型（{name}）",
+        "writerNone": "已加载的对话模型（未加载）",
         "writerNote": "在你需要时写作：简介、风格、角色、镜头、音乐。",
         "loading": "正在加载…",
         "load": "加载 {model}",
@@ -4187,9 +4187,9 @@
         "openMusic": "打开音乐模型",
         "clipSoundOnlyNote": "只用片段自带的声音。",
         "effectsNote": "你描述的音效,以及每个场景的环境声。",
-        "narrator": "旁白声音",
+        "narrator": "旁白语音",
         "narratorAutomatic": "自动:说台词时选择",
-        "narratorNote": "朗读没有说话人的台词。每个角色自己的声音在角色中设置。",
+        "narratorNote": "朗读没有说话人的台词。每个角色自己的语音在“角色”中设置。",
         "openVoice": "打开语音模型",
         "getModel": "获取模型",
         "getModelFor": "获取用于“{kind}”的模型",
@@ -4482,7 +4482,7 @@
       "doingPlain": "正在完成剩下的",
       "stop": "停止",
       "nothingLeft": "导出之前的每个步骤都已完成。",
-      "leadAtWork": "“完成剩下的”正在制作这部影片。",
+      "leadAtWork": "“剩下的交给我”正在制作这部影片。",
       "title": "按顺序完成尚未完成的步骤，每一步选第一张图。在导出前停下。",
       "writerPick": "写作助手的选择",
       "writerPickTitle": "由“剩下的交给我”选定。选择另一个即可更改。",
@@ -4526,11 +4526,11 @@
         "totalAbout": "约 {time}",
         "grant": "{hours, plural, other {渲染最多批准 # 小时。}}每一项选用第一张图并标为写作助手的选择，在导出前停下。你可以随时停止。",
         "start": "开始",
-        "linesSilent": "{n, plural, other {# 句台词保持无声}}:没有可用的声音",
-        "linesWork": "{n, plural, other {说出 # 句台词}},每句都用其说话人的声音",
+        "linesSilent": "{n, plural, other {# 句台词保持无声}}：没有可用的语音",
+        "linesWork": "{n, plural, other {说出 # 句台词}}，每句都用其说话人的语音",
         "ambienceClips": "从场景片段自身的声音中{n, plural, other {剪出 # 段环境声}}",
         "ambienceWork": "{n, plural, other {生成 # 段环境声}},每个场景一段",
-        "voiceModel": "声音",
+        "voiceModel": "语音",
         "voicesPicked": "说台词时选择",
         "soundModel": "声音",
         "inClip": "{n} 句台词由画面中的人物用自己的声音在片段里说出；只有旁白和画面外的台词由语音朗读。",
@@ -4540,11 +4540,11 @@
         "totalAtLeastPlus": "至少 {time}，另加写作时间",
         "notCounted": "未计入（时间未知）：{steps}。"
       },
-      "name": "完成剩下的",
+      "name": "剩下的交给我",
       "needsBrief": "请先在概览中写简介：其余内容都由它生成。",
       "whyBrief": "请先写简介",
       "whyDone": "导出前没有剩余工作",
-      "whyLead": "“完成剩下的”正在运行"
+      "whyLead": "“剩下的交给我”正在运行"
     },
     "run": {
       "makingPictures": "正在制作画面",
@@ -4570,20 +4570,20 @@
     "lines": {
       "failed": "无法说出台词。",
       "card": {
-        "title": "声音",
+        "title": "语音",
         "speaking": "正在说第 {done} / {total} 句台词…",
         "left": "还剩 {left} / {total} 句台词要说。",
         "done": "{total, plural, other {全部 # 句台词已说完。}}",
         "stop": "停止",
         "speak": "说出台词",
         "allLeft": "还有 {left, plural, other {# 句台词}}要说。",
-        "noVoice": "没有可以说台词的声音。请在“语音 > 模型”中获取一个。",
+        "noVoice": "没有可以说台词的语音。请在“语音 > 模型”中获取一个。",
         "noLines": "还没有镜头有台词。在镜头中写台词，或从语音资料库添加一句。",
         "inClip": "{n} 句台词由画面中的人物在片段里说出，使用角色中设定的声音。这些片段自身的声音就是对白。",
-        "bodyVoice": "旁白（在概览中设定）和画面外角色的台词由语音朗读：每个角色用自己的声音，在角色中设定。"
+        "bodyVoice": "旁白（在“概览”中设定）和画面外角色的台词由语音朗读：每个角色用自己的语音，在“角色”中设定。"
       },
       "spoken": "已说出",
-      "stale": "新声音:再说一次",
+      "stale": "新语音：再说一次",
       "unspoken": "尚未说出",
       "of": "镜头 {n} 中的台词",
       "title": "台词",
@@ -4631,15 +4631,15 @@
     "sound": {
       "failed": "无法生成环境声。",
       "layer": {
-        "dialogue": "声音",
+        "dialogue": "语音",
         "clip": "片段声音",
         "ambience": "环境声",
         "music": "音乐"
       },
       "title": "声音层",
-      "body": "最上面是人声,然后是片段自身的声音、每个场景的环境声和音乐。这里的更改不会改变声音本身。",
+      "body": "最上面是语音，然后是片段自身的声音、每个场景的环境声和音乐。这里的更改不会改变声音本身。",
       "level": "均衡每个片段自身的音量",
-      "duck": "人声下的音乐和环境声",
+      "duck": "语音下的音乐和环境声",
       "duckOff": "不压低",
       "duckBy": "降低 {db} dB",
       "ambience": "每个场景下一段环境声",
@@ -4661,7 +4661,7 @@
       "noModel": "暂时无法生成环境声:未安装声音模型,且片段没有可剪的声音。请在 音乐 > 模型 中获取一个。",
       "startFailed": "无法开始生成环境声。请重试。"
     },
-    "doTheRestShort": "完成剩下的",
+    "doTheRestShort": "剩下的交给我",
     "clipLines": {
       "unheard": "这个片段可能没有说出它的台词（{n} 句）。听到的是：\"{heard}\"",
       "silent": "这个片段中没有听到说话声，所以可能没有说出它的台词（{n} 句）。",
@@ -4674,7 +4674,7 @@
       "remake": "重新生成片段"
     },
     "make": {
-      "whyLead": "“完成剩下的”正在运行",
+      "whyLead": "“剩下的交给我”正在运行",
       "whyLocked": "此镜头已锁定"
     },
     "missing": {

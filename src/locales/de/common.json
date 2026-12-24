@@ -56,7 +56,7 @@
     "musicModels": "Musik- und Soundmodelle finden, laden und verwalten",
     "musicStudio": "Tracks und Soundeffekte erstellen",
     "musicLibrary": "Deine erstellten Tracks und Sounds",
-    "projects": "Filme, Schritt für Schritt gemacht oder mit „Mach den Rest für mich“",
+    "projects": "Filme, Schritt für Schritt gemacht oder mit „Den Rest für mich erledigen“",
     "videoUpscale": "Ein Video schärfer und größer machen"
   },
   "tabShortLabels": {
@@ -1446,13 +1446,13 @@
     "files": "In Dateien anzeigen"
   },
   "llamaCuda": {
-    "description": "Führt GGUF-Chatmodelle mit CUDA {cuda} (llama.cpp {tag}) statt der mitgelieferten Vulkan-Version aus: Prompts werden schneller gelesen, Antworten kommen etwa gleich schnell. Der Download enthält die CUDA-Laufzeit.",
+    "description": "Führt GGUF-Chat-Modelle mit CUDA {cuda} (llama.cpp {tag}) statt der mitgelieferten Vulkan-Version aus: Prompts werden schneller gelesen, Antworten kommen etwa gleich schnell. Der Download enthält die CUDA-Laufzeit.",
     "driverTooOld": "Der NVIDIA-Treiber ist zu alt für den CUDA-llama-server. Aktualisiere den Treiber und installiere dann neu.",
-    "inUse": "In Benutzung: GGUF-Chatmodelle laufen mit CUDA.",
+    "inUse": "In Benutzung: GGUF-Chat-Modelle laufen mit CUDA.",
     "install": "Installieren",
     "installedNoDevice": "Installiert, aber es wurde kein CUDA-Gerät gefunden. Prüfe den NVIDIA-Treiber (nvidia-smi).",
-    "notInstalled": "Nicht installiert. GGUF-Chatmodelle laufen mit der mitgelieferten Vulkan-Version, die ebenfalls die GPU nutzt.",
-    "notice": "Chatmodelle laufen mit der Vulkan-Version. Auf dieser NVIDIA-Karte liest die CUDA-Version Prompts schneller; Antworten kommen gleich schnell.",
+    "notInstalled": "Nicht installiert. GGUF-Chat-Modelle laufen mit der mitgelieferten Vulkan-Version, die ebenfalls die GPU nutzt.",
+    "notice": "Chat-Modelle laufen mit der Vulkan-Version. Auf dieser NVIDIA-Karte liest die CUDA-Version Prompts schneller; Antworten kommen gleich schnell.",
     "noticeDone": "CUDA-Version installiert. Das nächste Modell, das du lädst, läuft damit.",
     "noticeHide": "Ausblenden",
     "noticeInstall": "CUDA-Version installieren",
@@ -1460,7 +1460,7 @@
     "noticeOutdated": "Dein CUDA-Build ({old}) ist älter, als diese App-Version braucht ({tag}). Chat-Modelle laufen mit dem Vulkan-Build, bis du ihn aktualisierst.",
     "noticeUpdate": "CUDA-Build aktualisieren",
     "reinstall": "Neu installieren",
-    "title": "CUDA-Version für Chatmodelle (NVIDIA)"
+    "title": "CUDA-Version für Chat-Modelle (NVIDIA)"
   },
   "sdcpp": {
     "buildYourself": "Wenn du den Quellcode der App hast, baut {script} stable-diffusion.cpp.",
@@ -1572,7 +1572,7 @@
     "overFree": "Mehr, als gerade frei ist. Der Start ist möglich, aber andere Apps werden aus dem RAM verdrängt und es kann ausgelagert werden. Vorher Apps zu schließen hilft.",
     "overFreeCard": "Mehr, als die Karte gerade frei hat. Mit „In Speicher passen“ startet es trotzdem, mit einem Teil des Modells im System-RAM oder einem kürzeren Kontext, und antwortet langsamer. Bild-, Video- oder Audiomodelle zu entladen oder Apps zu schließen, die die GPU nutzen, hilft.",
     "inSystemRam": "Weitere {value} GB bleiben im Arbeitsspeicher.",
-    "reclaim": "Frei enthält die {value} GB, die das geladene Chatmodell beim Laden dieses Modells freigibt.",
+    "reclaim": "Frei enthält die {value} GB, die das geladene Chat-Modell beim Laden dieses Modells freigibt.",
     "embeddingsInRam": "{value} GB Embeddings bleiben im System-RAM (llama.cpp hält diese immer auf der CPU).",
     "expertsInRam": "{value} GB Experten warten im System-RAM."
   },

@@ -128,7 +128,7 @@
     "health": {
       "ok": "未發現問題。",
       "problems": "{count, plural, other {# 項需要檢查}}",
-      "noLlamaServer": "找不到 llama-server，因此無法載入 GGUF 聊天模型。",
+      "noLlamaServer": "找不到 llama-server，因此無法載入 GGUF 對話模型。",
       "torchCpu": "偵測到 NVIDIA GPU，但 torch 無法使用它。請在下方重新安裝 CUDA torch。"
     },
     "gpuRuntime": {

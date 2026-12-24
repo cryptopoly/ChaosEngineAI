@@ -128,7 +128,7 @@
     "health": {
       "ok": "Keine Probleme gefunden.",
       "problems": "{count, plural, one {# Punkt zu prüfen} other {# Punkte zu prüfen}}",
-      "noLlamaServer": "llama-server wurde nicht gefunden, daher können GGUF-Chatmodelle nicht geladen werden.",
+      "noLlamaServer": "llama-server wurde nicht gefunden, daher können GGUF-Chat-Modelle nicht geladen werden.",
       "torchCpu": "Eine NVIDIA-GPU wurde gefunden, aber torch kann sie nicht nutzen. Installiere CUDA torch unten neu."
     },
     "gpuRuntime": {

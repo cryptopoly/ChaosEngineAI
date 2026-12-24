@@ -164,7 +164,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 
 **Languages**
 
-- The nine shipping translations were last filled on 2026-12-05 (the 128 strings of the page declutter included); strings added after that, such as the backend restart banner, show in English. The sentences in the Storyboard stage rail and export check come from the backend and show in English (FU-420). A Klingon (`tlh`) locale is registered as experimental and partly translated, outside the coverage gate, with Tauri menu and tray strings and a backend catalogue.
+- The nine shipping translations cover every text of the pages, the steps of a film included, and use one word for one thing. Some sentences that come from the backend, such as model descriptions and a few error messages, still show in English. A Klingon (`tlh`) locale is registered as experimental and partly translated, outside the coverage gate, with Tauri menu and tray strings and a backend catalogue.
 
 **Other**
 
@@ -344,6 +344,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Downloads**: every model download checks the free space first, waits out a lost connection and goes on where it was, and ends with the app. A refused download is no longer called complete, and one that cannot write to its folder says so. The sizes of the full precision chat models were half of what is fetched.
 - **Cancel download** takes only what that download fetched. A model that was complete before stays, and its older version opens again; so does one that was finished in that moment. The app asks before it deletes more than 1 GB of an unfinished download, and deleting a broken copy never touches a complete one in another model folder.
 - English words that show for want of a translation have the right number in every language ("1 shot", not "1 shots").
+- A model whose first download was given up for a newer version is no longer called broken once the newer version is complete, and **Cancel download** no longer deletes it.
+- A film's brief in Russian ("10 шотов по 5 секунд") or Korean ("20초짜리 컷") that gives the length of a shot is no longer read as the length of the film.
 
 ### Known limits
 

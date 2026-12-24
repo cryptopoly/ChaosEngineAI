@@ -436,7 +436,7 @@
       "scan": {
         "again": "重新掃描",
         "running": "正在掃描...",
-        "done": "掃描完成：磁碟上有 {total} 個聊天模型，新增 {added} 個，{gone} 個已不存在。",
+        "done": "掃描完成：磁碟上有 {total} 個對話模型，新增 {added} 個，{gone} 個已不存在。",
         "away": "現在無法開啟 {folder}，因此先前在其中找到的 {count} 個模型未列出。請重新連接該磁碟機，或在偏好設定中變更資料夾。"
       },
       "subtitleSearch": "本機 {total} 個模型中顯示 {shown} 個 · Hugging Face 上 {hub} 個儲存庫 · 已安裝 {installed} 個 · 磁碟佔用 {size}"

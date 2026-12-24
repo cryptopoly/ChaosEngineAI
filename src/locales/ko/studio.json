@@ -339,7 +339,7 @@
     },
     "generateTitle": "이 클립 생성을 시작합니다.",
     "memory": {
-      "defaultFallback": "~{value} (기본값 — 실제 감지를 위해 백엔드 재시작)"
+      "defaultFallback": "~{value} (기본값 — 실제 값을 감지하려면 백엔드 다시 시작)"
     },
     "actions": {
       "downloadModel": "모델 다운로드",
@@ -1961,14 +1961,14 @@
       "kind": {
         "clips": "클립"
       },
-      "shotOf": "샷 {n} / {total}",
+      "shotOf": "컷 {n} / {total}",
       "starting": "시작 중…",
       "failedSoFar": "{n, plural, other {컷 #개를 만들지 못했습니다. 각 카드에 이유와 해결 방법이 나와 있습니다.}}",
       "titleVariations": "변형 만드는 중",
       "pictureOf": "이미지 {n} / {total}",
       "clipOf": "클립 {n} / {total}",
       "waiting": "{n, plural, other {실행 #개 더 대기 중}}",
-      "failedVariations": "{n, plural, other {변형 #개를 만들지 못했습니다. 각 샷의 변형 패널에 이유가 나와 있습니다.}}"
+      "failedVariations": "{n, plural, other {변형 #개를 만들지 못했습니다. 각 컷의 변형 패널에 이유가 나와 있습니다.}}"
     },
     "conflictNotice": "마지막 변경이 적용되지 않았습니다. 다른 곳에서 먼저 변경되었습니다. 지금 최신 내용이 표시됩니다.",
     "defaults": {
@@ -1982,7 +1982,7 @@
     },
     "editor": {
       "discard": "변경 내용 버리기",
-      "discardBody": "이 샷에 저장되지 않은 편집 내용이 있습니다. 지금 닫으면 모두 사라집니다.",
+      "discardBody": "이 컷에 저장되지 않은 편집 내용이 있습니다. 지금 닫으면 모두 사라집니다.",
       "discardTitle": "변경 내용을 버릴까요?",
       "fromImageGallery": "이미지 갤러리에서",
       "fromVideoGallery": "비디오 갤러리에서",
@@ -1993,7 +1993,7 @@
       "importKind": "이미지(png, jpg, webp) 또는 비디오(mp4, mov, webm)를 선택하세요.",
       "length": "길이(초)",
       "motionPrompt": "움직이는 것",
-      "nativeSound": "샷 소리 레벨(dB)",
+      "nativeSound": "컷 소리 레벨(dB)",
       "references": "참조",
       "relinkHint": "없어진 테이크를 새 파일에 연결합니다.",
       "revert": "되돌리기",
@@ -2004,16 +2004,16 @@
       "speed": "속도",
       "startFrom": "시작 방식",
       "startFromGenerate": "새 이미지",
-      "startFromPrevious": "이전 샷의 마지막 프레임",
+      "startFromPrevious": "이전 컷의 마지막 프레임",
       "startFromText": "텍스트만 (이미지 없음)",
       "startFromUpload": "내 이미지",
       "stillPrompt": "보이는 것",
-      "title": "샷 {n}",
+      "title": "컷 {n}",
       "trimIn": "시작 트림(초)",
       "trimOut": "끝 트림(초)",
       "trimOutEnd": "테이크 끝",
       "useClip": "클립으로 사용",
-      "noCast": "이 프로젝트에는 등장인물이 없습니다. 괜찮습니다. 샷은 단독으로도 성립합니다. 일관된 모습을 유지하려면 등장인물 단계에서 캐릭터나 장소를 추가하세요.",
+      "noCast": "이 프로젝트에는 등장인물이 없습니다. 괜찮습니다. 컷은 단독으로도 성립합니다. 일관된 모습을 유지하려면 등장인물 단계에서 캐릭터나 장소를 추가하세요.",
       "vocal": "립싱크용 보컬",
       "vocalFile": "보컬 파일 (WAV 또는 FLAC)",
       "vocalChange": "보컬 변경",
@@ -2029,7 +2029,7 @@
       "castNone": "이 컷에는 등장인물이 없습니다.",
       "castEveryShot": "모든 컷에 출연",
       "leaveOut": "이 컷에서 제외",
-      "lipSyncSeparate": "컷에 나오는 인물이 꼭 노래해야 하는 것은 아닙니다. 립싱크는 ‘립싱크용 보컬’에서 컷마다 따로 설정합니다.",
+      "lipSyncSeparate": "컷에 나오는 캐릭터가 꼭 노래해야 하는 것은 아닙니다. 립싱크는 ‘립싱크용 보컬’에서 컷마다 따로 설정합니다.",
       "clipSound": "클립 소리 재생",
       "clipSoundOn": "이 클립의 소리가 노래 위에 재생됩니다.",
       "clipSoundOff": "노래 아래에서 음소거됩니다.",
@@ -2055,14 +2055,14 @@
       "nameIt": "이름 붙이기",
       "saveName": "이름 저장",
       "removeEmpty": "제거",
-      "emptyRef": "아직 이름, 설명, 그림이 없어 어떤 샷에도 쓰이지 않습니다.",
+      "emptyRef": "아직 이름, 설명, 그림이 없어 어떤 컷에도 쓰이지 않습니다.",
       "fromProject": "이 프로젝트에서",
-      "fromProjectNone": "이 프로젝트의 다른 샷에는 아직 스틸이나 클립이 없습니다.",
-      "takeBoth": "샷 {shot}, 테이크 {take}: 스틸과 클립",
-      "takeStill": "샷 {shot}, 테이크 {take}: 스틸",
-      "takeClip": "샷 {shot}, 테이크 {take}: 클립",
+      "fromProjectNone": "이 프로젝트의 다른 컷에는 아직 스틸이나 클립이 없습니다.",
+      "takeBoth": "컷 {shot}, 테이크 {take}: 스틸과 클립",
+      "takeStill": "컷 {shot}, 테이크 {take}: 스틸",
+      "takeClip": "컷 {shot}, 테이크 {take}: 클립",
       "otherProjects": "다른 프로젝트와 갤러리",
-      "titleNamed": "샷 {n}: {title}",
+      "titleNamed": "컷 {n}: {title}",
       "endFrameNone": "없음: 클립은 움직임이 이어지는 대로 끝납니다",
       "endFrameSet": "설정됨: 클립이 이 이미지로 끝납니다",
       "unsaved": "아직 저장되지 않음",
@@ -2070,21 +2070,21 @@
       "vocalSet": "첨부됨: 입이 보컬을 따라 움직입니다"
     },
     "loading": "프로젝트 불러오는 중…",
-    "makeOne": "이 샷 만들기",
+    "makeOne": "이 컷 만들기",
     "redo": "다시 실행",
     "references": {
       "name": "이름"
     },
     "reload": "새로고침",
     "shot": {
-      "lock": "이 샷 잠그기",
+      "lock": "이 컷 잠그기",
       "lockedNote": "이 컷은 잠겨 있습니다. 변경하거나 만들려면 잠금을 해제하세요.",
       "menu": {
         "import": "영상 가져오기"
       },
       "relink": "다시 연결",
-      "unlock": "이 샷 잠금 해제",
-      "untitled": "샷 {n}",
+      "unlock": "이 컷 잠금 해제",
+      "untitled": "컷 {n}",
       "chooseForFinalTitle": "최종 패스는 선택한 컷을 고품질 모델로 영상 원래 크기에서 다시 만듭니다.",
       "chooseForFinal": "최종용으로 선택"
     },
@@ -2193,7 +2193,7 @@
       "untimed": "{action} · 시간 알 수 없음",
       "label": "테이크의 한 부분 다시 만들기",
       "clipTitle": "이 이미지를 그대로 두고 새 시드로 새 클립을 만드는 테이크입니다.",
-      "stillTitle": "새 시드로 새 이미지를 만듭니다. 클립은 다시 만들 때까지 남아 있고, 샷에 뒤처졌다고 표시됩니다.",
+      "stillTitle": "새 시드로 새 이미지를 만듭니다. 클립은 다시 만들 때까지 남아 있고, 컷에 뒤처졌다고 표시됩니다.",
       "outdatedBadge": "클립이 뒤처짐"
     },
     "sample": {
@@ -2227,13 +2227,13 @@
         "load": "로드",
         "loading": "로드하는 중…",
         "noVision": "· 사진을 글과 색으로 읽습니다",
-        "noneBody": "작가는 채팅 모델입니다. 요청하면 샷을 씁니다. 하나를 로드해 시작하세요. 직접 말하기 전에는 아무것도 렌더링하지 않습니다.",
+        "noneBody": "작가는 채팅 모델입니다. 요청하면 컷을 씁니다. 하나를 로드해 시작하세요. 직접 말하기 전에는 아무것도 렌더링하지 않습니다.",
         "noneInstalled": "아직 설치된 채팅 모델이 없습니다. 채팅 > 모델에서 하나를 내려받은 뒤 돌아오세요.",
         "noneTitle": "로드된 채팅 모델이 없습니다.",
         "pickLabel": "로드할 채팅 모델",
         "using": "작가: {name}",
         "vision": "· 사진을 읽습니다",
-        "leadHas": "‘나머지 작업’이 채팅 모델을 쓰고 있습니다. 작업이 끝나면 다시 사용할 수 있습니다."
+        "leadHas": "‘나머지 맡기기’가 채팅 모델을 쓰고 있습니다. 작업이 끝나면 다시 사용할 수 있습니다."
       },
       "proposal": {
         "confirmTitle": "컷을 교체할까요?",
@@ -2261,7 +2261,7 @@
         "shotsRange": "컷 {low}~{high}개",
         "title": "길이를 기준으로 한 대략적인 기준: 컷당 4~5초. 모델은 다르게 선택할 수 있습니다.",
         "useLength": "{length} 사용",
-        "overCap": "작가는 최대 {max}개의 샷을 씁니다. 나머지는 컷 단계에서 추가하세요."
+        "overCap": "작가는 최대 {max}개의 컷을 씁니다. 나머지는 컷 단계에서 추가하세요."
       },
       "direct": {
         "shotTitled": "컷 {n} ({title})"
@@ -2302,7 +2302,7 @@
       "addTitle": "{n, plural, other {사진 #장 추가}}",
       "added": "사진을 추가했습니다. 실행 취소하면 마지막 사진을 뺍니다.",
       "adding": "추가하는 중…",
-      "asCharacter": "인물로 (참조 사진)",
+      "asCharacter": "캐릭터로 (참조 사진)",
       "asPlace": "장소로 (참조 사진)",
       "asShots": "새 컷으로 (사진이 컷의 정지 이미지가 됨)",
       "asStyle": "스타일로 (참조 사진)",
@@ -2311,14 +2311,14 @@
       "canvasRole": "보드",
       "clear": "지우기",
       "dropHere": "여기에 놓아 사진 추가",
-      "empty": "아직 그림이 없습니다. 여기에 그림을 놓거나 각 단계에서 샷과 등장인물을 추가하세요.",
+      "empty": "아직 그림이 없습니다. 여기에 그림을 놓거나 각 단계에서 컷과 등장인물을 추가하세요.",
       "fit": "맞춤",
       "fitTitle": "모든 카드 보기",
       "keysHint": "카드는 어디로든 끌 수 있습니다. 키: 화살표는 다음 카드로 이동, 스페이스는 선택, 화살표는 선택한 카드를 이동(Shift는 더 크게, Alt는 대신 다음 카드로 이동), Escape는 선택 해제.",
-      "kindCharacter": "인물",
+      "kindCharacter": "캐릭터",
       "kindPlace": "장소",
       "kindStyle": "스타일",
-      "lockedShot": "이 샷은 잠겨 있습니다. 다시 작업하려면 컷 단계에서 잠금을 해제하세요.",
+      "lockedShot": "이 컷은 잠겨 있습니다. 다시 작업하려면 컷 단계에서 잠금을 해제하세요.",
       "noPrompt": "아직 사진 프롬프트가 없습니다.",
       "noSong": "뮤직비디오에서는 컷 단계에서 노래를 첨부하면 아래쪽에 구간이 보입니다.",
       "openCast": "등장인물에서 편집",
@@ -2335,7 +2335,7 @@
       "zoomIn": "확대",
       "zoomOut": "축소",
       "variations": "변형",
-      "variationsHint": "변형에서 이 샷의 테이크를 볼 수 있습니다.",
+      "variationsHint": "변형에서 이 컷의 테이크를 볼 수 있습니다.",
       "morePictures": "이미지 더 만들기…",
       "moreClips": "클립 더 만들기…",
       "keys": "키보드 조작",
@@ -2527,7 +2527,7 @@
   "storyProjects": {
     "card": {
       "edited": "{when}에 편집됨",
-      "noShots": "아직 샷 없음",
+      "noShots": "아직 컷 없음",
       "noTakes": "아직 이미지 없음",
       "noPreview": "미리 보기 없음",
       "stale": "오래됨 {n}개",
@@ -2561,7 +2561,7 @@
       "voice": "음성",
       "models": "모델"
     },
-    "empty": "아직 프로젝트가 없습니다. 프로젝트는 샷, 테이크, 소리를 폴더 하나에 담아 두며, 옮기거나 백업할 수 있습니다.",
+    "empty": "아직 프로젝트가 없습니다. 프로젝트는 컷, 테이크, 소리를 폴더 하나에 담아 두며, 옮기거나 백업할 수 있습니다.",
     "exportBundle": "번들 내보내기",
     "exportFailed": "번들을 내보낼 수 없었습니다.",
     "exported": "{name} 내보냄 · {size}",
@@ -2666,7 +2666,7 @@
         "encode": "인코딩",
         "join": "결합",
         "mix": "소리 믹스",
-        "normalise": "샷 노멀라이즈"
+        "normalise": "컷 노멀라이즈"
       },
       "preset": {
         "landscape": "16:9",
@@ -2674,7 +2674,7 @@
         "square": "1:1"
       },
       "resume": "내보내기 이어서 하기",
-      "resumeNote": "샷 {total}개 중 {ready}개가 이미 완료되어 재사용됩니다.",
+      "resumeNote": "컷 {total}개 중 {ready}개가 이미 완료되어 재사용됩니다.",
       "retry": "재시도",
       "reveal": "파일 보기",
       "stems": "오디오 레인을 별도 파일로",
@@ -2688,14 +2688,14 @@
       "upscaleSame": "영상이 이미 이 크기 이상이므로 확대하지 않습니다.",
       "more": "더 보기",
       "whyBusy": "렌더링이 진행 중입니다. 끝나거나 취소하면 내보내기가 시작됩니다.",
-      "whyEmpty": "아직 내보낼 것이 없습니다. 클립이 있는 샷이 없습니다. 클립 단계에서 클립을 만드세요.",
+      "whyEmpty": "아직 내보낼 것이 없습니다. 클립이 있는 컷이 없습니다. 클립 단계에서 클립을 만드세요.",
       "methodSharp": "더 선명하게(AI, 업스케일 추가 기능 필요)",
       "methodStandard": "표준 늘리기",
       "method": "확대 방법",
       "methodNeedsAddon": "업스케일 추가 기능이 설치되어 있지 않아 이 선택으로는 내보내기가 시작되지 않습니다. 설치하거나 ‘표준 늘리기’를 선택하세요.",
       "methodOpenUpscale": "업스케일 탭 열기",
       "anyway": "그래도 내보내기",
-      "whyLead": "‘나머지 작업’이 끝날 때까지 내보내기를 사용할 수 없습니다.",
+      "whyLead": "‘나머지 맡기기’가 끝날 때까지 내보내기를 사용할 수 없습니다.",
       "shape": "화면 비율",
       "shapeLine": "{shape} · {width} × {height} px, 개요에서 설정한 대로.",
       "changeShape": "다른 화면 비율로 내보내기",
@@ -2707,8 +2707,8 @@
     "inspector": {
       "absolute": "영상 시간(고정 안 됨)",
       "anchor": "앵커",
-      "anchorShot": "샷 {n}: {name}",
-      "anchorSummary": "샷 {n}과(와) 함께 움직입니다. 오프셋 {offset}초.",
+      "anchorShot": "컷 {n}: {name}",
+      "anchorSummary": "컷 {n}과(와) 함께 움직입니다. 오프셋 {offset}초.",
       "anchorTo": "앵커 대상",
       "duck": "음성이 나오면 줄이기",
       "duckTitle": "누군가 말하는 동안 이 클립의 소리를 줄입니다(사이드체인 컴프레션).",
@@ -2718,11 +2718,11 @@
       "gain": "게인",
       "loop": "반복해서 채우기",
       "name": "이름",
-      "nativeLevel": "샷 {n}의 샷 소리 레벨",
+      "nativeLevel": "컷 {n}의 소리 레벨",
       "offset": "오프셋",
       "remove": "레인에서 제거",
       "shotSpan": "{start}초부터, 길이 {length}초",
-      "shotTitle": "선택한 샷",
+      "shotTitle": "선택한 컷",
       "start": "시작 위치",
       "title": "선택한 클립",
       "trim": "트림",
@@ -2731,12 +2731,12 @@
     },
     "lane": {
       "music": "음악",
-      "native": "샷 소리",
+      "native": "컷 소리",
       "picture": "화면",
       "sfx": "효과",
       "voice": "음성"
     },
-    "leftOut": "{n, plural, other {#개 샷에 아직 클립이 없습니다. 모니터는 그 자리에 그림을 보여 주고, 렌더링한 미리보기와 내보내기에서는 빠집니다.}}",
+    "leftOut": "{n, plural, other {#개 컷에 아직 클립이 없습니다. 모니터는 그 자리에 그림을 보여 주고, 렌더링한 미리보기와 내보내기에서는 빠집니다.}}",
     "noLibraryYet": "음악 라이브러리를 아직 사용할 수 없습니다. 파일을 선택하거나 경로를 입력하세요.",
     "preview": {
       "cancel": "취소",
@@ -2765,7 +2765,7 @@
       "loadingCut": "영상을 재생하기 위해 테이크를 불러오는 중…"
     },
     "emptyShots": "아직 믹스할 것이 없습니다. 먼저 클립 단계에서 클립을 만드세요.",
-    "openInStoryboard": "샷 열기",
+    "openInStoryboard": "컷 열기",
     "openStoryboard": "클립 열기",
     "source": {
       "label": "재생 대상",
@@ -2791,8 +2791,8 @@
     "dismiss": "닫기",
     "failed": "이 항목을 스토리보드에 추가할 수 없었습니다: {detail}",
     "newProject": "새 프로젝트…",
-    "newShot": "새 샷",
-    "newTake": "샷 {n}(새 테이크)",
+    "newShot": "새 컷",
+    "newTake": "컷 {n}(새 테이크)",
     "noFile": "이 항목에는 보낼 파일이 없습니다.",
     "send": "스토리보드로 보내기",
     "sending": "보내는 중…",
@@ -3021,7 +3021,7 @@
   },
   "cast": {
     "unnamed": "이름 없음",
-    "emptyNote": "비어 있음: 이름, 짧은 설명, 그림 중 하나를 넣거나 제거하세요. 그 전까지는 어떤 샷에도 쓰이지 않습니다."
+    "emptyNote": "비어 있음: 이름, 짧은 설명, 그림 중 하나를 넣거나 제거하세요. 그 전까지는 어떤 컷에도 쓰이지 않습니다."
   },
   "exportTab": {
     "bundleBody": "컷, 테이크, 등장인물 이미지, 소리가 들어 있는 .chaosfilm 파일 하나입니다. 프로젝트를 백업하거나 다른 컴퓨터에서 열 때 사용합니다.",
@@ -3072,7 +3072,7 @@
     "adding": "사진 추가 중…",
     "dropHint": "여기에 사진을 놓거나 붙여 넣으세요(PNG, JPEG, WebP).",
     "galleryEmpty": "일치하는 저장 이미지가 없습니다.",
-    "noStills": "스틸이 있는 샷이 아직 없습니다.",
+    "noStills": "스틸이 있는 컷이 아직 없습니다.",
     "notPicture": "PNG, JPEG, WebP 사진을 고르세요.",
     "pastePath": "대신 경로 붙여 넣기",
     "pathLabel": "사진 경로",
@@ -3080,7 +3080,7 @@
     "shotPicture": "컷 {shot} · 이미지 {picture}",
     "source": {
       "gallery": "이미지 갤러리",
-      "shot": "샷에서",
+      "shot": "컷에서",
       "computer": "이 컴퓨터"
     },
     "sources": "사진 출처",
@@ -3412,7 +3412,7 @@
       "attachSong": "노래 추가",
       "openCast": "등장인물 열기",
       "cutPlan": "노래를 컷으로 나누기",
-      "planShots": "샷 제안",
+      "planShots": "컷 제안",
       "openStoryboard": "이미지 열기",
       "watchBatch": "진행 상황 보기",
       "resumeBatch": "재개",
@@ -3653,11 +3653,11 @@
       }
     },
     "hold": {
-      "making": "‘나머지 작업’이 {what} 만드는 중입니다.",
-      "rendering": "‘나머지 작업’의 렌더링이 실행 중입니다.",
-      "waiting": "‘나머지 작업’이 개요에서 사용자의 승인을 기다리고 있습니다.",
-      "working": "‘나머지 작업’이 작업 중입니다.",
-      "note": "‘나머지 작업’이 작업하는 동안에는 만들기, 내보내기, 채팅 모델 로드를 사용할 수 없습니다. 텍스트, 순서, 등장인물은 계속 편집할 수 있습니다."
+      "making": "‘나머지 맡기기’가 {what}을(를) 만드는 중입니다.",
+      "rendering": "‘나머지 맡기기’의 렌더링이 실행 중입니다.",
+      "waiting": "‘나머지 맡기기’가 개요에서 사용자의 승인을 기다리고 있습니다.",
+      "working": "‘나머지 맡기기’가 작업 중입니다.",
+      "note": "‘나머지 맡기기’가 작업하는 동안에는 만들기, 내보내기, 채팅 모델 로드를 사용할 수 없습니다. 텍스트, 순서, 등장인물은 계속 편집할 수 있습니다."
     },
     "what": {
       "pictures": "이미지",
@@ -3709,12 +3709,12 @@
     "cancel": "취소",
     "notStarted": "시작하지 못했습니다. 잠시 후 다시 시도하세요.",
     "started": "시작했습니다. 새 변형은 만들어지는 대로 여기에 나타납니다.",
-    "locked": "샷 {n}이(가) 잠겨 있습니다. 변형을 만들려면 잠금을 해제하세요.",
-    "limit": "샷 {n}에 테이크가 {takes}개 있습니다. 샷 하나에는 {max}개까지 들어갑니다. 먼저 몇 개를 버리세요.",
-    "noSource": "이 샷에는 클립을 시작할 이미지가 없습니다. 먼저 이미지를 만드세요.",
+    "locked": "컷 {n}이(가) 잠겨 있습니다. 변형을 만들려면 잠금을 해제하세요.",
+    "limit": "컷 {n}에 테이크가 {takes}개 있습니다. 컷 하나에는 {max}개까지 들어갑니다. 먼저 몇 개를 버리세요.",
+    "noSource": "이 컷에는 클립을 시작할 이미지가 없습니다. 먼저 이미지를 만드세요.",
     "use": "이것 사용",
     "used": "{name}이(가) 이제 영상에 들어갑니다.",
-    "stillOnly": "이 이미지에는 아직 클립이 없습니다. 클립이 만들어질 때까지 영상에서 이 샷이 빠집니다.",
+    "stillOnly": "이 이미지에는 아직 클립이 없습니다. 클립이 만들어질 때까지 영상에서 이 컷이 빠집니다.",
     "makeItsClip": "클립 만들기",
     "discard": "버리기",
     "discardOne": "{name} 버리기",
@@ -3743,14 +3743,14 @@
     },
     "tryAgain": "재시도",
     "many": {
-      "title": "모든 샷의 변형",
-      "titleSome": "샷 {n, plural, other {#개}}의 변형",
-      "covers": "{total, plural, other {샷 #개}} 중 {n}개. 잠긴 샷과 이 작업이 맞지 않는 샷은 제외됩니다.",
+      "title": "모든 컷의 변형",
+      "titleSome": "컷 {n, plural, other {#개}}의 변형",
+      "covers": "{total, plural, other {컷 #개}} 중 {n}개. 잠긴 컷과 이 작업이 맞지 않는 컷은 제외됩니다.",
       "what": "더 만들 것",
       "pictures": "이미지",
-      "clips": "클립 (각 샷이 쓰는 이미지에서)",
-      "nonePictures": "여기서 이미지를 더 만들 수 있는 샷이 없습니다. 잠긴 샷, 업로드한 것, 이미지로 시작하지 않는 샷은 제외됩니다.",
-      "noneClips": "여기서 아직 클립을 더 만들 수 있는 샷이 없습니다. 샷에는 먼저 이미지가 필요하며, 잠긴 샷과 업로드한 것은 제외됩니다."
+      "clips": "클립 (각 컷이 쓰는 이미지에서)",
+      "nonePictures": "여기서 이미지를 더 만들 수 있는 컷이 없습니다. 잠긴 컷, 업로드한 것, 이미지로 시작하지 않는 컷은 제외됩니다.",
+      "noneClips": "여기서 아직 클립을 더 만들 수 있는 컷이 없습니다. 컷에는 먼저 이미지가 필요하며, 잠긴 컷과 업로드한 것은 제외됩니다."
     }
   },
   "filmSteps": {
@@ -3780,83 +3780,83 @@
       "cut": "붙여넣은 글이 너무 길어 {n, plural, other {마지막 {n, number}자}}가 빠졌습니다. 여기에는 {max, number}자까지 들어갑니다."
     },
     "style": {
-      "lead": "보이는 느낌이 먼저입니다. 고른 스타일 이미지 덕분에 샷들이 하나의 영화처럼 보입니다. 캐릭터 이미지는 이것을 바탕으로 만들고, 캐릭터에 이미지가 생기기 전까지는 샷도 마찬가지입니다. 그다음부터는 캐릭터 이미지가 느낌을 전하고, 샷에는 스타일이 글로 들어갑니다.",
+      "lead": "보이는 느낌이 먼저입니다. 고른 스타일 이미지 덕분에 컷들이 하나의 영화처럼 보입니다. 캐릭터 이미지는 이것을 바탕으로 만들고, 캐릭터에 이미지가 생기기 전까지는 컷도 마찬가지입니다. 그다음부터는 캐릭터 이미지가 느낌을 전하고, 컷에는 스타일이 글로 들어갑니다.",
       "picked": "선택됨. {reach} 언제든 문구를 고치고 더 만들 수 있으며, 선택을 바꾸면 이미 만든 이미지는 오래된 것으로 표시됩니다.",
       "inUse": "영화에 사용 중. {reach} 만든 이미지를 고르면 그 이미지로 바뀝니다.",
-      "reachPicture": "이미지 모델이 참고 이미지를 받으면 캐릭터와 샷이 이것을 참고합니다. 캐릭터에 이미지가 생기면 샷에는 스타일이 글로 들어갑니다.",
-      "reachCast": "캐릭터가 이것을 참고합니다. 캐릭터 이미지가 느낌을 전하므로 샷에는 스타일이 글로 들어갑니다.",
-      "reachWords": "캐릭터가 이것을 참고합니다. 아래에서 고른 대로 샷에는 스타일이 글로 들어갑니다.",
-      "reachOff": "캐릭터가 이것을 참고합니다. 아래에서 고른 대로 샷에는 스타일을 쓰지 않습니다."
+      "reachPicture": "이미지 모델이 참고 이미지를 받으면 캐릭터와 컷이 이것을 참고합니다. 캐릭터에 이미지가 생기면 컷에는 스타일이 글로 들어갑니다.",
+      "reachCast": "캐릭터가 이것을 참고합니다. 캐릭터 이미지가 느낌을 전하므로 컷에는 스타일이 글로 들어갑니다.",
+      "reachWords": "캐릭터가 이것을 참고합니다. 아래에서 고른 대로 컷에는 스타일이 글로 들어갑니다.",
+      "reachOff": "캐릭터가 이것을 참고합니다. 아래에서 고른 대로 컷에는 스타일을 쓰지 않습니다."
     },
     "line": {
       "overview": {
-        "done": null,
-        "noBrief": null,
-        "todo": null
+        "done": "영상 설정이 끝났습니다.",
+        "noBrief": "영상 설정은 끝났지만 아직 브리프가 없습니다. 어떤 영상인지 적어 주세요.",
+        "todo": "어떤 영상인지 적고, 길이와 크기, 사용할 모델을 정하세요."
       },
       "song": {
-        "done": null,
-        "todo": null
+        "done": "노래가 첨부되어 있습니다.",
+        "todo": "이 영상의 컷을 맞출 노래를 추가하세요."
       },
       "style": {
-        "done": null,
-        "skipped": null,
-        "pickOne": null,
-        "todo": null
+        "done": "영상의 스타일을 골랐습니다.",
+        "skipped": "스타일 이미지 없음: 컷은 글로 쓴 스타일을 따릅니다.",
+        "pickOne": "영상 전체가 따를 이미지를 고르세요.",
+        "todo": "스타일 이미지를 만들고 영상 전체가 따를 하나를 고르세요(선택 사항)."
       },
       "cast": {
-        "none": null,
-        "todo": null,
-        "done": null,
-        "left": null
+        "none": "이 영상에는 캐릭터가 없습니다.",
+        "todo": "캐릭터를 추가하고 캐릭터마다 이미지를 하나씩 고르세요(선택 사항).",
+        "done": "모든 캐릭터에 이미지가 있습니다.",
+        "left": "{n, plural, other {캐릭터 #명}}의 이미지를 만들고 하나씩 고르세요."
       },
       "shots": {
-        "cut": null,
-        "write": null,
-        "blank": null,
-        "length": null,
-        "done": null
+        "cut": "노래를 컷으로 나누세요.",
+        "write": "컷을 작성하세요.",
+        "blank": "{n, plural, other {컷 #개}}에 아직 글이 없습니다.",
+        "length": "컷 길이의 합은 {total}, 설정한 영상 길이는 {target}입니다.",
+        "done": "컷이 작성되었습니다."
       },
-      "shotsFirst": null,
+      "shotsFirst": "먼저 컷을 작성하세요.",
       "pictures": {
-        "making": null,
-        "paused": null,
-        "done": null,
-        "noneNeeded": null,
-        "failed": null,
-        "left": null
+        "making": "이미지를 만드는 중입니다.",
+        "paused": "이미지 만들기가 일시 정지되었습니다.",
+        "done": "모든 컷에 이미지가 있습니다.",
+        "noneNeeded": "자체 이미지가 필요한 컷이 없습니다.",
+        "failed": "{n, plural, other {이미지 #장}}을 만들지 못했습니다.",
+        "left": "{n, plural, other {컷 #개}}의 이미지를 만들고 컷마다 하나씩 고르세요."
       },
       "clips": {
-        "making": null,
-        "paused": null,
-        "failed": null,
-        "left": null,
-        "stale": null,
-        "done": null
+        "making": "클립을 만드는 중입니다.",
+        "paused": "클립 만들기가 일시 정지되었습니다.",
+        "failed": "{n, plural, other {클립 #개}}를 만들지 못했습니다.",
+        "left": "{n, plural, other {컷 #개}}의 클립을 만들고 컷마다 하나씩 고르세요.",
+        "stale": "{n, plural, other {만든 뒤에 바뀐 컷이 #개 있습니다.}}",
+        "done": "모든 컷에 클립이 있습니다."
       },
       "lipsync": {
-        "noSong": null,
-        "todo": null,
-        "done": null,
-        "failed": null,
-        "waiting": null,
-        "gaps": null
+        "noSong": "노래를 첨부하면 노래 부분에 립싱크를 적용할 수 있습니다.",
+        "todo": "노래에 립싱크 적용(선택 사항): 각 컷에 보컬을 지정하세요.",
+        "done": "컷 {total}개 중 {synced}개에 립싱크가 적용되었습니다.",
+        "failed": "컷 {total}개 중 {synced}개에 립싱크가 적용되었습니다. {n, plural, other {클립 #개}}를 만들지 못했습니다.",
+        "waiting": "컷 {total}개 중 {synced}개에 립싱크가 적용되었습니다. {n, plural, other {만들 클립이 #개 남았습니다.}}",
+        "gaps": "컷 {total}개 중 {synced}개에 립싱크가 적용되었습니다. {n, plural, other {컷 #개}}는 고칠 수 있습니다."
       },
       "timeline": {
-        "song": null,
-        "music": null,
-        "noMusic": null,
-        "score": null,
-        "sound": null,
-        "todo": null,
-        "loud": null
+        "song": "영상에서 노래가 재생됩니다.",
+        "music": "음악이 들어가 있습니다.",
+        "noMusic": "이 영상에는 음악이 없습니다.",
+        "score": "영화 음악이 필요합니다. 모든 컷 아래에 깔리는 약 {seconds}초 길이의 음악입니다.",
+        "sound": "소리가 들어가 있습니다.",
+        "todo": "음악, 음성, 효과를 추가하세요(선택 사항).",
+        "loud": "{n, plural, other {컷 #개}}의 자체 소리가 노래 위에 재생됩니다."
       },
       "export": {
-        "stops": null,
-        "part": null,
-        "done": null,
-        "worth": null,
-        "todo": null
+        "stops": "{n, plural, other {내보내기를 막는 문제가 #개 있습니다.}}",
+        "part": "{n, plural, other {클립이 없던 컷 #개}}를 빼고 영상을 내보냈습니다.",
+        "done": "영상을 내보냈습니다.",
+        "worth": "{n, plural, other {내보내기 전에 살펴볼 점이 #개 있습니다.}}",
+        "todo": "내보내기를 막는 문제가 없습니다. 영상을 내보내세요."
       }
     }
   },
@@ -3889,7 +3889,7 @@
       "skipped": "건너뜀",
       "noCast": "등장인물 없음",
       "count": "{n}/{total}",
-      "shots": "샷 {n}개, {seconds}초",
+      "shots": "컷 {n}개, {seconds}초",
       "length": "{seconds}초 / {target}초",
       "blank": "{n}개 내용 없음",
       "noMusic": "음악 없음",
@@ -3911,8 +3911,8 @@
       "emptyNoLook": "먼저 캐릭터를 설명하거나 작가에게 맡기세요.",
       "emptyNoPlace": "먼저 장소를 설명하거나 작가에게 맡기세요.",
       "emptyReady": "{name} 이미지를 {count}장 만들고 하나를 고르세요.",
-      "everyShot": "모든 샷에 등장",
-      "lead": "캐릭터마다 이미지 하나를 씁니다. 등장하는 모든 샷이 이 이미지를 쓰므로 얼굴, 눈, 옷이 그대로 유지됩니다.",
+      "everyShot": "모든 컷에 등장",
+      "lead": "캐릭터마다 이미지 하나를 씁니다. 등장하는 모든 컷이 이 이미지를 쓰므로 얼굴, 눈, 옷이 그대로 유지됩니다.",
       "look": "외모",
       "lookPlaceholder": "얼굴, 나이, 눈, 머리, 체격, 옷.",
       "madeWith": "사용 이미지",
@@ -3923,20 +3923,20 @@
       "nothingNew": "작가가 새로 추가할 캐릭터를 찾지 못했습니다.",
       "ownTitle": "{name} 이미지 추가",
       "pickOne": "하나를 고르세요. 마음에 드는 것이 없으면 문구를 바꾸고 더 만드세요.",
-      "pickedNote": "선택됨. {name}이(가) 나오는 모든 샷이 이 이미지를 씁니다.",
+      "pickedNote": "선택됨. {name}이(가) 나오는 모든 컷이 이 이미지를 씁니다.",
       "placeLook": "모습",
       "placePlaceholder": "무엇이 있는지, 재질, 빛.",
       "places": "장소 (선택)",
-      "placesLead": "이야기가 다시 돌아오는 장소: 고른 이미지 하나로 그 장소가 나오는 모든 샷에서 같게 유지됩니다.",
+      "placesLead": "이야기가 다시 돌아오는 장소: 고른 이미지 하나로 그 장소가 나오는 모든 컷에서 같게 유지됩니다.",
       "remove": "{name} 삭제",
       "skip": "캐릭터 없이 진행",
       "suggest": "브리프에서 캐릭터 제안받기",
       "title": "등장인물",
       "unnamed": "이름 없는 캐릭터",
       "unnamedPlace": "이름 없는 장소",
-      "when": "샷을 쓰기 전에 정하므로 샷에서 사용할 수 있습니다.",
-      "inUseNote": "영상에 사용 중: {name}이(가) 나오는 모든 샷이 이 이미지를 씁니다. 만든 이미지를 고르면 그 이미지로 바뀝니다.",
-      "inNoShot": "{name}은(는) 어느 샷에도 없어서 영화가 이 이미지를 기다리지 않습니다. 컷 단계의 샷에서 {name}을(를) 선택하거나 이 카드를 지우세요.",
+      "when": "컷을 쓰기 전에 정하므로 컷에서 사용할 수 있습니다.",
+      "inUseNote": "영상에 사용 중: {name}이(가) 나오는 모든 컷이 이 이미지를 씁니다. 만든 이미지를 고르면 그 이미지로 바뀝니다.",
+      "inNoShot": "{name}은(는) 어느 컷에도 없어서 영화가 이 이미지를 기다리지 않습니다. 컷 단계에서 원하는 컷에 {name}을(를) 선택하거나 이 카드를 지우세요.",
       "voice": {
         "hello": "안녕하세요, 저는 {name}입니다.",
         "label": "음성",
@@ -3946,7 +3946,7 @@
         "hearOf": "{name}의 음성 듣기",
         "stop": "정지",
         "hear": "듣기",
-        "allSet": "모든 인물에게 음성이 있습니다.",
+        "allSet": "모든 캐릭터에 음성이 있습니다.",
         "pick": "음성 자동으로 고르기",
         "shared": "{names}이(가) 한 음성을 함께 씁니다.",
         "noteAutomatic": "{name}의 음성은 대사를 말할 때 선택됩니다.",
@@ -3979,7 +3979,7 @@
       "pictureN": "이미지 {n}",
       "pictures": "스타일 이미지",
       "skip": "스타일 이미지 없이 진행",
-      "skipped": "건너뜀: 샷에는 스타일이 글로만 전달됩니다. 언제든 이미지를 만들거나 추가하세요.",
+      "skipped": "건너뜀: 컷에는 스타일이 글로만 전달됩니다. 언제든 이미지를 만들거나 추가하세요.",
       "tilePicked": "{name}, 선택됨",
       "timeEstimated": "이미지 {count}장에 약 {time}, 추정",
       "timeMeasured": "이미지 {count}장에 약 {time}, 이 영화에서 측정",
@@ -3997,85 +3997,85 @@
       "noWriterLoaded": "불러온 채팅 모델이 없습니다. 개요의 작성 모델에서 또는 채팅에서 하나를 불러오면 쓸 수 있습니다."
     },
     "shots": {
-      "shotN": "샷 {n}",
+      "shotN": "컷 {n}",
       "noPicture": "아직 이미지 없음",
-      "titleOf": "샷 {n} 제목",
-      "lengthOf": "샷 {n} 길이",
+      "titleOf": "컷 {n} 제목",
+      "lengthOf": "컷 {n} 길이",
       "shorter": "짧게",
       "seconds": "{n}초",
       "longer": "길게",
       "locked": "잠김",
-      "blank": "아직 글이 없어 이 샷은 만들 수 없습니다. 보이는 것을 적어 주세요.",
-      "carries": "샷 {n}의 끝에서 이어집니다.",
-      "carryPicture": "이미지는 샷 {n}의 마지막 프레임입니다.",
+      "blank": "아직 글이 없어 이 컷은 만들 수 없습니다. 보이는 것을 적어 주세요.",
+      "carries": "컷 {n}의 끝에서 이어집니다.",
+      "carryPicture": "이미지는 컷 {n}의 마지막 프레임입니다.",
       "see": "보이는 것",
       "seePlaceholder": "누가, 어디서, 빛, 구도",
-      "seeOf": "샷 {n}에서 보이는 것",
+      "seeOf": "컷 {n}에서 보이는 것",
       "moves": "움직이는 것",
       "movesPlaceholder": "무엇이 움직이고 카메라가 어떻게 움직이는지",
-      "movesOf": "샷 {n}에서 움직이는 것",
-      "castOf": "샷 {n}에 나오는 인물",
-      "inShot": "이 샷에",
+      "movesOf": "컷 {n}에서 움직이는 것",
+      "castOf": "컷 {n}에 나오는 인물",
+      "inShot": "이 컷에",
       "unnamed": "이름 없음",
       "noCast": "등장인물이 없습니다. 등장인물 단계에서 캐릭터를 추가하면 여기서 고를 수 있습니다.",
-      "atCap": "{n}초가 이 영화 크기에서 가장 긴 클립입니다. 연장하면 이 샷에 이어지는 샷이 추가됩니다.",
+      "atCap": "{n}초가 이 영화 크기에서 가장 긴 클립입니다. 연장하면 이 컷에 이어지는 컷이 추가됩니다.",
       "suggests": "작가의 제안",
       "useThis": "이것 사용",
       "keepMine": "내 것 유지",
       "writing": "쓰는 중…",
       "rewrite": "다시 쓰기",
       "extend": "연장",
-      "up": "샷 {n} 위로",
+      "up": "컷 {n} 위로",
       "upShort": "위로",
-      "down": "샷 {n} 아래로",
+      "down": "컷 {n} 아래로",
       "downShort": "아래로",
-      "remove": "샷 {n} 삭제",
+      "remove": "컷 {n} 삭제",
       "removeShort": "삭제",
       "length": {
-        "stillShort": "모든 샷이 최대 길이({cap}초)이고 아직 {n}초가 모자랍니다. 샷을 추가하거나 연장하세요.",
-        "stillLong": "모든 샷이 {min}초입니다. 영화를 줄이려면 샷을 삭제하세요.",
+        "stillShort": "모든 컷이 최대 길이({cap}초)이고 아직 {n}초가 모자랍니다. 컷을 추가하거나 연장하세요.",
+        "stillLong": "모든 컷이 {min}초입니다. 영화를 줄이려면 컷을 삭제하세요.",
         "label": "길이",
-        "total": "샷 {n}개, {seconds}초",
+        "total": "컷 {n}개, {seconds}초",
         "seconds": "{n}초",
         "asAsked": "요청한 대로.",
         "of": "{target}초 중 {total}초",
         "short": "{n}초 모자랍니다.",
         "long": "{n}초 깁니다.",
-        "spread": "{n}초를 샷에 나누기",
-        "takeOff": "샷에서 {n}초 빼기",
-        "segment": "샷 {n}: {seconds}초",
-        "stuckShort": "모든 샷이 이미 가장 깁니다({cap}초). 영상을 늘리려면 샷을 추가하거나 하나를 연장하세요.",
-        "clipsChange": "{n, plural, other {나누면 클립이 있는 샷 #개의 길이가 바뀝니다. 그 뒤에 클립을 다시 만드세요.}}",
+        "spread": "{n}초를 컷에 나누기",
+        "takeOff": "컷에서 {n}초 빼기",
+        "segment": "컷 {n}: {seconds}초",
+        "stuckShort": "모든 컷이 이미 가장 깁니다({cap}초). 영상을 늘리려면 컷을 추가하거나 하나를 연장하세요.",
+        "clipsChange": "{n, plural, other {나누면 클립이 있는 컷 #개의 길이가 바뀝니다. 그 뒤에 클립을 다시 만드세요.}}",
         "made": "(만든 클립 {n}초)"
       },
       "needBrief": "먼저 개요에서 영화에 대해 몇 마디 적어 주세요.",
-      "writingShots": "샷을 쓰는 중…",
-      "add": "샷 추가",
-      "kept": "작가가 이 영화를 위해 샷 {n}개를 썼습니다.",
+      "writingShots": "컷을 쓰는 중…",
+      "add": "컷 추가",
+      "kept": "작가가 이 영화를 위해 컷 {n}개를 썼습니다.",
       "keptUse": "사용",
       "keptDrop": "버리기",
-      "landedRedo": "새 샷: 샷 {n}개, {seconds}초. 마음대로 바꾸세요. 실행 취소하면 이전 샷이 돌아옵니다.",
-      "landed": "작가가 샷 {n}개, {seconds}초를 썼습니다. 마음대로 바꾸세요. 실행 취소하면 사라집니다.",
+      "landedRedo": "새 컷 {n}개, {seconds}초. 마음대로 바꾸세요. 실행 취소하면 이전 컷이 돌아옵니다.",
+      "landed": "작가가 컷 {n}개, {seconds}초를 썼습니다. 마음대로 바꾸세요. 실행 취소하면 사라집니다.",
       "undo": "실행 취소",
-      "emptyLength": "아직 샷이 없습니다. 작가가 브리프, 길이({seconds}초), 스타일, 등장인물을 바탕으로 제안할 수 있습니다. 모두 바꿀 수 있습니다.",
-      "empty": "아직 샷이 없습니다. 작가가 브리프, 스타일, 등장인물을 바탕으로 제안할 수 있습니다. 모두 바꿀 수 있습니다.",
-      "suggest": "샷 제안",
-      "addByHand": "직접 샷 추가",
+      "emptyLength": "아직 컷이 없습니다. 작가가 브리프, 길이({seconds}초), 스타일, 등장인물을 바탕으로 제안할 수 있습니다. 모두 바꿀 수 있습니다.",
+      "empty": "아직 컷이 없습니다. 작가가 브리프, 스타일, 등장인물을 바탕으로 제안할 수 있습니다. 모두 바꿀 수 있습니다.",
+      "suggest": "컷 제안",
+      "addByHand": "직접 컷 추가",
       "toOverview": "개요로 이동",
-      "redo": "모든 샷 다시 쓰기",
+      "redo": "모든 컷 다시 쓰기",
       "noWriterLoaded": "채팅 모델이 로드되지 않았습니다. 이 단계 위쪽에서 하나를 로드하면 작가가 쓸 수 있습니다.",
       "noWriterInstalled": "채팅 모델이 설치되지 않았습니다. 채팅 > 모델에서 하나를 받으면 작가가 쓸 수 있습니다.",
-      "fromShot": "샷 {n}에서 이어짐",
-      "uncast": "{names}은(는) 샷 {n}개에 이름이 나오지만 등장인물에 없습니다. 샷마다 얼굴이 달라질 수 있습니다.",
+      "fromShot": "컷 {n}에서 이어짐",
+      "uncast": "{count, plural, other {{names}은(는) 컷 {n}개에 이름이 나오지만 등장인물에 없습니다.}} 컷마다 얼굴이 달라질 수 있습니다.",
       "uncastAdd": "{count, plural, other {등장인물에 추가}}",
       "clipMade": "클립 {n}초",
       "whyBrief": "먼저 개요에서 브리프를 작성하세요",
-      "whyLead": "‘나머지 작업’ 실행 중",
+      "whyLead": "‘나머지 맡기기’ 실행 중",
       "whyWriter": "채팅 모델이 필요합니다",
-      "redoAsk": "모든 샷을 다시 쓸까요?",
-      "redoLoses": "지금 샷에 맞춰 만든 것도 함께 영화에서 빠집니다: 이미지 {pictures}개, 클립 {clips}개. 실행 취소하면 모두 돌아옵니다.",
-      "nowLocked": "샷 {n}이(가) 잠겼습니다.",
-      "nowUnlocked": "샷 {n}의 잠금이 해제되었습니다."
+      "redoAsk": "모든 컷을 다시 쓸까요?",
+      "redoLoses": "지금 컷에 맞춰 만든 것도 함께 영화에서 빠집니다: 이미지 {pictures}개, 클립 {clips}개. 실행 취소하면 모두 돌아옵니다.",
+      "nowLocked": "컷 {n}이(가) 잠겼습니다.",
+      "nowUnlocked": "컷 {n}의 잠금이 해제되었습니다."
     },
     "timeline": {
       "automatic": "자동",
@@ -4096,7 +4096,7 @@
         "needsGet": "아직 설치된 사운드 모델이 없습니다. 음악 > 모델에서 {model}을(를) 받으세요."
       },
       "empty": "아직 합칠 것이 없습니다. 먼저 클립을 만드세요.",
-      "heldByBatch": "만들고 있는 샷이 끝날 때까지 기다리세요.",
+      "heldByBatch": "만들고 있는 컷이 끝날 때까지 기다리세요.",
       "lane": {
         "clipSound": "클립 소리",
         "clips": "클립",
@@ -4133,7 +4133,7 @@
       },
       "notReady": "{model}(준비 안 됨)",
       "openClips": "클립 열기",
-      "openShots": "샷 열기",
+      "openShots": "컷 열기",
       "stop": "중지",
       "time": {
         "estimated": "추정",
@@ -4149,10 +4149,10 @@
       "together": {
         "body": "모든 레인을 한곳에: 순서대로 놓인 클립, 그 아래 음악, 음성 대사, 효과, 제목. 소리를 끌어 옮기고, 가장자리를 끌어 자르세요.",
         "clipSound": "클립은 자체 소리를 유지",
-        "clipSoundMixed": "일부 샷은 자체 소리를 재생하고 일부는 재생하지 않습니다. 각 샷의 레벨은 인스펙터에 있습니다.",
+        "clipSoundMixed": "일부 컷은 자체 소리를 재생하고 일부는 재생하지 않습니다. 각 컷의 레벨은 인스펙터에 있습니다.",
         "endText": "제목",
         "endTitle": "끝에 제목 표시",
-        "endTitleNote": "마지막 샷 다음에 {seconds}초 동안 표시됩니다(내보낸 영화와 전체 영화 플레이어에서). 음악은 그 아래에서 계속되다 페이드 아웃됩니다.",
+        "endTitleNote": "마지막 컷 다음에 {seconds}초 동안 표시됩니다(내보낸 영화와 전체 영화 플레이어에서). 음악은 그 아래에서 계속되다 페이드 아웃됩니다.",
         "seconds": "초",
         "title": "화면과 소리 함께"
       },
@@ -4189,7 +4189,7 @@
         "effectsNote": "설명한 효과음과 각 장면의 앰비언스.",
         "narrator": "내레이터 음성",
         "narratorAutomatic": "자동: 대사를 말할 때 선택됨",
-        "narratorNote": "화자가 없는 대사를 읽습니다. 각 인물의 음성은 등장인물에서 설정합니다.",
+        "narratorNote": "화자가 없는 대사를 읽습니다. 각 캐릭터의 음성은 등장인물 단계에서 설정합니다.",
         "openVoice": "음성 모델 열기",
         "getModel": "모델 받기",
         "getModelFor": "{kind} 모델 받기",
@@ -4315,12 +4315,12 @@
         "songIn": "노래가 들어가 있습니다.",
         "noMusic": "선택한 대로 음악 없음.",
         "noMusicYet": "아직 음악이 없습니다.",
-        "lengthPart": "영상 길이는 계획한 {planned} 중 {length}입니다. 요청한 길이는 {target}입니다. {n, plural, other {#개 샷에 아직 클립이 없어 빠졌습니다.}}",
-        "uncast": "{names}은(는) 샷 {n}개에 이름이 나오지만 등장인물에 없습니다. 샷마다 얼굴이 달라질 수 있습니다.",
-        "castInNoShot": "{name}은(는) 어느 샷에도 없습니다.",
+        "lengthPart": "영상 길이는 계획한 {planned} 중 {length}입니다. 요청한 길이는 {target}입니다. {n, plural, other {#개 컷에 아직 클립이 없어 빠졌습니다.}}",
+        "uncast": "{count, plural, other {{names}은(는) 컷 {n}개에 이름이 나오지만 등장인물에 없습니다.}} 컷마다 얼굴이 달라질 수 있습니다.",
+        "castInNoShot": "{name}은(는) 어느 컷에도 없습니다.",
         "noPicture": "{n, plural, other {컷 {shots}의 클립은 컷 이미지 없이 글만으로 만들어져}} 등장인물과 스타일 이미지가 쓰이지 않았습니다. 얼굴과 장소가 달라질 수 있습니다. 이미지를 먼저 만든 뒤 클립을 다시 만드세요.",
         "unheard": "컷 {shots}이(가) 대사를 말하지 않았을 수 있습니다. 클립을 두 번 만들었지만 말이 제대로 들리지 않았습니다. 클립 단계에서 음성으로 읽거나 클립을 다시 만드세요.",
-        "unsurePictures": "{n, plural, other {샷 {shots}의 이미지는 글이나 이미지 모델과 맞지 않을 수 있습니다.}} 이미지 단계에서 새로 만들거나 그대로 두세요.",
+        "unsurePictures": "{n, plural, other {컷 {shots}의 이미지는 글이나 이미지 모델과 맞지 않을 수 있습니다.}} 이미지 단계에서 새로 만들거나 그대로 두세요.",
         "smaller": "{n, plural, other {클립 #개는}} 영화를 {width} × {height}(으)로 바꾸기 전에 {sizes}(으)로 만들어졌습니다. 전체 크기로 만들거나 지금 그대로 내보낼 수 있습니다.",
         "lengthCards": "타이틀 카드와 엔드 카드로 {length} 늘어납니다.",
         "silentLines": "{n, plural, other {대사 #개에 목소리가 없어 영화에서 소리가 나지 않습니다.}}",
@@ -4348,17 +4348,17 @@
     },
     "pictures": {
       "row": {
-        "locked": "샷 {n}은(는) 잠겨 있습니다. 이미지를 만들려면 컷 단계에서 잠금을 해제하세요.",
-        "upload": "이 샷은 직접 가져온 영상이라 이미지가 필요 없습니다.",
-        "previous": "이 샷은 이전 샷의 끝에서 이어지므로 자체 이미지가 필요 없습니다.",
-        "text": "이 샷은 글에서 시작하므로 이미지가 필요 없습니다.",
-        "noWords": "먼저 이 샷에서 보이는 것을 적어 주세요.",
-        "label": "샷 {n}: {title}",
+        "locked": "컷 {n}은(는) 잠겨 있습니다. 이미지를 만들려면 컷 단계에서 잠금을 해제하세요.",
+        "upload": "이 컷은 직접 가져온 영상이라 이미지가 필요 없습니다.",
+        "previous": "이 컷은 이전 컷의 끝에서 이어지므로 자체 이미지가 필요 없습니다.",
+        "text": "이 컷은 글에서 시작하므로 이미지가 필요 없습니다.",
+        "noWords": "먼저 이 컷에서 보이는 것을 적어 주세요.",
+        "label": "컷 {n}: {title}",
         "seconds": "{n}초",
         "edit": "추가 설정",
         "words": "글 편집",
         "allTakes": "모든 이미지와 클립 ({n})",
-        "unsure": "이 이미지는 샷의 글이나 이미지 모델과 맞지 않을 수 있습니다. 만든 뒤에 바뀌었을 수 있습니다.",
+        "unsure": "이 이미지는 컷의 글이나 이미지 모델과 맞지 않을 수 있습니다. 만든 뒤에 바뀌었을 수 있습니다.",
         "keep": "이 이미지 유지"
       },
       "goShots": "컷으로 이동",
@@ -4379,7 +4379,7 @@
       },
       "refs": {
         "title": "참조",
-        "label": "샷 {n}의 참조",
+        "label": "컷 {n}의 참조",
         "none": "아직 스타일과 등장인물이 없습니다. 글만으로 이미지를 만듭니다.",
         "style": "스타일",
         "wordsOnly": "{name}: 글만 있음, 선택한 이미지 없음"
@@ -4401,32 +4401,32 @@
         "clipBehind": "{name}을(를) 영상에 사용합니다. 영상의 클립은 다른 이미지로 만든 것입니다. 클립에서 이 이미지로 하나 만드세요.",
         "plain": "{name}을(를) 영상에 사용합니다."
       },
-      "noShots": "아직 샷이 없습니다. 먼저 작성하세요.",
-      "makeMissing": "{n, plural, other {이미지가 없는 샷 #개의 이미지 만들기}}",
+      "noShots": "아직 컷이 없습니다. 먼저 작성하세요.",
+      "makeMissing": "{n, plural, other {이미지가 없는 컷 #개의 이미지 만들기}}",
       "title": "이미지",
-      "progress": "샷 {total}개 중 {n}개에 선택한 이미지가 있습니다.",
+      "progress": "컷 {total}개 중 {n}개에 선택한 이미지가 있습니다.",
       "timeWhatModel": "{n, plural, other {이미지 #장}}, {model}",
       "timeWhat": "{n, plural, other {이미지 #장}}",
       "oneModel": "모든 이미지는 영상의 이미지 모델로 {width} × {height} 크기로 만들며, 각 행에 표시된 스타일과 등장인물 이미지를 사용합니다.",
       "oneModelPlain": "모든 이미지는 영상의 이미지 모델로 영상 크기로 만들며, 각 행에 표시된 스타일과 등장인물 이미지를 사용합니다.",
       "goClips": "클립으로 이동",
-      "noWordsNote": "{n, plural, other {샷 {shots}에는 아직 글이 없어 만들기에서 빠집니다.}}",
-      "lockedNote": "{n, plural, other {잠긴 샷 #개에 이미지가 없어 만들기에서 빠집니다.}}",
+      "noWordsNote": "{n, plural, other {컷 {shots}에는 아직 글이 없어 만들기에서 빠집니다.}}",
+      "lockedNote": "{n, plural, other {잠긴 컷 #개에 이미지가 없어 만들기에서 빠집니다.}}",
       "writeWords": "글 쓰기",
       "referencesOnTop": "아직 만들지 않은 스타일과 등장인물 이미지의 시간은 따로 더해집니다."
     },
     "clips": {
       "row": {
-        "locked": "샷 {n}은(는) 잠겨 있습니다. 클립을 만들려면 컷 단계에서 잠금을 해제하세요.",
+        "locked": "컷 {n}은(는) 잠겨 있습니다. 클립을 만들려면 컷 단계에서 잠금을 해제하세요.",
         "upload": "직접 가져온 영상입니다.",
-        "previous": "이전 샷의 끝에서 시작합니다.",
+        "previous": "이전 컷의 끝에서 시작합니다.",
         "text": "글에서 시작합니다.",
         "sourceAlt": "선택한 이미지",
         "startsFrom": "이미지 {n}에서 시작합니다.",
         "noPicture": "아직 선택한 이미지가 없습니다.",
-        "uploadEmpty": "샷 편집기에서 영상을 가져오세요.",
-        "pickFirst": "먼저 이 샷의 이미지를 선택하세요.",
-        "label": "샷 {n}: {title}",
+        "uploadEmpty": "컷 편집기에서 영상을 가져오세요.",
+        "pickFirst": "먼저 이 컷의 이미지를 선택하세요.",
+        "label": "컷 {n}: {title}",
         "seconds": "{n}초",
         "retry": "재시도"
       },
@@ -4439,8 +4439,8 @@
       "size": {
         "draft": "초안",
         "full": "전체 크기",
-        "ofShot": "샷 {n}의 새 클립",
-        "all": "모든 샷의 새 클립",
+        "ofShot": "컷 {n}의 새 클립",
+        "all": "모든 컷의 새 클립",
         "next": "새 클립"
       },
       "more": {
@@ -4452,24 +4452,24 @@
         "plain": "{name}을(를) 영상에 사용합니다.",
         "withPicture": "{name}을(를) 영상에 사용하며, 이미지 {picture}도 함께 사용합니다."
       },
-      "noShots": "아직 샷이 없습니다. 먼저 작성하세요.",
+      "noShots": "아직 컷이 없습니다. 먼저 작성하세요.",
       "goShots": "컷으로 이동",
       "tooLong": {
-        "some": "{n, plural, other {샷 {shots}은(는) {width} × {height}에서 이 컴퓨터의 메모리에 맞지 않습니다.}} 맞는 가장 긴 클립은 {longest}초입니다.",
-        "none": "{n, plural, other {샷 {shots}은(는) {width} × {height}에서 어떤 길이로도 이 컴퓨터의 메모리에 맞지 않습니다.}}",
+        "some": "{n, plural, other {컷 {shots}은(는) {width} × {height}에서 이 컴퓨터의 메모리에 맞지 않습니다.}} 맞는 가장 긴 클립은 {longest}초입니다.",
+        "none": "{n, plural, other {컷 {shots}은(는) {width} × {height}에서 어떤 길이로도 이 컴퓨터의 메모리에 맞지 않습니다.}}",
         "orDraft": "또는 초안 크기로 만드세요.",
         "shorten": "{longest}초로 줄이기"
       },
-      "makeMissing": "{n, plural, other {클립이 없는 샷 #개의 클립 만들기}}",
+      "makeMissing": "{n, plural, other {클립이 없는 컷 #개의 클립 만들기}}",
       "title": "클립",
-      "progress": "샷 {total}개 중 {n}개의 클립이 영상에 사용 중입니다.",
-      "sizes": "초안 {dw} × {dh}: 움직임을 확인하는 빠른 크기. 전체 크기 {fw} × {fh}: 영상용. 아래에서 샷 하나씩, 또는 여기서 모두 바꾸세요.",
-      "noPicture": "{n, plural, other {샷 #개에 아직 선택한 이미지가 없습니다.}}",
+      "progress": "컷 {total}개 중 {n}개의 클립이 영상에 사용 중입니다.",
+      "sizes": "초안 {dw} × {dh}: 움직임을 확인하는 빠른 크기. 전체 크기 {fw} × {fh}: 영상용. 아래에서 컷 하나씩, 또는 여기서 모두 바꾸세요.",
+      "noPicture": "{n, plural, other {컷 #개에 아직 선택한 이미지가 없습니다.}}",
       "timeWhatModel": "클립 {seconds}초, {model}",
       "timeWhat": "클립 {seconds}초",
-      "small": "{n, plural, other {샷 #개가 전체 크기로 설정되어 있지만 영상에는 초안이 들어 있습니다.}}",
+      "small": "{n, plural, other {컷 #개가 전체 크기로 설정되어 있지만 영상에는 초안이 들어 있습니다.}}",
       "makeSmallFull": "{n, plural, other {전체 크기로 만들기}}",
-      "lockedOut": "{n, plural, other {클립이 없는 샷 #개가 잠겨 있습니다.}}"
+      "lockedOut": "{n, plural, other {클립이 없는 컷 #개가 잠겨 있습니다.}}"
     },
     "rest": {
       "finished": "내보내기 전 단계가 모두 끝났습니다. 영화를 확인하고 내보내세요.",
@@ -4482,7 +4482,7 @@
       "doingPlain": "나머지 진행 중",
       "stop": "중지",
       "nothingLeft": "내보내기 전 단계가 모두 끝났습니다.",
-      "leadAtWork": "‘나머지 작업’이 이 영화를 작업하고 있습니다.",
+      "leadAtWork": "‘나머지 맡기기’가 이 영화를 작업하고 있습니다.",
       "title": "아직 끝나지 않은 단계를 순서대로 진행하고 각 단계의 첫 번째 그림을 고릅니다. 내보내기 전에 멈춥니다.",
       "writerPick": "작가의 선택",
       "writerPickTitle": "“나머지는 맡길게요”가 골랐습니다. 다른 것을 고르면 바뀝니다.",
@@ -4499,12 +4499,12 @@
         "make": "{n, plural, other {#개 각각 그림 1장을 만들어 고름}}",
         "describeStyle": "작가가 룩을 설명하고, 그림 1장을 만들어 고름",
         "writeCast": "작가가 브리프에서 등장인물을 제안하고, 각각 그림 1장을 만들어 고름",
-        "finishShots": "작가가 샷을 마무리함",
-        "writeShots": "작가가 {time} 분량의 샷을 씀",
-        "writeShotsPlain": "작가가 샷을 씀",
-        "picturesEach": "샷마다 그림 1장",
-        "picturesWork": "{n, plural, other {그림 #장}}, 샷마다 1장",
-        "clipsEach": "샷마다 클립 1개, 해당 클립 크기로",
+        "finishShots": "작가가 컷을 마무리함",
+        "writeShots": "작가가 {time} 분량의 컷을 씀",
+        "writeShotsPlain": "작가가 컷을 씀",
+        "picturesEach": "컷마다 그림 1장",
+        "picturesWork": "{n, plural, other {그림 #장}}, 컷마다 1장",
+        "clipsEach": "컷마다 클립 1개, 해당 클립 크기로",
         "clipsWork": "{n, plural, other {클립 #개}} (초안 크기 {draft}개, 전체 크기 {full}개)",
         "musicWork": "{time} 분량의 음악을 만들어 배치함",
         "pricing": "계산 중…",
@@ -4540,11 +4540,11 @@
         "totalAtLeastPlus": "최소 {time}, 여기에 글쓰기 시간",
         "notCounted": "시간을 알 수 없어 포함하지 않음: {steps}."
       },
-      "name": "나머지 작업",
+      "name": "나머지 맡기기",
       "needsBrief": "먼저 개요에서 브리프를 쓰세요. 나머지는 그것으로 만들어집니다.",
       "whyBrief": "먼저 브리프를 작성하세요",
       "whyDone": "내보내기 전에 남은 작업이 없습니다",
-      "whyLead": "‘나머지 작업’ 실행 중"
+      "whyLead": "‘나머지 맡기기’ 실행 중"
     },
     "run": {
       "makingPictures": "이미지 만드는 중",
@@ -4563,7 +4563,7 @@
       "pausedPicturesCount": "이미지 {total}개 중 {done}개 완료, {left}개 남음",
       "pausedClipsCount": "클립 {total}개 중 {done}개 완료, {left}개 남음",
       "toMake": "{n}개 남음",
-      "lost": "샷의 파일을 찾을 수 없어 계속할 수 없습니다. 파일을 되돌려 놓거나, 이 실행을 지우고 각 샷에서 다시 만드세요.",
+      "lost": "컷의 파일을 찾을 수 없어 계속할 수 없습니다. 파일을 되돌려 놓거나, 이 실행을 지우고 각 컷에서 다시 만드세요.",
       "clear": "지우기",
       "clearTitle": "이 실행을 지웁니다. 만든 것은 남습니다."
     },
@@ -4580,7 +4580,7 @@
         "noVoice": "대사를 말할 음성이 준비되지 않았습니다. 음성 > 모델에서 받으세요.",
         "noLines": "아직 대사가 있는 컷이 없습니다. 컷에서 대사를 쓰거나 음성 라이브러리에서 추가하세요.",
         "inClip": "대사 {n}개는 화면 속 인물이 등장인물 단계에서 정한 목소리로 클립 안에서 말합니다. 이 클립들의 자체 소리가 대화입니다.",
-        "bodyVoice": "내레이터(개요에서 설정)와 화면 밖 인물의 대사는 음성으로 읽습니다. 인물마다 등장인물 단계에서 정한 자기 목소리를 씁니다."
+        "bodyVoice": "내레이터(개요에서 설정)와 화면 밖 캐릭터의 대사는 음성으로 읽습니다. 캐릭터마다 등장인물 단계에서 정한 자기 목소리를 씁니다."
       },
       "spoken": "말함",
       "stale": "새 음성: 다시 말하기",
@@ -4661,7 +4661,7 @@
       "noModel": "아직 앰비언스를 만들 수 없습니다. 사운드 모델이 설치되지 않았고 클립에도 잘라낼 소리가 없습니다. 음악 > 모델에서 받으세요.",
       "startFailed": "앰비언스 만들기를 시작할 수 없습니다. 다시 시도하세요."
     },
-    "doTheRestShort": "나머지 작업",
+    "doTheRestShort": "나머지 맡기기",
     "clipLines": {
       "unheard": "이 클립이 대사 {n}개를 말하지 않았을 수 있습니다. 들린 내용: \"{heard}\"",
       "silent": "이 클립에서 말소리가 들리지 않아 대사 {n}개를 말하지 않았을 수 있습니다.",
@@ -4674,7 +4674,7 @@
       "remake": "클립 다시 만들기"
     },
     "make": {
-      "whyLead": "‘나머지 작업’ 실행 중",
+      "whyLead": "‘나머지 맡기기’ 실행 중",
       "whyLocked": "컷이 잠겨 있습니다"
     },
     "missing": {
@@ -4865,7 +4865,7 @@
   },
   "exportFailure": {
     "shot": "\"{shot}\"에서 내보내기가 멈췄습니다. 저장된 파일은 없습니다.",
-    "unreadable": "\"{shot}\"에서 내보내기가 멈췄습니다. 파일을 읽을 수 없습니다. 이 샷을 영화에서 빼거나 다른 파일로 바꾼 뒤 다시 내보내세요."
+    "unreadable": "\"{shot}\"에서 내보내기가 멈췄습니다. 파일을 읽을 수 없습니다. 이 컷을 영화에서 빼거나 다른 파일로 바꾼 뒤 다시 내보내세요."
   },
   "ownFilm": {
     "noTag": "이 영화에는 생성된 것이 없으므로 AI 태그를 기록하지 않습니다."

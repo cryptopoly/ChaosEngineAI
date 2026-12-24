@@ -1085,7 +1085,7 @@
       "groupOutputs": "Изображения и клипы галереи",
       "empty": "Здесь пусто.",
       "selectAll": "Выбрать все: {group}",
-      "projectDetail": "{shots, plural, one {# кадр} few {# кадра} many {# кадров} other {# кадра}}, изменён {date}",
+      "projectDetail": "{shots, plural, one {# шот} few {# шота} many {# шотов} other {# шота}}, изменён {date}",
       "threadDetail": "{count, plural, one {# сообщение} few {# сообщения} many {# сообщений} other {# сообщения}}, последнее использование: {date}",
       "outputDetail": "{kind}, {date}",
       "kindImage": "Изображение",

@@ -241,11 +241,11 @@
       "title": "¿Reiniciar el servidor?",
       "body": "Un reinicio termina este trabajo:\n{list}\n\nLo que no esté acabado se pierde o hay que volver a iniciarlo. Las imágenes, los clips y los archivos acabados se conservan.",
       "unknown": "La aplicación no ha podido comprobar todo lo que puede estar en marcha. Un reinicio termina cualquier respuesta, render, descarga o instalación sin acabar.",
-      "job": "{kind, select, image {Imagen} video {Vídeo} music {Música o sonido} voice {Voz} upscale {Ampliación} benchmark {Benchmark} conversion {Conversión} filmExport {Exportación de la película} shots {Proyectos de estudio, planos} castPictures {Proyectos de estudio, imágenes del reparto} spokenLines {Proyectos de estudio, frases habladas} ambience {Proyectos de estudio, ambiente} load {Cargando modelo} keepGoing {Seguir avanzando} other {Trabajo}}: {detail}",
+      "job": "{kind, select, image {Imagen} video {Video} music {Música o sonido} voice {Voz} upscale {Ampliación} benchmark {Benchmark} conversion {Conversión} filmExport {Exportación de la película} shots {Proyectos de estudio, planos} castPictures {Proyectos de estudio, imágenes del reparto} spokenLines {Proyectos de estudio, frases habladas} ambience {Proyectos de estudio, ambiente} load {Cargando modelo} keepGoing {Seguir avanzando} other {Trabajo}}: {detail}",
       "waiting": "{count, plural, one {# trabajo} other {# trabajos}} en espera",
       "replies": "{count, plural, one {# respuesta de chat o API} other {# respuestas de chat o API}}",
       "download": "Descarga: {name}",
-      "install": "Instalación:{name, select, gpuRuntime { entorno de GPU} embeddingModel { modelo de búsqueda en documentos} lipSyncScore { puntuación de sincronía labial} videoUpscale { ampliación de vídeo} voice { voz} music { música} musicCopy { copia de los pesos de música} sounds { sonidos} modelMove { carpeta de modelos que se está moviendo} pythonPackage { paquete de Python} other { {other}}}",
+      "install": "Instalación:{name, select, gpuRuntime { entorno de GPU} embeddingModel { modelo de búsqueda en documentos} lipSyncScore { puntuación de sincronía labial} videoUpscale { ampliación de video} voice { voz} music { música} musicCopy { copia de los pesos de música} sounds { sonidos} modelMove { carpeta de modelos que se está moviendo} pythonPackage { paquete de Python} other { {other}}}",
       "unchecked": "Puede haber más en marcha: la aplicación no ha podido comprobarlo todo"
     }
   },
@@ -722,10 +722,10 @@
     "settings": "Configuración",
     "stepsCount": "{count} pasos",
     "cfgLabel": "CFG {value}",
-    "seedLabel": "Seed {value}",
+    "seedLabel": "Semilla {value}",
     "durationSeconds": "{value}s",
     "useSameSettings": "Usar misma configuración",
-    "varySeed": "Variar seed",
+    "varySeed": "Variar la semilla",
     "open": "Abrir",
     "reveal": "Mostrar",
     "delete": "Eliminar",
@@ -970,7 +970,7 @@
       "resetButton": "Restablecer al predeterminado",
       "helpText": "Los nuevos artefactos van enseguida a la carpeta que elijas — no se necesita reiniciar el backend. Los renderizados existentes se quedan donde fueron escritos. Restablecer devuelve la fila al valor predeterminado bajo el Directorio de datos.",
       "imagesFolderLabel": "Carpeta de imágenes",
-      "videosFolderLabel": "Carpeta de vídeos"
+      "videosFolderLabel": "Carpeta de videos"
     },
     "modelDirectories": {
       "title": "Directorios de modelos",
@@ -1338,7 +1338,7 @@
   "acceleratorsBoostPack": {
     "installFailed": "El comando de instalación terminó con un código de error.",
     "title": "Boost Pack",
-    "description": "Complementos opcionales que aceleran el trabajo con imágenes, vídeo y chat. Pulsa Instalar en las filas que funcionan en este ordenador.",
+    "description": "Complementos opcionales que aceleran el trabajo con imágenes, video y chat. Pulsa Instalar en las filas que funcionan en este ordenador.",
     "capError": "No se pudieron leer las capacidades de los aceleradores: {error}",
     "backendOffline": "El backend no responde, así que no se puede leer lo que está instalado. Se rellenará cuando el backend vuelva.",
     "columns": {
@@ -1570,7 +1570,7 @@
     "limitRam": "RAM utilizable",
     "overLimit": "Este arranque necesita más memoria de la que permite el límite ({label}), así que no se iniciará con estos ajustes.",
     "overFree": "Más de la memoria libre ahora mismo. Puede iniciarse, pero otras apps saldrán de la RAM y puede usar swap. Cerrar apps antes ayuda.",
-    "overFreeCard": "Más de lo que la tarjeta tiene libre ahora. Con «Ajustar a memoria» activado arranca igualmente, con parte del modelo en la RAM del sistema o un contexto más corto, y responde más despacio. Ayuda descargar modelos de imagen, vídeo o audio, o cerrar apps que usen la GPU.",
+    "overFreeCard": "Más de lo que la tarjeta tiene libre ahora. Con «Ajustar a memoria» activado arranca igualmente, con parte del modelo en la RAM del sistema o un contexto más corto, y responde más despacio. Ayuda descargar modelos de imagen, video o audio, o cerrar apps que usen la GPU.",
     "inSystemRam": "Otros {value} GB se quedan en la RAM del sistema.",
     "reclaim": "Libre incluye los {value} GB que libera el modelo de chat cargado al cargar este.",
     "embeddingsInRam": "{value} GB de embeddings se quedan en la RAM del sistema (llama.cpp siempre los mantiene en la CPU).",

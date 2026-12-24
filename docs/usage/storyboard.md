@@ -265,7 +265,8 @@ the film (48 kHz stereo). A stem has its clips' gain, fades, trims and positions
 Only some clip models can lip-sync, such as LTX-2.3. In a film where a shot has a vocal, **Automatic** takes one that
 can, and makes every clip of the film with it. When none is on the disk, or the one you chose cannot, **Do the rest**,
 **Clips** and **Lip sync** say so before anything is made and name the model to get or choose. When none can run on this
-computer, **Film without lip sync** takes the vocals off the shots; Undo brings them back.
+computer, **Film without lip sync** takes the vocals off the shots; Undo brings them back. Until then a run leaves these
+shots out, their pictures too, and makes the others.
 
 ## Board and Editor
 

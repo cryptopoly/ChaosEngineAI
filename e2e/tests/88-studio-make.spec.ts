@@ -123,6 +123,35 @@ test("SF-01: a sung film says before anything is made that no clips model can li
   expect(now.shots.map((shot) => shot.vocalClip)).toEqual(now.shots.map(() => null));
 });
 
+test("SF-01: vocals given after the clips are made say it too, without a reload, and the step line makes none of them", async ({ page, request }) => {
+  let film = await sampleFilm(request, "Clips First Film");
+  const { tone } = writeFixtureMedia();
+  const sung = film.shots.slice(0, 2).map((shot) => shot.id);  // they have their clips
+  await mockReady(page, film, "pick");
+  const runs = await mockVariationRuns(page, film);
+  await openProject(page, "Clips First Film", "Clips");
+  const row = page.locator(`[data-shot-row="${sung[0]}"]`);
+  await expect(row).toBeVisible();
+  await expect(page.getByTestId("lip-sync-gap")).toHaveCount(0);
+
+  for (const shotId of sung) film = await op(request, film, "set_vocal_clip", { shotId, audio: tone });
+  // A clip the app made goes stale with the vocal; these were imported, so they are marked as made for other settings.
+  editSaved(film, (project) => {
+    for (const shot of project.shots.slice(0, 2)) for (const take of shot.takes as Array<Record<string, unknown>>) take.basis = "0123456789abcdef";
+  });
+  // The next change on this page brings the film as it is now.
+  await page.getByRole("radiogroup", { name: "New clips, every shot" }).getByText("Draft").click();
+  await expect(page.getByTestId("lip-sync-gap")).toContainText(SUNG);
+  const again = page.locator(".stage-rail__button");
+  await expect(again).toHaveText("Make them again");
+  await expect(again).toBeDisabled();
+  await expect(again).toHaveAttribute("title", /cannot|no clip model that can do that is ready/);
+  await look(page, "sf01-clips-first", page.getByTestId("lip-sync-gap"));
+  await page.getByRole("button", { name: "Do the rest for me" }).click();
+  await expect(page.getByRole("dialog")).toContainText(SUNG);
+  expect(runs.starts).toEqual([]);
+});
+
 test("SF-06: a clip that failed says why with one button, beside an older take too, and still after a reload", async ({ page, request }) => {
   let film = await sampleFilm(request, "Failed Film");
   failClip(film, 0, "RuntimeError: [METAL] Command buffer execution failed: Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)");

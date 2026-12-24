@@ -34,7 +34,7 @@ import { LeadStatusLine } from "./lead/LeadStatusLine";
 import { readDismissed, runLines, writeDismissed, writerPicksByStep } from "./lead/runNotes";
 import { leadStatus } from "./lead/leadStatus";
 import { useLead } from "./lead/useLead";
-import { LipSyncGapContext } from "./LipSyncGap";
+import { LipSyncGapContext, vocalsKey } from "./LipSyncGap";
 import type { PlanChatDeps } from "./planChatDeps";
 import { totalSeconds } from "./planLogic";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
@@ -133,10 +133,9 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
     ? { ...rawStory, startBatch: async () => false, resumeBatch: async () => false }
     : leadState.finishing ? { ...rawStory, pausing: true } : rawStory;  // Stop pauses the run's batch after its step (ST-4)
   const render = holdText ? { ...rawRender, start: async () => false } : rawRender;
-  // The ready check (the models and what fits), read again when the format, a model or the chat model changes.
+  // The ready check (the models and what fits), read again when the format, a model, the chat model or a vocal changes.
   const d = project?.defaults;
-  const vocals = project?.shots.filter((shot) => shot.vocalClip && !hasClipInFilm(shot)).length;  // the clips model must lip-sync these
-  const readyKey = d ? `${d.width}x${d.height}@${d.fps}|${d.imageModel}|${d.finalImageModel}|${d.videoModel}|${deps.chat?.loadedChatModel ?? ""}|${vocals}` : "";
+  const readyKey = d ? `${d.width}x${d.height}@${d.fps}|${d.imageModel}|${d.finalImageModel}|${d.videoModel}|${deps.chat?.loadedChatModel ?? ""}|${vocalsKey(project?.shots ?? [])}` : "";
   const ready = useLeadReady(projectId, readyKey, Boolean(project) && !editorProject);
   const lipSync = ready?.lines.find((line) => line.id === "clips")?.lipSync;
   const pause = leadPause(lead.lead?.run ?? null, ready, Boolean(deps.chat?.loadedChatModel), deps.chat?.chatModels?.length ?? 0, lead.lead?.rest);

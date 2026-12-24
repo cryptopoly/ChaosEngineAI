@@ -85,7 +85,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab, onOpenSho
   const missing = missingClipIds(shots, gone).filter((id) => !unsung.has(id));
   const groups = bySize(shots, missing);
   const missingTime = sumTimes(missing.map((id) => own(shots.find((s) => s.id === id)!)));
-  const small = smallClipIds(shots, quality).filter((id) => shots.some((s) => s.id === id && !s.locked && s.startFrom !== "upload"));
+  const small = smallClipIds(shots, quality).filter((id) => !unsung.has(id) && shots.some((s) => s.id === id && !s.locked && s.startFrom !== "upload"));
   const smallTime = sumTimes(small.map((id) => perFull.get(id)));
   const inFilm = shots.filter(hasClipInFilm).length;
   const noPicture = shots.filter((s) => makesPicture(s) && !pickedPicture(s, gone)).length;

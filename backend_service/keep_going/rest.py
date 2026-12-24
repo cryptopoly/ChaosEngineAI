@@ -674,15 +674,18 @@ def check_lip_sync(app_request: Any, project: Any, folder: Any) -> None:
     """A start is refused while the film's clips model cannot follow the vocal of a shot whose clip the run would make:
     it would make every picture first, and then fail at each of those clips."""
     from backend_service.routes.storyboard import _project_variant
-    from backend_service.storyboard.automatic import film_model_id, has_vocal, lip_sync_gap, lip_sync_sentence
+    from backend_service.storyboard.automatic import film_model_id, has_vocal, lip_sync_refusal, lip_syncs
 
     if not has_vocal(project):
         return
     clips = plan_for(project, folder, app_request.app.state.chaosengine)["steps"][ORDER.index("clips")]
-    gap = lip_sync_gap(app_request, project,
-                       _project_variant(app_request, "video", film_model_id(app_request, project, "video"))[0])
-    if gap and {*clips.get("draftIds", ()), *clips.get("fullIds", ())} & set(gap["shotIds"]):
-        raise ValueError(lip_sync_sentence(gap))
+    ids = {*clips.get("draftIds", ()), *clips.get("fullIds", ())}
+    if not any(lip_syncs(shot) for shot in project.shots if shot.id in ids):
+        return
+    refusal = lip_sync_refusal(app_request, project,
+                               _project_variant(app_request, "video", film_model_id(app_request, project, "video"))[0])
+    if refusal:
+        raise ValueError(refusal)
 
 
 def check_caller(app_request: Any, project: Any) -> None:

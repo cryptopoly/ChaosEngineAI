@@ -218,6 +218,15 @@ class RefusedRunTests(SungFilmCase):
         project = self.get(f"/projects/{pid}")["project"]
         self.assertEqual((project["batches"], len(project["shots"][0]["takes"])), ([], 1))
 
+    def test_do_the_rest_is_refused_for_a_clip_it_would_make_again_too(self):
+        """A draft in sync, made with a model that could, is made again at full size: the film's model now cannot."""
+        pid = self.film(shots=1, sung=1)
+        self.make_take(pid, self.ids[0])
+        store, app = get_store(), SimpleNamespace(app=self.client.app)
+        clips = {"steps": [{}] * rest.ORDER.index("clips") + [{"draftIds": [], "fullIds": self.ids}]}
+        with mock.patch.object(rest, "plan_for", return_value=clips), self.assertRaisesRegex(ValueError, "cannot lip-sync here"):
+            rest.check_lip_sync(app, store.load(pid), store.folder(pid))
+
     def test_with_a_model_that_can_nothing_is_left_out(self):
         self.installed = {MAC_LTX_25, MAC_LTX_23}
         pid = self.film(shots=2, sung=1)

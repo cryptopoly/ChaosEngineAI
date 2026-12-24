@@ -123,12 +123,14 @@ export interface StageBatchArgs {
 
 type GuideFacts = Partial<Pick<StoryboardGuide, "quality" | "coverage">>;
 
-/** `gone`: the shots that lost their clip and their picture too (`useLostPictures`). */
+/** `gone`: the shots that lost their clip and their picture too (`useLostPictures`). `unsung`: those with a vocal that
+ *  the clips model cannot follow (`LipSyncGap`), left out of a run that makes clips. */
 export function batchArgs(
   batch: StageBatch,
   project: Pick<StoryboardProject, "shots">,
   guide: GuideFacts | null | undefined,
   gone?: ReadonlySet<string>,
+  unsung?: ReadonlySet<string>,
 ): StageBatchArgs | null {
   const shots = project.shots;
   // The shots with nothing made yet, and those whose file is gone (ST-7), in film order.
@@ -177,6 +179,7 @@ export function batchArgs(
       out = { what: "still", shotIds: unlocked(new Set(shots.filter((s) => s.status === "failed" && !hasPictureInFilm(s)).map((s) => s.id))), force: false, draft: false };
       break;
   }
+  if (unsung && out.what !== "still") out.shotIds = out.shotIds.filter((id) => !unsung.has(id));
   return out.shotIds.length > 0 ? out : null;
 }
 
@@ -191,8 +194,9 @@ export function batchRuns(
   project: Pick<StoryboardProject, "shots">,
   guide: GuideFacts | null | undefined,
   gone?: ReadonlySet<string>,
+  unsung?: ReadonlySet<string>,
 ): StageBatchArgs[] {
-  const args = batchArgs(batch, project, guide, gone);
+  const args = batchArgs(batch, project, guide, gone, unsung);
   if (!args) return [];
   if (batch !== "missing" && batch !== "stale" && batch !== "failed" && batch !== "lipsync") return [args];
   const ids = new Set(args.shotIds);

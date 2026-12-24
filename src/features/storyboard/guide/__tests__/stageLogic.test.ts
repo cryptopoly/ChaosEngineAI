@@ -222,6 +222,21 @@ describe("Make the lip-sync clips (SF-10)", () => {
     expect(batchRuns("lipsync", film, waiting())).toEqual([]);
     expect(batchArgs("lipsync", film, null)).toBeNull();
   });
+
+  it("leaves the shots whose vocal the clips model cannot follow out of every other run that makes clips", () => {
+    const unsung = new Set(["a"]);
+    const sung = { vocalClip: "v.wav" } as Partial<StoryboardShot>;
+    const of = (status: string, extra = {}) => ({ shots: ["a", "b"].map((id) => made(id, "final", { ...sung, status, clipSize: "full", ...extra } as never)) });
+    for (const [batch, film] of [["stale", of("stale")], ["failed", of("failed")], ["final", of("done", { kept: true, takes: made("x", "draft").takes })]] as const) {
+      expect(batchArgs(batch, film, quality())?.shotIds, batch).toEqual(["a", "b"]);
+      expect(batchArgs(batch, film, quality(), undefined, unsung)?.shotIds, batch).toEqual(["b"]);
+      expect(new Set(batchRuns(batch, film, quality(), undefined, unsung).flatMap((run) => run.shotIds)), batch).toEqual(new Set(["b"]));
+      expect(batchArgs(batch, film, quality(), undefined, new Set(["a", "b"])), batch).toBeNull();
+    }
+    const unmade = { shots: [shot("a", sung), shot("b")] };
+    expect(batchRuns("missing", unmade, quality(), undefined, unsung).flatMap((run) => run.shotIds)).toEqual(["b", "b"]);  // its picture, its clip
+    expect(batchArgs("pictures", unmade, quality(), undefined, unsung)?.shotIds).toEqual(["a", "b"]);  // a picture needs no model for clips
+  });
 });
 
 describe("a music video by its shot list (ST-2)", () => {

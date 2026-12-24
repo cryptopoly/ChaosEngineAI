@@ -7,12 +7,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { LeadReady } from "../../../api/storyboardLead";
 import { initI18n } from "../../../i18n";
-import type { LipSyncGap, ModelAdvicePick, StoryboardProject } from "../../../types";
+import type { LipSyncGap, ModelAdvicePick, StoryboardProject, StoryboardShot } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
 import { restProblems, restRows } from "../flow/rest/restLogic";
-import { LipSyncGapContext, LipSyncGapNote, lipSyncGapText } from "../LipSyncGap";
+import { LipSyncGapContext, LipSyncGapNote, lipSyncGapText, vocalsKey } from "../LipSyncGap";
 import { refusalText } from "../WaitingModelHelp";
 
 const pick = (over: Partial<ModelAdvicePick> = {}): ModelAdvicePick => ({
@@ -41,6 +41,31 @@ describe("a film with a vocal its clips model cannot follow", () => {
     expect(restProblems(rows(["a"]), { ...facts, ready: ready() })).toEqual([]);
     const none = ready(gap({ model: null }), { code: "missing", model: null });
     expect(restProblems(rows(["a"]), { ...facts, ready: none }).map((p) => p.kind)).toEqual(["lipSync"]);
+  });
+
+  it("says what the clips model lacks too when no model can lip-sync here: without the vocals nothing could be made either", () => {
+    const none = { code: "missing", model: null } as const;
+    expect(restProblems(rows(["a"]), { ...facts, ready: ready(gap({ pick: null }), none) }).map((p) => p.kind)).toEqual(["noClips", "lipSync"]);
+    const waiting = { ...none, waiting: { id: "plain", name: "Vid Plain" } };
+    expect(restProblems(rows(["a"]), { ...facts, ready: ready(gap({ pick: null }), waiting) }).map((p) => p.kind)).toEqual(["waiting", "lipSync"]);
+    expect(restProblems(rows(["a"]), { ...facts, ready: ready(gap(), waiting) }).map((p) => p.kind)).toEqual(["lipSync"]);
+  });
+
+  it("is read again whenever the shots it is about change: clips made first and vocals given afterwards too", () => {
+    const made = { takes: [{ id: "t", clip: "c.mp4", still: "s.png" }], activeTake: "t" };
+    const shot = (over: object) => ({ id: "a", startFrom: "generate", vocalClip: null, locked: false, status: "done", ...made, ...over }) as unknown as StoryboardShot;
+    const steps = [
+      shot({}),                                                 // its clip is made, with no vocal
+      shot({ vocalClip: "v.wav", status: "stale" }),            // then it is given one: the clip no longer goes with it
+      shot({ vocalClip: "v.wav" }),                             // made again, in sync
+      shot({ vocalClip: "v.wav", status: "failed" }),
+    ].map((one) => vocalsKey([one, shot({ id: "b" })]));
+    expect(new Set(steps.slice(0, 3)).size).toBe(3);
+    expect(steps[3]).toBe(steps[1]);
+    const waits = { vocalClip: "v.wav", takes: [], activeTake: null, status: "idle" };
+    expect(vocalsKey([shot(waits)])).toBe(steps[1]);
+    expect(vocalsKey([shot({ ...waits, locked: true })])).not.toBe(steps[1]);
+    expect(vocalsKey([shot({ vocalClip: "v.wav", startFrom: "upload" })])).toBe(vocalsKey([shot({})]));  // no clip is made for it
   });
 
   it("names the model and its size", () => {

@@ -165,12 +165,15 @@ export function restProblems(
   if (picture) out.push({ kind: "waiting", media: "image", model: picture });
   if (clip) out.push({ kind: "waiting", media: "video", model: clip });
   if (needs.pictures && !picture && missing("pictures")) out.push({ kind: "noPictures" });
-  // It names the model to use or to get, so nothing else is said about the clips model.
+  const noClips = needs.clips && !clip && missing("clips");
+  // It names the model to use or to get, so nothing else is said about the clips model; with none to name, what the
+  // film's own lacks is said too.
   const gap = facts.ready?.lines.find((l) => l.id === "clips")?.lipSync;
   if (gap && rows.some(({ work }) => work.kind === "clips" && [...(work.draftIds ?? []), ...(work.fullIds ?? [])].some((id) => gap.shotIds.includes(id)))) {
-    return [...out.filter((p) => !(p.kind === "waiting" && p.media === "video")), { kind: "lipSync", gap }];
+    if (gap.pick) return [...out.filter((p) => !(p.kind === "waiting" && p.media === "video")), { kind: "lipSync", gap }];
+    return [...out, ...(noClips ? [{ kind: "noClips" as const }] : []), { kind: "lipSync", gap }];
   }
-  if (needs.clips && !clip && missing("clips")) out.push({ kind: "noClips" });
+  if (noClips) out.push({ kind: "noClips" });
   return out;
 }
 

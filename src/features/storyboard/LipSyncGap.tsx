@@ -8,7 +8,8 @@ import { createContext, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { formatGb } from "../../components/RunEstimateStrip";
 import { adviceBeforeText, adviceLicenceText } from "../../components/studio/adviceText";
-import type { LipSyncGap } from "../../types";
+import type { LipSyncGap, StoryboardShot } from "../../types";
+import { hasClipInFilm } from "./flow/pictures/makingLogic";
 import type { ProjectAppTab } from "./ProjectShell";
 import type { UseStoryboardResult } from "./useStoryboard";
 
@@ -21,6 +22,13 @@ export interface LipSyncGapDeps {
 }
 
 export const LipSyncGapContext = createContext<LipSyncGapDeps | null>(null);
+
+/** What the gap goes by, as the backend reads it (`automatic.lip_sync_gap`, `has_vocal`): the shots with a vocal, and
+ * which of them still wait for a clip that follows it. The ready check is read again when it changes. */
+export function vocalsKey(shots: readonly StoryboardShot[]): string {
+  return shots.filter((shot) => shot.vocalClip && shot.startFrom !== "upload")
+    .map((shot) => `${shot.id}${!shot.locked && (shot.status !== "done" || !hasClipInFilm(shot)) ? "?" : ""}`).join(",");
+}
 
 /** For the helpers that take a page's own `t`. */
 const say: TFn = (key, options) => i18next.t(`studio:${key}`, options);

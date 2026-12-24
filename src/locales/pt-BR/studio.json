@@ -3576,13 +3576,13 @@
       "cut": "O texto colado era longo demais: {n, plural, one {o último caractere ficou} other {os últimos {n, number} caracteres ficaram}} de fora. Aqui cabem {max, number}."
     },
     "style": {
-      "lead": "O visual vem primeiro: a imagem de estilo escolhida faz as cenas parecerem um só filme. As imagens dos personagens são feitas a partir dela, e as cenas também, até um personagem ter imagem. Daí em diante essa imagem carrega o visual, e as cenas recebem o estilo em palavras.",
+      "lead": "O visual vem primeiro: a imagem de estilo escolhida faz os planos parecerem um só filme. As imagens dos personagens são feitas a partir dela, e os planos também, até um personagem ter imagem. Daí em diante essa imagem carrega o visual, e os planos recebem o estilo em palavras.",
       "picked": "Escolhida. {reach} Edite as palavras e crie mais quando quiser; mudar a escolha marca as imagens feitas como desatualizadas.",
       "inUse": "No filme. {reach} Escolha uma imagem criada para usar essa no lugar.",
-      "reachPicture": "Personagens e cenas a usam como referência, se o modelo de imagens aceitar uma; quando um personagem tiver imagem, as cenas recebem o estilo em palavras.",
-      "reachCast": "Os personagens a usam como referência. As cenas recebem o estilo em palavras, porque um personagem já tem uma imagem que carrega o visual.",
-      "reachWords": "Os personagens a usam como referência; as cenas recebem o estilo em palavras, como escolhido abaixo.",
-      "reachOff": "Os personagens a usam como referência; as cenas ficam sem o estilo, como escolhido abaixo."
+      "reachPicture": "Personagens e planos a usam como referência, se o modelo de imagens aceitar uma; quando um personagem tiver imagem, os planos recebem o estilo em palavras.",
+      "reachCast": "Os personagens a usam como referência. Os planos recebem o estilo em palavras, porque um personagem já tem uma imagem que carrega o visual.",
+      "reachWords": "Os personagens a usam como referência; os planos recebem o estilo em palavras, como escolhido abaixo.",
+      "reachOff": "Os personagens a usam como referência; os planos ficam sem o estilo, como escolhido abaixo."
     }
   },
   "flow": {

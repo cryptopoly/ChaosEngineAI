@@ -38,6 +38,7 @@ import type { ModelChoice } from "./ProjectDefaultsPanel";
 import { isMusicVideo, MusicVideoListProvider, normalizeProjectTab, setProjectName, shownTab, useMusicVideoList, type ProjectTabId } from "./projectRoute";
 import { ProjectSettingsPopover } from "./ProjectSettingsPopover";
 import { ProjectShellHeader } from "./ProjectShellHeader";
+import { useKeptFocus } from "./useKeptFocus";
 import { useStoryboard } from "./useStoryboard";
 import { useStoryboardRender } from "./useStoryboardRender";
 import { UnsavedTextContext } from "./unsavedText";
@@ -225,6 +226,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   // when the project opens with no step asked for and none remembered in this window.
   const stepKept = useRef<string | null | undefined>(undefined);
   const loadedReady = state === "ready" && Boolean(project);
+  useKeptFocus(shellRoot, { saving: story.busy, open: loadedReady && guide !== null });
   useEffect(() => {
     if (!loadedReady || !project) return;
     if (stepKept.current === undefined) {

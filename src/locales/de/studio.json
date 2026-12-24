@@ -3576,13 +3576,13 @@
       "cut": "Der eingefügte Text war zu lang: {n, plural, one {Das letzte Zeichen wurde} other {Die letzten {n, number} Zeichen wurden}} weggelassen. Hier passen {max, number} hinein."
     },
     "style": {
-      "lead": "Der Look kommt zuerst: Mit dem gewählten Stilbild sehen die Einstellungen wie ein Film aus. Die Bilder der Figuren entstehen nach ihm, die Einstellungen auch, bis eine Figur ein Bild hat. Ab dann trägt dieses Bild den Look, und die Einstellungen bekommen den Stil in Worten.",
+      "lead": "Der Look kommt zuerst: Mit dem gewählten Stilbild sehen die Shots wie ein Film aus. Die Bilder der Figuren entstehen nach ihm, die Shots auch, bis eine Figur ein Bild hat. Ab dann trägt dieses Bild den Look, und die Shots bekommen den Stil in Worten.",
       "picked": "Gewählt. {reach} Ändere die Worte und erstelle jederzeit mehr; eine andere Wahl markiert erstellte Bilder als veraltet.",
       "inUse": "Im Film. {reach} Wähle ein erstelltes Bild, um stattdessen jenes zu nutzen.",
-      "reachPicture": "Figuren und Einstellungen nutzen es als Referenz, wenn das Bildmodell eine annimmt; sobald eine Figur ein Bild hat, bekommen die Einstellungen den Stil in Worten.",
-      "reachCast": "Figuren nutzen es als Referenz. Die Einstellungen bekommen den Stil in Worten, weil eine Figur ein Bild hat, das den Look trägt.",
-      "reachWords": "Figuren nutzen es als Referenz; die Einstellungen bekommen den Stil in Worten, wie unten gewählt.",
-      "reachOff": "Figuren nutzen es als Referenz; die Einstellungen lassen den Stil weg, wie unten gewählt."
+      "reachPicture": "Figuren und Shots nutzen es als Referenz, wenn das Bildmodell eine annimmt; sobald eine Figur ein Bild hat, bekommen die Shots den Stil in Worten.",
+      "reachCast": "Figuren nutzen es als Referenz. Die Shots bekommen den Stil in Worten, weil eine Figur ein Bild hat, das den Look trägt.",
+      "reachWords": "Figuren nutzen es als Referenz; die Shots bekommen den Stil in Worten, wie unten gewählt.",
+      "reachOff": "Figuren nutzen es als Referenz; die Shots lassen den Stil weg, wie unten gewählt."
     }
   },
   "flow": {

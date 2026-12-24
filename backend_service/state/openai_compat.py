@@ -2,9 +2,8 @@
 
 Three endpoints lifted out of ``state/__init__.py``:
 
-* ``openai_models`` — ``/v1/models`` shape; lists the loaded model +
-  any ``runtimeTarget`` alias so external scripts can probe before
-  calling completions.
+* ``openai_models`` — ``/v1/models`` shape; lists the loaded model so
+  external scripts can probe before calling completions.
 * ``openai_embeddings`` — ``/v1/embeddings`` (Phase 2.13) routed
   through the bundled GGUF embedding client.
 * ``openai_chat_completion`` — ``/v1/chat/completions`` with both
@@ -29,6 +28,7 @@ import threading
 import time
 import types
 import uuid
+from pathlib import PurePosixPath, PureWindowsPath
 from typing import TYPE_CHECKING, Any
 
 from fastapi import HTTPException
@@ -61,19 +61,15 @@ def openai_models(state: ChaosEngineState) -> dict[str, Any]:
     loaded = runtime["loadedModel"]
     if loaded is None:
         return {"object": "list", "data": []}
-    created = int(time.time())
-    seen: set[str] = set()
-    data: list[dict[str, Any]] = []
-    for model_id in (loaded["ref"], loaded.get("runtimeTarget")):
-        if model_id and model_id not in seen:
-            seen.add(model_id)
-            data.append({
-                "id": model_id,
-                "object": "model",
-                "created": created,
-                "owned_by": "chaosengine",
-            })
-    return {"object": "list", "data": data}
+    # Once, and by a name that says nothing about this computer's folders (AA-15).
+    ref = str(loaded["ref"])
+    is_path = ref.startswith("~") or PurePosixPath(ref).is_absolute() or PureWindowsPath(ref).is_absolute()
+    return {"object": "list", "data": [{
+        "id": loaded["name"] if is_path else ref,
+        "object": "model",
+        "created": int(time.time()),
+        "owned_by": "chaosengine",
+    }]}
 
 
 def openai_embeddings(

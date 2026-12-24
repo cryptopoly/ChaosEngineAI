@@ -252,7 +252,8 @@ async def _iter_sse_events(body_iterator) -> Any:
 
 
 def _ollama_stream(openai_response: StreamingReply, *, model: str, mode: str) -> StreamingReply:
-    """Wrap an OpenAI SSE StreamingResponse as native-API NDJSON.
+    """Wrap an OpenAI SSE StreamingResponse as native-API NDJSON. Each line names the model that answers, which may be
+    another than the one asked for; ``model`` is only for a reply that does not say.
 
     ``mode`` is ``"chat"`` (emit ``message.content`` deltas) or
     ``"generate"`` (emit ``response`` deltas).
@@ -268,6 +269,7 @@ def _ollama_stream(openai_response: StreamingReply, *, model: str, mode: str) ->
         return json.dumps({**body, **extra}) + "\n"
 
     async def ndjson():
+        nonlocal model
         finish_reason = "stop"
         async for payload in _iter_sse_events(openai_response.body_iterator):
             if payload == "[DONE]":
@@ -279,6 +281,7 @@ def _ollama_stream(openai_response: StreamingReply, *, model: str, mode: str) ->
             if obj.get("error"):  # no "done" line after it: the reply is not whole
                 yield json.dumps({"error": str(obj["error"].get("message") or "The reply failed.")}) + "\n"
                 return
+            model = obj.get("model") or model
             choice = (obj.get("choices") or [{}])[0]
             delta = choice.get("delta") or {}
             if choice.get("finish_reason"):

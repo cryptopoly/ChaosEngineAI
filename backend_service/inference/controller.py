@@ -418,16 +418,16 @@ class RuntimeController:
     def _expire_orphan_records(self) -> None:
         stale_processes.expire_orphan_records(self)
 
+    @staticmethod
+    def _is_named(info: LoadedModelInfo, model_ref: str) -> bool:
+        """Whether a client that says ``model_ref`` means ``info``. Upper and lower case count as the same, and so does a
+        name with the tag ``:latest`` (AA-03)."""
+        wanted = model_ref.strip().casefold()
+        names = {str(name).casefold() for name in (info.ref, info.runtimeTarget, info.path, info.name) if name}
+        return bool({wanted, wanted.removesuffix(":latest")} & names)
+
     def _matches_active(self, model_ref: str) -> bool:
-        if self.loaded_model is None:
-            return False
-        candidates = {
-            self.loaded_model.ref,
-            self.loaded_model.runtimeTarget,
-            self.loaded_model.path,
-            self.loaded_model.name,
-        }
-        return model_ref in {c for c in candidates if c}
+        return self.loaded_model is not None and self._is_named(self.loaded_model, model_ref)
 
     def get_engine_for_request(
         self, model_ref: str | None
@@ -448,7 +448,7 @@ class RuntimeController:
             return self.engine, self.loaded_model
         with self._pool_lock:
             for _, (eng, info) in reversed(list(self._warm_pool.items())):
-                if model_ref in {info.ref, info.runtimeTarget, info.path, info.name}:
+                if self._is_named(info, model_ref):
                     return eng, info
         return self.engine, self.loaded_model
 
@@ -467,7 +467,7 @@ class RuntimeController:
         with self._pool_lock:
             match_key: str | None = None
             for key, (_, info) in reversed(list(self._warm_pool.items())):
-                if ref in {info.ref, info.runtimeTarget, info.path, info.name}:
+                if self._is_named(info, ref):
                     match_key = key
                     break
             if match_key is None:

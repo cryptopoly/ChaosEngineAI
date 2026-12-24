@@ -109,9 +109,10 @@ def text_width(font_file: str | None, text: str) -> Callable[[int], float] | Non
     return measure
 
 
-# Hebrew, Arabic and the other right-to-left scripts, then the Indic scripts, Thai, Lao, Tibetan, Burmese, Khmer and
-# Mongolian: letters that join, stack or run the other way.
-_SHAPED = re.compile("[\u0590-\u109f\u1780-\u18af\ufb1d-\ufdff\ufe70-\ufefc\U00010800-\U00011fff]")
+# Hebrew, Arabic and the other right-to-left scripts, then the Indic scripts, Thai, Lao, Tibetan, Burmese, Khmer,
+# Mongolian, Balinese and Javanese: letters that join, stack or run the other way.
+_SHAPED = re.compile("[\u0590-\u109f\u1780-\u18af\u1900-\u1cff\ua800-\ua8ff\ua930-\ua95f\ua980-\uaaff\uabc0-\uabff"
+                     "\ufb1d-\ufdff\ufe70-\ufefc\U00010800-\U00011fff]")
 
 
 def needs_shaping(text: str) -> bool:

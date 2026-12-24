@@ -73,9 +73,6 @@ class PlanTests(StoreCase):
         items = [{"shotId": s.id, "audio": str(fake_wav(self.src / f"{s.id}.wav")), "lead": lead, "length": 4.0}
                  for s, lead in zip(project.shots, [0.0, 0.4])]
         done = self.op(project, "set_shot_vocals", items=items)
-        # The step bar says the film's length, not the clips' added up with what overlaps the cuts (SF-21).
-        self.assertGreater(sum(s.seconds for s in done.shots), before)
-        self.assertEqual(_shots(done)["short"], {"code": "shots", "n": 2, "seconds": 8})
         second = done.shots[1]
         self.assertTrue(second.vocalClip.startswith(f"media/{second.id}/vocal-"))
         self.assertEqual((second.seconds, second.trimIn, second.trimOut, second.vocalSinging, second.vocalStart),
@@ -84,6 +81,14 @@ class PlanTests(StoreCase):
         self.assertEqual(sv.plan_vocals(done)["items"][1]["songStart"], 3.6)  # applying again gives the same windows
         undone = self.store.undo(done.id, done.revision)
         self.assertIsNone(undone.shots[1].vocalClip)
+
+    def test_the_step_bar_says_the_films_length_not_the_clips_added_up(self):  # SF-21
+        project = self.project([4.0] * 5)
+        items = [{"shotId": s.id, "audio": str(fake_wav(self.src / f"{s.id}.wav")), "lead": 0.4 if i else 0.0, "length": 4.0}
+                 for i, s in enumerate(project.shots)]
+        done = self.op(project, "set_shot_vocals", items=items)
+        self.assertAlmostEqual(sum(s.seconds for s in done.shots), 21.6)  # with what overlaps the four cuts
+        self.assertEqual(_shots(done)["short"], {"code": "shots", "n": 5, "seconds": 20})
 
     def test_room_after_the_phrase_is_made_then_cut_off_by_the_out_point(self):
         # FU-609: the slice runs 0.5 s past the shot; trimOut cuts it off, so the film keeps its length.

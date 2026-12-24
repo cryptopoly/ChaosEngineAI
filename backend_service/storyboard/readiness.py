@@ -80,6 +80,7 @@ def _letter_items(project: Project, timeline: Any, worth: list) -> None:
     unjoined or backwards; captions always go through libass). Plain Latin text is not looked at."""
     from backend_service.storyboard.captions import cues, font_for
     from backend_service.storyboard.cards import card_text, needs_shaping
+    from backend_service.storyboard.fonts import lacks
 
     export = project.export
     texts = {"title": card_text(project, "title") if export.titleCard else "",
@@ -94,7 +95,8 @@ def _letter_items(project: Project, timeline: Any, worth: list) -> None:
         if missing:
             letters += "".join(c for c in missing if c not in letters)
             boxes.append(part)
-        if part != "captions" and needs_shaping(text):
+        # Without libass a card is drawn with one font, so letters of a second script are not taken from another.
+        if part != "captions" and (needs_shaping(text) or found and any(map(str.isalpha, lacks(found.file, text)))):
             unset.append(part)
     if boxes:
         shown = " ".join(letters[:12]) + (" …" if len(letters) > 12 else "")

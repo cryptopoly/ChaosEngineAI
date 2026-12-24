@@ -100,7 +100,7 @@ _NO_GLYPH = "\U0010ffff"  # never a character, so every font draws its "missing"
 class Choice(NamedTuple):
     family: str
     file: str
-    missing: str  # letters this family lacks, and signs no installed family has: they come out as empty boxes
+    missing: str  # what no installed family has: it comes out as empty boxes. The rest is taken from the others
 
 
 def _drawn(text: str) -> str:
@@ -130,27 +130,48 @@ def lacks(path: str, text: str) -> str:
     return _lacks(path, _drawn(text))
 
 
+@functools.lru_cache(maxsize=1)
+def _inner_faces(paths: tuple[str, ...]) -> dict[str, str]:
+    """The families inside these files that are not a file's first face: on Linux the Japanese, Korean and Chinese
+    Noto Sans are one collection, listed as the Japanese one (its letters, drawn the Japanese way)."""
+    from PIL import ImageFont
+
+    found: dict[str, str] = {}
+    for path in dict.fromkeys(p for p in paths if p.lower().endswith(".ttc")):
+        try:
+            for index in range(1, 100):
+                found.setdefault(ImageFont.truetype(path, 12, index=index).getname()[0] or "", path)
+        except (OSError, ValueError):  # no more faces
+            pass
+    return found
+
+
 @functools.lru_cache(maxsize=256)
 def _choose(drawn: str, wanted: tuple[str, ...]) -> Choice | None:
     installed = _CACHE or {}
     letters = _letters(drawn)
+    inner = _inner_faces(tuple(installed.values())) if any(name not in installed for name in wanted) else {}
     order = dict.fromkeys([*wanted, *_USUAL, *sorted(installed, key=str.casefold)])
-    best: Choice | None = None
+    best: tuple[str, str] | None = None
+    fewest = 0
     for family in order:
-        path = installed.get(family)
+        path = installed.get(family) or (inner.get(family) if family in wanted else None)
         if not path or not (family in wanted or _PLAIN_NAME.fullmatch(family)):
             continue
-        missing = _lacks(path, letters)
-        if best is None or len(missing) < len(best.missing):
-            best = Choice(family, path, missing)
-        if not missing:
+        lacking = len(_lacks(path, letters))
+        if best is None or lacking < fewest:
+            best, fewest = (family, path), lacking
+        if not lacking:
             break
     if best is None:
         return None
-    signs = _lacks(best.file, "".join(c for c in drawn if c not in letters))
-    # A sign the family lacks (an arrow, a note) is taken from another font when the text is drawn, if one has it.
-    signs = "".join(c for c in signs if all(_lacks(path, c) for path in installed.values()))
-    return best._replace(missing=best.missing + signs)
+    # A letter of a second script or a sign (an arrow, a note) is taken from another font when the text is drawn.
+    missing = _lacks(best[1], drawn)
+    for path in installed.values():
+        if not missing:
+            break
+        missing = _lacks(path, missing)
+    return Choice(*best, missing)
 
 
 def choose(text: str, *wanted: str | None) -> Choice | None:

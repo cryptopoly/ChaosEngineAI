@@ -69,6 +69,29 @@ class FontChoiceTests(unittest.TestCase):
             found = fonts.choose("abc漢", "Latin Sans")
             self.assertEqual((found.family, found.missing), ("Latin Sans", "漢"))
 
+    def test_a_letter_that_another_installed_font_has_is_not_missing(self):
+        with FakeFonts():
+            found = fonts.choose("안녕 ABC", "Latin Sans")  # no family has both; the text is drawn from two
+            self.assertEqual((found.family, found.missing), ("Latin Sans", ""))
+            self.assertEqual(fonts.choose("안녕 ABC漢", "Latin Sans").missing, "漢")
+
+    def test_a_family_inside_a_collection_is_found_by_name(self):
+        # On Linux one file holds the Japanese, Korean and Chinese Noto Sans; its first face is the Japanese one.
+        faces = ["Noto Sans CJK JP", "Noto Sans CJK KR", "Noto Sans CJK SC"]
+
+        def truetype(path, size, index=0):
+            if index >= len(faces):
+                raise OSError("no such face")
+            return mock.Mock(getname=lambda: (faces[index], "Regular"))
+
+        with mock.patch.object(fonts, "_CACHE", {faces[0]: "/NotoSansCJK-Regular.ttc"}), \
+                mock.patch.object(fonts, "_lacks", lambda path, drawn: ""), mock.patch("PIL.ImageFont.truetype", truetype):
+            fonts._choose.cache_clear()
+            found = fonts.choose(CHINESE, "Noto Sans CJK SC", "DejaVu Sans")
+            self.assertEqual((found.family, found.file), ("Noto Sans CJK SC", "/NotoSansCJK-Regular.ttc"))
+            self.assertEqual(fonts.installed_fonts(), [faces[0]])
+        fonts._choose.cache_clear()
+
     def test_a_sign_does_not_change_the_font_and_is_missing_only_when_no_font_has_it(self):
         with FakeFonts():
             arrow = fonts.choose("ab → c", "Latin Sans")
@@ -107,7 +130,7 @@ class CardScriptTests(unittest.TestCase):
         return mock.Mock(text=text, font_file=None, colour="#FFD700")
 
     def test_what_is_drawn_through_libass(self):
-        for text in (ARABIC, HINDI, THAI, HEBREW, "Film فيلم"):
+        for text in (ARABIC, HINDI, THAI, HEBREW, "Film فيلم", "ꦗꦮ"):
             self.assertTrue(cards.needs_shaping(text), text)
         for text in ("Tea Time", KOREAN, CHINESE, "Привет", "Größe"):
             self.assertFalse(cards.needs_shaping(text), text)
@@ -119,6 +142,56 @@ class CardScriptTests(unittest.TestCase):
         typed = line.split("(640,360)}", 1)[1]
         self.assertEqual(typed, "فيلم \\{\\\u2060b1\\}x\\\u2060N")
         self.assertIn("&H0000D7FF", script)  # ASS colours are BGR
+
+
+class CardFilterTests(StoreCase):
+    """Which filter draws a card: libass for the scripts ``drawtext`` puts in the wrong order, on every system (SF-02)."""
+
+    def card(self, text, filters=("ass", "drawtext"), lacking=""):
+        from backend_service.storyboard import assemble
+        from backend_service.storyboard.render_plan import RenderPlan
+        from backend_service.storyboard.timeline import build_render_plan
+
+        p = self.op(self.new(), "add_media", paths=[str(png(self.src / "photo.png"))])
+        p = self.op(p, "edit_project", export={"titleCard": True, "titleText": text})
+        plan = RenderPlan.from_dict(build_render_plan(p, preview=False, folder=self.folder(p)))
+        written: dict[str, str] = {}
+
+        def script(name, words):
+            written[name] = words
+            return name
+
+        def run(args, cwd, **_):
+            (cwd / args[-1]).write_bytes(b"x")
+
+        with mock.patch.object(assemble, "_run", run), mock.patch.object(assemble.fonts, "lacks", return_value=lacking), \
+                mock.patch.object(ffmpeg_bin, "ffmpeg_filters", return_value=frozenset(filters)), \
+                tempfile.TemporaryDirectory() as work:
+            assemble._render_card(plan.title_card, "title", plan, Path(work), "run", script, [], lambda _: None, None, [])
+        return written
+
+    def test_scripts_that_join_or_run_from_the_right_go_through_libass(self):
+        for text in (ARABIC, HEBREW, HINDI, THAI):
+            with self.subTest(text=text):
+                written = self.card(text)
+                graph = written["title-card-graph.txt"]
+                self.assertIn("ass=filename=title-card.ass", graph)
+                self.assertNotIn("drawtext", graph)
+                lines = written["title-card.ass"].splitlines()
+                names, look = (next(line for line in lines if line.startswith(f"{key}: ")).split(": ", 1)[1].split(",") for key in ("Format", "Style"))
+                # -1: libass finds each line's own direction; with 0 a line in Arabic or Hebrew runs from the left.
+                self.assertEqual(look[names.index(" Encoding")], "-1")
+                self.assertTrue(lines[-1].endswith("}" + text))
+
+    def test_other_scripts_stay_with_drawtext_while_their_font_has_every_letter(self):
+        for text in ("Tea Time", CHINESE):
+            graph = self.card(text)["title-card-graph.txt"]
+            self.assertIn("drawtext=", graph)
+            self.assertNotIn("ass=", graph)
+        self.assertIn("ass=filename=", self.card("Tea → Time", lacking="→")["title-card-graph.txt"])
+
+    def test_without_libass_the_card_is_drawn_all_the_same(self):
+        self.assertIn("drawtext=", self.card(ARABIC, filters=("drawtext",))["title-card-graph.txt"])
 
 
 class LetterCheckTests(unittest.TestCase):
@@ -145,6 +218,10 @@ class LetterCheckTests(unittest.TestCase):
         with FakeFonts():
             self.assertNotIn("font-letters", self.ready(self.project(titleCard=True, titleText=KOREAN)))
 
+    def test_two_scripts_that_two_fonts_have_are_no_point(self):
+        with FakeFonts():
+            self.assertNotIn("font-letters", self.ready(self.project(titleCard=True, titleText="안녕 ABC", captionsBurn=True)))
+
     def test_what_is_not_drawn_is_not_checked(self):
         p = self.project(titleText="漢", captionsSrt=True)
         p.captions = [Caption(id="c1", start=0, end=1, text="漢字")]
@@ -161,6 +238,7 @@ class LetterCheckTests(unittest.TestCase):
         with FakeFonts():
             with mock.patch.object(ffmpeg_bin, "ffmpeg_filters", return_value=frozenset({"drawtext"})):
                 self.assertEqual(self.ready(p)["font-order"]["data"], {"parts": "title"})
+                self.assertEqual(self.ready(self.project(titleCard=True, titleText="안녕 ABC"))["font-order"]["data"], {"parts": "title"})
             with mock.patch.object(ffmpeg_bin, "ffmpeg_filters", return_value=frozenset({"drawtext", "ass"})):
                 self.assertNotIn("font-order", self.ready(p))
             with mock.patch.object(ffmpeg_bin, "ffmpeg_filters", side_effect=ffmpeg_bin.FfmpegMissing()):

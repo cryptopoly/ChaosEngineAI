@@ -1,0 +1,156 @@
+"""What the documents attached to a chat give the model: their names in every request, a small one whole, of a larger one
+the beginning and the passages found, and never more than fits the context. The engine of ``test_chat_overflow`` counts.
+No real model."""
+
+from __future__ import annotations
+
+import io
+import tempfile
+from pathlib import Path
+from unittest import mock
+
+from backend_service.state._helpers import _estimate_tokens
+from backend_service.state.chat_documents import _joined, with_less_of_the_documents
+from tests.test_chat_both_ways import WAYS
+from tests.test_chat_overflow import KNOWN, UNKNOWN, _FullContext
+
+NOTES = "The harbour closes at nine. The keeper is called Ilse. " * 4
+BOOK = "".join(f"Chapter {n}. {KNOWN * 8}\n\n" for n in range(1, 200)) + "The lighthouse was sold for eleven crowns."
+
+
+class _Attached(_FullContext):
+    def setUp(self):
+        super().setUp()
+        documents = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(documents.cleanup)
+        self.documents = Path(documents.name)
+        folder = mock.patch("backend_service.app.DOCUMENTS_DIR", self.documents)
+        folder.start()
+        self.addCleanup(folder.stop)
+
+    def attach(self, chat, **files):
+        for name, text in files.items():
+            answer = self.client.post(f"/api/chat/sessions/{chat}/documents",
+                                      files={"file": (f"{name}.txt", text.encode(), "text/plain")})
+            self.assertEqual(answer.status_code, 200, answer.text)
+
+    def given(self, way, prompt, **files):
+        """The system prompt and the reply for ``prompt`` in a new chat with these files."""
+        chat = self.new_chat()
+        self.attach(chat, **files)
+        reply, why = self.ask(way, prompt, chat)
+        self.assertTrue(reply, why)
+        return self.asked[-1]["system_prompt"], reply
+
+
+class GivenTests(_Attached):
+    def test_a_small_document_goes_along_whole_whatever_is_asked(self):
+        for way in WAYS:
+            for prompt in ("Summarise the attached document", "Fasse das bitte zusammen", "要約して", "Who is the keeper?"):
+                with self.subTest(way, prompt=prompt):
+                    system_prompt, reply = self.given(way, prompt, notes=NOTES)
+                    self.assertEqual(system_prompt.count(NOTES.strip()), 1)
+                    self.assertIn('attached these files to this chat: "notes.txt"', system_prompt)
+                    self.assertEqual({c["docName"] for c in reply["citations"]}, {"notes.txt"})
+
+    def test_of_a_large_one_the_beginning_goes_along_when_the_search_finds_nothing(self):
+        for way in WAYS:
+            for prompt in ("Summarise this", "Fasse das bitte zusammen"):
+                with self.subTest(way, prompt=prompt):
+                    system_prompt, reply = self.given(way, prompt, book=BOOK)
+                    self.assertIn("Chapter 1.", system_prompt)
+                    self.assertIn("only its beginning", system_prompt)
+                    self.assertNotIn("eleven crowns", system_prompt)
+                    self.assertGreater(_estimate_tokens(system_prompt), self.context // 2)
+                    self.assertLessEqual(_estimate_tokens(system_prompt), self.context * 3 // 4)
+                    self.assertEqual([c["docName"] for c in reply["citations"]], ["book.txt"])
+                    self.assertEqual(len(self.asked), 1)
+
+    def test_of_a_large_one_the_beginning_and_the_passages_go_along_when_it_finds_some(self):
+        for way in WAYS:
+            with self.subTest(way):
+                system_prompt, reply = self.given(way, "What was the lighthouse sold for?", book=BOOK)
+                self.assertIn("Chapter 1.", system_prompt)
+                self.assertIn("eleven crowns", system_prompt)
+                self.assertLessEqual(_estimate_tokens(system_prompt), self.context * 3 // 4)
+                self.assertGreater(reply["citations"][0]["chunkIndex"], 0)
+
+    def test_several_files_are_all_named_and_share_the_room(self):
+        for way in WAYS:
+            with self.subTest(way):
+                system_prompt, reply = self.given(way, "Compare them", book=BOOK, second=BOOK, notes=NOTES)
+                self.assertIn('"book.txt", "second.txt", "notes.txt"', system_prompt)
+                self.assertIn(NOTES.strip(), system_prompt)
+                self.assertEqual(system_prompt.count("Chapter 1."), 2)
+                self.assertEqual([c["docName"] for c in reply["citations"]], ["book.txt", "second.txt", "notes.txt"])
+
+    def test_the_thread_goes_along_beside_them(self):
+        for way in WAYS:
+            with self.subTest(way):
+                chat = self.chat("My name is Ada.", "Hello Ada!")
+                self.attach(chat, book=BOOK)
+                self.ask(way, "Summarise this", chat)
+                self.assertEqual([m["text"] for m in self.asked[-1]["history"]], ["My name is Ada.", "Hello Ada!"])
+
+    def test_a_document_in_another_script_is_sent_again_shorter_when_the_engine_refuses_it(self):
+        for way in WAYS:
+            for tools in (False, True):
+                with self.subTest(way, tools=tools):
+                    chat = self.new_chat()
+                    self.attach(chat, novel=UNKNOWN * 400)
+                    reply, why = self.ask(way, "Summarise this", chat, enableTools=tools, availableTools=["calculator"])
+                    self.assertTrue(reply, why)
+                    self.assertEqual(len(self.asked), 2)
+                    self.assertGreater(self.asked[1]["system_prompt"].count(UNKNOWN.strip()), 5)
+                    self.assertIn("The rest did not fit.", self.asked[1]["system_prompt"])
+
+    def test_a_document_of_the_workspace_goes_along_too(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder, \
+                mock.patch("backend_service.app.WORKSPACES_DIR", Path(folder)), \
+                mock.patch("backend_service.app.WORKSPACES_PATH", Path(folder) / "workspaces.json"):
+            workspace = self.client.post("/api/workspaces", json={"title": "Harbour"}).json()
+            workspace_id = (workspace.get("workspace") or workspace)["id"]
+            answer = self.client.post(f"/api/workspaces/{workspace_id}/documents",
+                                      files={"file": ("notes.txt", NOTES.encode(), "text/plain")})
+            self.assertEqual(answer.status_code, 200, answer.text)
+            chat = self.new_chat()
+            self.client.patch(f"/api/chat/sessions/{chat}", json={"workspaceId": workspace_id})
+            for way in WAYS:
+                with self.subTest(way):
+                    self.ask(way, "Fasse das zusammen", chat)
+                    self.assertIn(NOTES.strip(), self.asked[-1]["system_prompt"])
+
+
+class NoTextTests(_Attached):
+    def test_a_document_without_text_is_refused_and_leaves_nothing(self):
+        from pypdf import PdfWriter
+
+        scan = io.BytesIO()
+        pages = PdfWriter()
+        pages.add_blank_page(width=200, height=200)
+        pages.write(scan)
+        chat = self.new_chat()
+        for name, data in (("scan.pdf", scan.getvalue()), ("empty.txt", b""), ("blank.md", b" \n\t\n")):
+            with self.subTest(name):
+                answer = self.client.post(f"/api/chat/sessions/{chat}/documents", files={"file": (name, data)})
+                self.assertEqual((answer.status_code, answer.json()["detail"]["code"]), (400, "noText"))
+                self.assertIn(f"{name} has no text", answer.json()["detail"]["message"])
+                self.assertEqual(self.client.get(f"/api/chat/sessions/{chat}/documents").json()["documents"], [])
+                self.assertEqual(list((self.documents / chat).iterdir()), [])
+
+
+class TextTests(_Attached):
+    def test_a_text_put_together_from_its_pieces_is_the_text(self):
+        from backend_service.helpers.document_text import _chunk_text
+
+        self.assertEqual(_joined([c if isinstance(c, str) else c["text"] for c in _chunk_text(BOOK)]).split(), BOOK.split())
+
+    def test_less_of_the_documents_leaves_the_rest_of_the_prompt(self):
+        prompt = "Names\n--- DOCUMENT CONTEXT ---\n" + KNOWN * 100 + "\n--- END CONTEXT ---\n\nBe brief."
+        less = with_less_of_the_documents(prompt, 200)
+        self.assertTrue(less.startswith("Names\n--- DOCUMENT CONTEXT ---\nThe boats"))
+        self.assertTrue(less.endswith("--- END CONTEXT ---\n\nBe brief."))
+        self.assertLess(_estimate_tokens(less), 260)
+        self.assertIsNone(with_less_of_the_documents(less, 220))
+        self.assertIsNone(with_less_of_the_documents("Be brief.", 1))
+        self.assertIsNone(with_less_of_the_documents(None, 1))

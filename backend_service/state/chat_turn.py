@@ -11,7 +11,8 @@ from fastapi import HTTPException
 
 from backend_service.helpers.request_guards import RequestNotUsable
 from backend_service.models import GenerateRequest, LoadModelRequest
-from backend_service.state._helpers import _compose_chat_system_prompt, _estimate_tokens
+from backend_service.state._helpers import _compose_chat_system_prompt
+from backend_service.state.chat_documents import documents_for
 from backend_service.state.metrics import speculative_profile
 
 
@@ -339,21 +340,12 @@ def note_turn_in_session(state: Any, request: GenerateRequest, session: dict[str
 
 def system_prompt_with_documents(state: Any, request: GenerateRequest, session: dict[str, Any], profile: LaunchProfile,
                                  model_tag: str) -> tuple[str, list[dict[str, Any]]]:
-    """The system prompt with what the chat's documents say about the message before it, and where that stands in them
-    (without the state lock: the search reads files and may run a model)."""
+    """The system prompt with what the chat's documents give the model before it, and where that stands in them
+    (without the state lock: this reads files, and the search may run a model)."""
     effective_system_prompt = _compose_chat_system_prompt(request.systemPrompt, profile.thinking_mode)
-    for passages in (5, 2, 1):  # fewer when they would take more than two thirds of the context
-        doc_context, citations = state._retrieve_session_context(session["id"], request.prompt, passages)
-        if _estimate_tokens(doc_context) <= profile.context_tokens * 2 // 3:
-            break
+    doc_context, citations = documents_for(state, session["id"], request.prompt, profile.context_tokens)
     if doc_context:
-        rag_preamble = (
-            "You have access to the following document context retrieved from the user's uploaded files. "
-            "Use it to answer their questions when relevant.\n\n--- DOCUMENT CONTEXT ---\n"
-            + doc_context
-            + "\n--- END CONTEXT ---"
-        )
-        effective_system_prompt = (rag_preamble + "\n\n" + effective_system_prompt).strip()
+        effective_system_prompt = f"{doc_context}\n\n{effective_system_prompt}".strip()
         state.add_log("chat", "info", f"[{model_tag}] Injected {len(doc_context)} chars of document context.")
     return effective_system_prompt, citations
 

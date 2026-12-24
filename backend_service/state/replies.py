@@ -17,6 +17,7 @@ from backend_service.inference._ended_engine import EngineLost, forget_ended_eng
 from backend_service.inference._reply_stop import stoppable
 from backend_service.inference._server_reply import CONNECTION_ERRORS
 from backend_service.state._helpers import _build_history_with_reasoning, _estimate_tokens, _history_token_budget
+from backend_service.state.chat_documents import with_less_of_the_documents
 
 
 class ReplyCount:
@@ -234,6 +235,7 @@ class SentThread:
         self._messages, self._new = messages, prompt
         self._max_tokens, self._system_prompt, self._tool_tokens = max_tokens, system_prompt, tool_tokens
         self._context_tokens = context_tokens
+        self._document_tokens: int | None = None  # the most of the documents to send, once the engine refused more
         self._fit(context_tokens)
 
     def _fit(self, context_tokens: int, added: int = 0) -> None:
@@ -267,15 +269,26 @@ class SentThread:
         what goes the part that holds less (tables padded with spaces). So three times the excess goes, but never more
         than leaves a third of the context, which fits whatever the text is: a token is at least one byte, and an
         estimated token at most three (nearly four in Syriac, Thaana and N'Ko, which the room kept for the reply makes
-        up for)."""
-        if not self.history and self.prompt == self._new:
-            return False
+        up for). The documents get at most two thirds of what is left, as in the first request."""
         added = sum(_estimate_tokens(f"{m.get('text')}{m.get('tool_calls') or ''}") for m in since or ())
         texts = [self._system_prompt or "", self.prompt, *(m["text"] for m in self.history)]
         third = self._context_tokens // 3
         sent = sum(map(_estimate_tokens, texts)) + self._tool_tokens + added
-        self._fit(third if excess is None else max(third, sent - 3 * excess), added)
+        fits = third if excess is None else max(third, sent - 3 * excess)
+        less = with_less_of_the_documents(self._system_prompt, fits * 2 // 3)
+        if less is not None:
+            self._system_prompt, self._document_tokens = less, fits * 2 // 3
+        elif not self.history and self.prompt == self._new:
+            return False
+        self._fit(fits, added)
         return True
+
+    def _rest(self, rest: dict[str, Any]) -> dict[str, Any]:
+        """What else a request takes, with less of the documents in its system prompt when the engine refused more."""
+        if self._document_tokens is None:
+            return rest
+        less = with_less_of_the_documents(rest.get("system_prompt"), self._document_tokens)
+        return rest if less is None else {**rest, "system_prompt": less}
 
     def asking(self, generate: Callable[..., Any]) -> Callable[..., Any]:
         """``generate``, asked once more with less of the thread when the engine refuses the first request as longer
@@ -287,9 +300,9 @@ class SentThread:
 
             def send() -> Any:
                 if since is None:
-                    return generate(prompt=self.prompt, history=self.history, **rest)
+                    return generate(prompt=self.prompt, history=self.history, **self._rest(rest))
                 asked = {"role": "user", "text": self.prompt}
-                return generate(prompt=prompt, history=[*self.history, asked, *since], **rest)
+                return generate(prompt=prompt, history=[*self.history, asked, *since], **self._rest(rest))
 
             try:
                 return send()
@@ -313,7 +326,7 @@ class SentThread:
             except ContextFull as exc:
                 if not self.cut(exc.excess):
                     raise
-                first, chunks = [], generate(prompt=self.prompt, history=self.history, **rest)
+                first, chunks = [], generate(prompt=self.prompt, history=self.history, **self._rest(rest))
             yield from first
             yield from chunks
 

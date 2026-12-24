@@ -65,7 +65,7 @@ def _app(repos: dict[str, dict[str, bytes | int]]) -> Iterator[SimpleNamespace]:
         )
         state.runtime = FakeRuntime()
         stack.callback(stop_downloads, state)
-        client = TestClient(create_app(state=state, api_token=TOKEN))
+        client = TestClient(create_app(state=state, api_token=TOKEN), base_url="http://127.0.0.1")
         client.headers["Authorization"] = f"Bearer {TOKEN}"
 
         def record(repo: str) -> dict[str, Any]:

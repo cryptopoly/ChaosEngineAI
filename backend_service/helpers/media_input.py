@@ -95,7 +95,10 @@ def upright_pictures(paths: list[str] | None) -> Iterator[list[str] | None]:
                 with Image.open(path) as image:
                     if _turned(image) != 1:
                         copy = Path(folder) / f"{index}.png"
-                        ImageOps.exif_transpose(image).convert("RGBA" if "A" in image.getbands() else "RGB").save(copy)
+                        turned = ImageOps.exif_transpose(image)
+                        if not turned.mode.startswith("I"):  # 16-bit grey stays as it is: a conversion cuts it to white
+                            turned = turned.convert("RGBA" if "A" in turned.getbands() else "RGB")
+                        turned.save(copy)
                         path = str(copy)
             except Exception:  # noqa: BLE001 - the engine gets the picture as it is
                 logging.getLogger(__name__).warning("Could not turn a reference picture upright", exc_info=True)

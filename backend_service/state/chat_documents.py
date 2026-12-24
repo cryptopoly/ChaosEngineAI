@@ -12,6 +12,8 @@ from backend_service.state._helpers import _MIN_PART_TOKENS, _estimate_tokens
 _BEGIN, _END = "\n--- DOCUMENT CONTEXT ---\n", "\n--- END CONTEXT ---"
 _CUT = "\n[…]\n[The rest did not fit.]"
 _PART = ", only its beginning, the rest does not fit"
+_ABOUT = ("Below is what you can read of them. Use it to answer when it is relevant. Where only the beginning of a file is given "
+          "and the question is about all of it, say so in your answer.")
 _LEFT_OUT = "Files whose text is not given to you do not fit, so you cannot read them: say so when the question is about them."
 
 
@@ -119,23 +121,35 @@ def documents_for(state: Any, session_id: str, prompt: str, context_tokens: int)
         named = f"{named} {_LEFT_OUT}"
     if not parts:
         return named, citations
-    about = ("Below is what you can read of them. Use it to answer when it is relevant. Where only the beginning of a file "
-             "is given and the question is about all of it, say so in your answer.")
-    return f"{named} {about}\n".lstrip() + _BEGIN + "\n\n---\n\n".join(parts) + _END, citations
+    return f"{named} {_ABOUT}\n".lstrip() + _BEGIN + "\n\n---\n\n".join(parts) + _END, citations
 
 
-def documents_cut(system_prompt: str | None) -> bool:
-    """Whether the model gets only a part of the documents in ``system_prompt``."""
-    named, _begin, text = (system_prompt or "").partition(_BEGIN)
+def documents_cut(system_prompt: str | None) -> bool | str:
+    """Whether the model gets only a part of the documents in ``system_prompt``; ``"all"`` when it gets their names only."""
+    named, begin, text = (system_prompt or "").partition(_BEGIN)
+    if not begin:
+        return "all" if _LEFT_OUT in named else False
     return _LEFT_OUT in named or f"{_PART}:\n" in text or f"{_CUT}{_END}" in text
+
+
+def _taken_apart(system_prompt: str | None) -> tuple[str, str, str]:
+    """What stands before the text of the documents, that text, and what stands after it."""
+    before, _begin, rest = (system_prompt or "").partition(_BEGIN)
+    text, _end, after = rest.rpartition(_END)
+    return before, text.removesuffix(_CUT), after
+
+
+def document_tokens(system_prompt: str | None) -> int:
+    text = _taken_apart(system_prompt)[1]
+    return _estimate_tokens(text) if text else 0
 
 
 def with_less_of_the_documents(system_prompt: str | None, tokens: int) -> str | None:
     """``system_prompt`` with no more than ``tokens`` of the documents that ``documents_for`` put into it, for an engine
     that counts more in them than the estimate does. None when there is nothing to leave out."""
-    before, begin, rest = (system_prompt or "").partition(_BEGIN)
-    text, end, after = rest.rpartition(_END)
-    text = text.removesuffix(_CUT)
-    if not (begin and end and text) or _estimate_tokens(text) <= tokens:
+    before, text, after = _taken_apart(system_prompt)
+    if not text or _estimate_tokens(text) <= tokens:
         return None
-    return f"{before}{begin}{_beginning(text, tokens)}{_CUT}{end}{after}"
+    if tokens < _MIN_PART_TOKENS:  # it would say nothing
+        return before.replace(f" {_ABOUT}", "" if _LEFT_OUT in before else f" {_LEFT_OUT}") + after.lstrip("\n")
+    return f"{before}{_BEGIN}{_beginning(text, tokens)}{_CUT}{_END}{after}"

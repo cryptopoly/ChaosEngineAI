@@ -254,6 +254,7 @@
     "leftOut": "{count, plural, one {Le contexte est plein : le modèle n’a pas reçu 1 message précédent. Un contexte plus grand ou un nouveau chat aide.} other {Le contexte est plein : le modèle n’a pas reçu {total} messages précédents. Un contexte plus grand ou un nouveau chat aide.}}",
     "leftOutPictures": "{count, plural, one {Le modèle n’a pas reçu 1 image précédente : elle ne tient pas dans le contexte, ou ce modèle ne voit pas les images.} other {Le modèle n’a pas reçu {total} images précédentes : elles ne tiennent pas dans le contexte, ou ce modèle ne voit pas les images.}}",
     "documentsCut": "Les documents ne tiennent pas en entier dans le contexte : le modèle n’en a reçu qu’une partie. Un contexte plus grand aide.",
+    "documentsNamed": "Il n’y avait pas de place pour le texte des documents : le modèle n’a reçu que leurs noms. Un contexte plus grand aide.",
     "longerThanContext": "C’était plus long que le contexte chargé ({used} sur {total} tokens). Il faut plus de mémoire que prévu, et la réponse peut omettre des parties. Un contexte plus grand aide.",
     "cutAtLimit": "Coupée à la limite de {total} tokens. Augmentez « Tokens max » pour des réponses plus longues.",
     "cutThinking": "Pas de réponse : la réflexion a épuisé la limite de {total} tokens. Augmentez « Tokens max » ou désactivez la réflexion.",

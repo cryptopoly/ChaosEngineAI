@@ -53,7 +53,11 @@ export function replyNotes({ cut, metrics, text, reasoning }: ChatMessage, t: TF
       total: written(leftOutPictures),
     }));
   }
-  if (metrics.documentsCut) {
+  if (metrics.documentsCut === "all") {
+    notes.push(t("chatContent.documentsNamed", {
+      defaultValue: "There was no room for the text of the documents, so the model got only their names. A larger context helps.",
+    }));
+  } else if (metrics.documentsCut) {
     notes.push(t("chatContent.documentsCut", {
       defaultValue: "The documents do not fit the context whole, so the model got only a part of them. A larger context helps.",
     }));

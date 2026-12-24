@@ -67,7 +67,7 @@ export interface GenerationMetrics {
   /** Pictures of an earlier message that did not go along with this question. */
   leftOutPictures?: number | null;
   /** The attached documents did not fit whole, so the model got a part of them. */
-  documentsCut?: boolean | null;
+  documentsCut?: boolean | "all" | null; // "all": the model got only their names
   generatedAt?: string | null;
 }
 

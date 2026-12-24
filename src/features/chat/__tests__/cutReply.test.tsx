@@ -65,6 +65,7 @@ describe("a reply says what the limits did to it (CHAT-06, CHAT-07, CHAT-08)", (
     ["did not get one picture", { leftOutPictures: 1 }, {}, /did not get 1 earlier picture: it does not fit/],
     ["did not get some pictures", { leftOutPictures: 8 }, {}, /did not get 8 earlier pictures: they do not fit/],
     ["got a part of the documents", { documentsCut: true }, {}, /^The documents do not fit the context whole/],
+    ["got only the names of the documents", { documentsCut: "all" }, {}, /^There was no room for the text of the documents/],
   ] as const)("%s", (_name, metrics, more, text) => {
     expect(notes(metrics, more)).toEqual([expect.stringMatching(text)]);
   });

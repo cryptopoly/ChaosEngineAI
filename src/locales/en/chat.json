@@ -254,6 +254,7 @@
     "leftOut": "{count, plural, one {The context is full, so the model did not get 1 earlier message. A larger context or a new chat helps.} other {The context is full, so the model did not get {total} earlier messages. A larger context or a new chat helps.}}",
     "leftOutPictures": "{count, plural, one {The model did not get 1 earlier picture: it does not fit the context, or this model cannot see pictures.} other {The model did not get {total} earlier pictures: they do not fit the context, or this model cannot see pictures.}}",
     "documentsCut": "The documents do not fit the context whole, so the model got only a part of them. A larger context helps.",
+    "documentsNamed": "There was no room for the text of the documents, so the model got only their names. A larger context helps.",
     "longerThanContext": "This was longer than the loaded context ({used} of {total} tokens). It needs more memory than planned, and the answer can miss parts. A larger context helps.",
     "cutAtLimit": "Cut off at the limit of {total} tokens. Raise Max tokens for longer replies.",
     "cutThinking": "No answer: the thinking used up the limit of {total} tokens. Raise Max tokens or turn Thinking off.",

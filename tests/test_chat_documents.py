@@ -5,14 +5,18 @@ No real model."""
 from __future__ import annotations
 
 import io
+import itertools
 import tempfile
+import unittest
 from pathlib import Path
 from unittest import mock
 
+from backend_service.helpers.request_guards import ContextFull
 from backend_service.state._helpers import _estimate_tokens
-from backend_service.state.chat_documents import _joined, with_less_of_the_documents
+from backend_service.state.chat_documents import _ABOUT, _BEGIN, _END, _joined, with_less_of_the_documents
+from backend_service.state.replies import SentThread
 from tests.test_chat_both_ways import WAYS
-from tests.test_chat_overflow import CONTEXT, KNOWN, UNKNOWN, _FullContext
+from tests.test_chat_overflow import CONTEXT, KNOWN, PADDED, UNKNOWN, _FullContext, texts, tokens
 
 NOTES = "The harbour closes at nine. The keeper is called Ilse. " * 4
 BOOK = "".join(f"Chapter {n}. {KNOWN * 8}\n\n" for n in range(1, 200)) + "The lighthouse was sold for eleven crowns."
@@ -185,14 +189,26 @@ class GivenTests(_Attached):
     def test_a_long_message_is_never_refused_for_the_documents_beside_it(self):
         self.context = self.runtime.loaded_model.contextTokens = 8192
         for way in WAYS:
-            for share in (0.6, 0.8, 0.9):
-                with self.subTest(way, share=share):
+            for system, share in (("", 0.6), ("", 0.9), ("Be kind. " * 110, 0.5), ("Be kind. " * 660, 0.35), ("Be kind. " * 660, 0.7)):
+                with self.subTest(way, system=len(system), share=share):
                     message = (KNOWN * int(8192 * share * 4 / len(KNOWN))).strip()
-                    system_prompt, reply = self.given(way, message, book=BOOK)
-                    self.assertEqual((self.asked[-1]["prompt"], len(self.asked)), (message, 2))
-                    self.assertIn('attached these files to this chat: "book.txt"', system_prompt)
-                    self.assertIn("The rest did not fit.", system_prompt)
+                    chat = self.new_chat()
+                    self.attach(chat, book=BOOK)
+                    reply, why = self.ask(way, message, chat, systemPrompt=system)
+                    self.assertTrue(reply, why)
+                    self.assertEqual(self.asked[-1]["prompt"], message)
+                    self.assertIn('attached these files to this chat: "book.txt"', self.asked[-1]["system_prompt"])
                     self.assertTrue(reply["metrics"]["documentsCut"])
+
+    def test_a_reply_that_got_only_their_names_says_so_and_names_no_source(self):
+        self.context = self.runtime.loaded_model.contextTokens = 8192
+        for way in WAYS:
+            with self.subTest(way):
+                system_prompt, reply = self.given(way, (KNOWN * 670).strip(), book=BOOK)
+                self.assertNotIn("DOCUMENT CONTEXT", system_prompt)
+                self.assertNotIn("what you can read of them", system_prompt)
+                self.assertIn('"book.txt". Files whose text is not given to you do not fit', system_prompt)
+                self.assertEqual((reply["metrics"]["documentsCut"], reply.get("citations")), ("all", None))
 
     def test_long_answers_of_the_tools_take_the_place_of_the_documents(self):
         self.context = self.runtime.loaded_model.contextTokens = 8192
@@ -228,6 +244,56 @@ class GivenTests(_Attached):
                 with self.subTest(way):
                     self.ask(way, "Fasse das zusammen", chat)
                     self.assertIn(NOTES.strip(), self.asked[-1]["system_prompt"])
+
+
+class RoomTests(unittest.TestCase):
+    """How much of the documents goes along when the engine counts more than the estimate, whatever the texts are."""
+
+    SCRIPTS = (KNOWN, UNKNOWN, PADDED)  # two and a half times from the least to the most a token is taken for, and more
+
+    def sent(self, context, message, document, system, earlier=()):
+        """The requests an engine got for them (as ``test_chat_overflow`` counts), or None when it answered none."""
+        prompt = f'Files: "a.txt". {_ABOUT}\n{_BEGIN}{document}{_END}\n\n{system}' if document else system
+        thread = SentThread([{"role": role, "text": text} for role, text in earlier], message, context_tokens=context,
+                            max_tokens=200, system_prompt=prompt)
+        requests = []
+
+        def generate(**ask):
+            requests.append(ask)
+            size = sum(map(tokens, texts(ask)))
+            if size >= context:
+                raise ContextFull("too long", size - context)
+            return ask
+
+        try:
+            thread.asking(generate)(prompt=thread.prompt, history=thread.history, system_prompt=prompt)
+        except ContextFull:
+            return None
+        return requests
+
+    def test_what_fits_alone_is_answered_with_any_document_beside_it(self):
+        for context in (4096, 8192, 32768):
+            for script, other, file in itertools.product(self.SCRIPTS, repeat=3):
+                room = context * 2 // 3
+                document = file * (room // _estimate_tokens(file))
+                for size, prompts in itertools.product(range(1, 20), (0, 1, 3)):
+                    message = script * max(1, context * size // 20 // tokens(script))
+                    system = other * (context * prompts // 16 // tokens(other))
+                    if tokens(message) + tokens(system) + 60 >= context:
+                        continue  # too long alone
+                    with self.subTest(context=context, message=size / 20, system=prompts / 16, scripts=(script, other, file)):
+                        requests = self.sent(context, message, document, system)
+                        self.assertIsNotNone(requests)
+                        self.assertLessEqual(len(requests), 5)
+
+    def test_a_document_in_a_dense_script_keeps_its_share_beside_a_message(self):
+        context = 8192
+        for share in (0.1, 0.2, 0.3, 0.4):
+            message = KNOWN * int(context * share / tokens(KNOWN))
+            document = UNKNOWN * (context * 2 // 3 // _estimate_tokens(UNKNOWN))
+            with self.subTest(share=share):
+                last = self.sent(context, message, document, "")[-1]
+                self.assertGreater(tokens(last["system_prompt"]), context // 4)
 
 
 class NoTextTests(_Attached):

@@ -218,7 +218,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
         state.requests_served += 1
         metrics = state._assistant_metrics_payload(result, requested_runtime=profile.requested_runtime)
         sent.note_in(metrics)
-        assistant_message = reply_message(result.text, metrics, tool_calls=tool_call_payloads, citations=rag_citations)
+        assistant_message = reply_message(result.text, metrics, tool_calls=tool_call_payloads, citations=sent.cited(rag_citations))
         if turn.replaces is not None and not result.text.strip():
             raise HTTPException(status_code=500, detail=NO_WORDS)
         turn.answer(assistant_message)
@@ -622,7 +622,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                 written.full_text, metrics, reasoning=written.full_reasoning,
                 thinking=profile.thinking_mode != "off", tool_calls=written.agent_tool_calls,
                 studio_plans=studio_gate.resolved if studio_gate is not None else None,
-                citations=stream_rag_citations, cut=cut)
+                citations=sent.cited(stream_rag_citations), cut=cut)
             # Right after its own message: a newer one may have arrived while this turn was still stopping, and it
             # keeps its own reply. Stopped before anything was written: the message stays without a reply, as in the
             # window that stopped it (a project lead's thread always alternates, so there it is kept). A message sent

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T02:45:45.613Z",
+  "generatedAt": "2026-12-24T03:24:43.253Z",
   "namespaces": {
     "common": {
       "used": [
@@ -2485,6 +2485,7 @@
         "chatContent.cutContextFull",
         "chatContent.cutThinking",
         "chatContent.documentsCut",
+        "chatContent.documentsNamed",
         "chatContent.leftOut",
         "chatContent.leftOutPictures",
         "chatContent.longerThanContext",
@@ -3001,6 +3002,7 @@
         "chatContent.cutContextFull",
         "chatContent.cutThinking",
         "chatContent.documentsCut",
+        "chatContent.documentsNamed",
         "chatContent.leftOut",
         "chatContent.leftOutPictures",
         "chatContent.longerThanContext",

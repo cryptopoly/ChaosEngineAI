@@ -254,6 +254,7 @@
     "leftOut": "{count, plural, one {Der Kontext ist voll, daher hat das Modell 1 frühere Nachricht nicht bekommen. Ein größerer Kontext oder ein neuer Chat hilft.} other {Der Kontext ist voll, daher hat das Modell {total} frühere Nachrichten nicht bekommen. Ein größerer Kontext oder ein neuer Chat hilft.}}",
     "leftOutPictures": "{count, plural, one {Das Modell hat 1 früheres Bild nicht bekommen: Es passt nicht in den Kontext, oder dieses Modell kann keine Bilder sehen.} other {Das Modell hat {total} frühere Bilder nicht bekommen: Sie passen nicht in den Kontext, oder dieses Modell kann keine Bilder sehen.}}",
     "documentsCut": "Die Dokumente passen nicht ganz in den Kontext, daher hat das Modell nur einen Teil davon bekommen. Ein größerer Kontext hilft.",
+    "documentsNamed": "Für den Text der Dokumente war kein Platz, daher hat das Modell nur ihre Namen bekommen. Ein größerer Kontext hilft.",
     "longerThanContext": "Das war länger als der geladene Kontext ({used} von {total} Tokens). Es braucht mehr Speicher als geplant, und der Antwort können Teile fehlen. Ein größerer Kontext hilft.",
     "cutAtLimit": "Am Limit von {total} Tokens abgeschnitten. Erhöhe „Max. Tokens“ für längere Antworten.",
     "cutThinking": "Keine Antwort: Das Denken hat das Limit von {total} Tokens aufgebraucht. Erhöhe „Max. Tokens“ oder schalte „Denken“ aus.",

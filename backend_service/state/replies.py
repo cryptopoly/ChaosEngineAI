@@ -17,7 +17,7 @@ from backend_service.inference._ended_engine import EngineLost, forget_ended_eng
 from backend_service.inference._reply_stop import stoppable
 from backend_service.inference._server_reply import CONNECTION_ERRORS
 from backend_service.state._helpers import _build_history_with_reasoning, _estimate_tokens, _history_token_budget
-from backend_service.state.chat_documents import documents_cut, with_less_of_the_documents
+from backend_service.state.chat_documents import document_tokens, documents_cut, with_less_of_the_documents
 
 
 class ReplyCount:
@@ -279,32 +279,44 @@ class SentThread:
             metrics["leftOutMessages"] = self.left_out
         if self.left_out_pictures > 0:
             metrics["leftOutPictures"] = self.left_out_pictures
-        if documents_cut(self._system_prompt):
-            metrics["documentsCut"] = True
+        if cut := documents_cut(self._system_prompt):
+            metrics["documentsCut"] = cut
 
-    def cut(self, excess: int | None, since: list[dict[str, Any]] | None = None) -> bool:
+    def cited(self, citations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """``citations``, unless the model got nothing of the documents in the end."""
+        return [] if documents_cut(self._system_prompt) == "all" else citations
+
+    def cut(self, excess: int | None, since: list[dict[str, Any]] | None = None, again: int = 0) -> bool:
         """Leave out more, for an engine that counted ``excess`` tokens more than its context holds: the estimate was
         too low for this text. ``since``: what a reply with tools has added to the thread. False when nothing is left
-        to leave out.
+        to leave out. ``again``: how often it was cut for this request before.
 
         What stays may be just the part that holds more than estimated (the newest messages are in another script), and
         what goes the part that holds less (tables padded with spaces). So three times the excess goes, but never more
         than leaves a third of the context, which fits whatever the text is: a token is at least one byte, and an
         estimated token at most three (nearly four in Syriac, Thaana and N'Ko, which the room kept for the reply makes
-        up for). The documents get at most two thirds of what is left, as in the first request, and no more than the new
-        message and what the tools added leave them. Pictures of earlier messages go: no estimate knows what a model
-        makes of one."""
+        up for). The documents get at most two thirds of what is left, as in the first request. Pictures of earlier
+        messages go: no estimate knows what a model makes of one.
+
+        When that was not enough, or changes nothing, what must stay (the message, the prompts, what the tools added)
+        takes more than its share. Then the documents alone make room: three times what the engine counted too much
+        and a little for the reply, but first no more than half of them, which may be enough where they hold more than
+        estimated; at last all of their text. They never keep a message from being answered."""
         added = sum(_estimate_tokens(f"{m.get('text')}{m.get('tool_calls') or ''}") for m in since or ())
         texts = [self._system_prompt or "", self.prompt, *(m["text"] for m in self.history)]
         third = self._context_tokens // 3
         sent = sum(map(_estimate_tokens, texts)) + self._tool_tokens + added
         fits = third if excess is None else max(third, sent - 3 * excess)
         self._with_pictures = False
-        documents = max(0, min(fits * 2 // 3, fits - _estimate_tokens(self._new) - self._tool_tokens - added))
+        documents, given = fits * 2 // 3, document_tokens(self._system_prompt)
+        only_documents = not self.history and self.prompt == self._new
+        if again or only_documents and given <= documents:
+            enough = 0 if excess is None or again > 2 else given - 3 * (excess + self._context_tokens // 16)
+            documents = max(0, min(documents, enough if again > 1 else max(enough, given // 2)))
         less = with_less_of_the_documents(self._system_prompt, documents)
         if less is not None:
             self._system_prompt, self._document_tokens = less, documents
-        elif not self.history and self.prompt == self._new:
+        elif again or only_documents:
             return False
         self._fit(fits, added)
         return True
@@ -317,8 +329,8 @@ class SentThread:
         return rest if less is None else {**rest, "system_prompt": less}
 
     def asking(self, generate: Callable[..., Any]) -> Callable[..., Any]:
-        """``generate``, asked once more with less of the thread when the engine refuses the first request as longer
-        than its context. Also for the agent loop, which goes on from ``history`` and ``prompt`` as they were."""
+        """``generate``, asked again with less of the thread when the engine refuses a request as longer than its
+        context. Also for the agent loop, which goes on from ``history`` and ``prompt`` as they were."""
         had = len(self.history) + 1
 
         def ask(*, prompt: str, history: list[dict[str, Any]], **rest: Any) -> Any:
@@ -330,29 +342,30 @@ class SentThread:
                 asked = {"role": "user", "text": self.prompt}
                 return generate(prompt=prompt, history=[*self.history, asked, *since], **self._rest(rest))
 
-            try:
-                return send()
-            except ContextFull as exc:
-                if not self.cut(exc.excess, since):
-                    raise
-                return send()
+            for again in range(4):
+                try:
+                    return send()
+                except ContextFull as exc:
+                    if not self.cut(exc.excess, since, again):
+                        raise
+            return send()
 
         return ask
 
     def asking_streamed(self, generate: Callable[..., Iterator[Any]]) -> Callable[..., Iterator[Any]]:
         """The same for a streamed reply without tools."""
         def ask(*, prompt: str, history: list[dict[str, Any]], **rest: Any) -> Iterator[Any]:
-            chunks = generate(prompt=self.prompt, history=self.history, **rest)
-            first = []
-            try:
-                for chunk in chunks:
-                    first.append(chunk)
-                    if chunk.text or chunk.reasoning:  # a refusal comes before the first word
-                        break
-            except ContextFull as exc:
-                if not self.cut(exc.excess):
-                    raise
+            for again in range(5):
                 first, chunks = [], generate(prompt=self.prompt, history=self.history, **self._rest(rest))
+                try:
+                    for chunk in chunks:
+                        first.append(chunk)
+                        if chunk.text or chunk.reasoning:  # a refusal comes before the first word
+                            break
+                    break
+                except ContextFull as exc:
+                    if again > 3 or not self.cut(exc.excess, again=again):
+                        raise
             yield from first
             yield from chunks
 

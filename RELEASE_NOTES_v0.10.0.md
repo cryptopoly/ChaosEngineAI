@@ -117,6 +117,7 @@
 ### Security
 
 - The WSL bridge no longer allows command injection; agent image and audio inputs are held to uploads and outputs; llama-server runs with a per-start key and no web UI; development-server origins are allowed only in a development run; ffmpeg is restricted to a protocol whitelist, and archive entries with backslashes or drive letters are refused.
+- If you run the app behind a web server (reverse proxy), it no longer hands the API key to requests that server passes on. Set `CHAOSENGINE_BEHIND_PROXY=1` there; the server mode guide has an example.
 - Images and videos made from an input image no longer carry the full local path (and the account name) in their embedded settings.
 - The Hugging Face token and remote provider keys are saved in `secrets.json` in `~/.chaosengine`, so they stay on the computer when the data folder is moved into a synced folder. They are still plain text. Existing keys are moved on first start, and an older version of the app will ask for them again. Remote providers now survive a restart.
 

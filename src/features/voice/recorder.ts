@@ -11,6 +11,8 @@ export interface Recording {
   blob: Blob;
   seconds: number;
   end: RecordingEnd;
+  /** What ``start`` was told: for a dictation the chat that was open then. */
+  startedIn?: string | null;
 }
 
 export interface RecorderState {
@@ -41,6 +43,7 @@ export function createRecorder(options: RecorderOptions) {
   let asked: AbortController | null = null;
   let capture: MicCapture | null = null;
   let clock: ReturnType<typeof setInterval> | null = null;
+  let place: string | null | undefined;
   let release = () => {}; // gives the microphone free for another recorder
   let levelAt = 0;
 
@@ -62,12 +65,14 @@ export function createRecorder(options: RecorderOptions) {
       return;
     }
     toIdle();
+    const startedIn = place;
     const blob = await running.stop();
-    options.onRecording({ blob, seconds: wavSeconds(blob.size), end: why });
+    options.onRecording({ blob, seconds: wavSeconds(blob.size), end: why, startedIn });
   };
 
-  const start = async () => {
+  const start = async (startedIn?: string | null) => {
     if (store.get().phase !== "idle" || callIsOpen()) return;
+    place = startedIn;
     const mine = new AbortController();
     release = claimMicrophone(() => void end("left"));
     asked = mine;

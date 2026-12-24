@@ -37,6 +37,20 @@ describe("the recorder of the voice pages (SND-01)", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it("hands over where it was started, also when the next one starts elsewhere before the audio is ready", async () => {
+    const chat = recorder();
+    void chat.start("alpha");
+    await mic.answer();
+    mic.say(1);
+    const ending = chat.stop();
+    void chat.start("beta");
+    await ending;
+    expect(done).toMatchObject([{ startedIn: "alpha" }]);
+    await mic.answer();
+    await chat.stop();
+    expect(done.map((one) => one.startedIn)).toEqual(["alpha", "beta"]);
+  });
+
   it("ignores a second start, also before the microphone answered", async () => {
     const one = recorder();
     void one.start();

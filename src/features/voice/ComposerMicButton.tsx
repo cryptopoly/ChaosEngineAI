@@ -11,6 +11,8 @@ import { useVoiceStore } from "./voiceStore";
 const HOLD_MS = 350;
 
 export interface ComposerMicButtonProps {
+  /** The chat this composer writes to, null while none is open. Without it no dictation is sent by itself. */
+  chatId?: string | null;
   /** Text to add to the composer. */
   onTranscript: (text: string) => void;
   /** Called after onTranscript when the user enabled auto-send. */
@@ -32,7 +34,7 @@ function MicMeter({ recorder }: { recorder: Recorder }) {
  * Dictation into a composer. Click to start and click to stop, or hold and
  * release (push-to-talk). Ctrl/Cmd+Shift+M toggles from the keyboard.
  */
-export function ComposerMicButton({ onTranscript, onAutoSend, disabled = false }: ComposerMicButtonProps) {
+export function ComposerMicButton({ chatId, onTranscript, onAutoSend, disabled = false }: ComposerMicButtonProps) {
   const { t } = useTranslation("chat");
   const { runtime, settings, platform, openVoiceModels } = useVoice();
   const [note, setNote] = useState<string | null>(null);
@@ -41,6 +43,7 @@ export function ComposerMicButton({ onTranscript, onAutoSend, disabled = false }
   const engine = { model: settings.sttModel || undefined, language: settings.language || undefined };
 
   const dictation = useDictation({
+    chatId,
     onTranscript,
     onAutoSend: () => {
       if (settings.autoSend) onAutoSend?.();
@@ -61,7 +64,7 @@ export function ComposerMicButton({ onTranscript, onAutoSend, disabled = false }
       openVoiceModels();
     } else if (state === "idle") {
       setNote(null);
-      void recorder.start();
+      void recorder.start(chatId);
     } else if (state === "recording") {
       void recorder.stop();
     }
@@ -75,7 +78,8 @@ export function ComposerMicButton({ onTranscript, onAutoSend, disabled = false }
         event.preventDefault();
         if (!event.repeat) keys.current.toggle();
       }
-      if (event.key === "Escape") keys.current.cancel();
+      // An Escape that closed a menu or a dialog has done its work.
+      if (event.key === "Escape" && !event.defaultPrevented) keys.current.cancel();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

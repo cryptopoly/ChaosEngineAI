@@ -18,6 +18,8 @@ export interface DictationState {
 }
 
 export interface MessageBox {
+  /** The chat on the screen, null while none is open. Left out: not known, and nothing is sent by itself. */
+  chatId?: string | null;
   onTranscript: (text: string) => void;
   /** Sends the message, when the person has that turned on. */
   onAutoSend: () => void;
@@ -26,13 +28,16 @@ export interface MessageBox {
 const IDLE: DictationState = { phase: "idle", error: null, heardNothing: false };
 const store = voiceStore<DictationState>(IDLE);
 
-/** Recordings without their text yet, and the box that a message may be sent from without being looked at first. */
-let waiting: Array<{ blob: Blob; sendFrom: MessageBox | null }> = [];
+/**
+ * Recordings without their text yet. A message goes out without being looked at first only from the box ``sendFrom``
+ * while that shows the chat ``startedIn``, which it was spoken in: another chat can be opened under the same box.
+ */
+let waiting: Array<Pick<Recording, "blob" | "startedIn"> & { sendFrom: MessageBox | null }> = [];
 let texts: string[] = [];
 let box: MessageBox | null = null;
 
-export async function transcribeDictation({ blob, end }: Recording, options: TranscribeOptions): Promise<void> {
-  waiting = [...waiting, { blob, sendFrom: end === "left" ? null : box }];
+export async function transcribeDictation({ blob, end, startedIn }: Recording, options: TranscribeOptions): Promise<void> {
+  waiting = [...waiting, { blob, startedIn, sendFrom: end === "left" ? null : box }];
   await retryDictation(options);
 }
 
@@ -43,11 +48,11 @@ export async function retryDictation(options: TranscribeOptions): Promise<void> 
   let heardNothing = false;
   try {
     while (waiting.length > 0) {
-      const { blob, sendFrom } = waiting[0];
+      const { blob, sendFrom, startedIn } = waiting[0];
       const text = (await transcribeBlob(blob, "dictation.wav", options)).text.trim();
       waiting = waiting.slice(1);
       heardNothing = !text;
-      if (text) deliver(text, sendFrom);
+      if (text) deliver(text, sendFrom, startedIn);
     }
     store.set({ ...IDLE, heardNothing });
     keepPage("dictation", texts.length > 0);
@@ -64,13 +69,13 @@ export function dismissDictation(): void {
   keepPage("dictation", texts.length > 0);
 }
 
-function deliver(text: string, sendFrom: MessageBox | null): void {
+function deliver(text: string, sendFrom: MessageBox | null, startedIn: Recording["startedIn"]): void {
   if (!box) {
     texts = [...texts, text];
     return;
   }
   box.onTranscript(text);
-  if (box === sendFrom) box.onAutoSend();
+  if (box === sendFrom && startedIn !== undefined && box.chatId === startedIn) box.onAutoSend();
 }
 
 /** The dictation of the message box that is on the page; text that came while there was none arrives with it. */
@@ -79,6 +84,9 @@ export function useDictation(current: MessageBox): DictationState {
   latest.current = current;
   useEffect(() => {
     const mine: MessageBox = {
+      get chatId() {
+        return latest.current.chatId;
+      },
       onTranscript: (text) => latest.current.onTranscript(text),
       onAutoSend: () => latest.current.onAutoSend(),
     };

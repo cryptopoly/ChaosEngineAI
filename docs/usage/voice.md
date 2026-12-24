@@ -144,6 +144,8 @@ says how. Agents can never make a new cloned voice.
 
 - **Dictation.** The microphone button in the composer: click it to start and to stop, or hold it while you talk. It
   is listening once the clock runs. A recording whose text did not come is kept, with the reason and **Try again**.
+  With **Send the message as soon as dictation finishes** on, a message goes by itself only in the chat it was spoken
+  in; if you opened another one meanwhile, the text waits in the message box.
 - **Read-aloud.** A speaker button on every reply, or have every reply read.
 - **Voice calls.** Press **Call** and talk. The app hears when you stop, the model answers out loud, and you can talk
   over it to interrupt. Every turn is saved in the chat.

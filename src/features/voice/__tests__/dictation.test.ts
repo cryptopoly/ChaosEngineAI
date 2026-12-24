@@ -7,22 +7,33 @@ import { renderHook, stubPage } from "../../../hooks/__tests__/renderHook";
 import { dismissDictation, retryDictation, transcribeDictation, useDictation } from "../dictation";
 import type { Recording } from "../recorder";
 
-const recording = (end: Recording["end"] = "stop"): Recording => ({ blob: new Blob(["sound"]), seconds: 2, end });
+const recording = (startedIn: Recording["startedIn"] = "alpha", end: Recording["end"] = "stop"): Recording => ({
+  blob: new Blob(["sound"]), seconds: 2, end, startedIn,
+});
 const heard = (text: string) => ({ text });
 let asks: Set<unknown>;
 
-/** A Chat page: what its message box holds and what it sent. */
-async function chatPage() {
+/** A Chat page: the chat it shows, what its message box holds and what it sent. */
+async function chatPage(open: string | null | undefined = "alpha") {
   const chat = { box: "", sent: [] as string[] };
+  const shows = { chatId: open };
   const page = await renderHook(() =>
     useDictation({
+      chatId: shows.chatId,
       onTranscript: (text) => {
         chat.box = [chat.box, text].filter(Boolean).join(" ");
       },
       onAutoSend: () => chat.sent.push(chat.box),
     }),
   );
-  return { chat, page };
+  return {
+    chat,
+    page,
+    show: (chatId: string | null) => {
+      shows.chatId = chatId;
+      return page.again();
+    },
+  };
 }
 
 beforeEach(() => {
@@ -74,7 +85,7 @@ describe("dictation into Chat (SND-08)", () => {
     const first = await chatPage();
     await first.page.close();
     transcribeBlob.mockResolvedValueOnce(heard("still here"));
-    await transcribeDictation(recording("left"), {});
+    await transcribeDictation(recording("alpha", "left"), {});
     expect(asks.size).toBe(1);
     const second = await chatPage();
     expect(second.chat).toEqual({ box: "still here", sent: [] });
@@ -94,6 +105,57 @@ describe("dictation into Chat (SND-08)", () => {
     await running;
     expect(second.chat).toEqual({ box: "late", sent: [] });
     await second.page.close();
+  });
+
+  it("sends nothing by itself into another chat that was opened on the same page meanwhile", async () => {
+    const { chat, page, show } = await chatPage("alpha");
+    let answer = (_: { text: string }) => {};
+    transcribeBlob.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const running = transcribeDictation(recording(), {});
+    await show("beta");
+    answer(heard("for alpha"));
+    await running;
+    expect(chat).toEqual({ box: "for alpha", sent: [] });
+    await page.close();
+  });
+
+  it("sends nothing by itself when the recording was begun in another chat, or with none open", async () => {
+    const { chat, page, show } = await chatPage("beta");
+    transcribeBlob.mockResolvedValue(heard("words"));
+    await transcribeDictation(recording(), {});
+    await transcribeDictation(recording(null), {});
+    expect(chat).toEqual({ box: "words words", sent: [] });
+    // With no chat open the message starts one, and it goes by itself as long as none was opened.
+    await show(null);
+    await transcribeDictation(recording(null), {});
+    expect(chat.sent).toEqual(["words words words"]);
+    await page.close();
+  });
+
+  it("sends nothing by itself with Try again in another chat, and does in its own", async () => {
+    const { chat, page, show } = await chatPage("alpha");
+    transcribeBlob.mockRejectedValueOnce(new Error("no")).mockResolvedValue(heard("one"));
+    await transcribeDictation(recording(), {});
+    await show("beta");
+    await retryDictation({});
+    expect(chat).toEqual({ box: "one", sent: [] });
+
+    await show("alpha");
+    transcribeBlob.mockRejectedValueOnce(new Error("no")).mockResolvedValue(heard("two"));
+    await transcribeDictation(recording(), {});
+    await show("beta");
+    await show("alpha");
+    await retryDictation({});
+    expect(chat).toEqual({ box: "one two", sent: ["one two"] });
+    await page.close();
+  });
+
+  it("sends nothing by itself while the page does not say which chat it shows", async () => {
+    const { chat, page } = await chatPage(undefined);
+    transcribeBlob.mockResolvedValueOnce(heard("words"));
+    await transcribeDictation({ ...recording(), startedIn: undefined }, {});
+    expect(chat).toEqual({ box: "words", sent: [] });
+    await page.close();
   });
 
   it("says when nothing was heard", async () => {

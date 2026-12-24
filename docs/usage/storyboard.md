@@ -242,8 +242,9 @@ the model names and a hash of the project's id and name. It holds no prompts and
 cloned voice always gets the tag.
 
 A film with nothing generated in it gets no tag: no picture, clip, voice, music or sound in it was made by a model.
-**Check** and **Captions and extras** say so. A file the app made counts wherever you add it from, as long as it still
-carries the app's own mark or comes from one of the app's libraries.
+**Check** and **Captions and extras** say so. A clip the app makes from your own picture counts as generated. A file
+the app made counts wherever you add it from, as long as it still carries the app's own mark or comes from one of the
+app's libraries.
 
 ### Resuming a long export
 

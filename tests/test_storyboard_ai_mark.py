@@ -4,13 +4,16 @@ is; a cloned voice still forces it, and the Export step hears the same answer fr
 import json
 import struct
 import unittest
+from unittest import mock
 
+from backend_service import music_env, music_library, voice_env, voice_library
 from backend_service.helpers.audio_metadata import embed_flac_tags
 from backend_service.helpers.output_metadata import embed_png_settings
 from backend_service.storyboard import guide, made_here
-from backend_service.storyboard.models import Anchor, AudioClip, AudioSource, Project
+from backend_service.storyboard.batch import Batch
+from backend_service.storyboard.models import Anchor, AudioClip, AudioSource, Project, RefImage
 from backend_service.storyboard.timeline import build_render_plan
-from tests.storyboard_fixtures import StoreCase, fake_mp4, fake_wav, png
+from tests.storyboard_fixtures import FakeGenerators, StoreCase, fake_mp4, fake_wav, png
 
 
 def flac(path):
@@ -21,6 +24,13 @@ def flac(path):
 
 
 class AiMarkTests(StoreCase):
+    def setUp(self):
+        super().setUp()
+        for env, name in ((music_env, "MUSIC_DATA_DIR"), (voice_env, "VOICE_DATA_DIR")):  # the libraries of this test alone
+            patch = mock.patch.object(env, name, self.base / name)
+            patch.start()
+            self.addCleanup(patch.stop)
+
     def mine(self, *files, editor=True):
         """A film of these files, put in the way the editor does it."""
         project = self.store.create("Holiday", editor=editor)
@@ -116,20 +126,66 @@ class AiMarkTests(StoreCase):
         made.write_bytes(embed_png_settings(made.read_bytes(), {"modelId": "x"}))
         self.assertTrue(self.marked(self.op(project, "relink", id=project.shots[1].id, path=str(made))))
 
+    def as_an_older_version_saved_it(self, project):
+        """The same project without the notes on where its files come from."""
+        path = self.folder(project) / "project.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for shot in data["shots"]:
+            for take in shot["takes"]:
+                del take["generated"]
+        for clip in data["audio"]:
+            del clip["source"]["generated"]
+        path.write_text(json.dumps(data), encoding="utf-8")
+        return self.store.load(project.id)
+
+    def test_a_clip_made_from_your_own_picture_counts(self):
+        """The clip completes the take the picture came in, whose picture was not made here. Its file has no mark."""
+        project = self.new(shots=1)
+        project = self.op(project, "import_take", shotId=project.shots[0].id, still=str(png(self.src / "photo.png")))
+        gens = FakeGenerators(self.src)
+        batch = Batch(self.store, project.id, "clip", gens.make_still, gens.make_clip, gens.unload, gens.last_frame)
+        batch.start(None)
+        batch.run()
+        project = self.store.load(project.id)
+        [take] = project.shots[0].takes
+        self.assertEqual((take.origin, bool(take.clip)), ("upload", True))
+        self.assertTrue(self.marked(project))
+        self.assertTrue(self.marked(self.as_an_older_version_saved_it(project)))
+        project = self.op(project, "relink", id=project.shots[0].id, path=str(fake_mp4(self.src / "filmed.mp4")))
+        self.assertFalse(self.marked(project))  # the person's own clip took its place
+
+    def test_older_sound_is_found_in_the_libraries(self):
+        """Put in by an older version, with no mark in the file: the library still has the same file beside its record."""
+        track = music_library.create({"title": "Waves"}, fake_wav(self.src / "t.wav"), ".wav")
+        speech = voice_library.create("speech", {"text": "Hello"}, fake_wav(self.src / "s.wav"), ".wav")
+        spoken = voice_library.create("transcript", {"text": "Hello"}, fake_wav(self.src / "r.wav"), ".wav")
+        for path, expected in ((music_library.audio_path(track["id"]), True), (voice_library.audio_path(speech["id"]), True),
+                               (voice_library.audio_path(spoken["id"]), False), (fake_wav(self.src / "mine.wav"), False)):
+            with self.subTest(path.name):
+                project = self.op(self.mine(*self.own()), "add_audio", kind="music", path=str(path))
+                self.assertEqual(self.marked(self.as_an_older_version_saved_it(project)), expected)
+
+    def test_a_generated_logo_counts_wherever_it_is_drawn(self):
+        project = self.mine(*self.own())
+        logo = png(self.folder(project) / "media/logo.png")
+        logo.write_bytes(embed_png_settings(logo.read_bytes(), {"modelId": "x"}))
+
+        def look(showLogo, endCard):
+            def change(p, _folder):
+                p.brand.logo = RefImage(path="media/logo.png")
+                p.export.showLogo, p.export.endCard = showLogo, endCard
+            return self.marked(self.store.mutate(project.id, None, change, "test"))
+
+        self.assertTrue(look(True, False))
+        self.assertTrue(look(False, True))  # a card shows it too
+        self.assertFalse(look(False, False))
+
     def test_an_older_project_is_read_from_its_files(self):
         """Files put in before this was noted: the mark is looked for in the project's own copy."""
         made = fake_mp4(self.src / "made.mp4")
         made.write_bytes(made.read_bytes() + b'chaosengine:{"modelId":"x"}')
         for files, expected in ((self.own(), False), ((*self.own(), made), True)):
-            project = self.mine(*files)
-            path = self.folder(project) / "project.json"
-            data = json.loads(path.read_text(encoding="utf-8"))
-            for shot in data["shots"]:
-                del shot["takes"][0]["generated"]
-            for clip in data["audio"]:
-                del clip["source"]["generated"]
-            path.write_text(json.dumps(data), encoding="utf-8")
-            self.assertEqual(self.marked(self.store.load(project.id)), expected)
+            self.assertEqual(self.marked(self.as_an_older_version_saved_it(self.mine(*files))), expected)
 
     def test_the_note_does_not_make_an_earlier_export_look_out_of_date(self):
         project = self.mine(*self.own())

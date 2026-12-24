@@ -713,6 +713,10 @@
     "promptLength": {
       "count": null,
       "over": null
+    },
+    "gated": {
+      "refused": null,
+      "thisModel": null
     }
   },
   "voice": {

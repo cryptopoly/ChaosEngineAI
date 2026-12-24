@@ -709,10 +709,14 @@
     },
     "tracked": "最新 / 已追蹤",
     "pictureFiles": "圖像",
-    "galleryFolder": "圖庫只顯示此處設定的資料夾。",
+    "galleryFolder": "圖庫顯示此處設定的資料夾，不顯示先前的資料夾。",
     "promptLength": {
       "count": "{length, number}/{limit, number} 個字元。",
       "over": "提示詞過長：請縮短後再生成。"
+    },
+    "gated": {
+      "refused": "{name} 在 Hugging Face 上是受限模型。你的帳戶或權杖尚未獲得核准。請開啟 Hugging Face，申請或接受存取權限，在偏好設定中新增具有讀取權限的權杖，然後重試。",
+      "thisModel": "此模型"
     }
   },
   "voice": {

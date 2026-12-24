@@ -709,10 +709,14 @@
     },
     "tracked": "최신 / 추적 중",
     "pictureFiles": "이미지",
-    "galleryFolder": "갤러리에는 여기서 설정한 폴더만 표시됩니다.",
+    "galleryFolder": "갤러리에는 여기서 설정한 폴더가 표시되며, 이전 폴더는 표시되지 않습니다.",
     "promptLength": {
       "count": "{limit, number}자 중 {length, number}자.",
       "over": "프롬프트가 너무 깁니다. 생성하려면 줄이세요."
+    },
+    "gated": {
+      "refused": "{name}은(는) Hugging Face에서 접근이 제한되어 있습니다. 계정 또는 토큰이 아직 승인되지 않았습니다. Hugging Face를 열어 접근을 요청하거나 수락하고, 환경설정에 읽기 권한이 있는 토큰을 추가한 다음 다시 시도하세요.",
+      "thisModel": "이 모델"
     }
   },
   "voice": {

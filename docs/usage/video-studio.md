@@ -39,7 +39,9 @@ in the trees, a low engine hum. The status line of such a model says **makes sou
 ## Make a clip
 
 With no video model installed the Studio shows one card: the model that suits your computer, its download size with the
-engine it needs, and **Download model**. If none can run here, the card says why.
+engine it needs, and **Download model**. The card also says when the model is gated, with a link to the page where you
+accept its terms, and when it will be slow here. If none can run here, it says why. If the download fails, the reason
+and **Try again** show there.
 
 1. Pick the **Model**. The line under it says whether it is installed and the largest size this computer can make. When
    another model suits your computer better, **Better options** opens to the **Recommended** one, with the reason. If the

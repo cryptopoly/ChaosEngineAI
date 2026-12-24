@@ -150,6 +150,7 @@ describe("isGatedImageAccessError()", () => {
     expect(isGatedImageAccessError("gated repo requires auth")).toBe(true);
     expect(isGatedImageAccessError("not on the authorized list")).toBe(true);
     expect(isGatedImageAccessError("Access to model is restricted")).toBe(true);
+    expect(isGatedImageAccessError("maker/m is gated on Hugging Face. Accept its licence on the model page.")).toBe(true);
   });
 
   it("returns false for unrelated errors", () => {

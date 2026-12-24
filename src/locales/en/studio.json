@@ -709,10 +709,14 @@
     },
     "tracked": "Latest / Tracked",
     "pictureFiles": "Images",
-    "galleryFolder": "The Gallery shows only the folder set here.",
+    "galleryFolder": "The Gallery shows the folder set here, not earlier ones.",
     "promptLength": {
       "count": "{length, number} of {limit, number} characters.",
       "over": "The prompt is too long: shorten it to generate."
+    },
+    "gated": {
+      "refused": "{name} is gated on Hugging Face. Your account or token is not approved for it yet. Open Hugging Face, request or accept access, add a read-enabled HF token in Settings, then retry.",
+      "thisModel": "This model"
     }
   },
   "voice": {

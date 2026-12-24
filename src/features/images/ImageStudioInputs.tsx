@@ -76,6 +76,8 @@ export function ImageStudioInputs({
             onImageDownload(imageDownloadRepo(row), row.id);
           }}
           onOpenModels={() => onActiveTabChange(modelsPageRequest("image", "available"))}
+          onOpenExternalUrl={onOpenExternalUrl}
+          onOpenSettings={() => onActiveTabChange("settings")}
         />
       </div>
     );

@@ -709,10 +709,14 @@
     },
     "tracked": "Récents / Suivis",
     "pictureFiles": "Images",
-    "galleryFolder": "La Galerie n’affiche que le dossier choisi ici.",
+    "galleryFolder": "La Galerie affiche le dossier choisi ici, pas les précédents.",
     "promptLength": {
       "count": "{length, number} caractères sur {limit, number}.",
       "over": "Le prompt est trop long : raccourcissez-le pour générer."
+    },
+    "gated": {
+      "refused": "{name} est à accès restreint sur Hugging Face. Votre compte ou votre jeton n’y est pas encore autorisé. Ouvrez Hugging Face, demandez ou acceptez l’accès, ajoutez dans Préférences un jeton avec droit de lecture, puis réessayez.",
+      "thisModel": "Ce modèle"
     }
   },
   "voice": {

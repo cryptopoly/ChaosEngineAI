@@ -709,10 +709,14 @@
     },
     "tracked": "最新 / 追跡中",
     "pictureFiles": "画像",
-    "galleryFolder": "ギャラリーには、ここで設定したフォルダーの内容だけが表示されます。",
+    "galleryFolder": "ギャラリーには、ここで設定したフォルダーが表示されます。以前のフォルダーは表示されません。",
     "promptLength": {
       "count": "{limit, number} 文字中 {length, number} 文字。",
       "over": "プロンプトが長すぎます。生成するには短くしてください。"
+    },
+    "gated": {
+      "refused": "{name} は Hugging Face でゲート付きです。お使いのアカウントまたはトークンはまだ承認されていません。Hugging Face を開いてアクセスを申請または承諾し、設定に読み取り権限のあるトークンを追加してから、もう一度お試しください。",
+      "thisModel": "このモデル"
     }
   },
   "voice": {

@@ -709,10 +709,14 @@
     },
     "tracked": "最新 / 已跟踪",
     "pictureFiles": "图像",
-    "galleryFolder": "图库只显示此处设置的文件夹。",
+    "galleryFolder": "图库显示此处设置的文件夹，不显示以前的文件夹。",
     "promptLength": {
       "count": "{length, number}/{limit, number} 个字符。",
       "over": "提示词过长：请缩短后再生成。"
+    },
+    "gated": {
+      "refused": "{name} 在 Hugging Face 上是受限模型。你的账户或令牌尚未获得批准。请打开 Hugging Face，申请或接受访问权限，在首选项中添加具有读取权限的令牌，然后重试。",
+      "thisModel": "此模型"
     }
   },
   "voice": {

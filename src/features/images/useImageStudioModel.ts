@@ -121,6 +121,21 @@ export function useImageStudioModel({
   const repoDownload = selectedImageVariant ? activeImageDownloads[imageDownloadRepo(selectedImageVariant)] : undefined;
   // A download of another model's file in the same repo is not this one's (FLUX 3 Klein, 8-bit and 4-bit).
   const selectedImageDownload = selectedImageVariant && isOtherFile(repoDownload, imageDownloadFile(selectedImageVariant)) ? undefined : repoDownload;
+  // Nothing installed, and a model asked for on the Models page is on its way: the Studio stands on that one.
+  useEffect(() => {
+    if (hasInstalledImageModels || selectedImageDownload) return;
+    const coming = imageCatalog
+      .map((family) => ({
+        ...family,
+        variants: family.variants.filter((variant) => {
+          const download = activeImageDownloads[imageDownloadRepo(variant)];
+          return download?.state === "downloading" && !isOtherFile(download, imageDownloadFile(variant));
+        }),
+      }))
+      .filter((family) => family.variants.length > 0);
+    const opening = coming.length > 0 ? defaultImageVariantFor(coming, null) : null;
+    if (opening) onSelectedImageModelIdChange(opening.id);
+  }, [hasInstalledImageModels, selectedImageDownload, imageCatalog, activeImageDownloads, onSelectedImageModelIdChange]);
   const selectedImageDownloadComplete = selectedImageDownload?.state === "completed";
 
   // Safety estimate for the chosen model × resolution against the active

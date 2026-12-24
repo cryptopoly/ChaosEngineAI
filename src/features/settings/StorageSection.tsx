@@ -167,7 +167,7 @@ export function StorageSection({
                 defaultValue:
                   "New artifacts go to the folder you pick right away — no backend restart needed. Existing renders stay where they were written. Reset returns the row to the default under the Data Directory.",
               })}{" "}
-              {t("studio:picturePages.galleryFolder", { defaultValue: "The Gallery shows only the folder set here." })}
+              {t("studio:picturePages.galleryFolder", { defaultValue: "The Gallery shows the folder set here, not earlier ones." })}
             </p>
           </div>
         </Panel>

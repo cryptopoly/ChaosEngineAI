@@ -709,10 +709,14 @@
     },
     "tracked": "Neueste / Beobachtet",
     "pictureFiles": "Bilder",
-    "galleryFolder": "Die Galerie zeigt nur den hier eingestellten Ordner.",
+    "galleryFolder": "Die Galerie zeigt den hier eingestellten Ordner, keine früheren.",
     "promptLength": {
       "count": "{length, number} von {limit, number} Zeichen.",
       "over": "Der Prompt ist zu lang: Kürze ihn, um zu generieren."
+    },
+    "gated": {
+      "refused": "{name} ist auf Hugging Face gesperrt (gated). Dein Konto oder dein Token ist dafür noch nicht freigegeben. Öffne Hugging Face, beantrage oder bestätige den Zugang, trage unter Einstellungen ein Token mit Leserechten ein und versuche es dann erneut.",
+      "thisModel": "Dieses Modell"
     }
   },
   "voice": {

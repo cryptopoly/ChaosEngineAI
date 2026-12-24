@@ -36,7 +36,8 @@ Hugging Face token under **Settings > Providers**.
 ![Image Studio](../screenshots/image-studio.png)
 
 With no image model installed the Studio shows one card: the model that suits your computer, its download size with the
-engine it needs, and **Download model**. If none can run here, the card says why.
+engine it needs, and **Download model**. The card also says when the model is gated, with a link to the page where you
+accept its terms, and when it will be slow here. If none can run here, it says why.
 
 1. Pick the **Model**. The line under it says whether it is installed; **Details** tells more. When another model suits
    your computer better, **Better options** opens to the **Recommended** one, with the reason and a button to get it.

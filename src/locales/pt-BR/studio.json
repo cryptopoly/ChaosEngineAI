@@ -709,10 +709,14 @@
     },
     "tracked": "Recentes / Acompanhados",
     "pictureFiles": "Imagens",
-    "galleryFolder": "A Galeria mostra apenas a pasta definida aqui.",
+    "galleryFolder": "A Galeria mostra a pasta definida aqui, não as anteriores.",
     "promptLength": {
       "count": "{length, number} de {limit, number} caracteres.",
       "over": "O prompt é longo demais: encurte-o para gerar."
+    },
+    "gated": {
+      "refused": "{name} tem acesso restrito no Hugging Face. Sua conta ou seu token ainda não foi aprovado. Abra o Hugging Face, solicite ou aceite o acesso, adicione em Preferências um token com permissão de leitura e tente novamente.",
+      "thisModel": "Este modelo"
     }
   },
   "voice": {

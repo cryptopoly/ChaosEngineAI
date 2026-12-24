@@ -44,6 +44,8 @@ class DownloadTableTests(unittest.TestCase):
         row = _row("Lightricks/LTX-Video")
         self.assertEqual(_pick(row, {"reason": "r"}, "clip-from-words", "best", None)["sizeGb"], 28.4)
         self.assertEqual(agents_row({"name": "LTX"}, row, "video")["sizeGb"], 28.4)
+        # A model on the disk keeps the size of its weights: the approval card falls back to it for the memory.
+        self.assertEqual(agents_row({"name": "LTX"}, {**row, "availableLocally": True}, "video")["sizeGb"], 2.0)
 
     def test_a_download_whose_list_cannot_be_read_is_sized_with_it(self) -> None:
         from backend_service.helpers.huggingface import _known_repo_size_gb

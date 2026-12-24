@@ -6,7 +6,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 
 import type { StoryboardProject } from "../../../../types";
 import { ColourPanel } from "../ColourPanel";
-import { COLOUR_DEFAULTS, colourChanged, colourOf, colourPatch, shotChoice, shotChoicePatch, shotName } from "../colourLogic";
+import { COLOUR_DEFAULTS, colourChanged, colourDefaults, colourOf, colourPatch, shotChoice, shotChoicePatch, shotName } from "../colourLogic";
 
 const project = (colour?: Partial<StoryboardProject["export"]["colour"]>) =>
   ({
@@ -21,6 +21,12 @@ describe("colour settings", () => {
     expect(colourOf(project())).toEqual(COLOUR_DEFAULTS);
     expect(colourChanged(colourOf(project()))).toBe(0);
     expect(colourChanged(colourOf(project({ look: "warm", shotsOff: ["a"] })))).toBe(2);
+  });
+
+  it("the clip editor's own start, matching off, does not count as a change (D0246)", () => {
+    const mine = { ...project({ match: "off" }), editor: true } as StoryboardProject;
+    expect(colourChanged(colourOf(mine), colourDefaults(mine))).toBe(0);
+    expect(colourChanged(colourOf(project({ match: "off" })), colourDefaults(project()))).toBe(1);
   });
 
   it("a shot's reference choice: automatic, another shot or off, never both", () => {

@@ -3482,6 +3482,9 @@
       "name": "Name of the variant",
       "saving": "Saving…",
       "hint": "A copy of this film to try another cut. It uses the same files, so it takes no extra space."
+    },
+    "trim": {
+      "range": "Possible here: {min, number} to {max, number}."
     }
   },
   "imageUpscale": {

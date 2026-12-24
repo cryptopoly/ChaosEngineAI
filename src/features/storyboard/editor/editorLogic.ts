@@ -67,6 +67,23 @@ export function splitPoint(span: StoryboardShotSpan, shot: Pick<StoryboardShot, 
   return Math.round(at * 1000) / 1000;
 }
 
+/** Where a clip may start and end in its file: the two never cross and leave at least `MIN_PART_S` (VID-14). */
+export function trimRange(trimIn: number, trimOut: number | null, end: number): { startMax: number; endMin: number } {
+  const last = Math.min(trimOut ?? end, end);
+  return {
+    startMax: Math.max(0, Math.floor((last - MIN_PART_S) * 100 + 1e-6) / 100),
+    endMin: Math.min(end, Math.ceil((trimIn + MIN_PART_S) * 100 - 1e-6) / 100),
+  };
+}
+
+/** What a number field does with the typed text: the number it settles on, and whether that is not the one typed. */
+export function settleNumber(text: string, value: number, min: number, max: number): { value: number; moved: boolean } {
+  const typed = text.trim() === "" ? NaN : Number(text);
+  if (!Number.isFinite(typed) || typed === value) return { value, moved: false };
+  const next = Math.max(min, Math.min(max, typed));
+  return { value: next, moved: next !== typed };
+}
+
 /** The shot on screen at film time `t` (the later one during a crossfade), or null. */
 export function shotAt(spans: readonly StoryboardShotSpan[], t: number): StoryboardShotSpan | null {
   let found: StoryboardShotSpan | null = null;

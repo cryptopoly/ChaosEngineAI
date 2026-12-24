@@ -3482,6 +3482,9 @@
       "name": "Name der Variante",
       "saving": "Wird gespeichert…",
       "hint": "Eine Kopie dieses Films, um einen anderen Schnitt auszuprobieren. Sie nutzt dieselben Dateien und braucht daher keinen zusätzlichen Platz."
+    },
+    "trim": {
+      "range": "Hier möglich: {min, number} bis {max, number}."
     }
   },
   "imageUpscale": {

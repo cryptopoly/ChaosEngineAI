@@ -89,6 +89,10 @@ describe("the Editor tab (D0224)", () => {
     expect(clip).toContain("Starts at (s)");
     expect(clip).not.toContain("Comes in with"); // the first clip has nothing to come in from
     expect(clip).toMatch(/<button[^>]*disabled=""[^>]*title="Move the playhead/);
+    const cut = { ...p.shots[0], trimIn: 1, trimOut: 3 };
+    const fields = renderToStaticMarkup(<ClipPanel shot={cut} index={0} span={t.shots[0]} sourceSeconds={4.0417} playheadS={9} disabled={false} op={vi.fn()} onRemoved={noop} />);
+    expect(fields).toMatch(/min="0" max="2\.9"[^>]*value="1"/); // the two cannot cross (VID-14)
+    expect(fields).toMatch(/min="1\.1" max="4\.04"[^>]*value="3"/);
     const picture = renderToStaticMarkup(<ClipPanel shot={p.shots[1]} index={1} span={t.shots[1]} sourceSeconds={null} playheadS={5} disabled={false} op={vi.fn()} onRemoved={noop} />);
     expect(picture).toContain("Seconds on screen");
     expect(picture).toContain("Comes in with");

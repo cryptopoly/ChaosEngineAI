@@ -3482,6 +3482,9 @@
       "name": "Nom de la variante",
       "saving": "Enregistrement…",
       "hint": "Une copie de ce film pour essayer un autre montage. Elle utilise les mêmes fichiers, donc ne prend pas de place en plus."
+    },
+    "trim": {
+      "range": "Possible ici : de {min, number} à {max, number}."
     }
   },
   "imageUpscale": {

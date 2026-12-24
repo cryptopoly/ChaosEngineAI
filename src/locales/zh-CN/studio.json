@@ -3482,6 +3482,9 @@
       "name": "变体名称",
       "saving": "正在保存…",
       "hint": "这部影片的副本，用来尝试另一种剪法。它使用相同的文件，因此不占额外空间。"
+    },
+    "trim": {
+      "range": "此处可设为 {min, number} 到 {max, number}。"
     }
   },
   "imageUpscale": {

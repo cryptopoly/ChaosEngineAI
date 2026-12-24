@@ -1,14 +1,15 @@
 /**
  * The selected clip in the Editor (D0224): where it starts and ends in its file (or, for a picture, how long it
  * stays on screen), split at the playhead, how it comes in from the clip before (cut or crossfade), its own sound,
- * and remove. Number fields save when they lose focus or on Enter; the backend clamps and checks every value.
+ * and remove. Number fields save when they lose focus or on Enter, within what is possible; the backend checks every
+ * value again.
  */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScissorsIcon, TrashIcon } from "../../../components/icons/ActionIcons";
 import type { StoryboardShot, StoryboardShotSpan } from "../../../types";
 import type { RunOp } from "../useStoryboard";
-import { dbToPercent, formatClock, percentToDb, splitPoint } from "./editorLogic";
+import { dbToPercent, formatClock, percentToDb, settleNumber, splitPoint, trimRange } from "./editorLogic";
 
 export interface ClipPanelProps {
   shot: StoryboardShot;
@@ -25,29 +26,40 @@ export interface ClipPanelProps {
 function NumberField({ label, value, min, max, step, disabled, onCommit }: {
   label: string; value: number; min: number; max: number; step: number; disabled: boolean; onCommit: (value: number) => void;
 }) {
+  const { t } = useTranslation("studio");
   const [text, setText] = useState(String(value));
+  const [moved, setMoved] = useState(false);
   useEffect(() => setText(String(value)), [value]);
   const commit = () => {
-    const next = Number(text);
-    if (!Number.isFinite(next) || next === value) return setText(String(value));
-    onCommit(Math.max(min, Math.min(max, next)));
+    const next = settleNumber(text, value, min, max);
+    setText(String(next.value));
+    if (next.moved) setMoved(true);
+    if (next.value !== value) onCommit(next.value);
   };
   return (
-    <label className="control-stack editor-panel__field">
-      <span className="eyebrow">{label}</span>
-      <input
-        type="number"
-        className="text-input"
-        value={text}
-        min={min}
-        max={max}
-        step={step}
-        disabled={disabled}
-        onChange={(event) => setText(event.target.value)}
-        onBlur={commit}
-        onKeyDown={(event) => event.key === "Enter" && commit()}
-      />
-    </label>
+    <div className="editor-panel__field">
+      <label className="control-stack">
+        <span className="eyebrow">{label}</span>
+        <input
+          type="number"
+          className="text-input"
+          value={text}
+          min={min}
+          max={max}
+          step={step}
+          disabled={disabled}
+          onChange={(event) => {
+            setText(event.target.value);
+            setMoved(false);
+          }}
+          onBlur={commit}
+          onKeyDown={(event) => event.key === "Enter" && commit()}
+        />
+      </label>
+      <p className="muted-text editor-panel__note" role="status">
+        {moved ? t("editor.trim.range", { defaultValue: "Possible here: {min, number} to {max, number}.", min, max }) : null}
+      </p>
+    </div>
   );
 }
 
@@ -57,7 +69,8 @@ export function ClipPanel({ shot, index, span, sourceSeconds, playheadS, disable
   const { t } = useTranslation("studio");
   const picture = Boolean(shot.holdStill);
   const at = span ? splitPoint(span, shot, playheadS) : null;
-  const end = sourceSeconds ?? span?.source_out ?? shot.seconds;
+  const end = round(sourceSeconds ?? span?.source_out ?? shot.seconds);
+  const { startMax, endMin } = trimRange(shot.trimIn, shot.trimOut, end);
   const fade = shot.transition.type === "crossfade";
   const name = shot.title || t("board.shot.untitled", { defaultValue: "Shot {n}", n: index + 1 });
 
@@ -83,7 +96,7 @@ export function ClipPanel({ shot, index, span, sourceSeconds, playheadS, disable
             label={t("editor.clip.start", { defaultValue: "Starts at (s)" })}
             value={round(shot.trimIn)}
             min={0}
-            max={end}
+            max={startMax}
             step={0.1}
             disabled={disabled}
             onCommit={(trimIn) => void op("edit_shot", { shotId: shot.id, trimIn })}
@@ -91,7 +104,7 @@ export function ClipPanel({ shot, index, span, sourceSeconds, playheadS, disable
           <NumberField
             label={t("editor.clip.end", { defaultValue: "Ends at (s)" })}
             value={round(shot.trimOut ?? end)}
-            min={0}
+            min={endMin}
             max={end}
             step={0.1}
             disabled={disabled}

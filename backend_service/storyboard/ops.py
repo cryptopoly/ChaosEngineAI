@@ -404,6 +404,20 @@ def _tidy_cast(shot: Shot, a: ShotFields) -> None:
     tidy(shot, cast_out_wins="castOut" in a.model_fields_set)
 
 
+def _check_trims(shot: Shot, a: ShotFields) -> None:
+    """A clip's start and end cannot cross (VID-14): the timeline would play the whole clip instead. Asked only when a
+    trim is being set, so a clip crossed in an older project can still be edited."""
+    from backend_service.storyboard.timeline import MIN_SHOT_SECONDS, holds_still
+
+    if not {"trimIn", "trimOut"} & a.model_fields_set or holds_still(shot):
+        return
+    take = shot.active()
+    ends = [s for s in (shot.trimOut, take.measuredSeconds if take is not None else None) if s is not None]
+    if ends and min(ends) - shot.trimIn < MIN_SHOT_SECONDS:
+        raise OpError(f"A clip has to start before it ends: a start at {shot.trimIn:g} s and an end at {min(ends):g} s "
+                      "leave nothing of it.")
+
+
 def add_shot(p: Project, folder: Path, a: AddShot) -> None:
     _check_refs(p, a.referenceImages)
     _check_cast_out(p, a.castOut)
@@ -411,6 +425,7 @@ def add_shot(p: Project, folder: Path, a: AddShot) -> None:
     if p.song is not None:
         shot.nativeSoundDb = SONG_SHOT_NATIVE_SOUND_DB
     _set_fields(shot, a, {"index", "lines"})
+    _check_trims(shot, a)
     _tidy_cast(shot, a)
     _lines(p, shot, a)
     index = len(p.shots) if a.index is None else min(a.index, len(p.shots))
@@ -422,6 +437,7 @@ def edit_shot(p: Project, folder: Path, a: EditShot) -> None:
     _check_cast_out(p, a.castOut)
     shot = _shot(p, a.shotId)
     _set_fields(shot, a, {"shotId", "lines"})
+    _check_trims(shot, a)
     _tidy_cast(shot, a)
     _lines(p, shot, a)
 

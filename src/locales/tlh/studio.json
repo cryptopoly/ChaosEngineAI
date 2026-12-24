@@ -3482,6 +3482,9 @@
       "name": null,
       "saving": null,
       "hint": null
+    },
+    "trim": {
+      "range": null
     }
   },
   "imageUpscale": {

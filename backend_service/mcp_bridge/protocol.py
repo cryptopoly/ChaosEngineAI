@@ -45,6 +45,8 @@ def handle_message(message: Any, request: Any) -> dict[str, Any] | None:
     params = message.get("params") or {}
     if rpc_id is None:  # notification: nothing to answer
         return None
+    if not isinstance(params, dict):
+        return _error(rpc_id, -32602, "params must be an object.")
     if method == "initialize":
         asked = str(params.get("protocolVersion") or "")
         version = asked if asked in SUPPORTED_VERSIONS else SUPPORTED_VERSIONS[0]
@@ -81,8 +83,6 @@ def _resources_call(rpc_id: Any, method: str, params: Any, request: Any) -> dict
 
     if not access.is_enabled():
         return _error(rpc_id, -32001, access.OFF_MESSAGE)
-    if not isinstance(params, dict):
-        return _error(rpc_id, -32602, "params must be an object.")
     try:
         if method == "resources/list":
             result = resources.list_resources(params)

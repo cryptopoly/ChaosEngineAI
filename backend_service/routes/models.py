@@ -152,6 +152,10 @@ def load_model(request: Request, body: LoadModelRequest) -> dict[str, Any]:
         from backend_service.helpers.busy_advice import current_advice
 
         entry = state._find_library_entry(body.path, body.modelRef)
+        if entry is None and body.modelRef and not (body.path or "").strip():
+            # AA-18: copied into a model folder since the last scan? One look, before it is called not downloaded.
+            state._library(force=True)
+            entry = state._find_library_entry(body.path, body.modelRef)
         size = entry.get("sizeGb") if isinstance(entry, dict) else None
         advice = current_advice(float(size) if isinstance(size, (int, float)) else None, _reclaimable_chat_ram_gb(request))
         runtime = state.load_model(body)

@@ -428,6 +428,32 @@ class ControllerEventTests(unittest.TestCase):
         self.assertEqual(generation["data"]["completionTokens"], 7)
         self.assertEqual(generation["speculative"], "ddtree")
 
+    def test_idle_after_each_answer_does_not_push_a_failure_out(self):
+        """AA-24: half of the ring said "idle", so the failures were gone after 500 answers."""
+        log = ModelEventLog(capacity=300)
+        controller = _controller(log)
+        controller.engine = _Engine()
+        controller.loaded_model = _info("model-a")
+        log.emit("load_failed", level="error", model="model-b", message="no room")
+        seen = log.subscribe()
+
+        def answer(times: int) -> None:
+            for _ in range(times):
+                controller.generate(prompt="hi", history=[], system_prompt=None, max_tokens=4, temperature=0.2)
+
+        answer(290)
+        self.assertEqual([e["message"] for e in log.events(level="error")], ["no room"])
+        self.assertEqual(len(log.events(kind="generation")), 290)
+        self.assertEqual(len(log.events(kind="idle")), 3)
+        self.assertEqual(seen.qsize(), 293)  # the page is sent no more than is kept
+        self.assertIn("idle", {e["kind"] for e in log.events(limit=200)})
+        # A load starts the model's story again: its first answer says idle.
+        before = len(log.events(kind="idle"))
+        log.emit("loaded", model="model-a")
+        answer(2)
+        self.assertEqual([e["kind"] for e in log.events()][-4:], ["loaded", "generation", "idle", "generation"])
+        self.assertEqual(len(log.events(kind="idle")), before + 1)
+
     def test_stream_emits_first_token_with_prefill_then_generation_then_idle(self):
         log = ModelEventLog()
         controller = _controller(log)

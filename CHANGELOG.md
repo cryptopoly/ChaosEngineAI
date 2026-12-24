@@ -175,6 +175,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - Other pins: imageio-ffmpeg 0.8.1 (bundled ffmpeg 7.1 to 9.0), stable-audio-3 `4007b6f` (documentation changes only) and TriAttention `ee5e2f8` (if you calibrated TriAttention stats for a Qwen3-family model, make them again).
 - `scripts/check-upstreams.py` compares every pin with the newest release (D-78); Playwright 1.65.2 for the E2E suite (own lockfile).
 - **Install GPU runtime again** in Settings > Diagnostics, for a runtime that lacks a package or has a broken one. It asks first and names the download and the folder; messages about a missing package name this button.
+- `CHAOSENGINE_BEHIND_PROXY=1` for a backend behind a web server (reverse proxy), and a guide with an example for it: nobody gets the API key without having it, and every caller counts as one from another computer.
 
 ### Changed
 
@@ -198,6 +199,10 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - Music and Audio > Models offers first what Music and Audio Studio recommends (ACE Music V1 Flash, whose licence is accepted before the download).
 - Video > Upscale on a Mac installs its picture engine on the page itself.
 - Texts name the screens, engines and models that exist, with each language's own menu names. Errors of installs, downloads, loading and conversion follow the app's language.
+- Without the API key, `GET /api/health` tells other computers only the status and the version.
+- An agent's film job whose shots all failed ends as failed, and a missing picture or clip model is refused before the start. A finished film's answer has the file's path.
+- `chaosengine-cli load` finds a model that was copied into a model folder since the last scan; `serve` never ends the script or terminal that started it; repeated `--query` adds up; bad input ends with one sentence.
+- Server shows first the address by which other computers reach this one.
 
 ### Removed
 
@@ -274,6 +279,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Studio Projects open faster**: the list of films reads only the films that changed.
 - **Studio Projects say what stops them**: a time that did not come is asked for again, Make on Style and Cast is off while no picture model can run, with the reason, and Clips and Overview name the same clip size.
 - After an install of the GPU runtime and a restart, Video Studio no longer refuses every clip until the window is reloaded.
+- **Security:** a web server in front of the app could hand out the API key to strangers, because its requests come from this computer. The app now refuses the key to any request that a web server passed on. A web server that adds no header of its own needs the setting above.
+- The connection for local agents no longer breaks when an agent asks for progress, and a long wait no longer holds up a ping or a cancel.
 
 ### Known limits
 

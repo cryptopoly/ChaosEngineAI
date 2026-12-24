@@ -836,7 +836,7 @@
           "type": "string"
         },
         "library_id": {
-          "description": "add: a Music library track id (make_music tracks[].id) instead of path.",
+          "description": "add: a Music and Audio Library track id (make_music tracks[].id) instead of path.",
           "maxLength": 40,
           "type": "string"
         },
@@ -1015,7 +1015,7 @@
           "type": "string"
         },
         "library_id": {
-          "description": "attach: a Music library track id.",
+          "description": "attach: a Music and Audio Library track id.",
           "maxLength": 40,
           "type": "string"
         },
@@ -1091,7 +1091,7 @@
       "readOnlyHint": false,
       "title": "Storyboard render"
     },
-    "description": "Make: render the film to MP4 (preview by default). Returns a job id and warnings; the output has the file, download, warnings and extras (captions, stems). A failed render resumes when called again.",
+    "description": "Make: render the film to MP4 (preview by default). Returns a job id and warnings; the output has the file, path, download, warnings and extras (captions, stems). A failed render resumes when called again.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1235,7 +1235,7 @@
       "readOnlyHint": false,
       "title": "Make music"
     },
-    "description": "Make: start a music job (returns a job id): a song with lyrics, or instrumental=true. 10 to 600 s, FLAC into the Music Library. Cancellable while running.",
+    "description": "Make: start a music job (returns a job id): a song with lyrics, or instrumental=true. 10 to 600 s, FLAC into the Music and Audio Library. Cancellable while running.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1380,7 +1380,7 @@
       "readOnlyHint": false,
       "title": "Make sound effect"
     },
-    "description": "Make: start a sound-effect job (returns a job id): footsteps, doors, ambience, a loop. 1 to 11 s by default, longer with the 1.0 or Stable Audio 3 models (modelId). English prompt, FLAC in the Music Library. Not songs with vocals or speech.",
+    "description": "Make: start a sound-effect job (returns a job id): footsteps, doors, ambience, a loop. 1 to 11 s by default, longer with the 1.0 or Stable Audio 3 models (modelId). English prompt, FLAC in the Music and Audio Library. Not songs with vocals or speech.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1532,9 +1532,9 @@
       "idempotentHint": false,
       "openWorldHint": false,
       "readOnlyHint": false,
-      "title": "Music library"
+      "title": "Music and Audio Library"
     },
-    "description": "Edit: the Music Library. list(query, tag, limit, offset), get(track_id; adds a download link), rename(track_id, title and/or tags), delete(track_id; permanent).",
+    "description": "Edit: the Music and Audio Library. list(query, tag, limit, offset), get(track_id; adds a download link), rename(track_id, title and/or tags), delete(track_id; permanent).",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {

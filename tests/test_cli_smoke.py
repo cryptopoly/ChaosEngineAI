@@ -707,6 +707,50 @@ class CLICallDispatcherTests(unittest.TestCase):
         self.assertIn("q=qwen+3", captured["url"])
         self.assertIn("limit=5", captured["url"])
 
+    def test_each_query_adds_up(self) -> None:
+        """AA-19: the second --query replaced the first."""
+        captured: dict[str, Any] = {}
+
+        def _opener(req, timeout=None):  # noqa: ARG001
+            captured["url"] = req.full_url
+            return _FakeResp(b"{}")
+
+        with mock.patch.object(cli.urllib.request, "urlopen", _opener), mock.patch.object(sys, "stdout", io.StringIO()):
+            cli.main(["call", "GET", "/api/models/search", "--query", "q=qwen", "a=1", "--query", "limit=5"])
+        self.assertTrue(captured["url"].endswith("?q=qwen&a=1&limit=5"), captured["url"])
+
+    def test_bad_input_ends_with_one_sentence(self) -> None:
+        """AA-19: broken JSON, a file that is not there and an impossible port ended in a page of Python."""
+        import os
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            bad = Path(folder) / "bad.json"
+            bad.write_text("{oops")
+            get = ["call", "GET", "/api/health"]
+            for argv, env, says in (
+                (["call", "POST", "/x", "--body", "{oops"], {}, "--body is not valid JSON"),
+                (["call", "POST", "/x", "--file", str(bad)], {}, "--file is not valid JSON"),
+                (["call", "POST", "/x", "--file", str(bad.with_name("none.json"))], {}, "cannot read"),
+                (["--port", "abc", *get], {}, "from 1 to 65535"),
+                (["--port", "70000", *get], {}, "from 1 to 65535"),
+                (["--port", "0", *get], {}, "from 1 to 65535"),
+                (get, {"CHAOSENGINE_PORT": "abc"}, "from 1 to 65535"),
+            ):
+                with self.subTest(argv=argv, env=env):
+                    done = subprocess.run([sys.executable, str(_CLI_PATH), *argv], env={**os.environ, **env},
+                                          capture_output=True, text=True, timeout=60)
+                    self.assertEqual(done.returncode, 1, done.stderr)
+                    self.assertIn(says, json.loads(done.stderr)["error"])  # one line of JSON, nothing else
+                    self.assertEqual(done.stdout, "")
+
+    def test_a_given_port_wins_over_a_bad_one_in_the_environment(self) -> None:
+        with mock.patch.object(cli, "_DEFAULT_PORT", "abc"):
+            self.assertEqual(cli.build_parser().parse_args(["--port", "9000", "health"]).port, 9000)
+        with mock.patch.object(cli, "_DEFAULT_PORT", "9001"):
+            self.assertEqual(cli.build_parser().parse_args(["health"]).port, 9001)
+
     def test_call_propagates_http_error_with_exit_code_2(self) -> None:
         import urllib.error
 

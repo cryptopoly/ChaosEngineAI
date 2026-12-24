@@ -171,6 +171,11 @@ class AgentFilesTests(unittest.TestCase):
         link.symlink_to(outside)
         self.assertIsNone(files.fetchable(link))
 
+    def test_a_path_that_cannot_be_one_is_a_bad_request(self):
+        """AA-16: a zero byte ended in a 500."""
+        response = self.client.get("/api/agent/files", params={"path": "a\0b"}, headers=self.headers)
+        self.assertEqual(response.status_code, 400, response.text)
+
     def test_download_needs_the_token(self):
         target = self.root / "videos" / "a.mp4"
         target.write_bytes(b"x" * 10)

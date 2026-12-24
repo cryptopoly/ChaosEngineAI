@@ -88,6 +88,31 @@ class RescanTests(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertEqual(self._names(), {"new"})
 
+    def test_a_load_finds_a_model_copied_into_the_folder_since_the_last_scan(self) -> None:
+        """AA-18: without a rescan the load said "isn't downloaded"."""
+        client = TestClient(create_app(state=self.state, api_token="app-token"))
+        client.headers.update({"Authorization": "Bearer app-token"})
+        self._add(self.models, "copied-Q4_K_M.gguf")
+        found = []
+
+        def load(request):
+            found.append(self.state._find_library_entry(request.path, request.modelRef))
+            return {}
+
+        with mock.patch.object(self.state, "load_model", load):
+            answer = client.post("/api/models/load", json={"modelRef": "copied-Q4_K_M"})
+        self.assertEqual(answer.status_code, 200, answer.text)
+        self.assertEqual(found[0]["name"], "copied-Q4_K_M")
+        # One that is nowhere is still refused, after one look; one that is known starts no scan.
+        with mock.patch("backend_service.state._discover_local_models", return_value=[]) as scan:
+            refused = client.post("/api/models/load", json={"modelRef": "nobody/nowhere"})
+            self.assertEqual((refused.status_code, scan.call_count), (409, 1), refused.text)
+        self.state._library(force=True)
+        with mock.patch("backend_service.state._discover_local_models") as scan, \
+                mock.patch.object(self.state, "load_model", return_value={}):
+            client.post("/api/models/load", json={"modelRef": "copied-Q4_K_M"})
+            scan.assert_not_called()
+
     def test_a_scan_that_was_already_running_reads_as_scanning_until_it_ends(self) -> None:
         release = threading.Event()
         with mock.patch("backend_service.state._discover_local_models", side_effect=lambda _d: release.wait(10) and []):

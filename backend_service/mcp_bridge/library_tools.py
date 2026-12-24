@@ -13,7 +13,7 @@ from backend_service.mcp_bridge.tools import ToolError, _obj
 LIBRARY_TOOLS: list[dict[str, Any]] = [
     {
         "name": "music_library",
-        "description": "Edit: the Music Library. list(query, tag, limit, offset), get(track_id; adds a download link), "
+        "description": "Edit: the Music and Audio Library. list(query, tag, limit, offset), get(track_id; adds a download link), "
         "rename(track_id, title and/or tags), delete(track_id; permanent).",
         "inputSchema": _obj({
             "action": {"type": "string", "enum": ["list", "get", "rename", "delete"]},

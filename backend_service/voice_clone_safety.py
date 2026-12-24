@@ -29,6 +29,7 @@ from typing import Any
 
 from backend_service import voice_env
 from backend_service.helpers.atomic_file import sha256_file  # noqa: F401 - voice_clone calls it here
+from backend_service.helpers.network import came_through_proxy
 
 TAG_PREFIX = "chaosengine:"
 _LOOPBACK = {"127.0.0.1", "::1", "localhost", "testclient"}
@@ -57,7 +58,7 @@ def request_origin(request: Any) -> str:
             pass
     client = getattr(request, "client", None)
     host = str(getattr(client, "host", "") or "")
-    if host and host not in _LOOPBACK:
+    if (host and host not in _LOOPBACK) or came_through_proxy(request):
         return "remote"
     return "ui"
 
@@ -78,7 +79,7 @@ def _bearer(request: Any) -> str:
 
 def _on_this_computer(request: Any) -> bool:
     host = str(getattr(getattr(request, "client", None), "host", "") or "")
-    return not host or host in _LOOPBACK or host.startswith("::ffff:127.")
+    return (not host or host in _LOOPBACK or host.startswith("::ffff:127.")) and not came_through_proxy(request)
 
 
 def _token_lacks_clone_scope(request: Any) -> bool:

@@ -1,4 +1,4 @@
-"""The ``make_sound`` agent tool: a short sound effect or loop into the Music Library, as a job.
+"""The ``make_sound`` agent tool: a short sound effect or loop into the Music and Audio Library, as a job.
 
 It runs the same request model and generation code as ``/api/music/sound/generate`` on the shared heavy-job
 queue (kind ``music``, source ``agent``); ``wait_for_job`` returns the FLAC path with a ``download`` link and
@@ -20,7 +20,7 @@ SOUND_TOOLS: list[dict[str, Any]] = [
     {
         "name": "make_sound",
         "description": "Make: start a sound-effect job (returns a job id): footsteps, doors, ambience, a loop. 1 to 11 s by default, longer with the "
-        "1.0 or Stable Audio 3 models (modelId). English prompt, FLAC in the Music Library. Not songs with vocals or speech.",
+        "1.0 or Stable Audio 3 models (modelId). English prompt, FLAC in the Music and Audio Library. Not songs with vocals or speech.",
         "inputSchema": _obj(
             {
                 "caption": {"type": "string", "minLength": 1, "maxLength": 300, "description": "The sound: 'heavy wooden door creaking open, close mic'."},

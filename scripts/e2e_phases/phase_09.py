@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -75,6 +77,50 @@ def run(cap: Any, suite: Any) -> Any:
             return "fail", f"recommend_models: {rec!r}", {}
         return "pass", "", {"freeMemoryGb": status["freeMemoryGb"], "recommended": len(rec["models"])}
 
+    def _relayed(*messages: dict[str, Any]) -> list[dict[str, Any]]:
+        """What the stdio relay prints for these messages: every line of it must be one JSON message."""
+        rc, out, err = suite._cli("mcp", stdin="".join(json.dumps(m) + "\n" for m in messages), timeout=90.0)
+        if rc != 0:
+            raise RuntimeError(f"stdio relay rc={rc}: {err[:160]}")
+        return [json.loads(line) for line in out.splitlines()]
+
+    def _waiting(rpc_id: int, job_id: str) -> dict[str, Any]:
+        return {"jsonrpc": "2.0", "id": rpc_id, "method": "tools/call", "params": {
+            "name": "wait_for_job", "arguments": {"job_id": job_id, "timeout_seconds": 30}, "_meta": {"progressToken": "e2e"}}}
+
+    def _relay_progress():
+        # AA-02: with a progress token the app answers with an event stream, which ended the relay.
+        replies = {r.get("id"): r for r in _relayed(_waiting(1, "job-that-is-not-there"), {"jsonrpc": "2.0", "id": 2, "method": "ping"})}
+        if set(replies) != {1, 2} or not replies[1].get("result", {}).get("isError") or replies[2].get("result") != {}:
+            return "fail", f"a wait with a progress token and a ping: {json.dumps(replies)[:200]}", {}
+        if "progress" not in fetched:
+            return "pass", "", {"progress": "not seen (no image job ran)"}
+        if not fetched["progress"]:
+            return "fail", "the wait for the image job passed on no progress notification", {}
+        return "pass", "", {"progress": fetched["progress"]}
+
+    def _session_route():
+        # AA-01, AA-20: a visitor passed on by a web server on this computer gets no key and no details.
+        def get(path: str, **headers: str) -> tuple[int, dict[str, Any]]:
+            request = urllib.request.Request(f"http://{suite._HOST}:{suite._PORT}{path}", headers=headers)
+            try:
+                with urllib.request.urlopen(request, timeout=30.0) as answer:
+                    return answer.status, json.loads(answer.read())
+            except urllib.error.HTTPError as exc:
+                return exc.code, json.loads(exc.read() or b"{}")
+
+        code, body = get("/api/auth/session")
+        if code != 200 or not body.get("apiToken"):
+            return "fail", f"a program on this computer got no key: HTTP {code}", {}
+        for header in ("X-Forwarded-For", "X-Real-IP", "Forwarded", "Via"):
+            code, body = get("/api/auth/session", **{header: "203.0.113.7"})
+            if code != 403 or "apiToken" in body:
+                return "fail", f"a request with {header} was given the key: HTTP {code}", {}
+        code, body = get("/api/health", **{"X-Forwarded-For": "203.0.113.7"})
+        if code != 200 or set(body) != {"status", "appVersion"}:
+            return "fail", f"the health check told a visitor more than that it runs: HTTP {code} {sorted(body)}", {}
+        return "pass", "", {}
+
     def _relay():
         lines = "\n".join(json.dumps(m) for m in (
             {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}},
@@ -119,6 +165,8 @@ def run(cap: Any, suite: Any) -> Any:
         if is_error:
             return "fail", f"generate_image refused: {job!r}", {}
         deadline = time.time() + 600
+        replies = _relayed(_waiting(1, job["jobId"]))  # the first wait goes through the relay, with progress
+        fetched["progress"] = sum(r.get("method") == "notifications/progress" for r in replies)
         while True:
             is_error, job = _tool("wait_for_job", {"job_id": job["jobId"], "timeout_seconds": 30}, timeout=60.0)
             if job.get("state") in ("done", "failed", "cancelled") or time.time() > deadline:
@@ -192,7 +240,9 @@ def run(cap: Any, suite: Any) -> Any:
             ("system_status and recommend_models", _status_and_recommend),
             ("stdio relay forwards to the app", _relay),
             ("agent guide: route, resource and start prompt", _agent_guide),
+            ("the session route gives a visitor behind a web server no key", _session_route),
             ("image job to a file with embedded settings", _image_job),
+            ("stdio relay passes progress on", _relay_progress),
             ("image and video input refuses the wrong model clearly", _input_refusals),
             ("upload a file and fetch an output over HTTP", _upload_and_fetch),
         ]:

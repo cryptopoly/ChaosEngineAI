@@ -45,12 +45,16 @@ import argparse
 import http.client
 import json
 import os
+import queue
+import signal
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -70,7 +74,7 @@ _configure_stdio()
 
 
 _DEFAULT_HOST = os.environ.get("CHAOSENGINE_HOST", "127.0.0.1")
-_DEFAULT_PORT = int(os.environ.get("CHAOSENGINE_PORT", "8876"))
+_DEFAULT_PORT = os.environ.get("CHAOSENGINE_PORT") or "8876"
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -209,13 +213,23 @@ def _load_body_arg(body_str: str | None, file_path: str | None) -> Any:
     """Resolve --body / --file precedence. ``--file -`` reads stdin."""
     if body_str and file_path:
         _die("--body and --file are mutually exclusive")
-    if file_path:
-        if file_path == "-":
-            return json.loads(sys.stdin.read())
-        return json.loads(Path(file_path).read_text())
-    if body_str:
+    if not file_path and not body_str:
+        return None
+    try:
+        if file_path:
+            return json.loads(sys.stdin.read() if file_path == "-" else Path(file_path).read_bytes())
         return json.loads(body_str)
-    return None
+    except OSError as exc:
+        _die(f"cannot read {file_path}: {exc.strerror or exc}")
+    except ValueError as exc:
+        _die(f"{'--file' if file_path else '--body'} is not valid JSON: {exc}")
+
+
+def _port(value: str) -> int:
+    """``--port``, or ``CHAOSENGINE_PORT`` when it is not given."""
+    if not value.strip().isdecimal() or not 1 <= int(value) <= 65535:
+        _die(f"the port must be a number from 1 to 65535, got: {value} (--port or CHAOSENGINE_PORT)")
+    return int(value)
 
 
 def _parse_query(pairs: list[str] | None) -> str:
@@ -294,16 +308,29 @@ def cmd_serve(args: argparse.Namespace) -> int:
     env["CHAOSENGINE_HOST"] = args.host
     cmd = [sys.executable, "-m", "backend_service.app"]
     print(f"[chaosengine-cli] serving on http://{args.host}:{args.port}", flush=True)
-    proc = subprocess.Popen(cmd, cwd=str(_REPO_ROOT), env=env)
+    behind_proxy = env.get("CHAOSENGINE_BEHIND_PROXY", "").strip().lower() not in {"", "0", "false", "no", "off"}
+    if behind_proxy and not env.get("CHAOSENGINE_API_TOKEN", "").strip():
+        print("[chaosengine-cli] CHAOSENGINE_BEHIND_PROXY is set without CHAOSENGINE_API_TOKEN: nobody can read the key "
+              "this start makes. Set a key of your own.", file=sys.stderr, flush=True)
+    # A process group of its own (not on Windows, where a job object does this): the backend ends its group when this
+    # command is gone, and that must never be the script or the terminal that ran it.
+    proc = subprocess.Popen(cmd, cwd=str(_REPO_ROOT), env=env, start_new_session=True)
     try:
         return proc.wait()
     except KeyboardInterrupt:
         proc.terminate()
         try:
             proc.wait(timeout=10)
-        except subprocess.TimeoutExpired:
+        except (subprocess.TimeoutExpired, KeyboardInterrupt):
             proc.kill()
+            proc.wait()
         return 0
+    finally:
+        if hasattr(os, "killpg") and proc.returncode is not None:
+            try:  # an engine it left behind: Ctrl+C in a terminal does not reach another group
+                os.killpg(proc.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):  # none
+                pass
 
 
 # ---------------------------------------------------------------------------
@@ -1567,38 +1594,66 @@ def _mcp_token(args: argparse.Namespace) -> str | None:
     return None
 
 
-def _mcp_forward(args: argparse.Namespace, message: Any, state: dict[str, Any]) -> tuple[int, Any]:
-    """POST one JSON-RPC message to /mcp. Refreshes the token once on 401."""
-    url = f"{_base_url(args)}/mcp"
-    for attempt in (0, 1):
-        if state.get("token") is None:
-            state["token"] = _mcp_token(args)
-        data = json.dumps(message).encode("utf-8")
+def _mcp_post(args: argparse.Namespace, message: Any, state: dict[str, Any]) -> Any:
+    """POST one JSON-RPC message to /mcp and return the open answer. Reads the token again after one 401 (the app
+    makes a new one at each start)."""
+    data = json.dumps(message).encode("utf-8")
+    for last_try in (False, True):
+        token = state["token"]
+        if token is None:  # written only when it was read just now: another call may hold a newer one than ours
+            token = state["token"] = _mcp_token(args)
         headers = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
-        if state.get("token"):
-            headers["Authorization"] = f"Bearer {state['token']}"
-        req = urllib.request.Request(url, data=data, method="POST", headers=headers)
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        req = urllib.request.Request(f"{_base_url(args)}/mcp", data=data, method="POST", headers=headers)
         try:
-            with urllib.request.urlopen(req, timeout=120.0) as resp:
-                raw = resp.read().decode("utf-8", errors="replace")
-                return resp.status, (json.loads(raw) if raw.strip() else None)
+            return urllib.request.urlopen(req, timeout=120.0)
         except urllib.error.HTTPError as exc:
-            if exc.code == 401 and attempt == 0:
+            if exc.code != 401 or last_try:
+                raise
+            exc.close()
+            if state["token"] == token:  # not when another call has read the new one meanwhile
                 state["token"] = None
-                continue
-            return exc.code, None
-        except (urllib.error.URLError, OSError):
-            return 0, None
-    return 401, None
+    raise AssertionError("unreachable")
+
+
+def _mcp_messages(resp: Any) -> Iterator[Any]:
+    """The messages in one answer, each as soon as it is complete: a JSON body holds one, an event stream progress
+    notifications and then the answer."""
+    if "text/event-stream" not in (resp.headers.get("Content-Type") or ""):
+        raw = resp.read()
+        if raw.strip():
+            yield json.loads(raw)
+        return
+    data: list[bytes] = []
+    for line in resp:
+        line = line.rstrip(b"\r\n")
+        if line.startswith(b"data:"):
+            data.append(line[5:])
+        elif not line and data:
+            yield json.loads(b"\n".join(data))
+            data = []
+
+
+def _mcp_error(message: Any, text: str) -> Any:
+    """An error answer to each request in ``message`` (one message or a batch), or None when it holds none."""
+    if isinstance(message, list):
+        return [error for error in (_mcp_error(item, text) for item in message) if error] or None
+    if not isinstance(message, dict) or message.get("id") is None:
+        return None
+    return {"jsonrpc": "2.0", "id": message["id"], "error": {"code": -32000, "message": text}}
 
 
 def _mcp_answer_down(message: Any) -> Any:
     """What the relay says on its own while the app is not reachable."""
+    if isinstance(message, list):
+        return [reply for reply in (_mcp_answer_down(item) for item in message) if reply] or None
     if not isinstance(message, dict) or message.get("id") is None:
         return None
     rpc_id, method = message["id"], message.get("method")
     if method == "initialize":
-        asked = str((message.get("params") or {}).get("protocolVersion") or "2025-03-26")
+        params = message.get("params")
+        asked = str((params.get("protocolVersion") if isinstance(params, dict) else None) or "2025-03-26")
         return {"jsonrpc": "2.0", "id": rpc_id, "result": {
             "protocolVersion": asked,
             "capabilities": {"tools": {"listChanged": False}},
@@ -1610,34 +1665,85 @@ def _mcp_answer_down(message: Any) -> Any:
     if method == "tools/call":
         return {"jsonrpc": "2.0", "id": rpc_id, "result": {
             "content": [{"type": "text", "text": _NOT_RUNNING}], "isError": True}}
-    return {"jsonrpc": "2.0", "id": rpc_id, "error": {"code": -32000, "message": _NOT_RUNNING}}
+    return _mcp_error(message, _NOT_RUNNING)
+
+
+def _mcp_relay(args: argparse.Namespace, message: Any, state: dict[str, Any], emit: Callable[[Any], None]) -> None:
+    """Send one message to the app and ``emit`` what comes back as it arrives. Every request gets one answer."""
+    answered = False
+    try:
+        with _mcp_post(args, message, state) as resp:
+            for reply in _mcp_messages(resp):
+                answered = answered or not (isinstance(reply, dict) and "method" in reply)
+                emit(reply)
+        trouble = _mcp_error(message, "ChaosEngineAI ended the answer too early.")
+    except urllib.error.HTTPError as exc:
+        trouble = _mcp_error(message, (
+            "ChaosEngineAI refused the token. Restart the agent or check Settings > Integrations > Agent access."
+            if exc.code == 401 else f"ChaosEngineAI answered HTTP {exc.code}."))
+    except TimeoutError:
+        trouble = _mcp_error(message, "ChaosEngineAI did not answer in time.")
+    except (OSError, http.client.HTTPException):  # not running, or closed in the middle of an answer
+        trouble = _mcp_answer_down(message)
+    except (ValueError, RecursionError) as exc:
+        trouble = _mcp_error(message, f"ChaosEngineAI sent an answer that cannot be read: {exc}")
+    if trouble is not None and not answered:
+        emit(trouble)
+
+
+# Calls that change nothing in a project. Each runs beside the others, so a wait of a minute never holds up a ping or
+# the cancel_job that ends it. All other messages keep the order they came in: shots are added as they were asked for.
+_MCP_BESIDE = frozenset({"wait_for_job", "cancel_job", "job_status", "list_jobs", "system_status"})
+
+
+def _mcp_runs_beside(message: Any) -> bool:
+    if not isinstance(message, dict):
+        return False
+    params = message.get("params")
+    return message.get("method") == "ping" or (
+        message.get("method") == "tools/call" and isinstance(params, dict) and params.get("name") in _MCP_BESIDE)
 
 
 def cmd_mcp(args: argparse.Namespace) -> int:
     """Relay MCP over stdio (one JSON message per line) to the running app's /mcp endpoint."""
     state: dict[str, Any] = {"token": None}
-    for line in sys.stdin:
-        line = line.strip()
-        if not line:
+    writing = threading.Lock()
+
+    def emit(reply: Any) -> None:
+        line = json.dumps(reply, separators=(",", ":")) + "\n"
+        with writing:
+            try:
+                sys.stdout.write(line)
+                sys.stdout.flush()
+            except OSError:  # the client is gone: nobody reads another answer
+                os._exit(0)
+
+    in_order: queue.Queue[Any] = queue.Queue()
+    finished = object()
+
+    def work_in_order() -> None:
+        while (message := in_order.get()) is not finished:
+            _mcp_relay(args, message, state, emit)
+
+    threads = [threading.Thread(target=work_in_order, daemon=True)]
+    threads[0].start()
+    for line in sys.stdin.buffer:  # bytes: the messages are UTF-8 whatever the console's code page is
+        if not line.strip():
             continue
         try:
             message = json.loads(line)
-        except json.JSONDecodeError:
-            reply: Any = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error."}}
+        except (ValueError, RecursionError):
+            emit({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error."}})
+            continue
+        if _mcp_runs_beside(message):
+            threads = [thread for thread in threads if thread.is_alive()]
+            threads.append(threading.Thread(target=_mcp_relay, args=(args, message, state, emit), daemon=True))
+            threads[-1].start()
         else:
-            status, reply = _mcp_forward(args, message, state)
-            if status == 0:
-                reply = _mcp_answer_down(message)
-            elif status == 401:
-                reply = _mcp_answer_down(message) if message.get("id") is None else {
-                    "jsonrpc": "2.0", "id": message.get("id"),
-                    "error": {"code": -32000, "message": "ChaosEngineAI refused the token. Restart the agent or check Settings > Integrations > Agent access."}}
-            elif status >= 400:
-                reply = {"jsonrpc": "2.0", "id": message.get("id"),
-                         "error": {"code": -32000, "message": f"ChaosEngineAI answered HTTP {status}."}}
-        if reply is not None:
-            sys.stdout.write(json.dumps(reply, separators=(",", ":")) + "\n")
-            sys.stdout.flush()
+            in_order.put(message)
+    in_order.put(finished)
+    for thread in threads:
+        thread.join()
     return 0
 
 
@@ -1648,7 +1754,7 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--host", default=_DEFAULT_HOST)
-    parser.add_argument("--port", type=int, default=_DEFAULT_PORT)
+    parser.add_argument("--port", type=_port, default=_DEFAULT_PORT)
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("mcp", help="Relay MCP over stdio to the running app (agent bridge).").set_defaults(func=cmd_mcp)
@@ -1660,7 +1766,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("path")
     s.add_argument("--body", help="Inline JSON body.")
     s.add_argument("--file", help="Read body from file (or '-' for stdin).")
-    s.add_argument("--query", nargs="*", help="Query params, format key=value.")
+    s.add_argument("--query", nargs="*", action="extend", help="Query params, format key=value; can be given more than once.")
     s.add_argument("--stream", action="store_true", help="Treat response as SSE.")
     s.add_argument("--timeout", type=float, default=120.0)
     s.set_defaults(func=cmd_call)

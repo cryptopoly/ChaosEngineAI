@@ -187,7 +187,7 @@ export function ShotsStep({ story, project, timeline, guide, deps, onTab, onOpen
     return (
       <>
         {/* Off, the primary look would read as ready (STUDIO-19): a switched-off Suggest shots is a secondary button. */}
-        <button type="button" className={primary && !writing && !off ? "primary-button" : primary && !writing ? "secondary-button" : `flow-writer-button${writing ? " is-writing" : ""}`}
+        <button type="button" data-starts-work="" className={primary && !writing && !off ? "primary-button" : primary && !writing ? "secondary-button" : `flow-writer-button${writing ? " is-writing" : ""}`}
           disabled={off}
           aria-describedby={why ? id : undefined}
           title={hold ?? noWriter ?? (noBrief ? t("flow.shots.needBrief", { defaultValue: "Write a few words about the film on Overview first." }) : undefined)}

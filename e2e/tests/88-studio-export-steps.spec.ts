@@ -3,6 +3,7 @@ import path from "node:path";
 import { readFileSync } from "node:fs";
 import { test, expect } from "./fixtures";
 import { API_BASE, SHOTS_DIR, TOKEN, goToProjects, openProject, openProjectTab, writeFixtureMedia } from "./helpers";
+import { addVariations, loadFilm, mockVariationRuns, op, sampleFilm } from "./variationsMocks";
 
 // The steps around the film say what is true (review findings SF-02 to SF-21): where the focus goes after a main
 // action, a paste that was cut, own files that cannot be read, a film of own files at Export, the step bar's counts
@@ -85,6 +86,111 @@ test.describe("the keyboard keeps its place (SF-16)", () => {
     // A click on the page itself leaves the control for good: the next save does not pull the focus back.
     await page.locator(".flow-shots").click({ position: { x: 2, y: 2 } });
     await expect(longer).not.toBeFocused();
+  });
+
+  test("Make a clip leads to the step line; a dialog whose own button went away with it hands on inside the same shot", async ({ page, request }) => {
+    const film = await sampleFilm(request, "Focus Clips Film");
+    await addVariations(request, film, 2, 1, true);
+    // Shot 1 gets another picture, so it needs a clip.
+    const latest = await op(request, film, "import_take", { shotId: film.shots[0].id, still: film.shots[1].takes[0].still });
+    const runs = await mockVariationRuns(page, latest);
+    await openProject(page, film.name, "Clips");
+
+    const third = page.locator("[data-shot-row]").nth(2);
+    await third.getByRole("button", { name: "All pictures and clips (2)" }).focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Discard the others" }).click();
+    await expect.poll(async () => (await loadFilm(request, film.id)).shots[2].takes.length).toBe(1);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(third.getByRole("button", { name: /^All pictures and clips/ })).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll("[data-shot-row]")].findIndex((row) => row.contains(document.activeElement)))).toBe(2);
+
+    const make = page.getByRole("button", { name: "Make a clip for the 1 shot without one" });
+    await expect(make).toBeEnabled();
+    await make.focus();
+    await page.keyboard.press("Enter");
+    await expect.poll(() => runs.starts.length).toBe(1);
+    await expect(make).toHaveCount(0);
+    await expect(stepLine(page)).toBeFocused();
+  });
+
+  const focused = (page: Page) => page.evaluate(() => {
+    const el = document.activeElement as HTMLElement;
+    return { name: el.getAttribute("aria-label") ?? el.textContent?.trim(), shot: el.closest("li.flow-shot")?.querySelector("input")?.value };
+  });
+  test("a small control at its end hands the focus to the one beside it, and a long list keeps its place", async ({ page, request }) => {
+    const film = await newFilm(request, "Long List Film");
+    for (let n = 1; n <= 8; n += 1) {
+      await film.op("add_shot", { title: `Shot number ${n}`, stillPrompt: "The sea", motionPrompt: "Waves roll", seconds: n === 7 ? 2 : 4, referenceImages: [] });
+    }
+    await openProject(page, "Long List Film", "Shots");
+    const seconds = async () => (await read(request, film.now.id)).shots[6].seconds;
+    const seventh = page.locator(".flow-shot").nth(6);
+    const shorter = seventh.getByRole("button", { name: "Shorter" });
+    const longer = seventh.getByRole("button", { name: "Longer" });
+    await shorter.focus();
+    const place = async () => Math.round((await longer.boundingBox())!.y);
+    const before = await place();
+    // Held down: the key does not go on to work the button that took over; let go and pressed again, it does.
+    await page.keyboard.down("Enter");
+    await expect(shorter).toBeDisabled();
+    await expect(longer).toBeFocused();
+    expect(Math.abs(await place() - before)).toBeLessThan(120); // the length card above may grow by a line
+    await page.evaluate(() => document.addEventListener("click", () => { document.body.dataset.clicked = "yes"; }, { once: true }));
+    await page.keyboard.down("Enter");
+    expect(await page.evaluate(() => document.body.dataset.clicked)).toBeUndefined();
+    await page.keyboard.up("Enter");
+    expect(await seconds()).toBe(1);
+    await page.keyboard.press("Enter");
+    await expect.poll(seconds).toBe(2);
+    await expect(longer).toBeFocused();
+
+    // By mouse to the longest a clip may be: the page stays, and Tab goes on in the same shot.
+    while (await longer.isEnabled()) {
+      const had = await seconds();
+      await longer.click();
+      await expect.poll(seconds).toBe(had + 1);
+      await expect(shorter).toBeEnabled();
+    }
+    await expect(shorter).toBeFocused();
+    await page.keyboard.press("Tab");
+    expect((await focused(page)).shot).toBe("Shot number 7");
+
+    // The first shot cannot go up any more: Down is beside it. The shot taken out hands on to the next one's Remove.
+    const second = page.locator(".flow-shot").nth(1);
+    await second.getByRole("button", { name: "Move shot 2 up" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "Move shot 1 down" })).toBeFocused();
+    await page.getByRole("button", { name: "Remove shot 5" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".flow-shot")).toHaveCount(7);
+    await expect(page.getByRole("button", { name: "Remove shot 5" })).toBeFocused();
+    expect(await focused(page)).toEqual({ name: "Remove shot 5", shot: "Shot number 6" });
+    await page.getByRole("button", { name: "Remove shot 7" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "Remove shot 6" })).toBeFocused();
+  });
+
+  test("Remove in the captions goes on to the next caption, then to the one before, then to the list's own button", async ({ page, request }) => {
+    const film = await newFilm(request, "Captions Film");
+    await film.op("add_shot", { title: "One", stillPrompt: "The sea", motionPrompt: "Waves roll", seconds: 8, referenceImages: [] });
+    await film.op("set_captions", { cues: [1, 2, 3].map((n) => ({ start: n, end: n + 0.8, text: `Line ${n}` })) });
+    await openProject(page, "Captions Film", "Timeline");
+    const panel = page.locator(".captions-panel");
+    await panel.locator("summary").click();
+    const remove = panel.getByRole("button", { name: "Remove" });
+    await remove.nth(1).focus();
+    await page.keyboard.press("Enter");
+    await expect(remove).toHaveCount(2);
+    await expect(remove.nth(1)).toBeFocused(); // the third line's
+    await page.keyboard.press("Enter");
+    await expect(remove).toHaveCount(1);
+    await expect(remove.first()).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(remove).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: "Add at playhead" })).toBeFocused();
   });
 
   test("each Make on Cast is named after its character", async ({ page, request }) => {

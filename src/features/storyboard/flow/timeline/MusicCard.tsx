@@ -197,7 +197,7 @@ export function MusicCard({ projectId, revision, info, infoError, heldBy, disabl
             />
           </label>
           <div className="flow-timeline__actions">
-            <button type="button" className="secondary-button" disabled={off || writing} onClick={() => void write()}>
+            <button type="button" data-starts-work="" className="secondary-button" disabled={off || writing} onClick={() => void write()}>
               {writing ? t("flow.timeline.music.writing", { defaultValue: "Writing…" }) : t("flow.timeline.music.write", { defaultValue: "Write it from the brief" })}
             </button>
           </div>
@@ -220,7 +220,7 @@ export function MusicCard({ projectId, revision, info, infoError, heldBy, disabl
               </select>
             </label>
             {/* Bright until a take is in the film; then Next is the step's one bright button (review M4). */}
-            <button type="button" className={takes.some((take) => take.onLane) ? "secondary-button" : "primary-button"} disabled={off || !model || !words.trim()} title={heldBy ?? undefined} onClick={() => void make()}>
+            <button type="button" data-starts-work="" className={takes.some((take) => take.onLane) ? "secondary-button" : "primary-button"} disabled={off || !model || !words.trim()} title={heldBy ?? undefined} onClick={() => void make()}>
               <MusicIcon width={14} height={14} aria-hidden="true" />
               {takes.length
                 ? t("flow.timeline.music.makeMore", { defaultValue: "{n, plural, one {Make # more take} other {Make # more takes}}", n: count })

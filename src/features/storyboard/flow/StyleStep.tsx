@@ -128,7 +128,7 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
         </div>
         <div className="flow-refs__actions">
           {/* Bright until a picture is picked; then Next is the step's one bright button (review M4). */}
-          <button type="button" className={picked || inUse ? "secondary-button" : "primary-button"} disabled={noWords || job.active || full || job.noModel}
+          <button type="button" data-starts-work="" className={picked || inUse ? "secondary-button" : "primary-button"} disabled={noWords || job.active || full || job.noModel}
             aria-describedby={job.noModel ? "flow-style-no-model" : undefined} onClick={() => void make()}>
             <ImageIcon />
             {makeLabel}

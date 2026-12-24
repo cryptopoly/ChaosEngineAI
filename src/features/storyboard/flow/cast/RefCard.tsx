@@ -146,7 +146,7 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
           <div className="flow-refs__actions">
             {/* The same How many control as Style's (review m13). */}
             <CountChips value={count} onChange={setCount} label={t("flow.style.howMany", { defaultValue: "How many" })} />
-            <button type="button" className={primary ? "primary-button" : "secondary-button"} disabled={!look.text.trim() || job.active || full || job.noModel}
+            <button type="button" data-starts-work="" className={primary ? "primary-button" : "secondary-button"} disabled={!look.text.trim() || job.active || full || job.noModel}
               aria-label={`${makeLabel}: ${shownName}`} aria-describedby={job.noModel ? `${reference.id}-no-model` : undefined} onClick={() => void make()}>
               <ImageIcon />
               {makeLabel}

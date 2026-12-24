@@ -148,6 +148,7 @@ test("Song: attach a WAV, rename a section, review and apply a cut plan; the boa
   await panel.locator(".song-ruler__input").fill("verse");
   await panel.locator(".song-ruler__input").press("Enter");
   await expect(panel.locator("button.song-ruler__label").first()).toHaveText("verse");
+  await expect(panel.locator("button.song-ruler__label").first()).toBeFocused(); // the field is gone; its place is kept
 
   // The panel's one button, behind one question since 47ab8504. Pictures only: the cut follows the beat with no lip
   // sync.

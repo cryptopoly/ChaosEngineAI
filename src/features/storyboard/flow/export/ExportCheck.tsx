@@ -345,7 +345,7 @@ export function ExportCheck({ project, lines, actions, videoToolsMissing = false
         </span>
         <span className="flow-check__fix">
           {small ? (
-            <button type="button" className="secondary-button" disabled={busy} onClick={() => onMakeFull(small)}>
+            <button type="button" data-starts-work="" className="secondary-button" disabled={busy} onClick={() => onMakeFull(small)}>
               {t("flow.export.makeFull", { defaultValue: "Make {n} at full size", n: small.length })}
             </button>
           ) : line.source === "guide" && line.code === "song-lines" && onSongLinesOut ? (

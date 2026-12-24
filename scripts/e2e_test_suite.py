@@ -1128,6 +1128,11 @@ from e2e_phases import disk_cleanup as _disk_cleanup  # noqa: E402
 # Settings > Disk clean-up (/api/cleanup): list, hostile ids, a real delete that touches only what is listed and ticked; in process on a throwaway home.
 PHASES[_disk_cleanup.PHASE_KEY] = lambda cap: _disk_cleanup.run(cap, sys.modules[__name__])
 
+from e2e_phases import model_downloads as _model_downloads  # noqa: E402
+
+# Model downloads: a full disk refuses every kind, a lost connection is waited out, the end of the app ends them; in process, stand-in Hub.
+PHASES[_model_downloads.PHASE_KEY] = lambda cap: _model_downloads.run(cap, sys.modules[__name__])
+
 from e2e_phases import editor as _editor  # noqa: E402
 
 # The Editor (D0224): own clips, a picture and a song added in one step, split, crossfade, music, preview copy, MP4 export, variant.

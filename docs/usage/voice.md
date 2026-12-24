@@ -127,11 +127,11 @@ Every clip is labelled as AI-made and watermarked, and neither can be turned off
 
 1. **Permission**: say whose voice it is and tick the statement.
 2. **Sample**: 3 to 30 seconds of the same person speaking clearly; 10 to 20 seconds works best. Upload a WAV, MP3,
-   M4A, FLAC or OGG file, or record it; a recording ends by itself at 30 seconds.
+   M4A, FLAC or OGG file, or record it.
 3. **Name**: the speaker's name, and a name for the voice if you want one.
 4. **Model**: pick one, then **Save voice**. Beside the button stands what is still missing.
 
-The form is still there, as you left it, when you come back from another page.
+A recording ends by itself at 30 seconds. The form is still there, as you left it, when you come back from another page.
 
 The permission record is kept with the voice. **Delete** removes the voice, its sample and the record. A local log,
 `~/.chaosengine/voice/clone-audit.jsonl`, notes when voices are made, used and deleted, never the text. It is not

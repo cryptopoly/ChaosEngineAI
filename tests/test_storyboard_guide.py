@@ -60,6 +60,27 @@ class FailureCodeTests(unittest.TestCase):
                 self.assertEqual((got["code"], got["action"]), (code, action))
                 self.assertTrue(got["message"].endswith("."))
 
+    def test_what_lip_sync_says_before_it_loads(self):
+        """The texts as ``lipsync_runtime`` builds them, on an NVIDIA card."""
+
+        def refusal(card=24.0, free=23.0, ram=60.0, loaded=False):
+            return lipsync_runtime.memory_refusal(need=dict(lipsync_runtime.DEFAULT_NEEDS), card_gb=card, free_vram_gb=free,
+                                                  available_ram_gb=ram, worker_loaded=loaded)
+
+        self.assertIsNone(refusal())
+        with mock.patch("backend_service.storyboard.ffmpeg_bin.find_ffmpeg", return_value=None), \
+                self.assertRaises(lipsync_runtime.LipSyncError) as no_ffmpeg:
+            lipsync_runtime._ffmpeg()
+        # Its need does not go by the size, so a smaller one is no help: it is tried again once memory is free.
+        cases = {refusal(free=10.0): ("out-of-memory", "retry"), refusal(ram=20.0): ("out-of-memory", "retry"),
+                 refusal(free=10.0, ram=20.0): ("out-of-memory", "retry"), refusal(free=10.0, loaded=True): ("out-of-memory", "retry"),
+                 refusal(card=16.0): ("lipsync-model", "open-models"),
+                 str(no_ffmpeg.exception): ("video-tools-missing", "install-video-tools")}
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                got = failure.result_failure(BatchResult(shotId="s1", kind="clip", state="failed", error=text))
+                self.assertEqual((got["code"], got["action"]), expected)
+
     def test_the_exception_type_wins_over_the_text(self):
         self.assertEqual(failure.classify("anything", FfmpegMissing()), "video-tools-missing")
         self.assertEqual(failure.classify("boom", MemoryError()), "out-of-memory")

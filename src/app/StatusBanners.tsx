@@ -53,7 +53,6 @@ export function StatusBanners({
     <div className="workspace-status-stack">
       {gpuStatus.showBanner && gpuStatus.status ? (
         <GpuBanner
-          status={gpuStatus.status}
           onDismiss={gpuStatus.dismiss}
           cudaTorchResult={cudaTorchResult}
           installingCudaTorch={installingCudaTorch}

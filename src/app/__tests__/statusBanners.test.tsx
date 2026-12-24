@@ -40,6 +40,14 @@ const shell = {
 };
 
 describe("StatusBanners", () => {
+  it("tells of PyTorch without CUDA in the page's own words, never the backend's English", () => {
+    const status = { cpuFallbackWarning: true, recommendation: "pip install torch" };
+    const html = render({ gpuStatus: { showBanner: true, status, dismiss: () => undefined } as unknown as Props["gpuStatus"] });
+    expect(html).toContain("image and video generation will be very slow");
+    expect(html).not.toContain("pip install");
+    expect(html).toContain("Install CUDA torch");
+  });
+
   it("says the backend is not answering while it is offline", () => {
     const html = render({ backendOffline: true });
     expect(html).toContain("backend-offline-banner");

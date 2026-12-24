@@ -1,18 +1,15 @@
 import { useTranslation } from "react-i18next";
 import type { useCudaTorchInstall } from "../hooks";
-import type { UseGpuStatus } from "../hooks/useGpuStatus";
 
 type CudaTorch = ReturnType<typeof useCudaTorchInstall>;
 
 /** "Running on CPU" notice with the CUDA torch install button. */
 export function GpuBanner({
-  status,
   onDismiss,
   cudaTorchResult,
   installingCudaTorch,
   handleInstallCudaTorch,
 }: {
-  status: NonNullable<UseGpuStatus["status"]>;
   onDismiss: () => void;
   cudaTorchResult: CudaTorch["cudaTorchResult"];
   installingCudaTorch: CudaTorch["installingCudaTorch"];
@@ -20,13 +17,13 @@ export function GpuBanner({
 }) {
   const { t: tCommon } = useTranslation("common");
   return (
-    <div className="notice-banner warn-banner">
-      <span>
+    <div className="notice-banner warn-banner" style={{ flexWrap: "wrap", justifyContent: "flex-start" }}>
+      {/* Below this width the buttons go under the text. */}
+      <span style={{ flex: "1 1 260px" }}>
         <strong>{tCommon("gpuBanner.runningOnCpu", { defaultValue: "Running on CPU." })}</strong>{" "}
-        {status.recommendation ??
-          tCommon("gpuBanner.recommendationFallback", {
-            defaultValue: "An NVIDIA GPU is visible but torch can't reach CUDA — image and video generation will be very slow.",
-          })}
+        {tCommon("gpuBanner.recommendationFallback", {
+          defaultValue: "An NVIDIA GPU is visible but torch can't reach CUDA — image and video generation will be very slow.",
+        })}
         {cudaTorchResult?.ok ? (
           <>
             {" "}

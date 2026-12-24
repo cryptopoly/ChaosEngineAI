@@ -29,13 +29,6 @@ from pathlib import Path
 from typing import Any
 
 
-_CUDA_WHEEL_HINT = (
-    "Click \"Install CUDA torch\" in this banner, or run: "
-    "pip install --upgrade --force-reinstall torch "
-    "--index-url https://download.pytorch.org/whl/cu124"
-)
-
-
 CLI_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "chaosengine-cli"
 
 
@@ -258,10 +251,10 @@ def gpu_status_snapshot() -> dict[str, Any]:
     mps_available = cached["mpsAvailable"]
 
     if system in ("Windows", "Linux") and nvidia_present and torch_imported and not cuda_available:
+        # No command: which wheels fit depends on the driver, and the button picks them (``cuda_torch_indexes``).
         recommendation = (
-            "torch was imported but CUDA is unavailable — generation will run on CPU "
-            "(expect minutes per step). Reinstall the CUDA wheel: "
-            + _CUDA_WHEEL_HINT
+            "PyTorch here has no CUDA, so pictures and clips run on the processor (expect minutes per step). "
+            "Click \"Install CUDA torch\" in this banner."
         )
         warn = True
     else:

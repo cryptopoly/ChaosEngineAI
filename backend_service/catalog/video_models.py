@@ -729,7 +729,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "cfgOverride": 5.0,
                 "recommendedResolution": "832x480",
                 "defaultDurationSeconds": 5.0,
-                "note": "Wan 2.1 quality tier. ~45GB. Same WanPipeline class as the 1.3B and Wan 2.2.",
+                "note": "Wan 2.1 quality tier. 80 GB download. Same WanPipeline class as the 1.3B and Wan 2.2.",
                 "estimatedGenerationSeconds": 295.2,
                 "estimateRef": {"width": 832, "height": 480, "frames": 81, "steps": 50},  # FU-165 reference: 5 s x 16 fps + 1; row defaultSteps
                 "slowOn": [SLOW_APPLE_WAN, SLOW_CPU_ONLY_EXPECTED],

@@ -62,7 +62,7 @@ engine that is not there yet, the page or the Studio shows an Install button.
 
 !!! tip "A computer with 16 GB"
     Pick what is marked **Fits**. For chat, a 4B to 8B model in 4-bit. For
-    pictures, **FLUX 3 Image Klein** in 4-bit on stable-diffusion.cpp (3.5 GB).
+    pictures, **FLUX 3 Image Klein** in 4-bit on stable-diffusion.cpp (6.3 GB).
     Close other large apps before a run.
 
 ![Chat > Models with fit chips and Best fit ribbons](../screenshots/models-chat.png)

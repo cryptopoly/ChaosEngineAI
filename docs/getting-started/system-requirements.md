@@ -89,9 +89,9 @@ not a daily driver.
 | App download | 95 – 175 MB |
 | One small LLM (4-8B 4-bit GGUF) | 2 – 6 GB |
 | One medium LLM (14-27B 4-bit) | 8 – 20 GB |
-| SDXL pipeline | ~13 GB |
-| FLUX.1-dev or FLUX.1-schnell | ~24 GB |
-| Wan 2.1 T2V 14B, full size | ~45 GB |
+| SDXL pipeline | ~14 GB |
+| FLUX.1-dev or FLUX.1-schnell | ~34 GB |
+| Wan 2.1 T2V 14B, full size | ~80 GB |
 | LTX-2.3 distilled q4 (ltx-2-mlx, with its text encoder) | ~28.5 GB |
 
 Plan for at least 100 GB free if you're going to seriously explore image and

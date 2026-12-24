@@ -18,8 +18,8 @@ export function ownRunView(
   running: boolean,
 ): { view: GenerationProgressSnapshot | null; running: boolean } {
   if (!snapshot || startedAt === null) return { view: null, running };
-  // A backend that names the run at work leaves nothing to guess.
-  const named = snapshot.active && typeof snapshot.runId === "string" && runId !== null;
+  // A backend that names the run at work leaves nothing to guess; a film's or an agent's has no name (null).
+  const named = snapshot.active && snapshot.runId !== undefined && runId !== null;
   const waiting = Boolean(snapshot.queue?.waiting);
   const mine = named
     ? snapshot.runId === runId

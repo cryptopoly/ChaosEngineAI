@@ -69,6 +69,7 @@ describe("what a run's own dialog shows", () => {
   it("goes by the run's name where the backend gives one", () => {
     expect(ownRunView(snapshot({ startedAt: START - 60, runId: "mine" }), asked, "mine", false).view).toMatchObject({ active: true });
     expect(ownRunView(snapshot({ runId: "other" }), asked, "mine", true).view).toBeNull();
+    expect(ownRunView(snapshot({ runId: null }), asked, "mine", false).view).toBeNull(); // a film's or an agent's, started since
     expect(ownRunView(null, asked, "mine", true).view).toBeNull();
     expect(ownRunView(snapshot(), null, "mine", false).view).toBeNull();
   });
@@ -81,6 +82,8 @@ describe("whose run a page has found", () => {
     expect(foundRun(snapshot({ runId: "mine", queue: waiting }), "mine")).toBe("own");
     expect(foundRun(snapshot({ runId: "film", queue: waiting }), "mine")).toBe("waiting");
     expect(foundRun(snapshot({ active: false, queue: waiting }), "mine")).toBe("waiting");
+    expect(foundRun(snapshot({ active: false, queue: { ...waiting, runId: "mine" } }), "mine")).toBe("waiting");
+    expect(foundRun(snapshot({ active: false, queue: { ...waiting, runId: "another window" } }), "mine")).toBeNull();
     expect(foundRun(snapshot({ runId: null }), "mine")).toBe("other"); // a film's or an agent's has no page's name
     expect(foundRun(snapshot(), null)).toBe("other");
     expect(foundRun(snapshot({ active: false, queue: waiting }), null)).toBeNull();

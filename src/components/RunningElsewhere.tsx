@@ -16,7 +16,7 @@ const WATCH_INTERVAL_MS = 2000;
 export function foundRun(snapshot: GenerationProgressSnapshot | null, own: string | null): "own" | "waiting" | "other" | null {
   if (!snapshot) return null;
   if (own && snapshot.active && snapshot.runId === own) return "own";
-  if (own && snapshot.queue?.waiting) return "waiting";
+  if (own && snapshot.queue?.waiting && (snapshot.queue.runId === undefined || snapshot.queue.runId === own)) return "waiting";
   if (!snapshot.active) return null;
   return own && snapshot.runId === undefined ? "own" : "other";
 }

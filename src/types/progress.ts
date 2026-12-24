@@ -30,5 +30,5 @@ export interface GenerationProgressSnapshot {
    */
   detail?: Record<string, number>;
   /** Shared job queue: set while this request waits behind another heavy job. */
-  queue?: { waiting: boolean; position: number; agentAhead: boolean };
+  queue?: { waiting: boolean; position: number; agentAhead: boolean; runId?: string | null };
 }

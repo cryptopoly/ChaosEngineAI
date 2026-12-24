@@ -11,6 +11,7 @@ import {
   delveMessage,
   forkChatSession,
   generateChatStream,
+  getChat,
   getTauriBackendInfo,
   restartManagedBackend,
   uploadSessionDocument,
@@ -31,7 +32,7 @@ import {
 } from "../utils/chatRuntime";
 import { appConfirm } from "../utils/appConfirm";
 import { readKvStrategyOverride } from "../features/chat/kvStrategyOverride";
-import { ownPicture, picturesToSendAgain } from "../features/chat/sentPictures";
+import { isOwnPicture, ownPicture, picturesToSendAgain } from "../features/chat/sentPictures";
 import { putMessageBack } from "../features/chat/messageUndo";
 import { useOpenChatMessages } from "../features/chat/openChat";
 import {
@@ -385,14 +386,18 @@ export function useChat(
       showMessages(chatId, activeChat.messages.filter((_, i) => i !== index));
       return showAgain;
     }
+    let saved = message;
     try {
+      if (message.images?.some(isOwnPicture)) { // Undo names its pictures, and only the saved message has the names yet
+        saved = (await getChat(chatId)).messages.find((m) => m.id === id) ?? message;
+      }
       showSaved(await updateSession(chatId, { deleteMessage: id }));
     } catch (err) {
       setError(err instanceof Error ? err.message : t("thread.failed.deleteMessage", { defaultValue: "The message was not deleted" }));
       return null;
     }
     return () => {
-      const undo: RestoreMessagePayload = { restoreMessage: { message, before: earlier.flatMap((m) => m.id ?? []) } };
+      const undo: RestoreMessagePayload = { restoreMessage: { message: saved, before: earlier.flatMap((m) => m.id ?? []) } };
       void updateSession(chatId, undo)
         .then((session) => {
           if (!session.messages.some((m) => m.id === id)) throw new Error("not restored");

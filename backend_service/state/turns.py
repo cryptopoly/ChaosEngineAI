@@ -23,6 +23,7 @@ from typing import Any
 
 from fastapi import HTTPException
 
+from backend_service.state.chat_pictures import picture_file
 from backend_service.state.replies import ReplyCount, reply_running, turns_running
 
 _REPLY = "-reply"
@@ -66,11 +67,15 @@ def delete_message(state: Any, session: dict[str, Any], message_id: str) -> None
 
 def restore_message(state: Any, session: dict[str, Any], message: dict[str, Any], before: list[str]) -> None:
     """Undo of ``delete_message``: put the message back after the nearest of those ``before`` it (their ids, in order)
-    that is still there. Nothing when it is there already."""
+    that is still there. Nothing when it is there already. Of its pictures it keeps the names: a window can hold one it
+    has just sent as a ``data:`` address, which would go into the chats file whole."""
     for turn in turns_running(state, session["id"]):
         turn.deleted.discard(message["id"])
     messages = session["messages"]
     if _place(messages, message["id"]) is None:
+        if images := message.pop("images", None):
+            names = [name for name in images if picture_file(state, session["id"], name)]
+            message.update({"images": names} if names else {})
         places = (_place(messages, own) for own in reversed(before))
         messages.insert(next((at + 1 for at in places if at is not None), 0), message)
 

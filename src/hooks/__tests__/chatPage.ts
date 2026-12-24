@@ -13,7 +13,7 @@ vi.mock("../../api", async (original) => ({
   ...(await original<Record<string, unknown>>()),
   ...Object.fromEntries([
     "addMessageVariant", "cancelChatGeneration", "cancelModelLoad", "checkBackend", "createSession", "deleteSession",
-    "delveMessage", "fetchStudioTurn", "forkChatSession", "generateChatStream", "getTauriBackendInfo",
+    "delveMessage", "fetchStudioTurn", "forkChatSession", "generateChatStream", "getChat", "getTauriBackendInfo",
     "restartManagedBackend", "updateSession", "uploadSessionDocument",
   ].map((name) => [name, vi.fn()])),
 }));

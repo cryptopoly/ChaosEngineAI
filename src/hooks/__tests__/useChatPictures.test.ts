@@ -55,6 +55,25 @@ describe("the pictures of a message", () => {
     expect(images(page.workspace.chatSessions[0].messages)).toEqual([[SHOWN], undefined]);
   });
 
+  it("go back by their saved names when a message that was just stopped is deleted and Undo brings it back", async () => {
+    const page = await openChatPage();
+    await page.act((chat) => chat.setPendingImages(["aGk="]));
+    await page.send("What is this?");
+    const id = replies[0].asked.messageId as string;
+    await page.brings((say) => say.onCancelled());
+    await page.brings(() => replies[0].close());
+    expect(images(page.messages())?.[2]).toEqual([SHOWN]);
+    const saved: ChatMessage = { id, role: "user", text: "What is this?", metrics: null, images: ["picture-1.png"] };
+    api.getChat.mockResolvedValue(thread("c1", { messages: [question, answer, saved] }));
+    api.updateSession.mockResolvedValueOnce(thread("c1")).mockResolvedValueOnce(thread("c1", { messages: [question, answer, saved] }));
+    let undo: (() => void) | null = null;
+    await page.act(async (chat) => { undo = await chat.handleDeleteMessage(2); });
+    expect(api.updateSession).toHaveBeenLastCalledWith("c1", { deleteMessage: id });
+    await page.act(() => undo?.());
+    expect(api.updateSession).toHaveBeenLastCalledWith("c1", { restoreMessage: { message: saved, before: ["q1", "q1-reply"] } });
+    expect(images(page.messages())?.[2]).toEqual(["picture-1.png"]);
+  });
+
   it("one that the backend cannot use goes back to the composer, and the notice says why", async () => {
     const page = await openChatPage();
     await page.act((chat) => chat.setPendingImages(["aGk="]));

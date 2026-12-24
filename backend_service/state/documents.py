@@ -63,6 +63,23 @@ def workspace_docs_dir(state: ChaosEngineState, workspace_id: str) -> Path:
     return WORKSPACES_DIR / safe_id
 
 
+def _chunks_of(doc_path: Path, name: str) -> list[str]:
+    """The text of a document that was just added, in pieces. One that cannot be read, or that has no text, is refused and
+    its file deleted: the model would be told of a file it can see nothing of (CHAT-05)."""
+    try:
+        chunks = _chunk_text(_extract_text_from_file(doc_path))
+    except RuntimeError as exc:
+        doc_path.unlink(missing_ok=True)
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if not chunks:
+        doc_path.unlink(missing_ok=True)
+        raise HTTPException(status_code=400, detail={
+            "code": "noText",
+            "message": f"{name} has no text the model could read: it is empty, or a scan (pictures of its pages).",
+        })
+    return chunks
+
+
 def list_session_documents(state: ChaosEngineState, session_id: str) -> list[dict[str, Any]]:
     with state._lock:
         session = state._ensure_session(session_id)
@@ -113,13 +130,7 @@ def upload_session_document(
         except OSError:
             pass
 
-    try:
-        text = _extract_text_from_file(doc_path)
-    except RuntimeError as exc:
-        doc_path.unlink(missing_ok=True)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-    chunks = _chunk_text(text)
+    chunks = _chunks_of(doc_path, sanitized)
     chunks_path = session_dir / f"{doc_id}.chunks.json"
     chunks_path.write_text(
         json.dumps([{"index": i, "text": c} for i, c in enumerate(chunks)], indent=2),
@@ -238,13 +249,7 @@ def upload_workspace_document(
     except OSError:
         pass
 
-    try:
-        text = _extract_text_from_file(doc_path)
-    except RuntimeError as exc:
-        doc_path.unlink(missing_ok=True)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-    chunks = _chunk_text(text)
+    chunks = _chunks_of(doc_path, sanitized)
     chunks_path = workspace_dir / f"{doc_id}.chunks.json"
     chunks_path.write_text(
         json.dumps([{"index": i, "text": c} for i, c in enumerate(chunks)], indent=2),

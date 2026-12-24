@@ -65,6 +65,9 @@
     "unreadable": "{name} could not be read. Drop it again, or use the paperclip.",
     "noThread": "A new thread could not be started. Your files are kept and are attached to the next thread you open."
   },
+  "chatContent": {
+    "noText": "{name} was not attached: it has no text the model could read. It is empty, or a scan (pictures of its pages)."
+  },
   "header": {
     "expandChatList": "Expand chat list",
     "chatsLabel": "Chats",

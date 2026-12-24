@@ -24,7 +24,7 @@ export const PICTURE_TYPE_BY_EXTENSION: Record<string, string> = {
 const MAX_PICTURE_MB = 10;
 const MAX_DOCUMENT_MB = 50;
 
-export type RefusalReason = "noVision" | "unsupported" | "tooLarge" | "unreadable";
+export type RefusalReason = "noVision" | "unsupported" | "tooLarge" | "unreadable" | "noText";
 
 export interface RefusedFile {
   name: string;
@@ -79,6 +79,11 @@ export function refusalText(refused: RefusedFile[], t: TFunction<"chat">): strin
           });
         case "unreadable":
           return t("attachments.unreadable", { defaultValue: "{name} could not be read. Drop it again, or use the paperclip.", name });
+        case "noText":
+          return t("chatContent.noText", {
+            defaultValue: "{name} was not attached: it has no text the model could read. It is empty, or a scan (pictures of its pages).",
+            name,
+          });
         default:
           return t("attachments.unsupported", { defaultValue: "{name} is not a file this chat can read.", name });
       }

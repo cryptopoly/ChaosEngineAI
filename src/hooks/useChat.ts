@@ -14,6 +14,7 @@ import {
   getTauriBackendInfo,
   restartManagedBackend,
   uploadSessionDocument,
+  DocumentWithoutText,
   updateSession,
 } from "../api";
 import {
@@ -515,7 +516,12 @@ export function useChat(
         try {
           await uploadSessionDocument(activeChat.id, file);
         } catch (err) {
-          setError(err instanceof Error ? err.message : t("thread.failed.upload", { defaultValue: "Upload failed" }));
+          if (err instanceof DocumentWithoutText) {
+            refused.push({ name: file.name, reason: "noText" });
+            setError(refusalText(refused, t));
+          } else {
+            setError(err instanceof Error ? err.message : t("thread.failed.upload", { defaultValue: "Upload failed" }));
+          }
         }
       }
     }

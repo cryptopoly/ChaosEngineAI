@@ -65,6 +65,9 @@
     "unreadable": "Impossible de lire {name}. Déposez-le à nouveau ou utilisez le trombone.",
     "noThread": "Impossible de démarrer un nouveau fil. Vos fichiers sont conservés et seront joints au prochain fil que vous ouvrirez."
   },
+  "chatContent": {
+    "noText": "{name} n’a pas été joint : il ne contient aucun texte que le modèle puisse lire. Il est vide, ou c’est un scan (des images de ses pages)."
+  },
   "header": {
     "expandChatList": "Déplier la liste des discussions",
     "chatsLabel": "Discussions",

@@ -65,6 +65,9 @@
     "unreadable": null,
     "noThread": null
   },
+  "chatContent": {
+    "noText": null
+  },
   "header": {
     "expandChatList": "ja'chuq tetlh yIcha'",
     "chatsLabel": "ja'chuqmey",

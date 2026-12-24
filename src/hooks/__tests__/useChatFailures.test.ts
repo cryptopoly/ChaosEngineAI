@@ -172,6 +172,14 @@ describe("a dropped file", () => {
     expect(page.error).not.toBeNull();
     expect(api.uploadSessionDocument).not.toHaveBeenCalled();
   });
+
+  it("that has no text says so for each of them, beside what was refused at once", async () => {
+    api.uploadSessionDocument.mockRejectedValueOnce(new api.DocumentWithoutText("no text"));
+    api.uploadSessionDocument.mockRejectedValueOnce(new api.DocumentWithoutText("no text"));
+    const page = await drop([new File(["a"], "a.exe"), new File([""], "scan.pdf"), new File([""], "empty.txt")], true);
+    for (const name of ["a.exe", "scan.pdf", "empty.txt"]) expect(page.error).toContain(name);
+    expect(page.error).toContain("no text the model could read");
+  });
 });
 
 describe("in another language", () => {

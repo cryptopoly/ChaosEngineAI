@@ -65,6 +65,9 @@
     "unreadable": "{name} konnte nicht gelesen werden. Lege die Datei erneut ab oder nutze die Büroklammer.",
     "noThread": "Ein neuer Thread konnte nicht gestartet werden. Deine Dateien bleiben erhalten und werden an den nächsten Thread angehängt, den du öffnest."
   },
+  "chatContent": {
+    "noText": "{name} wurde nicht angehängt: Die Datei enthält keinen Text, den das Modell lesen könnte. Sie ist leer oder ein Scan (Bilder der Seiten)."
+  },
   "header": {
     "expandChatList": "Chat-Liste ausklappen",
     "chatsLabel": "Chats",

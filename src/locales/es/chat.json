@@ -65,6 +65,9 @@
     "unreadable": "No se pudo leer {name}. Suéltalo de nuevo o usa el clip.",
     "noThread": "No se pudo iniciar un hilo nuevo. Tus archivos se conservan y se adjuntarán al próximo hilo que abras."
   },
+  "chatContent": {
+    "noText": "No se adjuntó {name}: no contiene texto que el modelo pueda leer. Está vacío o es un escaneo (imágenes de sus páginas)."
+  },
   "header": {
     "expandChatList": "Expandir la lista de chats",
     "chatsLabel": "Chats",

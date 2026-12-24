@@ -65,6 +65,9 @@
     "unreadable": "无法读取 {name}。请重新拖放，或使用回形针按钮。",
     "noThread": "无法新建线程。文件已保留，并会附加到您打开的下一个线程。"
   },
+  "chatContent": {
+    "noText": "未附加 {name}：其中没有模型能读取的文字。文件为空，或者是扫描件（页面的图片）。"
+  },
   "header": {
     "expandChatList": "展开对话列表",
     "chatsLabel": "对话",

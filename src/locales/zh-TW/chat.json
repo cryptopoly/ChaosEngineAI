@@ -65,6 +65,9 @@
     "unreadable": "無法讀取 {name}。請重新拖放，或使用迴紋針按鈕。",
     "noThread": "無法新增執行緒。檔案已保留，並會附加到您開啟的下一個執行緒。"
   },
+  "chatContent": {
+    "noText": "未附加 {name}：其中沒有模型能讀取的文字。檔案是空的，或是掃描檔（頁面的圖片）。"
+  },
   "header": {
     "expandChatList": "展開對話清單",
     "chatsLabel": "對話",

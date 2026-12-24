@@ -84,6 +84,9 @@ export interface VoiceInstallJob {
   percent: number;
   message: string;
   error: string | null;
+  /** The known cause of ``error`` ("offline", "disk-full", "no-version"), and then what failed in the system's words. */
+  errorCode?: string | null;
+  errorDetails?: string | null;
   log: string[];
   running: boolean;
   extras: string[];

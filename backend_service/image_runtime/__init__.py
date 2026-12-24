@@ -11,6 +11,7 @@ import gc
 from backend_service.helpers.lora import fuse_catalog_lora
 from backend_service.helpers.malloc_release import ModelThread
 from backend_service.helpers.pipeline_kwargs import filter_pipeline_kwargs
+from backend_service.helpers.run_failure import keep_finished
 from backend_service.runtime_paths import invalidate_import_caches
 from backend_service.helpers.gpu import (
     torch_install_warning as _torch_install_warning,
@@ -131,12 +132,12 @@ WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 
 
 
-def _placeholder_device_memory_gb() -> float | None:
-    """Total GPU (or unified) memory without importing torch, for the status of a runtime not installed yet."""
+def _device_memory_gb() -> float | None:
+    """All the memory a run has here (``run_memory_gb``), without importing torch."""
     try:
-        from backend_service.helpers.gpu import get_device_vram_total_gb
+        from backend_service.helpers.hardware_class import run_memory_gb
 
-        return get_device_vram_total_gb()
+        return run_memory_gb()
     except Exception:  # noqa: BLE001 - best effort; the Studio falls back to its default
         return None
 
@@ -207,19 +208,13 @@ class DiffusersTextToImageEngine:
                 loadedModelRepo=self._loaded_repo,
                 # nvidia-smi / sysctl, no torch: without it the Studio's fit check assumed a 12 GB GPU and told a
                 # new user on a 24 GB card that FLUX would crash the backend.
-                deviceMemoryGb=_placeholder_device_memory_gb(),
+                deviceMemoryGb=_device_memory_gb(),
                 torchInstallWarning=_torch_install_warning(),
             )
 
         message = (
             "Real local generation is available. Download an image model locally to generate images."
         )
-        device_memory_gb: float | None = None
-        try:
-            from backend_service.helpers.gpu import get_device_vram_total_gb
-            device_memory_gb = get_device_vram_total_gb()
-        except Exception:
-            device_memory_gb = None
         return ImageRuntimeStatus(
             activeEngine="diffusers",
             realGenerationAvailable=True,
@@ -232,7 +227,7 @@ class DiffusersTextToImageEngine:
             pythonExecutable=_resolve_image_python(),
             message=message,
             loadedModelRepo=self._loaded_repo,
-            deviceMemoryGb=device_memory_gb,
+            deviceMemoryGb=_device_memory_gb(),
             torchInstallWarning=_torch_install_warning(),
         )
 
@@ -450,16 +445,18 @@ class DiffusersTextToImageEngine:
             IMAGE_PROGRESS.set_phase(PHASE_DECODING, message="Decoding pixels")
 
             artifacts: list[GeneratedImage] = []
+            black: RuntimeError | None = None
             for index, image in enumerate(getattr(result, "images", []) or []):
                 if image.mode != "RGB":
                     image = image.convert("RGB")
                 if image.getbbox() is None:
-                    raise RuntimeError(
+                    black = RuntimeError(
                         "The image runtime returned an all-black frame instead of a real image. "
                         f"Model: {config.repo}. Device: {self._device or 'cpu'}. "
                         "Try restarting the backend and generating again. If this keeps happening on Apple Silicon, "
                         "the model likely needs a safer precision path."
                     )
+                    continue
                 buffer = io.BytesIO()
                 image.save(buffer, format="PNG")
                 # Combine all per-load notes (VAE swap, LoRA fuse,
@@ -484,7 +481,9 @@ class DiffusersTextToImageEngine:
                     )
                 )
             if not artifacts:
-                raise RuntimeError("Diffusers returned no images.")
+                raise black or RuntimeError("Diffusers returned no images.")
+            if black is not None:
+                artifacts = keep_finished(artifacts, config.batchSize, black)
             IMAGE_PROGRESS.set_phase(PHASE_SAVING, message="Saving to gallery")
             return artifacts
         finally:
@@ -635,6 +634,20 @@ class DiffusersTextToImageEngine:
         with self._lock:
             return self._pipeline is not None and self._loaded_variant_key == variant_key
 
+    @staticmethod
+    def _fetch_lora(repo: str, filename: str) -> None:
+        """Have the LoRA of a row on the disk before its model loads. A model's download does not bring it, so the first
+        run does, and says so."""
+        from backend_service.sdcpp_image_runtime import _fetch_file
+
+        try:
+            _fetch_file(repo, filename)
+        except Exception as exc:
+            raise RuntimeError(
+                f"This model needs one more file, {filename} from {repo}, and it could not be downloaded. "
+                f"Connect to the internet and generate again. ({type(exc).__name__}: {exc})"
+            ) from exc
+
     def _ensure_pipeline(
         self,
         repo: str,
@@ -668,6 +681,9 @@ class DiffusersTextToImageEngine:
             )
             if self._pipeline is not None and self._loaded_variant_key == variant_key:
                 return self._pipeline
+
+            if lora_repo and lora_file:
+                self._fetch_lora(lora_repo, lora_file)
 
             # Loading a pipeline can take 10-60s on cold disk. Surface that
             # explicitly to the UI so the progress bar stops sitting at 0%
@@ -958,11 +974,12 @@ class DiffusersTextToImageEngine:
                     self._load_notes.append(
                         fuse_catalog_lora(pipeline, lora_repo, lora_file, lora_scale)
                     )
-                except Exception as exc:  # noqa: BLE001 — non-fatal
-                    self._load_notes.append(
-                        f"LoRA load failed ({type(exc).__name__}: {exc}). "
-                        "Pipeline continuing without LoRA."
-                    )
+                except Exception as exc:
+                    # The row's few steps are made for the LoRA: without it the picture is not the one that was asked for.
+                    raise RuntimeError(
+                        f"The LoRA {lora_file} could not be added to the model ({type(exc).__name__}: {exc}). "
+                        "Choose the model without the LoRA."
+                    ) from exc
 
             if use_cpu_offload:
                 # Diffusers' stock recipe for FLUX on a card too small for the
@@ -1117,21 +1134,6 @@ class DiffusersTextToImageEngine:
 
 
 
-# Repos that have no released diffusers pipeline: when their own engine fails
-# there is nothing to fall back to, so the engine's own error is raised.
-_NO_DIFFUSERS_PIPELINE: frozenset[str] = frozenset({
-    # Has one since diffusers 0.42 (B0096), but 33 GB in bf16: an mflux failure on a Mac is raised, not retried there.
-    "Qwen/Qwen-Image-2.1",
-    "leejet/Qwen-Image-2.1-GGUF",
-    "unsloth/Qwen-Image-2.1-Turbo-GGUF",
-    "leejet/flux-3-image-klein-GGUF",
-    "leejet/FLUX.1-schnell-gguf",
-    "leejet/FLUX.1-dev-gguf",
-    "leejet/Ideogram-4.6-dev-GGUF",
-    "unsloth/MiniMax-H3-Image-GGUF",
-})
-
-
 # Load, generate and unload of the diffusers pipeline run on one thread so Windows hands its memory back on Unload
 # (see ``ModelThread``).
 _MODEL_THREAD = ModelThread("image-model")
@@ -1194,105 +1196,32 @@ class ImageRuntimeManager:
             _MODEL_THREAD.run(self._diffusers.unload, None)
 
     def generate(self, config: ImageGenerationConfig) -> tuple[list[GeneratedImage], dict[str, Any]]:
-        # mflux path: Apple Silicon native FLUX via MLX. Routed only
-        # when the catalog variant declared runtime="mflux". Any
-        # failure (missing package, unsupported repo, runtime error)
-        # falls through to the diffusers path below so the user still
-        # gets an image.
-        if (config.runtime or "").lower() == "mflux":
-            probe = self._mflux.probe()
-            if probe.get("available"):
-                try:
-                    self._free_diffusers()
-                    images = self._mflux.generate(config)
-                    status = self._diffusers.probe().to_dict()
-                    status["activeEngine"] = "mflux"
-                    status["message"] = "Generated via mflux (MLX native)."
-                    return images, status
-                except GenerationCancelled:
-                    raise
-                except Exception as exc:
-                    # Another engine would drop the reference image silently.
-                    if config.repo in _NO_DIFFUSERS_PIPELINE or config.referenceImagePaths:
-                        raise
-                    status = self._diffusers.probe()
-                    note = (
-                        f"mflux failed ({type(exc).__name__}: {exc}) — "
-                        "falling back to diffusers."
-                    )
-                    # fall through, but annotate status later
-                    _mflux_fallback_note = note
-                else:
-                    _mflux_fallback_note = None
-            else:
-                if config.repo in _NO_DIFFUSERS_PIPELINE or config.referenceImagePaths:
-                    raise RuntimeError(probe.get("reason") or "mflux unavailable")
-                _mflux_fallback_note = probe.get("reason") or "mflux unavailable"
-        else:
-            _mflux_fallback_note = None
-        # Another engine is about to load its own weights: free the warm mflux model first.
-        self._mflux.release("another image engine is loading")
-        _release_gpu_speech()
+        """Run the picture on the engine its catalogue row names. Another engine never takes over when that one cannot
+        run it: it needs other files, makes another picture and would hide the reason."""
+        runtime = (config.runtime or "").lower()
+        native = {"mflux": self._mflux, "sdcpp": self._sdcpp}.get(runtime)
+        probe = native.probe() if native else {}
+        if native and not probe.get("available"):
+            raise ImageRuntimeUnavailableError(probe.get("reason") or f"The {runtime} engine cannot run on this computer.")
+        if runtime != "mflux":
+            # Another engine is about to load its own weights: free the warm mflux model first.
+            self._mflux.release("another image engine is loading")
+            _release_gpu_speech()
 
-        # FU-008 image subset: sd.cpp path. Routed when the catalog
-        # variant declares ``engine="sdcpp"`` (which media_artifacts.py threads onto
-        # ``config.runtime``). Failure modes (missing binary, unsupported
-        # repo, missing GGUF, subprocess error) fall through to the
-        # diffusers path below and surface a runtimeNote so the user
-        # still gets an image rendered.
-        if (config.runtime or "").lower() == "sdcpp":
-            probe = self._sdcpp.probe()
-            if probe.get("available"):
-                try:
-                    self._free_diffusers()
-                    images = self._sdcpp.generate(config)
-                    status = self._diffusers.probe().to_dict()
-                    status["activeEngine"] = "sd.cpp"
-                    status["message"] = "Generated via stable-diffusion.cpp subprocess."
-                    # The diffusers probe describes torch, not the sd binary that ran.
-                    status["device"] = probe.get("device")
-                    status["deviceName"] = probe.get("deviceName")
-                    return images, status
-                except GenerationCancelled:
-                    raise
-                except Exception as exc:
-                    # Another engine would drop the reference pictures silently.
-                    if config.repo in _NO_DIFFUSERS_PIPELINE or config.referenceImagePaths:
-                        raise
-                    _sdcpp_fallback_note = (
-                        f"sd.cpp failed ({type(exc).__name__}: {exc}) — "
-                        "falling back to diffusers."
-                    )
-                else:
-                    _sdcpp_fallback_note = None
-            else:
-                if config.repo in _NO_DIFFUSERS_PIPELINE or config.referenceImagePaths:
-                    raise RuntimeError(probe.get("reason") or "sd.cpp unavailable")
-                _sdcpp_fallback_note = probe.get("reason") or "sd.cpp unavailable"
-            # Combine mflux + sdcpp fallback notes if both fired (rare but
-            # possible if a variant lists ``engine="sdcpp"`` AND the user
-            # has overridden the runtime selector to ``"mflux"`` somehow).
-            if _sdcpp_fallback_note:
-                if _mflux_fallback_note:
-                    _mflux_fallback_note = (
-                        f"{_mflux_fallback_note} {_sdcpp_fallback_note}"
-                    )
-                else:
-                    _mflux_fallback_note = _sdcpp_fallback_note
+        if native:
+            self._free_diffusers()
+            images = native.generate(config)
+            status = self._diffusers.probe().to_dict()
+            if runtime == "mflux":
+                return images, {**status, "activeEngine": "mflux", "message": "Generated via mflux (MLX native)."}
+            # The diffusers probe describes torch, not the sd binary that ran.
+            return images, {**status, "activeEngine": "sd.cpp", "message": "Generated via stable-diffusion.cpp subprocess.",
+                            "device": probe.get("device"), "deviceName": probe.get("deviceName")}
 
         status = self._diffusers.probe()
-        if status.realGenerationAvailable:
-            # A failure goes back to the caller: a placeholder picture in the Gallery would read as success (D0166).
-            images = _MODEL_THREAD.run(self._diffusers.generate, config)
-            result_status = self._diffusers.probe().to_dict()
-            if _mflux_fallback_note:
-                result_status["message"] = (
-                    f"{_mflux_fallback_note} {result_status.get('message', '')}".strip()
-                )
-            return images, result_status
-
-        # No real runtime: refuse with the reason instead of saving a placeholder picture (D0166). Keep why
-        # mflux / sd.cpp were not used, or the user only learns about the missing diffusers runtime.
-        if _mflux_fallback_note:
-            raise ImageRuntimeUnavailableError(f"{_mflux_fallback_note} {status.message}".strip())
-        raise ImageRuntimeUnavailableError(status.message)
+        if not status.realGenerationAvailable:
+            # Refuse with the reason instead of saving a placeholder picture (D0166).
+            raise ImageRuntimeUnavailableError(status.message)
+        # A failure goes back to the caller: a placeholder picture in the Gallery would read as success (D0166).
+        images = _MODEL_THREAD.run(self._diffusers.generate, config)
+        return images, self._diffusers.probe().to_dict()

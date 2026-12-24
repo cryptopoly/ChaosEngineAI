@@ -659,8 +659,7 @@ class SdCppImageEngineGenerateTests(unittest.TestCase):
 
 
 class ImageRuntimeManagerSdCppDispatchTests(unittest.TestCase):
-    """Manager routes ``runtime="sdcpp"`` to the engine and falls back
-    to diffusers on probe failure or runtime error."""
+    """Manager routes ``runtime="sdcpp"`` to the engine, and to no other."""
 
     def test_manager_has_sdcpp_engine_field(self):
         from backend_service.image_runtime import ImageRuntimeManager
@@ -668,44 +667,16 @@ class ImageRuntimeManagerSdCppDispatchTests(unittest.TestCase):
         self.assertIsNotNone(manager._sdcpp)
         self.assertEqual(manager._sdcpp.runtime_label, "stable-diffusion.cpp")
 
-    def test_manager_falls_back_to_diffusers_when_sdcpp_unavailable(self):
-        from backend_service.image_runtime import ImageRuntimeManager
+    def test_a_missing_binary_refuses_with_its_reason_and_starts_no_other_engine(self):
+        from backend_service.image_runtime import ImageRuntimeManager, ImageRuntimeUnavailableError
+
         manager = ImageRuntimeManager()
-        config = _make_config()
-
-        # sd.cpp binary missing → probe returns available=False → manager
-        # should fall through to diffusers (which we stub to also fail
-        # cleanly so we can assert the dispatch path).
-        sdcpp_probe = MagicMock(return_value={
-            "available": False,
-            "reason": "stable-diffusion.cpp binary not staged.",
-        })
-        manager._sdcpp.probe = sdcpp_probe  # type: ignore[method-assign]
-        sdcpp_generate = MagicMock(side_effect=AssertionError("must not be called"))
-        manager._sdcpp.generate = sdcpp_generate  # type: ignore[method-assign]
-
-        # Stub diffusers.probe to look ready, then have generate raise:
-        # the diffusers error reaches the caller (no placeholder picture,
-        # D0166), which shows the sd.cpp branch handed off to diffusers
-        # without invoking its own ``generate``.
-        from backend_service.image_runtime import ImageRuntimeStatus
-        diffusers_status = ImageRuntimeStatus(
-            activeEngine="diffusers",
-            realGenerationAvailable=True,
-            device="mps",
-            pythonExecutable=None,
-            missingDependencies=[],
-            loadedModelRepo=None,
-            message="diffusers ready",
-        )
-        manager._diffusers.probe = MagicMock(return_value=diffusers_status)  # type: ignore[method-assign]
-        manager._diffusers.generate = MagicMock(side_effect=RuntimeError("stubbed"))  # type: ignore[method-assign]
-
-        with self.assertRaisesRegex(RuntimeError, "stubbed"):
-            manager.generate(config)
-        sdcpp_probe.assert_called()
-        sdcpp_generate.assert_not_called()
-        manager._diffusers.generate.assert_called_once()
+        manager._sdcpp.probe = MagicMock(return_value={  # type: ignore[method-assign]
+            "available": False, "reason": "stable-diffusion.cpp binary not staged."})
+        manager._sdcpp.generate = MagicMock(side_effect=AssertionError("must not be called"))  # type: ignore[method-assign]
+        manager._diffusers.generate = MagicMock(side_effect=AssertionError("must not be called"))  # type: ignore[method-assign]
+        with self.assertRaisesRegex(ImageRuntimeUnavailableError, "binary not staged"):
+            manager.generate(_make_config())
 
     def test_manager_uses_sdcpp_when_probe_ready(self):
         from backend_service.image_runtime import ImageRuntimeManager
@@ -849,12 +820,6 @@ class Flux1SdcppCatalogTests(unittest.TestCase):
     def test_variants_carry_the_three_companion_files(self):
         for variant in self._variants().values():
             self.assertEqual(set(variant["sdcppAux"]), {"--vae", "--clip_l", "--t5xxl"})
-
-    def test_a_failed_run_is_an_error_not_a_diffusers_fallback(self):
-        from backend_service.image_runtime import _NO_DIFFUSERS_PIPELINE
-
-        for variant in self._variants().values():
-            self.assertIn(variant["repo"], _NO_DIFFUSERS_PIPELINE)
 
     def test_download_fetches_only_the_gguf_file(self):
         from backend_service.helpers.images import _image_repo_allow_patterns
@@ -1013,18 +978,6 @@ class SdCppReferenceImageTests(unittest.TestCase):
         for raw in (str(Path(self.tmp.name) / "missing.png"), str(note)):
             with self.assertRaises(InputImageError, msg=raw):
                 self._args(self._config([raw]))
-
-    def test_manager_does_not_fall_back_to_another_engine_with_references(self):
-        from backend_service.image_runtime import ImageRuntimeManager
-
-        manager = ImageRuntimeManager()
-        manager._sdcpp.probe = MagicMock(return_value={"available": False, "reason": "no sd"})  # type: ignore[method-assign]
-        manager._diffusers.generate = MagicMock(side_effect=AssertionError("must not be called"))  # type: ignore[method-assign]
-        # A repo with a diffusers pipeline, so only the reference pictures stop the fallback.
-        config = dataclasses.replace(_make_config(), referenceImagePaths=self.pngs[:1])
-        with self.assertRaises(RuntimeError):
-            manager.generate(config)
-        manager._diffusers.generate.assert_not_called()
 
     def test_catalogue_row_advertises_four_references(self):
         from backend_service.catalog.image_models import IMAGE_MODEL_FAMILIES

@@ -60,6 +60,7 @@ describe("a failed picture or clip", () => {
     expect(way("model-missing", "open-models")).toBe("retry");  // it is there by now
     expect(way("download-blocked", "open-models")).toBe("models");
     expect(way("references-unsupported", "open-models")).toBe("overview");
+    expect(way("needs-nvidia", "open-models")).toBe("overview");  // the film's clip model is chosen there
     expect(way("lipsync-model", "open-models", { lipSync: true })).toBe("lipSync");
     expect(way("lipsync-model", "open-models")).toBe("retry");
     expect(way("video-tools-missing", "install-video-tools")).toBe("videoTools");

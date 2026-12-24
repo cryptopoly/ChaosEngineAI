@@ -170,11 +170,11 @@ describe("the upscaler tiles", () => {
       mfluxStatus: { supported: true, installed: false } as UseMfluxInstallReturn["mfluxStatus"],
     };
     const without = render({ optionalDownloads: optional, mfluxReady: false, mflux });
-    expect(without).toContain("<strong>SeedVR2 3B</strong>");
+    expect(without).toContain("<strong>Best quality (slow, Mac)</strong>");
     expect(without).toContain("Install mflux engine</button>");
-    expect(without).not.toContain("Download SeedVR2 3B");
+    expect(without).not.toContain("Download Best quality");
     const ready = render({ optionalDownloads: optional, mfluxReady: true, mflux });
-    expect(ready).toContain("Download SeedVR2 3B (3.4 GB)");
+    expect(ready).toContain("Download Best quality (slow, Mac) (3.4 GB)");
     expect(ready).not.toContain("Install mflux engine");
   });
 

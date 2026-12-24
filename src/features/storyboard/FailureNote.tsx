@@ -37,7 +37,7 @@ export function failureWay(
       return now.atFull ? "draft" : "overview";
     case "open-models":
       if (failure.code === "lipsync-model") return now.lipSync ? "lipSync" : "retry";
-      if (failure.code === "references-unsupported") return "overview";
+      if (failure.code === "references-unsupported" || failure.code === "needs-nvidia") return "overview";
       if (failure.code === "download-blocked") return "models";
       return now.waiting ? "waiting" : now.noModel ? "models" : "retry";
     case "install-video-tools": return "videoTools";

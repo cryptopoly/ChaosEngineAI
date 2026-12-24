@@ -19,6 +19,7 @@ FAILURES: dict[str, tuple[str, str]] = {
     "engine-missing": ("The engine this shot's model runs on is not installed.", "open-models"),
     "model-too-large": ("The downloaded model is probably too large for this computer, so Automatic leaves it out. Choose "
                         "it in Project settings to use it anyway, or get a smaller one.", "open-models"),
+    "needs-nvidia": ("This shot's model runs only on an NVIDIA graphics card, and none was found in this computer.", "open-models"),
     "lipsync-model": ("The project's video model cannot lip-sync this shot's vocal.", "open-models"),
     "download-blocked": ("The model could not be downloaded (it may need its licence accepted, or the "
                          "connection is down).", "open-models"),
@@ -56,6 +57,7 @@ _PHRASES: tuple[tuple[str, tuple[str, ...]], ...] = (
                           "failed to resolve", "max retries exceeded")),
     ("engine-missing", (" engine, which is not installed", " engine is not installed", "stable-diffusion.cpp is not installed")),  # before "is not installed": the model itself is here
     ("model-too-large", ("it is probably too large for this computer", "more than all the memory of this computer")),  # ``bridge_models.waiting_reason``
+    ("needs-nvidia", ("it needs an nvidia graphics card",)),  # ``engine_presence.missing_card``
     ("model-missing", ("is not installed", "not installed locally", "is not an installed", "no image model is installed",
                        "no video model is installed", "unknown image model", "unknown video model",
                        "model files are missing", "is not downloaded", "is incomplete (missing", "no longer offered on this computer")),

@@ -43,6 +43,74 @@ class ResolveInputImageTests(unittest.TestCase):
                 resolve_input_image(raw)
             self.assertIn(needle, str(ctx.exception))
 
+    def _photo(self, name: str, orientation: int = 6) -> Path:
+        """A phone photo: 60 x 40 as stored, red on the left, and a mark that says how to turn it."""
+        from PIL import Image
+
+        image = Image.new("RGB", (60, 40), "blue")
+        image.paste((255, 0, 0), (0, 0, 20, 40))
+        exif = Image.Exif()
+        exif[0x0112] = orientation
+        path = self.dir / name
+        image.save(path, exif=exif, **({} if name.endswith("png") else {"quality": 95}))
+        return path
+
+    def test_an_engine_gets_a_phone_photo_upright(self):
+        """IMG-08: the person lay on the side, and the result followed that."""
+        from PIL import Image
+
+        from backend_service.helpers.media_input import upright_pictures
+
+        plain = _png(self.dir / "plain.png")
+        for name in ("photo.jpg", "photo.png"):
+            photo = self._photo(name)
+            before = photo.read_bytes()
+            self.assertEqual(image_size(photo), (40, 60), "the size a person sees")
+            with upright_pictures([str(plain), str(photo)]) as ready:
+                self.assertEqual(ready[0], str(plain), "one that is upright is passed as it is")
+                with Image.open(ready[1]) as turned:
+                    self.assertEqual((turned.size, turned.getexif().get(0x0112, 1)), ((40, 60), 1))
+                    self.assertGreater(turned.convert("RGB").getpixel((20, 5))[0], 200, "red is on top now")
+            self.assertFalse(Path(ready[1]).exists())
+            self.assertEqual(photo.read_bytes(), before)
+        with upright_pictures(None) as ready:
+            self.assertIsNone(ready)
+
+    def test_the_run_gets_the_upright_copy_and_the_saved_record_names_the_photo(self):
+        from backend_service import app as app_module
+        from backend_service.helpers.images import _find_image_variant
+        from backend_service.image_runtime import GeneratedImage
+        from backend_service.models import ImageGenerationRequest
+
+        photo, seen = self._photo("photo.jpg"), []
+
+        def generate(config):
+            seen.append((config.referenceImagePaths[0], image_size(Path(config.referenceImagePaths[0]))))
+            return [GeneratedImage(seed=1, bytes=b"png", extension="png", mimeType="image/png", durationSeconds=1.0,
+                                   runtimeLabel="x")], {}
+
+        body = ImageGenerationRequest(modelId="leejet/flux-3-image-klein-GGUF-q8", prompt="p", referenceImagePaths=[str(photo)])
+        with mock.patch("backend_service.media_artifacts._require_engine"), \
+                mock.patch.object(app_module, "_save_image_artifact", side_effect=lambda artifact: artifact):
+            (saved,), _ = app_module._generate_image_artifacts(
+                body, _find_image_variant(body.modelId), mock.Mock(generate=mock.Mock(side_effect=generate)))
+        self.assertNotEqual(seen[0][0], str(photo))
+        self.assertEqual(seen[0][1], (40, 60))
+        self.assertEqual(saved["referenceImagePaths"], [str(photo)])
+
+    def test_a_damaged_reference_is_refused_before_the_run(self):
+        """IMG-21: it passed every check, and the picture was made without it."""
+        from backend_service.helpers.images import _find_image_variant
+        from backend_service.helpers.media_input import checked_reference_images
+
+        whole = _png(self.dir / "whole.png", (400, 300)).read_bytes()
+        klein = _find_image_variant("leejet/flux-3-image-klein-GGUF-q8")
+        for name, data in (("text.png", b"not a picture"), ("cut.png", whole[: len(whole) // 2])):
+            (self.dir / name).write_bytes(data)
+            with self.subTest(name), self.assertRaisesRegex(InputImageError, f"damaged or not a picture: {name}"):
+                checked_reference_images([str(self.dir / name)], klein)
+        self.assertEqual(len(checked_reference_images([str(self.dir / "whole.png")], klein)), 1)
+
     def test_size_cap(self):
         path = _png(self.dir / "big.png")
         with mock.patch("backend_service.helpers.media_input.MAX_INPUT_IMAGE_BYTES", 10):

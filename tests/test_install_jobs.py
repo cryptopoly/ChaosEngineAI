@@ -479,7 +479,8 @@ class PackInstallTests(_Box):
         first = phase == "preflight"
         return {
             "phase": phase, "phaseLabel": self.pack.phases[phase], "phaseIndex": at + 1, "phaseTotal": len(phases),
-            "percent": round(at / len(phases) * 100, 1), "message": "" if first else self.pack.phases[phase], "error": None, "log": log,
+            "percent": round(at / len(phases) * 100, 1), "message": "" if first else self.pack.phases[phase], "error": None,
+            "errorCode": None, "errorDetails": None, "log": log,
             "startedAt": True, "finishedAt": False, "running": True, **self.pack.more, **fields,
         }
 
@@ -553,6 +554,19 @@ class PackInstallTests(_Box):
                 self.checked.set()
                 self.assert_becomes(lambda: {"phase": self._status()["phase"], "startedAt": 1, "finishedAt": self._status()["finishedAt"]},
                                     {"phase": "cancelled", "startedAt": True, "finishedAt": True})
+
+    def test_a_known_cause_is_said_in_a_sentence_and_the_command_stands_in_the_details(self) -> None:
+        """SND-14: without a network the error was only the command and "exited with code 1"."""
+        full = "ERROR: Could not install packages due to an OSError: [Errno 28] No space left on device"
+        for name in PACKS:
+            with self.subTest(name):
+                pack = self._prepare(name)
+                at, log = self._until(1)
+                words = "acemusic setup" if pack.module is music_acemusic_env else " ".join(self.commands[-1][:4]) + " ..."
+                self._go(1, full, code=1)
+                self.assert_becomes(self._status, self._ended(
+                    at, "error", log=[*log, full], error="The disk is full. Free some space and try again.",
+                    errorCode="disk-full", errorDetails=f"`{words}` exited with code 1."))
 
     def test_a_long_output_keeps_its_last_lines(self) -> None:
         for name in PACKS:

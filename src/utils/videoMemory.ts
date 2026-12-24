@@ -441,7 +441,7 @@ function assessVideoGenerationSafetyForBudget(opts: {
     deviceMemoryGb: totalMemoryGb,
     effectiveDevice,
     effectiveDeviceWasInferred,
-    cardMemoryUnknown: cardMemoryUnknown(effectiveDevice, deviceMemoryGb),
+    cardMemoryUnknown: cardMemoryUnknown(effectiveDevice, deviceMemoryGb, opts.fit?.onProcessor),
   };
   const budgetGb = budgetAfterResidentModels(
     effectiveMemoryBudgetGb(totalMemoryGb, effectiveDevice), opts.otherResidentGb,
@@ -617,7 +617,7 @@ function assessVideoGenerationSafetyForBudget(opts: {
           ? i18next.t("videoStudio.safety.reasonDangerOver", {
               ns: "studio",
               ...reasonVars,
-              defaultValue: "The model needs ~{model} GB resident at the standard placement, but {platform} with {total} GB total only has ~{working} GB safely available. The runtime will fall back to sequential CPU offload automatically -- generation will succeed but each step will be a few times slower because submodules swap between CPU and {offloadDevice} memory each pass. For full-speed generation, pick a smaller model (LTX-Video is ~2 GB resident) or a machine with more memory.",
+              defaultValue: "The model needs ~{model} GB resident at the standard placement, but {platform} with {total} GB total only has ~{working} GB safely available. The app then moves parts of the model between CPU and {offloadDevice} memory at each step, which is several times slower and can still run out of memory. Pick a smaller model or a machine with more memory.",
             })
           : i18next.t("videoStudio.safety.reasonDangerNear", {
               ns: "studio",

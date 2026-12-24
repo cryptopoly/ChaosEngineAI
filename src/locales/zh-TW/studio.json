@@ -457,7 +457,7 @@
       "applyTitle": "套用 {label}",
       "useSafer": "使用較安全的設定 ({label})",
       "browseSmaller": "瀏覽較小型的模型",
-      "reasonDangerOver": "模型在標準放置下需要約 {model} GB 常駐,但 {platform} 上總共 {total} GB,只有約 {working} GB 可安全使用。執行環境會自動回退至循序 CPU 卸載 -- 生成會成功,但每步都會慢上數倍,因為子模組會在每次傳遞時於 CPU 與 {offloadDevice} 記憶體之間交換。若要全速生成,請選擇較小型的模型 (LTX-Video 約 2 GB 常駐) 或記憶體較多的機器。",
+      "reasonDangerOver": "模型在標準放置下需要約 {model} GB 常駐,但 {platform} 上總共 {total} GB,只有約 {working} GB 可安全使用。這時應用程式會在每一步把模型的一部分在 CPU 與 {offloadDevice} 記憶體之間來回移動,速度會慢上數倍,而且記憶體仍可能不足。請選擇較小型的模型或記憶體較多的機器。",
       "reasonDangerNear": "模型需要約 {model} GB 常駐,此次執行峰值約 {peak} GB。在 {platform} 上,總共 {total} GB,這已超過高風險閾值 (約 {highRisk} GB),並接近估計的工作集 (約 {working} GB)。執行環境可能啟用 CPU 卸載以容納 -- 若要全速生成,請降低設定或選擇較小型的模型。",
       "reasonCaution": "模型需要約 {model} GB 常駐。在 {platform} 上,總共 {total} GB,這已超過保守的舒適目標 (約 {comfort} GB),但仍低於估計的工作集 (約 {working} GB)。生成應該可以容納;若變得不穩定請降低設定。"
     },
@@ -1337,6 +1337,16 @@
         "unavailable": "這台電腦不支援：{why}",
         "missingInChat": "缺少：{what}。在對話中進行",
         "missing": "缺少：{what}"
+      },
+      "update": {
+        "name": "語音執行階段",
+        "ready": "更新已就緒。只下載有變更的部分，最多約 {gb} GB。",
+        "button": "更新"
+      },
+      "failed": {
+        "offline": "無法連線到下載伺服器。請檢查網路後再試一次。",
+        "diskFull": "磁碟已滿。請釋出一些空間後再試一次。",
+        "noVersion": "所需的某個套件沒有適用於此電腦的版本。"
       },
       "presetBasic": "基本：快速語音，約 {gb} GB",
       "presetFullPartial": "此 GPU 的完整配置：GPU 元件，約 {gb} GB；模型清單載入完成後會提供自然語音模型",
@@ -3156,7 +3166,7 @@
       "beforeAlt": "原始影片的第一幀",
       "afterAlt": "放大後影片的第一幀",
       "loading": "正在載入第一幀…",
-      "playMissing": "應用程式已無法自行播放此影片（之後它重新啟動過）。請使用「開啟結果」或「在資料夾中顯示」。",
+      "playMissing": "應用程式無法自行播放此影片：它已被移動或刪除，或者它所在的資料夾已不再使用。請試試「開啟結果」或「在資料夾中顯示」。",
       "playFailed": "無法載入影片：{error}"
     },
     "deinterlaceUnavailable": "無法去交錯：這台電腦上的影片工具辦不到。",
@@ -3199,6 +3209,30 @@
       "phaseCheck": "正在檢查能否在顯示卡上執行…",
       "sizeTooBig": "高畫質放大器最大只到 {width} × {height}，不提供 4K。請選擇較小的尺寸或快速放大器。",
       "sizeNeedsMore": "用高畫質放大器產生 {width} × {height} 需要 {need} GB 的顯示卡。"
+    },
+    "rows": {
+      "fast": {
+        "label": "快速",
+        "speed": "在較新的 NVIDIA 顯示卡上每秒數十格。",
+        "notes": "擅長消除方塊和雜訊。會抹平細微紋理，雜訊很多的錄影帶可能會閃動。"
+      },
+      "strong": {
+        "label": "快速，更強清理",
+        "speed": "在較新的 NVIDIA 顯示卡上每秒幾格。",
+        "notes": "對高度壓縮的影片清理最強。畫面可能像蠟一樣，細微紋理可能閃爍。"
+      },
+      "mac": {
+        "label": "最佳畫質（較慢，Mac）",
+        "speed": "較慢：每格數秒，4K 更久，所以一小時錄影帶需要數天。請先用一小段試試。",
+        "notes": "快速方式只會抹平的臉孔和紋理，它能重建得很逼真。它會憑空補出細節，因此臉孔或字幕可能出錯，細微紋理也可能閃爍。"
+      }
+    },
+    "again": {
+      "cancelledStart": "已取消。還沒有完成的部分，因此「繼續」會從頭開始。",
+      "interruptedStart": "應用程式關閉時已停止。還沒有完成的部分，因此「繼續」會從頭開始。",
+      "readAgain": "重新讀取",
+      "notFound": "找不到 {name}。請檢查路徑。",
+      "notAVideo": "無法將 {name} 當作影片讀取。"
     },
     "result": {
       "label": "最新放大結果",
@@ -4540,6 +4574,10 @@
     "checkAgain": "重新檢查",
     "both": "{pictures} 和 {clips} 在 {engine} 引擎上執行，該引擎尚未安裝。",
     "bothNoBuild": "{pictures} 和 {clips} 在 {engine} 上執行，而應用程式無法在這台電腦上安裝它。{reason}"
+  },
+  "needsNvidia": {
+    "text": "此模型只能在 NVIDIA 顯示卡上執行，而這台電腦中沒有找到。請選擇其他模型。",
+    "status": "需要 NVIDIA 顯示卡"
   },
   "runErrors": {
     "imageModelFirst": "請先選擇影像模型。",

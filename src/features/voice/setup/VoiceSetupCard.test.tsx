@@ -165,6 +165,43 @@ describe("Voice setup card", () => {
     expect(healthy).not.toContain("Repair Voice setup");
   });
 
+  it("offers the update of its own, with its size, and the model as a second choice (SND-15)", () => {
+    const rt = runtime({
+      platform: "Darwin", lane: "mlx", nvidiaGpu: false, installed: true, vadAvailable: true, ttsModelInstalled: true, updateAvailable: true,
+      problem: { code: "torch-too-new", version: "2.16.0", message: "" },
+      extras: [{ id: "kokoro", label: "Kokoro", installed: true }],
+    });
+    const mac = { ...catalog, models: [{ ...custom, lanes: ["mlx"] as VoiceModelRow["lanes"] }] };
+    const card = (over: Partial<VoicePackJob> = {}) => wrap(<VoiceSetupCard runtime={rt} pack={pack(rt, over)} catalog={mac} onRuntimeChanged={() => {}} />, rt);
+    const html = card();
+    expect(html).toContain("An update is ready. It downloads only what changed, at most about 2.3 GB.");
+    expect(html).toContain('<button type="button" class="primary-button">Update</button>');
+    expect(html).toContain('<button type="button" class="secondary-button">Install what is missing, 4.5 GB</button>');
+    expect(html).toContain("Missing: a voice runtime update");
+    // A failed update is tried again with the same button; while it runs there is none.
+    expect(card({ job: { ...rt.install, phase: "error", error: "x" } })).not.toContain("Repair Voice setup");
+    expect(card({ job: { ...rt.install, phase: "installing", running: true } })).not.toContain(">Update<");
+  });
+
+  it("names the known cause of a failed step, with the command under Details (SND-14)", () => {
+    const rt = runtime();
+    const failed = (errorCode: string | null) => wrap(
+      <VoiceSetupCard
+        runtime={rt}
+        pack={pack(rt, { job: { ...rt.install, phase: "error", error: "In English.", errorCode, errorDetails: "`pip install` exited with code 1." } })}
+        catalog={catalog}
+        onRuntimeChanged={() => {}}
+      />,
+      rt,
+    );
+    const html = failed("offline");
+    expect(html).toContain("<p>No connection to the download server. Check the network and try again.</p>");
+    expect(html).toContain("`pip install` exited with code 1.");
+    expect(failed("disk-full")).toContain("<p>The disk is full. Free some space and try again.</p>");
+    expect(failed("no-version")).toContain("<p>A package that this needs has no version for this computer.</p>");
+    expect(failed("something newer")).toContain("<p>In English.</p>");
+  });
+
   it("shows a failed install as one sentence with the raw text under Details", () => {
     const rt = runtime();
     const html = wrap(

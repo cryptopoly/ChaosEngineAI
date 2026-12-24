@@ -457,7 +457,7 @@
       "applyTitle": "Aplicar {label}",
       "useSafer": "Usar ajustes más seguros ({label})",
       "browseSmaller": "Explorar modelos más pequeños",
-      "reasonDangerOver": "El modelo necesita ~{model} GB residentes con la colocación estándar, pero {platform} con {total} GB totales solo tiene ~{working} GB disponibles con seguridad. El runtime recurrirá automáticamente al CPU offload secuencial -- la generación tendrá éxito pero cada paso será varias veces más lento porque los submódulos se intercambiarán entre la memoria de la CPU y la de {offloadDevice} en cada pasada. Para generación a máxima velocidad, elige un modelo más pequeño (LTX-Video es ~2 GB residentes) o una máquina con más memoria.",
+      "reasonDangerOver": "El modelo necesita ~{model} GB residentes con la colocación estándar, pero {platform} con {total} GB totales solo tiene ~{working} GB disponibles con seguridad. La aplicación mueve entonces partes del modelo entre la memoria de la CPU y la de {offloadDevice} en cada paso, lo que es varias veces más lento y aun así puede agotar la memoria. Elige un modelo más pequeño o una máquina con más memoria.",
       "reasonDangerNear": "El modelo necesita ~{model} GB residentes y esta ejecución alcanza un pico de ~{peak} GB. En {platform} con {total} GB totales, eso está por encima del umbral de alto riesgo (~{highRisk} GB) y cerca del conjunto de trabajo estimado (~{working} GB). El runtime puede activar CPU offload para hacerlo encajar -- reduce los ajustes o elige un modelo más pequeño si quieres generación a máxima velocidad.",
       "reasonCaution": "El modelo necesita ~{model} GB residentes. En {platform} con {total} GB totales, eso está por encima del objetivo de comodidad conservador (~{comfort} GB) pero por debajo del conjunto de trabajo estimado (~{working} GB). La generación debería caber; reduce los ajustes si se vuelve inestable."
     },
@@ -1337,6 +1337,16 @@
         "unavailable": "No disponible en este equipo: {why}",
         "missingInChat": "Falta: {what}. Ocurre en Chat",
         "missing": "Falta: {what}"
+      },
+      "update": {
+        "name": "Entorno de voz",
+        "ready": "Hay una actualización lista. Solo descarga lo que ha cambiado, como máximo unos {gb} GB.",
+        "button": "Actualizar"
+      },
+      "failed": {
+        "offline": "Sin conexión con el servidor de descargas. Comprueba la red e inténtalo de nuevo.",
+        "diskFull": "El disco está lleno. Libera espacio e inténtalo de nuevo.",
+        "noVersion": "Un paquete necesario no tiene versión para este ordenador."
       },
       "presetBasic": "Básico: voces rápidas, unos {gb} GB",
       "presetFullPartial": "Completo para esta GPU: los componentes de GPU, unos {gb} GB; el modelo de voz natural se ofrece cuando carga la lista de modelos",
@@ -3156,7 +3166,7 @@
       "beforeAlt": "Primer fotograma del video original",
       "afterAlt": "Primer fotograma del video escalado",
       "loading": "Cargando el primer fotograma…",
-      "playMissing": "La app ya no puede reproducir esta película por sí misma (se reinició desde entonces). Usa Abrir el resultado o Mostrar en la carpeta.",
+      "playMissing": "La app no puede reproducir este video por sí misma: se movió o se eliminó, o su carpeta ya no es la que está en uso. Prueba Abrir el resultado o Mostrar en la carpeta.",
       "playFailed": "No se pudo cargar la película: {error}"
     },
     "deinterlaceUnavailable": "El desentrelazado no está disponible: las herramientas de video de este equipo no pueden hacerlo.",
@@ -3199,6 +3209,30 @@
       "phaseCheck": "Comprobando que funciona en la tarjeta gráfica…",
       "sizeTooBig": "El escalador de calidad llega como mucho a {width} × {height}; no se ofrece 4K. Elige un tamaño menor o el escalador rápido.",
       "sizeNeedsMore": "{width} × {height} necesita una tarjeta gráfica de {need} GB para el escalador de calidad."
+    },
+    "rows": {
+      "fast": {
+        "label": "Rápido",
+        "speed": "Decenas de fotogramas por segundo en una tarjeta NVIDIA reciente.",
+        "notes": "Bueno contra los bloques y el ruido. Suaviza la textura fina, y una cinta con mucho ruido puede titilar."
+      },
+      "strong": {
+        "label": "Rápido, limpieza más fuerte",
+        "speed": "Unos pocos fotogramas por segundo en una tarjeta NVIDIA reciente.",
+        "notes": "La limpieza más fuerte para video muy comprimido. Puede verse como cera, y la textura fina puede parpadear."
+      },
+      "mac": {
+        "label": "Mejor calidad (lento, Mac)",
+        "speed": "Lento: varios segundos por fotograma, más en 4K, así que una hora de cinta tarda días. Prueba primero con una parte corta.",
+        "notes": "Reconstruye caras y texturas creíbles donde los rápidos solo suavizan. Inventa detalles, así que una cara o un rótulo puede salir mal, y la textura fina puede parpadear."
+      }
+    },
+    "again": {
+      "cancelledStart": "Cancelado. Todavía no había nada terminado, así que Reanudar empieza desde el principio.",
+      "interruptedStart": "Se detuvo al cerrarse la app. Todavía no había nada terminado, así que Reanudar empieza desde el principio.",
+      "readAgain": "Leer de nuevo",
+      "notFound": "No se encontró {name}. Revisa la ruta.",
+      "notAVideo": "No se pudo leer {name} como video."
     },
     "result": {
       "label": "Último escalado",
@@ -4540,6 +4574,10 @@
     "checkAgain": "Comprobar de nuevo",
     "both": "{pictures} y {clips} funcionan con el motor {engine}, que aún no está instalado.",
     "bothNoBuild": "{pictures} y {clips} funcionan con {engine}, que la app no puede instalar en este ordenador. {reason}"
+  },
+  "needsNvidia": {
+    "text": "Este modelo solo funciona con una tarjeta gráfica NVIDIA, y no se encontró ninguna en este ordenador. Elige otro modelo.",
+    "status": "Necesita una tarjeta gráfica NVIDIA"
   },
   "runErrors": {
     "imageModelFirst": "Elige primero un modelo de imagen.",

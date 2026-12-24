@@ -123,7 +123,7 @@ class Ltx2WorkerTests(unittest.TestCase):
         self.assertEqual(second.timings["loadSeconds"], 0.0)
         self.assertEqual(second.timings["encodeSeconds"], 1.5)
         self.assertEqual(second.timings["decodeSeconds"], 0.5)
-        self.assertIn("pipeline kept loaded", second.runtimeNote)
+        self.assertIsNone(second.runtimeNote)  # a clip made as asked carries no note
         self.assertFalse(VIDEO_PROGRESS.snapshot()["active"])
 
     def test_a_crash_falls_back_to_the_cli(self) -> None:
@@ -131,10 +131,11 @@ class Ltx2WorkerTests(unittest.TestCase):
             output.write_bytes(b"cli")
             self_._cli_timings = {"totalSeconds": 1.0, "warm": False}
 
-        with mock.patch.object(ltx2.Ltx2MlxVideoEngine, "_run", autospec=True, side_effect=cli):
+        with mock.patch.object(ltx2.Ltx2MlxVideoEngine, "_run", autospec=True, side_effect=cli), \
+                self.assertLogs(ltx2.logger, "WARNING") as logged:
             video = ltx2.Ltx2MlxVideoEngine().generate(_config("crash"))
         self.assertEqual(video.bytes, b"cli")
-        self.assertIn("warm worker failed", video.runtimeNote)
+        self.assertIn("warm worker failed", logged.output[0])
         self.assertEqual(video.timings, {"totalSeconds": 1.0, "warm": False})
 
     def test_cancel_stops_an_engine_without_a_step_hook(self) -> None:

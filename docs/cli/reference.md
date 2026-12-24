@@ -609,6 +609,7 @@ Voice setup, speech, cloned voices, transcripts and the Voice Library
 | GET | `/api/voice/library` | List Library |
 | POST | `/api/voice/library/delete` | Delete Library Items |
 | POST | `/api/voice/library/speech` | Save Speech |
+| POST | `/api/voice/library/transcript` | Save Transcript |
 | DELETE | `/api/voice/library/{item_id}` | Delete Library Item |
 | GET | `/api/voice/library/{item_id}` | Get Library Item |
 | POST | `/api/voice/library/{item_id}` | Update Library Item |
@@ -624,6 +625,7 @@ Voice setup, speech, cloned voices, transcripts and the Voice Library
 | POST | `/api/voice/stt/delete` | Delete Dictation Model |
 | POST | `/api/voice/synthesize` | Synthesize |
 | POST | `/api/voice/transcribe` | Transcribe |
+| POST | `/api/voice/transcribe/cancel` | Transcribe Cancel |
 | POST | `/api/voice/uninstall` | Remove Voice Runtime |
 | POST | `/api/voice/vad` | Voice Activity |
 | GET | `/api/voice/voices` | List Voices |

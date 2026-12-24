@@ -3,8 +3,7 @@
 Seven helpers lifted out of ``video_runtime/__init__.py``:
 
 * ``finalize_config`` — apply per-model defaults + frame alignment +
-  scheduler resolution + Phase E2 CFG
-  decay note. Returns a frozen config + per-run notes.
+  scheduler resolution. Returns a frozen config + what was changed.
 * ``swap_scheduler`` — replace the pipeline's scheduler class with the
   one named in ``_SCHEDULER_CLASSES``.
 * ``build_pipeline_kwargs`` — build the dict of kwargs the diffusers
@@ -29,6 +28,7 @@ of the v0.8.0 Phase 1c-14 refactor.
 from __future__ import annotations
 
 import importlib
+import logging
 import os
 import tempfile
 from dataclasses import replace
@@ -48,6 +48,8 @@ from backend_service.video_runtime.repos import (
 )
 from backend_service.video_runtime.types import VideoGenerationConfig
 
+_LOG = logging.getLogger(__name__)
+
 
 def finalize_config(
     config: VideoGenerationConfig,
@@ -56,8 +58,9 @@ def finalize_config(
 
     Centralised so VIDEO_PROGRESS, the cache strategy hook, and the
     pipeline invocation all see the same resolved values. Returns a
-    new (frozen) config + a list of human-readable notes the caller
-    publishes to the run log.
+    new (frozen) config + the notes saved with the clip: only what was
+    changed from what was asked for. What the engine always does goes to
+    the log.
     """
     notes: list[str] = []
     steps, guidance = int(config.steps), float(config.guidance)
@@ -77,28 +80,22 @@ def finalize_config(
         )
         scheduler = None
 
-    # LTX-Video: surface the auto-tuned decode params + frame_rate
-    # conditioning so the user sees why output quality matches the
-    # Lightricks reference even though we didn't expose new sliders.
     if config.repo == "Lightricks/LTX-Video":
-        notes.append(
-            f"LTX-Video auto-tuned to Lightricks reference defaults: "
-            f"frame_rate={int(config.fps)} (model conditioning), "
-            f"decode_timestep=0.05, decode_noise_scale=0.025, "
-            f"guidance_rescale=0.7."
+        _LOG.info(
+            "video.finalize: LTX-Video auto-tuned to Lightricks reference defaults: "
+            "frame_rate=%d (model conditioning), decode_timestep=0.05, "
+            "decode_noise_scale=0.025, guidance_rescale=0.7.",
+            int(config.fps),
         )
 
-    # Phase E2 — CFG decay note. Only surfaces when decay actually
-    # has somewhere to ramp (initial CFG > 1.5 — the floor that
-    # keeps classifier-free guidance enabled throughout the loop).
+    # Phase E2 — only when the decay has somewhere to ramp (initial CFG > 1.5, the
+    # floor that keeps classifier-free guidance enabled throughout the loop).
     _CFG_DECAY_FLOOR = 1.5
     if config.cfgDecay and guidance > _CFG_DECAY_FLOOR and steps > 1:
-        notes.append(
-            f"CFG decay enabled: linearly ramping guidance_scale from "
-            f"{guidance:.2f} (step 0) to {_CFG_DECAY_FLOOR} (final step) — "
-            f"flow-match video models oversaturate when CFG stays high "
-            f"throughout sampling. Floor stays above 1.0 so classifier-"
-            f"free guidance keeps running 2-batch end-to-end."
+        _LOG.info(
+            "video.finalize: CFG decay enabled: guidance_scale falls from %.2f (step 0) to %s (final step).",
+            guidance,
+            _CFG_DECAY_FLOOR,
         )
 
     return (

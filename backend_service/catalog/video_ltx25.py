@@ -96,6 +96,7 @@ LTX25_NVIDIA_FAMILY: dict[str, Any] = {
             "name": "LTX-2.5 · distilled 4-bit on load (diffusers)",
             "styleTags": ["general", "fast", "motion", "audio", "quantized"],
             "loadQuantization": "nf4",
+            "needsNvidia": True,
             # Measured 2026-11-13 on a 24 GB NVIDIA card, 64 GB system memory, model CPU offload: 768x512, 97 frames,
             # 8 steps: GPU peak 20.1 GB with the desktop's 0.7 GB (512x320, 25 frames: 18.8 GB).
             "runtimeFootprintCudaGb": 19.5,

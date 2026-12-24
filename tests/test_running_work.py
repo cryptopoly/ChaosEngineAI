@@ -51,7 +51,7 @@ STARTS = {
         storyboard.render_adapter:RenderManager.start storyboard.spoken:start
         image_runtime.mflux_engine:MfluxImageEngine._run ltx2_mlx_runtime:Ltx2MlxVideoEngine._run mlx_video_runtime:MlxVideoEngine._launch
         sdcpp_image_runtime:SdCppImageEngine._run_subprocess sdcpp_video_runtime:SdCppVideoEngine._run_subprocess
-        video_upscale.jobs:UpscaleJobs.start video_upscale.pipeline:process_segment video_upscale.quality_worker:process_segment
+        video_upscale.jobs:UpscaleJobs._launch video_upscale.pipeline:process_segment video_upscale.quality_worker:process_segment
         inference.conversion_job:run_converter inference.conversion_job:run_quality_probe inference.conversion_progress:run_watched
         state.downloads:_start_reserved state._helpers:_spawn_snapshot_download voice_clone:start_download voice_kokoro_onnx:start_download
         music_weight_copy:start helpers.model_move:start

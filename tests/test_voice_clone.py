@@ -418,6 +418,9 @@ class RouteTests(unittest.TestCase):
         heard = {"text": "Hello, this is my voice sample.", "durationS": 6.0}
         recording = {"sample": ("sample.wav", make_wav(), "audio/wav")}
         upload = {"sample": ("interview.mp3", b"ID3-fake-mp3", "audio/mpeg")}
+        stt = mock.patch.object(voice_clone, "sample_stt_model", return_value="an/installed-model")
+        stt.start()
+        self.addCleanup(stt.stop)
         with mock.patch.object(voice_runtime, "transcribe_file", return_value=heard) as transcribe:
             no_tick = self.client.post("/api/voice/clone/voices", files=recording, data={**fields, "permissionConfirmed": "false"})
             bad_basis = self.client.post("/api/voice/clone/voices", files=recording, data={**fields, "basis": "star"})

@@ -219,6 +219,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - Closing the window or quitting asks first while a reply, render or download is running; a second press closes.
 - **Studio Projects, lip sync**: in a film where a shot has a sung vocal, Automatic takes a clip model that can lip-sync, for all of its clips. When none is ready, the film says so before any picture is made, with the model to get, or makes the clips without lip sync.
 - **Studio Projects**: a picture or clip that failed says why in plain words, with a button that helps and the technical details folded away.
+- **Voice**: an update of the voice add-on has its own row, size and button, and a failed install names the cause: no network, no room, or no version for this computer.
 
 ### Removed
 
@@ -309,6 +310,9 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Documents in chat**: "Summarise the attached document" sent the model nothing of the document. A scan or an empty file is now refused with the reason when it is attached.
 - The app no longer restarts for an update in the middle of work, and a start that failed has Try again, Copy details and Show log file.
 - **Studio Projects**: a click on a shot during a run is no longer lost, the time for sung clips counts every take, and Do the rest stops when the shots move away from the film's length.
+- **Voice**: Cancel ends the speech or transcript it belongs to and no other, one seed holds for a whole text, and a finished transcript or cloned speech that the Library could not take is kept and can be saved again.
+- **Video**: finished clips and lip-sync takes are kept when a later one fails or the folder takes no file, and a clip that cannot work here (an NVIDIA-only model without the card) is refused before anything is loaded, with the reason.
+- **Upscale**: an upscaled film never takes another one's place, finished ones are still listed after a restart, and Resume goes on when the file is back.
 
 ### Known limits
 

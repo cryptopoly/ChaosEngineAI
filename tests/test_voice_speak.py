@@ -348,6 +348,25 @@ class RenderTests(unittest.TestCase):
         self.assertEqual((out.chunks, out.seconds), (3, 1.5))
         self.assertAlmostEqual(out.duration_s, 0.2 * 3 + 0.15 * 2, places=2)
 
+    def test_one_seed_holds_for_every_sentence_and_comes_back(self) -> None:
+        """SND-06: a designed voice drew a new random seed, and so maybe a new speaker, for each sentence."""
+        worker = mock.Mock()
+        worker.request.return_value = {"wavB64": base64.b64encode(tone_wav(0.1)).decode(), "seconds": 0.5}
+        plan = voice_speak.Plan("design", "design", "k", "Name", "mlx-audio", "/snap", {"mode": "design"})
+        with mock.patch("backend_service.voice_client.speech_worker_for", return_value=worker), \
+             mock.patch.object(voice_speak, "build_plan", return_value=plan):
+            drawn = [voice_speak.speak("One. Two.\n\nThree.", "design", origin="ui")["seed"] for _ in range(2)]
+            given = voice_speak.speak("One.", "design", origin="ui", seed=0)["seed"]
+        used = [call.kwargs["seed"] for call in worker.request.call_args_list]
+        self.assertEqual(used, [drawn[0]] * 3 + [drawn[1]] * 3 + [0])
+        self.assertNotEqual(*drawn)
+        self.assertTrue(all(0 <= seed <= 2**31 - 1 for seed in drawn))
+        self.assertEqual(given, 0)
+
+    def test_the_quick_voices_have_no_seed(self) -> None:
+        with mock.patch.object(voice_runtime, "synthesize", return_value=(tone_wav(0.1), 0.1)):
+            self.assertIsNone(voice_speak.speak("Hello.", "af_heart", origin="ui", seed=5)["seed"])
+
     def test_a_pause_marker_becomes_silence_not_words(self) -> None:
         # B0141: [pause] in text sent straight to the route (an agent, the API) is a 1.2 s silence, as on the screen.
         sentences, gaps, notes = voice_speak.prepare_with_pauses("[pause] One. Two. [PAUSE] Three. [pause]")
@@ -585,6 +604,11 @@ class RouteTests(unittest.TestCase):
         self.assertEqual((second.kwargs["style"], second.kwargs["speed"], second.kwargs["pitch"], second.kwargs["seed"],
                           second.kwargs["model"]), ("Calm", 1.2, -3.0, 5, "qwen3-tts-custom-1.7b"))
         self.assertEqual(second.kwargs["origin"], "ui")
+
+    def test_a_text_without_words_is_named_as_that(self) -> None:
+        answer = self.client.post("/api/voice/speak", json={"text": "???"})
+        self.assertEqual((answer.status_code, answer.json()["code"], answer.json()["action"]), (400, "nothing_to_speak", "none"))
+        self.assertEqual(answer.json()["message"], "There is nothing to speak in this text.")
 
     def test_clone_ids_never_skip_the_clone_check(self) -> None:
         from backend_service import voice_clone_safety as safety

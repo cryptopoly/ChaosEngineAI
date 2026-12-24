@@ -9,18 +9,21 @@ from __future__ import annotations
 import base64
 import json
 import tempfile
+from contextlib import suppress
 from pathlib import Path
 from typing import Any, Iterator
 
 from fastapi import APIRouter, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, Response, StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
+from backend_service.models import RunCancelRequest, RunId
 from backend_service.progress import GenerationCancelled
 
 router = APIRouter()
 
 MAX_UPLOAD_BYTES = 500 * 1024 * 1024
+MAX_TRANSCRIPT_BYTES = 64 * 1024 * 1024  # with the time of every word, a day of speech is about 20 MB
 _ALLOWED_SUFFIXES = {
     ".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg", ".oga", ".opus", ".webm",
     ".mp4", ".mov", ".mkv", ".m4v", ".aiff", ".aif", ".caf",
@@ -64,6 +67,12 @@ class SpeakRequest(BaseModel):
     expression: float = Field(default=0.5, ge=0.0, le=1.0)
     # Chatterbox V3: how closely the voice sample is followed (lower for fast speakers, 0 across languages).
     guidance: float = Field(default=0.5, ge=0.0, le=1.0)
+    # The page's own random id for this run: Cancel with it stops this run and no other.
+    runId: RunId | None = None
+
+
+class TranscriptCancelRequest(BaseModel):
+    runId: RunId
 
 
 class SettingsRequest(BaseModel):
@@ -99,15 +108,15 @@ class InstallRequest(BaseModel):
 class WordModel(BaseModel):
     start: float
     end: float
-    text: str = Field(max_length=200)
+    text: str = Field(max_length=20_000)  # a whole sentence, or more, in a script without spaces
 
 
 class SegmentModel(BaseModel):
     start: float
     end: float
-    text: str = Field(max_length=20_000)
+    text: str = Field(max_length=2_000_000)
     speaker: int | None = Field(default=None, ge=0, le=99)
-    words: list[WordModel] | None = Field(default=None, max_length=5_000)
+    words: list[WordModel] | None = Field(default=None, max_length=500_000)
 
 
 class LibraryUpdateRequest(BaseModel):
@@ -116,6 +125,18 @@ class LibraryUpdateRequest(BaseModel):
     segments: list[SegmentModel] | None = Field(default=None, max_length=50_000)
     # Speaker number (as text) -> name.
     speakers: dict[str, str] | None = Field(default=None, max_length=100)
+
+
+class TranscriptSaveRequest(BaseModel):
+    """A finished transcript as ``/api/voice/transcribe`` answered it (what it says besides is left out)."""
+
+    text: str = Field(max_length=2_000_000)
+    segments: list[SegmentModel] = Field(default_factory=list, max_length=50_000)
+    speakers: dict[str, str] = Field(default_factory=dict, max_length=100)
+    language: str | None = Field(default=None, max_length=16)
+    durationS: float | None = Field(default=None, ge=0)
+    model: str | None = Field(default=None, max_length=256)
+    task: str | None = Field(default=None, pattern=r"^(transcribe|translate)$")
 
 
 class LibraryDeleteRequest(BaseModel):
@@ -258,7 +279,14 @@ def transcribe(
     speakerCount: int = Form(default=0, ge=0, le=20),
     # Keep the file and the transcript in the Library.
     save: bool = Form(default=False),
+    # The page's own random id for this run, for ``/api/voice/transcribe/cancel``.
+    runId: str | None = Form(default=None, min_length=1, max_length=64),
 ) -> dict[str, Any]:
+    """Transcribe a file. A run cancelled by its ``runId``, waiting or running, answers 499 and is not saved.
+
+    With ``save`` the answer has ``saved``. When the Library cannot be written the transcript comes back all the same,
+    with ``saved`` false and the reason in ``saveError`` (``code``, ``message``, ``action``, ``extra``, ``detail``);
+    ``/api/voice/library/transcript`` saves it later."""
     from backend_service.voice_runtime import transcribe_file  # noqa: PLC0415
 
     tmp_path, suffix = _receive_upload(audio)
@@ -266,7 +294,7 @@ def transcribe(
         from backend_service.helpers.job_queue import HEAVY_JOBS  # noqa: PLC0415
 
         try:
-            with HEAVY_JOBS.slot("voice", "ui", "transcript"):
+            with HEAVY_JOBS.slot("voice", "ui", "transcript", run_id=runId) as job:
                 result = transcribe_file(
                     tmp_path,
                     model,
@@ -276,24 +304,57 @@ def transcribe(
                     speakers=speakers,
                     speaker_count=speakerCount,
                 )
+            _not_cancelled(job)
         except HTTPException:
             raise
+        except GenerationCancelled as exc:
+            raise HTTPException(status_code=499, detail="Transcription was cancelled.") from exc
         except Exception as exc:  # noqa: BLE001 - mapped to 400 / 503
             raise _worker_error(exc) from exc
         if save:
-            from backend_service import voice_library  # noqa: PLC0415
+            from backend_service.voice_errors import save_error  # noqa: PLC0415
 
-            title = Path(audio.filename or "").stem or None
-            item = voice_library.create(
-                "transcript",
-                {**result, "title": title, "source": audio.filename or None},
-                audio_file=tmp_path,
-                audio_ext=suffix,
-            )
-            result["libraryId"] = item["id"]
+            try:
+                result["libraryId"] = _save_transcript(result, audio.filename, tmp_path, suffix)["id"]
+                result["saved"] = True
+            except OSError as exc:
+                result.update(saved=False, saveError=save_error(exc))
         return result
     finally:
         tmp_path.unlink(missing_ok=True)
+
+
+def _save_transcript(result: dict[str, Any], filename: str | None, audio: Path | None, suffix: str | None) -> dict[str, Any]:
+    from backend_service import voice_library  # noqa: PLC0415
+
+    fields = {**result, "title": Path(filename or "").stem or None, "source": filename or None}
+    return voice_library.create("transcript", fields, audio_file=audio, audio_ext=suffix)
+
+
+@router.post("/api/voice/transcribe/cancel")
+def transcribe_cancel(request: Request, body: TranscriptCancelRequest) -> dict[str, Any]:
+    """Stop the transcript with this ``runId``: one that waits is dropped, one that runs ends at once and frees the
+    engine. Nothing of it is saved and no other job is touched. Returns ``{cancelled}``, false when it was over."""
+    return {"cancelled": _cancel_run(body.runId)}
+
+
+def _cancel_run(run_id: str) -> bool:
+    """Stop this window's run of speech or transcription, wherever it stands, and nothing else."""
+    from backend_service import voice_client  # noqa: PLC0415
+    from backend_service.helpers.job_queue import HEAVY_JOBS  # noqa: PLC0415
+
+    def stop_running() -> bool:
+        voice_client.interrupt_run(run_id)
+        return True
+
+    return HEAVY_JOBS.cancel_studio("voice", stop_running, run_id)
+
+
+def _not_cancelled(job: Any) -> None:
+    """Raise when Cancel reached ``job`` too late for its engine. Asked once the job gave its turn back: from then on
+    Cancel answers that there was nothing to stop, so what it says and what is kept agree."""
+    if job.run_id is not None and job.stop_asked:
+        raise GenerationCancelled("Cancelled.")
 
 
 def _receive_upload(audio: UploadFile) -> tuple[Path, str]:
@@ -304,13 +365,22 @@ def _receive_upload(audio: UploadFile) -> tuple[Path, str]:
     with tempfile.NamedTemporaryFile(prefix="chaosengine-stt-", suffix=suffix, delete=False) as tmp:
         tmp_path = Path(tmp.name)
         written = 0
-        while chunk := audio.file.read(1024 * 1024):
-            written += len(chunk)
-            if written > MAX_UPLOAD_BYTES:
+        try:
+            while chunk := audio.file.read(1024 * 1024):
+                written += len(chunk)
+                if written > MAX_UPLOAD_BYTES:
+                    raise HTTPException(status_code=413, detail="The file is larger than 500 MB.")
+                tmp.write(chunk)
+            tmp.flush()
+        except (HTTPException, OSError) as exc:
+            with suppress(OSError):  # what could not be written fails once more
                 tmp.close()
-                tmp_path.unlink(missing_ok=True)
-                raise HTTPException(status_code=413, detail="The file is larger than 500 MB.")
-            tmp.write(chunk)
+            tmp_path.unlink(missing_ok=True)
+            if isinstance(exc, HTTPException):
+                raise
+            from backend_service.voice_errors import not_saved  # noqa: PLC0415
+
+            raise not_saved(exc) from exc  # a full disk
     if written == 0:
         tmp_path.unlink(missing_ok=True)
         raise HTTPException(status_code=400, detail="Audio file is empty.")
@@ -352,24 +422,33 @@ def synthesize(request: Request, body: SynthesizeRequest) -> Response:
 
 @router.get("/api/voice/speak/queue")
 def speak_queue(request: Request) -> dict[str, Any]:
-    """Whether the Speak screen's request waits behind another heavy job (a video render, an image, music), and
-    which: ``{waiting, position, agentAhead, runningKind}``. Speech shares the one heavy-job slot, so without this
-    the screen showed a still progress bar for the whole render."""
+    """Whether a speech or transcript of a page waits behind another heavy job (a video render, an image, music), and
+    which: ``{waiting, position, agentAhead, runId, runningKind, runningRunId}``. Speech shares the one heavy-job slot,
+    so without this the screen showed a still progress bar for the whole render.
+
+    The answer is one for all windows. ``runningRunId`` is the ``runId`` of the speech or transcript that is being made
+    and ``runId`` that of the first one that waits (None for a run without one): a page whose request is out and whose
+    id is not ``runningRunId`` waits."""
     from backend_service.helpers.job_queue import HEAVY_JOBS  # noqa: PLC0415
 
-    state = HEAVY_JOBS.queue_state("voice")
+    state = HEAVY_JOBS.run_state("voice")
     running = HEAVY_JOBS.snapshot().get("running") or {}
-    return {**state, "runningKind": running.get("kind") if state["waiting"] else None}
+    return {**state["queue"], "runningKind": running.get("kind") if state["queue"]["waiting"] else None,
+            "runningRunId": state["runId"]}
 
 
 @router.post("/api/voice/speak/cancel")
-def speak_cancel(request: Request) -> dict[str, Any]:
-    """The Speak screen's Cancel: stop the screen's own running speech job and drop its waiting ones.
+def speak_cancel(request: Request, body: RunCancelRequest | None = None) -> dict[str, Any]:
+    """The Speak screen's Cancel: with a ``runId`` that run only, whether it waits or runs; without one the screen's
+    own running job, or when there is none its waiting ones.
 
     An agent's job is left alone. Returns ``{cancelled}``: whether anything was stopped or dropped.
     """
     from backend_service import voice_speak  # noqa: PLC0415
     from backend_service.helpers.job_queue import HEAVY_JOBS  # noqa: PLC0415
+
+    if body is not None and body.runId is not None:
+        return {"cancelled": _cancel_run(body.runId)}
 
     def stop_running() -> bool:
         # Only while a screen job runs: the worker is shared with transcription and chat voice.
@@ -383,9 +462,12 @@ def speak(request: Request, body: SpeakRequest) -> dict[str, Any]:
     """Speak with any voice. The backend picks the model from the voice.
 
     Returns ``{audio (base64 WAV), durationS, seconds, chunks, voice, kind, model, modelName, clonedVoice,
-    libraryId, notes}``. A cloned voice is checked like ``/api/voice/clone/speak`` (permission record, agent
-    switch, ``permissionConfirmed`` from agents), tagged, watermarked and saved to the Library
-    (``libraryId``); other voices are not saved here.
+    libraryId, notes, seed}``. ``seed`` is the one all its sentences were made with, drawn when the request has none
+    (null for the quick voices, which have no seed). A cloned voice is checked like ``/api/voice/clone/speak``
+    (permission record, agent switch, ``permissionConfirmed`` from agents), tagged, watermarked and saved to the
+    Library (``libraryId``, ``saved``); other voices are not saved here. When the Library cannot take it, the speech
+    comes back with ``saved`` false and ``saveError``, as a transcript does; ``/api/voice/library/speech`` saves it
+    later.
     """
     from backend_service import voice_speak  # noqa: PLC0415
     from backend_service import voice_clone_safety as safety  # noqa: PLC0415
@@ -399,12 +481,13 @@ def speak(request: Request, body: SpeakRequest) -> dict[str, Any]:
             safety.audit("refused", origin=origin, path=str(request.url.path))
             raise http_error(403, safety.REFUSED_MESSAGE)
     try:
-        with HEAVY_JOBS.slot("voice", "ui" if origin == "ui" else "agent", "speech"):
+        with HEAVY_JOBS.slot("voice", "ui" if origin == "ui" else "agent", "speech", run_id=body.runId) as job:
             result = voice_speak.speak(
                 body.text, body.voice, style=body.style, speed=body.speed, pitch=body.pitch, seed=body.seed,
                 model=body.model, origin=origin, permission_confirmed=body.permissionConfirmed,
                 language=body.language, expression=body.expression, guidance=body.guidance,
             )
+        _not_cancelled(job)
     except GenerationCancelled as exc:
         raise HTTPException(status_code=499, detail="Speech was cancelled.") from exc
     except LookupError as exc:
@@ -548,6 +631,7 @@ def save_speech(
     from backend_service import voice_library  # noqa: PLC0415
 
     from backend_service.voice_clone_safety import read_wav_tag  # noqa: PLC0415
+    from backend_service.voice_errors import not_saved  # noqa: PLC0415
 
     tmp_path, suffix = _receive_upload(audio)
     try:
@@ -562,8 +646,42 @@ def save_speech(
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except OSError as exc:
+        raise not_saved(exc) from exc
     finally:
         tmp_path.unlink(missing_ok=True)
+
+
+@router.post("/api/voice/library/transcript")
+def save_transcript(
+    request: Request,
+    # A JSON file: a transcript with the time of every word is larger than a form field may be.
+    transcript: UploadFile,
+    # The recording or file it was made from; left out, the transcript is saved without sound.
+    audio: UploadFile | None = None,
+    # The file's name, when the file itself is not sent.
+    source: str = Form(default="", max_length=300),
+) -> dict[str, Any]:
+    """Save a transcript that is already made (``saved: false`` from ``/api/voice/transcribe``); returns the item. 507
+    when the Library still cannot be written."""
+    from backend_service.voice_errors import not_saved  # noqa: PLC0415
+
+    raw = transcript.file.read(MAX_TRANSCRIPT_BYTES + 1)
+    if len(raw) > MAX_TRANSCRIPT_BYTES:
+        raise HTTPException(status_code=413, detail="The transcript is too large to save.")
+    try:
+        made = TranscriptSaveRequest.model_validate_json(raw)
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail="This is not a transcript this app made.") from exc
+    tmp_path, suffix = _receive_upload(audio) if audio is not None else (None, None)
+    try:
+        return _save_transcript(made.model_dump(exclude_none=True), (audio.filename if audio is not None else "") or source,
+                                tmp_path, suffix)
+    except OSError as exc:
+        raise not_saved(exc) from exc
+    finally:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
 
 
 @router.post("/api/voice/library/delete")
@@ -595,7 +713,12 @@ def update_library_item(request: Request, item_id: str, body: LibraryUpdateReque
         patch["speakers"] = {
             str(k)[:3]: " ".join(str(v).split())[:60] for k, v in patch["speakers"].items() if str(k).isdigit()
         }
-    item = voice_library.update(_library_id(item_id), patch)
+    from backend_service.voice_errors import not_saved  # noqa: PLC0415
+
+    try:
+        item = voice_library.update(_library_id(item_id), patch)
+    except OSError as exc:
+        raise not_saved(exc) from exc
     if item is None:
         raise HTTPException(status_code=404, detail="Item not found.")
     return item

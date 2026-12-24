@@ -64,7 +64,7 @@ class ReleaseForMediaTests(unittest.TestCase):
         from backend_service.video_runtime import VideoRuntimeManager
 
         video = VideoRuntimeManager()
-        video._engine = mock.Mock()  # noqa: SLF001
+        video._engine = mock.MagicMock()  # noqa: SLF001
         video._engine.probe.return_value.realGenerationAvailable = True  # noqa: SLF001
         image = ImageRuntimeManager()
         image._diffusers = mock.Mock()  # noqa: SLF001

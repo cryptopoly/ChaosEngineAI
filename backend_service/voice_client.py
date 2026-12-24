@@ -28,6 +28,8 @@ from pathlib import Path
 from typing import Any
 
 from backend_service import voice_env, voice_ref_copies
+from backend_service.helpers.job_queue import HEAVY_JOBS
+from backend_service.progress import GenerationCancelled
 
 _WORKER_SCRIPT = Path(__file__).with_name("voice_worker.py")
 _READY_TIMEOUT_S = 120.0
@@ -60,12 +62,27 @@ class VoiceWorkerError(RuntimeError):
     """The worker failed a request or could not start."""
 
 
+def _cancelled(job: Any) -> bool:
+    """Whether Cancel named the run of this heavy job. Jobs without a ``runId`` (agents, films) stop as they always did."""
+    return job is not None and job.run_id is not None and job.stop_asked
+
+
+def check_cancelled() -> None:
+    """Raise ``GenerationCancelled`` once Cancel named the run that this thread is making."""
+    if _cancelled(HEAVY_JOBS.held()):
+        raise GenerationCancelled("Cancelled.")
+
+
 class VoiceWorker:
     def __init__(self, log_name: str = "worker.log", env_extra: dict[str, str] | None = None) -> None:
         self._env_extra = env_extra or {}
         self._process: subprocess.Popen[str] | None = None
         self._lines: queue.Queue[dict[str, Any] | None] = queue.Queue()
         self._lock = threading.Lock()
+        # The heavy job whose request is being answered; None for one outside the queue (read-aloud, a call).
+        self._job: Any = None
+        self._interrupted = False  # ended by ``interrupt``; the system may take a moment to report it as gone
+        self._interrupt_lock = threading.Lock()
         self._ids = itertools.count(1)
         self._last_used = 0.0
         self.idle_minutes = 10.0
@@ -103,19 +120,20 @@ class VoiceWorker:
             cwd=str(voice_env.VOICE_DATA_DIR),
         )
         log.close()
-        threading.Thread(target=self._read, args=(self._process,), daemon=True).start()
+        threading.Thread(target=self._read, args=(self._process, self._lines), daemon=True).start()
         ready = self._next_line(_READY_TIMEOUT_S)
         if not ready or not ready.get("ready"):
             self._kill()
             raise VoiceWorkerError(f"The voice worker did not start. See {self._log_path}.")
 
-    def _read(self, process: subprocess.Popen[str]) -> None:
+    @staticmethod
+    def _read(process: subprocess.Popen[str], lines: queue.Queue[dict[str, Any] | None]) -> None:
         for raw in process.stdout or []:
             try:
-                self._lines.put(json.loads(raw))
+                lines.put(json.loads(raw))
             except ValueError:
                 continue
-        self._lines.put(_CLOSED)  # stdout closed: the worker exited
+        lines.put(_CLOSED)  # stdout closed: the worker exited. Its own queue: the next worker has another
 
     def _next_line(self, timeout: float) -> dict[str, Any] | None:
         try:
@@ -124,7 +142,8 @@ class VoiceWorker:
             return None
 
     def _kill(self) -> None:
-        process, self._process = self._process, None
+        with self._interrupt_lock:
+            process, self._process, self._interrupted = self._process, None, False
         self.loaded = {}
         if process is None:
             return
@@ -168,17 +187,29 @@ class VoiceWorker:
         finally:
             self._lock.release()
 
-    def interrupt(self) -> None:
-        """End a running request now. ``stop`` waits for the request lock; this does not.
+    def interrupt(self, run_id: str | None = None) -> None:
+        """End a running request now, or with ``run_id`` only a request of that run. ``stop`` waits for the request lock;
+        this does not.
 
         The reader sees the worker exit, so the waiting ``request`` raises and cleans up; the next request starts a fresh worker.
         """
-        process = self._process
-        if process is not None and process.poll() is None:
+        with self._interrupt_lock:  # the request that is answered cannot change between the look and the stop
+            if run_id is not None and (self._job is None or self._job.run_id != run_id):
+                return
+            process = self._process
+            if process is None or process.poll() is not None:
+                return
+            self._interrupted = True
+            if voice_env.lane() == "portable":
+                _end_children(process.pid)  # Orpheus's llama-server: a worker ended like this cannot stop it itself
             try:
                 process.terminate()
             except OSError:
                 pass
+
+    def _answers(self, job: Any) -> None:
+        with self._interrupt_lock:
+            self._job = job
 
     def _idle_watch(self) -> None:
         while True:
@@ -195,39 +226,55 @@ class VoiceWorker:
     # -- requests ------------------------------------------------------
 
     def request(self, cmd: str, timeout: float = 300.0, **payload: Any) -> dict[str, Any]:
+        """The worker's reply. Raises ``GenerationCancelled`` when Cancel named the run this is asked for."""
+        job = HEAVY_JOBS.held()
         with self._lock:
-            if self._process is None or self._process.poll() is not None:
-                self._start()
-            assert self._process is not None and self._process.stdin is not None
-            request_id = next(self._ids)
-            self._last_used = time.monotonic()
+            self._answers(job)  # before the first look at the cancel: from here on ``interrupt`` finds this request
             try:
-                self._process.stdin.write(json.dumps({"id": request_id, "cmd": cmd, **payload}) + "\n")
-                self._process.stdin.flush()
-            except OSError as exc:
+                return self._ask(cmd, timeout, payload)
+            except VoiceWorkerError:
+                check_cancelled()
+                raise
+            finally:
+                self._answers(None)
+
+    def _ask(self, cmd: str, timeout: float, payload: dict[str, Any]) -> dict[str, Any]:
+        check_cancelled()
+        if self._interrupted:
+            self._kill()
+        if self._process is None or self._process.poll() is not None:
+            self._start()
+            check_cancelled()  # while it started
+        assert self._process is not None and self._process.stdin is not None
+        request_id = next(self._ids)
+        self._last_used = time.monotonic()
+        try:
+            self._process.stdin.write(json.dumps({"id": request_id, "cmd": cmd, **payload}) + "\n")
+            self._process.stdin.flush()
+        except OSError as exc:
+            self._kill()
+            raise VoiceWorkerError(f"The voice worker stopped: {exc}") from exc
+        deadline = time.monotonic() + timeout
+        while True:
+            reply = self._next_line(max(0.0, deadline - time.monotonic()))
+            if reply is None or reply is _CLOSED:
+                exited = reply is _CLOSED or self._process is None or self._process.poll() is not None
                 self._kill()
-                raise VoiceWorkerError(f"The voice worker stopped: {exc}") from exc
-            deadline = time.monotonic() + timeout
-            while True:
-                reply = self._next_line(max(0.0, deadline - time.monotonic()))
-                if reply is None or reply is _CLOSED:
-                    exited = reply is _CLOSED or self._process is None or self._process.poll() is not None
-                    self._kill()
-                    if exited:
-                        raise VoiceWorkerError(f"The voice worker exited. See {self._log_path}.")
-                    raise VoiceWorkerError(f"The voice worker did not answer within {int(timeout)} s.")
-                if reply.get("id") != request_id:
-                    continue  # a late reply to a request that timed out
-                self._last_used = time.monotonic()
-                if not reply.get("ok"):
-                    raise VoiceWorkerError(str(reply.get("error") or "Voice request failed."))
-                lane = {"transcribe": "stt", "synthesize": "tts"}.get(cmd)
-                if lane and payload.get("source"):
-                    self.loaded[lane] = str(payload["source"])
-                elif cmd == "unload":
-                    what = payload.get("what") or "all"
-                    self.loaded = {} if what == "all" else {k: v for k, v in self.loaded.items() if k != what}
-                return reply
+                if exited:
+                    raise VoiceWorkerError(f"The voice worker exited. See {self._log_path}.")
+                raise VoiceWorkerError(f"The voice worker did not answer within {int(timeout)} s.")
+            if reply.get("id") != request_id:
+                continue  # a late reply to a request that timed out
+            self._last_used = time.monotonic()
+            if not reply.get("ok"):
+                raise VoiceWorkerError(str(reply.get("error") or "Voice request failed."))
+            lane = {"transcribe": "stt", "synthesize": "tts"}.get(cmd)
+            if lane and payload.get("source"):
+                self.loaded[lane] = str(payload["source"])
+            elif cmd == "unload":
+                what = payload.get("what") or "all"
+                self.loaded = {} if what == "all" else {k: v for k, v in self.loaded.items() if k != what}
+            return reply
 
     @property
     def busy(self) -> bool:
@@ -362,6 +409,12 @@ def stop_all() -> None:
 def interrupt_all() -> None:
     for worker in _speech_workers():
         worker.interrupt()
+
+
+def interrupt_run(run_id: str) -> None:
+    """End the request that is answered for this run and no other, in whichever speech worker it is."""
+    for worker in _speech_workers():
+        worker.interrupt(run_id)
 
 
 def worker_pid() -> int | None:

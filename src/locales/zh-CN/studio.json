@@ -457,7 +457,7 @@
       "applyTitle": "应用 {label}",
       "useSafer": "使用更安全的设置 ({label})",
       "browseSmaller": "浏览更小的模型",
-      "reasonDangerOver": "模型在标准放置下需要约 {model} GB 常驻,但 {platform} 上共有 {total} GB,仅约 {working} GB 可安全使用。运行时将自动回退到顺序 CPU offload — 生成会成功,但每一步会慢几倍,因为子模块每次都要在 CPU 和 {offloadDevice} 内存之间交换。要获得全速生成,请选择更小的模型(LTX-Video 常驻约 2 GB)或内存更大的机器。",
+      "reasonDangerOver": "模型在标准放置下需要约 {model} GB 常驻,但 {platform} 上共有 {total} GB,仅约 {working} GB 可安全使用。这时应用会在每一步把模型的一部分在 CPU 和 {offloadDevice} 内存之间来回移动,速度会慢几倍,而且内存仍可能不足。请选择更小的模型或内存更大的机器。",
       "reasonDangerNear": "模型需要约 {model} GB 常驻,本次运行峰值约 {peak} GB。在 {platform} 上共有 {total} GB,这超过了高风险阈值(约 {highRisk} GB)且接近估算工作集(约 {working} GB)。运行时可能会启用 CPU offload 以使其装下 — 如果你想要全速生成,请降低设置或选择更小的模型。",
       "reasonCaution": "模型需要约 {model} GB 常驻。在 {platform} 上共有 {total} GB,这超过了保守舒适目标(约 {comfort} GB),但仍低于估算工作集(约 {working} GB)。生成应能装下;如果不稳定请降低设置。"
     },
@@ -1337,6 +1337,16 @@
         "unavailable": "这台机器不支持：{why}",
         "missingInChat": "缺少：{what}。在对话中进行",
         "missing": "缺少：{what}"
+      },
+      "update": {
+        "name": "语音运行时",
+        "ready": "更新已就绪。只下载有变化的部分，最多约 {gb} GB。",
+        "button": "更新"
+      },
+      "failed": {
+        "offline": "无法连接到下载服务器。请检查网络后重试。",
+        "diskFull": "磁盘已满。请释放一些空间后重试。",
+        "noVersion": "所需的某个软件包没有适用于此计算机的版本。"
       },
       "presetBasic": "基础：快速语音，约 {gb} GB",
       "presetFullPartial": "此 GPU 的完整配置：GPU 组件，约 {gb} GB；模型列表加载完成后会提供自然语音模型",
@@ -3156,7 +3166,7 @@
       "beforeAlt": "原视频的第一帧",
       "afterAlt": "放大后视频的第一帧",
       "loading": "正在加载第一帧…",
-      "playMissing": "应用已无法自行播放此影片（此后它重启过）。请使用“打开结果”或“在文件夹中显示”。",
+      "playMissing": "应用无法自行播放此视频：它已被移动或删除，或者它所在的文件夹已不再使用。请试试“打开结果”或“在文件夹中显示”。",
       "playFailed": "无法加载影片：{error}"
     },
     "deinterlaceUnavailable": "无法去隔行：这台电脑上的视频工具做不到。",
@@ -3199,6 +3209,30 @@
       "phaseCheck": "正在检查能否在显卡上运行…",
       "sizeTooBig": "高画质放大器最大只到 {width} × {height}，不提供 4K。请选择更小的尺寸或快速放大器。",
       "sizeNeedsMore": "用高画质放大器生成 {width} × {height} 需要 {need} GB 的显卡。"
+    },
+    "rows": {
+      "fast": {
+        "label": "快速",
+        "speed": "在较新的 NVIDIA 显卡上每秒几十帧。",
+        "notes": "擅长消除方块和噪点。会抹平细微纹理，噪点很多的录像带可能会闪动。"
+      },
+      "strong": {
+        "label": "快速，更强清理",
+        "speed": "在较新的 NVIDIA 显卡上每秒几帧。",
+        "notes": "对高度压缩的视频清理最强。画面可能像蜡一样，细微纹理可能闪烁。"
+      },
+      "mac": {
+        "label": "最佳画质（较慢，Mac）",
+        "speed": "较慢：每帧数秒，4K 更久，所以一小时录像带需要数天。请先用一小段试试。",
+        "notes": "快速方式只会抹平的面孔和纹理，它能重建得很逼真。它会凭空补出细节，因此面孔或字幕可能出错，细微纹理也可能闪烁。"
+      }
+    },
+    "again": {
+      "cancelledStart": "已取消。还没有完成的部分，因此“继续”会从头开始。",
+      "interruptedStart": "应用关闭时已停止。还没有完成的部分，因此“继续”会从头开始。",
+      "readAgain": "重新读取",
+      "notFound": "找不到 {name}。请检查路径。",
+      "notAVideo": "无法将 {name} 作为视频读取。"
     },
     "result": {
       "label": "最新放大结果",
@@ -4540,6 +4574,10 @@
     "checkAgain": "重新检查",
     "both": "{pictures} 和 {clips} 在 {engine} 引擎上运行，该引擎尚未安装。",
     "bothNoBuild": "{pictures} 和 {clips} 在 {engine} 上运行，而应用无法在这台电脑上安装它。{reason}"
+  },
+  "needsNvidia": {
+    "text": "此模型只能在 NVIDIA 显卡上运行，而这台电脑中没有找到。请选择其他模型。",
+    "status": "需要 NVIDIA 显卡"
   },
   "runErrors": {
     "imageModelFirst": "请先选择一个图像模型。",

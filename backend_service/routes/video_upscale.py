@@ -123,7 +123,7 @@ def resolve_output(raw: str | None, src: Path, model_id: str, size: tuple[int, i
         if not candidate.is_absolute():
             raise UpscaleError("outputPath must be an absolute path inside one of the app's output folders.")
     else:
-        candidate = default_output_dir() / f"{src.stem}-{model_id}-{size[0]}x{size[1]}.mp4"
+        candidate = default_output_dir() / pipeline.file_name(src.stem, f"-{model_id}-{size[0]}x{size[1]}.mp4")
     if candidate.suffix.lower() not in OUTPUT_EXTENSIONS:
         raise UpscaleError(f"The output must end in {', '.join(sorted(OUTPUT_EXTENSIONS))}.")
     try:

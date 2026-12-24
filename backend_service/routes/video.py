@@ -13,9 +13,11 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
 
 from backend_service.i18n import localized_detail
+from backend_service.helpers.clip_failure import with_advice
 from backend_service.helpers.hf_errors import missing_model_files_message
 from backend_service.helpers.huggingface import _hf_repo_snapshot_dir
 from backend_service.helpers.video import (
+    ClipNotSaved,
     _VIDEO_MLX_TEXT_ENCODER_ALLOW_PATTERNS,
     _find_video_variant,
     _find_video_variant_by_repo,
@@ -32,6 +34,7 @@ from backend_service.helpers.video import (
 )
 from backend_service.models import (
     DownloadModelRequest,
+    RunCancelRequest,
     VideoGenerationRequest,
     VideoRuntimePreloadRequest,
     VideoRuntimeUnloadRequest,
@@ -106,6 +109,15 @@ def _require_territory(variant: dict[str, Any] | None) -> None:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from None
 
 
+def _require_card(variant: dict[str, Any]) -> None:
+    """400 for a row that only an NVIDIA card can run, on a computer without one: before anything is freed or loaded."""
+    from backend_service.helpers.engine_presence import missing_card
+
+    gap = missing_card(variant)
+    if gap:
+        raise HTTPException(status_code=400, detail=f"{variant['name']} cannot run here. {gap['message']}")
+
+
 @router.get("/api/video/runtime")
 def video_runtime_status(request: Request) -> dict[str, Any]:
     """Report the live video runtime capability from diffusers + torch."""
@@ -146,12 +158,12 @@ def video_generation_progress() -> dict[str, Any]:
     """
     from backend_service.helpers.job_queue import HEAVY_JOBS
 
-    return {"progress": {**VIDEO_PROGRESS.snapshot(), "queue": HEAVY_JOBS.queue_state("video")}}
+    return {"progress": {**VIDEO_PROGRESS.snapshot(), **HEAVY_JOBS.run_state("video")}}
 
 
 @router.post("/api/video/cancel")
-def cancel_video_generation(request: Request) -> dict[str, Any]:
-    """Signal the running video generation to abort at the next step.
+def cancel_video_generation(request: Request, body: RunCancelRequest | None = None) -> dict[str, Any]:
+    """Signal the running video generation to abort at the next step, or with a ``runId`` only that run.
 
     Mirrors /api/images/cancel — see that handler for the full rationale.
     The pipeline's step-end callback picks up ``VIDEO_PROGRESS.is_cancelled()``
@@ -161,7 +173,7 @@ def cancel_video_generation(request: Request) -> dict[str, Any]:
     from backend_service.helpers.job_queue import HEAVY_JOBS
 
     state = request.app.state.chaosengine
-    signalled = HEAVY_JOBS.cancel_studio("video", VIDEO_PROGRESS.request_cancel)
+    signalled = HEAVY_JOBS.cancel_studio("video", VIDEO_PROGRESS.request_cancel, body.runId if body else None)
     if signalled:
         state.add_log("video", "info", "Cancel signal sent to running video generation.")
     return {"cancelled": signalled}
@@ -302,11 +314,19 @@ def preload_video_model(request: Request, body: VideoRuntimePreloadRequest) -> d
             detail=localized_detail(request, f"Unknown video model '{body.modelId}'."),
         )
     _require_territory(variant)
+    _require_card(variant)
 
     if not _video_variant_available_locally(variant):
         validation_error = _video_variant_validation_error(variant)
         detail = validation_error or f"{variant['name']} is not installed locally yet."
         raise HTTPException(status_code=409, detail=localized_detail(request, detail))
+
+    from backend_service.video_runtime.repos import can_preload
+
+    if not can_preload(variant["repo"]):
+        note = f"{variant['name']} is loaded when a clip starts; there is nothing to load before that."
+        state.add_log("video", "info", f"Nothing preloaded: {note}")
+        return {"runtime": state.video_runtime.runtime_status(), "loaded": False, "note": note}
 
     _unload_idle_image_runtime_for_video(request, "video preload")
     _video_memory_gate(request, variant, "video preload")
@@ -335,7 +355,7 @@ def preload_video_model(request: Request, body: VideoRuntimePreloadRequest) -> d
             missing_model_files_message(exc, str(variant["name"]), "Video > Models")
             or diagnose_diffusers_lazy_import_error(str(exc))
         )
-        detail = friendly or f"Failed to load {variant['name']}: {exc}"
+        detail = friendly or with_advice(exc, f"Failed to load {variant['name']}: {exc}")
         raise HTTPException(status_code=400, detail=localized_detail(request, detail)) from exc
     except Exception as exc:
         from backend_service.helpers.video_runtime_diagnostics import (
@@ -352,12 +372,12 @@ def preload_video_model(request: Request, body: VideoRuntimePreloadRequest) -> d
             missing_model_files_message(exc, str(variant["name"]), "Video > Models")
             or diagnose_diffusers_lazy_import_error(str(exc))
         )
-        detail = friendly or f"Failed to load {variant['name']}: {type(exc).__name__}: {exc}"
+        detail = friendly or with_advice(exc, f"Failed to load {variant['name']}: {type(exc).__name__}: {exc}")
         raise HTTPException(status_code=500, detail=localized_detail(request, detail)) from exc
 
     state.add_log("video", "info", f"Preloaded video model {variant['name']}.")
     state.add_activity("Video model loaded", variant["name"])
-    return {"runtime": runtime}
+    return {"runtime": runtime, "loaded": True}
 
 
 @router.post("/api/video/unload")
@@ -377,6 +397,12 @@ def unload_video_model(request: Request, body: VideoRuntimeUnloadRequest | None 
 
     current_runtime = state.video_runtime.capabilities()
     current_repo = str(current_runtime.get("loadedModelRepo") or "") or None
+    from backend_service import lipsync_runtime
+
+    # A lip-sync clip leaves its model in a worker of its own, which the answer calls loaded: Unload frees that too.
+    # Not one in the middle of a clip: that stays, and is not said to be unloaded.
+    if requested_repo and requested_repo == lipsync_runtime.loaded_repo() and lipsync_runtime.release_worker("unloaded"):
+        current_repo = requested_repo
     try:
         runtime = state.video_runtime.unload(requested_repo)
     except RuntimeError as exc:
@@ -418,12 +444,28 @@ def video_outputs() -> dict[str, Any]:
     return {"outputs": _load_video_outputs()}
 
 
-@router.get("/api/video/outputs/{artifact_id}")
-def video_output_detail(artifact_id: str) -> dict[str, Any]:
-    from backend_service.app import _find_video_output
-    output = _find_video_output(artifact_id)
+def _saved_clip(artifact_id: str) -> tuple[dict[str, Any] | None, Path]:
+    """A saved clip and the outputs folder it is in. The app's own folder too: a clip goes there when the chosen one
+    does not take it (``video_artifacts``)."""
+    from backend_service import app
+    from backend_service.helpers.video import _find_video_output as find_in
+
+    output = app._find_video_output(artifact_id)
+    if output is not None:
+        return output, app._current_video_outputs_dir()
+    return find_in(artifact_id, app.VIDEO_OUTPUTS_DIR), app.VIDEO_OUTPUTS_DIR
+
+
+def _found_clip(artifact_id: str) -> tuple[dict[str, Any], Path]:
+    output, outputs_dir = _saved_clip(artifact_id)
     if output is None:
         raise HTTPException(status_code=404, detail=f"Video output '{artifact_id}' not found.")
+    return output, outputs_dir
+
+
+@router.get("/api/video/outputs/{artifact_id}")
+def video_output_detail(artifact_id: str) -> dict[str, Any]:
+    output, _ = _found_clip(artifact_id)
     from backend_service.helpers.image_artifacts import missing_pictures
     return {"artifact": output, "missingPictures": missing_pictures(output["startImagePath"], output["endImagePath"])}
 
@@ -436,13 +478,10 @@ def video_output_file(artifact_id: str) -> FileResponse:
     base64-encoding a video clip in the JSON payload is wasteful, especially
     as clips easily exceed 10MB. 410 when the file was deleted, 404 when it is not in the outputs folder.
     """
-    from backend_service.app import _current_video_outputs_dir, _find_video_output
     from backend_service.helpers.video_poster import clip_inside_outputs
-    output = _find_video_output(artifact_id)
-    if output is None:
-        raise HTTPException(status_code=404, detail=f"Video output '{artifact_id}' not found.")
+    output, outputs_dir = _found_clip(artifact_id)
     video_path = str(output.get("videoPath") or "")
-    real = clip_inside_outputs(video_path, _current_video_outputs_dir())
+    real = clip_inside_outputs(video_path, outputs_dir)
     if real is None:
         if video_path and not Path(video_path).exists():
             raise HTTPException(status_code=410, detail=f"Video file for '{artifact_id}' is missing from disk.")
@@ -461,14 +500,10 @@ def video_output_poster(artifact_id: str) -> FileResponse:
     404 when the clip is unknown, sits outside the outputs folder, or no poster can be made (no ffmpeg,
     an unreadable file); the caller then falls back to the clip itself.
     """
-    from backend_service.app import _current_video_outputs_dir, _find_video_output
     from backend_service.helpers.video_poster import clip_inside_outputs, make_poster
     from backend_service.storyboard.ffmpeg_bin import optional_ffmpeg_exe
 
-    output = _find_video_output(artifact_id)
-    if output is None:
-        raise HTTPException(status_code=404, detail=f"Video output '{artifact_id}' not found.")
-    outputs_dir = _current_video_outputs_dir()
+    output, outputs_dir = _found_clip(artifact_id)
     real = clip_inside_outputs(str(output.get("videoPath") or ""), outputs_dir)
     poster = make_poster(real, outputs_dir, optional_ffmpeg_exe()) if real is not None else None
     if poster is None:
@@ -478,18 +513,17 @@ def video_output_poster(artifact_id: str) -> FileResponse:
 
 @router.delete("/api/video/outputs/{artifact_id}")
 def delete_video_output_endpoint(request: Request, artifact_id: str) -> dict[str, Any]:
-    from backend_service.app import _current_video_outputs_dir, _delete_video_output, _find_video_output, _load_video_outputs
+    from backend_service.app import VIDEO_OUTPUTS_DIR, _delete_video_output, _load_video_outputs
+    from backend_service.helpers.video import _delete_video_output as delete_in
     from backend_service.helpers.video_poster import clip_inside_outputs, forget_poster
     state = request.app.state.chaosengine
     # The poster is named from the clip's size and date, so it has to go while the clip is still there.
-    existing = _find_video_output(artifact_id)
+    existing, outputs_dir = _saved_clip(artifact_id)
     if existing is not None:
-        outputs_dir = _current_video_outputs_dir()
         real = clip_inside_outputs(str(existing.get("videoPath") or ""), outputs_dir)
         if real is not None:
             forget_poster(real, outputs_dir)
-    deleted = _delete_video_output(artifact_id)
-    if not deleted:
+    if not (_delete_video_output(artifact_id) or delete_in(artifact_id, VIDEO_OUTPUTS_DIR)):
         raise HTTPException(status_code=404, detail=f"Video output '{artifact_id}' not found.")
     state.add_log("video", "info", f"Deleted video output {artifact_id}.")
     return {"deleted": artifact_id, "outputs": _load_video_outputs()}
@@ -500,7 +534,7 @@ def generate_video(request: Request, body: VideoGenerationRequest) -> dict[str, 
     from backend_service.helpers.job_queue import HEAVY_JOBS
 
     try:
-        with HEAVY_JOBS.slot("video", "ui", body.modelId):
+        with HEAVY_JOBS.slot("video", "ui", body.modelId, run_id=body.runId):
             return _generate_video_locked(request, body)
     except GenerationCancelled:
         raise HTTPException(status_code=409, detail="cancelled") from None
@@ -551,6 +585,9 @@ def _generate_video_locked(request: Request, body: VideoGenerationRequest) -> di
             detail=f"Unknown video model '{body.modelId}'. The model isn't in the curated catalog.",
         )
     _require_territory(variant)
+    _require_card(variant)
+    if variant.get("fixedSteps"):  # a distilled model runs without guidance: the page's default is neither sent nor saved
+        body = body.model_copy(update={"negativePrompt": None})
     body = _checked_input_images(body, variant)
     if not _video_variant_available_locally(variant):
         validation_error = _video_variant_validation_error(variant)
@@ -569,7 +606,11 @@ def _generate_video_locked(request: Request, body: VideoGenerationRequest) -> di
 
     free_idle_worker(state, "video generation")
     _video_memory_gate(request, variant, "video generation", body)
+    from backend_service.helpers.job_queue import HEAVY_JOBS
+
     try:
+        if HEAVY_JOBS.stop_wanted("video"):  # Cancel came while memory was being freed: load nothing
+            raise GenerationCancelled("cancelled")
         artifact, runtime = _generate_video_artifact(body, variant, state.video_runtime)
     except GenerationCancelled:
         stalled = VIDEO_PROGRESS.stall_message()
@@ -581,6 +622,9 @@ def _generate_video_locked(request: Request, body: VideoGenerationRequest) -> di
         # frontend's generic "is this a cancel?" check is symmetric.
         state.add_log("video", "info", f"Video generation cancelled for {variant['name']} by user.")
         raise HTTPException(status_code=409, detail="cancelled") from None
+    except ClipNotSaved as exc:
+        state.add_log("video", "error", f"{exc} ({exc.__cause__})")
+        raise HTTPException(status_code=507, detail=str(exc)) from exc
     except RuntimeError as exc:
         from backend_service.helpers.video_runtime_diagnostics import (
             diagnose_diffusers_lazy_import_error,
@@ -594,7 +638,7 @@ def _generate_video_locked(request: Request, body: VideoGenerationRequest) -> di
             missing_model_files_message(exc, str(variant["name"]), "Video > Models")
             or diagnose_diffusers_lazy_import_error(str(exc))
         )
-        detail = friendly or f"Video generation failed for {variant['name']}: {exc}"
+        detail = friendly or with_advice(exc, f"Video generation failed for {variant['name']}: {exc}")
         raise HTTPException(status_code=400, detail=detail) from exc
     except Exception as exc:
         from backend_service.helpers.video_runtime_diagnostics import (
@@ -607,7 +651,7 @@ def _generate_video_locked(request: Request, body: VideoGenerationRequest) -> di
             missing_model_files_message(exc, str(variant["name"]), "Video > Models")
             or diagnose_diffusers_lazy_import_error(str(exc))
         )
-        detail = friendly or f"Video generation failed for {variant['name']}: {type(exc).__name__}: {exc}"
+        detail = friendly or with_advice(exc, f"Video generation failed for {variant['name']}: {type(exc).__name__}: {exc}")
         raise HTTPException(status_code=500, detail=detail) from exc
 
     state.add_log(

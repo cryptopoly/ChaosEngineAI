@@ -11,6 +11,7 @@ from backend_service.helpers import engine_presence
 from backend_service.mcp_bridge import models as bridge_models
 from backend_service.storyboard import failure
 from backend_service.storyboard.models import BatchResult
+from tests.test_clip_runtime_status import on_computer
 from tests.test_storyboard_routes import StoryboardRouteCase
 
 _ON_DISK = {"availableLocally": True, "fit": {"status": "fits"}}
@@ -81,7 +82,8 @@ class FilmWithoutItsEngineTests(StoryboardRouteCase):
 
         catalogue = {kind: [{**row, **_ON_DISK} for family in families for row in family["variants"]]
                      for kind, families in (("image", IMAGE_MODEL_FAMILIES), ("video", VIDEO_MODEL_FAMILIES))}
-        with mock.patch.object(bridge_models, "_families", side_effect=lambda _s, kind: [{"name": "F", "variants": catalogue[kind]}]):
+        with mock.patch.object(bridge_models, "_families", side_effect=lambda _s, kind: [{"name": "F", "variants": catalogue[kind]}]), \
+                on_computer("cuda"):  # the rows that need an NVIDIA card: test_clip_needs_nvidia
             for engine in engine_presence.ENGINES:
                 self.absent = {engine}
                 for kind, rows in catalogue.items():

@@ -241,13 +241,16 @@ class JobTests(_Clip):
         self.assertEqual(caught.exception.status, 409)
 
     def test_a_failure_is_reported(self):
-        def factory():
+        def failed(message: str):
             def run(req, on_frames, is_cancelled):
-                raise RuntimeError("the GPU fell over")
-            return run
+                raise RuntimeError(message)
+            return _wait(self.manager(lambda: run).start(self.spec()))
 
-        job = _wait(self.manager(factory).start(self.spec()))
+        job = failed("the GPU fell over")
         self.assertEqual((job.state, job.error), ("failed", "the GPU fell over"))
+        said = failed("CUDA out of memory").error
+        self.assertTrue(said.startswith("There was not enough memory to upscale this video. Choose a smaller size"), said)
+        self.assertTrue(said.endswith("CUDA out of memory"), said)
 
     def test_a_film_that_comes_out_short_ends_failed_not_done(self):
         def factory():

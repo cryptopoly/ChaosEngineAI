@@ -166,16 +166,6 @@ def _ltx2_effective_guidance(repo: str, requested_guidance: float) -> float:
     return requested_guidance
 
 
-def _ltx2_runtime_note(repo: str) -> str:
-    pipeline = _resolve_pipeline_flag(repo)
-    if pipeline == "distilled":
-        return (
-            "mlx-video subprocess (MLX native, distilled pipeline: "
-            "fixed 8+3 denoise passes, CFG disabled)"
-        )
-    return f"mlx-video subprocess (MLX native, {pipeline} pipeline)"
-
-
 _LTX2_DIM_DIVISOR = 32
 
 
@@ -194,7 +184,7 @@ def _snap_ltx2_dimensions(width: int, height: int) -> tuple[int, int, str | None
         return width, height, None
     note = (
         f"Snapped resolution {width}x{height} → {snapped_w}x{snapped_h} "
-        f"(LTX-2 mlx-video requires multiples of {_LTX2_DIM_DIVISOR})."
+        f"(this model needs multiples of {_LTX2_DIM_DIVISOR})."
     )
     return snapped_w, snapped_h, note
 
@@ -473,8 +463,6 @@ class MlxVideoEngine:
                     f"{output_path}. Check the subprocess log above."
                 )
             data = output_path.read_bytes()
-            base_note = _ltx2_runtime_note(config.repo)
-            runtime_note = f"{snap_note} {base_note}" if snap_note else base_note
             return GeneratedVideo(
                 seed=resolved_seed,
                 bytes=data,
@@ -486,7 +474,7 @@ class MlxVideoEngine:
                 width=run_config.width,
                 height=run_config.height,
                 runtimeLabel=self.runtime_label,
-                runtimeNote=runtime_note,
+                runtimeNote=snap_note,
                 effectiveSteps=_ltx2_effective_steps(config.repo, config.steps),
                 effectiveGuidance=_ltx2_effective_guidance(config.repo, config.guidance),
             )

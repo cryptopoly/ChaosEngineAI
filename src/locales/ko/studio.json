@@ -2306,6 +2306,10 @@
           "skipped": "립싱크 안 함",
           "unassigned": "보컬 없음"
         },
+        "failed": {
+          "state": "만들지 못함",
+          "count": "{n}개 만들지 못함"
+        },
         "reason": {
           "otherSpeed": "다른 속도로 재생됩니다. 립싱크에는 실제 속도가 필요합니다.",
           "locked": "컷이 잠겨 있습니다.",

@@ -2306,6 +2306,10 @@
           "skipped": "不做嘴型同步",
           "unassigned": "沒有人聲"
         },
+        "failed": {
+          "state": "未能生成",
+          "count": "未能生成 {n}"
+        },
         "reason": {
           "otherSpeed": "以其他速度播放；嘴型同步需要實際速度。",
           "locked": "此鏡頭已鎖定。",

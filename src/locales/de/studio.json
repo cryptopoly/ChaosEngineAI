@@ -2306,6 +2306,10 @@
           "skipped": "Ohne Lippensynchronisation",
           "unassigned": "Kein Gesang"
         },
+        "failed": {
+          "state": "Nicht erzeugt",
+          "count": "{n} nicht erzeugt"
+        },
         "reason": {
           "otherSpeed": "Läuft mit anderem Tempo; Lippensynchronisation braucht Echtzeit.",
           "locked": "Der Shot ist gesperrt.",

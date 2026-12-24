@@ -2306,6 +2306,10 @@
           "skipped": "Sem sincronia labial",
           "unassigned": "Sem vocal"
         },
+        "failed": {
+          "state": "Não foi criado",
+          "count": "{n} não criados"
+        },
         "reason": {
           "otherSpeed": "Toca em outra velocidade; a sincronia labial exige tempo real.",
           "locked": "O plano está bloqueado.",

@@ -2306,6 +2306,10 @@
           "skipped": "Not lip-synced",
           "unassigned": "No vocal"
         },
+        "failed": {
+          "state": "Did not render",
+          "count": "{n} did not render"
+        },
         "reason": {
           "otherSpeed": "Plays at another speed; lip sync needs real time.",
           "locked": "The shot is locked.",

@@ -2306,6 +2306,10 @@
           "skipped": "Sans synchro labiale",
           "unassigned": "Sans voix"
         },
+        "failed": {
+          "state": "Échec du rendu",
+          "count": "{n} en échec"
+        },
         "reason": {
           "otherSpeed": "Lu à une autre vitesse ; la synchro labiale exige le temps réel.",
           "locked": "Le plan est verrouillé.",

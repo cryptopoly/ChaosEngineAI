@@ -2306,6 +2306,10 @@
           "skipped": "不做口型同步",
           "unassigned": "没有人声"
         },
+        "failed": {
+          "state": "未能生成",
+          "count": "未能生成 {n}"
+        },
         "reason": {
           "otherSpeed": "以其他速度播放；口型同步需要真实速度。",
           "locked": "此镜头已锁定。",

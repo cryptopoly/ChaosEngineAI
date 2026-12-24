@@ -217,6 +217,17 @@ class CoverageTests(StoreCase):
         self.assertEqual([(r["state"], r["code"], r["fix"]) for r in table["shots"]],
                          [("skipped", "no-singing", None), ("waiting", None, "make-lipsync")])
         self.assertEqual(table["counts"]["sings"], 1)
+        # SF-10: a clip that failed is told as failed on the Lip sync step, with the same button.
+        lipsync = lambda p: next(s for s in guide.build(p, compute_timeline(p), self.folder(p))["stages"]["stages"] if s["id"] == "lipsync")  # noqa: E731
+        self.assertIn("1 clip to make.", lipsync(project)["message"])
+
+        def fail(p, _folder):
+            p.shots[1].status = "failed"
+
+        broken = lipsync(self.store.mutate(project.id, None, fail, "test", reversible=False))
+        self.assertEqual((broken["status"], broken["action"]), ("needs-attention", "make-lipsync"))
+        self.assertIn("1 clip did not render.", broken["message"])
+        project = self.store.load(project.id)
         undone = self.store.undo(project.id, project.revision)
         self.assertIsNone(undone.song.coverage)  # one op, one Undo, coverage included
 

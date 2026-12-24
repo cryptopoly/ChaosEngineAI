@@ -2306,6 +2306,10 @@
           "skipped": null,
           "unassigned": null
         },
+        "failed": {
+          "state": null,
+          "count": null
+        },
         "reason": {
           "otherSpeed": null,
           "locked": null,

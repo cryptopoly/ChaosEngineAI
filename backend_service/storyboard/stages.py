@@ -288,6 +288,10 @@ def _lipsync(project: Project, cov: dict[str, Any] | None) -> dict[str, Any]:
     gaps = [r for r in cov["shots"] if r["state"] == "skipped" and r["fix"]]
     short = _short("count", n=counts["synced"], total=counts["total"])
     summary = f"{counts['synced']} of {counts['total']} shots are lip-synced."
+    failed = [r for r in cov["shots"] if r["state"] == "waiting" and getattr(project.shot(r["shotId"]), "status", "") == "failed"]
+    if failed:
+        return _stage("lipsync", "needs-attention", f"{summary} {_n(len(failed), 'clip', 'clips')} did not render.",
+                      "make-lipsync", short, optional=True)
     if counts["waiting"]:
         return _stage("lipsync", "in-progress", f"{summary} {_n(counts['waiting'], 'clip', 'clips')} to make.",
                       "make-lipsync", short, optional=True)

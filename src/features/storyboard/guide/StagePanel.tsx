@@ -5,9 +5,11 @@
  * opens the step that does the work, or starts the same batch the run bar would. A button that would only open the
  * screen already open is left out (B1400); the sentence stays.
  */
+import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardGuide, StoryboardGuideAction, StoryboardProject, StoryboardTimeline } from "../../../types";
 import { worthALook } from "../flow/export/exportCheckLogic";
+import { LipSyncGapContext, LipSyncGapHelp, lipSyncGapText } from "../LipSyncGap";
 import type { ProjectTabId } from "../projectRoute";
 import { modelsMissingReason } from "../storyboardLogic";
 import { useProjectEstimate } from "../useProjectEstimate";
@@ -54,7 +56,10 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
   // Priced as the batch it starts (m1): Make the pictures names the picture model only, never the clip model.
   const estimate = useProjectEstimate(project.id, project.revision, batch?.shotIds ?? [], batch !== null && batch.what !== "final" && !running,
     batch && batch.what !== "final" ? batch.what : "both", batch?.draft);
-  const noModel = batch ? modelsMissingReason(estimate) : null;
+  // A vocal the film's clips model cannot follow is said here too, not only after each clip has failed (SF-01).
+  const gap = useContext(LipSyncGapContext)?.gap;
+  const cannotSing = destination?.kind === "batch" && destination.batch === "lipsync" && gap ? lipSyncGapText(gap) : null;
+  const noModel = batch ? cannotSing ?? modelsMissingReason(estimate) : null;
   const hold = useLeadHold();
 
   const buttons: Partial<Record<StoryboardGuideAction, string>> = {
@@ -146,6 +151,7 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
       {/* The step's own card says why nothing can be made and how to help it, also when the line's button is another one
           (Try them again, after a failed Make). */}
       {(nothing ?? (destination?.tab === currentTab ? null : noModel)) && !view ? <p className="muted-text stage-rail__note" role="note">{nothing ?? noModel}</p> : null}
+      {cannotSing && noModel === cannotSing && !view ? <LipSyncGapHelp /> : null}
       {view ? (
         // A way back to the steps, not the view's own work (the Board's Order, review M4): not the bright button.
         <button type="button" className="secondary-button stage-rail__button stage-rail__open" onClick={view.onClick}>

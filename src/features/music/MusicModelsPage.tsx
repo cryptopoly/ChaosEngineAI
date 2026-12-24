@@ -198,7 +198,8 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
   const lead = backendOnline && music.catalogLoaded && !unavailable
     ? musicLead(music, music.studio.form.mode, filmPick?.source ?? null, needsLicenceFor)
     : null;
-  const leadPack = lead?.variant ? packOf(lead.variant) : null;
+  // The pack the card shows: none while it still asks for the licence, so another model's pack stays within reach.
+  const leadPack = lead?.variant && !needsLicenceFor(lead.variant) ? packOf(lead.variant) : null;
   const packModel = !unavailable && leadPack !== "music" ? musicPackModel(music) : null;
 
   function renderRow({ entry, status }: ModelRow<MusicModelEntry>) {
@@ -207,7 +208,9 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
     // ACE Music has its own program, which may not be published for a computer that runs the other music models.
     const ownPack = variant.kind === "sound" ? runtime?.sound : variant.pack === "acemusic" ? runtime?.acemusic : undefined;
     const ownBlock = ownPack?.unavailableReason ?? null;
-    const rowUnavailable = ownBlock ?? unavailable;
+    const laneBlock = ownBlock ?? unavailable;
+    // The lane runs here but not this model (Stable Audio 3 on a Mac): its fit says so, and nothing is asked for either.
+    const rowUnavailable = Boolean(laneBlock) || platformsForHost(variant.platforms, runtime?.lane).length === 0;
     const rowUnavailableText = ownBlock
       ? unsupportedText(tf as unknown as TFn, ownBlock, ownPack?.unavailableCode)
       : unavailableText;
@@ -238,7 +241,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
     const cells = [
       licenceChip,
       <span title={entry.sizeTitle ?? undefined}>{entry.sizeLabel}</span>,
-      rowUnavailable ? (
+      laneBlock ? (
         // Where this row's lane does not exist no run is possible: say so instead of the generic fit chip.
         <span className="media-model-memory models-memory-cell">
           <span
@@ -313,7 +316,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
                 ? t("models.speed.measured", { defaultValue: "About {rate} s of audio per second on this machine", rate: speed.rate })
                 : t("models.speed.unknown", { defaultValue: "Speed not measured yet" }),
             },
-            rowUnavailable
+            laneBlock
               ? { label: t("musicModels.detail.fit", { defaultValue: "Fit on this machine" }), value: unsupportedBadge(tf) }
               : entry.fit
               ? {
@@ -371,7 +374,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
       ) : null;
     // A row with a pack of its own also needs that pack, offered once the licence is accepted, here or in the first card.
     const callouts =
-      packOf(variant) !== "music" && packOf(variant) !== leadPack && !needsLicence ? (
+      packOf(variant) !== "music" && packOf(variant) !== leadPack && !needsLicence && !rowUnavailable ? (
         <>
           {downloadCallout}
           {variant.kind === "sound" ? <SoundPackNotice music={music} /> : <AceMusicPackNotice music={music} />}

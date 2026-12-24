@@ -2806,6 +2806,7 @@
     "packNeeded": "{name} necesita el paquete de música",
     "packBody": "Ejecuta los modelos ACE-Step. Unos {size} GB, se instala una sola vez.",
     "tooLargeOther": "{name} necesita más memoria de la que este equipo puede darle. {other} sí cabe en este equipo.",
+    "tooLargeOtherTight": "{name} necesita más memoria de la que este equipo puede darle. {other} funciona en este equipo, con la memoria muy justa.",
     "tooLargeNone": "{name} necesita más memoria de la que este equipo puede darle. Ningún modelo de canciones cabe en este equipo.",
     "unsaved": {
       "title": "{title} está listo, pero no se ha podido guardar.",

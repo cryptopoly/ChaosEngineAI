@@ -2806,6 +2806,7 @@
     "packNeeded": "{name} 需要音樂元件包",
     "packBody": "它用於執行 ACE-Step 模型。約 {size} GB，只需安裝一次。",
     "tooLargeOther": "{name} 需要的記憶體超過了這台電腦能提供的記憶體。{other} 適合這台電腦。",
+    "tooLargeOtherTight": "{name} 需要的記憶體超過了這台電腦能提供的記憶體。{other} 能在這台電腦上執行，但記憶體餘裕很小。",
     "tooLargeNone": "{name} 需要的記憶體超過了這台電腦能提供的記憶體。沒有適合這台電腦的歌曲模型。",
     "unsaved": {
       "title": "{title} 已完成，但無法儲存。",

@@ -1,7 +1,8 @@
 /**
- * The track and sound runs this browser started (IMG-02, SND-11). Every run has an id of the page's own, sent with the
+ * The track and sound runs this window started (IMG-02, SND-11). Every run has an id of the page's own, sent with the
  * request and with Cancel, so Cancel stops that run and no other. It is kept until the run ends: a page that is loaded
- * again in the middle of a run still knows that the run is the person's own.
+ * again in the middle of a run still knows its own. Like the form it is kept for this window alone: with one list for
+ * all of them a window would take over, and cancel, another one's track.
  */
 import type { MusicProgressSnapshot } from "../../types";
 
@@ -16,12 +17,12 @@ export interface MusicRun {
 }
 
 const KEY = "chaosengine.musicRun.v1";
-/** Of runs whose end this browser never saw (its window was closed) no more than this many stay. */
+/** Of runs whose end this window never saw (the backend went away) no more than this many stay. */
 const KEPT = 5;
 
 export function keptRuns(mode?: MusicRunMode): MusicRun[] {
   try {
-    const kept: unknown = JSON.parse(window.localStorage.getItem(KEY) ?? "[]");
+    const kept: unknown = JSON.parse(window.sessionStorage.getItem(KEY) ?? "[]");
     return Array.isArray(kept) ? (kept as MusicRun[]).filter((run) => typeof run?.id === "string" && (!mode || run.mode === mode)) : [];
   } catch {
     return [];
@@ -30,8 +31,8 @@ export function keptRuns(mode?: MusicRunMode): MusicRun[] {
 
 function keep(runs: MusicRun[]): void {
   try {
-    if (runs.length > 0) window.localStorage.setItem(KEY, JSON.stringify(runs.slice(-KEPT)));
-    else window.localStorage.removeItem(KEY);
+    if (runs.length > 0) window.sessionStorage.setItem(KEY, JSON.stringify(runs.slice(-KEPT)));
+    else window.sessionStorage.removeItem(KEY);
   } catch {
     // Without storage only a reload in the middle of a run forgets it.
   }
@@ -45,7 +46,7 @@ export function beginRun(mode: MusicRunMode, at: number): MusicRun {
   return run;
 }
 
-/** These runs are over; the others, started in another window or since, stay. */
+/** These runs are over; the others, started since or in the other mode, stay. */
 export function endRuns(ids: string[]): void {
   keep(keptRuns().filter((run) => !ids.includes(run.id)));
 }

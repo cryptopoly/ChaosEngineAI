@@ -8,7 +8,7 @@ import type { UseMusicState } from "../../../hooks/useMusicState";
 import { MusicModelsPage } from "../MusicModelsPage";
 import { MusicStudioTab } from "../MusicStudioTab";
 import { PackInstallNotice } from "../PackInstallNotice";
-import { INITIAL_GENERATION, classifyMusicError, defaultForm, generationReducer, pickDefaultVariant } from "../musicLogic";
+import { INITIAL_GENERATION, classifyMusicError, defaultForm, generationReducer, pickDefaultVariant, songModelFor } from "../musicLogic";
 import { rememberLicenceAccepted } from "../musicLicence";
 
 const IDLE: MusicInstallJob = {
@@ -130,6 +130,36 @@ describe("the first card of Music Models (SND-03, SND-12)", () => {
     expect(models(computer("fits", { installJob: { ...IDLE, error: "pip exited with 1" } }))).toContain("pip exited with 1");
   });
 
+  it("leaves the pack under another model's row while the card still asks for its own licence", () => {
+    const other = { ...SOUND, id: "other", name: "Stable Audio Open 1.0", repo: "r/other", fit: fit("fits") };
+    const base = computer("wont-fit");
+    const music = { ...base, soundVariants: [...base.soundVariants, other], families: base.families.map((family) => (family.kind === "sound" ? { ...family, variants: [...family.variants, other] } : family)) } as UseMusicState;
+    accept(other);
+    expect(buttons(card(models(music)))).toEqual(["Accept licence"]);
+    expect(buttons(models(music))).toContain("Install the sounds pack");
+    accept(other, SOUND);
+    expect(buttons(card(models(music)))).toEqual(["Install the sounds pack"]);
+    expect(models(music).split("Sound effects run in a small pack of their own.")).toHaveLength(2);
+  });
+
+  it("names the song model that runs here also in an Instrumental Studio, with little memory to spare", () => {
+    // The catalogue's instrumental pick is a sound model on such a computer.
+    const music = computer("tight", {}, { flash: { ...FLASH, fit: fit("tight"), advice: best(FLASH, "song") } });
+    const instrumental = { ...music, studio: { ...music.studio, form: { ...music.studio.form, mode: "instrumental" } } } as UseMusicState;
+    expect(card(models(instrumental))).toContain("ACE Music V1 Flash (8.6 GB, ACE Music licence) runs on this computer, with little memory to spare.");
+    expect(songModelFor([{ ...TURBO, fit: fit("tight") }], "instrumental")?.id).toBe("turbo");
+    expect(songModelFor([{ ...TURBO, fit: fit("wont-fit") }], "instrumental")).toBeNull();
+  });
+
+  it("offers no licence and no download on the row of a model for other computers", () => {
+    const cuda = { ...SOUND, platforms: ["cuda"], fit: { ...fit("fits"), status: "unknown" as const, needGb: null, headroomPct: null } };
+    const html = models(computer("fits", {}, { sound: { ...cuda, advice: undefined } }));
+    const rowHtml = html.slice(html.indexOf('data-model-id="small"'));
+    expect(rowHtml).toContain("Not for this machine");
+    expect(buttons(rowHtml).filter((label) => /licence|download|install/i.test(label))).toEqual([]);
+    expect(rowHtml).not.toContain("Needs licence");
+  });
+
   it("offers no licence and no download where music cannot run at all (FS-19)", () => {
     const runtime = { ...computer("fits").runtime, unavailableReason: "Music needs a Mac.", acemusic: undefined, sound: undefined };
     const html = models(computer("fits", { runtime }));
@@ -198,6 +228,12 @@ describe("a track that needs more than this computer has (SND-17)", () => {
     const html = refused({ fit: fit("wont-fit") }, { fit: fit("fits") });
     expect(html).toContain("ACE Music V1 Flash fits this computer.");
     expect(html).not.toContain("shorter length");
+  });
+
+  it("does not say that a tight one fits", () => {
+    const html = refused({ fit: fit("wont-fit") }, { fit: fit("tight") });
+    expect(html).toContain("ACE Music V1 Flash runs on this computer, with little memory to spare.");
+    expect(html).not.toContain("fits this computer");
   });
 
   it("still offers a shorter length where the memory is only taken now", () => {

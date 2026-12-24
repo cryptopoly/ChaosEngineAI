@@ -2806,6 +2806,7 @@
     "packNeeded": "{name}에는 음악 팩이 필요합니다",
     "packBody": "ACE-Step 모델을 실행합니다. 약 {size} GB이며 한 번만 설치합니다.",
     "tooLargeOther": "{name}에는 이 컴퓨터가 낼 수 있는 것보다 많은 메모리가 필요합니다. {other}은(는) 이 컴퓨터에 맞습니다.",
+    "tooLargeOtherTight": "{name}에는 이 컴퓨터가 낼 수 있는 것보다 많은 메모리가 필요합니다. {other}은(는) 이 컴퓨터에서 실행되지만 메모리 여유가 거의 없습니다.",
     "tooLargeNone": "{name}에는 이 컴퓨터가 낼 수 있는 것보다 많은 메모리가 필요합니다. 이 컴퓨터에 맞는 노래 모델이 없습니다.",
     "unsaved": {
       "title": "{title}: 완성되었지만 저장하지 못했습니다.",

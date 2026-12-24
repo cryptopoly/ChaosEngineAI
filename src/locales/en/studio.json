@@ -2806,6 +2806,7 @@
     "packNeeded": "{name} needs the music pack",
     "packBody": "It runs the ACE-Step models. About {size} GB, installed once.",
     "tooLargeOther": "{name} needs more memory than this computer has for it. {other} fits this computer.",
+    "tooLargeOtherTight": "{name} needs more memory than this computer has for it. {other} runs on this computer, with little memory to spare.",
     "tooLargeNone": "{name} needs more memory than this computer has for it. No song model fits this computer.",
     "unsaved": {
       "title": "{title} is finished but could not be saved.",

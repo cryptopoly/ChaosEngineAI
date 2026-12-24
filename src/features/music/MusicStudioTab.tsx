@@ -476,7 +476,13 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
   const memoryText = !tooLarge
     ? t("musicStudio.error.memory", { defaultValue: "There is not enough free memory for this track. Try a shorter length." })
     : otherSong && otherSong.id !== selectedVariant?.id
-      ? t("musicPages.tooLargeOther", { defaultValue: "{name} needs more memory than this computer has for it. {other} fits this computer.", name: selectedVariant?.name, other: otherSong.name })
+      ? otherSong.fit?.status === "tight"
+        ? t("musicPages.tooLargeOtherTight", {
+            defaultValue: "{name} needs more memory than this computer has for it. {other} runs on this computer, with little memory to spare.",
+            name: selectedVariant?.name,
+            other: otherSong.name,
+          })
+        : t("musicPages.tooLargeOther", { defaultValue: "{name} needs more memory than this computer has for it. {other} fits this computer.", name: selectedVariant?.name, other: otherSong.name })
       : t("musicPages.tooLargeNone", { defaultValue: "{name} needs more memory than this computer has for it. No song model fits this computer.", name: selectedVariant?.name });
   const headline: Record<NonNullable<typeof error>["kind"], string> = {
     oom: memoryText,

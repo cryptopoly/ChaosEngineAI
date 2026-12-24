@@ -19,6 +19,16 @@ describe("withoutHome (MS-21)", () => {
       .toBe(String.raw`~\AppData | ~ | ~/x | "~\\y" | ~\Temp`);
   });
 
+  it("knows the folder in an address, from inside WSL and with the accent written the other way", () => {
+    const home = "C:\\Users\\Zo\u00e9 (work) Lee";
+    expect(withoutHome("file:///C:/Users/Zo%C3%A9%20(work)%20Lee/x | /mnt/c/Users/Zo\u00e9 (work) Lee/x | /mnt/d/Users/x", [home]))
+      .toBe("file:///~/x | ~/x | /mnt/d/Users/x");
+    for (const [one, other] of [["Zo\u00e9", "Zoe\u0301"], ["Zoe\u0301", "Zo\u00e9"]]) {
+      expect(withoutHome(`/Users/${one}/x /Users/${other}/x file:///Users/${encodeURI(other)}/x`, [`/Users/${one}`])).toBe("~/x ~/x file:~/x");
+    }
+    expect(withoutHome("/Users/Zoe\u0301/x", ["/Users/Zoe"])).toBe("/Users/Zoe\u0301/x"); // another account
+  });
+
   it("does nothing without a home folder, or when that is the root", () => {
     expect(withoutHome("/usr/bin", [])).toBe("/usr/bin");
     expect(withoutHome("/usr/bin", ["/"])).toBe("/usr/bin");

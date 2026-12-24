@@ -227,7 +227,8 @@ class HeavyJobQueue:
                     running.stop_asked = True
                     stop_running()
                     return True
-            return self.cancel_waiting(kind, source="ui", run_id=run_id) > 0
+                # Under the same hold: a run that got its turn between the two looks was in neither.
+                return self.cancel_waiting(kind, source="ui", run_id=run_id) > 0
         stopped = stop_running() if self.running_source(kind) in (None, "ui") else False
         return stopped or self.cancel_waiting(kind, source="ui") > 0
 

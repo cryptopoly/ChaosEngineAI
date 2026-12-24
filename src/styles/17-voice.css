@@ -93,18 +93,18 @@
   font-size: 0.85rem;
 }
 
-.composer-mic__button--starting,
-.voice-record--starting {
+.composer-mic__button--starting {
   border-style: dashed;
 }
 
-/* A recording whose text did not come back: the reason and its buttons, above the microphone. */
+/* A recording whose text did not come back: the reason and its buttons on a row of their own above the microphone
+   and Send. */
 .composer-mic--kept {
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  display: contents;
 }
 
 .composer-mic__kept {
+  order: -1;
   flex: 1 1 100%;
   display: flex;
   flex-wrap: wrap;
@@ -321,6 +321,10 @@
   border-radius: 3px;
 }
 
+.voice-record--starting {
+  border-style: dashed;
+}
+
 .voice-record--starting .voice-record__dot {
   opacity: 0.35;
 }
@@ -366,6 +370,12 @@
 /* Clone a voice */
 .voice-clone__statement {
   margin: 8px 0;
+}
+
+.voice-clone__sample {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* The sample that is chosen, and what is missing beside Save: a long name or list wraps. */
@@ -528,6 +538,23 @@
 
 .voice-queue__error {
   grid-column: 1 / -1;
+}
+
+/* No room for name, state and buttons side by side: the state goes under the name. */
+@media (max-width: 720px) {
+  .voice-queue__item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+
+  .voice-queue__status {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+
+  .voice-queue__error {
+    order: 2;
+  }
 }
 
 .voice-editor {

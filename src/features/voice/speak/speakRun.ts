@@ -175,7 +175,7 @@ async function saveClip(clip: NewClip, filedAs: string | null, notes: string[]):
         ...notes,
         i18next.t("studio:voice.speak.autosaveFailed", {
           defaultValue: "The clip could not be saved to the Library ({error}). Use Save to Library to try again.",
-          error: describeVoiceError(err).sentence,
+          error: describeVoiceError(err).sentence.replace(/[.。]$/, ""),
         }),
       ];
     }

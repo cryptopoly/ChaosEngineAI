@@ -236,7 +236,8 @@ test("a cloned voice speaks from the Speak screen with the AI label shown", asyn
 
   await expect(page.locator(".voice-studio__result .badge", { hasText: "Labelled as AI-made" })).toBeVisible();
   await expect(page.getByText("Saved to Library")).toBeVisible();
-  expect(spoken).toMatchObject({ voice: "clone:voice-1", text: "Hello there", style: "", pitch: 0, seed: null });
+  // The page draws the seed, so that every part of a longer text has the same one, and shows it on the clip.
+  expect(spoken).toMatchObject({ voice: "clone:voice-1", text: "Hello there", style: "", pitch: 0, seed: expect.any(Number) });
   expect(spoken).not.toHaveProperty("disclaimer");
 });
 

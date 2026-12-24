@@ -105,18 +105,28 @@ def refuse_impossible_retry(state: Any, session_id: str | None, replaces: list[s
             raise HTTPException(status_code=409, detail=_GONE)
 
 
+def message_to_send_again(state: Any, session_id: str | None, replaces: list[str] | None) -> dict[str, Any] | None:
+    """The message a Retry is for, in the chat or in a turn that has not saved it yet."""
+    if not replaces or session_id is None:
+        return None
+    with state._lock:  # noqa: SLF001
+        session = next((s for s in state.chat_sessions if s.get("id") == session_id), None) or {}
+        known = [*session.get("messages", ()), *(turn.message for turn in turns_running(state, session_id))]
+        return next((message for message in known if message.get("id") == replaces[0]), None)
+
+
 class Turn:
     """One message and its reply, which ``counted`` counts. ``earlier``: the messages before it, as the model reads them.
     ``deleted``: what the user deleted while the turn runs."""
 
     def __init__(self, state: Any, counted: ReplyCount, session: dict[str, Any], prompt: str, *,
-                 message_id: str | None, replaces: list[str] | None) -> None:
+                 message_id: str | None, replaces: list[str] | None, pictures: list[str] | None = None) -> None:
         messages = session["messages"]
         self._session = session
         taken = message_id is None or _place(messages, message_id) is not None
         self.message: dict[str, Any] = {
             "id": uuid.uuid4().hex if taken else message_id, "role": "user", "text": prompt, "metrics": None,
-            "createdAt": int(time.time() * 1000)}
+            "createdAt": int(time.time() * 1000), **({"images": pictures} if pictures else {})}
         self._reply_id = f"{self.message['id']}{_REPLY}"
         self.deleted: set[str] = set()
         self.replaces: set[str] | None = None

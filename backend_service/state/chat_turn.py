@@ -13,7 +13,10 @@ from backend_service.helpers.request_guards import RequestNotUsable
 from backend_service.models import GenerateRequest, LoadModelRequest
 from backend_service.state._helpers import _compose_chat_system_prompt
 from backend_service.state.chat_documents import documents_for
+from backend_service.state.chat_pictures import read_pictures
 from backend_service.state.metrics import speculative_profile
+from backend_service.state.replies import SentThread
+from backend_service.state.turns import message_to_send_again
 
 
 @dataclass
@@ -280,6 +283,22 @@ def _refuse_images_without_vision(state: Any, request: GenerateRequest) -> None:
         and not loaded.visionEnabled
     ):
         raise HTTPException(status_code=409, detail=VISION_OFF_DETAIL)
+
+
+def with_pictures_sent_again(state: Any, request: GenerateRequest) -> tuple[GenerateRequest, list[str]]:
+    """A Retry names its message and not the pictures in it: the request with them, and their names (CHAT-01)."""
+    message = None if request.images else message_to_send_again(state, request.sessionId, request.replaces)
+    names = list((message or {}).get("images") or [])
+    if not names:
+        return request, []
+    return request.model_copy(update={"images": read_pictures(state, str(request.sessionId), message)}), names
+
+
+def pictures_for(state: Any, request: GenerateRequest, session: dict[str, Any], sent: SentThread,
+                 loaded: Any) -> list[str] | None:
+    """The message's pictures, after those of the messages without an answer that go along with it. Each one once."""
+    before = read_pictures(state, session["id"], *sent.unanswered) if loaded.visionEnabled else []
+    return list(dict.fromkeys([*before, *(request.images or [])])) if before else request.images
 
 
 def log_unseen_images(state: Any, request: GenerateRequest, loaded: Any, model_tag: str) -> None:

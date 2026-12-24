@@ -66,7 +66,11 @@
     "noThread": "無法新增執行緒。檔案已保留，並會附加到您開啟的下一個執行緒。"
   },
   "chatContent": {
-    "noText": "未附加 {name}：其中沒有模型能讀取的文字。檔案是空的，或是掃描檔（頁面的圖片）。"
+    "noText": "未附加 {name}：其中沒有模型能讀取的文字。檔案是空的，或是掃描檔（頁面的圖片）。",
+    "badPicture": "訊息未傳送，因為有附加的圖片無法使用。圖片必須是 PNG、JPEG、WebP、GIF 或 BMP 格式，且不超過 10 MB。",
+    "picture": "圖片 {n}",
+    "pictureLarge": "放大顯示圖片 {n}",
+    "pictureOnce": "{count, plural, other {模型只在這則訊息中看到這些圖片。要繼續提問，請重新附加。}}"
   },
   "header": {
     "expandChatList": "展開對話清單",

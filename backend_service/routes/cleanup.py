@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from backend_service.helpers.image_preview import forget_previews
 from backend_service.helpers.video_poster import forget_poster
+from backend_service.state.documents import session_docs_dir
 from backend_service.storyboard import store as store_module
 from backend_service.storyboard.models import PROJECT_ID_RE
 
@@ -157,6 +158,7 @@ def _thread_rows(state: Any) -> dict[str, dict[str, Any]]:
             size = len(json.dumps(session, default=str).encode("utf-8"))
         except (TypeError, ValueError):
             size = 0
+        size += _folder_bytes(session_docs_dir(state, session_id))  # its documents and pictures go with it
         rows[session_id] = {
             "id": session_id,
             "title": str(session.get("title") or session_id),

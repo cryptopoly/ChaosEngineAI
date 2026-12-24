@@ -66,7 +66,11 @@
     "noThread": "A new thread could not be started. Your files are kept and are attached to the next thread you open."
   },
   "chatContent": {
-    "noText": "{name} was not attached: it has no text the model could read. It is empty, or a scan (pictures of its pages)."
+    "noText": "{name} was not attached: it has no text the model could read. It is empty, or a scan (pictures of its pages).",
+    "badPicture": "The message was not sent, because an attached picture cannot be used. It must be a PNG, JPEG, WebP, GIF or BMP picture of at most 10 MB.",
+    "picture": "Picture {n}",
+    "pictureLarge": "Show picture {n} large",
+    "pictureOnce": "{count, plural, one {The model sees this picture with this message only. Attach it again to ask more about it.} other {The model sees these pictures with this message only. Attach them again to ask more about them.}}"
   },
   "header": {
     "expandChatList": "Expand chat list",

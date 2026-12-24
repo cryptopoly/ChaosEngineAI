@@ -66,7 +66,11 @@
     "noThread": "Não foi possível iniciar uma nova thread. Seus arquivos foram mantidos e serão anexados à próxima thread que você abrir."
   },
   "chatContent": {
-    "noText": "{name} não foi anexado: não tem texto que o modelo consiga ler. Está vazio ou é uma digitalização (imagens das páginas)."
+    "noText": "{name} não foi anexado: não tem texto que o modelo consiga ler. Está vazio ou é uma digitalização (imagens das páginas).",
+    "badPicture": "A mensagem não foi enviada porque uma imagem anexada não pode ser usada. Ela precisa ser PNG, JPEG, WebP, GIF ou BMP, com no máximo 10 MB.",
+    "picture": "Imagem {n}",
+    "pictureLarge": "Ver a imagem {n} em tamanho grande",
+    "pictureOnce": "{count, plural, one {O modelo vê esta imagem só com esta mensagem. Anexe-a de novo para perguntar mais sobre ela.} other {O modelo vê estas imagens só com esta mensagem. Anexe-as de novo para perguntar mais sobre elas.}}"
   },
   "header": {
     "expandChatList": "Expandir a lista de chats",

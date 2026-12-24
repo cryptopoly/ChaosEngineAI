@@ -31,6 +31,7 @@ import {
 } from "../utils/chatRuntime";
 import { appConfirm } from "../utils/appConfirm";
 import { readKvStrategyOverride } from "../features/chat/kvStrategyOverride";
+import { ownPicture, picturesToSendAgain } from "../features/chat/sentPictures";
 import { putMessageBack } from "../features/chat/messageUndo";
 import { useOpenChatMessages } from "../features/chat/openChat";
 import {
@@ -551,6 +552,7 @@ export function useChat(
     const messageId = newMessageId();
     // What waits in the composer goes with the message written there, not with one sent again.
     const pendingImagesSnapshot = retry ? [] : [...pendingImages];
+    const shownImages = retry ? retry.thread[retry.index].images : pendingImagesSnapshot.map(ownPicture);
     const threadModelLoaded = isLoaded(threadModel, workspace.runtime.loadedModel);
     let streamStarted = false;
 
@@ -575,7 +577,7 @@ export function useChat(
 
     // The message shows at once, also while its model still has to load.
     if (sendingSessionId) {
-      appendOptimisticTurn(setWorkspace, sendingSessionId, trimmed, messageId, retry?.thread.slice(0, retry.index));
+      appendOptimisticTurn(setWorkspace, sendingSessionId, trimmed, messageId, retry?.thread.slice(0, retry.index), shownImages);
     }
 
     const { online: isOnline, startupError } = await ensureBackendAvailable(sendingSessionId ?? undefined);
@@ -589,12 +591,13 @@ export function useChat(
         takeBackTurn();
         if (!startupError) setError(reply); // a retry has no place for it in its thread
       } else if (sendingSessionId) {
-        replaceOptimisticAssistant(setWorkspace, sendingSessionId, trimmed, messageId, reply);
+        replaceOptimisticAssistant(setWorkspace, sendingSessionId, trimmed, messageId, reply, shownImages);
         setActiveChatId(sendingSessionId);
       } else {
         const chat = offlineChat({
           title: titleFromPrompt(trimmed, workspace.chatSessions),
           prompt: trimmed,
+          images: shownImages ?? [],
           reply,
           model: threadModel,
           thinkingMode: activeThinkingMode,
@@ -627,7 +630,7 @@ export function useChat(
         setActiveChatId(session.id);
         sessionId = session.id;
         turns.setSession(turn, session.id);
-        appendOptimisticTurn(setWorkspace, session.id, trimmed, messageId);
+        appendOptimisticTurn(setWorkspace, session.id, trimmed, messageId, undefined, shownImages);
       }
       const chatId = sessionId;
       if (turn.stopping) { // before there was a stream to end
@@ -641,7 +644,7 @@ export function useChat(
         prompt: trimmed,
         messageId,
         replaces: retry?.thread.slice(retry.index),
-        images: pendingImagesSnapshot,
+        images: retry ? picturesToSendAgain(shownImages) : pendingImagesSnapshot,
         voice: Boolean(options.voice),
         model: threadModel,
         oneTurnModel: oneTurnOverride,

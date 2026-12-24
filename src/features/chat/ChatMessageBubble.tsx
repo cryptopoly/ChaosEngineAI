@@ -16,6 +16,7 @@ import type { ChatMessage, ChatMessageVariant, GenerationMetrics, WarmModel } fr
 import { number } from "../../utils";
 import { VariantPickerButton } from "./VariantPickerButton";
 import { KeepGoingEyebrow } from "./ChatKeepGoing";
+import { MessagePictures } from "./MessagePictures";
 import { nudgeBody } from "./keepGoing";
 import {
   hasDecodeSpeed,
@@ -295,7 +296,12 @@ export const ChatMessageBubble = memo(function ChatMessageBubble({
           <RichMarkdown>{message.text || "​"}</RichMarkdown>
         </div>
       ) : (
-        <p className="message-text">{message.keepGoing ? nudgeBody(message.text) : message.text}</p>
+        <>
+          {message.images?.length ? (
+            <MessagePictures key={`${chatId}-${message.id}`} chatId={chatId} images={message.images} />
+          ) : null}
+          <p className="message-text">{message.keepGoing ? nudgeBody(message.text) : message.text}</p>
+        </>
       )}
       {message.role === "assistant" && message.cut ? (
         <small className="message-meta" title={message.cut.detail}>

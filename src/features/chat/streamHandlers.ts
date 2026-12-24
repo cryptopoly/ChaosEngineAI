@@ -38,6 +38,11 @@ export function turnErrorText(detail: string, t: TFunction<"chat">): string {
       defaultValue: "The backend is not answering, so the message was not sent. Send it again when the app has reconnected.",
     });
   }
+  if (detail.includes('"badPicture"')) {
+    return t("chatContent.badPicture", {
+      defaultValue: "The message was not sent, because an attached picture cannot be used. It must be a PNG, JPEG, WebP, GIF or BMP picture of at most 10 MB.",
+    });
+  }
   return t("replyFailed.other", { defaultValue: "Chat error: {detail}", detail });
 }
 

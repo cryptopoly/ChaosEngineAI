@@ -50,6 +50,8 @@ from backend_service.state._helpers import (
     _title_from_prompt,
     _title_variant_pattern,
 )
+from backend_service.state.chat_documents import documents_for
+from backend_service.state.chat_pictures import copy_pictures, read_pictures
 from backend_service.state.documents import copy_session_documents, session_docs_dir
 from backend_service.state.replies import ReplyCount, SentThread, reply_failure
 from backend_service.state.turns import delete_message, give_message_ids, named_place, restore_message
@@ -453,11 +455,14 @@ def add_message_variant(
                     f"Loaded runtime is {loaded.ref}, but variant requested {model_ref}. "
                     "Load that model first, then retry."
                 )
-            system_prompt = _compose_chat_system_prompt(None)
-            sent = SentThread(earlier, str(user_msg.get("text") or ""), context_tokens=loaded.contextTokens,
-                              max_tokens=max_tokens, system_prompt=system_prompt)
             counted.begin()  # for no chat: a Retry in this one need not wait for it, and nobody can stop it
 
+        # The other model gets the documents and pictures of the chat as the first one did.
+        prompt = str(user_msg.get("text") or "")
+        from_documents, _places = documents_for(state, session_id, prompt, loaded.contextTokens)
+        system_prompt = f"{from_documents}\n\n{_compose_chat_system_prompt(None)}".strip()
+        sent = SentThread(earlier, prompt, context_tokens=loaded.contextTokens, max_tokens=max_tokens,
+                          system_prompt=system_prompt)
         return _write_variant(
             state, session, target,
             what="Variant",
@@ -465,6 +470,7 @@ def add_message_variant(
             model_name=model_name,
             more_metrics={"canonicalRepo": canonical_repo, "modelSource": source, "modelPath": path, "backend": backend},
             sent=sent,
+            images=(read_pictures(state, session_id, user_msg) if loaded.visionEnabled else None) or None,
             system_prompt=system_prompt,
             max_tokens=max_tokens,
             temperature=temperature,
@@ -512,20 +518,25 @@ def delve_message(
             loaded = state.runtime.loaded_model
             if loaded is None:
                 raise ValueError("Load a model before requesting a Delve pass")
-            # The user prompt + original answer are the context, then
-            # ask the model to delve into it.
-            sent = SentThread(
-                [*earlier, user_msg, {"role": "assistant", "text": target.get("text")}],
-                "Apply the Critique / Revised answer treatment to the assistant's previous response.",
-                context_tokens=loaded.contextTokens, max_tokens=max_tokens, system_prompt=critique_system)
             counted.begin()  # for no chat: a Retry in this one need not wait for it, and nobody can stop it
+            answer = {"role": "assistant", "text": target.get("text")}
 
+        # The user prompt + original answer are the context, then
+        # ask the model to delve into it.
+        from_documents, _places = documents_for(
+            state, session_id, str(user_msg.get("text") or ""), loaded.contextTokens)
+        critique_system = f"{from_documents}\n\n{critique_system}".strip()
+        sent = SentThread(
+            [*earlier, user_msg, answer],
+            "Apply the Critique / Revised answer treatment to the assistant's previous response.",
+            context_tokens=loaded.contextTokens, max_tokens=max_tokens, system_prompt=critique_system)
         return _write_variant(
             state, session, target,
             what="Delve",
             model_ref=loaded.ref,
             model_name="Delve critique",
             sent=sent,
+            images=(read_pictures(state, session_id, user_msg) if loaded.visionEnabled else None) or None,
             system_prompt=critique_system,
             max_tokens=max_tokens,
             temperature=temperature,
@@ -548,8 +559,8 @@ def fork_session(
     session carries `parentSessionId` and `forkedAtMessageIndex`
     metadata so the sidebar can render a relationship hint and
     future features (compare-vs-parent, merge) have the linkage.
-    It gets its own copy of the attached documents, so deleting
-    one in either chat leaves the other's alone.
+    It gets its own copy of the attached documents and pictures, so
+    deleting one in either chat leaves the other's alone.
 
     Raises ``ValueError`` when the source session doesn't exist
     or the fork index is out of range.
@@ -605,6 +616,7 @@ def fork_session(
         documents = copy.deepcopy(source.get("documents") or [])
     if documents:  # copied without the lock: they may be 200 MB
         new_session["documents"] = copy_session_documents(state, source_session_id, new_id, documents)
+    copy_pictures(state, source_session_id, new_id, new_session["messages"])
     with state._lock:
         state.chat_sessions.insert(0, new_session)
         state.add_activity(

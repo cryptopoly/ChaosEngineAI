@@ -66,7 +66,11 @@
     "noThread": "Impossible de démarrer un nouveau fil. Vos fichiers sont conservés et seront joints au prochain fil que vous ouvrirez."
   },
   "chatContent": {
-    "noText": "{name} n’a pas été joint : il ne contient aucun texte que le modèle puisse lire. Il est vide, ou c’est un scan (des images de ses pages)."
+    "noText": "{name} n’a pas été joint : il ne contient aucun texte que le modèle puisse lire. Il est vide, ou c’est un scan (des images de ses pages).",
+    "badPicture": "Le message n’a pas été envoyé, car une image jointe est inutilisable. Il faut une image PNG, JPEG, WebP, GIF ou BMP de 10 Mo au maximum.",
+    "picture": "Image {n}",
+    "pictureLarge": "Afficher l’image {n} en grand",
+    "pictureOnce": "{count, plural, one {Le modèle ne voit cette image qu’avec ce message. Joignez-la à nouveau pour poser d’autres questions.} other {Le modèle ne voit ces images qu’avec ce message. Joignez-les à nouveau pour poser d’autres questions.}}"
   },
   "header": {
     "expandChatList": "Déplier la liste des discussions",

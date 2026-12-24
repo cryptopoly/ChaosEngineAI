@@ -258,6 +258,7 @@ class SentThread:
             # Don't replay prior <think> reasoning: upstream chat templates (Qwen3 / DeepSeek-R1) strip it, and
             # re-feeding it bloats the prompt every turn.
             preserve_reasoning=False)
+        self.unanswered = waiting  # the messages before the new one that are in ``prompt`` with it
         self.history, self.prompt = with_unanswered_joined(window, prompt)
 
     def cut(self, excess: int | None, since: list[dict[str, Any]] | None = None) -> bool:

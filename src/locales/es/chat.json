@@ -66,7 +66,11 @@
     "noThread": "No se pudo iniciar un hilo nuevo. Tus archivos se conservan y se adjuntarán al próximo hilo que abras."
   },
   "chatContent": {
-    "noText": "No se adjuntó {name}: no contiene texto que el modelo pueda leer. Está vacío o es un escaneo (imágenes de sus páginas)."
+    "noText": "No se adjuntó {name}: no contiene texto que el modelo pueda leer. Está vacío o es un escaneo (imágenes de sus páginas).",
+    "badPicture": "El mensaje no se envió porque una imagen adjunta no se puede usar. Debe ser una imagen PNG, JPEG, WebP, GIF o BMP de 10 MB como máximo.",
+    "picture": "Imagen {n}",
+    "pictureLarge": "Ver la imagen {n} en grande",
+    "pictureOnce": "{count, plural, one {El modelo ve esta imagen solo con este mensaje. Adjúntala de nuevo para preguntar más sobre ella.} other {El modelo ve estas imágenes solo con este mensaje. Adjúntalas de nuevo para preguntar más sobre ellas.}}"
   },
   "header": {
     "expandChatList": "Expandir la lista de chats",

@@ -66,7 +66,11 @@
     "noThread": "Ein neuer Thread konnte nicht gestartet werden. Deine Dateien bleiben erhalten und werden an den nächsten Thread angehängt, den du öffnest."
   },
   "chatContent": {
-    "noText": "{name} wurde nicht angehängt: Die Datei enthält keinen Text, den das Modell lesen könnte. Sie ist leer oder ein Scan (Bilder der Seiten)."
+    "noText": "{name} wurde nicht angehängt: Die Datei enthält keinen Text, den das Modell lesen könnte. Sie ist leer oder ein Scan (Bilder der Seiten).",
+    "badPicture": "Die Nachricht wurde nicht gesendet, weil ein angehängtes Bild nicht verwendet werden kann. Es muss ein PNG-, JPEG-, WebP-, GIF- oder BMP-Bild von höchstens 10 MB sein.",
+    "picture": "Bild {n}",
+    "pictureLarge": "Bild {n} groß anzeigen",
+    "pictureOnce": "{count, plural, one {Das Modell sieht dieses Bild nur mit dieser Nachricht. Hänge es erneut an, um mehr dazu zu fragen.} other {Das Modell sieht diese Bilder nur mit dieser Nachricht. Hänge sie erneut an, um mehr dazu zu fragen.}}"
   },
   "header": {
     "expandChatList": "Chat-Liste ausklappen",

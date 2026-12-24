@@ -5,7 +5,8 @@ A job takes the ``HEAVY_JOBS`` slot (kind ``upscale``) before it touches the GPU
 video, music or voice job, and while it waits it can be cancelled. Its id is ``JobSpec.key()``: the same request
 always finds the same work folder (``~/.chaosengine/cache/video-upscale/<id>/``), so starting it again, or
 ``resume`` after a cancel, a failure or a backend restart, skips every finished segment. The work folder is removed
-once the film is written. Segments run in ``worker.py`` through a ``WarmWorker`` (kind ``upscale``: a video, image or
+once the film is written; a small record in ``done/`` keeps the finished job listed after a restart. No film takes the
+place of another: ``start`` gives each job a target that no file and no unfinished job has. Segments run in ``worker.py`` through a ``WarmWorker`` (kind ``upscale``: a video, image or
 music job starting stops it when it idles, and an upscale job stops their idle workers). A quality-tier row
 (FlashVSR+ Turbo) runs its segments in ``quality.py``'s worker instead, from that add-on's own venv; ``runner_for``
 picks the worker by the job's model.
@@ -13,16 +14,21 @@ picks the worker by the job's model.
 
 from __future__ import annotations
 
+import dataclasses
+import json
 import os
 import shutil
 import sys
 import threading
 import time
+import unicodedata
 import uuid
+from contextlib import suppress
 from pathlib import Path
 from typing import Any, Callable
 
 from backend_service.catalog.video_upscale_models import find_model, find_quality_model, is_quality_model, is_seedvr2, offered_here
+from backend_service.helpers.atomic_file import write_atomic
 from backend_service.video_upscale import addon, pipeline, quality, quality_addon, seedvr2
 from backend_service.video_upscale.engine import UpscaleError
 
@@ -31,6 +37,7 @@ _WORKER_LOG = Path.home() / ".chaosengine" / "logs" / "video-upscale-worker.log"
 _SEGMENT_TIMEOUT_S = 3 * 3600.0  # one segment; the slow row at 4K is minutes, not hours
 _WORKER_STALL_S = 600.0  # the first load and the first batch send no step
 _WORKER_HARD_CANCEL_S = 20.0
+KEPT_RECORDS = 50  # finished jobs remembered over a restart; the page lists the newest 20
 
 
 def work_root() -> Path:
@@ -187,6 +194,7 @@ class UpscaleJob:
         self.error: str | None = None
         self.notes: list[str] = []
         self.resumed_segments = 0
+        self.kept_frames: int | None = None  # in finished segments, once the job stopped before its end
         self.started_at = time.time()
         self.running_since: float | None = None
         self.finished_at: float | None = None
@@ -217,7 +225,7 @@ class UpscaleJob:
             "framesDone": self.frames_done, "framesTotal": self.frames_total,
             "fraction": round(min(1.0, self.frames_done / self.frames_total), 4) if self.frames_total else 0.0,
             "framesPerSecond": rate, "segment": self.segment, "segments": self.segments,
-            "resumedSegments": self.resumed_segments, "error": self.error, "notes": list(self.notes),
+            "resumedSegments": self.resumed_segments, "keptFrames": self.kept_frames, "error": self.error, "notes": list(self.notes),
             "startedAt": self.started_at, "finishedAt": self.finished_at,
             "resumable": self.state in ("failed", "cancelled", "interrupted"),
         }
@@ -260,15 +268,27 @@ class UpscaleJobs:
         return self.runner_factory()
 
     def start(self, spec: pipeline.JobSpec, source: str = "ui") -> UpscaleJob:
-        key = spec.key()
+        """A job for ``spec``, under the next free name when another film has its target or will have it. The same
+        request again gets the job it already has, which runs or carries on."""
+        left = [job for job in self._on_disk(set()) if job.state != "done"]
         with self._lock:
-            current = self._jobs.get(key)
-            if current is not None and current.live():
-                return current
-            job = UpscaleJob(spec, source)
-            self._jobs[key] = job
-            job.thread = threading.Thread(target=self._run, args=(job,), name=f"video-upscale-{key}", daemon=True)
-            job.thread.start()
+            unfinished = {job.id: job for job in [*left, *self._jobs.values()] if job.state != "done"}
+            taken = {_same_file(job.spec.output) for job in unfinished.values()}
+            for place in pipeline.free_names(Path(spec.output)):
+                wanted = dataclasses.replace(spec, output=str(place))
+                if wanted.key() in unfinished or not (os.path.lexists(place) or _same_file(place) in taken):
+                    break
+            return self._launch(wanted, source)
+
+    def _launch(self, spec: pipeline.JobSpec, source: str) -> UpscaleJob:
+        key = spec.key()
+        current = self._jobs.get(key)
+        if current is not None and current.live():
+            return current
+        job = UpscaleJob(spec, source)
+        self._jobs[key] = job
+        job.thread = threading.Thread(target=self._run, args=(job,), name=f"video-upscale-{key}", daemon=True)
+        job.thread.start()
         return job
 
     def _run(self, job: UpscaleJob) -> None:
@@ -284,20 +304,52 @@ class UpscaleJobs:
             self.queue.wait_turn(ticket)
             job.state, job.running_since = "running", time.time()
             result = pipeline.run_job(job.spec, self.runner_for(job.spec), exe=_ffmpeg(), work=work,
-                                      progress=job.progress, is_cancelled=job.cancel_event.is_set)
+                                      progress=job.progress, is_cancelled=job.cancel_event.is_set, keep=True)
+            job.spec = dataclasses.replace(job.spec, output=str(result["output"]))
             job.notes, job.resumed_segments = list(result.get("notes") or []), int(result.get("resumedSegments") or 0)
+            job.finished_at = time.time()
+            self._remember(job)
             job.state = "done"
             shutil.rmtree(work, ignore_errors=True)
         except (pipeline.Cancelled, GenerationCancelled):
+            job.kept_frames = _kept_frames(pipeline.read_manifest(work))
             job.state = "cancelled"
         except Exception as exc:  # noqa: BLE001 - shown in the status
+            job.kept_frames = _kept_frames(pipeline.read_manifest(work))
             job.state, job.error = ("cancelled", None) if job.cancel_event.is_set() else ("failed", str(exc)[:400])
         finally:
             self.queue.release(ticket)
-            job.finished_at = time.time()
+            job.finished_at = job.finished_at or time.time()
+
+    def _remember(self, job: UpscaleJob) -> None:
+        """Write the finished job's record, and drop the oldest ones. Best effort: the film itself is saved."""
+        folder = self.root() / "done"
+        record = {"spec": job.spec.as_dict(), "notes": job.notes, "frames": job.frames_done, "segments": job.segments,
+                  "resumedSegments": job.resumed_segments, "startedAt": job.started_at, "finishedAt": job.finished_at}
+        with suppress(OSError):
+            folder.mkdir(parents=True, exist_ok=True)
+            write_atomic(folder / f"{job.id}.json", json.dumps(record, ensure_ascii=False))
+            newest = sorted(folder.glob("*.json"), key=lambda path: path.stat().st_mtime, reverse=True)
+            for path in newest[KEPT_RECORDS:]:
+                path.unlink()
+
+    def _finished(self, job_id: str) -> UpscaleJob | None:
+        """A job an earlier run of the backend finished, from its record, while its film is still there."""
+        try:
+            record = json.loads((self.root() / "done" / f"{job_id}.json").read_text(encoding="utf-8"))
+            job = UpscaleJob(pipeline.JobSpec.from_dict(record["spec"]))
+            job.id, job.state, job.notes = job_id, "done", [str(note) for note in record["notes"]]
+            job.frames_done = job.frames_total = int(record["frames"])
+            job.segments, job.resumed_segments = int(record["segments"]), int(record["resumedSegments"])
+            job.segment = max(0, job.segments - 1)
+            job.started_at, job.finished_at = float(record["startedAt"]), float(record["finishedAt"])
+            return job if Path(job.spec.output).is_file() else None
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            return None
 
     def get(self, job_id: str) -> UpscaleJob | None:
-        """The job of this process, else one read back from its manifest (``interrupted`` when it was running)."""
+        """The job of this process, else one read back from its manifest (``interrupted`` when it was running) or from
+        the record of a finished one."""
         with self._lock:
             job = self._jobs.get(job_id)
         if job is not None:
@@ -306,7 +358,7 @@ class UpscaleJobs:
             return None
         data = pipeline.read_manifest(self.root() / job_id)
         if data is None:
-            return None
+            return self._finished(job_id)
         job = UpscaleJob(pipeline.JobSpec.from_dict(data["spec"]))
         state = data.get("state") or "interrupted"
         job.state = "interrupted" if state == "running" else state
@@ -317,21 +369,24 @@ class UpscaleJobs:
             pass
         done = [s for s in data["segments"] if s.get("done")]
         job.frames_done, job.segments = sum(int(s.get("made", 0)) for s in done), len(data["segments"])
+        job.kept_frames = _kept_frames(data)
         return job
 
+    def _on_disk(self, known: set[str]) -> list[UpscaleJob]:
+        """The jobs of an earlier run, unfinished and finished, without those in ``known``."""
+        root, names = self.root(), set()
+        with suppress(OSError):
+            names |= {path.name for path in root.iterdir() if path.is_dir()}
+        with suppress(OSError):
+            names |= {path.stem for path in (root / "done").iterdir() if path.suffix == ".json"}
+        return [job for job in map(self.get, names - known) if job is not None]
+
     def recent(self, limit: int = 20) -> list[UpscaleJob]:
-        """This process's jobs plus unfinished ones left on disk by an earlier run, newest first."""
+        """This process's jobs plus those an earlier run left unfinished or finished, newest first."""
         with self._lock:
             found = dict(self._jobs)
-        try:
-            folders = [p.name for p in self.root().iterdir() if p.is_dir() and p.name not in found]
-        except OSError:
-            folders = []
-        for name in folders:
-            job = self.get(name)
-            if job is not None:
-                found[name] = job
-        return sorted(found.values(), key=lambda j: j.started_at, reverse=True)[:limit]
+        jobs = [*found.values(), *self._on_disk(set(found))]
+        return sorted(jobs, key=lambda j: j.started_at, reverse=True)[:limit]
 
     def cancel(self, job_id: str) -> bool:
         with self._lock:
@@ -357,7 +412,8 @@ class UpscaleJobs:
         if stat.st_size != spec.input_bytes or stat.st_mtime != spec.input_mtime:
             raise UpscaleError("The input file changed since the job started; start a new job instead.", 409)
         check_ready(spec.model_id)
-        return self.start(spec, job.source)
+        with self._lock:
+            return self._launch(spec, job.source)
 
     def run_sync(self, spec: pipeline.JobSpec, *, source: str, label: str, is_cancelled: Callable[[], bool],
                  progress: Callable[[int, int, int, int], None] | None = None) -> dict[str, Any]:
@@ -369,6 +425,16 @@ class UpscaleJobs:
                                       is_cancelled=is_cancelled)
         shutil.rmtree(work, ignore_errors=True)
         return result
+
+
+def _same_file(path: str | Path) -> str:
+    """The path as a Mac or Windows disk compares it, where ``Clip.mp4`` and ``clip.mp4`` are one file."""
+    return unicodedata.normalize("NFC", str(path)).casefold()
+
+
+def _kept_frames(manifest: dict[str, Any] | None) -> int:
+    """The frames of the finished segments: what Resume does not make again."""
+    return sum(int(seg.get("made", 0)) for seg in (manifest or {}).get("segments") or [] if seg.get("done"))
 
 
 def _safe_id(job_id: str) -> bool:

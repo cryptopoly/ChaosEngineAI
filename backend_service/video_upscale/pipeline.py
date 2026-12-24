@@ -20,6 +20,7 @@ are absent from the pinned LGPL build and the others need tuning per source).
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -28,7 +29,7 @@ import subprocess
 import tempfile
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any, Callable, Iterator
 
 from backend_service.helpers.atomic_file import write_atomic
 from backend_service.video_upscale.engine import UpscaleError, check_target
@@ -520,8 +521,9 @@ def mux_attempts(exe: str, listing: str, source: str, output: Path) -> list[tupl
 
 def run_job(spec: JobSpec, runner: Callable[..., dict[str, Any]], *, exe: str, work: Path,
             progress: Callable[[int, int, int, int], None] | None = None,
-            is_cancelled: Callable[[], bool] = lambda: False) -> dict[str, Any]:
-    """Run (or resume) a job; returns ``{output, frames, segments, resumedSegments, notes}``."""
+            is_cancelled: Callable[[], bool] = lambda: False, keep: bool = False) -> dict[str, Any]:
+    """Run (or resume) a job; returns ``{output, frames, segments, resumedSegments, notes}``. ``keep``: a file that is
+    at the target by the end stays, and the film is saved under the next free name (``output`` says which)."""
     manifest = Manifest.open(work, spec)
     total = int(spec.source["frames"])
     segments = manifest.segments
@@ -561,7 +563,7 @@ def run_job(spec: JobSpec, runner: Callable[..., dict[str, Any]], *, exe: str, w
             raise UpscaleError(f"No frames could be read from {Path(spec.input).name}.")
         if _must_match(spec) and frames_before != total:
             raise UpscaleError(_short_message(spec, frames_before, total))
-        notes = _mux(spec, exe, work, names)
+        output, notes = _mux(spec, exe, work, names, keep)
         if spec.source.get("frames_exact") and spec.source.get("constant_rate") is False and frames_before != total:
             notes.append(f"The source has a variable frame rate, so the result has {frames_before} frames at a steady "
                          f"rate where the source has {total}.")
@@ -574,7 +576,7 @@ def run_job(spec: JobSpec, runner: Callable[..., dict[str, Any]], *, exe: str, w
     manifest.set_state("done")
     if progress is not None:
         progress(frames_before, frames_before, len(segments) - 1, len(segments))
-    return {"output": spec.output, "frames": frames_before, "segments": len(segments), "resumedSegments": resumed,
+    return {"output": str(output), "frames": frames_before, "segments": len(segments), "resumedSegments": resumed,
             "notes": notes}
 
 
@@ -595,21 +597,49 @@ def _short_message(spec: JobSpec, made: int, expected: int) -> str:
             f"saved. {_ADVICE}")
 
 
-def _move_into_place(src: Path, dst: Path) -> None:
-    """os.replace, with a copy next to the target when the output folder is on another drive (WinError 17)."""
-    try:
+def free_names(path: Path) -> Iterator[Path]:
+    """``film.mp4``, then ``film-2.mp4``, ``film-3.mp4`` and so on."""
+    yield path
+    for number in itertools.count(2):
+        yield path.with_name(f"{path.stem}-{number}{path.suffix}")
+
+
+def _put(src: Path, dst: Path, keep: bool) -> Path:
+    """``os.replace``; with ``keep`` onto an empty file of our own, made at the first name nothing has."""
+    if not keep:
         os.replace(src, dst)
+        return dst
+    for place in free_names(dst):
+        try:
+            os.close(os.open(place, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+        except FileExistsError:
+            continue
+        try:
+            os.replace(src, place)
+        except BaseException:
+            place.unlink(missing_ok=True)
+            raise
+        return place
+    raise AssertionError("unreachable")  # the names never end
+
+
+def _move_into_place(src: Path, dst: Path, keep: bool = False) -> Path:
+    """Move ``src`` to ``dst`` and return where it is, with a copy next to the target when the output folder is on
+    another drive (WinError 17)."""
+    try:
+        return _put(src, dst, keep)
     except OSError:
         side = dst.with_name(f".{dst.name}.{os.getpid()}.part")
         try:
             shutil.copyfile(src, side)
-            os.replace(side, dst)
+            place = _put(side, dst, keep)
         finally:
             side.unlink(missing_ok=True)
         src.unlink(missing_ok=True)
+        return place
 
 
-def _mux(spec: JobSpec, exe: str, work: Path, names: list[str]) -> list[str]:
+def _mux(spec: JobSpec, exe: str, work: Path, names: list[str], keep: bool = False) -> tuple[Path, list[str]]:
     listing = work / "segments.txt"
     listing.write_text(concat_list(names), encoding="utf-8")
     output = Path(spec.output)
@@ -620,8 +650,7 @@ def _mux(spec: JobSpec, exe: str, work: Path, names: list[str]) -> list[str]:
         run = subprocess.run(args, cwd=str(work), capture_output=True, text=True, encoding="utf-8", errors="replace",
                              timeout=3600)
         if run.returncode == 0 and tmp.is_file():
-            _move_into_place(tmp, output)
-            return [note] if note else []
+            return _move_into_place(tmp, output, keep), [note] if note else []
         tmp.unlink(missing_ok=True)
         last = (run.stderr or "").strip().splitlines()[-1:][0] if (run.stderr or "").strip() else str(run.returncode)
     raise RuntimeError(f"ffmpeg could not join the upscaled video with the original sound: {last[:200]}")

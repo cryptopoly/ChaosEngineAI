@@ -10,6 +10,10 @@ function placeOf(chatId: string | undefined, isNew: boolean): string {
   return isNew || !chatId ? NEW_THREAD : chatId;
 }
 
+function joined(...texts: string[]): string {
+  return texts.filter((text) => text.trim()).join("\n\n");
+}
+
 /**
  * PF-7: what is typed in the composer. It is kept beside React's state, and only the composer follows it, so a key
  * press renders the composer and not the whole app. It stays while another page is open.
@@ -24,6 +28,7 @@ export class DraftText {
   private typed = false;
   /** What the chats that are not on the screen have attached. Pictures are too large to be kept over a reload. */
   private readonly pictures = new Map<string, string[]>();
+  private readonly deleted = new Set<string>();
   private readonly followers = new Set<() => void>();
 
   readonly get = (): string => this.text;
@@ -42,39 +47,44 @@ export class DraftText {
    * in the composer now, or null when what is attached stays. */
   open(chatId: string | undefined, isNew: boolean, attached: string[]): string[] | null {
     const left = this.place;
-    // The same thread under its own name now, or the one that opened for what was typed while there was none.
-    const goesAlong = chatId === this.chatId || (this.chatId === undefined && this.typed);
+    const same = chatId === this.chatId; // under its own name now, or a new thread again
+    const startedForText = this.chatId === undefined && this.typed; // opened for what was typed while there was none
     this.chatId = chatId;
     this.place = placeOf(chatId, isNew);
     if (this.place === left) return null;
     const kept = this.keptText(this.place);
-    if (goesAlong && !kept) {
+    const pictures = this.pictures.get(this.place) ?? [];
+    this.pictures.delete(this.place); // from here on the composer has them
+    if (same || (startedForText && !kept)) {
       this.keepText(left, "");
+      this.show(joined(this.text, kept));
       this.keepText(this.place, this.text);
-      return null;
+      return pictures.length > 0 ? [...attached, ...pictures] : null;
     }
     this.typed = false;
     this.show(kept);
     this.pictures.set(left, attached);
-    return this.pictures.get(this.place) ?? [];
+    return pictures;
   }
 
-  /** A message that was not taken goes back to its chat, before what was typed there meanwhile. False when that chat
-   * is on the screen: its pictures are then the page's to put back. */
+  /** A message that was not taken goes back to its chat, before what was typed there meanwhile, and nowhere when that
+   * chat was deleted. False when its place is on the screen: its pictures are then the page's to put back. */
   putBack(chatId: string | undefined, isNew: boolean, text: string, pictures: string[]): boolean {
-    const before = (typed: string) => (typed.trim() ? `${text}\n\n${typed}` : text);
-    if (this.chatId === undefined || chatId === this.chatId) { // with no chat open, the one it starts opens next
-      if (text) this.set(before);
+    if (chatId !== undefined && this.deleted.has(chatId)) return true;
+    const place = placeOf(chatId, isNew);
+    // With no chat open, the one it starts opens next. All new threads have one place.
+    if (this.chatId === undefined || chatId === this.chatId || place === this.place) {
+      if (text) this.set((typed) => joined(text, typed));
       return false;
     }
-    const place = placeOf(chatId, isNew);
-    if (text) this.keepText(place, before(this.keptText(place)));
+    if (text) this.keepText(place, joined(text, this.keptText(place)));
     this.pictures.set(place, [...pictures, ...(this.pictures.get(place) ?? [])]);
     return true;
   }
 
-  /** The chat is deleted. */
+  /** The chat is deleted. A message of it may still come back. */
   forget(chatId: string): void {
+    this.deleted.add(chatId);
     this.keepText(chatId, "");
     this.pictures.delete(chatId);
   }

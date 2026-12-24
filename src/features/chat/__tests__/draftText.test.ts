@@ -109,6 +109,53 @@ describe("one draft per chat (CHAT-20)", () => {
     expect(draft.get()).toBe("new one");
   });
 
+  it("puts the refused first message of a new thread before what is typed in the next new thread", () => {
+    const draft = new DraftText();
+    draft.open("draft-1", true, []);
+    draft.set("first idea");
+    draft.set(""); // sent
+    draft.open("draft-1", false, []);
+    draft.open("draft-2", true, []);
+    draft.set("second idea");
+    expect(draft.putBack("draft-1", true, "first idea", ["p"])).toBe(false); // the page has the pictures to put back
+    expect(draft.get()).toBe("first idea\n\nsecond idea");
+    draft.set((typed) => `${typed}!`);
+    expect([...stored]).toEqual([["chat.draft.new", "first idea\n\nsecond idea!"]]);
+  });
+
+  it("and before the kept text of another new thread, when its own thread is open again", () => {
+    const draft = new DraftText();
+    draft.open("draft-1", false, []); // its first message is sent
+    draft.open("draft-2", true, []);
+    draft.set("second idea");
+    draft.open("draft-1", false, ["p2"]);
+    expect(draft.putBack("draft-1", true, "first idea", ["p1"])).toBe(false);
+    expect(draft.open("draft-1", true, ["p1"])).toEqual(["p1", "p2"]); // it is a new thread again
+    expect(draft.get()).toBe("first idea\n\nsecond idea");
+    expect([...stored]).toEqual([["chat.draft.new", "first idea\n\nsecond idea"]]);
+  });
+
+  it("does not show a picture again that went with a message", () => {
+    const draft = new DraftText();
+    draft.open("draft-1", true, []);
+    draft.open("a", false, ["p"]);
+    expect(draft.open("draft-2", true, [])).toEqual(["p"]);
+    draft.open("draft-2", false, []); // sent
+    expect(draft.open("draft-3", true, [])).toEqual([]);
+  });
+
+  it("keeps nothing of a message that comes back after its chat was deleted", () => {
+    const draft = new DraftText();
+    for (const [chatId, isNew] of [["a", false], ["draft-1", true]] as const) {
+      draft.open("b", false, []);
+      draft.forget(chatId);
+      expect(draft.putBack(chatId, isNew, "my private question", ["p"])).toBe(true);
+      expect(stored.size).toBe(0);
+      expect(draft.open(chatId, isNew, [])).toEqual([]);
+      expect(draft.get()).toBe("");
+    }
+  });
+
   it("puts a first message back into the composer while its chat is not open yet", () => {
     const draft = new DraftText();
     expect(draft.putBack("a", false, "question", [])).toBe(false);

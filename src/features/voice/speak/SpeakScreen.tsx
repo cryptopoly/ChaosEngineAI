@@ -98,7 +98,8 @@ export function SpeakScreen({
   useEffect(() => {
     if (before.current.stage === stage && before.current.newest === newest) return;
     const made = stage !== "running" && newest !== before.current.newest;
-    before.current = { stage, newest };
+    // The clip is there a moment before its run is over: it counts as new until then.
+    before.current = { stage, newest: stage === "running" && before.current.stage === "running" ? before.current.newest : newest };
     setReady(made);
     const row = made ? resultsRef.current?.querySelector<HTMLElement>(".voice-studio__result") : null;
     if (document.activeElement === document.body) {
@@ -409,7 +410,10 @@ export function SpeakScreen({
                     defaultValue: "{done} of {total} parts are finished and kept. Continue goes on with the same voice and settings.",
                     done: kept.done.length,
                     total: kept.parts.length,
-                  })}
+                  })}{" "}
+                  {kept.text === text
+                    ? null
+                    : t("voice.speakRun.oldText", { defaultValue: "A finished part reads differently now, so Continue speaks the text as it was when you started." })}
                 </p>
                 <div className="button-row">
                   <button type="button" className="primary-button voice-speak__next" onClick={() => void continueSpeak(text)}>

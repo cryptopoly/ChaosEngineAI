@@ -74,7 +74,7 @@ export interface VoicesScreenProps {
   onDesign: () => void;
   /** Open Voice Models at the speech models (the fix for a missing speech part). */
   onGetMore: () => void;
-  /** After a cloned voice is saved, "Speak with it"; ``onUseInSpeak`` when not given. */
+  /** After a cloned voice is saved, "Speak with it": opens Speak with it; ``onUseInSpeak`` when not given. */
   onSpeakWith?: (voiceId: string) => void;
 }
 
@@ -364,7 +364,14 @@ export function VoicesScreen({ catalog, speakVoiceId, onUseInSpeak, onDesign, on
         {designBlock ? <BlockedNote label={t("voice.voices.designCard", { defaultValue: "Design a voice" })} block={designBlock} onFix={onGetMore} /> : null}
         {adding ? (
           <>
-            <CloneVoiceScreen catalog={catalog} onSpeakWith={(id) => (onSpeakWith ?? onUseInSpeak)(id)} onOpenSetup={onGetMore} />
+            <CloneVoiceScreen
+              catalog={catalog}
+              onSpeakWith={(id) => {
+                setAdding(false);
+                (onSpeakWith ?? onUseInSpeak)(id);
+              }}
+              onOpenSetup={onGetMore}
+            />
             <div className="button-row">
               <button type="button" className="secondary-button" onClick={() => setAdding(false)}>
                 {t("voice.voices.closeClone", { defaultValue: "Close" })}

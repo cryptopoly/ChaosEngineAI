@@ -252,6 +252,7 @@ export function VoiceStudioTab({ voiceRuntime, backendOnline, openRequest, onSen
           catalog={catalog}
           speakVoiceId={voiceId}
           onUseInSpeak={pickVoice}
+          onSpeakWith={useVoiceInSpeak}
           onDesign={() => useVoiceInSpeak(DESIGN_VOICE_ID)}
           onGetMore={() => onTabChange("voice-models")}
         />

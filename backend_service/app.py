@@ -39,6 +39,7 @@ ensure_ca_bundle()
 from collections.abc import Collection  # noqa: E402
 from urllib.parse import urlsplit  # noqa: E402
 
+import psutil  # noqa: E402
 from fastapi import FastAPI, Request  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from starlette.responses import JSONResponse  # noqa: E402
@@ -627,9 +628,12 @@ def _watch_parent_and_exit():
 
     Platform semantics:
       - Unix (macOS / Linux): the backend was started inside its own
-        session via setsid() in Tauri's pre_exec hook, so all our
+        session (setsid() in Tauri's pre_exec hook, start_new_session
+        in ``chaosengine-cli serve``), so all our
         descendants share our process group. killpg signals the whole
-        tree atomically. We send SIGTERM then SIGKILL 300ms later as a
+        tree atomically. Started any other way we share the group of
+        whoever started us, so then only our own descendants are ended
+        (AA-10). We send SIGTERM then SIGKILL 300ms later as a
         belt-and-braces — SIGTERM gives llama-server a chance to flush
         caches / release GPU handles cleanly, SIGKILL catches anything
         that was ignoring SIGTERM.
@@ -654,7 +658,16 @@ def _watch_parent_and_exit():
             current_ppid = os.getppid()
             if current_ppid != initial_ppid or current_ppid == 1:
                 try:
-                    if hasattr(os, "killpg"):
+                    if hasattr(os, "killpg") and os.getpgrp() != os.getpid():
+                        children = psutil.Process().children(recursive=True)
+                        for end in (psutil.Process.terminate, psutil.Process.kill):
+                            for child in children:
+                                try:
+                                    end(child)
+                                except psutil.Error:
+                                    pass  # gone already
+                            time.sleep(0.3)
+                    elif hasattr(os, "killpg"):
                         # Unix: SIGTERM the whole process group, give
                         # llama-server a moment to release GPU VRAM,
                         # then SIGKILL as backup. killpg(pgrp, SIGKILL)

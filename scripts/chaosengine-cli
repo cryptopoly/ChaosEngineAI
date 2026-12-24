@@ -46,6 +46,7 @@ import http.client
 import json
 import os
 import queue
+import signal
 import subprocess
 import sys
 import threading
@@ -73,7 +74,7 @@ _configure_stdio()
 
 
 _DEFAULT_HOST = os.environ.get("CHAOSENGINE_HOST", "127.0.0.1")
-_DEFAULT_PORT = int(os.environ.get("CHAOSENGINE_PORT", "8876"))
+_DEFAULT_PORT = os.environ.get("CHAOSENGINE_PORT") or "8876"
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -212,13 +213,23 @@ def _load_body_arg(body_str: str | None, file_path: str | None) -> Any:
     """Resolve --body / --file precedence. ``--file -`` reads stdin."""
     if body_str and file_path:
         _die("--body and --file are mutually exclusive")
-    if file_path:
-        if file_path == "-":
-            return json.loads(sys.stdin.read())
-        return json.loads(Path(file_path).read_text())
-    if body_str:
+    if not file_path and not body_str:
+        return None
+    try:
+        if file_path:
+            return json.loads(sys.stdin.read() if file_path == "-" else Path(file_path).read_bytes())
         return json.loads(body_str)
-    return None
+    except OSError as exc:
+        _die(f"cannot read {file_path}: {exc.strerror or exc}")
+    except ValueError as exc:
+        _die(f"{'--file' if file_path else '--body'} is not valid JSON: {exc}")
+
+
+def _port(value: str) -> int:
+    """``--port``, or ``CHAOSENGINE_PORT`` when it is not given."""
+    if not value.strip().isdecimal() or not 1 <= int(value) <= 65535:
+        _die(f"the port must be a number from 1 to 65535, got: {value} (--port or CHAOSENGINE_PORT)")
+    return int(value)
 
 
 def _parse_query(pairs: list[str] | None) -> str:
@@ -297,16 +308,28 @@ def cmd_serve(args: argparse.Namespace) -> int:
     env["CHAOSENGINE_HOST"] = args.host
     cmd = [sys.executable, "-m", "backend_service.app"]
     print(f"[chaosengine-cli] serving on http://{args.host}:{args.port}", flush=True)
-    proc = subprocess.Popen(cmd, cwd=str(_REPO_ROOT), env=env)
+    if env.get("CHAOSENGINE_BEHIND_PROXY", "").strip() and not env.get("CHAOSENGINE_API_TOKEN", "").strip():
+        print("[chaosengine-cli] CHAOSENGINE_BEHIND_PROXY is set without CHAOSENGINE_API_TOKEN: nobody can read the key "
+              "this start makes. Set a key of your own.", file=sys.stderr, flush=True)
+    # A process group of its own (not on Windows, where a job object does this): the backend ends its group when this
+    # command is gone, and that must never be the script or the terminal that ran it.
+    proc = subprocess.Popen(cmd, cwd=str(_REPO_ROOT), env=env, start_new_session=True)
     try:
         return proc.wait()
     except KeyboardInterrupt:
         proc.terminate()
         try:
             proc.wait(timeout=10)
-        except subprocess.TimeoutExpired:
+        except (subprocess.TimeoutExpired, KeyboardInterrupt):
             proc.kill()
+            proc.wait()
         return 0
+    finally:
+        if hasattr(os, "killpg") and proc.returncode is not None:
+            try:  # an engine it left behind: Ctrl+C in a terminal does not reach another group
+                os.killpg(proc.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):  # none
+                pass
 
 
 # ---------------------------------------------------------------------------
@@ -1728,7 +1751,7 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--host", default=_DEFAULT_HOST)
-    parser.add_argument("--port", type=int, default=_DEFAULT_PORT)
+    parser.add_argument("--port", type=_port, default=_DEFAULT_PORT)
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("mcp", help="Relay MCP over stdio to the running app (agent bridge).").set_defaults(func=cmd_mcp)
@@ -1740,7 +1763,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("path")
     s.add_argument("--body", help="Inline JSON body.")
     s.add_argument("--file", help="Read body from file (or '-' for stdin).")
-    s.add_argument("--query", nargs="*", help="Query params, format key=value.")
+    s.add_argument("--query", nargs="*", action="extend", help="Query params, format key=value; can be given more than once.")
     s.add_argument("--stream", action="store_true", help="Treat response as SSE.")
     s.add_argument("--timeout", type=float, default=120.0)
     s.set_defaults(func=cmd_call)

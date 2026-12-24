@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { checkStoryboardMedia, getStoryboardProxies, StoryboardApiError, uploadStoryboardMedia } from "../../../api";
 import type { StoryboardProxy } from "../../../api/storyboard";
 import type { StoryboardProject } from "../../../types";
+import { formatBytes } from "../../../utils/format";
 import type { UseStoryboardResult } from "../useStoryboard";
 import { ALL_MEDIA_EXTENSIONS, copiesPending, shotClips, sortFiles } from "./editorLogic";
 
@@ -21,7 +22,7 @@ export interface AddFilesState {
   adding: boolean;
   /** Names of files left out because the Editor does not take their type. */
   refused: string[];
-  /** Names of files left out because they cannot be read: damaged, or not what their name says. */
+  /** Names of files left out because they cannot be read: damaged, not what their name says, or too large (with the limit). */
   broken: string[];
   error: string | null;
 }
@@ -39,9 +40,11 @@ export function useAddFiles(story: UseStoryboardResult, index: () => number | un
       if (!paths.length) return false;
       const at = index();
       // `add_media` takes all of its files or none, so the unreadable ones are left out first. Without an answer all go in.
-      const bad = new Set(await checkStoryboardMedia(paths).then((answer) => answer.unreadable, () => []));
+      const { unreadable, tooLarge, maxBytes } = await checkStoryboardMedia(paths).catch(() => ({ unreadable: [], tooLarge: [], maxBytes: 0 }));
+      const bad = new Set<number>(unreadable);
+      const big = new Set<number>(tooLarge);
       const good = <T,>(items: T[]) => items.filter((_, i) => !bad.has(i));
-      if (bad.size) setState((s) => ({ ...s, broken: [...broken, ...(names ?? paths.map(fileName)).filter((_, i) => bad.has(i))] }));
+      if (bad.size) setState((s) => ({ ...s, broken: [...broken, ...(names ?? paths.map(fileName)).map((name, i) => (big.has(i) ? `${name} (> ${formatBytes(maxBytes)})` : name)).filter((_, i) => bad.has(i))] }));
       const ok = bad.size < paths.length
         && await storyRef.current.op("add_media", { paths: good(paths), ...(at !== undefined ? { index: at } : {}), ...(names ? { names: good(names) } : {}) });
       setState((s) => ({ ...s, adding: false }));

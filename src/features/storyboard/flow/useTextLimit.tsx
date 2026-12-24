@@ -2,7 +2,7 @@
  * The count under a long text field near its limit, and what a paste over the limit left out (SF-15): the browser cuts
  * such a paste without a word. Spread `field` on the textarea and put `notice` under it.
  */
-import { useId, useState, type ClipboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type ClipboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import "./textLimit.css";
 
@@ -24,7 +24,11 @@ export function useTextLimit(text: string, max: number): {
   const noticeId = useId();
   const [lost, setLost] = useState(0);
   const near = text.length >= max * NEAR;
-  const cut = lost > 0 && text.length >= max; // until the text is shortened
+  const full = text.length >= max;
+  const cut = lost > 0 && full;
+  useEffect(() => {
+    if (!full) setLost(0); // shortened: typed up to the limit again, nothing is lost
+  }, [full]);
   return {
     field: {
       maxLength: max,

@@ -66,7 +66,7 @@ def check(suite: Any, made: list[str]):
                         "-frames:v", "1", str(picture)], check=True, capture_output=True)
         broken.write_bytes(b"\x00\x00\x00\x18ftypisom" + b"\x07" * 400)
         code, answer = api("POST", "/uploads/check", {"paths": [str(picture), str(broken)]})
-        if code != 200 or answer != {"unreadable": [1]}:
+        if code != 200 or (answer["unreadable"], answer["tooLarge"]) != ([1], []):
             return "fail", f"the damaged clip was not named: HTTP {code} {answer}", {}
         code, body = api("POST", f"{base}/ops", {"revision": body["project"]["revision"], "op": "add_media", "args": {
             "paths": [str(picture)], "pictureSeconds": PICTURE_SECONDS}})

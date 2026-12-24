@@ -370,7 +370,13 @@ class RouteTests(unittest.TestCase):
     def test_the_check_before_adding_own_files(self):
         good = png(Path(self.tmp.name) / "good.png")
         answer = self.client.post("/api/storyboard/uploads/check", json={"paths": [str(good), "upload:nothing"]}, headers=self.h)
-        self.assertEqual(answer.json(), {"unreadable": [1]})
+        self.assertEqual(answer.json(), {"unreadable": [1], "tooLarge": [], "maxBytes": 8 * 1024**3})
+        size = good.stat().st_size
+        small = png(Path(self.tmp.name) / "small.png")
+        good.write_bytes(good.read_bytes() + b"0" * 10)
+        with mock.patch("backend_service.storyboard.media.MAX_MEDIA_BYTES", size):
+            answer = self.client.post("/api/storyboard/uploads/check", json={"paths": [str(small), "upload:nothing", str(good)]}, headers=self.h)
+        self.assertEqual(answer.json(), {"unreadable": [1, 2], "tooLarge": [2], "maxBytes": size})
         self.assertEqual(self.client.post("/api/storyboard/uploads/check", json={"paths": ["x"] * 101}, headers=self.h).status_code, 422)
 
     @unittest.skipIf(_ffmpeg() is None, "no ffmpeg")

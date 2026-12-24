@@ -15,10 +15,12 @@ class FilmListTests(StoryboardRouteCase):
         (exports / "notes.srt").write_text("x")
         (exports / "share.chaosfilm").write_bytes(b"z")
         (exports / ".new-film.partial-abcdef.mp4").write_bytes(b"p")
+        (exports / "My.partial-cut.mp4").write_bytes(b"c")  # a film's own name (SF-17)
         os.utime(exports / "old-film.mp4", (1_000_000, 1_000_000))
         os.utime(exports / "new-film.mp4", (2_000_000, 2_000_000))
+        os.utime(exports / "My.partial-cut.mp4", (500_000, 500_000))
         films = self.get(f"/projects/{pid}/films")["films"]
-        self.assertEqual([f["file"] for f in films], ["exports/new-film.mp4", "exports/old-film.mp4"])
+        self.assertEqual([f["file"] for f in films], ["exports/new-film.mp4", "exports/old-film.mp4", "exports/My.partial-cut.mp4"])
         self.assertEqual(films[0]["bytes"], 2)
         self.assertNotIn(str(self.base), str(films))
 

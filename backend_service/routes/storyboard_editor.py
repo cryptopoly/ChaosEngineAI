@@ -51,9 +51,11 @@ class CheckRequest(BaseModel):
 
 @router.post("/api/storyboard/uploads/check")
 def check_media(body: CheckRequest) -> dict[str, Any]:
-    from backend_service.storyboard.edit_ops import unreadable
+    from backend_service.storyboard.edit_ops import too_large, unreadable
+    from backend_service.storyboard.media import MAX_MEDIA_BYTES
 
-    return {"unreadable": unreadable(body.paths)}
+    bad = unreadable(body.paths)
+    return {"unreadable": bad, "tooLarge": [i for i in bad if too_large(body.paths[i])], "maxBytes": MAX_MEDIA_BYTES}
 
 
 @router.post("/api/storyboard/uploads/media")

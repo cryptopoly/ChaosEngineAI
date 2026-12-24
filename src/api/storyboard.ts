@@ -159,8 +159,9 @@ export async function uploadStoryboardMedia(file: Blob): Promise<{ handle: strin
   return await readResponse<{ handle: string; bytes: number }>(response);
 }
 
-/** Which of `paths` (local paths or upload handles) no video tool can read, by place in the list (SF-08). */
-export async function checkStoryboardMedia(paths: string[]): Promise<{ unreadable: number[] }> {
+/** Which of `paths` (local paths or upload handles) cannot be read, by place in the list, and which of those because
+ * they are larger than `maxBytes` (SF-08). */
+export async function checkStoryboardMedia(paths: string[]): Promise<{ unreadable: number[]; tooLarge: number[]; maxBytes: number }> {
   return await request("POST", "/api/storyboard/uploads/check", { paths }, 120000);
 }
 

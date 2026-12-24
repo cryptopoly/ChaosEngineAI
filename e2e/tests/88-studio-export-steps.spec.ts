@@ -83,6 +83,19 @@ test.describe("the keyboard keeps its place (SF-16)", () => {
     await page.keyboard.press("Enter");
     await expect.poll(async () => (await read(request, film.now.id)).shots[0].seconds).toBe(6);
 
+    // The writer has gone: its bar comes into view at once, without a glide.
+    await page.evaluate(() => {
+      const real = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = function (how) {
+        document.body.dataset.scrolled = (how as ScrollIntoViewOptions).behavior;
+        real.call(this, how);
+      };
+    });
+    await page.route("**/plan/rework", (route) => route.fulfill({ status: 409, json: { detail: { code: "no-model", message: "No chat model is loaded." } } }));
+    await page.locator(".flow-shot").first().getByRole("button", { name: "Rewrite" }).click();
+    await expect(page.locator("body")).toHaveAttribute("data-scrolled", "auto");
+    await longer.focus();
+
     // A click on the page itself leaves the control for good: the next save does not pull the focus back.
     await page.locator(".flow-shots").click({ position: { x: 2, y: 2 } });
     await expect(longer).not.toBeFocused();
@@ -218,6 +231,8 @@ test("a paste over the limit says what was left out, and the count shows near th
   await expect(page.locator(".text-limit")).toHaveText("The pasted text was too long: the last 1,027 characters were left out. 4,000 fit here.");
   await brief.press("Backspace");
   await expect(page.locator(".text-limit")).toHaveText("3,999 of 4,000 characters");
+  await brief.press("x"); // typed up to the limit: nothing was left out this time
+  await expect(page.locator(".text-limit")).toHaveText("4,000 of 4,000 characters");
 });
 
 test("own files: the good ones go in, the unreadable one is named, and Export asks nothing about style (SF-08, SF-18)", async ({ page, request }) => {
@@ -234,6 +249,19 @@ test("own files: the good ones go in, the unreadable one is named, and Export as
   await expect(page.locator('[data-code="style"]')).toHaveCount(0);
   await expect(page.getByText("The shape of this film is set here.")).toBeVisible();
   await page.screenshot({ path: path.join(SHOTS_DIR, "88-own-files-export.png"), fullPage: true });
+
+  // A point about a clip leads to the Editor: this film has no Clips step.
+  await page.route(`**/api/storyboard/projects/${film.now.id}`, async (route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    const real = await route.fetch();
+    const body = await real.json();
+    body.guide.readiness.worthFixing.push({ code: "failed-shots", message: "1 clip did not render.", shotIds: [], action: "make-clips", data: {} });
+    await route.fulfill({ response: real, json: body });
+  });
+  await page.reload();
+  await openProject(page, "Own Files Film", "Export");
+  await page.locator('[data-code="failed-shots"]').getByRole("button", { name: "Go to Editor" }).click();
+  await expect(page.getByRole("tab", { name: "Editor" })).toHaveAttribute("aria-selected", "true");
 });
 
 test("the step bar counts the characters the film has, apart from the name; Style says how the shots get it (SF-19, SF-21)", async ({ page, request }) => {

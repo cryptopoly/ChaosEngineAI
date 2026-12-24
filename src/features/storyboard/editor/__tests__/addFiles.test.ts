@@ -20,7 +20,7 @@ function files(op = vi.fn(async () => true)) {
 describe("files added to the Editor (SF-08)", () => {
   beforeEach(() => {
     api.uploadStoryboardMedia.mockReset().mockImplementation(async (sent: File) => ({ handle: `upload:${sent.name}`, bytes: 1 }));
-    api.checkStoryboardMedia.mockReset().mockResolvedValue({ unreadable: [] });
+    api.checkStoryboardMedia.mockReset().mockResolvedValue({ unreadable: [], tooLarge: [], maxBytes: 8 * 1024 ** 3 });
   });
 
   it("puts the good ones in with one op and names the ones that cannot be read", async () => {
@@ -29,7 +29,7 @@ describe("files added to the Editor (SF-08)", () => {
       if (sent.name === "words.mp4") throw new StoryboardApiError("Not a picture, video or sound.", 400);
       return { handle: `upload:${sent.name}`, bytes: 1 };
     });
-    api.checkStoryboardMedia.mockResolvedValue({ unreadable: [1] });
+    api.checkStoryboardMedia.mockResolvedValue({ unreadable: [1], tooLarge: [], maxBytes: 8 * 1024 ** 3 });
     const { op, hook } = files();
     await expect(hook.now.addBrowserFiles(["one.mp4", "words.mp4", "half.mov", "two.png", "notes.txt"].map(file))).resolves.toBe(true);
     expect(api.checkStoryboardMedia).toHaveBeenCalledWith(["upload:one.mp4", "upload:half.mov", "upload:two.png"]);
@@ -39,11 +39,18 @@ describe("files added to the Editor (SF-08)", () => {
   });
 
   it("changes nothing in the film when none can be read", async () => {
-    api.checkStoryboardMedia.mockResolvedValue({ unreadable: [0] });
+    api.checkStoryboardMedia.mockResolvedValue({ unreadable: [0], tooLarge: [], maxBytes: 8 * 1024 ** 3 });
     const { op, hook } = files();
     await expect(hook.now.addBrowserFiles([file("half.mov")])).resolves.toBe(false);
     expect(op).not.toHaveBeenCalled();
     await vi.waitFor(() => expect(hook.now.state).toMatchObject({ adding: false, broken: ["half.mov"] }));
+  });
+
+  it("says of a file that is too large what the limit is", async () => {
+    api.checkStoryboardMedia.mockResolvedValue({ unreadable: [0, 1], tooLarge: [1], maxBytes: 8 * 1024 ** 3 });
+    const { hook } = files();
+    await hook.now.addBrowserFiles([file("half.mov"), file("big.mp4"), file("good.mp4")]);
+    await vi.waitFor(() => expect(hook.now.state.broken).toEqual(["half.mov", "big.mp4 (> 8.6 GB)"]));
   });
 
   it("stops at an answer that is not about the file, and adds all when the check cannot answer", async () => {

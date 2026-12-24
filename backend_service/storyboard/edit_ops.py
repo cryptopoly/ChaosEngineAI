@@ -68,6 +68,14 @@ def unreadable(paths: list[str]) -> list[int]:
     return [i for i, raw in enumerate(paths) if not _readable(raw)]
 
 
+def too_large(raw: str) -> bool:
+    """A local file over the size limit. An upload is stopped at its own limit while it arrives."""
+    try:
+        return Path(raw).expanduser().stat().st_size > media.MAX_MEDIA_BYTES
+    except (OSError, RuntimeError, ValueError):
+        return False
+
+
 def _readable(raw: str) -> bool:
     from backend_service.storyboard import ffmpeg_bin
 

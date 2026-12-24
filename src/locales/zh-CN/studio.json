@@ -2814,7 +2814,11 @@
       "kept": "在你保存或删除之前，它会一直保留。",
       "again": "重新保存",
       "still": "仍未保存。"
-    }
+    },
+    "tooMany": "{n, plural, other {超出 # 个字符}}",
+    "textTooLong": "{name} 最多读取 {max} 个字符，描述和歌词合计。",
+    "trackReady": "曲目已就绪",
+    "soundReady": "音效已就绪"
   },
   "videoTools": {
     "title": "需要视频工具",

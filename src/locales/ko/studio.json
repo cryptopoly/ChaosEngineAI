@@ -2814,7 +2814,11 @@
       "kept": "저장하거나 삭제할 때까지 보관됩니다.",
       "again": "다시 저장",
       "still": "아직 저장하지 못했습니다."
-    }
+    },
+    "tooMany": "{n, plural, other {#자 초과}}",
+    "textTooLong": "{name}은(는) 설명과 가사를 합쳐 최대 {max}자까지 읽습니다.",
+    "trackReady": "트랙 준비됨",
+    "soundReady": "사운드 준비됨"
   },
   "videoTools": {
     "title": "비디오 도구가 필요합니다",

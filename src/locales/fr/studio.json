@@ -2814,7 +2814,11 @@
       "kept": "Il est conservé jusqu’à ce que vous l’enregistriez ou le supprimiez.",
       "again": "Enregistrer à nouveau",
       "still": "Toujours pas enregistré."
-    }
+    },
+    "tooMany": "{n, plural, one {# caractère de trop} other {# caractères de trop}}",
+    "textTooLong": "{name} lit au maximum {max} caractères pour la description et les paroles réunies.",
+    "trackReady": "Morceau prêt",
+    "soundReady": "Son prêt"
   },
   "videoTools": {
     "title": "Les outils vidéo sont nécessaires",

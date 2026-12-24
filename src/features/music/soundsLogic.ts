@@ -5,7 +5,7 @@
  * readiness also asks whether the licence was accepted.
  */
 import type { MusicLibraryItem, MusicModelVariant, MusicResult, MusicSoundPayload, MusicStepsOptions, MusicWeightCopyInfo } from "../../types";
-import { classifyMusicError, SEED_MAX, type MusicErrorInfo } from "./musicLogic";
+import { characters, classifyMusicError, SEED_MAX, type MusicErrorInfo } from "./musicLogic";
 
 /** Limits used when no model row is known yet (Small's, the default sound model). */
 export const SOUND_SECONDS_MIN = 1;
@@ -103,7 +103,7 @@ export function validateSoundForm(form: SoundForm, variant?: SoundRange & StepsR
   const { min, max } = soundLimits(variant);
   const issues: SoundIssue[] = [];
   if (!form.caption.trim()) issues.push("captionEmpty");
-  else if (form.caption.length > SOUND_CAPTION_MAX) issues.push("captionTooLong");
+  else if (characters(form.caption) > SOUND_CAPTION_MAX) issues.push("captionTooLong");
   if (!Number.isFinite(form.seconds) || form.seconds < min || form.seconds > max) issues.push("secondsRange");
   if (form.seed !== null && (!Number.isInteger(form.seed) || form.seed < 0 || form.seed > SEED_MAX)) issues.push("seedRange");
   if (!(SOUND_VARIATION_CHOICES as readonly number[]).includes(form.variations)) issues.push("variations");

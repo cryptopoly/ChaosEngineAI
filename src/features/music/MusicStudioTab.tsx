@@ -16,6 +16,7 @@ import { StudioShell } from "../../components/StudioShell";
 import { recommendedFor } from "../../components/studio/adviceText";
 import { useBusyAdvice } from "../../hooks/useBusyAdvice";
 import type { UseMusicState } from "../../hooks/useMusicState";
+import { useRunFocus } from "../../hooks/useRunFocus";
 import type { MusicResult } from "../../types";
 import { useSendToStoryboard } from "../storyboard/useSendToStoryboard";
 import { ACE_MUSIC_PACK_GB, ACE_MUSIC_PACK_GB_CUDA, runtimeFor } from "./aceMusic";
@@ -29,11 +30,13 @@ import {
   SECONDS_MAX,
   SECONDS_MIN,
   againForm,
+  characters,
   clampSeconds,
   formFromItem,
   isQueued,
   lengthPillLabel,
   lyricsModelAdvice,
+  lyricsRoom,
   musicPackGb,
   shorterSeconds,
   songModelFor,
@@ -47,6 +50,7 @@ import {
 } from "./musicLogic";
 import { MusicListsFailed, useMusicLists } from "./musicLists";
 import { unsupportedText } from "./musicUnsupported";
+import { CharacterCount } from "./CharacterCount";
 import { UnsavedTracks } from "./UnsavedTracks";
 import { MusicStudioHeader, musicReady, noSongHere } from "./MusicStudioHeader";
 import {
@@ -84,7 +88,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
   const { studio, runtime, selectedVariant } = music;
   const { form, generation, running, progress, estimate } = studio;
   const storyboard = useSendToStoryboard((tab) => onTabChange(tab));
-  const issues = validateForm(form);
+  const issues = validateForm(form, selectedVariant);
   const artist = findNamedArtist(form.caption);
   const lyricsAdvice = lyricsModelAdvice(form, selectedVariant, music.variants);
   const queued = isQueued(progress);
@@ -94,6 +98,8 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
   const canMake = ready && issues.length === 0 && !running;
   const strip = stripFromEstimate(estimate, progress?.queue ?? null, running);
   const busyAdvice = useBusyAdvice(strip.peakGb);
+
+  const focus = useRunFocus(running, generation.results[0]?.item.id);
 
   // Leaving a finished run's error up while the user edits is noise: it goes with the next edit.
   const { dismissError } = studio;
@@ -282,12 +288,11 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
       <label className="music-studio__field">
         <span className="music-studio__label">
           {t("musicStudio.prompt.label", { defaultValue: "Describe the music" })}
-          <small className="muted-text">{form.caption.length} / {CAPTION_MAX}</small>
+          <CharacterCount count={characters(form.caption)} max={CAPTION_MAX} />
         </span>
         <textarea
           className="text-input"
           rows={2}
-          maxLength={CAPTION_MAX}
           value={form.caption}
           disabled={running}
           onChange={(event) => studio.setForm({ caption: event.target.value })}
@@ -327,12 +332,11 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
         <label className="music-studio__field">
           <span className="music-studio__label">
             {t("musicStudio.lyrics.label", { defaultValue: "Lyrics" })}
-            <small className="muted-text">{form.lyrics.length} / {LYRICS_MAX}</small>
+            <CharacterCount count={characters(form.lyrics)} max={Math.max(0, lyricsRoom(form, selectedVariant))} />
           </span>
           <textarea
             className="text-input music-studio__lyrics"
             rows={6}
-            maxLength={LYRICS_MAX}
             value={form.lyrics}
             disabled={running}
             onChange={(event) => studio.setForm({ lyrics: event.target.value })}
@@ -391,7 +395,13 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
     captionEmpty: t("musicStudio.issue.captionEmpty", { defaultValue: "Describe the music to make a track." }),
     captionTooLong: t("musicStudio.issue.captionTooLong", { defaultValue: "The description is longer than {max} characters.", max: CAPTION_MAX }),
     lyricsEmpty: t("musicStudio.issue.lyricsEmpty", { defaultValue: "Add lyrics, or switch to Instrumental." }),
-    lyricsTooLong: t("musicStudio.issue.lyricsTooLong", { defaultValue: "The lyrics are longer than {max} characters.", max: LYRICS_MAX }),
+    lyricsTooLong: selectedVariant?.textMax
+      ? t("musicPages.textTooLong", {
+          defaultValue: "{name} reads at most {max} characters in the description and the lyrics together.",
+          name: selectedVariant.name,
+          max: selectedVariant.textMax,
+        })
+      : t("musicStudio.issue.lyricsTooLong", { defaultValue: "The lyrics are longer than {max} characters.", max: LYRICS_MAX }),
     secondsRange: t("musicStudio.issue.secondsRange", { defaultValue: "Length must be {min} to {max} seconds.", min: SECONDS_MIN, max: SECONDS_MAX }),
     bpmRange: t("musicStudio.issue.bpmRange", { defaultValue: "BPM must be 30 to 300, or Auto." }),
     seedRange: t("musicStudio.issue.seedRange", { defaultValue: "The seed must be a whole number from 0 up." }),
@@ -411,7 +421,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
         queue={strip.queue}
         busy={busyAdvice}
         action={
-          <button type="button" className="primary-button" disabled={!canMake} onClick={make}>
+          <button ref={focus.make} type="button" className="primary-button" disabled={!canMake} onClick={make}>
             {running
               ? t("musicStudio.making", { defaultValue: "Making…" })
               : t("musicStudio.make", { defaultValue: "Make track" })}
@@ -490,7 +500,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
         realProgress={queued && progress ? { ...progress, active: false } : progress}
       />
       <div className="button-row">
-        <button type="button" className="secondary-button" disabled={generation.cancelling} onClick={() => void studio.cancel()}>
+        <button ref={focus.cancel} type="button" className="secondary-button" disabled={generation.cancelling} onClick={() => void studio.cancel()}>
           {generation.cancelling
             ? t("musicStudio.cancelling", { defaultValue: "Cancelling…" })
             : t("musicStudio.cancel", { defaultValue: "Cancel" })}
@@ -541,6 +551,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
       onRevealPath={onRevealPath}
       status={
         <>
+          <p className="sr-only" role="status">{focus.ready ? t("musicPages.trackReady", { defaultValue: "Track ready" }) : ""}</p>
           <UnsavedTracks library={music.library} kind="track" onSaved={studio.addSaved} />
           {status}
         </>

@@ -2814,7 +2814,11 @@
       "kept": "Se conserva hasta que lo guardes o lo elimines.",
       "again": "Guardar de nuevo",
       "still": "Sigue sin guardarse."
-    }
+    },
+    "tooMany": "{n, plural, one {sobra # carácter} other {sobran # caracteres}}",
+    "textTooLong": "{name} lee como máximo {max} caracteres entre la descripción y la letra.",
+    "trackReady": "Pista lista",
+    "soundReady": "Sonido listo"
   },
   "videoTools": {
     "title": "Se necesitan herramientas de video",

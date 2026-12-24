@@ -2814,7 +2814,11 @@
       "kept": "保存または削除するまで残ります。",
       "again": "もう一度保存",
       "still": "まだ保存できていません。"
-    }
+    },
+    "tooMany": "{n, plural, other {#文字超過}}",
+    "textTooLong": "{name} が読めるのは、説明と歌詞を合わせて {max} 文字までです。",
+    "trackReady": "トラックができました",
+    "soundReady": "サウンドができました"
   },
   "videoTools": {
     "title": "動画ツールが必要です",

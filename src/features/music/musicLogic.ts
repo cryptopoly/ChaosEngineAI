@@ -107,13 +107,23 @@ export type FormIssue =
   | "seedRange"
   | "variations";
 
-export function validateForm(form: MusicForm): FormIssue[] {
+/** Characters as the backend counts them: an emoji is one. */
+export function characters(text: string): number {
+  return [...text].length;
+}
+
+/** The characters of lyrics this model reads: some count the description too (``textMax``). */
+export function lyricsRoom(form: Pick<MusicForm, "caption">, variant?: Pick<MusicModelVariant, "textMax"> | null): number {
+  return variant?.textMax ? Math.min(LYRICS_MAX, variant.textMax - characters(form.caption.trim())) : LYRICS_MAX;
+}
+
+export function validateForm(form: MusicForm, variant?: Pick<MusicModelVariant, "textMax"> | null): FormIssue[] {
   const issues: FormIssue[] = [];
   if (!form.caption.trim()) issues.push("captionEmpty");
-  else if (form.caption.length > CAPTION_MAX) issues.push("captionTooLong");
+  else if (characters(form.caption) > CAPTION_MAX) issues.push("captionTooLong");
   if (form.mode === "song") {
     if (!form.lyrics.trim()) issues.push("lyricsEmpty");
-    else if (form.lyrics.length > LYRICS_MAX) issues.push("lyricsTooLong");
+    else if (characters(form.lyrics) > lyricsRoom(form, variant)) issues.push("lyricsTooLong");
   }
   if (!Number.isFinite(form.seconds) || form.seconds < SECONDS_MIN || form.seconds > SECONDS_MAX) issues.push("secondsRange");
   if (form.bpm !== null && (!Number.isInteger(form.bpm) || form.bpm < BPM_MIN || form.bpm > BPM_MAX)) issues.push("bpmRange");

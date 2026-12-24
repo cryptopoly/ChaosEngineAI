@@ -2814,7 +2814,11 @@
       "kept": "Ele fica guardado até você salvar ou excluir.",
       "again": "Salvar de novo",
       "still": "Ainda não foi salvo."
-    }
+    },
+    "tooMany": "{n, plural, one {# caractere a mais} other {# caracteres a mais}}",
+    "textTooLong": "{name} lê no máximo {max} caracteres somando a descrição e a letra.",
+    "trackReady": "Faixa pronta",
+    "soundReady": "Som pronto"
   },
   "videoTools": {
     "title": "Ferramentas de vídeo são necessárias",

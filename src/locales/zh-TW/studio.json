@@ -2814,7 +2814,11 @@
       "kept": "在你儲存或刪除之前，它會一直保留。",
       "again": "重新儲存",
       "still": "仍未儲存。"
-    }
+    },
+    "tooMany": "{n, plural, other {超出 # 個字元}}",
+    "textTooLong": "{name} 最多讀取 {max} 個字元，描述與歌詞合計。",
+    "trackReady": "曲目已就緒",
+    "soundReady": "音效已就緒"
   },
   "videoTools": {
     "title": "需要影片工具",

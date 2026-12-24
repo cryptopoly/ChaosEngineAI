@@ -2814,7 +2814,11 @@
       "kept": "It is kept until you save or delete it.",
       "again": "Save again",
       "still": "Still not saved."
-    }
+    },
+    "tooMany": "{n, plural, one {# character too many} other {# characters too many}}",
+    "textTooLong": "{name} reads at most {max} characters in the description and the lyrics together.",
+    "trackReady": "Track ready",
+    "soundReady": "Sound ready"
   },
   "videoTools": {
     "title": "Video tools are needed",

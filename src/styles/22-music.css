@@ -58,6 +58,9 @@
   font-size: 0.88rem;
   color: var(--muted-strong);
 }
+.music-studio__over {
+  color: var(--warning);
+}
 .music-studio__lyrics {
   resize: vertical;
   min-height: 120px;

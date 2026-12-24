@@ -16,9 +16,10 @@ import { LiveProgress, type LiveProgressPhase } from "../../components/LiveProgr
 import { RunEstimateStrip } from "../../components/RunEstimateStrip";
 import { StudioShell } from "../../components/StudioShell";
 import type { UseMusicState } from "../../hooks/useMusicState";
+import { useRunFocus } from "../../hooks/useRunFocus";
 import type { MusicResult } from "../../types";
 import { useSendToStoryboard } from "../storyboard/useSendToStoryboard";
-import { isQueued, stripFromEstimate, type TFn } from "./musicLogic";
+import { characters, isQueued, stripFromEstimate, type TFn } from "./musicLogic";
 import { unsupportedText } from "./musicUnsupported";
 import { currentSoundBlocker } from "./MusicStudioHeader";
 import { MusicRunError, MusicStudioResult } from "./MusicStudioResult";
@@ -35,6 +36,7 @@ import {
   type SoundForm,
   type SoundIssue,
 } from "./soundsLogic";
+import { CharacterCount } from "./CharacterCount";
 import { UnsavedTracks } from "./UnsavedTracks";
 import { SOUND_OPTION_DEFAULTS, SoundsOptionsBody, soundOptionsChanged, soundOptionsSummary } from "./SoundsStudioOptions";
 
@@ -66,6 +68,7 @@ export function SoundsStudio({ music, backendOnline, onTabChange, header, onReve
   const strip = stripFromEstimate(estimate, progress?.queue ?? null, running);
   const stepsOptions = soundStepsOptions(soundVariant);
 
+  const focus = useRunFocus(running, run.results[0]?.item.id);
   const { dismissError } = studio;
   const errorKind = run.error?.kind;
   useEffect(() => {
@@ -162,14 +165,11 @@ export function SoundsStudio({ music, backendOnline, onTabChange, header, onReve
       <label className="music-studio__field">
         <span className="music-studio__label">
           {t("musicStudio.sounds.prompt", { defaultValue: "Describe the sound" })}
-          <small className="muted-text">
-            {form.caption.length} / {SOUND_CAPTION_MAX}
-          </small>
+          <CharacterCount count={characters(form.caption)} max={SOUND_CAPTION_MAX} />
         </span>
         <textarea
           className="text-input"
           rows={2}
-          maxLength={SOUND_CAPTION_MAX}
           value={form.caption}
           disabled={running}
           onChange={(event) => studio.setForm({ caption: event.target.value })}
@@ -238,7 +238,7 @@ export function SoundsStudio({ music, backendOnline, onTabChange, header, onReve
         risk={strip.risk}
         queue={strip.queue}
         action={
-          <button type="button" className="primary-button" disabled={!canMake} onClick={make}>
+          <button ref={focus.make} type="button" className="primary-button" disabled={!canMake} onClick={make}>
             {running ? t("musicStudio.sounds.making", { defaultValue: "Making…" }) : t("musicStudio.sounds.make", { defaultValue: "Make sound" })}
           </button>
         }
@@ -292,7 +292,7 @@ export function SoundsStudio({ music, backendOnline, onTabChange, header, onReve
         </p>
       ) : null}
       <div className="button-row">
-        <button type="button" className="secondary-button" disabled={run.cancelling} onClick={() => void studio.cancel()}>
+        <button ref={focus.cancel} type="button" className="secondary-button" disabled={run.cancelling} onClick={() => void studio.cancel()}>
           {run.cancelling ? t("musicStudio.cancelling", { defaultValue: "Cancelling…" }) : t("musicStudio.cancel", { defaultValue: "Cancel" })}
         </button>
       </div>
@@ -323,6 +323,7 @@ export function SoundsStudio({ music, backendOnline, onTabChange, header, onReve
       onRevealPath={onRevealPath}
       status={
         <>
+          <p className="sr-only" role="status">{focus.ready ? t("musicPages.soundReady", { defaultValue: "Sound ready" }) : ""}</p>
           <UnsavedTracks library={music.library} kind="sound" onSaved={studio.addSaved} />
           {status}
         </>

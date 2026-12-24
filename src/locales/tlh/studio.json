@@ -2814,7 +2814,11 @@
       "kept": null,
       "again": null,
       "still": null
-    }
+    },
+    "tooMany": null,
+    "textTooLong": null,
+    "trackReady": null,
+    "soundReady": null
   },
   "videoTools": {
     "title": "mIllogh vIH jan poQlu'",

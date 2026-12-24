@@ -13,6 +13,7 @@ const IDLE = {
 
 /** The backend's side of one run: it goes on whatever the page does. */
 async function mockRun(page: Page, kind: "track" | "sound") {
+  let waiting: Route | null = null;
   const seen = { progress: { ...IDLE }, asked: [] as string[], cancelled: [] as unknown[], items: [] as unknown[] };
   await page.route("**/api/music/progress", (route: Route) => route.fulfill({ json: { progress: seen.progress } }));
   await page.route(kind === "sound" ? "**/api/music/sound/generate" : "**/api/music/generate", (route: Route) => {
@@ -20,7 +21,7 @@ async function mockRun(page: Page, kind: "track" | "sound") {
     seen.asked.push(runId);
     const now = Date.now() / 1000;
     seen.progress = { ...IDLE, active: true, phase: "compose", step: 3, totalSteps: 8, startedAt: now, updatedAt: now, elapsedSeconds: 4, runId };
-    // No answer: the page that asked is gone before the track is done.
+    waiting = route; // answered by ``answer``, or never: a page that is loaded again does not get it
   });
   await page.route("**/api/music/cancel", (route: Route) => {
     seen.cancelled.push(route.request().postDataJSON());
@@ -32,6 +33,7 @@ async function mockRun(page: Page, kind: "track" | "sound") {
   );
   return {
     seen,
+    answer: (status: number, json: unknown) => void waiting?.fulfill({ status, json }),
     finish() {
       const now = Math.ceil(Date.now() / 1000) + 1;
       seen.items = [track(1, kind, { createdAt: now, updatedAt: now, source: "ui" }), track(2, kind, { source: "ui" })];
@@ -78,4 +80,46 @@ test("a sound is found again in the Sounds mode, and Cancel stops it by its id",
   await expect(page.getByText("Cancelled.")).toBeVisible();
   expect(run.seen.cancelled).toEqual([{ runId: run.seen.asked[0] }]);
   await expect(page.locator(".music-studio textarea").first()).toHaveValue("door creaking open");
+});
+
+test("by keyboard: Cancel has the focus while a track is made, and at the end it is back where it was", async ({ page }) => {
+  await mockMusic(page);
+  const run = await mockRun(page, "track");
+  await goTo(page, "Music and Audio", "Studio");
+  await page.getByRole("button", { name: "Instrumental", exact: true }).click();
+  await page.getByPlaceholder(/warm lo-fi hip hop/).fill("harbour at night, slow piano");
+  const make = page.getByRole("button", { name: "Make track", exact: true });
+  const cancel = page.locator(".music-studio__running").getByRole("button", { name: "Cancel" });
+  await make.focus();
+  await page.keyboard.press("Enter");
+  await expect(cancel).toBeFocused();
+  await page.keyboard.press("Enter");
+  run.answer(409, { detail: "cancelled" });
+  await expect(page.getByText("Cancelled.", { exact: true }).first()).toBeVisible();
+  await expect(make).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(cancel).toBeFocused();
+  run.finish();
+  run.answer(200, { items: run.seen.items.slice(0, 1), seed: 4, seconds: 9 });
+  await expect(page.getByRole("status").filter({ hasText: "Track ready" })).toBeAttached();
+  await expect(make).toBeFocused();
+});
+
+test("lyrics that are too long stay whole, and the page says by how much for the model that is chosen (SND-16)", async ({ page }) => {
+  await mockMusic(page);
+  await goTo(page, "Music and Audio", "Studio");
+  await page.getByPlaceholder(/warm lo-fi hip hop/).fill("slow piano");
+  const lyrics = page.getByPlaceholder(/\[verse\]/);
+  await lyrics.fill("la ".repeat(2000));
+  await expect(lyrics).toHaveValue("la ".repeat(2000));
+  // This model reads description and lyrics in one; the other takes 4096 characters of lyrics alone.
+  await expect(page.getByText("6000 / 4086 · 1,914 characters too many")).toBeVisible();
+  await expect(page.getByText("ACE Music V1 Flash reads at most 4096 characters in the description and the lyrics together.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Make track", exact: true })).toBeDisabled();
+  await page.locator(".music-studio__model-bar select").selectOption({ label: "ACE-Step 1.5 turbo" });
+  await expect(page.getByText("6000 / 4096 · 1,904 characters too many")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Make track", exact: true })).toBeDisabled();
+  await lyrics.fill("la la");
+  await expect(page.getByRole("button", { name: "Make track", exact: true })).toBeEnabled();
 });

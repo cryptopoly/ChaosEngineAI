@@ -94,7 +94,7 @@ export function useMusicStudio({ backendOnline, variant, runtime, refreshRuntime
   const generate = useCallback(
     async (formOverride?: MusicForm) => {
       const run = formOverride ?? form;
-      if (!variantId || validateForm(run).length > 0 || running) return;
+      if (!variantId || validateForm(run, variant).length > 0 || running) return;
       const at = Date.now();
       const runId = begin(at);
       dispatch({ type: "start", at, form: run });
@@ -118,7 +118,7 @@ export function useMusicStudio({ backendOnline, variant, runtime, refreshRuntime
       void refreshLibrary();
       void refreshRuntime();
     },
-    [form, variantId, running, begin, over, refreshLibrary, refreshRuntime],
+    [form, variant, variantId, running, begin, over, refreshLibrary, refreshRuntime],
   );
 
   const cancel = useCallback(async () => {

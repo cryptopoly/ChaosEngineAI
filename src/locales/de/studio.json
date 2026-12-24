@@ -2814,7 +2814,11 @@
       "kept": "Das Ergebnis bleibt erhalten, bis du es speicherst oder löschst.",
       "again": "Erneut speichern",
       "still": "Noch immer nicht gespeichert."
-    }
+    },
+    "tooMany": "{n, plural, one {# Zeichen zu viel} other {# Zeichen zu viel}}",
+    "textTooLong": "{name} liest höchstens {max} Zeichen in Beschreibung und Songtext zusammen.",
+    "trackReady": "Track fertig",
+    "soundReady": "Sound fertig"
   },
   "videoTools": {
     "title": "Videotools werden benötigt",

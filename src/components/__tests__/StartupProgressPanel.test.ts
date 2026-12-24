@@ -1,7 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const tauri = vi.hoisted(() => ({ isTauri: vi.fn(() => true), invoke: vi.fn() }));
+vi.mock("@tauri-apps/api/core", () => tauri);
 
 import type { TauriBackendInfo } from "../../types";
-import { pickPhase, startupFailure, startupNote } from "../StartupProgressPanel";
+import { StartupProgressPanel, startupFailure, startupNote } from "../StartupProgressPanel";
 
 function makeInfo(overrides: Partial<TauriBackendInfo> = {}): TauriBackendInfo {
   return {
@@ -47,18 +52,41 @@ describe("startupFailure / startupNote", () => {
   });
 });
 
-describe("pickPhase in a browser", () => {
-  const t = ((key: string, opts?: { defaultValue?: string }) => opts?.defaultValue ?? key) as unknown as Parameters<typeof pickPhase>[0];
+describe("the waiting screen", () => {
+  const screen = (props: Partial<Parameters<typeof StartupProgressPanel>[0]>) =>
+    renderToStaticMarkup(createElement(StartupProgressPanel, { elapsedSeconds: 2, backendOnline: false, tauriBackend: makeInfo(), ...props }));
 
-  it("waits for a backend instead of describing a desktop start that is not happening", () => {
-    const phase = pickPhase(t, 2, false, null, false);
-    expect(phase.title).toBe("Waiting for the backend");
-    expect(pickPhase(t, 60, false, null, false).title).toBe("Waiting for the backend");
-    expect(phase.detail).not.toMatch(/unpack|extract/i);
+  beforeEach(() => tauri.isTauri.mockReturnValue(true));
+
+  it("has one plain title for every phase, with the phase in small print (FS-17)", () => {
+    const phases = [
+      [{ elapsedSeconds: 2 }, "Starting backend sidecar"],
+      [{ elapsedSeconds: 9 }, "Preparing runtime"],
+      [{ elapsedSeconds: 20 }, "Starting Python runtime"],
+      [{ elapsedSeconds: 40 }, "Waiting for backend"],
+      [{ backendOnline: true }, "Loading workspace state"],
+    ] as const;
+    for (const [props, phase] of phases) {
+      const html = screen(props);
+      expect(html).toContain('<div class="loading-state-title">Getting ready</div>');
+      expect(html).toContain("The first start, and the first one after an update, can take a minute.");
+      expect(html).toContain(`<div class="loading-state-elapsed">${phase} · `);
+    }
+    expect(screen({ elapsedSeconds: 46 })).toContain("close the app and open it again");
   });
 
-  it("keeps the desktop phases in the app", () => {
-    expect(pickPhase(t, 2, false, makeInfo(), true).title).toBe("Starting backend sidecar");
-    expect(pickPhase(t, 2, true, null, false).title).toBe("Loading workspace state");
+  it("waits for a backend in a browser instead of describing a desktop start that is not happening", () => {
+    tauri.isTauri.mockReturnValue(false);
+    const html = screen({ tauriBackend: null });
+    expect(html).toContain("Waiting for the backend");
+    expect(html).not.toMatch(/sidecar|runtime|first start/i);
+  });
+
+  it("has a way on when the start failed (FS-03)", () => {
+    const failed = { processRunning: false, startupError: "No space left on device" };
+    const html = screen({ tauriBackend: makeInfo({ ...failed, logPath: "/tmp/backend.log" }) });
+    expect(html).toContain("No space left on device");
+    expect([...html.matchAll(/<button[^>]*>(?:<span[^>]*>)?([^<]+)/g)].map((match) => match[1])).toEqual(["Try again", "Copy details", "Show log file"]);
+    expect(screen({ tauriBackend: makeInfo(failed) })).not.toContain("Show log file"); // there is none yet
   });
 });

@@ -1186,42 +1186,40 @@
     }
   },
   "startupProgress": {
-    "error": {
-      "title": "Backend konnte nicht starten"
-    },
+    "title": "Die App macht sich bereit",
+    "detail": "Der erste Start und der erste nach einem Update können eine Minute dauern.",
+    "slow": "Das dauert länger als üblich. Wenn es in zwei weiteren Minuten nicht fertig ist, schließe die App und öffne sie wieder.",
     "elapsed": "{seconds}s vergangen",
-    "elapsedSlow": "{seconds}s vergangen — erste Starts können bis zu einer Minute dauern",
+    "logPath": "Backend-Log: {path}",
+    "failed": {
+      "title": "ChaosEngineAI konnte nicht starten",
+      "hint": "Drücke zuerst „Erneut versuchen“. Was schiefging, steht darunter.",
+      "again": "Die App startet immer noch nicht. Starte den Computer neu. Wenn das nicht hilft, installiere die App noch einmal über diese: Deine Chats, Projekte und Modelle bleiben.",
+      "starting": "Startet…",
+      "copy": "Details kopieren",
+      "showLog": "Protokolldatei zeigen"
+    },
     "phase": {
-      "loadingWorkspace": {
-        "title": "Arbeitsbereich-Zustand wird geladen",
-        "detail": "Backend ist online — Modelle, Sitzungen und Einstellungen werden abgerufen."
-      },
       "startingSidecar": {
-        "title": "Backend-Sidecar wird gestartet",
-        "detail": "Die ChaosEngineAI-Laufzeit wird gestartet."
+        "title": "Backend-Sidecar wird gestartet"
       },
       "extractingRuntime": {
-        "title": "Eingebettete Laufzeit wird extrahiert",
-        "detail": "Nur beim ersten Start — die mitgelieferte Python-Laufzeit und llama.cpp werden in den App-Cache entpackt."
+        "title": "Eingebettete Laufzeit wird extrahiert"
       },
       "startingPython": {
-        "title": "Python-Laufzeit wird gestartet",
-        "detail": "Kern-API wird geladen und der Arbeitsbereich-Zustand wiederhergestellt."
+        "title": "Python-Laufzeit wird gestartet"
       },
       "waitingBackend": {
-        "title": "Warte auf Backend",
-        "detail": "Der Sidecar bindet noch seinen API-Port und prüft den lokalen Laufzeit-Zustand."
+        "title": "Warte auf Backend"
       },
-      "stillLoading": {
-        "title": "Lädt noch",
-        "detail": "Die Kaltstart-Imports dauern länger als üblich. Wenn dies länger als zwei Minuten hängt, beende die App und öffne sie erneut — ein veraltetes Manifest kann ein erneutes Extrahieren erzwingen."
+      "loadingWorkspace": {
+        "title": "Arbeitsbereich-Zustand wird geladen"
       },
       "browserWaiting": {
         "title": "Warte auf das Backend",
         "detail": "Noch antwortet kein Backend. Starte die App oder ihr Backend; diese Seite lädt von selbst, sobald es antwortet."
       }
-    },
-    "logPath": "Backend-Log: {path}"
+    }
   },
   "rag": {
     "vectorTooltip": "Dokumente werden mit einem lokalen Embedding-Modell nach Bedeutung durchsucht.",

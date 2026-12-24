@@ -1186,42 +1186,40 @@
     }
   },
   "startupProgress": {
-    "error": {
-      "title": "백엔드 시작 실패"
-    },
+    "title": "준비하는 중",
+    "detail": "첫 실행과 업데이트 후 첫 실행은 1분 정도 걸릴 수 있습니다.",
+    "slow": "평소보다 오래 걸리고 있습니다. 2분이 더 지나도 끝나지 않으면 앱을 닫았다가 다시 여세요.",
     "elapsed": "{seconds}초 경과",
-    "elapsedSlow": "{seconds}초 경과 — 첫 실행은 최대 1분이 걸릴 수 있습니다",
+    "logPath": "백엔드 로그: {path}",
+    "failed": {
+      "title": "ChaosEngineAI를 시작하지 못했습니다",
+      "hint": "먼저 ‘다시 시도’를 누르세요. 무엇이 잘못되었는지는 아래에 있습니다.",
+      "again": "여전히 시작되지 않습니다. 컴퓨터를 다시 시작하세요. 그래도 안 되면 이 앱 위에 다시 설치하세요. 채팅, 프로젝트, 모델은 그대로 남습니다.",
+      "starting": "시작하는 중…",
+      "copy": "세부 정보 복사",
+      "showLog": "로그 파일 보기"
+    },
     "phase": {
-      "loadingWorkspace": {
-        "title": "워크스페이스 상태 로드 중",
-        "detail": "백엔드가 가동되었습니다 — 모델, 세션, 환경설정을 가져오는 중입니다."
-      },
       "startingSidecar": {
-        "title": "백엔드 사이드카 시작 중",
-        "detail": "ChaosEngineAI 런타임을 실행하는 중입니다."
+        "title": "백엔드 사이드카 시작 중"
       },
       "extractingRuntime": {
-        "title": "임베디드 런타임 추출 중",
-        "detail": "첫 실행에만 해당 — 번들된 Python 런타임과 llama.cpp를 앱 캐시에 풀어내는 중입니다."
+        "title": "임베디드 런타임 추출 중"
       },
       "startingPython": {
-        "title": "Python 런타임 시작 중",
-        "detail": "핵심 API를 로드하고 워크스페이스 상태를 복원하는 중입니다."
+        "title": "Python 런타임 시작 중"
       },
       "waitingBackend": {
-        "title": "백엔드 대기 중",
-        "detail": "사이드카가 API 포트를 바인딩하고 로컬 런타임 상태를 확인하는 중입니다."
+        "title": "백엔드 대기 중"
       },
-      "stillLoading": {
-        "title": "여전히 로드 중",
-        "detail": "콜드 스타트 임포트가 평소보다 더 오래 걸리고 있습니다. 2분 이상 중단되면 종료 후 다시 여세요 — 오래된 매니페스트가 재추출을 강제할 수 있습니다."
+      "loadingWorkspace": {
+        "title": "워크스페이스 상태 로드 중"
       },
       "browserWaiting": {
         "title": "백엔드를 기다리는 중",
         "detail": "아직 응답하는 백엔드가 없습니다. 앱이나 백엔드를 시작하세요. 응답하면 이 페이지가 자동으로 열립니다."
       }
-    },
-    "logPath": "백엔드 로그: {path}"
+    }
   },
   "rag": {
     "vectorTooltip": "로컬 임베딩 모델을 사용해 의미 기반으로 문서를 검색합니다.",

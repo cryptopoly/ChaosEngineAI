@@ -1186,42 +1186,40 @@
     }
   },
   "startupProgress": {
-    "error": {
-      "title": "Échec du démarrage du backend"
-    },
+    "title": "Préparation de l'application",
+    "detail": "Le premier démarrage, et le premier après une mise à jour, peuvent prendre une minute.",
+    "slow": "Cela prend plus de temps que d'habitude. Si ce n'est pas terminé dans deux minutes, fermez l'application et rouvrez-la.",
     "elapsed": "{seconds} s écoulées",
-    "elapsedSlow": "{seconds} s écoulées — le premier lancement peut prendre jusqu'à une minute",
+    "logPath": "Journal du backend : {path}",
+    "failed": {
+      "title": "ChaosEngineAI n'a pas pu démarrer",
+      "hint": "Cliquez d'abord sur « Réessayer ». Ce qui n'a pas fonctionné est indiqué ci-dessous.",
+      "again": "L'application ne démarre toujours pas. Redémarrez l'ordinateur. Si cela n'aide pas, réinstallez l'application par-dessus celle-ci : vos chats, projets et modèles restent.",
+      "starting": "Démarrage…",
+      "copy": "Copier les détails",
+      "showLog": "Afficher le fichier journal"
+    },
     "phase": {
-      "loadingWorkspace": {
-        "title": "Chargement de l'état de l'espace de travail",
-        "detail": "Le backend est démarré — récupération de vos modèles, sessions et paramètres."
-      },
       "startingSidecar": {
-        "title": "Démarrage du sidecar backend",
-        "detail": "Lancement du runtime ChaosEngineAI."
+        "title": "Démarrage du sidecar backend"
       },
       "extractingRuntime": {
-        "title": "Extraction du runtime embarqué",
-        "detail": "Au premier lancement uniquement — dépaquetage du runtime Python et de llama.cpp dans le cache de l'application."
+        "title": "Extraction du runtime embarqué"
       },
       "startingPython": {
-        "title": "Démarrage du runtime Python",
-        "detail": "Chargement de l'API principale et restauration de l'état de l'espace de travail."
+        "title": "Démarrage du runtime Python"
       },
       "waitingBackend": {
-        "title": "Attente du backend",
-        "detail": "Le sidecar est en train d'attacher son port d'API et de vérifier l'état du runtime local."
+        "title": "Attente du backend"
       },
-      "stillLoading": {
-        "title": "Chargement toujours en cours",
-        "detail": "Les imports à froid prennent plus de temps que d'habitude. Si cela se prolonge au-delà de deux minutes, quittez et rouvrez — un manifeste obsolète peut forcer une nouvelle extraction."
+      "loadingWorkspace": {
+        "title": "Chargement de l'état de l'espace de travail"
       },
       "browserWaiting": {
         "title": "En attente du backend",
         "detail": "Aucun backend ne répond encore. Lancez l'app ou son backend ; cette page se charge d'elle-même dès qu'il répond."
       }
-    },
-    "logPath": "Journal du backend : {path}"
+    }
   },
   "rag": {
     "vectorTooltip": "Les documents sont recherchés par sens à l'aide d'un modèle d'embedding local.",

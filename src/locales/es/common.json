@@ -1186,42 +1186,40 @@
     }
   },
   "startupProgress": {
-    "error": {
-      "title": "El backend no se pudo iniciar"
-    },
+    "title": "Preparando la aplicación",
+    "detail": "El primer arranque, y el primero después de una actualización, puede tardar un minuto.",
+    "slow": "Esto tarda más de lo habitual. Si no termina en dos minutos más, cierra la aplicación y vuelve a abrirla.",
     "elapsed": "{seconds}s transcurridos",
-    "elapsedSlow": "{seconds}s transcurridos — los primeros arranques pueden tardar hasta un minuto",
+    "logPath": "Registro del backend: {path}",
+    "failed": {
+      "title": "ChaosEngineAI no pudo iniciarse",
+      "hint": "Pulsa primero «Reintentar». Abajo se indica qué falló.",
+      "again": "Sigue sin iniciarse. Reinicia el equipo. Si no ayuda, instala la aplicación de nuevo encima de esta: tus chats, proyectos y modelos se conservan.",
+      "starting": "Iniciando…",
+      "copy": "Copiar detalles",
+      "showLog": "Mostrar el archivo de registro"
+    },
     "phase": {
-      "loadingWorkspace": {
-        "title": "Cargando estado del espacio de trabajo",
-        "detail": "El backend está activo — obteniendo tus modelos, sesiones y configuración."
-      },
       "startingSidecar": {
-        "title": "Iniciando sidecar del backend",
-        "detail": "Lanzando el runtime de ChaosEngineAI."
+        "title": "Iniciando sidecar del backend"
       },
       "extractingRuntime": {
-        "title": "Extrayendo runtime incorporado",
-        "detail": "Solo en el primer arranque — descomprimiendo el runtime de Python y llama.cpp incluidos en la caché de la app."
+        "title": "Extrayendo runtime incorporado"
       },
       "startingPython": {
-        "title": "Iniciando runtime de Python",
-        "detail": "Cargando la API principal y restaurando el estado del espacio de trabajo."
+        "title": "Iniciando runtime de Python"
       },
       "waitingBackend": {
-        "title": "Esperando al backend",
-        "detail": "El sidecar todavía está enlazando su puerto de API y comprobando el estado del runtime local."
+        "title": "Esperando al backend"
       },
-      "stillLoading": {
-        "title": "Aún cargando",
-        "detail": "Las importaciones del arranque en frío están tardando más de lo habitual. Si se queda parado más de dos minutos, cierra y vuelve a abrir — un manifiesto obsoleto puede forzar una nueva extracción."
+      "loadingWorkspace": {
+        "title": "Cargando estado del espacio de trabajo"
       },
       "browserWaiting": {
         "title": "Esperando al backend",
         "detail": "Aún no responde ningún backend. Inicia la app o su backend; esta página se carga sola en cuanto responda."
       }
-    },
-    "logPath": "Registro del backend: {path}"
+    }
   },
   "rag": {
     "vectorTooltip": "Los documentos se buscan por significado con un modelo de embeddings local.",

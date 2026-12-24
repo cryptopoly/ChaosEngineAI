@@ -1186,42 +1186,40 @@
     }
   },
   "startupProgress": {
-    "error": {
-      "title": "Backend failed to start"
-    },
+    "title": "Getting ready",
+    "detail": "The first start, and the first one after an update, can take a minute.",
+    "slow": "This takes longer than usual. If it does not end within two more minutes, close the app and open it again.",
     "elapsed": "{seconds}s elapsed",
-    "elapsedSlow": "{seconds}s elapsed — first launches can take up to a minute",
+    "logPath": "Backend log: {path}",
+    "failed": {
+      "title": "ChaosEngineAI could not start",
+      "hint": "Press Try again first. What went wrong is written below.",
+      "again": "It still does not start. Restart the computer. If that does not help, install the app again over this one: your chats, projects and models stay.",
+      "starting": "Starting…",
+      "copy": "Copy details",
+      "showLog": "Show log file"
+    },
     "phase": {
-      "loadingWorkspace": {
-        "title": "Loading workspace state",
-        "detail": "Backend is up — fetching your models, sessions, and settings."
-      },
       "startingSidecar": {
-        "title": "Starting backend sidecar",
-        "detail": "Launching the ChaosEngineAI runtime."
+        "title": "Starting backend sidecar"
       },
       "extractingRuntime": {
-        "title": "Preparing runtime",
-        "detail": "Locating the bundled Python runtime and llama.cpp. After an update this can include unpacking them once."
+        "title": "Preparing runtime"
       },
       "startingPython": {
-        "title": "Starting Python runtime",
-        "detail": "Loading the core API and restoring workspace state."
+        "title": "Starting Python runtime"
       },
       "waitingBackend": {
-        "title": "Waiting for backend",
-        "detail": "The sidecar is still binding its API port and checking local runtime state."
+        "title": "Waiting for backend"
       },
-      "stillLoading": {
-        "title": "Still loading",
-        "detail": "Cold-start imports are taking longer than usual. If this stalls for more than two minutes, quit and reopen — a stale manifest can force a re-extract."
+      "loadingWorkspace": {
+        "title": "Loading workspace state"
       },
       "browserWaiting": {
         "title": "Waiting for the backend",
         "detail": "No backend answers yet. Start the app or its backend; this page loads by itself once it answers."
       }
-    },
-    "logPath": "Backend log: {path}"
+    }
   },
   "rag": {
     "vectorTooltip": "Documents are searched by meaning using a local embedding model.",

@@ -1186,42 +1186,40 @@
     }
   },
   "startupProgress": {
-    "error": {
-      "title": "後端啟動失敗"
-    },
+    "title": "正在準備",
+    "detail": "首次啟動以及更新後的首次啟動可能需要一分鐘。",
+    "slow": "所需時間比平常長。如果再過兩分鐘仍未完成，請關閉應用程式後重新開啟。",
     "elapsed": "已過 {seconds} 秒",
-    "elapsedSlow": "已過 {seconds} 秒 — 首次啟動最長可能需要一分鐘",
+    "logPath": "後端記錄：{path}",
+    "failed": {
+      "title": "ChaosEngineAI 無法啟動",
+      "hint": "請先按「再試一次」。出錯原因請見下方。",
+      "again": "仍然無法啟動。請重新啟動電腦。如果沒有幫助，請在現有應用程式上重新安裝：你的對話、專案和模型都會保留。",
+      "starting": "正在啟動…",
+      "copy": "複製詳細資訊",
+      "showLog": "顯示記錄檔"
+    },
     "phase": {
-      "loadingWorkspace": {
-        "title": "正在載入工作區狀態",
-        "detail": "後端已上線 — 正在取得您的模型、工作階段與設定。"
-      },
       "startingSidecar": {
-        "title": "正在啟動後端 sidecar",
-        "detail": "正在啟動 ChaosEngineAI 執行階段。"
+        "title": "正在啟動後端 sidecar"
       },
       "extractingRuntime": {
-        "title": "正在解壓縮內嵌執行階段",
-        "detail": "僅首次啟動 — 將內建的 Python 執行階段與 llama.cpp 解壓至應用程式快取。"
+        "title": "正在解壓縮內嵌執行階段"
       },
       "startingPython": {
-        "title": "正在啟動 Python 執行階段",
-        "detail": "正在載入核心 API 並還原工作區狀態。"
+        "title": "正在啟動 Python 執行階段"
       },
       "waitingBackend": {
-        "title": "正在等待後端",
-        "detail": "sidecar 仍在綁定 API 連接埠並檢查本地執行階段狀態。"
+        "title": "正在等待後端"
       },
-      "stillLoading": {
-        "title": "仍在載入",
-        "detail": "冷啟動匯入花費的時間比平常長。若停滯超過兩分鐘,請關閉並重新開啟 — 過期的 manifest 可能會強制重新解壓縮。"
+      "loadingWorkspace": {
+        "title": "正在載入工作區狀態"
       },
       "browserWaiting": {
         "title": "正在等待後端",
         "detail": "後端尚未回應。請啟動應用程式或其後端;一旦回應,此頁面會自動載入。"
       }
-    },
-    "logPath": "後端記錄：{path}"
+    }
   },
   "rag": {
     "vectorTooltip": "使用本地嵌入模型，依語意搜尋文件。",

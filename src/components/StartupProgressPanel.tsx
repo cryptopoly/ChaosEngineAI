@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { isTauri } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { TauriBackendInfo } from "../types";
+import { CopyButton } from "./CopyButton";
 
 interface Props {
   elapsedSeconds: number;
@@ -23,8 +25,8 @@ interface Props {
 // Subsequent launches (runtime already extracted, Python modules in
 // the OS page cache) are 2-5 s end to end. Showing a static
 // "Loading workspace state..." for 30 s on first launch made the app
-// feel hung. This panel turns the wait into a phased narrative driven
-// off elapsed wall time + the tauri-side backend info.
+// feel hung. This panel says one plain thing for all of it, with the phase
+// in small print, driven off elapsed wall time + the tauri-side backend info.
 // The shell keeps a message in ``startupError`` for two different things. Once
 // the sidecar process is gone it is a failure. While the process still runs it
 // is a note (a slow start, a port fallback) and the splash keeps waiting.
@@ -40,7 +42,11 @@ export function startupNote(info: TauriBackendInfo | null): string | null {
 
 export function StartupProgressPanel(props: Props) {
   const { t } = useTranslation("common");
-  const { elapsedSeconds, backendOnline, tauriBackend } = props;
+  const { backendOnline, tauriBackend } = props;
+  const [tries, setTries] = useState(0);
+  const [startedAt, setStartedAt] = useState(0);
+  const [starting, setStarting] = useState(false);
+  const elapsedSeconds = props.elapsedSeconds - startedAt;
   const failure = startupFailure(tauriBackend);
   const note = startupNote(tauriBackend);
   const logPath = tauriBackend?.logPath;
@@ -48,69 +54,100 @@ export function StartupProgressPanel(props: Props) {
     ? t("startupProgress.logPath", { defaultValue: "Backend log: {path}", path: logPath })
     : null;
 
+  // The page keeps asking the shell (useWorkspace) and so sees how it went.
+  async function tryAgain() {
+    setStarting(true);
+    setStartedAt(props.elapsedSeconds);
+    await invoke("restart_backend_sidecar").catch(() => undefined);
+    setTries((count) => count + 1);
+    setStarting(false);
+  }
+
   if (failure) {
     return (
       <div className="loading-state loading-state-error">
-        <div className="loading-state-title">
-          {t("startupProgress.error.title", { defaultValue: "Backend failed to start" })}
+        <div className="loading-state-title" role="alert">
+          {t("startupProgress.failed.title", { defaultValue: "ChaosEngineAI could not start" })}
+        </div>
+        <div className="loading-state-detail">
+          {tries === 0
+            ? t("startupProgress.failed.hint", { defaultValue: "Press Try again first. What went wrong is written below." })
+            : t("startupProgress.failed.again", {
+                defaultValue: "It still does not start. Restart the computer. If that does not help, install the app again over this one: your chats, projects and models stay.",
+              })}
         </div>
         <div className="loading-state-detail loading-state-log">{failure}</div>
+        <div className="loading-state-actions">
+          <button className="primary-button" type="button" disabled={starting} onClick={() => void tryAgain()}>
+            {starting
+              ? t("startupProgress.failed.starting", { defaultValue: "Starting…" })
+              : t("actions.tryAgain", { defaultValue: "Try again" })}
+          </button>
+          <CopyButton
+            text={[failure, logLine].filter(Boolean).join("\n\n")}
+            label={t("startupProgress.failed.copy", { defaultValue: "Copy details" })}
+          />
+          {logPath ? (
+            <button className="secondary-button" type="button" onClick={() => void showLog(logPath)}>
+              {t("startupProgress.failed.showLog", { defaultValue: "Show log file" })}
+            </button>
+          ) : null}
+        </div>
         {logLine ? <div className="loading-state-elapsed">{logLine}</div> : null}
       </div>
     );
   }
 
-  const phase = pickPhase(t, elapsedSeconds, backendOnline, tauriBackend);
+  const slow = elapsedSeconds > 45;
+  const waitsForOthers = !backendOnline && !isTauri();
   return (
     <div className="loading-state loading-state-progress">
       <div className="loading-state-spinner" aria-hidden="true" />
-      <div className="loading-state-title">{phase.title}</div>
-      <div className="loading-state-detail">{phase.detail}</div>
-      {note ? <div className="loading-state-detail loading-state-log">{note}</div> : null}
-      <div className="loading-state-elapsed">
-        {elapsedSeconds > 45
-          ? t("startupProgress.elapsedSlow", {
-              defaultValue: "{seconds}s elapsed — first launches can take up to a minute",
-              seconds: elapsedSeconds,
-            })
-          : t("startupProgress.elapsed", {
-              defaultValue: "{seconds}s elapsed",
-              seconds: elapsedSeconds,
-            })}
+      <div className="loading-state-title">
+        {waitsForOthers
+          ? t("startupProgress.phase.browserWaiting.title", { defaultValue: "Waiting for the backend" })
+          : t("startupProgress.title", { defaultValue: "Getting ready" })}
       </div>
-      {logLine && elapsedSeconds > 45 ? <div className="loading-state-elapsed">{logLine}</div> : null}
+      <div className="loading-state-detail">
+        {waitsForOthers
+          ? t("startupProgress.phase.browserWaiting.detail", {
+              defaultValue: "No backend answers yet. Start the app or its backend; this page loads by itself once it answers.",
+            })
+          : slow
+            ? t("startupProgress.slow", {
+                defaultValue: "This takes longer than usual. If it does not end within two more minutes, close the app and open it again.",
+              })
+            : t("startupProgress.detail", { defaultValue: "The first start, and the first one after an update, can take a minute." })}
+      </div>
+      <div className="loading-state-elapsed">
+        {[
+          waitsForOthers ? null : pickPhase(t, elapsedSeconds, backendOnline, tauriBackend),
+          t("startupProgress.elapsed", { defaultValue: "{seconds}s elapsed", seconds: elapsedSeconds }),
+        ].filter(Boolean).join(" · ")}
+      </div>
+      {note ? <div className="loading-state-elapsed">{note}</div> : null}
+      {logLine && slow ? <div className="loading-state-elapsed">{logLine}</div> : null}
     </div>
   );
 }
 
-export function pickPhase(
+async function showLog(path: string): Promise<void> {
+  const { revealItemInDir } = await import("@tauri-apps/plugin-opener");
+  await revealItemInDir(path).catch(() => undefined); // its path is on the page
+}
+
+/** What the desktop app is doing, for the small print: the shell says only whether the sidecar runs. */
+function pickPhase(
   t: TFunction,
   elapsedSeconds: number,
   backendOnline: boolean,
   tauriBackend: TauriBackendInfo | null,
-  inDesktopShell: boolean = isTauri(),
-): { title: string; detail: string } {
+): string {
   // Backend is up; we're just waiting on the workspace payload. Usually
   // a fraction of a second — only visible when getWorkspace does heavy
   // work on a fresh install (catalog scan, disk probe).
   if (backendOnline) {
-    return {
-      title: t("startupProgress.phase.loadingWorkspace.title", { defaultValue: "Loading workspace state" }),
-      detail: t("startupProgress.phase.loadingWorkspace.detail", {
-        defaultValue: "Backend is up — fetching your models, sessions, and settings.",
-      }),
-    };
-  }
-
-  // In a browser there is no shell: nothing is unpacked or started here, the page only waits for a backend
-  // someone else runs. The desktop phases below would describe work that is not happening.
-  if (!inDesktopShell) {
-    return {
-      title: t("startupProgress.phase.browserWaiting.title", { defaultValue: "Waiting for the backend" }),
-      detail: t("startupProgress.phase.browserWaiting.detail", {
-        defaultValue: "No backend answers yet. Start the app or its backend; this page loads by itself once it answers.",
-      }),
-    };
+    return t("startupProgress.phase.loadingWorkspace.title", { defaultValue: "Loading workspace state" });
   }
 
   // The Rust shell exposes `started=true` once the sidecar process has
@@ -118,44 +155,13 @@ export function pickPhase(
   const sidecarSpawned = tauriBackend?.started === true;
 
   if (!sidecarSpawned && elapsedSeconds < 4) {
-    return {
-      title: t("startupProgress.phase.startingSidecar.title", { defaultValue: "Starting backend sidecar" }),
-      detail: t("startupProgress.phase.startingSidecar.detail", {
-        defaultValue: "Launching the ChaosEngineAI runtime.",
-      }),
-    };
+    return t("startupProgress.phase.startingSidecar.title", { defaultValue: "Starting backend sidecar" });
   }
   if (!sidecarSpawned && elapsedSeconds < 15) {
-    return {
-      title: t("startupProgress.phase.extractingRuntime.title", { defaultValue: "Preparing runtime" }),
-      detail: t("startupProgress.phase.extractingRuntime.detail", {
-        defaultValue:
-          "Locating the bundled Python runtime and llama.cpp. After an update this can include unpacking them once.",
-      }),
-    };
+    return t("startupProgress.phase.extractingRuntime.title", { defaultValue: "Preparing runtime" });
   }
   if (elapsedSeconds < 25) {
-    return {
-      title: t("startupProgress.phase.startingPython.title", { defaultValue: "Starting Python runtime" }),
-      detail: t("startupProgress.phase.startingPython.detail", {
-        defaultValue: "Loading the core API and restoring workspace state.",
-      }),
-    };
+    return t("startupProgress.phase.startingPython.title", { defaultValue: "Starting Python runtime" });
   }
-  if (elapsedSeconds < 45) {
-    return {
-      title: t("startupProgress.phase.waitingBackend.title", { defaultValue: "Waiting for backend" }),
-      detail: t("startupProgress.phase.waitingBackend.detail", {
-        defaultValue:
-          "The sidecar is still binding its API port and checking local runtime state.",
-      }),
-    };
-  }
-  return {
-    title: t("startupProgress.phase.stillLoading.title", { defaultValue: "Still loading" }),
-    detail: t("startupProgress.phase.stillLoading.detail", {
-      defaultValue:
-        "Cold-start imports are taking longer than usual. If this stalls for more than two minutes, quit and reopen — a stale manifest can force a re-extract.",
-    }),
-  };
+  return t("startupProgress.phase.waitingBackend.title", { defaultValue: "Waiting for backend" });
 }

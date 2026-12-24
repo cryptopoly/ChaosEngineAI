@@ -6,7 +6,8 @@ in is ``create`` (which moves a file the backend itself produced), so every path
 inside the library folder. List, get, rename, tag and delete, like the Voice Library.
 
 A finished track the library cannot take (a full disk, a folder without write access) is kept as
-``<music data>/tmp/<id>.flac`` until ``save_unsaved`` or ``delete_unsaved``: the run that made it took minutes.
+``<music data>/tmp/<id>.flac``, or in its run's folder while the disk has no room for a rename, until ``save_unsaved`` or
+``delete_unsaved``: the run that made it took minutes.
 """
 
 from __future__ import annotations
@@ -35,7 +36,8 @@ AUDIO_EXTENSIONS = (".flac", ".wav")
 KINDS = ("track", "sound")
 MAX_TAGS = 20
 _LOCK = threading.Lock()
-# Finished tracks the library did not take, by id. Each also has a note beside its file, where the disk takes one.
+# Finished tracks the library did not take, by id, with the ``path`` of the audio. Each also has a note for the next start
+# of the app, as soon as the disk takes one.
 _KEPT: dict[str, dict[str, Any]] = {}
 
 
@@ -43,7 +45,7 @@ class TrackNotSaved(RuntimeError):
     """The track is made and kept (``item``, with the reason in ``saveError``), but it is not in the library."""
 
     def __init__(self, item: dict[str, Any]) -> None:
-        super().__init__(f"The audio is made but could not be saved: {item['saveError']['text']} "
+        super().__init__(f"The audio is made but could not be saved: {item['saveError']['text']}. "
                          "It is kept: save it again from Music and Audio > Library.")
         self.item = item
 
@@ -123,24 +125,24 @@ def create(fields: dict[str, Any], audio_file: Path, audio_ext: str = ".flac") -
 
 
 def _store(item: dict[str, Any], audio_file: Path, export_dir: str) -> dict[str, Any]:
-    """Move the audio in and write the item. An error leaves nothing of it in the library and ``audio_file`` in place."""
+    """Write the item, then move the audio in. An error leaves nothing of it in the library and ``audio_file`` in place:
+    the audio goes last, so that only deletes undo it, the one thing that works on a full disk."""
     ext = item["audio"]
-    saved = dict(item)
-    target = library_dir() / f"{item['id']}{ext}"
-    shutil.move(str(audio_file), str(target))
+    saved = {**item, "sizeBytes": audio_file.stat().st_size}
+    written = [library_dir() / f"{item['id']}{ext}", _meta_path(item["id"])]
     try:
-        saved["sizeBytes"] = target.stat().st_size
         if export_dir:
             try:
-                saved["exportPath"] = str(export_copy(target, export_dir, item["title"], ext))
+                written.append(export_copy(audio_file, export_dir, item["title"], ext))
+                saved["exportPath"] = str(written[-1])
             except (OSError, ValueError) as exc:
                 saved["exportError"] = str(exc)
         _write(saved)
+        shutil.move(str(audio_file), str(written[0]))
     except OSError:
-        shutil.move(str(target), str(audio_file))
-        if saved.get("exportPath"):
+        for path in written:
             with suppress(OSError):
-                Path(saved["exportPath"]).unlink()
+                path.unlink()
         raise
     return saved
 
@@ -162,23 +164,47 @@ def _save_error(exc: OSError) -> dict[str, str]:
 def _kept_path(item_id: str, ext: str) -> Path:
     if not is_valid_id(item_id) or ext not in (*AUDIO_EXTENSIONS, ".json"):
         raise ValueError("Invalid item id.")
-    return music_env.tmp_dir() / f"{item_id}{ext}"
+    return music_env.tmp_dir().resolve() / f"{item_id}{ext}"
 
 
 def _keep(item: dict[str, Any], audio_file: Path, export_dir: str, exc: OSError) -> dict[str, Any]:
-    """Put the audio beside the run's own folder, which is deleted after the run. A rename needs no room on the disk."""
-    kept_file = _kept_path(item["id"], item["audio"])
-    if audio_file != kept_file:
-        os.replace(audio_file, kept_file)
-    _KEPT[item["id"]] = {**item, "saveError": _save_error(exc), "exportDir": export_dir}
-    with suppress(OSError):  # for the next start of the app; on a full disk this one still knows it
-        write_atomic(_kept_path(item["id"], ".json"), json.dumps(_KEPT[item["id"]]))
-    logger.warning("A finished %s could not be saved and is kept as %s: %s", item["kind"], kept_file, exc)
-    return _public(_KEPT[item["id"]])
+    if not audio_file.is_file():
+        raise exc
+    kept = {**item, "saveError": _save_error(exc), "exportDir": export_dir, "path": audio_file.resolve()}
+    _KEPT[item["id"]] = kept
+    _settle(kept)
+    logger.warning("A finished %s could not be saved and is kept as %s: %s", item["kind"], kept["path"], exc)
+    return _public(kept)
+
+
+def _settle(kept: dict[str, Any]) -> None:
+    """Put the audio beside its run's folder, with a note for the next start of the app. A full disk may take neither:
+    the audio then stays where it is, and reading the list tries again."""
+    kept_file = _kept_path(kept["id"], kept["audio"])
+    with suppress(OSError):
+        if kept["path"] != kept_file:
+            os.replace(kept["path"], kept_file)
+            run_folder, kept["path"] = kept["path"].parent, kept_file
+            _drop_empty(run_folder)
+        write_atomic(_kept_path(kept["id"], ".json"), json.dumps({k: v for k, v in kept.items() if k != "path"}))
+
+
+def _drop_empty(run_folder: Path) -> None:
+    """A run's folder goes with the last track that had to stay in it. The run may still have others to save."""
+    if run_folder != music_env.tmp_dir().resolve():
+        with suppress(OSError):
+            run_folder.rmdir()
+
+
+def clear_run_folder(folder: Path) -> None:
+    """Delete the folder of a run that is over, unless a finished track had to stay in it."""
+    with _LOCK:
+        if not any(kept["path"].parent == folder.resolve() for kept in _KEPT.values()):
+            shutil.rmtree(folder, ignore_errors=True)
 
 
 def _public(kept: dict[str, Any]) -> dict[str, Any]:
-    return {key: value for key, value in kept.items() if key != "exportDir"}
+    return {key: value for key, value in kept.items() if key not in ("exportDir", "path")}
 
 
 def _read_kept() -> dict[str, dict[str, Any]]:
@@ -191,12 +217,16 @@ def _read_kept() -> dict[str, dict[str, Any]]:
         except (OSError, ValueError):
             continue
         if isinstance(note, dict) and note.get("id") == path.stem and note.get("audio") in AUDIO_EXTENSIONS:
-            _KEPT[path.stem] = note
-    return {item_id: kept for item_id, kept in _KEPT.items() if _kept_path(item_id, kept["audio"]).is_file()}
+            _KEPT[path.stem] = {**note, "path": _kept_path(path.stem, note["audio"])}
+    there = {item_id: kept for item_id, kept in _KEPT.items() if kept["path"].is_file()}
+    for item_id, kept in there.items():
+        if not _kept_path(item_id, ".json").is_file():
+            _settle(kept)
+    return there
 
 
 def _forget(item_id: str) -> None:
-    _KEPT.pop(item_id, None)
+    _drop_empty(_KEPT.pop(item_id)["path"].parent)
     with suppress(OSError):
         _kept_path(item_id, ".json").unlink(missing_ok=True)
 
@@ -213,8 +243,8 @@ def save_unsaved(item_id: str) -> dict[str, Any] | None:
         kept = _read_kept().get(item_id)
         if kept is None:
             return None
-        item = {key: value for key, value in kept.items() if key not in ("exportDir", "saveError")}
-        audio_file, export_dir = _kept_path(item_id, item["audio"]), str(kept.get("exportDir") or "")
+        item = {key: value for key, value in kept.items() if key not in ("exportDir", "saveError", "path")}
+        audio_file, export_dir = kept["path"], str(kept.get("exportDir") or "")
         try:
             saved = _store(item, audio_file, export_dir)
         except OSError as exc:
@@ -228,7 +258,7 @@ def delete_unsaved(item_id: str) -> bool:
         kept = _read_kept().get(item_id)
         if kept is None:
             return False
-        _kept_path(item_id, kept["audio"]).unlink(missing_ok=True)
+        kept["path"].unlink(missing_ok=True)
         _forget(item_id)
     return True
 
@@ -283,6 +313,10 @@ def export_copy(source: Path, export_dir: str, title: str, ext: str) -> Path:
             return target
         except FileExistsError:
             continue
+        except OSError:
+            with suppress(OSError):
+                target.unlink()  # no cut-off track in the person's folder
+            raise
     raise ValueError("Too many files with that name.")
 
 

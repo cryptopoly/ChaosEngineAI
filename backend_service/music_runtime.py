@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import json
 import random
-import shutil
 import threading
 import uuid
 from pathlib import Path
@@ -520,6 +519,7 @@ def generate(
     ``request`` keys: model, caption, lyrics, instrumental, seconds, variations, bpm, key, seed,
     vocalLanguage (of the lyrics, when known), timeSignature, title, source. ``progress`` is a ``ProgressTracker``.
     """
+    from backend_service import music_library
     from backend_service.music_client import generate_timeout_s, stall_limits
 
     variant = resolve_variant(request.get("model"))
@@ -592,7 +592,7 @@ def generate(
             tag = embed_tag_enabled()
             items, unsaved = _save_all(_save_track, variant, request, reply, tag)
         finally:
-            shutil.rmtree(out_dir, ignore_errors=True)
+            music_library.clear_run_folder(out_dir)
     return {
         "items": items,
         "unsaved": unsaved,
@@ -675,6 +675,7 @@ def generate_sound(
 
     ``request`` keys: model, caption, seconds, loop, variations, seed, title, source.
     """
+    from backend_service import music_library
     from backend_service.music_client import generate_timeout_s, get_sound_worker, stall_limits
 
     variant = resolve_variant(request.get("model"))
@@ -736,7 +737,7 @@ def generate_sound(
             tag = embed_tag_enabled()
             items, unsaved = _save_all(_save_sound, variant, request, reply, tag)
         finally:
-            shutil.rmtree(out_dir, ignore_errors=True)
+            music_library.clear_run_folder(out_dir)
     return {
         "items": items,
         "unsaved": unsaved,

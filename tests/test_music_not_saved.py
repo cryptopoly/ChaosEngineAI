@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import errno
+import os
 import shutil
 import tempfile
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
 from unittest import mock
 
@@ -19,6 +21,18 @@ LOCKED = PermissionError(errno.EACCES, "Permission denied")
 def _full_disk():
     """No small file can be written into the library; a rename on the same disk still works."""
     return mock.patch.object(music_library, "write_atomic", side_effect=FULL)
+
+
+@contextmanager
+def _no_block_free():
+    """A disk without one free block, as APFS is: a rename fails like a write, and the copy that ``shutil.move`` then
+    tries leaves an empty file behind. Only deleting works."""
+    def move(source, target):
+        Path(target).touch()
+        raise FULL
+
+    with mock.patch.object(shutil, "move", side_effect=move), mock.patch.object(os, "replace", side_effect=FULL):
+        yield
 
 
 class KeepTests(unittest.TestCase):
@@ -38,7 +52,7 @@ class KeepTests(unittest.TestCase):
         with fault, self.assertRaises(music_library.TrackNotSaved) as caught:
             music_library.create({"caption": "warm piano", "seed": 3, **fields}, self.audio)
         # What the run does next: its folder goes.
-        shutil.rmtree(self.audio.parent)
+        music_library.clear_run_folder(self.audio.parent)
         return caught.exception.item
 
     def test_a_track_the_library_cannot_take_is_kept_and_saved_again(self) -> None:
@@ -72,21 +86,64 @@ class KeepTests(unittest.TestCase):
         self.assertEqual(item["saveError"]["code"], "not-writable")
         self.assertIsNotNone(music_library.save_unsaved(item["id"]))
 
+    def test_where_not_even_a_rename_works_the_audio_stays_where_it_is(self) -> None:
+        item = self._fail(_no_block_free())
+        self.assertEqual((item["saveError"]["code"], "path" in item), ("disk-full", False))
+        self.assertEqual(list(music_library.library_dir().iterdir()), [], "half a track stays in the library")
+        self.assertEqual(self.audio.read_bytes(), b"fLaC" + b"\1" * 100)
+        with _no_block_free():
+            self.assertEqual([i["id"] for i in music_library.unsaved_items()], [item["id"]])
+            with self.assertRaises(music_library.TrackNotSaved):
+                music_library.save_unsaved(item["id"])
+        self.assertEqual(list(music_library.library_dir().iterdir()), [])
+
+        self.assertIsNotNone(music_library.save_unsaved(item["id"]))
+        self.assertEqual(music_library.audio_path(item["id"]).read_bytes(), b"fLaC" + b"\1" * 100)
+        self.assertEqual((music_library.unsaved_items(), list(music_env.tmp_dir().iterdir())), ([], []))
+
+    def test_a_track_that_stayed_in_its_runs_folder_can_be_deleted(self) -> None:
+        item = self._fail(_no_block_free())
+        self.assertTrue(music_library.delete_unsaved(item["id"]))
+        self.assertEqual(list(music_env.tmp_dir().iterdir()), [])
+
+    def test_the_next_track_of_the_run_stays_while_the_first_one_is_kept(self) -> None:
+        """The list may be read, or the first one deleted, before the run has saved its second track."""
+        second = self.audio.with_name("b.flac")
+        second.write_bytes(b"fLaC")
+        with _no_block_free(), self.assertRaises(music_library.TrackNotSaved) as caught:
+            music_library.create({"caption": "one"}, self.audio)
+        self.assertEqual(len(music_library.unsaved_items()), 1)
+        self.assertTrue(music_library.delete_unsaved(caught.exception.item["id"]))
+        self.assertEqual(music_library.create({"caption": "two"}, second)["title"], "two")
+        music_library.clear_run_folder(self.audio.parent)
+        self.assertEqual(list(music_env.tmp_dir().iterdir()), [])
+
     def test_it_is_still_there_after_a_restart(self) -> None:
-        item = self._fail(_full_disk())
-        music_library._KEPT.clear()
-        with mock.patch.object(music_library, "write_atomic", side_effect=OSError("read before any write")):
-            listed = music_library.unsaved_items()
-        # The note beside the file could not be written on a full disk; where it could, the next start finds it.
-        self.assertEqual(listed, [])
-        self.audio.parent.mkdir()
-        self.audio.write_bytes(b"fLaC")
-        with mock.patch.object(music_library, "_write", side_effect=LOCKED):
-            with self.assertRaises(music_library.TrackNotSaved) as caught:
-                music_library.create({"caption": "door"}, self.audio)
-        music_library._KEPT.clear()
-        self.assertEqual([i["id"] for i in music_library.unsaved_items()], [caught.exception.item["id"]])
-        self.assertNotEqual(item["id"], caught.exception.item["id"])
+        for full in (_full_disk, _no_block_free):
+            with self.subTest(full.__name__):
+                self.audio.parent.mkdir(exist_ok=True)
+                self.audio.write_bytes(b"fLaC")
+                item = self._fail(full())
+                # The note for the next start had no room either; it is written when the list is read with some.
+                self.assertEqual(len(music_library.unsaved_items()), 1)
+                self.assertFalse(self.audio.parent.exists())
+                music_library._KEPT.clear()
+                self.assertEqual([(i["id"], i["title"]) for i in music_library.unsaved_items()], [(item["id"], "warm piano")])
+                self.assertIsNotNone(music_library.save_unsaved(item["id"]))
+                self.assertEqual(list(music_env.tmp_dir().iterdir()), [])
+
+    def test_a_run_without_its_file_is_no_kept_track(self) -> None:
+        self.audio.unlink()
+        with self.assertRaises(FileNotFoundError):
+            music_library.create({"caption": "warm piano"}, self.audio)
+        self.assertEqual(music_library.unsaved_items(), [])
+
+    def test_no_cut_off_copy_stays_in_the_chosen_folder(self) -> None:
+        chosen = self.root / "chosen"
+        with mock.patch.object(shutil, "copyfileobj", side_effect=FULL):
+            item = music_library.create({"caption": "warm piano", "exportDir": str(chosen)}, self.audio)
+        self.assertIn("No space left", item["exportError"])
+        self.assertEqual(list(chosen.iterdir()), [])
 
     def test_the_copy_in_the_chosen_folder_is_made_once(self) -> None:
         chosen = self.root / "chosen"
@@ -128,6 +185,20 @@ class NotSavedRouteTests(_RouteBox):
         listed = self.client.get("/api/music/library").json()
         self.assertEqual((listed["count"], listed["unsaved"]), (1, []))
         self.assertEqual(self.client.post(f"/api/music/library/unsaved/{item_id}/save").status_code, 404)
+
+    def test_a_disk_without_a_free_block_loses_no_variation(self) -> None:
+        with _no_block_free():
+            made = self.client.post("/api/music/generate", json={**INSTRUMENTAL, "title": "rain", "variations": 2})
+        self.assertEqual(made.status_code, 200, made.text)
+        body = made.json()
+        self.assertEqual((body["items"], [i["title"] for i in body["unsaved"]]), ([], ["rain (1)", "rain (2)"]))
+        self.assertEqual(list(music_env.library_dir().iterdir()), [])
+        for item in body["unsaved"]:
+            saved = self.client.post(f"/api/music/library/unsaved/{item['id']}/save")
+            self.assertEqual(saved.status_code, 200, saved.text)
+            self.assertGreater(music_env.library_dir().joinpath(f"{item['id']}.flac").stat().st_size, 1000)
+        self.assertEqual(self.client.get("/api/music/library").json()["count"], 2)
+        self.assertEqual(list(music_env.tmp_dir().iterdir()), [])
 
     def test_delete_and_ids(self) -> None:
         with _full_disk():

@@ -225,7 +225,7 @@ def _move(job: MoveJob, source: Path, home: Path, dest: Path, linked_from: list[
     job.phase, job.message, job.currentEntry = "verifying", "Checking the copies", None
     _verify(old, new, plan, links)
     for name in names:  # copied by a move that stopped, and the download it speaks of has ended since
-        if os.path.join(name, BEFORE_NAME) not in plan:
+        if plan[name].kind == "dir" and os.path.join(name, BEFORE_NAME) not in plan:
             Path(new, name, BEFORE_NAME).unlink(missing_ok=True)
 
     with _LOCK:  # from here on a cancel is refused

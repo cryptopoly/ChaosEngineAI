@@ -1,7 +1,7 @@
 /**
  * Music and Audio > Models: every music model, installed or not, on the shared Models shell (`ModelsPage`) through the
- * music adapter. Above the list: the callout for a machine that cannot run music yet, the music pack install
- * banner (only while the pack is missing or installing) and the first-run line. Row detail carries the
+ * music adapter. Above the list: the callout for a machine that cannot run music yet, the first card (the model to
+ * start with), or the music pack's install banner for a model that needs it. Row detail carries the
  * measured speed, the licence lines and the model card link; the licence chip opens the licence screen.
  */
 import { ModelStatusPill } from "../../components/models/ModelStatusChip";
@@ -10,7 +10,6 @@ import { useTranslation } from "react-i18next";
 import { useHubStatsItems } from "../../hooks/useHubStatsItems";
 import { LicenceChip, type ModelLicence } from "../../components/LicenceChip";
 import { LicenceScreen } from "../../components/LicenceScreen";
-import { recommendedFor } from "../../components/studio/adviceText";
 import { MakesChips } from "../../components/MakesChips";
 import {
   MODELS_ROW_GRID,
@@ -36,7 +35,8 @@ import type { TFn } from "./musicLogic";
 import type { UseMusicState } from "../../hooks/useMusicState";
 import { AceMusicPackNotice, LicenceAttribution } from "./aceMusic";
 import { MusicListsFailed, useMusicLists } from "./musicLists";
-import { MusicPackBanner } from "./MusicPackBanner";
+import { MusicFirstCard, musicLead, packOf } from "./MusicFirstCard";
+import { MusicPackBanner, musicPackModel } from "./MusicPackBanner";
 import { SoundPackNotice } from "./SoundPackNotice";
 import { isLicenceAccepted, rememberLicenceAccepted } from "./musicLicence";
 import { unsupportedBadge, unsupportedText } from "./musicUnsupported";
@@ -186,18 +186,36 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
     return { ...licence, summary: licence.summaryLines?.[0] ?? licence.name };
   }
 
+  // The terms are for the download: none is asked for where this computer cannot run the model (FS-19).
+  function needsLicenceFor(variant: MusicModelEntry["source"]): boolean {
+    const licence = variant.licence;
+    return Boolean(licence?.gated || licence?.acceptInApp) && !isLicenceAccepted(variant.id, licence?.id ?? "", acceptedTick);
+  }
+
+  // Opened from a film's Music card: the film's pick comes first, while it is not installed (B1549). Otherwise the
+  // model Music and Audio > Studio recommends, for the Studio's mode.
+  const filmPick = filmMusicPick(fromFilm, entries);
+  const lead = backendOnline && music.catalogLoaded && !unavailable
+    ? musicLead(music, music.studio.form.mode, filmPick?.source ?? null, needsLicenceFor)
+    : null;
+  // The pack the card shows: none while it still asks for the licence, so another model's pack stays within reach.
+  const leadPack = lead?.variant && !needsLicenceFor(lead.variant) ? packOf(lead.variant) : null;
+  const packModel = !unavailable && leadPack !== "music" ? musicPackModel(music) : null;
+
   function renderRow({ entry, status }: ModelRow<MusicModelEntry>) {
     const variant = entry.source;
     // A sound row follows the sounds lane, which may be missing where music runs (an NVIDIA GPU).
     // ACE Music has its own program, which may not be published for a computer that runs the other music models.
     const ownPack = variant.kind === "sound" ? runtime?.sound : variant.pack === "acemusic" ? runtime?.acemusic : undefined;
     const ownBlock = ownPack?.unavailableReason ?? null;
-    const rowUnavailable = ownBlock ?? unavailable;
+    const laneBlock = ownBlock ?? unavailable;
+    // The lane runs here but not this model (Stable Audio 3 on a Mac): its fit says so, and nothing is asked for either.
+    const rowUnavailable = Boolean(laneBlock) || platformsForHost(variant.platforms, runtime?.lane).length === 0;
     const rowUnavailableText = ownBlock
       ? unsupportedText(tf as unknown as TFn, ownBlock, ownPack?.unavailableCode)
       : unavailableText;
     const licence = licenceOf(entry);
-    const needsLicence = Boolean(licence?.gated || licence?.acceptInApp) && !isLicenceAccepted(variant.id, licence?.id ?? "", acceptedTick);
+    const needsLicence = !rowUnavailable && needsLicenceFor(variant);
     const download = status.download;
     const speed = measuredSpeed(variant);
     const openLicence = licence ? () => setLicenceFor(entry) : undefined;
@@ -223,7 +241,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
     const cells = [
       licenceChip,
       <span title={entry.sizeTitle ?? undefined}>{entry.sizeLabel}</span>,
-      rowUnavailable ? (
+      laneBlock ? (
         // Where this row's lane does not exist no run is possible: say so instead of the generic fit chip.
         <span className="media-model-memory models-memory-cell">
           <span
@@ -298,7 +316,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
                 ? t("models.speed.measured", { defaultValue: "About {rate} s of audio per second on this machine", rate: speed.rate })
                 : t("models.speed.unknown", { defaultValue: "Speed not measured yet" }),
             },
-            rowUnavailable
+            laneBlock
               ? { label: t("musicModels.detail.fit", { defaultValue: "Fit on this machine" }), value: unsupportedBadge(tf) }
               : entry.fit
               ? {
@@ -354,9 +372,9 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
           </details>
         </div>
       ) : null;
-    // A row with a pack of its own also needs that pack, offered once the licence is accepted.
+    // A row with a pack of its own also needs that pack, offered once the licence is accepted, here or in the first card.
     const callouts =
-      (variant.kind === "sound" || variant.pack === "acemusic") && !needsLicence ? (
+      packOf(variant) !== "music" && packOf(variant) !== leadPack && !needsLicence && !rowUnavailable ? (
         <>
           {downloadCallout}
           {variant.kind === "sound" ? <SoundPackNotice music={music} /> : <AceMusicPackNotice music={music} />}
@@ -383,49 +401,6 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
     );
   }
 
-  const installedCount = entries.filter((entry) => entry.availableLocally && entry.source.kind !== "sound").length;
-  // Opened from a film's Music card: the film's pick comes first, while it is not installed (B1549).
-  const filmPick = filmMusicPick(fromFilm, entries);
-  // The model Music and Audio > Studio recommends: the catalogue's pick for the Studio's mode.
-  const advised = recommendedFor(music.variants, music.studio.form.mode === "song" ? "song" : "instrumental");
-  const recommended = filmPick?.source ?? music.variants.find((variant) => variant.id === advised?.id) ?? music.selectedVariant;
-  const recommendedEntry = filmPick ?? entries.find((entry) => entry.id === recommended?.id) ?? null;
-  const recommendedLicence = recommendedEntry ? licenceOf(recommendedEntry) : null;
-  const recommendedNeedsLicence = Boolean(recommendedLicence?.gated || recommendedLicence?.acceptInApp)
-    && !isLicenceAccepted(recommended?.id ?? "", recommendedLicence?.id ?? "", acceptedTick);
-  const firstRunFacts = recommended
-    ? { name: recommended.name, size: `${recommended.sizeGb.toFixed(1)} GB`, licence: recommended.licence?.name ?? "" }
-    : null;
-  const firstRun =
-    backendOnline && music.catalogLoaded && !unavailable && (installedCount === 0 || filmPick) && recommended
-      && firstRunFacts && !downloads[recommended.repo] ? (
-      <div className="callout quiet music-models__first-run">
-        <p>
-          {filmPick && fromFilm
-            ? t("musicModels.empty.filmPick", {
-              defaultValue: "{film} makes its music with {name} ({size}, {licence}).",
-              film: fromFilm.film,
-              ...firstRunFacts,
-            })
-            : t("musicModels.empty.firstRun", {
-              defaultValue: "Pick a music model to start. {name} ({size}, {licence}) fits this machine.",
-              ...firstRunFacts,
-            })}
-        </p>
-        <div className="button-row">
-          {recommendedNeedsLicence && recommendedEntry ? (
-            <button type="button" className="primary-button" onClick={() => setLicenceFor(recommendedEntry)}>
-              {t("licence.action.accept", { defaultValue: "Accept licence" })}
-            </button>
-          ) : (
-            <button type="button" className="primary-button" onClick={() => void music.startDownload(recommended.repo)}>
-              {t("musicModels.empty.firstRunAction", { defaultValue: "Download {name}", name: recommended.name })}
-            </button>
-          )}
-        </div>
-      </div>
-    ) : null;
-
   const openStudioButton = (
     <button type="button" className="primary-button" onClick={() => music.openStudio(music.selectedVariant?.id)}>
       {t("musicModels.openStudio", { defaultValue: "Open Studio" })}
@@ -447,14 +422,22 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
                 <p className="muted-text">{unavailableText}</p>
               </div>
             ) : null}
-            {!unavailable ? <MusicPackBanner music={music} /> : null}
+            {packModel ? <MusicPackBanner music={music} name={packModel.name} /> : null}
             {music.downloadPollError ? (
               <div className="callout warning" role="alert">
                 <p>{t("musicModels.downloadStatusLost", { defaultValue: "Download progress can no longer be read. Reopen this page to check again." })}</p>
                 <p className="muted-text">{music.downloadPollError}</p>
               </div>
             ) : null}
-            {firstRun}
+            {lead ? (
+              <MusicFirstCard
+                music={music}
+                lead={lead}
+                film={filmPick && fromFilm ? fromFilm.film : null}
+                needsLicence={Boolean(lead.variant && needsLicenceFor(lead.variant))}
+                onAcceptLicence={() => setLicenceFor(entries.find((entry) => entry.id === lead.variant?.id) ?? null)}
+              />
+            ) : null}
           </>
         }
         entries={entries}
@@ -499,7 +482,8 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
         <LicenceScreen
           entry={{ name: licenceFor.name }}
           licence={licence}
-          accepted={isLicenceAccepted(licenceFor.source.id, licence.id, acceptedTick)}
+          // Where music cannot run the terms are only to read.
+          accepted={Boolean(unavailable) || isLicenceAccepted(licenceFor.source.id, licence.id, acceptedTick)}
           onAccept={() => {
             rememberLicenceAccepted(licenceFor.source.id, licence.id);
             setAcceptedTick((tick) => tick + 1);

@@ -23,6 +23,7 @@ import {
   itemFilePath,
   libraryCounts,
   lyricsModelAdvice,
+  lyricsRoom,
   megabytes,
   pickDefaultVariant,
   pollDelay,
@@ -100,6 +101,20 @@ describe("form limits", () => {
     expect(validateForm(form({ lyrics: "a".repeat(LYRICS_MAX + 1) }))).toEqual(["lyricsTooLong"]);
     // Lyrics do not count in Instrumental mode.
     expect(validateForm(form({ mode: "instrumental", lyrics: "a".repeat(LYRICS_MAX + 1) }))).toEqual([]);
+  });
+
+  it("counts the description with the lyrics for a model that reads both in one (SND-16)", () => {
+    const together = { textMax: 4096 };
+    const lyrics = "a".repeat(4096);
+    expect(validateForm(form({ caption: "warm piano", lyrics }))).toEqual([]);
+    expect(validateForm(form({ caption: "warm piano", lyrics }), together)).toEqual(["lyricsTooLong"]);
+    expect(lyricsRoom(form({ caption: " warm piano " }), together)).toBe(4086);
+    expect(validateForm(form({ caption: "warm piano", lyrics: lyrics.slice(10) }), together)).toEqual([]);
+    expect(validateForm(form({ caption: "warm piano", lyrics, mode: "instrumental" }), together)).toEqual([]);
+  });
+
+  it("counts characters as the backend does: one for an emoji", () => {
+    expect(validateForm(form({ lyrics: "\u{1F3B9}".repeat(LYRICS_MAX) }))).toEqual([]);
   });
 
   it("keeps the length in 10 to 600 s", () => {

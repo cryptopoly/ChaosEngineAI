@@ -9,6 +9,7 @@ import type { MusicLibraryItem, SidebarGroupId } from "../types";
 import { formFromItem } from "../features/music/musicLogic";
 import type { MusicMode } from "../features/music/musicLogic";
 import { soundFormFromItem } from "../features/music/soundsLogic";
+import { useKeptState } from "./useKeptState";
 import { useMusicLibrary } from "./useMusicLibrary";
 import { useMusicRuntime } from "./useMusicRuntime";
 import { useMusicStudio } from "./useMusicStudio";
@@ -37,7 +38,7 @@ export function useMusicState(
   const { replaceForm } = studio;
   const formMode = studio.form.mode;
   useEffect(() => setMusicMode(formMode), [formMode]);
-  const [studioMode, setStudioMode] = useState<StudioMode>("music");
+  const [studioMode, setStudioMode] = useKeptState<StudioMode>("chaosengine.musicStudioMode.v1", "music");
   const sounds = useSoundsStudio({
     backendOnline,
     variant: runtimeState.soundVariant,
@@ -46,6 +47,11 @@ export function useMusicState(
     refreshLibrary: library.refreshLibrary,
   });
   const { replaceForm: replaceSoundForm } = sounds;
+  // The mode of a run that was found again after a reload; while one goes on the switch is off.
+  const runMode = sounds.running ? "sounds" : studio.running ? "music" : null;
+  useEffect(() => {
+    if (runMode) setStudioMode(runMode);
+  }, [runMode, setStudioMode]);
 
   /** Music Models > "Open in Studio": select the model (a sound row opens the Sounds mode) and go. */
   const openStudio = useCallback(

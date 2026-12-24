@@ -24,6 +24,7 @@ import {
   startSoundInstall,
 } from "../api";
 import type { DownloadStatus } from "../api";
+import { useKeptState } from "./useKeptState";
 import type { MusicInstallJob, MusicModelFamily, MusicRuntimeStatus } from "../types";
 import { MAX_POLL_FAILURES, flattenVariants, pickDefaultVariant, pollDelay } from "../features/music/musicLogic";
 import type { MusicMode } from "../features/music/musicLogic";
@@ -49,8 +50,8 @@ export function useMusicRuntime(
   const [soundInstallJob, setSoundInstallJob] = useState<MusicInstallJob | null>(null);
   const [aceMusicInstallJob, setAceMusicInstallJob] = useState<MusicInstallJob | null>(null);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
-  const [selectedModelId, setSelectedModelId] = useState<string | null>(null);
-  const [selectedSoundModelId, setSelectedSoundModelId] = useState<string | null>(null);
+  const [selectedModelId, setSelectedModelId] = useKeptState<string | null>("chaosengine.musicModel.v1", null);
+  const [selectedSoundModelId, setSelectedSoundModelId] = useKeptState<string | null>("chaosengine.soundModel.v1", null);
   const downloadingRef = useRef(false);
   /** Set when the download status stopped answering and polling gave up. */
   const [downloadPollError, setDownloadPollError] = useState<string | null>(null);
@@ -368,6 +369,7 @@ export function useMusicRuntime(
     startAceMusicPackInstall,
     cancelAceMusicPackInstall,
     catalogLoaded,
+    selectedModelId,
     setSelectedModelId,
     selectedVariant,
     installedVariants,

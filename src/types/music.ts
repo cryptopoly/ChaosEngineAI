@@ -258,6 +258,8 @@ export interface MusicGeneratePayload {
   key?: string | null;
   seed?: number | null;
   title?: string | null;
+  /** The page's own id for this run, for Cancel and the progress. */
+  runId?: string;
 }
 
 export interface MusicSoundPayload {
@@ -270,6 +272,8 @@ export interface MusicSoundPayload {
   /** Diffusion steps; left out = the model's default. */
   steps?: number | null;
   title?: string | null;
+  /** The page's own id for this run, for Cancel and the progress. */
+  runId?: string;
 }
 
 export interface MusicLibraryItem {
@@ -298,6 +302,8 @@ export interface MusicLibraryItem {
   instrumental?: boolean;
   variation?: number;
   jobSeconds?: number;
+  /** Who asked for it: the Studio ("ui"), a film or an agent. */
+  source?: string;
   sizeBytes?: number;
   tagged?: boolean;
   /** The Storyboard project it was made for (set by the backend, absent otherwise). */
@@ -323,6 +329,13 @@ export interface MusicLibraryListResponse {
   items: MusicLibraryItem[];
   count: number;
   diskBytes: number;
+  /** Absent from an older backend. */
+  unsaved?: MusicUnsavedItem[];
+}
+
+/** A finished track or sound the library could not take. The backend keeps its audio until it is saved or deleted. */
+export interface MusicUnsavedItem extends MusicLibraryItem {
+  saveError: { code: "disk-full" | "not-writable" | "other"; text: string };
 }
 
 /** One finished track in the Studio's session list. */

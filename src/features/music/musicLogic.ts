@@ -6,6 +6,7 @@
 
 import type { EstimateBasis, EstimateRisk, RunEstimateQueue } from "../../components/RunEstimateStrip";
 import { memoryRisk } from "../../components/RunEstimateStrip";
+import { recommendedFor } from "../../components/studio/adviceText";
 import { ALL_PROJECTS, filterByProject } from "../../utils/galleryProject";
 import type {
   MusicEstimateResponse,
@@ -106,13 +107,23 @@ export type FormIssue =
   | "seedRange"
   | "variations";
 
-export function validateForm(form: MusicForm): FormIssue[] {
+/** Characters as the backend counts them: an emoji is one. */
+export function characters(text: string): number {
+  return [...text].length;
+}
+
+/** The characters of lyrics this model reads: some count the description too (``textMax``). */
+export function lyricsRoom(form: Pick<MusicForm, "caption">, variant?: Pick<MusicModelVariant, "textMax"> | null): number {
+  return variant?.textMax ? Math.min(LYRICS_MAX, variant.textMax - characters(form.caption.trim())) : LYRICS_MAX;
+}
+
+export function validateForm(form: MusicForm, variant?: Pick<MusicModelVariant, "textMax"> | null): FormIssue[] {
   const issues: FormIssue[] = [];
   if (!form.caption.trim()) issues.push("captionEmpty");
-  else if (form.caption.length > CAPTION_MAX) issues.push("captionTooLong");
+  else if (characters(form.caption) > CAPTION_MAX) issues.push("captionTooLong");
   if (form.mode === "song") {
     if (!form.lyrics.trim()) issues.push("lyricsEmpty");
-    else if (form.lyrics.length > LYRICS_MAX) issues.push("lyricsTooLong");
+    else if (characters(form.lyrics) > lyricsRoom(form, variant)) issues.push("lyricsTooLong");
   }
   if (!Number.isFinite(form.seconds) || form.seconds < SECONDS_MIN || form.seconds > SECONDS_MAX) issues.push("secondsRange");
   if (form.bpm !== null && (!Number.isInteger(form.bpm) || form.bpm < BPM_MIN || form.bpm > BPM_MAX)) issues.push("bpmRange");
@@ -351,8 +362,15 @@ export type GenerationAction =
   | { type: "cancelRequested" }
   | { type: "succeeded"; results: MusicResult[] }
   | { type: "failed"; error: MusicErrorInfo }
+  /** A finished track that could not be saved at first is in the Library now. */
+  | { type: "saved"; result: MusicResult }
   | { type: "dismiss" }
   | { type: "forget"; ids: string[] };
+
+/** An item that came from the Library and not from the answer of its run. */
+export function savedResult(item: MusicLibraryItem): MusicResult {
+  return { item, jobSeconds: item.jobSeconds ?? null, seed: item.seed ?? 0 };
+}
 
 /** Results kept for the session. */
 export const MAX_SESSION_RESULTS = 12;
@@ -378,6 +396,8 @@ export function generationReducer(state: GenerationState, action: GenerationActi
       if (state.phase !== "running") return state;
       // A cancel is not an error: back to idle with the cancelled note kept for one line.
       return { ...state, phase: "error", startedAt: null, cancelling: false, error: action.error };
+    case "saved":
+      return { ...state, results: [action.result, ...state.results].slice(0, MAX_SESSION_RESULTS) };
     case "dismiss":
       return state.phase === "running" ? state : { ...state, phase: "idle", error: null };
     case "forget":
@@ -401,9 +421,28 @@ export function isInstalled(variant: MusicModelVariant): boolean {
   return Boolean(variant.availableLocally) && (variant.missingRequires ?? []).length === 0;
 }
 
+function advisedVariant(variants: readonly MusicModelVariant[], mode: MusicMode): MusicModelVariant | null {
+  const pick = recommendedFor(variants, mode === "song" ? "song" : "instrumental");
+  return variants.find((variant) => variant.id === pick?.id) ?? null;
+}
+
+/** The song model a screen may offer on this computer: the catalogue's pick for the mode, else for a song (its pick for
+ * an instrumental can be a sound model), else one that fits, or fits with little to spare. Null when there is none, so
+ * that nobody is sent to download a model that cannot run here (SND-03). */
+export function songModelFor(variants: readonly MusicModelVariant[], mode: MusicMode): MusicModelVariant | null {
+  const withFit = (status: string) => variants.find((variant) => variant.fit?.status === status);
+  return advisedVariant(variants, mode) ?? advisedVariant(variants, "song") ?? withFit("fits") ?? withFit("tight") ?? null;
+}
+
+/** The catalogue knows how much memory every song model needs, and it is too much each time. */
+export function noSongModelFits(variants: readonly MusicModelVariant[]): boolean {
+  return variants.length > 0 && variants.every((variant) => variant.fit?.status === "wont-fit");
+}
+
 /**
  * The variant to start on: for a song, ACE Music when its pack and weights are ready (D0284: ACE-Step 1.5 turbo left
- * the lyrics unsung); otherwise the best-fit installed one, else any installed, else the family default.
+ * the lyrics unsung); otherwise the best-fit installed one, else any installed. With none installed, the one the first
+ * card of Models leads with, so that the Studio asks for that model's pack (SND-12), else the family default.
  */
 export function pickDefaultVariant(families: MusicModelFamily[], mode: MusicMode = "song"): MusicModelVariant | null {
   const variants = flattenVariants(families);
@@ -420,7 +459,9 @@ export function pickDefaultVariant(families: MusicModelFamily[], mode: MusicMode
     (a, b) => Number(best.has(b.id)) - Number(best.has(a.id)) || rank(a) - rank(b),
   );
   const defaults = new Set(families.map((family) => family.defaultVariantId));
-  return installed.length > 0 ? sorted[0] : variants.find((variant) => defaults.has(variant.id)) ?? sorted[0];
+  return installed.length > 0
+    ? sorted[0]
+    : songModelFor(variants, mode) ?? variants.find((variant) => defaults.has(variant.id)) ?? sorted[0];
 }
 
 /**

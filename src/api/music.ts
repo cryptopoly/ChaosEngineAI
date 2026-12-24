@@ -112,8 +112,9 @@ export async function getMusicProgress(): Promise<MusicProgressSnapshot> {
   return (await request<{ progress: MusicProgressSnapshot }>("GET", "/api/music/progress", undefined, 5000)).progress;
 }
 
-export async function cancelMusicGeneration(): Promise<boolean> {
-  return (await request<{ cancelled: boolean }>("POST", "/api/music/cancel", {}, 10000)).cancelled;
+/** Stops the run with this id, waiting or at work, and no other; without one, whatever the Studio has in flight. */
+export async function cancelMusicGeneration(runId?: string): Promise<boolean> {
+  return (await request<{ cancelled: boolean }>("POST", "/api/music/cancel", runId ? { runId } : {}, 10000)).cancelled;
 }
 
 // Copy now: the weight files a link could not place (D-100)
@@ -187,6 +188,15 @@ export async function updateMusicLibraryItem(
 
 export async function deleteMusicLibraryItems(ids: string[]): Promise<string[]> {
   return (await request<{ deleted: string[] }>("POST", "/api/music/library/delete", { ids })).deleted;
+}
+
+/** Save a finished track the library could not take before; an error (507) when it still cannot. */
+export async function saveUnsavedMusicItem(id: string): Promise<MusicLibraryItem> {
+  return await request<MusicLibraryItem>("POST", `/api/music/library/unsaved/${encodeURIComponent(id)}/save`);
+}
+
+export async function deleteUnsavedMusicItem(id: string): Promise<void> {
+  await request<{ deleted: boolean }>("DELETE", `/api/music/library/unsaved/${encodeURIComponent(id)}`);
 }
 
 export function musicAudioPath(id: string): string {

@@ -2873,13 +2873,11 @@
     },
     "openStudio": "開啟工作室",
     "pack": {
-      "body": "該元件包用於執行音樂模型。約 {size} GB，只需安裝一次。",
       "cancel": "取消",
       "failedBody": "詳細資訊見下方。你可以重試。",
       "failedTitle": "無法安裝音樂元件包。",
       "install": "安裝音樂元件包",
       "log": "安裝記錄",
-      "title": "安裝音樂元件包",
       "working": "處理中…"
     },
     "platform": {
@@ -2914,6 +2912,29 @@
         "body": "ACE Music 在自己的套件中執行。約 {size} GB，只安裝一次。"
       }
     }
+  },
+  "musicPages": {
+    "firstTight": "選一個音樂模型開始。{name}（{size}，{licence}）能在這台電腦上執行，但記憶體餘裕很小。",
+    "noSong": "沒有適合這台電腦的歌曲模型。",
+    "noSongSound": "沒有適合這台電腦的歌曲模型。{name} 可以在這裡製作音效。",
+    "toSounds": "切換到音效",
+    "packNeeded": "{name} 需要音樂元件包",
+    "packBody": "它用於執行 ACE-Step 模型。約 {size} GB，只需安裝一次。",
+    "tooLargeOther": "{name} 需要的記憶體超過了這台電腦能提供的記憶體。{other} 適合這台電腦。",
+    "tooLargeOtherTight": "{name} 需要的記憶體超過了這台電腦能提供的記憶體。{other} 能在這台電腦上執行，但記憶體餘裕很小。",
+    "tooLargeNone": "{name} 需要的記憶體超過了這台電腦能提供的記憶體。沒有適合這台電腦的歌曲模型。",
+    "unsaved": {
+      "title": "{title} 已完成，但無法儲存。",
+      "diskFull": "磁碟已滿。請先騰出空間，再重新儲存。",
+      "notWritable": "應用程式無法寫入音樂庫的資料夾。",
+      "kept": "在你儲存或刪除之前，它會一直保留。",
+      "again": "重新儲存",
+      "still": "仍未儲存。"
+    },
+    "tooMany": "{n, plural, other {超出 # 個字元}}",
+    "textTooLong": "{name} 最多讀取 {max} 個字元，描述與歌詞合計。",
+    "trackReady": "曲目已就緒",
+    "soundReady": "音效已就緒"
   },
   "videoTools": {
     "title": "需要影片工具",

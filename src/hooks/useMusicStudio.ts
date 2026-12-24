@@ -3,8 +3,8 @@
  * an input changes), the generation lifecycle (a reducer), progress polling and cancel. A finished run adds
  * its tracks to the session list; the Library list is refreshed because the backend saves every track.
  */
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { cancelMusicGeneration, estimateMusicRun, generateMusic, MusicApiError } from "../api";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { estimateMusicRun, generateMusic, MusicApiError } from "../api";
 import type { MusicEstimateResponse, MusicLibraryItem, MusicModelVariant, MusicRuntimeStatus } from "../types";
 import {
   INITIAL_GENERATION,
@@ -14,10 +14,12 @@ import {
   classifyMusicError,
   defaultForm,
   generationReducer,
+  savedResult,
   validateForm,
   type MusicForm,
 } from "../features/music/musicLogic";
-import { useGenerationProgress } from "./useGenerationProgress";
+import { useKeptState } from "./useKeptState";
+import { useMusicRun } from "./useMusicRun";
 
 const ESTIMATE_DEBOUNCE_MS = 300;
 
@@ -30,31 +32,39 @@ export interface UseMusicStudioInput {
 }
 
 export function useMusicStudio({ backendOnline, variant, runtime, refreshRuntime, refreshLibrary }: UseMusicStudioInput) {
-  const [form, setFormState] = useState<MusicForm>(() => defaultForm(variant));
+  // Null until the person changes something: until then the form follows the model's own defaults. It is there again when
+  // the page is loaded again (SND-11).
+  const [kept, setKept] = useKeptState<MusicForm | null>("chaosengine.musicForm.v1", null);
+  const form = useMemo<MusicForm>(() => ({ ...defaultForm(variant), ...kept }), [kept, variant]);
+  const formNow = useRef(form);
+  formNow.current = form;
   const [estimate, setEstimate] = useState<MusicEstimateResponse | null>(null);
   const [generation, dispatch] = useReducer(generationReducer, INITIAL_GENERATION);
   const running = generation.phase === "running";
-  const progress = useGenerationProgress("music", running);
-  const formTouched = useRef(false);
   const variantId = variant?.id ?? null;
-
-  // The first form follows the model's own defaults until the user changes something.
-  useEffect(() => {
-    if (!formTouched.current && variant) setFormState(defaultForm(variant));
-  }, [variant]);
+  const { progress, begin, over, cancel: cancelRun } = useMusicRun({
+    mode: "music",
+    backendOnline,
+    running,
+    onFound: (run) => dispatch({ type: "start", at: run.at, form: formNow.current }),
+    onEnd: (end) => {
+      if (end && !end.cancelled) dispatch({ type: "succeeded", results: end.items.map((item) => savedResult(item)) });
+      else dispatch({ type: "failed", error: end ? classifyMusicError("cancelled", 409) : classifyMusicError("", null) });
+      void refreshLibrary();
+      void refreshRuntime();
+    },
+  });
 
   // An error from the last run goes away with the next edit (it described the old settings).
   const setForm = useCallback((patch: Partial<MusicForm>) => {
-    formTouched.current = true;
     dispatch({ type: "dismiss" });
-    setFormState((previous) => ({ ...previous, ...patch }));
-  }, []);
+    setKept((previous) => ({ ...(previous ?? formNow.current), ...patch }));
+  }, [setKept]);
 
   const replaceForm = useCallback((next: MusicForm) => {
-    formTouched.current = true;
     dispatch({ type: "dismiss" });
-    setFormState(next);
-  }, []);
+    setKept(next);
+  }, [setKept]);
 
   // The estimate follows the inputs that change it; it also refreshes when the model loads or a run ends.
   const seconds = form.seconds;
@@ -84,10 +94,13 @@ export function useMusicStudio({ backendOnline, variant, runtime, refreshRuntime
   const generate = useCallback(
     async (formOverride?: MusicForm) => {
       const run = formOverride ?? form;
-      if (!variantId || validateForm(run).length > 0 || running) return;
-      dispatch({ type: "start", at: Date.now(), form: run });
+      if (!variantId || validateForm(run, variant).length > 0 || running) return;
+      const at = Date.now();
+      const runId = begin(at);
+      dispatch({ type: "start", at, form: run });
       try {
-        const response = await generateMusic(buildPayload(run, variantId));
+        const response = await generateMusic({ ...buildPayload(run, variantId), runId });
+        over(runId);
         dispatch({
           type: "succeeded",
           results: response.items.map((item: MusicLibraryItem) => ({
@@ -98,25 +111,28 @@ export function useMusicStudio({ backendOnline, variant, runtime, refreshRuntime
         });
       } catch (err) {
         const status = err instanceof MusicApiError ? err.status : null;
-        dispatch({ type: "failed", error: classifyMusicError(err instanceof Error ? err.message : String(err), status, err instanceof MusicApiError ? err.copy : null) });
+        const error = classifyMusicError(err instanceof Error ? err.message : String(err), status, err instanceof MusicApiError ? err.copy : null);
+        over(runId, error.kind === "offline");
+        dispatch({ type: "failed", error });
       }
       void refreshLibrary();
       void refreshRuntime();
     },
-    [form, variantId, running, refreshLibrary, refreshRuntime],
+    [form, variant, variantId, running, begin, over, refreshLibrary, refreshRuntime],
   );
 
   const cancel = useCallback(async () => {
     dispatch({ type: "cancelRequested" });
-    try {
-      await cancelMusicGeneration();
-    } catch {
-      // The run itself reports its end; a failed cancel call changes nothing.
-    }
-  }, []);
+    await cancelRun();
+  }, [cancelRun]);
 
   const dismissError = useCallback(() => dispatch({ type: "dismiss" }), []);
   const forgetResults = useCallback((ids: string[]) => dispatch({ type: "forget", ids }), []);
+  /** A track that could not be saved when it was made is in the Library now: it joins this session's results. */
+  const addSaved = useCallback(
+    (item: MusicLibraryItem) => dispatch({ type: "saved", result: savedResult(item) }),
+    [],
+  );
 
-  return { form, setForm, replaceForm, estimate, generation, running, progress, generate, cancel, dismissError, forgetResults };
+  return { form, setForm, replaceForm, estimate, generation, running, progress, generate, cancel, dismissError, forgetResults, addSaved };
 }

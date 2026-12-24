@@ -1,19 +1,24 @@
 import { test, expect } from "./fixtures";
 import { goTo, openTab } from "./helpers";
+import { mockMusicFit, mockPacks } from "./musicMocks";
 
 // Music Studio's Music | Sounds switch, and the Stable Audio Open licence screen. The catalog is the
 // backend's own (no model is downloaded or run here), so these also pin the licence wording shipped.
 
 test("Music | Sounds switch shows the sound model with its attribution and the next step", async ({ page }) => {
+  // On a computer with room for a song model, whatever this one is.
+  await mockMusicFit(page, "fits");
+  await mockPacks(page);
   await goTo(page, "Music and Audio", "Studio");
   const mode = page.getByRole("group", { name: "Music or sound effects" });
   const music = mode.getByRole("button", { name: "Music", exact: true });
   const sounds = mode.getByRole("button", { name: "Sounds", exact: true });
   await expect(music).toBeVisible();
   await expect(sounds).toBeVisible();
-  // Music mode first: the ACE-Step model, and the pack is not installed on a clean run.
-  await expect(page.getByText("ACE-Step 1.5 turbo")).toBeVisible();
-  await expect(page.getByText("The music pack is not installed yet.")).toBeVisible();
+  // Music mode first: the recommended model, and its pack is not installed on a clean run.
+  const model = page.locator(".music-studio__model-bar");
+  await expect(model).toContainText("ACE Music V1 Flash");
+  await expect(page.getByText("The ACE Music pack is not installed yet.")).toBeVisible();
 
   await expect(music).toHaveAttribute("aria-pressed", "true");
   await sounds.click();
@@ -24,7 +29,7 @@ test("Music | Sounds switch shows the sound model with its attribution and the n
   await expect(page.getByRole("button", { name: "Open Music and Audio Models" })).toBeVisible();
 
   await music.click();
-  await expect(page.getByText("ACE-Step 1.5 turbo")).toBeVisible();
+  await expect(model).toContainText("ACE Music V1 Flash");
   await expect(page.getByText("Powered by Stability AI")).toHaveCount(0);
 });
 
@@ -88,6 +93,13 @@ async function mockUnsupportedPlatform(page: import("@playwright/test").Page) {
         unavailableReason: UNSUPPORTED_SENTENCE,
         unavailableCode: "music.unsupportedPlatform",
       },
+      acemusic: {
+        ...(body.runtime.acemusic ?? {}),
+        lane: "unsupported",
+        installed: false,
+        unavailableReason: UNSUPPORTED_SENTENCE,
+        unavailableCode: "music.unsupportedPlatform",
+      },
     };
     await route.fulfill({ response, json: { runtime } });
   });
@@ -97,7 +109,7 @@ test("off Apple Silicon: one sentence in Music and Sounds, rows say Not availabl
   await mockUnsupportedPlatform(page);
   await goTo(page, "Music and Audio", "Studio");
   await expect(page.getByText(UNSUPPORTED_SENTENCE)).toBeVisible();
-  await expect(page.getByText("The music pack is not installed yet.")).toHaveCount(0);
+  await expect(page.getByText(/pack is not installed yet/)).toHaveCount(0);
 
   await page.getByRole("group", { name: "Music or sound effects" }).getByRole("button", { name: "Sounds", exact: true }).click();
   await expect(page.getByText(UNSUPPORTED_SENTENCE)).toBeVisible();
@@ -110,5 +122,5 @@ test("off Apple Silicon: one sentence in Music and Sounds, rows say Not availabl
   await expect(chips).toHaveCount(await rows.count());
   await expect(page.getByText("not measured", { exact: false })).toHaveCount(0);
   // No row offers a download or an install (the filter tab "Downloading" is not a row button).
-  await expect(rows.getByRole("button", { name: /download|install/i })).toHaveCount(0);
+  await expect(rows.getByRole("button", { name: /download|install|licence/i })).toHaveCount(0);
 });

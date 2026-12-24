@@ -121,7 +121,7 @@ function fakeMusic(sound: MusicModelVariant, over: Record<string, unknown> = {},
     startInstall: asyncNoop,
     cancelInstall: asyncNoop,
     openStudio: noop,
-    library: { items: [], diskBytes: 0, loaded: true, refreshLibrary: asyncNoop, renameItem: asyncNoop, setTags: asyncNoop, deleteItems: async () => [] },
+    library: { items: [], unsaved: [], diskBytes: 0, loaded: true, refreshLibrary: asyncNoop, renameItem: asyncNoop, setTags: asyncNoop, deleteItems: async () => [] },
     studio: {
       form: { mode: "song", caption: "", lyrics: "", seconds: 60, customLength: false, bpm: null, key: null, variations: 1, seed: null },
       setForm: noop, replaceForm: noop, estimate: null,
@@ -443,10 +443,13 @@ describe("Music and Audio Models with the Sounds row", () => {
   });
 
   it("the music first-run line ignores an installed sound row", () => {
-    const notInstalledMusic = { ...musicVariant(), availableLocally: false };
+    const notInstalledMusic: MusicModelVariant = {
+      ...musicVariant(), availableLocally: false,
+      fit: { status: "fits", needGb: 23, usableGb: 48, headroomPct: 52, reason: "", basis: "estimated" },
+    };
     const all = families(soundVariant({ availableLocally: true }));
     all[0] = { ...all[0], variants: [notInstalledMusic] };
-    const music = fakeMusic(soundVariant(), { installedVariants: [], hasInstalledModel: false, selectedVariant: notInstalledMusic, families: all });
+    const music = fakeMusic(soundVariant(), { installedVariants: [], hasInstalledModel: false, selectedVariant: notInstalledMusic, variants: [notInstalledMusic], families: all });
     expect(page(music)).toContain("Pick a music model to start");
   });
 });

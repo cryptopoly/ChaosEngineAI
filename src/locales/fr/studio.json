@@ -2873,13 +2873,11 @@
     },
     "openStudio": "Ouvrir le studio",
     "pack": {
-      "body": "Le pack exécute les modèles de musique. Environ {size} Go, installé une seule fois.",
       "cancel": "Annuler",
       "failedBody": "Les détails sont ci-dessous. Vous pouvez réessayer.",
       "failedTitle": "Le pack musique n'a pas pu être installé.",
       "install": "Installer le pack musique",
       "log": "Journal d'installation",
-      "title": "Installer le pack musique",
       "working": "En cours…"
     },
     "platform": {
@@ -2914,6 +2912,29 @@
         "body": "ACE Music fonctionne dans un pack à part. Environ {size} Go, installés une fois."
       }
     }
+  },
+  "musicPages": {
+    "firstTight": "Choisissez un modèle de musique pour commencer. {name} ({size}, {licence}) fonctionne sur cette machine, avec peu de mémoire en réserve.",
+    "noSong": "Aucun modèle de chansons ne convient à cette machine.",
+    "noSongSound": "Aucun modèle de chansons ne convient à cette machine. {name} peut y créer des effets sonores.",
+    "toSounds": "Passer à Sons",
+    "packNeeded": "{name} a besoin du pack musique",
+    "packBody": "Il exécute les modèles ACE-Step. Environ {size} Go, installé une seule fois.",
+    "tooLargeOther": "{name} demande plus de mémoire que cette machine ne peut lui en donner. {other} convient à cette machine.",
+    "tooLargeOtherTight": "{name} demande plus de mémoire que cette machine ne peut lui en donner. {other} fonctionne sur cette machine, avec peu de mémoire en réserve.",
+    "tooLargeNone": "{name} demande plus de mémoire que cette machine ne peut lui en donner. Aucun modèle de chansons ne convient à cette machine.",
+    "unsaved": {
+      "title": "{title} est terminé, mais n’a pas pu être enregistré.",
+      "diskFull": "Le disque est plein. Libérez de l’espace, puis enregistrez-le à nouveau.",
+      "notWritable": "L’application ne peut pas écrire dans le dossier de la bibliothèque.",
+      "kept": "Il est conservé jusqu’à ce que vous l’enregistriez ou le supprimiez.",
+      "again": "Enregistrer à nouveau",
+      "still": "Toujours pas enregistré."
+    },
+    "tooMany": "{n, plural, one {# caractère de trop} other {# caractères de trop}}",
+    "textTooLong": "{name} lit au maximum {max} caractères pour la description et les paroles réunies.",
+    "trackReady": "Morceau prêt",
+    "soundReady": "Son prêt"
   },
   "videoTools": {
     "title": "Les outils vidéo sont nécessaires",

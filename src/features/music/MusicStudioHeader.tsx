@@ -16,6 +16,7 @@ import type { AdviceJob } from "../../types";
 import type { UseMusicState } from "../../hooks/useMusicState";
 import { LicenceAttribution, runtimeFor } from "./aceMusic";
 import { isLicenceAccepted } from "./musicLicence";
+import { noSongModelFits } from "./musicLogic";
 import { soundBlocker, type SoundBlocker } from "./soundsLogic";
 
 const STUDIO_MODES = ["music", "sounds"] as const;
@@ -38,6 +39,11 @@ export function musicReady(music: UseMusicState): boolean {
   const { selectedVariant } = music;
   const runtime = runtimeFor(music.runtime, selectedVariant);
   return Boolean(runtime?.installed) && music.hasInstalledModel && !runtime?.unavailableReason && Boolean(selectedVariant?.availableLocally);
+}
+
+/** No song model fits this computer and the chosen one is not downloaded: the Studio asks for no pack and no download. */
+export function noSongHere(music: Pick<UseMusicState, "variants" | "selectedVariant">): boolean {
+  return noSongModelFits(music.variants) && !music.selectedVariant?.availableLocally;
 }
 
 function FitDetails({ fit }: { fit: Fit }) {
@@ -103,7 +109,7 @@ export function MusicStudioHeader({ music, fit, onOpenExternalUrl, onGetModel }:
     state = musicRuntime?.loadedModel && musicRuntime.loadedModel === selectedVariant?.engineModel ? "ready" : "loadsOnFirstRun";
   } else if (musicRuntime?.unavailableReason) {
     label = t("musicStudio.status.unsupported", { defaultValue: "Not available on this computer" });
-  } else if (musicRuntime && !musicRuntime.installed) {
+  } else if (musicRuntime && !musicRuntime.installed && !noSongHere(music)) {
     label = selectedVariant?.pack === "acemusic"
       ? t("musicStudio.status.aceMusicPack", { defaultValue: "ACE Music pack not installed" })
       : t("musicStudio.status.musicPack", { defaultValue: "Music pack not installed" });

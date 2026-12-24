@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import json
 import random
-import shutil
 import threading
 import uuid
 from pathlib import Path
@@ -489,6 +488,26 @@ def check_text_length(variant: dict[str, Any], request: dict[str, Any]) -> None:
                          "Shorten one of them.")
 
 
+def _save_all(save: Callable[..., dict[str, Any]], variant: dict[str, Any], request: dict[str, Any],
+              reply: dict[str, Any], tag: bool) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """The library items of a finished run, and the tracks the library could not take, which are kept to be saved again.
+    A film or an agent works with the items, so with none at all it gets the error."""
+    from backend_service.music_library import TrackNotSaved
+
+    items: list[dict[str, Any]] = []
+    unsaved: list[dict[str, Any]] = []
+    failed: TrackNotSaved | None = None
+    for index, track in enumerate(reply.get("tracks") or []):
+        try:
+            items.append(save(track, index, variant, request, reply, tag))
+        except TrackNotSaved as exc:
+            unsaved.append(exc.item)
+            failed = exc
+    if failed and not items and (request.get("source") or "ui") != "ui":
+        raise failed
+    return items, unsaved
+
+
 def generate(
     request: dict[str, Any],
     *,
@@ -500,6 +519,7 @@ def generate(
     ``request`` keys: model, caption, lyrics, instrumental, seconds, variations, bpm, key, seed,
     vocalLanguage (of the lyrics, when known), timeSignature, title, source. ``progress`` is a ``ProgressTracker``.
     """
+    from backend_service import music_library
     from backend_service.music_client import generate_timeout_s, stall_limits
 
     variant = resolve_variant(request.get("model"))
@@ -570,11 +590,12 @@ def generate(
             if progress is not None:
                 progress.set_phase("save", PHASE_MESSAGES["save"])
             tag = embed_tag_enabled()
-            items = [_save_track(t, i, variant, request, reply, tag) for i, t in enumerate(reply.get("tracks") or [])]
+            items, unsaved = _save_all(_save_track, variant, request, reply, tag)
         finally:
-            shutil.rmtree(out_dir, ignore_errors=True)
+            music_library.clear_run_folder(out_dir)
     return {
         "items": items,
+        "unsaved": unsaved,
         "seed": seed,
         "jobId": job,
         "model": variant["id"],
@@ -654,6 +675,7 @@ def generate_sound(
 
     ``request`` keys: model, caption, seconds, loop, variations, seed, title, source.
     """
+    from backend_service import music_library
     from backend_service.music_client import generate_timeout_s, get_sound_worker, stall_limits
 
     variant = resolve_variant(request.get("model"))
@@ -713,11 +735,12 @@ def generate_sound(
             if progress is not None:
                 progress.set_phase("save", PHASE_MESSAGES["save"])
             tag = embed_tag_enabled()
-            items = [_save_sound(t, i, variant, request, reply, tag) for i, t in enumerate(reply.get("tracks") or [])]
+            items, unsaved = _save_all(_save_sound, variant, request, reply, tag)
         finally:
-            shutil.rmtree(out_dir, ignore_errors=True)
+            music_library.clear_run_folder(out_dir)
     return {
         "items": items,
+        "unsaved": unsaved,
         "seed": seed,
         "jobId": job,
         "model": variant["id"],

@@ -2873,13 +2873,11 @@
     },
     "openStudio": "Abrir el estudio",
     "pack": {
-      "body": "El paquete ejecuta los modelos de música. Unos {size} GB, se instala una sola vez.",
       "cancel": "Cancelar",
       "failedBody": "Los detalles están abajo. Puedes volver a intentarlo.",
       "failedTitle": "No se pudo instalar el paquete de música.",
       "install": "Instalar el paquete de música",
       "log": "Registro de instalación",
-      "title": "Instalar el paquete de música",
       "working": "Trabajando…"
     },
     "platform": {
@@ -2914,6 +2912,29 @@
         "body": "ACE Music se ejecuta en un paquete propio. Unos {size} GB, se instala una sola vez."
       }
     }
+  },
+  "musicPages": {
+    "firstTight": "Elige un modelo de música para empezar. {name} ({size}, {licence}) funciona en este equipo, con la memoria muy justa.",
+    "noSong": "Ningún modelo de canciones cabe en este equipo.",
+    "noSongSound": "Ningún modelo de canciones cabe en este equipo. {name} sí crea efectos de sonido aquí.",
+    "toSounds": "Cambiar a Sonidos",
+    "packNeeded": "{name} necesita el paquete de música",
+    "packBody": "Ejecuta los modelos ACE-Step. Unos {size} GB, se instala una sola vez.",
+    "tooLargeOther": "{name} necesita más memoria de la que este equipo puede darle. {other} sí cabe en este equipo.",
+    "tooLargeOtherTight": "{name} necesita más memoria de la que este equipo puede darle. {other} funciona en este equipo, con la memoria muy justa.",
+    "tooLargeNone": "{name} necesita más memoria de la que este equipo puede darle. Ningún modelo de canciones cabe en este equipo.",
+    "unsaved": {
+      "title": "{title} está listo, pero no se ha podido guardar.",
+      "diskFull": "El disco está lleno. Libera espacio y vuelve a guardarlo.",
+      "notWritable": "La aplicación no puede escribir en la carpeta de la biblioteca.",
+      "kept": "Se conserva hasta que lo guardes o lo elimines.",
+      "again": "Guardar de nuevo",
+      "still": "Sigue sin guardarse."
+    },
+    "tooMany": "{n, plural, one {sobra # carácter} other {sobran # caracteres}}",
+    "textTooLong": "{name} lee como máximo {max} caracteres entre la descripción y la letra.",
+    "trackReady": "Pista lista",
+    "soundReady": "Sonido listo"
   },
   "videoTools": {
     "title": "Se necesitan herramientas de video",

@@ -113,7 +113,7 @@ describe("Reveal File", () => {
   it("is on a Library card too, for the Library file when there is no copy", () => {
     const music = {
       runtime: { libraryDir: "/lib", settings: { idleUnloadMinutes: 10 } },
-      library: { items: [item()], diskBytes: 1, loaded: true, refreshLibrary: asyncNoop, renameItem: asyncNoop, setTags: asyncNoop, deleteItems: async () => [] },
+      library: { items: [item()], unsaved: [], diskBytes: 1, loaded: true, refreshLibrary: asyncNoop, renameItem: asyncNoop, setTags: asyncNoop, deleteItems: async () => [] },
       studio: {}, makeAnotherLike: noop,
     } as unknown as UseMusicState;
     const reveal = vi.fn();

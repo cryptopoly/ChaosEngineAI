@@ -129,7 +129,7 @@ export function MusicRunError({ error, headline, canRetry, retryDisabled, onRetr
           </button>
         ) : null}
       </div>
-      {!cancelled ? (
+      {!cancelled && error.technical ? (
         <details className="debug-details">
           <summary>{t("error.technicalDetails", { defaultValue: "Technical details" })}</summary>
           <pre className="install-log-terminal">{error.technical}</pre>

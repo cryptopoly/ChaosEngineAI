@@ -100,6 +100,9 @@ function fakeMusic(over: Record<string, unknown> = {}): UseMusicState {
     pauseDownload: asyncNoop,
     deleteDownload: asyncNoop,
     library: {
+      unsaved: [],
+      saveUnsaved: asyncNoop,
+      deleteUnsaved: asyncNoop,
       items: [] as MusicLibraryItem[], diskBytes: 0, loaded: true, refreshLibrary: asyncNoop,
       renameItem: asyncNoop, setTags: asyncNoop, deleteItems: async () => [] as string[],
     },
@@ -164,10 +167,11 @@ describe("music model entries", () => {
 
 describe("MusicPackBanner", () => {
   const banner = (rt: MusicRuntimeStatus | null, job: MusicInstallJob | null) =>
-    renderToStaticMarkup(<MusicPackBanner music={{ runtime: rt, installJob: job, startInstall: asyncNoop, cancelInstall: asyncNoop } as never} />);
+    renderToStaticMarkup(<MusicPackBanner music={{ runtime: rt, installJob: job, startInstall: asyncNoop, cancelInstall: asyncNoop } as never} name="ACE-Step 1.5 turbo" />);
 
   it("offers the install while the pack is missing, with its size", () => {
     const html = banner(runtime({ installed: false }), IDLE_JOB);
+    expect(html).toContain("ACE-Step 1.5 turbo needs the music pack");
     expect(html).toContain("Install the music pack");
     expect(html).toContain("About 1.6 GB");
   });
@@ -232,12 +236,14 @@ describe("MusicModelsPage", () => {
     expect(html).not.toContain("Install the music pack");
   });
 
-  it("shows the pack banner and the first-run line on a fresh machine", () => {
+  it("shows the first-run line on a fresh machine: the pack first, then the download", () => {
     const fresh = variant({ availableLocally: false, estimates: { basis: "measured", secondsPer10sAudio: 1, peakGb: 22.9 } });
-    const html = render(fakeMusic({ runtime: runtime({ installed: false }), families: [family([fresh])], variants: [fresh], selectedVariant: fresh, installedVariants: [], hasInstalledModel: false }));
-    expect(html).toContain("Install the music pack");
-    expect(html).toContain("Pick a music model to start.");
-    expect(html).toContain("Download ACE-Step 1.5 turbo");
+    const page = (installed: boolean) => render(fakeMusic({ runtime: runtime({ installed }), families: [family([fresh])], variants: [fresh], selectedVariant: fresh, installedVariants: [], hasInstalledModel: false }));
+    expect(page(false)).toContain("Pick a music model to start.");
+    expect(page(false)).toContain("Install the music pack");
+    expect(page(false)).not.toContain("Download ACE-Step 1.5 turbo");
+    expect(page(true)).toContain("Download ACE-Step 1.5 turbo");
+    expect(page(true)).not.toContain("Install the music pack");
   });
 
   it("offers the model the Studio recommends for a song, not the first of the list", () => {
@@ -248,7 +254,7 @@ describe("MusicModelsPage", () => {
     });
     const base = fakeMusic();
     const music = fakeMusic({
-      runtime: runtime({ installed: false }), families: [family([turbo, flash])], variants: [turbo, flash], selectedVariant: turbo,
+      runtime: runtime(), families: [family([turbo, flash])], variants: [turbo, flash], selectedVariant: turbo,
       installedVariants: [], hasInstalledModel: false, studio: { ...base.studio, form: { ...base.studio.form, mode: "song" } },
     });
     const html = render(music);
@@ -263,7 +269,7 @@ describe("MusicModelsPage", () => {
       id: "ace-music/v1-flash", repo: "ACE-Music/ACE-Music-V1-Flash", name: "ACE Music V1 Flash", availableLocally: false, sizeGb: 8,
     });
     const music = fakeMusic({
-      runtime: runtime({ installed: false }), families: [family([turbo, flash])], variants: [turbo, flash], selectedVariant: turbo,
+      runtime: runtime(), families: [family([turbo, flash])], variants: [turbo, flash], selectedVariant: turbo,
       installedVariants: [], hasInstalledModel: false,
     });
     setFilmReturn({ tab: "music-models", film: "Night Drive", pick: "ace-music/v1-flash" });

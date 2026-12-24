@@ -17,6 +17,7 @@ import { ProjectChip, ProjectFilter, ProjectHeader } from "../../components/Proj
 import { PageHeaderActions } from "../../components/PageHeaderActions";
 import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/GalleryToolbar";
 import { useGallerySend } from "../../components/gallery/useGallerySend";
+import { useGrowingList } from "../../components/gallery/useGrowingList";
 import type { FilterChip } from "../../components/FilterChips";
 import type { UseMusicState } from "../../hooks/useMusicState";
 import { useRefreshWhileOpen } from "../../hooks/useRefreshWhileOpen";
@@ -42,6 +43,7 @@ import {
   type LibrarySort,
 } from "./musicLogic";
 import { LicenceAttribution } from "./aceMusic";
+import { UnsavedTracks } from "./UnsavedTracks";
 import { useTrackAudio } from "./useTrackAudio";
 
 export interface MusicLibraryTabProps {
@@ -198,6 +200,7 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
   useRefreshWhileOpen(backendOnline, refreshLibrary);
 
   const items = useMemo(() => filterLibrary(library.items, filter), [library.items, filter]);
+  const { shown, end } = useGrowingList(items);
   const tags = useMemo(() => allTags(library.items), [library.items]);
   const counts = libraryCounts(library.items);
   const kind: LibraryKind = filter.kind ?? "all";
@@ -205,12 +208,11 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
   const picked = projects.find((project) => project.id === filter.project) ?? null;
   const pickedItems = picked ? library.items.filter((item) => item.projectId === picked.id) : [];
 
-  // A kind change also drops hidden items from the selection, so "Delete selected" never touches what is not shown.
+  // "Delete selected" takes the ticked items that are shown: a search, a tag, a project or a kind may hide some (SND-07).
+  const chosen = items.filter((item) => selected.has(item.id)).map((item) => item.id);
+
   function chooseKind(next: LibraryKind) {
-    const nextFilter = { ...filter, kind: next };
-    const visible = new Set(filterLibrary(library.items, nextFilter).map((item) => item.id));
-    setFilter(nextFilter);
-    setSelected((previous) => new Set([...previous].filter((id) => visible.has(id))));
+    setFilter({ ...filter, kind: next });
   }
 
   function toggle(id: string, on: boolean) {
@@ -289,7 +291,7 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
   } else {
     body = (
       <div className={`gallery-grid music-library__grid${layout === "list" ? " gallery-grid--list" : ""}`} role="list">
-        {items.map((item) => {
+        {shown.map((item) => {
           const sendItem = {
             kind: item.kind === "sound" ? ("sfx" as const) : ("music" as const),
             path: itemFilePath(runtime?.libraryDir, item),
@@ -435,9 +437,9 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
         extra={
           <>
             <LicenceAttribution licence={attributed?.licence} onOpenExternalUrl={onOpenExternalUrl} />
-            {selected.size > 0 ? (
-              <button type="button" className="secondary-button danger-button" onClick={() => setPendingDelete([...selected])}>
-                {t("musicLibrary.deleteSelected", { defaultValue: "Delete selected ({n})", n: selected.size })}
+            {chosen.length > 0 ? (
+              <button type="button" className="secondary-button danger-button" onClick={() => setPendingDelete(chosen)}>
+                {t("musicLibrary.deleteSelected", { defaultValue: "Delete selected ({n})", n: chosen.length })}
               </button>
             ) : null}
           </>
@@ -459,6 +461,7 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
             {t("studioKit.models", { defaultValue: "Models" })}
           </button>
         </PageHeaderActions>
+        {backendOnline ? <UnsavedTracks library={library} /> : null}
         {toolbar}
         {picked ? (
           <ProjectHeader
@@ -478,6 +481,7 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
           />
         ) : null}
         {body}
+        {end ? <div ref={end} aria-hidden="true" /> : null}
       </Panel>
       {pendingDelete ? (
         <ConfirmDialog

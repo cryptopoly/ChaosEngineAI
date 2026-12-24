@@ -1,73 +1,45 @@
 /**
- * The music pack install banner: shown only while the pack is missing, installing or failed, and gone once
- * it is installed. The log uses the same terminal panel as the other install jobs.
+ * The music pack's install notice. The pack runs the ACE-Step models only (ACE Music and the sounds have packs of their
+ * own), so it names the model that needs it, and above the list it shows only for a model somebody chose (SND-12).
  */
 import { useTranslation } from "react-i18next";
 import type { UseMusicState } from "../../hooks/useMusicState";
+import type { MusicModelVariant } from "../../types";
 import { musicPackGb } from "./musicLogic";
+import { PackInstallNotice } from "./PackInstallNotice";
 
-export function MusicPackBanner({ music }: { music: Pick<UseMusicState, "runtime" | "installJob" | "startInstall" | "cancelInstall"> }) {
+export interface MusicPackBannerProps {
+  music: Pick<UseMusicState, "runtime" | "installJob" | "startInstall" | "cancelInstall">;
+  /** The model that needs the pack. */
+  name: string;
+  inCard?: boolean;
+}
+
+/** The model the banner above the list is for: one the pack runs that is chosen, downloading or downloaded; while the
+ * pack installs or after it failed, any. Null = no banner. */
+export function musicPackModel(music: Pick<UseMusicState, "variants" | "selectedModelId" | "downloads" | "installJob">): MusicModelVariant | null {
+  const own = music.variants.filter((variant) => variant.kind !== "sound" && variant.pack !== "acemusic");
+  const wanted = own.find((variant) => variant.id === music.selectedModelId)
+    ?? own.find((variant) => variant.availableLocally || music.downloads[variant.repo]);
+  return wanted ?? (music.installJob?.running || music.installJob?.error ? own[0] ?? null : null);
+}
+
+export function MusicPackBanner({ music, name, inCard }: MusicPackBannerProps) {
   const { t } = useTranslation("studio");
-  const { runtime, installJob } = music;
-  const installed = Boolean(runtime?.installed);
-  const running = Boolean(installJob?.running);
-  const failed = Boolean(installJob?.error) && !running;
-  if (!runtime || (installed && !running && !failed)) return null;
-  const percent = Math.max(0, Math.min(100, Math.round(installJob?.percent ?? 0)));
-
   return (
-    <div className={`callout music-pack-banner${failed ? " error" : ""}`}>
-      <div className="music-pack-banner__head">
-        <div>
-          <strong>
-            {failed
-              ? t("musicModels.pack.failedTitle", { defaultValue: "The music pack could not be installed." })
-              : t("musicModels.pack.title", { defaultValue: "Install the music pack" })}
-          </strong>
-          <p className="muted-text">
-            {t("musicModels.pack.body", {
-              defaultValue: "The pack runs the music models. About {size} GB, installed once.",
-              size: musicPackGb(runtime.lane),
-            })}
-          </p>
-        </div>
-        <div className="button-row">
-          {running ? (
-            <button type="button" className="secondary-button" onClick={() => void music.cancelInstall()}>
-              {t("musicModels.pack.cancel", { defaultValue: "Cancel" })}
-            </button>
-          ) : (
-            <button type="button" className="primary-button" onClick={() => void music.startInstall()}>
-              {failed
-                ? t("error.retry", { defaultValue: "Retry" })
-                : t("musicModels.pack.install", { defaultValue: "Install the music pack" })}
-            </button>
-          )}
-        </div>
-      </div>
-      {running ? (
-        <div className="music-pack-banner__progress">
-          <progress className="music-pack-banner__bar" max={100} value={percent} />
-          <span className="muted-text">
-            {installJob?.phaseLabel || installJob?.message || t("musicModels.pack.working", { defaultValue: "Working…" })} · {percent}%
-          </span>
-        </div>
-      ) : null}
-      {failed ? (
-        <p className="muted-text">
-          {t("musicModels.pack.failedBody", { defaultValue: "The details are below. You can try again." })}
-        </p>
-      ) : null}
-      {installJob && installJob.log.length > 0 && (running || failed) ? (
-        <details className="install-log-panel debug-details" open={failed}>
-          <summary className="install-log-summary">
-            {failed
-              ? t("error.technicalDetails", { defaultValue: "Technical details" })
-              : t("musicModels.pack.log", { defaultValue: "Install log" })}
-          </summary>
-          <pre className="install-log-terminal">{[installJob.error, ...installJob.log].filter(Boolean).join("\n")}</pre>
-        </details>
-      ) : null}
-    </div>
+    <PackInstallNotice
+      pack={music.runtime}
+      job={music.installJob}
+      title={t("musicPages.packNeeded", { defaultValue: "{name} needs the music pack", name })}
+      action={t("musicModels.pack.install", { defaultValue: "Install the music pack" })}
+      failedTitle={t("musicModels.pack.failedTitle", { defaultValue: "The music pack could not be installed." })}
+      body={t("musicPages.packBody", {
+        defaultValue: "It runs the ACE-Step models. About {size} GB, installed once.",
+        size: musicPackGb(music.runtime?.lane),
+      })}
+      inCard={inCard}
+      onInstall={() => void music.startInstall()}
+      onCancel={() => void music.cancelInstall()}
+    />
   );
 }

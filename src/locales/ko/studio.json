@@ -2873,13 +2873,11 @@
     },
     "openStudio": "스튜디오 열기",
     "pack": {
-      "body": "이 팩이 음악 모델을 실행합니다. 약 {size} GB이며 한 번만 설치합니다.",
       "cancel": "취소",
       "failedBody": "자세한 내용은 아래에 있습니다. 다시 시도할 수 있습니다.",
       "failedTitle": "음악 팩을 설치할 수 없었습니다.",
       "install": "음악 팩 설치",
       "log": "설치 로그",
-      "title": "음악 팩 설치",
       "working": "작업 중…"
     },
     "platform": {
@@ -2914,6 +2912,29 @@
         "body": "ACE Music은 자체 팩에서 실행됩니다. 약 {size} GB이며 한 번만 설치합니다."
       }
     }
+  },
+  "musicPages": {
+    "firstTight": "시작하려면 음악 모델을 고르세요. {name}({size}, {licence})은(는) 이 컴퓨터에서 실행되지만 메모리 여유가 거의 없습니다.",
+    "noSong": "이 컴퓨터에 맞는 노래 모델이 없습니다.",
+    "noSongSound": "이 컴퓨터에 맞는 노래 모델이 없습니다. 효과음은 {name}(으)로 만들 수 있습니다.",
+    "toSounds": "사운드로 전환",
+    "packNeeded": "{name}에는 음악 팩이 필요합니다",
+    "packBody": "ACE-Step 모델을 실행합니다. 약 {size} GB이며 한 번만 설치합니다.",
+    "tooLargeOther": "{name}에는 이 컴퓨터가 낼 수 있는 것보다 많은 메모리가 필요합니다. {other}은(는) 이 컴퓨터에 맞습니다.",
+    "tooLargeOtherTight": "{name}에는 이 컴퓨터가 낼 수 있는 것보다 많은 메모리가 필요합니다. {other}은(는) 이 컴퓨터에서 실행되지만 메모리 여유가 거의 없습니다.",
+    "tooLargeNone": "{name}에는 이 컴퓨터가 낼 수 있는 것보다 많은 메모리가 필요합니다. 이 컴퓨터에 맞는 노래 모델이 없습니다.",
+    "unsaved": {
+      "title": "{title}: 완성되었지만 저장하지 못했습니다.",
+      "diskFull": "디스크가 가득 찼습니다. 공간을 확보한 뒤 다시 저장하세요.",
+      "notWritable": "앱이 라이브러리 폴더에 쓸 수 없습니다.",
+      "kept": "저장하거나 삭제할 때까지 보관됩니다.",
+      "again": "다시 저장",
+      "still": "아직 저장하지 못했습니다."
+    },
+    "tooMany": "{n, plural, other {#자 초과}}",
+    "textTooLong": "{name}은(는) 설명과 가사를 합쳐 최대 {max}자까지 읽습니다.",
+    "trackReady": "트랙 준비됨",
+    "soundReady": "사운드 준비됨"
   },
   "videoTools": {
     "title": "비디오 도구가 필요합니다",

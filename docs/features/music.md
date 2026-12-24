@@ -58,6 +58,9 @@ A second, newer music model with its own pack and process ([ACE Music](https://a
 - Saved in the Music and Audio Library: `~/.chaosengine/music/library/<id>.flac` with `<id>.json` (title, style prompt,
   lyrics, seed, model, BPM, key, tags). Rename, tag and delete through `/api/music/library/{id}`; the audio route
   answers `Range` requests.
+- A finished track that cannot be saved (disk full, folder not writable) stays in `~/.chaosengine/music/tmp/` and is listed
+  under `unsaved` in `GET /api/music/library`. `POST /api/music/library/unsaved/{id}/save` saves it again, `DELETE
+  /api/music/library/unsaved/{id}` drops it.
 - The same seed with the same settings gives the same file, byte for byte.
 - Each file carries `ENCODER` and `COMMENT=chaosengine:{...}` (app version, model, seed, length, BPM and key when
   given, the style prompt, and `machine_generated: true`). Lyrics and local paths are never written into the file.

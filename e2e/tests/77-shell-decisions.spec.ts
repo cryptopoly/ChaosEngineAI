@@ -59,6 +59,8 @@ async function freshInstall(page: Page, ranked: boolean, theme: "dark" | "light"
       ...family,
       variants: (family.variants ?? []).map((variant) => ({ ...variant, advice: [] })),
     }));
+    // The best fit of this computer stands in for a missing ranked pick (e2e 93); here it has none.
+    body.recommendation = { ...body.recommendation, bestFit: null };
     if (ranked && body.featuredModels?.[0]?.variants?.[0]) {
       const variant = body.featuredModels[0].variants[0];
       variant.repo = RANKED.id;
@@ -83,7 +85,7 @@ for (const scheme of ["dark", "light"] as const) {
 
     const card = page.locator(".start-here-card");
     await expect(page.locator(".content-grid.dashboard-page > *").first()).toHaveClass(/start-here-card/);
-    const pick = page.getByTestId("start-here-pick");
+    const pick = page.getByTestId("first-model");
     await expect(pick.getByRole("button")).toHaveText("Get Mock Ranked Chat 9B");
     await expect(pick).toContainText("About 5.5 GB to download. Fits this computer.");
     await expect(card.locator(".primary-button")).toHaveCount(1);
@@ -98,12 +100,12 @@ for (const scheme of ["dark", "light"] as const) {
   });
 }
 
-test("SHELL-16: without a ranked pick Start here offers only the Models pages", async ({ page }) => {
+test("SHELL-16: with neither a ranked pick nor a best fit Start here offers only the Models pages", async ({ page }) => {
   await freshInstall(page, false);
   await openApp(page);
   await openTop(page, "Dashboard");
   await expect(page.locator(".start-here-card")).toBeVisible();
-  await expect(page.getByTestId("start-here-pick")).toHaveCount(0);
+  await expect(page.getByTestId("first-model")).toHaveCount(0);
   await expect(page.locator(".start-here-card .primary-button")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Hardware fit" })).toHaveCount(0);
 });

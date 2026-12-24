@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Panel } from "../../components/Panel";
@@ -7,8 +7,9 @@ import { StatCard } from "../../components/StatCard";
 import { number } from "../../utils/format";
 import { busyEngineLines } from "../../utils/busyEngine";
 import type { ModelsArea } from "../../components/models/modelEntry";
+import { HOME_STUDIO_ENABLED } from "../../constants/features";
 import type { ActivityItem, Recommendation, RuntimeStatus, SystemStats } from "../../types";
-import { hasDedicatedGpu, pickSummary, type FirstRunPick } from "./chatPick";
+import { hasDedicatedGpu, pickSummary } from "./chatPick";
 import { ProcessTable } from "./ProcessTable";
 import { StartHereCard } from "./StartHereCard";
 import "./dashboard.css";
@@ -36,10 +37,10 @@ export interface DashboardTabProps {
   hasChatModel?: boolean;
   /** Open one area's Models page. */
   onOpenModels?: (area: ModelsArea) => void;
-  /** First run: the catalogue's quality-ranked chat pick for this computer (SHELL-16), and getting it. */
-  firstRunPick?: FirstRunPick | null;
-  firstRunPickDownloading?: boolean;
-  onGetFirstRunPick?: (repo: string) => void;
+  /** First run: the button for the first chat model (SHELL-16). */
+  firstModel?: ReactNode;
+  /** False: neither music nor sounds can run on this computer, so Start here leaves the area out (FS-19). */
+  musicRuns?: boolean;
   /** Stop one leftover model process (not the loaded model's). */
   onStopProcess?: (pid: number) => void | Promise<void>;
   /** Stop parked warm models and every model process nothing is using. */
@@ -48,7 +49,7 @@ export interface DashboardTabProps {
 
 export function DashboardTab({
   system, recommendation, runtime, activity, backendOnline, hasChatModel, onOpenModels, onStopProcess,
-  onStopIdleProcesses, firstRunPick, firstRunPickDownloading, onGetFirstRunPick,
+  onStopIdleProcesses, firstModel, musicRuns = true,
 }: DashboardTabProps) {
   const { t, i18n } = useTranslation("dashboard");
   const { t: tCommon } = useTranslation("common");
@@ -71,7 +72,7 @@ export function DashboardTab({
   const bestFit = recommendation.bestFit ?? null;
   const gpu = hasDedicatedGpu(system);
   const headroom = recommendation.headroomPercent;
-  // First run: "Start here" offers the ranked chat pick and the Models pages, and Hardware Fit, which would only
+  // First run: "Start here" offers a first chat model and the Models pages, and Hardware Fit, which would only
   // say no model is loaded, is left out until a chat model is on disk (SHELL-16).
   const startHere = backendOnline && hasChatModel === false;
 
@@ -80,9 +81,8 @@ export function DashboardTab({
       {startHere ? (
         <StartHereCard
           onOpenModels={onOpenModels}
-          pick={firstRunPick}
-          pickDownloading={firstRunPickDownloading}
-          onGetPick={onGetFirstRunPick}
+          musicEnabled={HOME_STUDIO_ENABLED && musicRuns}
+          firstModel={firstModel}
         />
       ) : null}
       <Panel

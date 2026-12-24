@@ -518,8 +518,11 @@
     "noModelLoaded": "É preciso carregar um modelo antes de conversar. Escolha um da sua biblioteca para carregá-lo na memória.",
     "getStartedAriaLabel": "Começar a usar o chat",
     "loadModelAriaLabel": "Carregue um modelo para conversar",
-    "noModelTitle": null,
-    "chooseModel": null
+    "noModelTitle": "Escolha um modelo para começar a conversar",
+    "chooseModel": "Escolher um modelo"
+  },
+  "firstModel": {
+    "body": "Para conversar, primeiro baixe um modelo: um destes ou outro em Chat > Modelos."
   },
   "codeBlock": {
     "copied": "Copiado",

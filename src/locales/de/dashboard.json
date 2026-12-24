@@ -113,11 +113,21 @@
     "videoModels": "Videomodelle",
     "voiceModels": "Sprachmodelle",
     "musicModels": "Musik- und Audiomodelle",
-    "getPick": null,
-    "pickDownloading": null,
-    "pickSummary": null,
-    "pickSummaryNoSize": null,
-    "pickFits": null,
-    "pickTight": null
+    "getPick": "{name} herunterladen",
+    "pickDownloading": "{name} wird heruntergeladen: in den Chat-Modellen ansehen",
+    "pickSummary": "Das für diesen Computer am besten bewertete Chat-Modell. Etwa {size} zum Herunterladen. {fit}",
+    "pickSummaryNoSize": "Das für diesen Computer am besten bewertete Chat-Modell. {fit}",
+    "pickFits": "Passt auf diesen Computer.",
+    "pickTight": "Läuft auf diesem Computer, aber mit wenig freiem Speicher."
+  },
+  "firstModel": {
+    "badge": "Empfohlen für den Anfang",
+    "quickBadge": "Zum schnellen Ausprobieren",
+    "quickSummary": "Ein kleines Modell, das bald bereit ist. Etwa {size} zum Herunterladen.",
+    "suitsSummary": "Ein Chat-Modell, das auf diesem Computer gut läuft. Etwa {size} zum Herunterladen.",
+    "fitPartly": "Ein Teil davon bleibt neben der Grafikkarte im normalen Arbeitsspeicher, daher sind die Antworten langsamer.",
+    "tryAgain": "Erneut versuchen: {name}",
+    "failed": "Der Download wurde nicht fertig. {reason}",
+    "subtitleNoMusic": "Um Chat, Bilder, Video oder Stimme zu nutzen, lade zuerst auf der Modelle-Seite des jeweiligen Bereichs ein Modell herunter."
   }
 }

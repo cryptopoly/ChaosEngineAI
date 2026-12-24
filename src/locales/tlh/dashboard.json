@@ -119,5 +119,15 @@
     "pickSummaryNoSize": null,
     "pickFits": null,
     "pickTight": null
+  },
+  "firstModel": {
+    "badge": null,
+    "quickBadge": null,
+    "quickSummary": null,
+    "suitsSummary": null,
+    "fitPartly": null,
+    "tryAgain": null,
+    "failed": null,
+    "subtitleNoMusic": null
   }
 }

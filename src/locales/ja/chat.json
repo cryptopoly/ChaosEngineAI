@@ -518,8 +518,11 @@
     "noModelLoaded": "チャットを始めるには、モデルを読み込む必要があります。ライブラリから選んでメモリに読み込んでください。",
     "getStartedAriaLabel": "チャットを始める",
     "loadModelAriaLabel": "チャットするためにモデルを読み込む",
-    "noModelTitle": null,
-    "chooseModel": null
+    "noModelTitle": "チャットを始めるモデルを選んでください",
+    "chooseModel": "モデルを選ぶ"
+  },
+  "firstModel": {
+    "body": "チャットするには、まずモデルをダウンロードしてください。ここにあるものか、チャット > モデルの別のものを選べます。"
   },
   "codeBlock": {
     "copied": "コピーしました",

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 /**
@@ -11,7 +12,8 @@ import { useTranslation } from "react-i18next";
  * starter.
  *
  * Two states:
- *   - No chat models in the library → "Browse models" CTA
+ *   - No chat models in the library → the first model for this computer
+ *     and a small one for a quick try, and "Browse models"
  *   - Models present but none loaded → "Load a model from Models →" hint
  *
  * Both states are non-blocking — the composer is still usable above,
@@ -24,6 +26,8 @@ export interface ChatEmptyStateBannerProps {
    * primary CTA (Discover for new users, Models for users who have
    * downloaded but not loaded). */
   noChatModelsInstalled: boolean;
+  /** The buttons that get a first model (`app/firstModels.tsx`); null when none can be named. */
+  firstModels?: ReactNode;
   /** Fired when the user clicks the primary CTA. The parent maps this
    * to the appropriate tab change. */
   onBrowseDiscover: () => void;
@@ -34,6 +38,7 @@ export interface ChatEmptyStateBannerProps {
 
 export function ChatEmptyStateBanner({
   noChatModelsInstalled,
+  firstModels,
   onBrowseDiscover,
   onOpenModels,
 }: ChatEmptyStateBannerProps) {
@@ -48,15 +53,18 @@ export function ChatEmptyStateBanner({
           })}
         </h3>
         <p className="chat-empty-banner-body">
-          {t("emptyBanner.welcomeBody", {
-            defaultValue:
-              "Pick a chat model from Chat > Models to get started. For a first run, choose one of the small models (1 to 2 GB): they download in a minute or two and run on any laptop.",
-          })}
+          {firstModels
+            ? t("firstModel.body", { defaultValue: "To chat, first download a model: one of these, or another one under Chat > Models." })
+            : t("emptyBanner.welcomeBody", {
+                defaultValue:
+                  "Pick a chat model from Chat > Models to get started. For a first run, choose one of the small models (1 to 2 GB): they download in a minute or two and run on any laptop.",
+              })}
         </p>
+        {firstModels}
         <div className="chat-empty-banner-actions">
           <button
             type="button"
-            className="primary-button"
+            className={firstModels ? "secondary-button" : "primary-button"}
             onClick={onBrowseDiscover}
           >
             {t("emptyBanner.browseDiscover", { defaultValue: "Browse models" })}

@@ -123,11 +123,12 @@ test("Server: status, address and the actions on one row; four tiles side by sid
   await expect(connect.getByRole("button", { name: "Copy" })).toBeVisible();
 });
 
-test("Dashboard on a fresh install without a ranked pick points at the Models pages; empty process table closed", async ({ page }) => {
+test("Dashboard on a fresh install without a first model points at the Models pages; empty process table closed", async ({ page }) => {
   await patchWorkspace(page, (body) => {
     body.library = [];
     body.system = { ...body.system, runningLlmProcesses: [] };
-    // No ranked chat advice: Start here offers the Models pages only.
+    // No ranked chat advice and no best fit: Start here offers the Models pages only.
+    body.recommendation = { ...body.recommendation, bestFit: null };
     for (const family of body.featuredModels ?? []) {
       for (const variant of family.variants ?? []) variant.advice = [];
     }

@@ -5,6 +5,7 @@ import { ChatModelsPage } from "../features/models/ChatModelsPage";
 import { modelsPageRequest } from "../constants";
 import { ConversionTab } from "../features/conversion/ConversionTab";
 import type { AppTabContext } from "./context";
+import { firstModelFor, hasChatModel } from "./firstModels";
 
 export function ChatModelsView({ ctx }: { ctx: AppTabContext }) {
   const {
@@ -100,6 +101,7 @@ export function ChatModelsView({ ctx }: { ctx: AppTabContext }) {
           void refreshWorkspace();
         });
       }}
+      firstModelId={hasChatModel(ctx) === false ? firstModelFor(ctx)?.id : null}
       onDownloadModel={(repo, file) => void handleDownloadModel(repo, file)}
       onCancelModelDownload={(repo) => void handleCancelModelDownload(repo)}
       onDeleteModelDownload={(repo, path) => void handleDeleteModelDownload(repo, path)}

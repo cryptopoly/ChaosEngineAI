@@ -46,6 +46,8 @@ export interface ChatModelRowProps {
   onToggleExpanded: () => void;
   isFavorite: boolean;
   onToggleFavoriteModel?: (ref: string) => void;
+  /** The model Start here recommends to start with, while no chat model is on disk. */
+  startHere?: boolean;
   availableMemoryGb?: number | null;
   fileRevealLabel: string;
   onLinkToSharedFolder: (path: string, repo?: string) => void;
@@ -134,6 +136,7 @@ export function ChatModelRow(props: ChatModelRowProps) {
     onToggleExpanded,
     isFavorite,
     onToggleFavoriteModel,
+    startHere = false,
     availableMemoryGb,
     fileRevealLabel,
     onLinkToSharedFolder,
@@ -226,8 +229,13 @@ export function ChatModelRow(props: ChatModelRowProps) {
   const showsActiveDownload = Boolean(inTransfer && download && (item || source.kind === "download"));
   const showsDownloadDetail = (status.state === "downloading" || status.state === "paused") && Boolean(download);
   const leadPick = source.variant?.advice?.find((pick) => pick.job === "film-lead" && pick.pick === "best") ?? null;
-  const notices = leadPick || isFavorite || showsActiveDownload || showsDownloadDetail || status.state === "broken" ? (
+  const notices = startHere || leadPick || isFavorite || showsActiveDownload || showsDownloadDetail || status.state === "broken" ? (
     <>
+      {startHere ? (
+        <span className="badge accent models-film-lead" data-start-here="">
+          {t("dashboard:firstModel.badge", { defaultValue: "Recommended to start with" })}
+        </span>
+      ) : null}
       {/* The chat model recommended to lead a film on this computer (catalogue advice); the reason is its tooltip. */}
       {leadPick ? (
         <span className="badge accent models-film-lead" title={leadPick.reason} data-film-lead="">

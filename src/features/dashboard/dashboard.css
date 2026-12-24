@@ -40,16 +40,64 @@
   }
 }
 
-/* SHELL-16: the best-ranked chat model is the one primary step on first run; the area links sit under it. */
-.start-here-pick {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  margin-bottom: 12px;
+/* FS-18: beside the bars the table can be far narrower than the window (a small window at 125 %, long titles). It
+   then keeps a readable name and gives up the Owner column, as on a phone. */
+.data-table.process-table {
+  container: process-table / inline-size;
 }
 
-.start-here-pick .help-text {
-  margin: 0;
+@container process-table (max-width: 580px) {
+  .data-table.process-table .table-row {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    column-gap: 10px;
+  }
+
+  .data-table.process-table .table-row > :nth-child(2) {
+    display: none;
+  }
+}
+
+@container process-table (min-width: 361px) and (max-width: 580px) {
+  .data-table.process-table .table-row {
+    grid-template-columns: minmax(100px, 1fr) 72px 48px minmax(84px, auto);
+  }
+}
+
+/* SHELL-16: the first chat model is the one primary step on first run; the area links sit under it. Chat offers the
+   same while it has no model. */
+.first-model-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.first-model-offer > button {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.first-model-offer__about {
   flex: 1 1 240px;
+  min-width: 0;
+}
+
+.first-model-offer__about p {
+  margin: 0;
+}
+
+.first-model-offer__about .models-card__progress {
+  margin-top: 8px;
+  padding: 0;
+}
+
+.first-model-offer__about .badge {
+  white-space: normal;
+}
+
+.first-model-offer__about .error-text {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
 }

@@ -41,6 +41,7 @@ import { sizeLabel } from "../../utils";
 import { hasDedicatedGpu } from "../dashboard/chatPick";
 import { ChatModelRow, type ChatLaunchAction } from "./ChatModelRow";
 import { LibraryScan, type LibraryScanProps } from "./LibraryScan";
+import { useAskedModelRow } from "./openRow";
 import { chatFilterGroups } from "./chatFilters";
 import { chatSortOptions } from "./chatSort";
 import { HUB_GRID, HUB_GRID_NARROW, useHubTable } from "./hub/useHubTable";
@@ -89,6 +90,8 @@ export interface ChatModelsPageProps {
   fileRevealLabel: string;
   favoriteModelRefs?: string[];
   onToggleFavoriteModel?: (ref: string) => void;
+  /** While no chat model is on disk: the catalogue row Start here and Chat recommend to start with (FS-07). */
+  firstModelId?: string | null;
 
   /** ``file`` picks one quant of a GGUF repo. */
   onDownloadModel: (repo: string, file?: string) => void;
@@ -136,6 +139,7 @@ export function ChatModelsPage({
   fileRevealLabel,
   favoriteModelRefs,
   onToggleFavoriteModel,
+  firstModelId,
   onDownloadModel,
   onCancelModelDownload,
   onDeleteModelDownload,
@@ -147,6 +151,7 @@ export function ChatModelsPage({
   onRevealPath,
 }: ChatModelsPageProps) {
   const { t } = useTranslation("library");
+  useAskedModelRow();
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [shareNotice, setShareNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -272,6 +277,7 @@ export function ChatModelsPage({
         onToggleExpanded={() => toggleExpanded(entry.id)}
         isFavorite={favoriteRef ? favoriteSet.has(favoriteRef) : false}
         onToggleFavoriteModel={onToggleFavoriteModel}
+        startHere={Boolean(firstModelId) && entry.source.kind === "catalog" && entry.source.variant?.id === firstModelId}
         availableMemoryGb={availableMemoryGb}
         fileRevealLabel={fileRevealLabel}
         onLinkToSharedFolder={(path, repo) => void handleLinkToSharedFolder(path, repo)}

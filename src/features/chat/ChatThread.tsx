@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ModelLoadingProgress } from "../../components/ModelLoadingProgress";
@@ -39,6 +39,8 @@ export interface ChatThreadProps extends Omit<MessageActions, "onReloadSettings"
    * no messages — so users on a fresh install never see a blank
    * Chat tab with no path forward. */
   noChatModelsInstalled?: boolean;
+  /** Without a chat model: the buttons that get a first one (FS-07). */
+  firstModels?: ReactNode;
   loadedModelRef?: string | null;
   onBrowseDiscover?: () => void;
   onOpenModels?: () => void;
@@ -70,6 +72,7 @@ export function ChatThread({
   onCancelGeneration,
   onLoadModel,
   noChatModelsInstalled = false,
+  firstModels,
   loadedModelRef = null,
   onBrowseDiscover,
   onOpenModels,
@@ -200,6 +203,7 @@ export function ChatThread({
           {!loadedModelRef && !serverLoading && !loadingModelName && onBrowseDiscover && onOpenModels ? (
             <ChatEmptyStateBanner
               noChatModelsInstalled={noChatModelsInstalled}
+              firstModels={firstModels}
               onBrowseDiscover={onBrowseDiscover}
               onOpenModels={onOpenModels}
             />

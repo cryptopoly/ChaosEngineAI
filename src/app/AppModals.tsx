@@ -3,6 +3,7 @@ import { LaunchModal } from "../components/LaunchModal";
 import { ImageGenerationModal } from "../components/ImageGenerationModal";
 import { VideoGenerationModal } from "../components/VideoGenerationModal";
 import { ImageUpscaleDialog } from "../features/images/ImageUpscaleDialog";
+import { modelsPageRequest } from "../constants";
 import type { AppTabContext } from "./context";
 import type { PendingLaunch } from "./launchActions";
 
@@ -36,7 +37,7 @@ export function LaunchModalHost({
 }) {
   const {
     workspace, libraryChatOptions, threadModelOptions, isAppleSilicon, mtplxJob, installingMtplx,
-    handleInstallMtplx, tensorfoldControls,
+    handleInstallMtplx, tensorfoldControls, setActiveTab,
   } = ctx;
   const { launchSettings, preview, installingPackage, installLogs, updateLaunchSetting, handleInstallPackage } = ctx.settings;
   return (
@@ -67,6 +68,10 @@ export function LaunchModalHost({
       onConfirmLaunch={(key) => void confirmLaunch(key)}
       onInstallPackage={handleInstallPackage}
       loadedModel={workspace.runtime.loadedModel ?? null}
+      onBrowseModels={() => {
+        setPendingLaunch(null);
+        setActiveTab(modelsPageRequest("chat", "available"));
+      }}
     />
   );
 }

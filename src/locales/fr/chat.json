@@ -518,8 +518,11 @@
     "noModelLoaded": "Un modèle doit être chargé avant de pouvoir discuter. Choisissez-en un dans votre bibliothèque pour le charger en mémoire.",
     "getStartedAriaLabel": "Démarrer avec la discussion",
     "loadModelAriaLabel": "Charger un modèle pour discuter",
-    "noModelTitle": null,
-    "chooseModel": null
+    "noModelTitle": "Choisissez un modèle pour commencer à discuter",
+    "chooseModel": "Choisir un modèle"
+  },
+  "firstModel": {
+    "body": "Pour discuter, téléchargez d'abord un modèle : l'un de ceux-ci, ou un autre dans Discussion > Modèles."
   },
   "codeBlock": {
     "copied": "Copié",

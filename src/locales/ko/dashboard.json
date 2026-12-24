@@ -113,11 +113,21 @@
     "videoModels": "비디오 모델",
     "voiceModels": "음성 모델",
     "musicModels": "음악 및 오디오 모델",
-    "getPick": null,
-    "pickDownloading": null,
-    "pickSummary": null,
-    "pickSummaryNoSize": null,
-    "pickFits": null,
-    "pickTight": null
+    "getPick": "{name} 받기",
+    "pickDownloading": "{name} 다운로드 중: 채팅 모델에서 보기",
+    "pickSummary": "이 컴퓨터에 가장 높게 평가된 채팅 모델입니다. 다운로드 크기는 약 {size}입니다. {fit}",
+    "pickSummaryNoSize": "이 컴퓨터에 가장 높게 평가된 채팅 모델입니다. {fit}",
+    "pickFits": "이 컴퓨터에 맞습니다.",
+    "pickTight": "이 컴퓨터에서 실행되지만 메모리 여유가 적습니다."
+  },
+  "firstModel": {
+    "badge": "처음 쓰기에 추천",
+    "quickBadge": "빠르게 써 보기",
+    "quickSummary": "금방 준비되는 작은 모델입니다. 다운로드 크기는 약 {size}입니다.",
+    "suitsSummary": "이 컴퓨터에서 잘 실행되는 채팅 모델입니다. 다운로드 크기는 약 {size}입니다.",
+    "fitPartly": "일부는 그래픽 카드가 아닌 일반 메모리에 남으므로 답변이 더 느립니다.",
+    "tryAgain": "다시 시도: {name}",
+    "failed": "다운로드가 끝나지 않았습니다. {reason}",
+    "subtitleNoMusic": "채팅, 이미지, 비디오, 음성을 쓰려면 먼저 해당 영역의 모델 페이지에서 모델을 내려받으세요."
   }
 }

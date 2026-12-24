@@ -1377,6 +1377,7 @@ class LlamaCppEngine(BaseInferenceEngine):
         samplers: dict[str, Any] | None = None,
         reasoning_effort: str | None = None,
         json_schema: dict[str, Any] | None = None,
+        tool_choice: str | None = None,
     ) -> GenerationResult:
         if self.loaded_model is None:
             raise RuntimeError("No model is loaded.")
@@ -1403,6 +1404,8 @@ class LlamaCppEngine(BaseInferenceEngine):
         }
         if tools:
             payload["tools"] = tools
+            if tool_choice:
+                payload["tool_choice"] = tool_choice
         _apply_sampler_kwargs(
             payload,
             samplers=samplers,
@@ -1466,6 +1469,7 @@ class LlamaCppEngine(BaseInferenceEngine):
         samplers: dict[str, Any] | None = None,
         reasoning_effort: str | None = None,
         json_schema: dict[str, Any] | None = None,
+        tool_choice: str | None = None,
     ) -> Iterator[StreamChunk]:
         if self.loaded_model is None:
             raise RuntimeError("No model is loaded.")
@@ -1493,6 +1497,8 @@ class LlamaCppEngine(BaseInferenceEngine):
         }
         if tools:
             payload["tools"] = tools
+            if tool_choice:
+                payload["tool_choice"] = tool_choice
         _apply_sampler_kwargs(
             payload,
             samplers=samplers,

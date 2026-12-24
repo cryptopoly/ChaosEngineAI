@@ -313,6 +313,7 @@ class OpenAIChatCompletionRequest(BaseModel):
     stream: bool = False
     tools: list[dict[str, Any]] | None = None
     tool_choice: Any = None
+    stream_options: Any = None
     # Phase 2.13: standard OpenAI sampler parameters. llama-server
     # supports them natively; mlx-lm consumes top_p / top_k / seed and
     # silently ignores the rest. Pass None to use the runtime default.

@@ -1031,6 +1031,7 @@ class RuntimeController:
         samplers: dict[str, Any] | None = None,
         reasoning_effort: str | None = None,
         json_schema: dict[str, Any] | None = None,
+        tool_choice: str | None = None,
     ) -> GenerationResult:
         if self.loaded_model is None:
             raise RuntimeError("Load a model before sending prompts.")
@@ -1057,6 +1058,7 @@ class RuntimeController:
             samplers=guard.samplers,
             reasoning_effort=reasoning_effort,
             json_schema=guard.jsonSchema,
+            **({"tool_choice": tool_choice} if tool_choice and guard.tools else {}),  # llama.cpp only
         )
         if result.runtimeNote is None:
             result.runtimeNote = self.runtime_note
@@ -1115,6 +1117,7 @@ class RuntimeController:
         samplers: dict[str, Any] | None = None,
         reasoning_effort: str | None = None,
         json_schema: dict[str, Any] | None = None,
+        tool_choice: str | None = None,
     ) -> Iterator[StreamChunk]:
         if self.loaded_model is None:
             raise RuntimeError("Load a model before sending prompts.")
@@ -1143,6 +1146,7 @@ class RuntimeController:
             samplers=guard.samplers,
             reasoning_effort=reasoning_effort,
             json_schema=guard.jsonSchema,
+            **({"tool_choice": tool_choice} if tool_choice and guard.tools else {}),  # llama.cpp only
         ):
             saw_text = saw_text or bool(chunk.text)
             saw_reasoning = saw_reasoning or bool(chunk.reasoning)

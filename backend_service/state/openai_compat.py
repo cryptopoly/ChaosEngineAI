@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import struct
 import threading
 import time
@@ -39,7 +40,13 @@ from backend_service.models import (
     OpenAIEmbeddingsRequest,
 )
 from backend_service.state.chat_turn import VISION_OFF_DETAIL, _refuse_while_chat_model_away
-from backend_service.state.replies import ReplyCount, StreamingReply, on_own_thread, reply_failure
+from backend_service.state.replies import (
+    STILL_WORKING_SECONDS,
+    ReplyCount,
+    StreamingReply,
+    on_own_thread,
+    reply_failure,
+)
 
 
 if TYPE_CHECKING:
@@ -224,6 +231,79 @@ def _reply_tool_calls(result: Any, tools: list[dict[str, Any]] | None) -> tuple[
     if not calls:
         return [], result.text
     return calls, _strip_tool_call_xml(result.text)
+
+
+# Where a tool call written in the text begins (``agent_parse`` reads them), and the end of a text that may become one.
+_CALL_BEGINS = re.compile(r'<tool_call|<\|tool_call_start\|>|<function=|\{\s*"name"\s*:', re.IGNORECASE)
+_MAY_BEGIN = re.compile(r'(?:<\|?[a-z_]{0,15}\|?|\{\s*(?:"[a-z]{0,4}"?\s*)?)$', re.IGNORECASE)
+
+
+class _TextBesideCalls:
+    """The text of a streamed reply to a request with tools. A call may be written in it (the MLX path), so it is held
+    and sent once the calls are known (FU-258). ``flows``: the engine gives its calls apart from the text, so only what
+    looks like the beginning of a call is held (AA-14)."""
+
+    def __init__(self, flows: bool) -> None:
+        self._flows = flows
+        self._all: list[str] = []
+        self._held = ""
+
+    def feed(self, text: str) -> str:
+        """What can be sent now."""
+        self._all.append(text)
+        if not self._flows:
+            return ""
+        self._held += text
+        begins = _CALL_BEGINS.search(self._held) or _MAY_BEGIN.search(self._held)
+        ready = self._held[:begins.start()] if begins else self._held
+        self._held = self._held[len(ready):]
+        return ready
+
+    def finish(self, tool_calls: Any, finish: str, tools: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], str]:
+        """The calls, and the text that is still to be sent."""
+        def read(text: str) -> tuple[list[dict[str, Any]], str]:
+            return _reply_tool_calls(types.SimpleNamespace(text=text, tool_calls=tool_calls, finishReason=finish), tools)
+
+        whole = "".join(self._all)
+        calls, visible = read(self._held if self._flows else whole)
+        if self._flows and not calls:
+            calls = read(whole)[0]  # a call that only its end gives away has been sent as text by now
+        return calls, visible
+
+
+def _offered_tools(
+    request: OpenAIChatCompletionRequest, engine: str | None
+) -> tuple[list[dict[str, Any]] | None, str | None]:
+    """The tools this request offers, and the ``tool_choice`` when it is more than the usual "auto" (AA-13).
+
+    Only llama.cpp can be made to call a tool or not to; its older versions know no named function, so that one is
+    offered alone. The other engines get the same tools without the wish, and none for "none"."""
+    tools, choice = request.tools, request.tool_choice
+    if not tools or choice is None or choice == "auto":
+        return tools, None
+    function = choice.get("function") if isinstance(choice, dict) else None
+    if isinstance(function, dict) and function.get("name"):
+        name = str(function["name"])
+        tools = [tool for tool in tools if (tool.get("function") or {}).get("name") == name]
+        if not tools:
+            raise HTTPException(status_code=400, detail=f"`tool_choice` names {name[:60]!r}, which is not one of the `tools`.")
+        choice = "required"
+    elif choice not in ("none", "required"):
+        raise HTTPException(status_code=400, detail=(
+            '`tool_choice` must be "auto", "none", "required" or {"type": "function", "function": {"name": "..."}}.'))
+    if engine == "llama.cpp":
+        return tools, choice
+    return (None if choice == "none" else tools), None
+
+
+def _reply_schema(request: OpenAIChatCompletionRequest, tools: list[dict[str, Any]] | None) -> dict[str, Any] | None:
+    """The JSON schema of ``response_format``. JSON mode (``json_object``) is a schema that takes any object, as on the
+    native API; beside tools it stays the hint it was, for a schema would keep the model from calling them."""
+    wanted = request.response_format or {}
+    if wanted.get("type") == "json_object":
+        return None if tools else {"type": "object"}
+    schema = (wanted.get("json_schema") or {}) if wanted.get("type") == "json_schema" else {}
+    return schema["schema"] if isinstance(schema.get("schema"), dict) else None
 
 
 def _picture(part: dict[str, Any]) -> str:
@@ -454,19 +534,30 @@ def _chat_completion(
     if request.mirostat_eta is not None:
         oai_samplers["mirostat_eta"] = request.mirostat_eta
 
-    # Phase 2.13: pull a JSON schema out of OpenAI's response_format
-    # envelope so the constrained-decode path lights up. Anything
-    # other than `json_schema` → no constraint (json_object would
-    # require a different code path llama-server already handles
-    # via response_format= but we don't surface that here).
-    oai_json_schema: dict[str, Any] | None = None
-    if isinstance(request.response_format, dict):
-        rf_type = request.response_format.get("type")
-        if rf_type == "json_schema":
-            schema_envelope = request.response_format.get("json_schema") or {}
-            schema_obj = schema_envelope.get("schema")
-            if isinstance(schema_obj, dict):
-                oai_json_schema = schema_obj
+    engine_name = getattr(target_info, "engine", None)
+    tools, tool_choice = _offered_tools(request, engine_name)
+    schema = _reply_schema(request, None if tool_choice == "none" else tools)
+    if schema and tools and engine_name == "llama.cpp":
+        if tool_choice != "none":
+            raise HTTPException(status_code=400, detail=(
+                "llama.cpp cannot offer tools together with a JSON schema. Send either `tools` or a `response_format` "
+                "with a schema."))
+        tools = tool_choice = None
+    asked: dict[str, Any] = {
+        "prompt": prompt,
+        "history": history,
+        "system_prompt": system_prompt,
+        "max_tokens": request.max_tokens,
+        "temperature": request.temperature,
+        "images": last_user_images or None,
+        "tools": tools,
+        "engine": target_engine,
+        "samplers": oai_samplers or None,
+        "json_schema": schema,
+        **({"tool_choice": tool_choice} if tool_choice else {}),
+    }
+    if tool_choice == "none":
+        tools = None  # what the reply says is text, whatever it looks like
 
     if request.stream:
         gone = threading.Event()  # the client closed the stream: stop writing for it
@@ -477,7 +568,7 @@ def _chat_completion(
                 state.add_log("server", "info", f"[{model_tag}] Streaming response...")
             token_count = 0
             prompt_tokens = 0
-            held_text: list[str] = []
+            beside = _TextBesideCalls(flows=engine_name == "llama.cpp")
 
             def _sse_delta(delta: dict[str, Any]) -> str:
                 return "data: " + json.dumps({
@@ -487,28 +578,18 @@ def _chat_completion(
 
             try:
                 first = True
-                for chunk in state.runtime.stream_generate(
-                    prompt=prompt,
-                    history=history,
-                    system_prompt=system_prompt,
-                    max_tokens=request.max_tokens,
-                    temperature=request.temperature,
-                    images=last_user_images or None,
-                    tools=request.tools,
-                    engine=target_engine,
-                    samplers=oai_samplers or None,
-                    json_schema=oai_json_schema,
-                ):
+                for chunk in state.runtime.stream_generate(**asked):
                     if gone.is_set():
                         break
-                    if chunk.text and request.tools:
-                        # A call may sit in the text (the MLX path), so with tools the text is held and
-                        # sent once the calls are known (FU-258).
+                    if chunk.reasoning:
+                        yield _sse_delta({"reasoning_content": chunk.reasoning})
+                    text = chunk.text
+                    if text:
                         token_count += 1
-                        held_text.append(chunk.text)
-                    elif chunk.text:
-                        token_count += 1
-                        delta = {"content": chunk.text}
+                        if tools:
+                            text = beside.feed(text)
+                    if text:
+                        delta = {"content": text}
                         if first:
                             delta["role"] = "assistant"
                             first = False
@@ -532,15 +613,10 @@ def _chat_completion(
                         if hasattr(chunk, "completion_tokens") and chunk.completion_tokens:
                             token_count = chunk.completion_tokens
                         finish = chunk.finish_reason or "stop"
-                        if request.tools:
-                            calls, visible = _reply_tool_calls(
-                                types.SimpleNamespace(
-                                    text="".join(held_text), tool_calls=chunk.tool_calls, finishReason=finish,
-                                ),
-                                request.tools,
-                            )
+                        if tools:
+                            calls, visible = beside.finish(chunk.tool_calls, finish, tools)
                             if visible:
-                                yield _sse_delta({"role": "assistant", "content": visible})
+                                yield _sse_delta({**({"role": "assistant"} if first else {}), "content": visible})
                             if calls:
                                 yield _sse_delta({"tool_calls": [{"index": i, **call} for i, call in enumerate(calls)]})
                                 finish = "tool_calls"
@@ -558,6 +634,13 @@ def _chat_completion(
                             ],
                         }
                         yield f"data: {json.dumps(done_chunk)}\n\n"
+                        if isinstance(request.stream_options, dict) and request.stream_options.get("include_usage"):
+                            yield "data: " + json.dumps({
+                                "id": completion_id, "object": "chat.completion.chunk", "created": created,
+                                "model": model_ref, "choices": [],
+                                "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": token_count,
+                                          "total_tokens": prompt_tokens + token_count},
+                            }) + "\n\n"
                 yield "data: [DONE]\n\n"
             except Exception as exc:  # not only RuntimeError: an engine can also lose its connection
                 if not gone.is_set():
@@ -582,7 +665,8 @@ def _chat_completion(
                     )
 
         return StreamingReply(
-            on_own_thread(_stream_chunks(), name=f"api-reply-{completion_id}", gone=gone, stopped=gone.is_set),
+            on_own_thread(_stream_chunks(), name=f"api-reply-{completion_id}", gone=gone, stopped=gone.is_set,
+                          still_working=STILL_WORKING_SECONDS),
             gone=gone,
             media_type="text/event-stream",
             headers={"Cache-Control": "no-cache", "Connection": "keep-alive"},
@@ -592,18 +676,7 @@ def _chat_completion(
         state.add_log("server", "info", f"[{model_tag}] Generating response...")
     gen_start = time.perf_counter()
     try:
-        result = state.runtime.generate(
-            prompt=prompt,
-            history=history,
-            system_prompt=system_prompt,
-            max_tokens=request.max_tokens,
-            temperature=request.temperature,
-            images=last_user_images or None,
-            tools=request.tools,
-            engine=target_engine,
-            samplers=oai_samplers or None,
-            json_schema=oai_json_schema,
-        )
+        result = state.runtime.generate(**asked)
     except Exception as exc:  # not only RuntimeError: an engine can also lose its connection
         failure = reply_failure(state, exc)
         with state._lock:
@@ -614,7 +687,7 @@ def _chat_completion(
     gen_elapsed = round(time.perf_counter() - gen_start, 2)
     message: dict[str, Any] = {"role": "assistant", "content": result.text}
     finish_reason = result.finishReason
-    calls, visible = _reply_tool_calls(result, request.tools)
+    calls, visible = _reply_tool_calls(result, tools)
     if calls:
         message = {"role": "assistant", "content": visible or None, "tool_calls": calls}
         finish_reason = "tool_calls"

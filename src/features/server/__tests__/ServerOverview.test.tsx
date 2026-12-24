@@ -86,6 +86,11 @@ describe("ServerOverview", () => {
     const html = renderToStaticMarkup(<ServerOverview {...props({ settingsDraft: unsaved })} />);
     expect(html).toContain(required);
     expect(html).not.toContain("without it");
+    // It says what saving them would do, before they are saved.
+    const warning = "With the network settings below, anyone on your network can use this server without the API key.";
+    expect(html).toContain(warning);
+    expect(renderToStaticMarkup(<ServerOverview {...props({ lan: true })} />)).not.toContain(warning);
+    expect(renderToStaticMarkup(<ServerOverview {...props({ lan: true, requireKey: false })} />)).not.toContain(warning);
   });
 
   const active = { ref: "mlx-community/Qwen3-8B-4bit", name: "Qwen3 8B", engine: "mlx", warm: true, active: true };

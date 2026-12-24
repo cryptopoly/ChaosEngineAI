@@ -1688,6 +1688,7 @@
   },
   "serverFacts": {
     "keyNotRequired": "Não é exigida no momento: um programa que alcança este servidor pode usá-lo sem a chave.",
+    "keyOffBelow": "Com as configurações de rede abaixo, qualquer pessoa na sua rede pode usar este servidor sem a chave de API.",
     "portRange": "Uma porta de {min} a {max}."
   },
   "agentReach": {

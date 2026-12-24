@@ -1688,6 +1688,7 @@
   },
   "serverFacts": {
     "keyNotRequired": "Zurzeit nicht erforderlich: Ein Programm, das diesen Server erreicht, kann ihn ohne den Schlüssel nutzen.",
+    "keyOffBelow": "Mit den Netzwerkeinstellungen unten kann jeder in deinem Netzwerk diesen Server ohne den API-Schlüssel nutzen.",
     "portRange": "Ein Port von {min} bis {max}."
   },
   "agentReach": {

@@ -1688,6 +1688,7 @@
   },
   "serverFacts": {
     "keyNotRequired": "No es necesaria en este momento: un programa que llegue a este servidor puede usarlo sin la clave.",
+    "keyOffBelow": "Con los ajustes de red de abajo, cualquiera en tu red puede usar este servidor sin la clave API.",
     "portRange": "Un puerto entre {min} y {max}."
   },
   "agentReach": {

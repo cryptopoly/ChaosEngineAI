@@ -1688,6 +1688,7 @@
   },
   "serverFacts": {
     "keyNotRequired": "現在は不要です。このサーバーに接続できるプログラムは、キーなしで使えます。",
+    "keyOffBelow": "下のネットワーク設定では、ネットワーク上の誰でも API キーなしでこのサーバーを使えます。",
     "portRange": "{min}～{max}のポート番号を入力してください。"
   },
   "agentReach": {

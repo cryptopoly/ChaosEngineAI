@@ -1688,6 +1688,7 @@
   },
   "serverFacts": {
     "keyNotRequired": "지금은 필요하지 않습니다. 이 서버에 접속할 수 있는 프로그램은 키 없이 사용할 수 있습니다.",
+    "keyOffBelow": "아래 네트워크 설정에서는 네트워크의 누구나 API 키 없이 이 서버를 쓸 수 있습니다.",
     "portRange": "{min}~{max} 사이의 포트."
   },
   "agentReach": {

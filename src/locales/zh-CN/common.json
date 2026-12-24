@@ -1688,6 +1688,7 @@
   },
   "serverFacts": {
     "keyNotRequired": "目前不需要：能访问此服务器的程序无需密钥即可使用。",
+    "keyOffBelow": "按照下方的网络设置，你网络中的任何人无需 API 密钥即可使用此服务器。",
     "portRange": "端口范围为 {min} 到 {max}。"
   },
   "agentReach": {

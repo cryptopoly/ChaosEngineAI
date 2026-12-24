@@ -206,6 +206,12 @@ export function ServerOverview({
                 defaultValue: "The API key is not required right now, so anyone on your network can use this server without it.",
               })}
             </p>
+          ) : !settingsDraft.requireApiAuth ? (
+            <p>
+              {t("serverFacts.keyOffBelow", {
+                defaultValue: "With the network settings below, anyone on your network can use this server without the API key.",
+              })}
+            </p>
           ) : null}
         </div>
       ) : null}

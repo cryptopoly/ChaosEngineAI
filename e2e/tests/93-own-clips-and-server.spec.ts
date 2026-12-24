@@ -193,6 +193,21 @@ test.describe("the Server page", () => {
     expect(sent[0]).toMatchObject({ preferredServerPort: 9945 });
   });
 
+  test("LAN access without the key is warned of before it is saved", async ({ page }) => {
+    await openServer(page);
+    const card = page.locator(".server-network-card");
+    const callout = page.locator(".server-warning-callout", { hasText: "Open to your network" });
+    await card.getByLabel("LAN access").check();
+    await expect(callout).toBeVisible();
+    await expect(callout).not.toContainText("without");
+    await card.getByLabel("Require the API key").uncheck();
+    await expect(callout).toContainText("With the network settings below, anyone on your network can use this server without the API key.");
+    await expect(page.locator(".server-api-token-label")).toContainText("Required as Authorization"); // still true: nothing is saved
+    await shot(page, "lan-without-key");
+    await card.getByLabel("Require the API key").check();
+    await expect(callout).not.toContainText("without");
+  });
+
   test("after a model is chosen with the keyboard, the load button has it", async ({ page }) => {
     await openServer(page, { loaded: false });
     await page.locator(".server-actions").getByRole("button", { name: "Load model" }).click();

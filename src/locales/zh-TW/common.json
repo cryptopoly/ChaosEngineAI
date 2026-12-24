@@ -1688,6 +1688,7 @@
   },
   "serverFacts": {
     "keyNotRequired": "目前不需要：能連到此伺服器的程式不需金鑰即可使用。",
+    "keyOffBelow": "依照下方的網路設定，你網路中的任何人不需 API 金鑰即可使用此伺服器。",
     "portRange": "連接埠範圍為 {min} 到 {max}。"
   },
   "agentReach": {

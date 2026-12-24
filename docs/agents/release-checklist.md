@@ -52,6 +52,7 @@ Its two audit check boxes are part of this checklist.
 - [ ] `src-tauri/src/backend.rs` sets `CHAOSENGINE_LLAMA_SERVER_TURBO` env var
 - [ ] The runtime archive carries `licenses/` with `THIRD_PARTY_NOTICES.md` and the licence text of each staged binary (`llama.cpp.txt`, `llama-cpp-turboquant.txt`, `stable-diffusion.cpp.txt`)
 - [ ] `release-constraints.txt` matches the tested environment: after any dependency upgrade, rerun `.venv/bin/python scripts/freeze-release-constraints.py` and commit the file (release builds install with `-c release-constraints.txt`; without it v0.9.8 shipped huggingface_hub 2.2 / mlx 0.32 / transformers 5.20 against a 1.33 / 0.31 / 5.5 test environment)
+- [ ] In the packaged app, on each system: with nothing running the close button closes at once; while a reply or render runs it asks, Cancel keeps the app open and a second press closes. On macOS also Cmd+Q and the app menu's Quit (after a Tauri bump the Quit item that asks could be missing without a word). No test covers this wiring.
 
 ## 6. Localization (i18n)
 - [ ] `npm run i18n:validate` passes — every locale parity check + ICU syntax compile + orphan key scan

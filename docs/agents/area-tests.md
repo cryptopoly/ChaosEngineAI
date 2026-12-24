@@ -79,6 +79,7 @@ Find the row for the area you changed and run its command once. The everyday tes
 | The build and E2E scripts themselves | `test_pre_build_check.py`, `test_e2e_clean_up.py`, `test_e2e_data_safety.py`, `test_e2e_studio_flow_figures.py`, `test_e2e_studio_run.py` | `pytest tests/test_pre_build_check.py tests/test_e2e_clean_up.py tests/test_e2e_data_safety.py tests/test_e2e_studio_flow_figures.py tests/test_e2e_studio_run.py` |
 | Frontend API client | `src/api.test.ts` | `npm test` |
 | Frontend utilities | `src/utils/__tests__/*.test.ts` | `npm test` |
+| Updates, closing the app, the start screen (`src/updater.ts`, `src/app/UpdateNotice.tsx`, `src/features/settings/UpdatesPanel.tsx`, the update check in `src/hooks/useWorkspace.ts`, `src/features/server/restartConfirm.ts`, `src/hooks/useTypedText.ts`, `src/app/useCloseQuestion.ts`, `src-tauri/src/closing.rs`, `StartupProgressPanel.tsx`) | `src/__tests__/updater.test.ts`, `src/app/__tests__/updateNotice.test.tsx`, `src/app/__tests__/closeQuestion.test.ts`, `src/features/server/__tests__/restartConfirm.test.ts`, `src/hooks/__tests__/typedText.test.ts`, `src/features/settings/__tests__/updatesPanel.test.tsx`, `src/components/__tests__/StartupProgressPanel.test.ts`, `e2e/tests/92-app-shell.spec.ts` | `npm test`, `cargo test --manifest-path src-tauri/Cargo.toml`, `cd e2e && npx playwright test 92-app-shell` |
 
 ## Cross-strategy E2E matrix runner
 

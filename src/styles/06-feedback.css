@@ -83,6 +83,13 @@
   font-size: 12px;
 }
 
+.loading-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
 .loading-state-spinner {
   width: 28px;
   height: 28px;
@@ -116,6 +123,51 @@
 .saved-file-notice .mono-text {
   display: block;
   margin-top: 2px;
+}
+
+/* An update: what it says on the left, its buttons on the right, below each other where there is no room. */
+.update-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.update-notice__text {
+  flex: 1 1 280px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+
+.update-notice__percent {
+  margin-left: 8px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-strong);
+}
+
+.update-notice__notes {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--muted-strong);
+  font-size: 0.88rem;
+}
+
+.update-notice details {
+  margin-top: 4px;
+  font-size: 0.85rem;
+}
+
+.update-notice summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.update-notice__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 /* FU-037: per-tab ErrorBoundary fallback. Shown when a React render

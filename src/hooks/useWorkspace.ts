@@ -5,6 +5,8 @@ import {
   getWorkspace,
   getTauriBackendInfo,
 } from "../api";
+import { startupFailure } from "../components/StartupProgressPanel";
+import { termsNeedAcceptance } from "../features/terms/termsLogic";
 import { checkForUpdates } from "../updater";
 import { emptyWorkspace } from "../defaults";
 import { mergeBackendSessions } from "../utils";
@@ -105,13 +107,16 @@ export function useWorkspace() {
     return { online, payload, preferredChatId };
   }
 
-  // Background update check on startup
+  // Background update check on startup: once the app is there and its terms are accepted. A start that failed looks too,
+  // since the next version may be what repairs it.
+  const mayCheckForUpdates = loading ? startupFailure(tauriBackend) !== null : !termsNeedAcceptance(workspace.settings);
   useEffect(() => {
+    if (!mayCheckForUpdates) return undefined;
     const timer = setTimeout(() => {
       void checkForUpdates({ silent: true });
     }, 4000);
     return () => clearTimeout(timer);
-  }, []);
+  }, [mayCheckForUpdates]);
 
   // The backend answers the first workspace request while its library scan is
   // still running (a few seconds to a minute on a big model folder) with an

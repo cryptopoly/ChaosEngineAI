@@ -214,6 +214,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Launch settings** chosen in Select model are kept for the next model and after a restart, and a Max tokens value under 4,096 stays as set.
 - **Documents in chat**: the model always gets the names of the attached files. A document that takes up to two thirds of the context goes along whole, and a longer one with its beginning and the passages that fit the question best.
 - **Chat** says when a reply was cut at the token limit, and when documents, pictures or earlier messages did not all fit the context.
+- **Updates**: a line above every page offers a new version (Download, Later, Skip this version), shows the percent and then asks before it restarts the app when something is running or text is typed. A check, download or install that fails says why, with Try again.
+- Closing the window or quitting asks first while a reply, render or download is running; a second press closes.
 
 ### Removed
 
@@ -302,6 +304,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Chat**: when chats cannot be saved (a full disk), a notice stands on every page until a save works again, and the app tries again by itself.
 - **Chat**: damaged pictures are refused before they are sent, a chat opens at its end with the keyboard in the message box, and a saved file is announced with its name and place.
 - **Documents in chat**: "Summarise the attached document" sent the model nothing of the document. A scan or an empty file is now refused with the reason when it is attached.
+- The app no longer restarts for an update in the middle of work, and a start that failed has Try again, Copy details and Show log file.
 
 ### Known limits
 

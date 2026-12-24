@@ -96,6 +96,18 @@ class GoneWhileLoadingTests(Served, ApiLoadTests):
         engine.go.set()
         self.assertEqual(page().status_code, 200)
 
+    def test_one_that_waits_for_its_turn_gives_up_too(self):
+        from backend_service.state.openai_compat import _AUTOMATIC_LOAD
+
+        with _AUTOMATIC_LOAD:  # another request is about to load its model
+            connection = self.connect()
+            connection.request("POST", "/v1/chat/completions", json.dumps({**HI, "model": BETA}), {
+                "Authorization": "Bearer test-token", "Content-Type": "application/json"})
+            self.wait_until(lambda: self.state.active_requests == 1, "the request to be counted")
+            connection.close()
+            self.wait_until(lambda: self.state.active_requests == 0, "the request to give up")
+        self.assertEqual(self.engines, [])
+
     def test_nor_for_one_whose_own_load_was_running(self):
         for stream in (False, True):
             with self.subTest(stream=stream):

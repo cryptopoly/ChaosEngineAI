@@ -388,7 +388,8 @@ def _have_a_model(state: ChaosEngineState, model: str | None) -> None:
     )
     if not _AUTOMATIC_LOAD.acquire(blocking=False):
         waited = True
-        _AUTOMATIC_LOAD.acquire()
+        while not _AUTOMATIC_LOAD.acquire(timeout=0.25):
+            _go_on()
     try:
         while True:
             waited = _wait_for_load(state) or waited

@@ -6,9 +6,11 @@ import { ActionMenu } from "../../components/ActionMenu";
 import { appConfirmAction } from "../../utils/appConfirm";
 import { ModelLoadingProgress } from "../../components/ModelLoadingProgress";
 import { busyEngineLines } from "../../utils/busyEngine";
+import { clientModelName } from "./clientModelName";
 import { ConnectPanel } from "./ConnectPanel";
 import { confirmRestart } from "./restartConfirm";
 import { RecentActivity } from "./RecentActivity";
+import { PORT_MAX, PORT_MIN, usePortField } from "./usePortField";
 import type { ModelEvent } from "./modelEvents";
 import type { ServerTabProps } from "./ServerTab";
 import "./server.css";
@@ -29,6 +31,7 @@ export function ServerOverview({
   remoteAccessActive,
   remoteAccessRequested,
   preferredPortUnavailable,
+  apiKeyRequired,
   busyAction,
   busy,
   backendOnline,
@@ -87,8 +90,9 @@ export function ServerOverview({
     if (ok) void onStopServer();
   }
   const loadingRef = serverLoading?.modelRef ?? null;
-  const connectModel =
-    warmModels.find((m) => m.active)?.ref ?? warmModels[0]?.ref ?? "your-model-id";
+  const servedModel = warmModels.find((m) => m.active) ?? warmModels[0];
+  const connectModel = servedModel ? clientModelName(servedModel) : "your-model-id";
+  const port = usePortField(settingsDraft.preferredServerPort, (next) => onSettingsDraftChange((c) => ({ ...c, preferredServerPort: next })));
 
   return (
     <div className="server-main-col">
@@ -152,7 +156,11 @@ export function ServerOverview({
       <div className="server-api-token-row">
         <div className="server-api-token-label">
           <strong>{t("serverTab.apiKey", { defaultValue: "API key" })}</strong>
-          <small className="muted-text">{t("serverTab.apiKeyHint", { defaultValue: "Required as Authorization: Bearer … on every /v1 and /api call." })}</small>
+          <small className="muted-text">
+            {apiKeyRequired
+              ? t("serverTab.apiKeyHint", { defaultValue: "Required as Authorization: Bearer … on every /v1 and /api call." })
+              : t("serverFacts.keyNotRequired", { defaultValue: "Not required at the moment: a program that reaches this server can use it without the key." })}
+          </small>
           <small className="muted-text">{t("serverTab.apiKeyAgentNote", { defaultValue: "Agents use a separate token, set under Settings > Integrations > Agent access." })}</small>
         </div>
         <div className="server-api-token-value">
@@ -192,7 +200,7 @@ export function ServerOverview({
               defaultValue: "Anyone on your network who has the API key can use this server: chat with your models, load and unload them, and make files on this computer. Share the key only with people you trust.",
             })}
           </p>
-          {!settingsDraft.requireApiAuth ? (
+          {!apiKeyRequired ? (
             <p>
               {t("serverTab.lanWarning.noKey", {
                 defaultValue: "The API key is not required right now, so anyone on your network can use this server without it.",
@@ -252,7 +260,7 @@ export function ServerOverview({
                 : isLoading
                   ? t("serverTab.badgeLoading", { defaultValue: "LOADING" })
                   : t("serverTab.badgeWarm", { defaultValue: "WARM" });
-              const endpoint = `${localServerUrl}  ${w.ref}`;
+              const modelName = clientModelName(w);
               return (
                 <div key={w.ref} className={`warm-pool-row${w.active ? " active" : ""}${isLoading ? " loading" : ""}`}>
                   <div className="row-meta">
@@ -263,11 +271,11 @@ export function ServerOverview({
                     </div>
                     <div className="row-endpoint">
                       <p className="mono-text">{localServerUrl}</p>
-                      <p className="mono-text muted-text">{t("serverTab.modelIdLabel", { ref: w.ref, defaultValue: "model id: {ref}" })}</p>
+                      <p className="mono-text muted-text">{t("serverTab.modelIdLabel", { ref: modelName, defaultValue: "model id: {ref}" })}</p>
                       <button
                         className="secondary-button"
                         type="button"
-                        onClick={() => copyText(endpoint)}
+                        onClick={() => copyText(modelName)}
                       >
                         {t("serverTab.copy", { defaultValue: "Copy" })}
                       </button>
@@ -296,7 +304,7 @@ export function ServerOverview({
                     <button
                       className="secondary-button"
                       type="button"
-                      onClick={() => { onTestModelIdChange(w.ref); onShowRemoteTestChange(true); }}
+                      onClick={() => { onTestModelIdChange(modelName); onShowRemoteTestChange(true); }}
                     >
                       {t("serverTab.test", { defaultValue: "Test commands" })}
                     </button>
@@ -317,7 +325,7 @@ export function ServerOverview({
         <StatCard
           label={t("serverTab.stat.warmPool", { defaultValue: "Warm pool" })}
           value={String(warmModels.length)}
-          hint={t("serverTab.stat.warmCount", { count: warmModels.filter((m) => m.warm).length, defaultValue: "{count} warm" })}
+          hint={t("serverTab.stat.warmCount", { count: warmModels.filter((m) => m.warm && !m.active).length, defaultValue: "{count} warm" })}
         />
         <StatCard
           label={t("serverTab.stat.lan", { defaultValue: "LAN" })}
@@ -355,12 +363,20 @@ export function ServerOverview({
             <input
               className="text-input"
               type="number"
-              min="1024"
-              max="65535"
+              min={PORT_MIN}
+              max={PORT_MAX}
               disabled={busy}
-              value={settingsDraft.preferredServerPort}
-              onChange={(event) => onSettingsDraftChange((c) => ({ ...c, preferredServerPort: Number(event.target.value) }))}
+              value={port.text}
+              aria-invalid={!port.usable}
+              aria-describedby={port.usable ? undefined : "server-port-note"}
+              onChange={(event) => port.type(event.target.value)}
+              onBlur={port.leave}
             />
+            {port.usable ? null : (
+              <small id="server-port-note" className="server-network-card__warn" role="status">
+                {t("serverFacts.portRange", { min: String(PORT_MIN), max: String(PORT_MAX), defaultValue: "A port from {min} to {max}." })}
+              </small>
+            )}
           </label>
           <div className="server-network-card__lan">
             <label className="check-row">
@@ -392,7 +408,7 @@ export function ServerOverview({
             className="secondary-button"
             type="button"
             onClick={() => void onSaveSettings()}
-            disabled={busy || !backendOnline}
+            disabled={busy || !backendOnline || !port.usable}
           >
             {t("serverTab.network.save", { defaultValue: "Save network settings" })}
           </button>

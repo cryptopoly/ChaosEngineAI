@@ -82,8 +82,9 @@ export async function cancelVideoDownload(repo: string): Promise<DownloadStatus>
   return result.download;
 }
 
-export async function deleteVideoDownload(repo: string): Promise<DeleteDownloadResult> {
-  const result = await postJson<{ result: DeleteDownloadResult }>("/api/video/download/delete", { repo });
+/** ``downloadOnly`` is for Cancel download and Delete download: a model that was here before the download stays. */
+export async function deleteVideoDownload(repo: string, downloadOnly = false): Promise<DeleteDownloadResult> {
+  const result = await postJson<{ result: DeleteDownloadResult }>("/api/video/download/delete", { repo, downloadOnly });
   return result.result;
 }
 

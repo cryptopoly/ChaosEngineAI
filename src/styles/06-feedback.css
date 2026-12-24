@@ -30,6 +30,18 @@
   margin-top: 4px;
 }
 
+/* With the first models in it the banner can be taller than the thread (a phone, a low window): the panel scrolls then,
+   from its top, instead of a list that starts at its end. */
+.panel.chat-thread:has(.first-model-offer) {
+  overflow-y: auto;
+}
+.panel.chat-thread:has(.first-model-offer) > .message-list {
+  flex: 1 0 auto;
+}
+.empty-state.chat-thread-empty:has(.first-model-offer) {
+  height: auto;
+}
+
 .loading-state-progress {
   display: flex;
   flex-direction: column;

@@ -454,6 +454,16 @@ class DownloadModelRequest(BaseModel):
     file: str | None = Field(default=None, min_length=1, max_length=512)
 
 
+class DeleteMediaDownloadRequest(DownloadModelRequest):
+    # Cancel download and Delete download: a model that was here before the download stays. Delete model leaves it out.
+    downloadOnly: bool = False
+
+
+class DeleteDownloadRequest(DownloadModelRequest):
+    # The copy to delete, when the repo lies in several model folders.
+    path: str | None = Field(default=None, min_length=1, max_length=4096)
+
+
 # The id a Studio page gives to a run it starts. Cancel with the same id stops that run and no other, and the progress
 # answers name the run that is being made and the one that waits (``helpers.job_queue``).
 RunId = Annotated[str, Field(min_length=1, max_length=64)]

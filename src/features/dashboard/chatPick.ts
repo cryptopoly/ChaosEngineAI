@@ -5,7 +5,6 @@
 
 import type { TFunction } from "i18next";
 import type { ChatPick, ModelFamily } from "../../types";
-import type { ModelAdvicePick } from "../../types/advice";
 import { gbFigure, number, sizeLabel } from "../../utils";
 
 /** "about 120 tok/s (estimate)" or "233 tok/s, measured on this computer"; ``null`` without a figure. */
@@ -47,22 +46,48 @@ export function hasDedicatedGpu(system: { gpuVramTotalGb?: number | null; gpuUni
   return Boolean(system.gpuVramTotalGb) && system.gpuUnifiedMemory === false;
 }
 
-/** The chat model a new install is told to get first (SHELL-16, D0291), with the row's repository to download. */
+/** A chat model a newcomer is offered (SHELL-16, D0291): the catalogue row to download and what to say about it. */
 export interface FirstRunPick {
-  pick: ModelAdvicePick;
+  /** The catalogue row: Chat Models opens on it. */
+  id: string;
+  name: string;
+  /** The row's repository, which the download is known by. */
   repo: string;
+  sizeGb: number | null;
+  /** `partly`: a part of it stays in the computer's normal memory beside the graphics card. */
+  fit: "fits" | "tight" | "partly";
+  /** First in the catalogue's ranking. False: no ranked model runs here, and this one fits the computer best. */
+  ranked: boolean;
 }
 
 /**
- * The catalogue's quality-ranked chat pick for this computer (``catalog/advice.py``, job ``film-lead``, the one
- * ranked chat job), read from the advice the backend puts on the chat rows. ``null`` when no ranked model runs
- * here: Start here then offers only the Models pages.
+ * The first chat model for this computer: the catalogue's quality-ranked pick (``catalog/advice.py``, job
+ * ``film-lead``, the one ranked chat job, D0292), read from the advice the backend puts on the chat rows. Where no
+ * ranked model runs (a Mac with 8 GB, a PC with 16 GB and no card), the best-fit row the Dashboard already names
+ * (``recommendation.bestFit``, FS-05). ``null`` when there is neither: only the Models pages are offered.
  */
-export function firstRunPick(families: ReadonlyArray<Pick<ModelFamily, "variants">>): FirstRunPick | null {
+export function firstRunPick(
+  families: ReadonlyArray<Pick<ModelFamily, "variants">>,
+  bestFit?: ChatPick | null,
+): FirstRunPick | null {
   for (const family of families) {
     for (const variant of family.variants ?? []) {
       const pick = variant.advice?.find((item) => item.job === "film-lead" && item.pick === "best");
-      if (pick && variant.repo) return { pick, repo: variant.repo };
+      if (!pick || !variant.repo) continue;
+      const fit = variant.fit?.offload ? "partly" : pick.tight ? "tight" : "fits";
+      return { id: variant.id, name: pick.name, repo: variant.repo, sizeGb: pick.sizeGb ?? variant.sizeGb ?? null, fit, ranked: true };
+    }
+  }
+  if (!bestFit?.repo) return null;
+  const { variantId: id, name, repo, sizeGb } = bestFit;
+  return { id, name, repo, sizeGb, fit: "fits", ranked: false };
+}
+
+/** The small model Chat offers for a quick try beside the first pick: the row the catalogue marks, when it fits here. */
+export function quickTryPick(families: ReadonlyArray<Pick<ModelFamily, "variants">>): FirstRunPick | null {
+  for (const family of families) {
+    for (const { id, name, repo, sizeGb, quickTry, fit } of family.variants ?? []) {
+      if (quickTry && fit?.status === "fits") return { id, name, repo, sizeGb, fit: "fits", ranked: false };
     }
   }
   return null;

@@ -5,6 +5,7 @@ import { DataFolderPanel } from "./DataFolderPanel";
 import { folderExample } from "./folderExample";
 import { ModelStoragePanel } from "./ModelStoragePanel";
 import { useStorageNotices } from "./dataNotices";
+import { RemoveAppLink } from "./HelpLinks";
 import { SaveNote, useSaveNotes } from "./saveNote";
 import type { SaveSettingsPatch } from "./settingsPatch";
 import type { SettingsDraft } from "../../types/chat";
@@ -26,6 +27,19 @@ export interface StorageSectionProps {
   onRestartServer: () => void;
   busyAction: string | null;
   platform?: string;
+  onOpenExternalUrl: (url: string) => void;
+}
+
+/** A folder of the app's own list ("~/...") appears with the first model that needs it; one somebody chose is missed. */
+function FolderBadge({ directory }: { directory: SettingsDraft["modelDirectories"][number] }) {
+  const { t } = useTranslation("common");
+  if (directory.exists) {
+    return <span className="badge success">{t("settingsTab.modelDirectories.foundBadge", { defaultValue: "Found" })}</span>;
+  }
+  if (directory.source === "default" && directory.path.startsWith("~/") && !directory.realPath) {
+    return <span className="badge muted">{t("settingsTab.defaultFolders.notThereYet", { defaultValue: "Not there yet" })}</span>;
+  }
+  return <span className="badge warning">{t("settingsTab.modelDirectories.missingBadge", { defaultValue: "Missing" })}</span>;
 }
 
 /**
@@ -50,6 +64,7 @@ export function StorageSection({
   onRestartServer,
   busyAction,
   platform,
+  onOpenExternalUrl,
 }: StorageSectionProps) {
   const { t } = useTranslation("common");
   const { notes, run, clear } = useSaveNotes();
@@ -250,11 +265,7 @@ export function StorageSection({
                   <p className="mono-text">{directory.realPath ?? directory.path}</p>
                 </div>
                 <div className="directory-row-actions">
-                  <span className={`badge ${directory.exists ? "success" : "warning"}`}>
-                    {directory.exists
-                      ? t("settingsTab.modelDirectories.foundBadge", { defaultValue: "Found" })
-                      : t("settingsTab.modelDirectories.missingBadge", { defaultValue: "Missing" })}
-                  </span>
+                  <FolderBadge directory={directory} />
                   <span className="badge muted">
                     {t("settingsTab.modelDirectories.modelCount", {
                       defaultValue: "{count, plural, one {# model} other {# models}}",
@@ -286,6 +297,7 @@ export function StorageSection({
               </div>
             ))}
           </div>
+          <RemoveAppLink onOpen={onOpenExternalUrl} />
         </div>
       </Panel>
     </div>

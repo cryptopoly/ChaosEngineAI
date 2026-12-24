@@ -9,7 +9,8 @@
     "sizeTotalGb": "총 {size} GB",
     "sizeDownloadedGb": "{size} GB 다운로드됨",
     "speed": "{speed} MB/s",
-    "speedLeft": "{speed} MB/s, 약 {time} 남음"
+    "speedLeft": "{speed} MB/s, 약 {time} 남음",
+    "retrying": "연결이 끊김, 다시 시도하는 중"
   },
   "myModels": {
     "empty": "모델을 찾을 수 없습니다. 로컬 모델을 스캔하려면 환경설정에서 디렉터리를 추가하세요.",
@@ -48,7 +49,6 @@
       "downloadedDetail": "{size} 다운로드됨."
     },
     "action": {
-      "deleteModel": "모델 삭제",
       "unstarModel": "즐겨찾기에서 제거",
       "starModel": "즐겨찾기에 추가"
     }
@@ -282,7 +282,8 @@
         "retry": "재시도",
         "trackedOnly": "추적 전용"
       },
-      "trackedOnly": "추적 전용 — 아직 실행 불가"
+      "trackedOnly": "추적 전용 — 아직 실행 불가",
+      "forModel": "{action}: {name}"
     },
     "availability": {
       "all": "전체",
@@ -303,7 +304,8 @@
       "confirmSharedMore": "외 {count}개",
       "confirmTarget": "디스크에서 {target}을(를) 삭제합니다. 되돌릴 수 없습니다.",
       "confirmTitle": "\"{name}\"의 파일을 삭제할까요?",
-      "confirmDialogTitle": "모델 파일 삭제"
+      "confirmDialogTitle": "모델 파일 삭제",
+      "confirmDownload": "\"{name}\"의 완료되지 않은 다운로드를 삭제할까요?\n\n디스크에 {size} GB가 있습니다. 삭제하면 새 다운로드는 처음부터 시작합니다."
     },
     "detail": {
       "engine": "엔진",
@@ -544,8 +546,10 @@
       "unfit": {
         "title": "그래도 {name}을(를) 내려받을까요?",
         "body": "{reason}\n\n내려받으면 디스크 공간 {size}를 사용합니다.",
-        "confirm": "그래도 내려받기"
-      }
+        "confirm": "그래도 내려받기",
+        "bodyFree": "{reason}\n\n내려받으면 디스크 공간 {size}를 사용합니다. 남은 공간은 {free}입니다."
+      },
+      "noneFits": "지금까지 저장소 {count}개를 확인했지만 검색어를 모두 포함하는 언어 모델은 없습니다."
     }
   },
   "hubStats": {

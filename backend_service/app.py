@@ -48,6 +48,7 @@ from backend_service.hf_resume_script import HF_RESUME_PATCH
 from backend_service.unexpected_errors import AnswerUnexpectedErrors
 from backend_service.routes import register_routes
 from backend_service.state import ChaosEngineState
+from backend_service.state.downloads import stop_downloads
 
 # ---------------------------------------------------------------------------
 # Helper modules -- extracted from this file for maintainability.
@@ -482,6 +483,7 @@ def create_app(
 
     def _shutdown_children(*_args: Any) -> None:
         try:
+            stop_downloads(app.state.chaosengine)
             runtime = getattr(app.state.chaosengine, "runtime", None)
             if runtime is None:
                 return

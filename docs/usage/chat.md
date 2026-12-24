@@ -3,6 +3,22 @@
 **Chat** is a conversation with the model that is loaded on your computer. The left side lists your threads, the
 right side holds the conversation.
 
+## Download a model
+
+Type a name in the search field of **Chat > Models**; results from Hugging Face join the list, and half a word is enough.
+Pasting a huggingface.co link opens that model. A size that will not run on your computer asks before it downloads, with
+its size and the free disk space.
+
+Downloads work the same on every **Models** page:
+
+- A model that does not fit on the disk is refused at once, with the space it needs and the space that is free. The app
+  always leaves 1 GB free.
+- When the connection drops, the download says so and tries again by itself for some minutes. **Pause** keeps what is
+  there, also over a restart, and **Resume** goes on from it. On **Voice > Models**, **Cancel download** does the same.
+- **Delete download** under the three dots removes a download that is not finished. Above 1 GB it asks first.
+- A model marked as broken has **Delete model** instead. In **Chat > Models** both ask when they remove a folder from your
+  model folders. They remove the folder they name and nothing else, so a complete copy in another model folder stays.
+
 ## Load a model
 
 Click the model name under the message box. **Select model** opens: pick a model and press **Load for Chat**. Models

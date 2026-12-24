@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
@@ -155,6 +155,8 @@ export interface ChatTabProps {
    * so the banner can point users at Discover (fresh install) or
    * Models (have models, none loaded). */
   noChatModelsInstalled?: boolean;
+  /** Without a chat model: the buttons that get a first one (FS-07). */
+  firstModels?: ReactNode;
   onBrowseDiscover?: () => void;
   onOpenModels?: () => void;
 }
@@ -218,6 +220,7 @@ export function ChatTab({
   onInstallPackage,
   installingPackage,
   noChatModelsInstalled = false,
+  firstModels,
   onBrowseDiscover,
   onOpenModels,
 }: ChatTabProps) {
@@ -509,6 +512,7 @@ export function ChatTab({
           onCancelGeneration={onCancelGeneration}
           onLoadModel={onLoadModel}
           noChatModelsInstalled={noChatModelsInstalled}
+          firstModels={firstModels}
           loadedModelRef={loadedModelRef}
           onBrowseDiscover={onBrowseDiscover}
           // "Load model" opens the same library picker as Select Model, not the catalogue page.

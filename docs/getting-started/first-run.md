@@ -16,7 +16,7 @@ updater. Here's what happens, in order, so you know what to expect.
    installed. It checks again after an install.
 4. **Read settings.** Settings live in `~/.chaosengine/settings.json` on every
    platform (in the moved data folder if you moved it).
-5. **Open the Dashboard.** **Start here** names the best chat model for this
+5. **Open the Dashboard.** **Start here** names a chat model for this
    computer. Below it are live figures for memory, disk and the running
    models.
 
@@ -29,16 +29,24 @@ updater. Here's what happens, in order, so you know what to expect.
 | `~/.chaosengine/sdcpp-installed-by-app/` | stable-diffusion.cpp, when you installed it from the app. |
 | `~/.chaosengine/mtplx-venv/`, `ltx2-venv/`, `vllm-venv/` | Engines with an environment of their own. |
 | `~/.chaosengine/test-results/` | E2E suite JSON + Markdown reports. |
+| macOS: `~/Library/Application Support/ChaosEngineAI/`<br>Windows: `%LOCALAPPDATA%\ChaosEngineAI\`<br>Linux: `~/.local/share/ChaosEngineAI/` | The runtime the app unpacked, and the GPU runtime for images and video. |
 | `~/.cache/huggingface/hub/` | The Hugging Face cache: downloaded models. |
 | `~/Models/` | A folder the app looks in for your own model files. |
 
 **Settings > Storage** moves the data folder or the models to another drive, and
-adds more folders to look in.
+adds more folders to look in. A folder marked **Not there yet** is created with
+the first model that needs it. To take the app off the computer, see
+[Remove ChaosEngineAI](installation.md#remove-chaosengineai).
 
 ## First model
 
 The quickest way: on the **Dashboard**, press the **Get …** button under
-**Start here**. It downloads the chat model ranked best for this computer.
+**Start here**. It downloads the chat model ranked best for this computer, or,
+where none of the ranked models runs, one that fits well. **Chat > Models**
+opens at that model, marked **Recommended to start with**, and the Dashboard
+shows how far the download is. If it fails, the reason is there with a
+**Try again** button. **Chat** offers the same model, and a small one for a
+quick try.
 
 To choose yourself, open **Chat > Models**. It lists every chat model in one
 place: what is already on disk, the curated catalog, and Hugging Face search

@@ -6,6 +6,7 @@ they are known to be large (Qwen4's per-layer n-gram table), so a repo and its c
 """
 from __future__ import annotations
 
+import ast
 import re
 from pathlib import Path
 from typing import Any
@@ -61,6 +62,30 @@ def _snapshot(repo: str) -> Path | None:
     return Path(found) if found else None
 
 
+def _mlx_loads(model_type: str) -> bool:
+    """Whether the Mac engine knows this architecture: from mlx-lm, one of ours, or one it loads through mlx-vlm."""
+    from backend_service import mlx_models
+    from backend_service.helpers.module_files import module_spec
+
+    if module_spec("mlx_lm") is None:  # not there to be asked: as the catalogue, which says a Mac runs its rows
+        return True
+    utils = module_spec("mlx_lm.utils")
+    names = {}
+    try:
+        # mlx-lm loads some under the name of another ("mistral" as "llama"); the table is read, not imported.
+        source = Path(str(utils.origin)).read_text(encoding="utf-8") if utils else ""
+        found = re.search(r"^MODEL_REMAPPING = (\{.*?^\})", source, re.MULTILINE | re.DOTALL)
+        names = ast.literal_eval(found.group(1)) if found else {}
+    except (OSError, SyntaxError, ValueError):
+        pass
+    name = str(names.get(model_type, model_type))
+    return bool(model_type) and (
+        mlx_models._mlx_lm_ships(name)
+        or model_type in mlx_models._VENDORED
+        or (model_type in mlx_models._VLM_ONLY_MODEL_TYPES and mlx_models._mlx_vlm_ships(model_type))
+    )
+
+
 class _Model:
     """What is known about the model a repo holds, shared by all its sizes."""
 
@@ -77,15 +102,26 @@ class _Model:
         self.max_context = known.get("maxContext") or info.get("contextLength")
         self.host_gb = max((float(row.get("hostEmbeddingGb") or 0) for row in kin), default=0.0)
         self.kin_repos = [str(row.get("repo") or "") for row in kin]
+        self.model_type = str(info.get("modelType") or "")
+        self.quant_method = info.get("quantMethod")
 
-    def variant(self, file_format: str, label: str, size_bytes: int, file: str | None) -> dict[str, Any]:
+    def transformers_engine(self, hardware: Any, files: list[str]) -> str:
+        """The engine for a repo in Transformers format. A Mac loads one through mlx-lm when that knows the model, reads
+        the weight files (``model*.safetensors``, no ``.bin``) and they are not packed for NVIDIA (FP8, AWQ) (MS-07)."""
+        readable = any(re.fullmatch(r"model[^/]*\.safetensors", name) for name in files)
+        packed = bool(self.quant_method) or "hf_quant_config.json" in files
+        return "mlx" if hardware.kind == "apple" and readable and not packed and _mlx_loads(self.model_type) else "vllm"
+
+    def variant(
+        self, file_format: str, label: str, size_bytes: int, file: str | None, engine: str | None = None,
+    ) -> dict[str, Any]:
         row = {
             "id": f"{self.repo}:{file or label}",
             "repo": self.repo,
             "name": self.repo.split("/", 1)[-1],
             "format": file_format,
             # The engine that would run it, which is what says whether this machine can.
-            "backend": {"GGUF": "llama.cpp", "MLX": "mlx", "Transformers": "vllm"}.get(file_format),
+            "backend": engine or {"GGUF": "llama.cpp", "MLX": "mlx"}.get(file_format),
             "quantization": label,
             "sizeGb": size_bytes / _GB,
             "paramsB": self.params_b,
@@ -147,11 +183,24 @@ def quant_fits(
     return fits
 
 
-def whole_repo_fit(repo: str, file_format: str, size_bytes: int, info: dict[str, Any] | None, hardware: Any) -> dict[str, Any]:
-    """Fit of a repo that is downloaded as a whole (MLX, safetensors)."""
+def whole_repo_fit(
+    repo: str, file_format: str, size_bytes: int, info: dict[str, Any] | None, hardware: Any, files: list[str],
+) -> dict[str, Any]:
+    """Fit of a repo that is downloaded as a whole (MLX, safetensors); ``files`` are the names in it."""
+    from backend_service.helpers.fit import local_kv_architecture
+
     model = _Model(repo, info)
+    row = next((item for item in model.rows if item.get("format") != "GGUF"), None)
+    if row is not None:
+        # As the catalogue: a repo may hold its weights twice, and only one copy is loaded (Mistral Nemo).
+        if row.get("format") == "Transformers" and hardware.kind != "apple":
+            row = {**row, "backend": "vllm"}  # the row names the engine of a Mac; elsewhere vLLM loads these files
+        return variant_fit(
+            row, "chat", hardware, arch=local_kv_architecture(repo), explicit_memory_gb=row.get("estimatedMemoryGb"),
+        )
     label = "4-bit" if re.search(r"4.?bit", repo, re.IGNORECASE) else "8-bit" if re.search(r"8.?bit", repo, re.IGNORECASE) else ""
-    return variant_fit(model.variant(file_format, label, size_bytes, None), "chat", hardware)
+    engine = model.transformers_engine(hardware, files) if file_format == "Transformers" else None
+    return variant_fit(model.variant(file_format, label, size_bytes, None, engine), "chat", hardware)
 
 
 def best_quant(quants: list[dict[str, Any]], fits: list[dict[str, Any]]) -> str | None:

@@ -8,6 +8,7 @@
 
 import i18next from "i18next";
 import { appConfirmAction } from "../../utils/appConfirm";
+import { number } from "../../utils/format";
 import type { ModelEntry } from "./modelEntry";
 
 const MAX_NAMED_SIBLINGS = 6;
@@ -62,6 +63,30 @@ export function confirmDeleteInApp(message: string): Promise<boolean> {
   return appConfirmAction(message, "delete", {
     title: i18next.t("library:models.delete.confirmDialogTitle", { defaultValue: "Delete model files" }),
   });
+}
+
+const ASK_ABOVE_GB = 1;
+
+/** The part of a download that is on disk, before it goes: more than 1 GB of it asks like a whole model does (MS-10).
+ * Resolves whether it ran. */
+export async function confirmAndDeleteDownload(
+  name: string,
+  downloadedGb: number | null | undefined,
+  onDelete: () => void,
+  confirm: ConfirmFn = confirmDeleteInApp,
+): Promise<boolean> {
+  if ((downloadedGb ?? 0) > ASK_ABOVE_GB) {
+    const wanted = await confirm(
+      i18next.t("library:models.delete.confirmDownload", {
+        defaultValue: "Delete the unfinished download of \"{name}\"?\n\n{size} GB of it is on disk. After this, a new download starts from the beginning.",
+        name,
+        size: number(downloadedGb as number),
+      }),
+    );
+    if (!wanted) return false;
+  }
+  onDelete();
+  return true;
 }
 
 /** Ask, then run ``onDelete`` only on a yes. Resolves whether it ran. */

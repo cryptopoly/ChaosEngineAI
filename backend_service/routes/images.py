@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse, Response
 from backend_service import licence_gate
 from backend_service.i18n import localized_detail
 from backend_service.models import (
+    DeleteMediaDownloadRequest,
     DownloadModelRequest,
     ImageGenerationRequest,
     ImageRuntimePreloadRequest,
@@ -28,6 +29,7 @@ from backend_service.helpers.images import (
     _latest_image_model_payloads,
 )
 from backend_service.helpers import image_preview
+from backend_service.helpers.hf_cache_paths import _hf_repo_cache_dir
 from backend_service.helpers.huggingface import _hf_repo_snapshot_dir
 from backend_service.helpers.image_artifacts import _image_output_payload, missing_pictures
 from backend_service.helpers.image_validation import (
@@ -295,7 +297,7 @@ def cancel_image_download(request: Request, body: DownloadModelRequest) -> dict[
 
 
 @router.post("/api/images/download/delete")
-def delete_image_download(request: Request, body: DownloadModelRequest) -> dict[str, Any]:
+def delete_image_download(request: Request, body: DeleteMediaDownloadRequest) -> dict[str, Any]:
     from backend_service.catalog import IMAGE_MODEL_FAMILIES
 
     state = request.app.state.chaosengine
@@ -305,12 +307,12 @@ def delete_image_download(request: Request, body: DownloadModelRequest) -> dict[
                      if row["id"] == body.modelId and row["repo"] == body.repo), None)
         if file is None:
             raise HTTPException(status_code=404, detail=localized_detail(request, f"Unknown image model '{body.modelId}'."))
-        return {"result": state.delete_model_file(body.repo, file)}
-    result = state.delete_download(body.repo)
+        return {"result": state.delete_model_file(body.repo, file, keep_complete=body.downloadOnly)}
+    result = state.delete_download(body.repo, keep_complete=body.downloadOnly)
     # Deleting a Nunchaku variant also removes the base-repo parts it brought, unless the base repo
-    # holds its own transformer weights (an installed standard row) or is downloading for one.
+    # holds its own transformer weights (an installed standard row) or is downloading for one. A pack that stays needs them.
     variant = _nunchaku_variant_for_pack(body.repo)
-    if variant is not None:
+    if variant is not None and not _hf_repo_cache_dir(body.repo).is_dir():
         base_repo = str(variant["repo"])
         base_dir = _hf_repo_snapshot_dir(base_repo)
         base_busy = state._downloads.get(base_repo, {}).get("state") == "downloading"

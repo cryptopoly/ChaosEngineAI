@@ -33,6 +33,7 @@ from backend_service.helpers.video import (
     _video_variant_validation_error,
 )
 from backend_service.models import (
+    DeleteMediaDownloadRequest,
     DownloadModelRequest,
     RunCancelRequest,
     VideoGenerationRequest,
@@ -780,11 +781,11 @@ def cancel_video_download(request: Request, body: DownloadModelRequest) -> dict[
 
 
 @router.post("/api/video/download/delete")
-def delete_video_download(request: Request, body: DownloadModelRequest) -> dict[str, Any]:
+def delete_video_download(request: Request, body: DeleteMediaDownloadRequest) -> dict[str, Any]:
     state = request.app.state.chaosengine
     if not _is_video_download_repo(body.repo):
         raise HTTPException(
             status_code=404,
             detail=f"Repo '{body.repo}' is not in the curated video model catalog.",
         )
-    return {"result": state.delete_download(body.repo)}
+    return {"result": state.delete_download(body.repo, keep_complete=body.downloadOnly)}

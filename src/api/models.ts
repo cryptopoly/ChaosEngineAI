@@ -92,9 +92,13 @@ export interface DownloadStatus {
   downloadedGb: number;
   totalGb: number | null;
   error: string | null;
+  /** The connection is lost: the download waits and tries again by itself. */
+  retrying?: boolean;
   /** The quant being fetched, when one was picked from a GGUF repo. */
   file?: string;
   label?: string;
+  /** A complete model lay in the folder before this download began: ending the download leaves it. */
+  hadModel?: boolean;
 }
 
 export interface DeleteDownloadResult {
@@ -138,8 +142,8 @@ export async function cancelDownload(repo: string): Promise<DownloadStatus> {
   return result.download;
 }
 
-export async function deleteModelDownload(repo: string): Promise<DeleteDownloadResult> {
-  const result = await postJson<{ result: DeleteDownloadResult }>("/api/models/download/delete", { repo });
+export async function deleteModelDownload(repo: string, path?: string): Promise<DeleteDownloadResult> {
+  const result = await postJson<{ result: DeleteDownloadResult }>("/api/models/download/delete", path ? { repo, path } : { repo });
   return result.result;
 }
 

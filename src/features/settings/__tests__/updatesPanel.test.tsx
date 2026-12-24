@@ -20,8 +20,11 @@ describe("Settings > About", () => {
     expect(renderToStaticMarkup(<UpdatesRow desktop={false} />)).toBe("");
   });
 
-  it("puts the version, updates and the terms in one card", () => {
-    const html = renderToStaticMarkup(<AboutPanel appVersion="1.2.3" terms={{}} onReadTerms={() => {}} desktop />);
+  it("puts the version, updates, help and the terms in one card", () => {
+    const html = renderToStaticMarkup(<AboutPanel appVersion="1.2.3" terms={{}} onReadTerms={() => {}} onOpenExternalUrl={() => {}} desktop />);
+    expect(html).toMatch(/href="https:\/\/github\.com\/[^"]+\/docs\/index\.md"[^>]*>Guide</);
+    expect(html).toMatch(/href="https:\/\/github\.com\/[^"]+\/releases\/latest"[^>]*>What is new</);
+    expect(html).toMatch(/href="https:\/\/github\.com\/[^"]+\/issues"[^>]*>Report a problem</);
     expect(html.match(/<section class="panel/g)?.length).toBe(1);
     expect(html).toContain("ChaosEngineAI 1.2.3");
     expect(html).toContain(">Check for updates<");

@@ -31,8 +31,9 @@ The performance platform for large dense models.
 
 - **Hardware:** NVIDIA card. TensorFold needs Ampere (RTX 30 series) or newer
   with driver 580 or newer; FP8 layerwise casting needs RTX 40 series or newer.
-  Video with LTX is made for 24 GB; pictures, voice and ACE Music work from
-  8 GB. The app says for each model whether it fits.
+  Video with LTX is made for 24 GB; voice and ACE Music work from 8 GB,
+  pictures from 10 GB (the smallest picture model needs about 9 GB). The app
+  says for each model whether it fits.
 - **OS:** Ubuntu 22.04 LTS / Debian 12 / any recent x86_64 Linux with a
   matching NVIDIA driver. stable-diffusion.cpp from the app needs a newer one
   (Ubuntu 24.04, Debian 13, Fedora 40). ARM64 packages are experimental.

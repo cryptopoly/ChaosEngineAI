@@ -7,6 +7,7 @@ import { CompareView } from "../features/chat/CompareView";
 import { HtmlChallengeTab } from "../features/chat/HtmlChallengeTab";
 import { modelsPageRequest } from "../constants";
 import type { AppTabContext } from "./context";
+import { firstModelOffers } from "./firstModels";
 
 export function ChatView({ ctx }: { ctx: AppTabContext }) {
   const {
@@ -142,6 +143,7 @@ export function ChatView({ ctx }: { ctx: AppTabContext }) {
       onInstallPackage={handleInstallPackage}
       installingPackage={installingPackage}
       noChatModelsInstalled={libraryChatOptions.length === 0}
+      firstModels={libraryChatOptions.length === 0 && workspace.libraryStatus !== "scanning" ? firstModelOffers(ctx, { quickTry: true }) : null}
       onBrowseDiscover={() => setActiveTab(modelsPageRequest("chat", "available"))}
       onOpenModels={() => setActiveTab(modelsPageRequest("chat", "installed"))}
     />

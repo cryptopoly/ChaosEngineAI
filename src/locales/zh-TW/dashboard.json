@@ -81,6 +81,10 @@
       "title": "後端就緒狀態",
       "ready": null,
       "missing": null
+    },
+    "download": {
+      "finished": "下載完成",
+      "failed": "下載失敗"
     }
   },
   "recommendation": {
@@ -109,11 +113,21 @@
     "videoModels": "影片模型",
     "voiceModels": "語音模型",
     "musicModels": "音樂模型",
-    "getPick": null,
-    "pickDownloading": null,
-    "pickSummary": null,
-    "pickSummaryNoSize": null,
-    "pickFits": null,
-    "pickTight": null
+    "getPick": "取得 {name}",
+    "pickDownloading": "正在下載 {name}：在對話模型中查看",
+    "pickSummary": "最適合這台電腦的對話模型。下載約 {size}。{fit}",
+    "pickSummaryNoSize": "最適合這台電腦的對話模型。{fit}",
+    "pickFits": "這台電腦可以執行。",
+    "pickTight": "可以在這台電腦上執行，但剩餘記憶體不多。"
+  },
+  "firstModel": {
+    "badge": "推薦從這裡開始",
+    "quickBadge": "快速試用",
+    "quickSummary": "小模型，很快就能使用。下載約 {size}。",
+    "suitsSummary": "在這台電腦上運作良好的對話模型。下載約 {size}。",
+    "fitPartly": "有一部分留在一般記憶體，不在顯示卡上，所以回覆較慢。",
+    "tryAgain": "重試：{name}",
+    "failed": "下載失敗。{reason}",
+    "subtitleNoMusic": "要使用對話、影像、影片或語音，請先在對應區域的模型頁面下載模型。"
   }
 }

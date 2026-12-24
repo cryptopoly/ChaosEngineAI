@@ -26,10 +26,10 @@ describe("downloading a size that will not run here (SC-13)", () => {
 
   it.each([[fit("wont-fit"), true], [fit("unknown"), false]] as const)("asks first, with the reason and the size", async (verdict, answer) => {
     const download = vi.fn();
-    const done = downloadIfWanted({ name: "GLM Q4", size: "19 GB", fit: verdict }, t, download);
+    const done = downloadIfWanted({ name: "GLM Q4", size: "19 GB", fit: verdict, freeBytes: 12_300_000_000 }, t, download);
     expect(asked?.title).toContain("GLM Q4");
     expect(asked?.message).toContain("Weights 38 GB");
-    expect(asked?.message).toContain("19 GB");
+    expect(asked?.message).toContain("The download takes 19 GB of disk space; 12.3 GB is free.");
     expect(download).not.toHaveBeenCalled();
     answerConfirm(asked!.id, answer);
     await done;

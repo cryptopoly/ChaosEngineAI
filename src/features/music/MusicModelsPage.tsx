@@ -19,6 +19,7 @@ import {
   ModelMemoryCell,
   ModelsPage,
   confirmAndDelete,
+  confirmAndDeleteDownload,
   fitLabel,
   fitSortRank,
   resolveModelStatus,
@@ -276,10 +277,13 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
     ) : (
       <ModelDownloadControls
         status={status}
+        name={entry.name}
         canDownload={!rowUnavailable}
         onDownload={() => void music.startDownload(entry.downloadKey)}
         onPause={() => void music.pauseDownload(download?.repo ?? entry.downloadKey)}
-        onCancel={() => void music.deleteDownload(entry.deleteTarget)}
+        onCancel={() => {
+          void confirmAndDeleteDownload(entry.name, download?.downloadedGb, () => void music.deleteDownload(entry.deleteTarget, true));
+        }}
         onDeleteModel={() => {
           void confirmAndDelete(entry, (repo) => void music.deleteDownload(repo));
         }}

@@ -81,6 +81,10 @@
       "title": "État du backend",
       "ready": null,
       "missing": null
+    },
+    "download": {
+      "finished": "Téléchargement terminé",
+      "failed": "Échec du téléchargement"
     }
   },
   "recommendation": {
@@ -109,11 +113,21 @@
     "videoModels": "Modèles vidéo",
     "voiceModels": "Modèles vocaux",
     "musicModels": "Modèles de musique et d’audio",
-    "getPick": null,
-    "pickDownloading": null,
-    "pickSummary": null,
-    "pickSummaryNoSize": null,
-    "pickFits": null,
-    "pickTight": null
+    "getPick": "Obtenir {name}",
+    "pickDownloading": "Téléchargement de {name} : à voir dans Modèles de chat",
+    "pickSummary": "Le modèle de chat le mieux classé pour cet ordinateur. Environ {size} à télécharger. {fit}",
+    "pickSummaryNoSize": "Le modèle de chat le mieux classé pour cet ordinateur. {fit}",
+    "pickFits": "Il tient sur cet ordinateur.",
+    "pickTight": "Fonctionne sur cet ordinateur, avec peu de mémoire libre."
+  },
+  "firstModel": {
+    "badge": "Recommandé pour commencer",
+    "quickBadge": "Pour un essai rapide",
+    "quickSummary": "Un petit modèle vite prêt. Environ {size} à télécharger.",
+    "suitsSummary": "Un modèle de chat qui fonctionne bien sur cet ordinateur. Environ {size} à télécharger.",
+    "fitPartly": "Une partie reste dans la mémoire ordinaire, hors de la carte graphique : les réponses sont donc plus lentes.",
+    "tryAgain": "Réessayer : {name}",
+    "failed": "Le téléchargement a échoué. {reason}",
+    "subtitleNoMusic": "Pour utiliser Chat, Images, Vidéo ou Voix, téléchargez d’abord un modèle depuis la page Modèles de cette section."
   }
 }

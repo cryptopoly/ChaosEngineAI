@@ -118,6 +118,7 @@ export function SettingsView({ ctx }: { ctx: AppTabContext }) {
     backendOnline={backendOnline}
     onRestartServer={() => void handleRestartServer()}
     busyAction={busyAction}
+    onOpenExternalUrl={(url) => void ctx.handleOpenExternalUrl(url)}
   />;
 }
 

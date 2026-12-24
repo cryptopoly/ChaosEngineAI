@@ -175,6 +175,7 @@ class ChaosEngineState:
         self.conversion_job: dict[str, Any] | None = None
         self._loading_state: dict[str, Any] | None = None
         self._downloads: dict[str, dict[str, Any]] = {}
+        self._paused_downloads_read = False  # those of an earlier run, see ``downloads.download_status``
         self._download_cancel: dict[str, bool] = {}
         # Cancellation flags for in-flight chat generations, keyed by session id.
         # Set to True via request_cancel_chat(); the streaming loop in
@@ -1078,11 +1079,11 @@ class ChaosEngineState:
     def cancel_download(self, repo: str) -> dict[str, Any]:
         return _downloads.cancel_download(self, repo)
 
-    def delete_download(self, repo: str) -> dict[str, Any]:
-        return _downloads.delete_download(self, repo)
+    def delete_download(self, repo: str, path: str | None = None, *, keep_complete: bool = False) -> dict[str, Any]:
+        return _downloads.delete_download(self, repo, path, keep_complete=keep_complete)
 
-    def delete_model_file(self, repo: str, model_file: str) -> dict[str, Any]:
-        return _downloads.delete_model_file(self, repo, model_file)
+    def delete_model_file(self, repo: str, model_file: str, *, keep_complete: bool = False) -> dict[str, Any]:
+        return _downloads.delete_model_file(self, repo, model_file, keep_complete=keep_complete)
 
     def server_status(self) -> dict[str, Any]:
         return _payloads.server_status(self)

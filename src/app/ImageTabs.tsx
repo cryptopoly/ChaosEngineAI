@@ -43,7 +43,7 @@ export function ImageModelsView({ ctx }: { ctx: AppTabContext }) {
       onOpenImageStudio={imgState.openImageStudio}
       onImageDownload={(repo, modelId) => void imgState.handleImageDownload(repo, modelId)}
       onCancelImageDownload={(repo) => void imgState.handleCancelImageDownload(repo)}
-      onDeleteImageDownload={(repo, modelId) => void imgState.handleDeleteImageDownload(repo, modelId)}
+      onDeleteImageDownload={(...what) => void imgState.handleDeleteImageDownload(...what)}
       onOpenExternalUrl={(url) => void handleOpenExternalUrl(url)}
       onRevealPath={(path) => void handleRevealPath(path)}
       onTerritoryGateChanged={() => void imgState.refreshImageData()}
@@ -149,7 +149,7 @@ export function ImageStudioView({ ctx }: { ctx: AppTabContext }) {
       onImageDownload={(repo, modelId) => void imgState.handleImageDownload(repo, modelId)}
       mfluxInstall={imgState.mfluxInstall}
       onCancelImageDownload={(repo) => void imgState.handleCancelImageDownload(repo)}
-      onDeleteImageDownload={(repo, modelId) => void imgState.handleDeleteImageDownload(repo, modelId)}
+      onDeleteImageDownload={(...what) => void imgState.handleDeleteImageDownload(...what)}
       onOpenExternalUrl={(url) => void handleOpenExternalUrl(url)}
       onRestartServer={() => void confirmRestart().then((yes) => { if (yes) void handleRestartServer(); })}
       onUseSameImageSettings={imgState.handleUseSameImageSettings}

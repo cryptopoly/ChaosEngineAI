@@ -9,7 +9,8 @@
     "sizeTotalGb": "{size} GB total",
     "sizeDownloadedGb": "{size} GB downloaded",
     "speed": "{speed} MB/s",
-    "speedLeft": "{speed} MB/s, about {time} left"
+    "speedLeft": "{speed} MB/s, about {time} left",
+    "retrying": "Connection lost, trying again"
   },
   "myModels": {
     "empty": "No models found. Add directories in Settings to scan for local models.",
@@ -48,7 +49,6 @@
       "downloadedDetail": "{size} downloaded."
     },
     "action": {
-      "deleteModel": "Delete model",
       "unstarModel": "Remove from favourites",
       "starModel": "Mark as favourite"
     }
@@ -282,7 +282,8 @@
         "retry": "Retry",
         "trackedOnly": "Tracked only"
       },
-      "trackedOnly": "Tracked only — not yet launchable"
+      "trackedOnly": "Tracked only — not yet launchable",
+      "forModel": "{action}: {name}"
     },
     "availability": {
       "all": "All",
@@ -303,7 +304,8 @@
       "confirmSharedMore": "and {count} more",
       "confirmTarget": "This removes {target} from disk. It cannot be undone.",
       "confirmTitle": "Delete the files of \"{name}\"?",
-      "confirmDialogTitle": "Delete model files"
+      "confirmDialogTitle": "Delete model files",
+      "confirmDownload": "Delete the unfinished download of \"{name}\"?\n\n{size} GB of it is on disk. After this, a new download starts from the beginning."
     },
     "detail": {
       "engine": "Engine",
@@ -544,8 +546,10 @@
       "unfit": {
         "title": "Download {name} anyway?",
         "body": "{reason}\n\nThe download takes {size} of disk space.",
-        "confirm": "Download anyway"
-      }
+        "confirm": "Download anyway",
+        "bodyFree": "{reason}\n\nThe download takes {size} of disk space; {free} is free."
+      },
+      "noneFits": "{count, plural, one {# repository} other {# repositories}} read so far, none of them a language model with every word of this search."
     }
   },
   "hubStats": {

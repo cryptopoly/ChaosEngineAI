@@ -227,3 +227,7 @@
   margin: 3px 0 0;
   accent-color: var(--accent);
 }
+
+.settings-layout .settings-help-links {
+  gap: 6px 18px;
+}

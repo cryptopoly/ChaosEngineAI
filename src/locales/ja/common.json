@@ -988,6 +988,9 @@
       "pathLabel": "フォルダーのパス",
       "customName": null
     },
+    "defaultFolders": {
+      "notThereYet": "まだありません"
+    },
     "providers": {
       "title": "リモートプロバイダー",
       "subtitle": "ローカルモデルが読み込まれていないときに、OpenAI 形式に対応したクラウド API を使用します。キーはデータフォルダーではなく、このコンピューターのユーザープロファイル(secrets.json)に保存されます。",
@@ -1104,8 +1107,16 @@
     "directoryPickerFailed": "ディレクトリ選択ダイアログを開けませんでした。",
     "saveFailed": "設定の保存に失敗しました。",
     "about": {
-      "title": null,
+      "title": "このアプリについて",
       "version": null
+    },
+    "help": {
+      "title": "ヘルプ",
+      "subtitle": "これらのページはブラウザーで開きます。ガイドは英語です。",
+      "guide": "ガイド",
+      "whatIsNew": "新機能",
+      "report": "問題を報告",
+      "remove": "ChaosEngineAI とそのファイルを削除する方法"
     },
     "saveNote": {
       "saving": null,

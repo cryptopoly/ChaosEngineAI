@@ -316,7 +316,10 @@
   flex-shrink: 0;
 }
 
+/* The page's frame holds what is placed absolutely in it, or a hidden word far down a long list makes the window itself
+   scroll, and the menu button goes out of sight with it. */
 .workspace-content-frame {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;

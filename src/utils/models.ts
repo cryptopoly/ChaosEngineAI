@@ -53,10 +53,12 @@ function discoverSearchPhrases(query: string): string[] {
 }
 
 /** Whether normalised text (``normalizeDiscoverSearchText``) holds every
- * typed word of the query as whole words. */
+ * typed word of the query as whole words; the last one may be the beginning
+ * of a word, since it is still being typed. */
 export function discoverTextMatches(normalizedText: string, query: string): boolean {
   const padded = ` ${normalizedText} `;
-  return discoverSearchPhrases(query).every((phrase) => padded.includes(` ${phrase} `));
+  const phrases = discoverSearchPhrases(query);
+  return phrases.every((phrase, index) => padded.includes(index === phrases.length - 1 ? ` ${phrase}` : ` ${phrase} `));
 }
 
 export function modelFamilyDiscoverHaystack(family: ModelFamily): string {

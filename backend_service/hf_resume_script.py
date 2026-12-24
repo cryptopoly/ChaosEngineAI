@@ -9,10 +9,18 @@ the remainder with an HTTP range request, checking the finished file against its
 It runs as a string because the subprocess starts with ``python -c`` and cannot import this package. If the
 library moves the private function or changes its parameters, the wrapper is simply not installed and downloads
 behave as before.
+
+A lost connection (MS-08): the library deletes the file of a fresh download that fails, so its bytes are given a name
+the next try finds, and a process that ends because of the connection says so with its exit code, so the caller can
+tell a try worth repeating from a refusal (gated, not found, disk full). When the Hub refuses or does not answer the
+first question, the library takes a folder that is there for the whole model, also when it holds one file of it: the
+process ends there instead.
 """
 
+CONNECTION_LOST_EXIT = 75  # EX_TEMPFAIL: "try again later"
+
 HF_RESUME_PATCH = '''
-import glob, hashlib, inspect, os
+import glob, hashlib, inspect, os, sys
 _RESUME_PARAMS = ("incomplete_path", "destination_path", "url_to_download", "headers", "expected_size", "filename",
                   "force_download", "etag", "xet_file_data", "tqdm_class")
 try:
@@ -59,6 +67,56 @@ def _resumable(incomplete_path, destination_path, url_to_download, headers, expe
             os.unlink(incomplete_path)
             raise OSError("Resumed download of " + filename + " failed its checksum; it will restart from zero.")
     _fd._chmod_and_move(incomplete_path, destination_path)
+_get = getattr(_fd, "http_get", None)
+def _keep_partial(url, temp_file, **kwargs):
+    try:
+        return _get(url, temp_file, **kwargs)
+    except Exception as exc:
+        if getattr(exc, "errno", None) != 28 and temp_file.tell() > _SAFETY:
+            name = str(temp_file.name)
+            for keep in (os.replace, os.link):  # Windows renames no open file, but links it
+                try:
+                    keep(name, name[: -len(".incomplete")] + "k.incomplete")
+                    break
+                except OSError:
+                    pass
+        raise
 if _orig_dl is not None:
     _fd._download_to_tmp_and_move = _resumable
+    _fd.http_get = _keep_partial
+def _connection_lost(exc):
+    chain = []
+    while exc is not None and exc not in chain:
+        chain.append(exc)
+        exc = exc.__cause__ or exc.__context__
+    if any(getattr(e, "errno", None) == 28 or "CERTIFICATE_VERIFY_FAILED" in str(e) for e in chain):
+        return False
+    for e in chain:
+        status = getattr(getattr(e, "response", None), "status_code", None)
+        if status is not None:
+            return status >= 500 or status in (408, 429)
+        names = {c.__name__ for c in type(e).__mro__}
+        if names & {"TransportError", "ConnectionError", "Timeout", "gaierror"} or str(e).startswith("Consistency check failed"):
+            return True
+    return False
+def _end(kind, exc, trace):
+    sys.__excepthook__(kind, exc, trace)
+    if _connection_lost(exc):
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(75)
+sys.excepthook = _end
+try:
+    from huggingface_hub import HfApi as _Api
+    _repo_info = _Api.repo_info
+except (ImportError, AttributeError):
+    _Api = None
+def _asked(self, *args, **kwargs):
+    try:
+        return _repo_info(self, *args, **kwargs)
+    except Exception as exc:
+        _end(type(exc), exc, exc.__traceback__)
+        sys.exit(1)
+if _Api is not None:
+    _Api.repo_info = _asked
 '''

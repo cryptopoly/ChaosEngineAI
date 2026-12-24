@@ -55,7 +55,8 @@ def _install_patch(payload: bytes, make_orig=_orig_1x):
     fd._chmod_and_move = chmod_and_move
     hub = types.ModuleType("huggingface_hub")
     hub.file_download = fd
-    with mock.patch.dict(sys.modules, {"huggingface_hub": hub, "huggingface_hub.file_download": fd}):
+    with mock.patch.dict(sys.modules, {"huggingface_hub": hub, "huggingface_hub.file_download": fd}), \
+         mock.patch.object(sys, "excepthook"):
         exec(HF_RESUME_PATCH, {})
     return fd, calls
 

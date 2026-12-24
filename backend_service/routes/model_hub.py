@@ -10,7 +10,7 @@ from typing import Any
 
 from fastapi import APIRouter, Query
 
-from backend_service.helpers import hub_search, hub_selection
+from backend_service.helpers import download_space, hub_search, hub_selection
 from backend_service.helpers.hub_api import HUB_URL, HubError, hub_get
 
 router = APIRouter()
@@ -44,7 +44,7 @@ def search_hub(
     try:
         found = hub_search.search(query.strip(), sort, cursor)
     except HubError as exc:
-        return {"query": query, "results": [], "nextCursor": None, "exact": False, "error": _error(exc)}
+        return {"query": query, "results": [], "nextCursor": None, "exact": False, "leftOut": 0, "error": _error(exc)}
     for row in found["results"]:
         row["availableLocally"] = _on_disk(row["repo"])
     return {"query": query, **found, "error": None}
@@ -106,7 +106,7 @@ def hub_repo(repo: str = Query(min_length=3, max_length=200)) -> dict[str, Any]:
         whole = {
             "bytes": total,
             "downloaded": info["format"] != "GGUF" and any(name.endswith(".safetensors") for name in present),
-            "fit": whole_repo_fit(repo, info["format"], total, info, hardware),
+            "fit": whole_repo_fit(repo, info["format"], total, info, hardware, [entry["path"] for entry in files]),
         }
     return {
         "repo": repo,
@@ -115,6 +115,7 @@ def hub_repo(repo: str = Query(min_length=3, max_length=200)) -> dict[str, Any]:
         "whole": whole,
         "best": best_quant(quants, fits),
         "picked": note["file"] if note else None,
+        "freeBytes": download_space.free_space(repo)[0],
         "files": files,
         "error": None,
     }

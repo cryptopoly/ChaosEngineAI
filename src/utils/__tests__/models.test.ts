@@ -246,6 +246,12 @@ describe("discoverTextMatches", () => {
     expect(discoverTextMatches(text("Qwen3.8 27B GGUF Q4_K_M"), "qwen 27b q4")).toBe(true);
   });
 
+  it("takes the last word as the beginning of one, since it is still being typed", () => {
+    expect(discoverTextMatches(text("Tiny Crow 1B GGUF"), "tiny-cro")).toBe(true);
+    expect(discoverTextMatches(text("Tiny Crow 1B GGUF"), "cro tiny")).toBe(false);
+    expect(discoverTextMatches(text("Tiny Crow 1B GGUF"), "row")).toBe(false);
+  });
+
   it("matches everything when nothing is typed", () => {
     expect(discoverTextMatches(text("Qwen4 35B"), "  ")).toBe(true);
   });

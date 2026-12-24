@@ -70,8 +70,10 @@ def phrases(query: str) -> list[str]:
 
 
 def matches(text: str, query: str) -> bool:
+    """Whether the text holds every typed word. The last one may be the beginning of a word: it is still being typed."""
     padded = f" {_normalize_hub_search_text(text)} "
-    return all(f" {phrase} " in padded for phrase in phrases(query))
+    *whole, last = phrases(query) or [""]
+    return all(f" {phrase} " in padded for phrase in whole) and f" {last}" in padded
 
 
 def _as_list(value: Any) -> list[str]:
@@ -128,6 +130,8 @@ def shape_result(model: dict[str, Any]) -> dict[str, Any] | None:
         (tag.split(":", 1)[1] for tag in tags if tag.startswith("license:")), None,
     )
     owner, name = repo.split("/", 1)
+    config = model.get("config") if isinstance(model.get("config"), dict) else {}
+    quantized = config.get("quantization_config") if isinstance(config.get("quantization_config"), dict) else {}
     total = gguf.get("total")
     context = gguf.get("context_length")
     return {
@@ -147,6 +151,9 @@ def shape_result(model: dict[str, Any]) -> dict[str, Any] | None:
         "baseModel": base,
         "license": str(license_value) if license_value else None,
         "architecture": gguf.get("architecture") or None,
+        # Only in the record of one repo: what its config.json says of the model and of how its weights are stored.
+        "modelType": str(config.get("model_type") or "") or None,
+        "quantMethod": str(quantized.get("quant_method") or quantized.get("quant_algo") or "") or None,
         "contextLength": int(context) if isinstance(context, int) and context > 0 else None,
         # The Hub reads one file of a repo, which may be a drafter or adapter: a tiny count says nothing.
         "paramsB": round(total / 1e9, 1) if isinstance(total, (int, float)) and total >= 1e8 else None,
@@ -191,13 +198,15 @@ def repo_info(repo: str) -> dict[str, Any]:
 
 
 def _name_tier(row: dict[str, Any], query: str) -> int:
+    """0: the name begins with what was typed; 1: the name or owner holds it; 2: only a tag or the base model does."""
     wanted = " ".join(phrases(query))
     name = _normalize_hub_search_text(row["name"])
-    return 0 if f"{name} ".startswith(f"{wanted} ") else 1
+    return 0 if f"{name} ".startswith(f"{wanted} ") else 1 if matches(row["repo"], query) else 2
 
 
 def search(query: str, sort: str = "best", cursor: str | None = None) -> dict[str, Any]:
-    """``{results, nextCursor, exact}``. A pasted repo id or link returns just that repo (``exact``)."""
+    """``{results, nextCursor, exact, leftOut}``. A pasted repo id or link returns just that repo (``exact``).
+    ``leftOut`` counts what the Hub answered and ``results`` leaves out: no language model, or a word is missing."""
     sort = sort if sort in SEARCH_SORTS else "best"
     text = str(query or "").strip()
     repo = repo_id_from_query(text)
@@ -208,7 +217,7 @@ def search(query: str, sort: str = "best", cursor: str | None = None) -> dict[st
             if exc.kind != "not_found":
                 raise
         else:
-            return {"results": [row] if row else [], "nextCursor": None, "exact": True}
+            return {"results": [row] if row else [], "nextCursor": None, "exact": True, "leftOut": 0}
         text = repo.replace("/", " ")
     records, next_cursor = _list_page(text, sort, cursor)
     kept = _filtered(records, text)
@@ -219,7 +228,7 @@ def search(query: str, sort: str = "best", cursor: str | None = None) -> dict[st
         kept = _filtered(records, text)
     if sort == "best":
         kept.sort(key=lambda row: _name_tier(row, text))
-    return {"results": kept, "nextCursor": next_cursor, "exact": False}
+    return {"results": kept, "nextCursor": next_cursor, "exact": False, "leftOut": len(records) - len(kept)}
 
 
 def _filtered(records: list[dict[str, Any]], query: str) -> list[dict[str, Any]]:

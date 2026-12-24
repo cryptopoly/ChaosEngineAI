@@ -699,8 +699,11 @@
     "noModelLoaded": "채팅하려면 먼저 모델을 로드해야 합니다. 라이브러리에서 모델을 선택해 메모리에 로드하세요.",
     "getStartedAriaLabel": "채팅 시작하기",
     "loadModelAriaLabel": "채팅할 모델 로드",
-    "noModelTitle": null,
-    "chooseModel": null
+    "noModelTitle": "채팅을 시작할 모델을 선택하세요",
+    "chooseModel": "모델 선택"
+  },
+  "firstModel": {
+    "body": "채팅하려면 먼저 모델을 다운로드하세요. 아래 모델 중 하나나 채팅 > 모델의 다른 모델을 고르면 됩니다."
   },
   "codeBlock": {
     "copied": "복사됨",

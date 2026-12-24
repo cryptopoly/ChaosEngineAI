@@ -334,10 +334,10 @@ export function useMusicRuntime(
   );
 
   const deleteDownload = useCallback(
-    async (repo: string) => {
+    async (repo: string, downloadOnly = false) => {
       setError(null);
       try {
-        await deleteMusicDownload(repo);
+        await deleteMusicDownload(repo, downloadOnly);
         setDownloads((previous) => {
           const next = { ...previous };
           delete next[repo];

@@ -273,6 +273,10 @@
   font-size: 0.9rem;
 }
 
+.model-select-empty p {
+  margin: 0 0 12px;
+}
+
 .model-selected-card {
   display: flex;
   justify-content: space-between;

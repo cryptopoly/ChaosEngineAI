@@ -144,10 +144,11 @@ export function useModels(
     }
   }
 
-  async function handleDeleteModelDownload(repo: string) {
+  /** ``path`` names the copy that goes; without it the backend takes the folder the download writes to. */
+  async function handleDeleteModelDownload(repo: string, path?: string) {
     setError(null);
     try {
-      await deleteModelDownload(repo);
+      await deleteModelDownload(repo, path);
       const statuses = await getDownloadStatus();
       setActiveDownloads(buildDownloadStatusMap(statuses));
       await refreshWorkspace(activeChatId || undefined);

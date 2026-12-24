@@ -19,7 +19,8 @@ import { sttLanguageMode, sttLanguageModeText } from "../voiceLanguages";
 import { VoiceErrorLine } from "./VoiceErrorLine";
 import { gpuDefaultPending, licenceLabel, licenceUrl, recommendedSttModel, sttDeleteConfirmText, sttFitText, sttGuideText } from "./voiceModelsLogic";
 import { appConfirmAction } from "../../../utils/appConfirm";
-import { knownDownloadTotalGb } from "../../../utils/downloads";
+import { guardClicks } from "../../../utils/clickGuard";
+import { downloadProgressLabel, knownDownloadTotalGb } from "../../../utils/downloads";
 
 type TF = (key: string, options?: Record<string, unknown>) => string;
 
@@ -95,7 +96,7 @@ export function SttDownloadProgress({ name, status, sizeGb, onCancel }: { name: 
     <div className="voice-model-card__progress">
       <div className="progress-meta">
         <span aria-live="polite">
-          {t("voice.models.sttDownloading", {
+          {status.retrying ? downloadProgressLabel(status) : t("voice.models.sttDownloading", {
             defaultValue: "{percent}% · {done} of {total} GB",
             percent,
             done: (status.downloadedGb ?? 0).toFixed(2),
@@ -181,7 +182,14 @@ function DownloadOrMenu({
   }
   if (cannotRun) return null;
   return (
-    <button type="button" className="secondary-button" onClick={() => void download.start()}>
+    <button
+      type="button"
+      className="secondary-button"
+      onClick={(event) => {
+        guardClicks(event);
+        void download.start();
+      }}
+    >
       {t("voice.cost.download", { defaultValue: "Download {gb} GB", gb: sizeGb })}
     </button>
   );

@@ -449,7 +449,7 @@ test("Voice Models lists the speech models in the shared table: Kokoro first, Ma
   await row.getByRole("button", { name: "Download 3.08 GB" }).click();
   await expect.poll(() => seen.downloads).toEqual(["qwen3-tts-custom-1.7b"]);
   // The detail has the measured cost.
-  await row.getByRole("button", { name: /Qwen3-TTS 1.7B CustomVoice/ }).click();
+  await row.locator(".models-card__toggle").click();
   await expect(row).toContainText("3.5 GB in memory, about 2.5 s per 10 s of speech");
   // Delete asks first, naming the model and its size.
   const installed = page.locator('[data-model-id="qwen3-tts-custom-0.6b"]');

@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useDialogFocus } from "../hooks/useDialogFocus";
 import { backdropDismiss } from "../utils/backdropDismiss";
 import { CapabilityStrip } from "../components/CapabilityStrip";
+import { confirmAndDeleteDownload } from "../components/models/deleteConfirm";
+import { guardClicks } from "../utils/clickGuard";
 import { downloadProgressLabel, findLibraryItemForVariant, localizeUpdatedLabel, number, sizeLabel } from "../utils";
 import type { AppTabContext } from "./context";
 
@@ -57,6 +59,8 @@ export function FamilyDetailModal({ ctx }: { ctx: AppTabContext }) {
               const isDownloadPaused = downloadState?.state === "cancelled";
               const isDownloadFailed = downloadState?.state === "failed";
               const isDownloadComplete = downloadState?.state === "completed";
+              const deleteDownload = () =>
+                void confirmAndDeleteDownload(variant.name, downloadState?.downloadedGb, () => void handleDeleteModelDownload(variant.repo));
               return (
                 <div key={variant.id} className={`detail-variant${variant.availableLocally || isDownloadComplete ? " downloaded" : ""}`}>
                   <div className="detail-variant-info">
@@ -84,24 +88,24 @@ export function FamilyDetailModal({ ctx }: { ctx: AppTabContext }) {
                       <>
                         <span className="badge accent">{downloadProgressLabel(downloadState)}</span>
                         <button className="secondary-button" type="button" onClick={() => void handleCancelModelDownload(variant.repo)}>{tCommon("discoverModal.pause", { defaultValue: "Pause" })}</button>
-                        <button className="secondary-button danger-button" type="button" onClick={() => void handleDeleteModelDownload(variant.repo)}>{tCommon("actions.cancel", { defaultValue: "Cancel" })}</button>
+                        <button className="secondary-button danger-button" type="button" onClick={deleteDownload}>{tCommon("actions.cancel", { defaultValue: "Cancel" })}</button>
                       </>
                     ) : isDownloadPaused ? (
                       <>
                         <span className="badge warning">{downloadProgressLabel(downloadState)}</span>
-                        <button className="secondary-button" type="button" onClick={() => void handleDownloadModel(variant.repo)}>{tCommon("discoverModal.resume", { defaultValue: "Resume" })}</button>
-                        <button className="secondary-button danger-button" type="button" onClick={() => void handleDeleteModelDownload(variant.repo)}>{tCommon("actions.delete", { defaultValue: "Delete" })}</button>
+                        <button className="secondary-button" type="button" onClick={(event) => { guardClicks(event); void handleDownloadModel(variant.repo); }}>{tCommon("discoverModal.resume", { defaultValue: "Resume" })}</button>
+                        <button className="secondary-button danger-button" type="button" onClick={deleteDownload}>{tCommon("actions.delete", { defaultValue: "Delete" })}</button>
                       </>
                     ) : isDownloadFailed ? (
                       <>
                         <span className="badge warning">{tCommon("discoverModal.downloadFailed", { defaultValue: "Download failed" })}</span>
-                        <button className="secondary-button" type="button" onClick={() => void handleDownloadModel(variant.repo)}>{tCommon("actions.retry", { defaultValue: "Retry" })}</button>
-                        <button className="secondary-button danger-button" type="button" onClick={() => void handleDeleteModelDownload(variant.repo)}>{tCommon("actions.delete", { defaultValue: "Delete" })}</button>
+                        <button className="secondary-button" type="button" onClick={(event) => { guardClicks(event); void handleDownloadModel(variant.repo); }}>{tCommon("actions.retry", { defaultValue: "Retry" })}</button>
+                        <button className="secondary-button danger-button" type="button" onClick={deleteDownload}>{tCommon("actions.delete", { defaultValue: "Delete" })}</button>
                       </>
                     ) : isDownloadComplete ? (
                       <span className="badge success">{tCommon("discoverModal.downloadComplete", { defaultValue: "Download complete" })}</span>
                     ) : (
-                      <button className="secondary-button" type="button" onClick={() => void handleDownloadModel(variant.repo)}>{tCommon("actions.download", { defaultValue: "Download" })}</button>
+                      <button className="secondary-button" type="button" onClick={(event) => { guardClicks(event); void handleDownloadModel(variant.repo); }}>{tCommon("actions.download", { defaultValue: "Download" })}</button>
                     )}
                     <a
                       className="text-link"

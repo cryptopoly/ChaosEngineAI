@@ -699,8 +699,11 @@
     "noModelLoaded": "需要先加载模型才能聊天。请从模型库中选择一个，将其载入内存。",
     "getStartedAriaLabel": "开始使用对话",
     "loadModelAriaLabel": "加载模型以开始对话",
-    "noModelTitle": null,
-    "chooseModel": null
+    "noModelTitle": "选择一个模型开始聊天",
+    "chooseModel": "选择模型"
+  },
+  "firstModel": {
+    "body": "要开始聊天，请先下载一个模型：可以选下面的，也可以在“对话 > 模型”中选别的。"
   },
   "codeBlock": {
     "copied": "已复制",

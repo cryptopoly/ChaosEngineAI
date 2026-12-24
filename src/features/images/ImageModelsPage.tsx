@@ -29,6 +29,7 @@ import {
   ModelMemoryCell,
   ModelsPage,
   confirmAndDelete,
+  confirmAndDeleteDownload,
   fitLabel,
   resolveModelStatus,
   statusSortRank,
@@ -79,7 +80,7 @@ export interface ImageModelsPageProps {
   /** ``modelId`` tells the rows of one repo apart: it decides which engine the download brings (M11). */
   onImageDownload: (repo: string, modelId?: string) => void;
   onCancelImageDownload: (repo: string) => void;
-  onDeleteImageDownload: (repo: string, modelId?: string) => void;
+  onDeleteImageDownload: (repo: string, modelId?: string, downloadOnly?: boolean) => void;
   onOpenExternalUrl: (url: string) => void;
   onRevealPath: (path: string) => void;
   /** Injectable for tests; defaults to the app's own dialog (``confirmDeleteInApp``). */
@@ -380,12 +381,15 @@ export function ImageModelsPage({
     const actions = (
       <ModelDownloadControls
         status={status}
+        name={entry.name}
         trackedOnly={entry.trackedOnly}
         trackedOnlyTitle={trackedOnlyTitle}
         blocked={engineBlockedText(engineGap)}
         onDownload={() => onImageDownload(entry.downloadKey, entry.id)}
         onPause={() => onCancelImageDownload(download?.repo ?? entry.downloadKey)}
-        onCancel={() => onDeleteImageDownload(entry.deleteTarget, entry.id)}
+        onCancel={() => {
+          void confirmAndDeleteDownload(entry.name, download?.downloadedGb, () => onDeleteImageDownload(entry.deleteTarget, entry.id, true), confirmDelete);
+        }}
         onDeleteModel={() => {
           void confirmAndDelete(entry, (repo) => onDeleteImageDownload(repo, entry.id), confirmDelete);
         }}

@@ -19,13 +19,15 @@ import {
   ModelCard,
   ModelDetailList,
   ModelDownloadControls,
+  confirmAndDelete,
+  confirmAndDeleteDownload,
   fitLabel,
   type ModelLaunchAction,
   type ModelRow,
 } from "../../components/models";
 import type { ChatModelEntry } from "../../components/models/adapters/chat";
 import type { HubSearchState } from "../../hooks/useHubSearch";
-import { downloadSizeTooltip, number, sizeLabel } from "../../utils";
+import { downloadSizeTooltip, knownDownloadTotalGb, number, sizeLabel } from "../../utils";
 import { memoryFitBucket } from "./memoryFit";
 import { HubRepoPanel } from "./hub/HubRepoPanel";
 import { DetailTrigger, HubDirectLoad, statCells } from "./hub/HubRow";
@@ -45,12 +47,15 @@ export interface ChatModelRowProps {
   onToggleExpanded: () => void;
   isFavorite: boolean;
   onToggleFavoriteModel?: (ref: string) => void;
+  /** The model Start here recommends to start with, while no chat model is on disk. */
+  startHere?: boolean;
   availableMemoryGb?: number | null;
   fileRevealLabel: string;
   onLinkToSharedFolder: (path: string, repo?: string) => void;
   onDownloadModel: (repo: string, file?: string) => void;
   onCancelModelDownload: (repo: string) => void;
-  onDeleteModelDownload: (repo: string) => void;
+  /** ``path``: the folder of the row, when the repository can lie in several model folders. */
+  onDeleteModelDownload: (repo: string, path?: string) => void;
   onDeleteModel: (item: LibraryItem) => void;
   onPrepareCatalogConversion: (variant: ModelVariant) => void;
   onOpenModelSelector: (action: ChatLaunchAction, preselectedKey?: string) => void;
@@ -132,6 +137,7 @@ export function ChatModelRow(props: ChatModelRowProps) {
     onToggleExpanded,
     isFavorite,
     onToggleFavoriteModel,
+    startHere = false,
     availableMemoryGb,
     fileRevealLabel,
     onLinkToSharedFolder,
@@ -149,14 +155,14 @@ export function ChatModelRow(props: ChatModelRowProps) {
   const hubStatsItems = useHubStatsItems();
   function downloadDetail(download: DownloadStatus): string {
     const size = downloadSizeTooltip(download);
-    if (download.state === "cancelled") {
-      return size
+    const text = !size
+      ? download.state === "cancelled"
+        ? t("myModels.download.paused", { defaultValue: "Download paused." })
+        : t("myModels.download.inProgress", { defaultValue: "Download in progress." })
+      : (download.downloadedGb ?? 0) > 0 && knownDownloadTotalGb(download) !== null
         ? t("myModels.download.downloadedDetail", { defaultValue: "{size} downloaded.", size })
-        : t("myModels.download.paused", { defaultValue: "Download paused." });
-    }
-    return size
-      ? t("myModels.download.downloadedDetail", { defaultValue: "{size} downloaded.", size })
-      : t("myModels.download.inProgress", { defaultValue: "Download in progress." });
+        : size; // "0.1 GB downloaded", "4.0 GB total": a sentence of its own
+    return download.label ? `${download.label} · ${text}` : text;
   }
 
   function fallbackFitBadge(entry: ChatModelEntry) {
@@ -224,8 +230,13 @@ export function ChatModelRow(props: ChatModelRowProps) {
   const showsActiveDownload = Boolean(inTransfer && download && (item || source.kind === "download"));
   const showsDownloadDetail = (status.state === "downloading" || status.state === "paused") && Boolean(download);
   const leadPick = source.variant?.advice?.find((pick) => pick.job === "film-lead" && pick.pick === "best") ?? null;
-  const notices = leadPick || isFavorite || showsActiveDownload || showsDownloadDetail || status.state === "broken" ? (
+  const notices = startHere || leadPick || isFavorite || showsActiveDownload || showsDownloadDetail || status.state === "broken" ? (
     <>
+      {startHere ? (
+        <span className="badge accent models-film-lead" data-start-here="">
+          {t("dashboard:firstModel.badge", { defaultValue: "Recommended to start with" })}
+        </span>
+      ) : null}
       {/* The chat model recommended to lead a film on this computer (catalogue advice); the reason is its tooltip. */}
       {leadPick ? (
         <span className="badge accent models-film-lead" title={leadPick.reason} data-film-lead="">
@@ -347,19 +358,14 @@ export function ChatModelRow(props: ChatModelRowProps) {
     });
   }
   if (item) menu.push({ id: "reveal", icon: "reveal", label: fileRevealLabel, onClick: () => onRevealPath(item.path) });
-  if (status.state === "broken" && canDownload && item) {
-    menu.push({
-      id: "deleteBroken",
-      icon: "delete",
-      label: t("myModels.action.deleteModel", { defaultValue: "Delete model" }),
-      danger: true,
-      onClick: () => onDeleteModel(item),
-    });
-  }
+  // A copy that is not complete goes as its own folder: by repository the complete copy in another model folder could go.
+  const ownFolder = Boolean(item?.broken) && source.sourceKind === "HF cache";
 
   const actions = (
     <ModelDownloadControls
       status={status}
+      name={entry.name}
+      row={transferRepo || entry.id}
       canDownload={canDownload}
       // A paused or failed download goes on with its own files unless another size was picked since; a new one
       // takes the picked size.
@@ -367,7 +373,11 @@ export function ChatModelRow(props: ChatModelRowProps) {
         onDownloadModel(transferRepo, downloadFileFor(status.state, status.state === "available" ? picked : undefined, picked, download?.file))
       }
       onPause={() => onCancelModelDownload(transferRepo)}
-      onCancel={() => onDeleteModelDownload(transferRepo)}
+      onCancel={() =>
+        ownFolder && !download?.hadModel // a new version over a whole one: the download goes, not the folder
+          ? void confirmAndDelete(entry, (folder) => onDeleteModelDownload(transferRepo, folder))
+          : void confirmAndDeleteDownload(entry.name, download?.downloadedGb, () => onDeleteModelDownload(transferRepo))
+      }
       onDeleteModel={item ? () => onDeleteModel(item) : undefined}
       launch={launch}
       overflow={overflow}

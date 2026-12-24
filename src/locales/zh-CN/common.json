@@ -988,6 +988,9 @@
       "pathLabel": "文件夹路径",
       "customName": null
     },
+    "defaultFolders": {
+      "notThereYet": "尚未创建"
+    },
     "providers": {
       "title": "远程提供商",
       "subtitle": "在没有加载本地模型时,使用兼容 OpenAI 格式的云端 API。密钥存放在这台电脑上你的用户配置文件(secrets.json)中,而不是数据文件夹。",
@@ -1104,8 +1107,16 @@
     "directoryPickerFailed": "无法打开目录选择器。",
     "saveFailed": "保存设置失败。",
     "about": {
-      "title": null,
+      "title": "关于",
       "version": null
+    },
+    "help": {
+      "title": "帮助",
+      "subtitle": "这些页面会在浏览器中打开。指南为英文。",
+      "guide": "指南",
+      "whatIsNew": "新增内容",
+      "report": "报告问题",
+      "remove": "如何移除 ChaosEngineAI 及其文件"
     },
     "saveNote": {
       "saving": null,

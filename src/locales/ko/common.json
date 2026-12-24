@@ -988,6 +988,9 @@
       "pathLabel": "폴더 경로",
       "customName": null
     },
+    "defaultFolders": {
+      "notThereYet": "아직 없음"
+    },
     "providers": {
       "title": "원격 공급자",
       "subtitle": "로컬 모델이 로드되지 않았을 때 OpenAI 형식을 사용하는 클라우드 API를 이용합니다. 키는 데이터 폴더가 아니라 이 컴퓨터의 사용자 프로필(secrets.json)에 저장됩니다.",
@@ -1104,8 +1107,16 @@
     "directoryPickerFailed": "디렉터리 선택기를 열 수 없습니다.",
     "saveFailed": "환경설정을 저장하지 못했습니다.",
     "about": {
-      "title": null,
+      "title": "앱 정보",
       "version": null
+    },
+    "help": {
+      "title": "도움말",
+      "subtitle": "이 페이지들은 브라우저에서 열립니다. 안내서는 영어로 되어 있습니다.",
+      "guide": "안내서",
+      "whatIsNew": "새로운 기능",
+      "report": "문제 신고",
+      "remove": "ChaosEngineAI와 파일을 제거하는 방법"
     },
     "saveNote": {
       "saving": null,

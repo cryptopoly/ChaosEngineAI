@@ -988,6 +988,9 @@
       "pathLabel": "Ruta de la carpeta",
       "customName": null
     },
+    "defaultFolders": {
+      "notThereYet": "Aún no existe"
+    },
     "providers": {
       "title": "Proveedores remotos",
       "subtitle": "Usa una API en la nube que hable el formato de OpenAI cuando no haya ningún modelo local cargado. Las claves se guardan en este equipo, en tu perfil de usuario (secrets.json), no en la carpeta de datos.",
@@ -1104,8 +1107,16 @@
     "directoryPickerFailed": "No se pudo abrir el selector de carpetas.",
     "saveFailed": "No se pudo guardar la configuración.",
     "about": {
-      "title": null,
+      "title": "Acerca de",
       "version": null
+    },
+    "help": {
+      "title": "Ayuda",
+      "subtitle": "Estas páginas se abren en el navegador. La guía está en inglés.",
+      "guide": "Guía",
+      "whatIsNew": "Novedades",
+      "report": "Informar de un problema",
+      "remove": "Cómo quitar ChaosEngineAI y sus archivos"
     },
     "saveNote": {
       "saving": null,

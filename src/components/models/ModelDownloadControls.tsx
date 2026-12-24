@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { ModelActionIcon, type ActionIconName } from "../ModelActionIcons";
 import { downloadActionsFor, type DownloadActionKind, type DownloadActionSpec } from "./downloadActions";
 import type { ResolvedModelStatus } from "./modelStatus";
+import { useRowFocus } from "./useRowFocus";
+import { guardClicks } from "../../utils/clickGuard";
 
 /** A launch action of an installed row: Generate (image / video), Chat or
  * Load for server (chat). */
@@ -22,6 +24,10 @@ export interface ModelLaunchAction {
 
 export interface ModelDownloadControlsProps {
   status: ResolvedModelStatus;
+  /** The model's name, for the accessible names of its button and menu: a page has a hundred of each (MS-14). */
+  name: string;
+  /** What stays the same when the table draws the row somewhere else (its repository): the keyboard moves along. */
+  row?: string;
   /** Nothing can run the model yet (FU-061): one disabled button. */
   trackedOnly?: boolean;
   trackedOnlyTitle?: string;
@@ -62,7 +68,11 @@ function MoreIcon() {
 }
 
 function closeMenu(event: MouseEvent<HTMLElement>) {
-  event.currentTarget.closest("details")?.removeAttribute("open");
+  const menu = event.currentTarget.closest("details");
+  if (!menu) return;
+  // A closed menu hides the item that has the keyboard, and the next Tab would start at the top of the page.
+  if (menu.contains(document.activeElement)) menu.querySelector("summary")?.focus({ preventScroll: true });
+  menu.removeAttribute("open");
 }
 
 /** A small menu of secondary actions. Uses <details> so it needs no state, its items are in the page
@@ -100,6 +110,7 @@ export function ModelActionMenu({ actions, label }: { actions: ModelLaunchAction
             title={action.title}
             onClick={(event) => {
               closeMenu(event);
+              guardClicks(event);
               action.onClick();
             }}
           >
@@ -129,6 +140,8 @@ const SHORT_LABELS: Partial<Record<DownloadActionKind, { key: string; defaultLab
  */
 export function ModelDownloadControls({
   status,
+  name,
+  row,
   trackedOnly,
   trackedOnlyTitle,
   blocked,
@@ -144,6 +157,8 @@ export function ModelDownloadControls({
   trailing,
 }: ModelDownloadControlsProps) {
   const { t } = useTranslation("library");
+  const focusRef = useRowFocus(row);
+  const named = (action: string) => t("models.action.forModel", { defaultValue: "{action}: {name}", action, name });
   const actions = downloadActionsFor(status, { trackedOnly, canDeleteModel: Boolean(onDeleteModel), canDownload });
   const installed = status.state === "installed" && !trackedOnly;
   const showLaunch = installed && Boolean(launch);
@@ -186,7 +201,8 @@ export function ModelDownloadControls({
   const downloadBlocked = Boolean(blocked) && buttonAction !== null && ["download", "resume", "retry"].includes(buttonAction.kind);
   const short = buttonAction ? SHORT_LABELS[buttonAction.kind] : undefined;
   return (
-    <div className="media-model-actions model-download-controls">
+    <div ref={focusRef} className="media-model-actions model-download-controls">
+      {/* One button for every state, so the keyboard stays on it while the state changes. */}
       {showLaunch && launch ? (
         <button
           type="button"
@@ -199,26 +215,28 @@ export function ModelDownloadControls({
           <ModelActionIcon name={launch.icon} />
           <span>{launch.shortLabel ?? launch.label}</span>
         </button>
-      ) : null}
-      {buttonAction ? (
+      ) : buttonAction ? (
         <button
           type="button"
           className="secondary-button model-row-action"
           disabled={buttonAction.disabled || downloadBlocked}
-          aria-label={labelFor(buttonAction)}
+          aria-label={named(labelFor(buttonAction))}
           title={
             buttonAction.kind === "trackedOnly"
               ? trackedOnlyTitle ?? labelFor(buttonAction)
               : downloadBlocked ? blocked ?? undefined : labelFor(buttonAction)
           }
           data-action={buttonAction.kind}
-          onClick={handlerFor(buttonAction.kind)}
+          onClick={(event) => {
+            guardClicks(event);
+            handlerFor(buttonAction.kind)?.();
+          }}
         >
           <ModelActionIcon name={buttonAction.icon} />
           <span>{short ? t(short.key, { defaultValue: short.defaultLabel }) : labelFor(buttonAction)}</span>
         </button>
       ) : null}
-      <ModelActionMenu actions={items} />
+      <ModelActionMenu actions={items} label={named(t("models.action.more", { defaultValue: "More actions" }))} />
       {trailing}
     </div>
   );

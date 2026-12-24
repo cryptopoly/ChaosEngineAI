@@ -39,6 +39,8 @@ export interface LaunchModalProps {
   onInstallPackage: (strategyId: string) => void;
   /** The model loaded now (CHAT-11): Load for Chat / Server on it reloads only when the settings differ. */
   loadedModel?: LoadedModel | null;
+  /** Opens Chat Models, from the window that has no model to pick. */
+  onBrowseModels?: () => void;
 }
 
 export function LaunchModal({
@@ -68,6 +70,7 @@ export function LaunchModal({
   onConfirmLaunch,
   onInstallPackage,
   loadedModel = null,
+  onBrowseModels,
 }: LaunchModalProps) {
   const { t } = useTranslation("common");
   if (!pendingLaunch) return null;
@@ -120,6 +123,7 @@ export function LaunchModal({
       onClose={() => onPendingLaunchChange(null)}
       onInstallPackage={onInstallPackage}
       loadedModel={pendingLaunch.action === "thread" ? null : loadedModel}
+      onBrowseModels={onBrowseModels}
     />
   );
 }

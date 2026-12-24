@@ -8,6 +8,8 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { DownloadStatus } from "../../../api";
 import { FitBadge, readFit, type Fit } from "../../../components/models";
+import { useRowFocus } from "../../../components/models/useRowFocus";
+import { guardClicks } from "../../../utils/clickGuard";
 import type { HubModel, HubQuant, HubReadme, HubRepoDetail } from "../../../types";
 import { HubReadmePanel } from "./HubReadme";
 import { downloadIfWanted, unfitReason } from "./downloadGuard";
@@ -204,6 +206,7 @@ export function HubRepoPanel({
 }: HubRepoPanelProps) {
   const { t } = useTranslation("library");
   const [tab, setTab] = useState<HubTab>(defaultTab);
+  const focusRef = useRowFocus(repo); // its Download moves the row up; the keyboard then goes to the row's Pause
   useEffect(() => {
     if (detail === undefined) onLoadDetail(repo, true);
   }, [repo, detail, onLoadDetail]);
@@ -247,13 +250,14 @@ export function HubRepoPanel({
             className={unfit ? "secondary-button" : "primary-button"}
             data-testid="hub-download-quant"
             disabled={downloading || quant.downloaded}
-            onClick={() =>
+            onClick={(event) => {
+              guardClicks(event);
               void downloadIfWanted(
-                { name: `${name} ${quant.label}`, size: gbText(quant.downloadBytes), fit: sameAsPaused ? null : fit },
+                { name: `${name} ${quant.label}`, size: gbText(quant.downloadBytes), fit: sameAsPaused ? null : fit, freeBytes: detail.freeBytes },
                 t,
                 () => onDownload(repo, quant.file),
-              )
-            }
+              );
+            }}
           >
             {quant.downloaded
               ? t("models.hub.quantOnDisk", { defaultValue: "{quant} is on disk", quant: quant.label })
@@ -292,9 +296,10 @@ export function HubRepoPanel({
               type="button"
               className={unfit ? "secondary-button" : "primary-button"}
               disabled={downloading || whole.downloaded}
-              onClick={() =>
-                void downloadIfWanted({ name, size: gbText(whole.bytes), fit: paused ? null : fit }, t, () => onDownload(repo))
-              }
+              onClick={(event) => {
+                guardClicks(event);
+                void downloadIfWanted({ name, size: gbText(whole.bytes), fit: paused ? null : fit, freeBytes: detail.freeBytes }, t, () => onDownload(repo));
+              }}
             >
               {whole.downloaded
                 ? t("models.status.installed", { defaultValue: "Installed" })
@@ -316,7 +321,7 @@ export function HubRepoPanel({
   ];
 
   return (
-    <div className="hub-panel" data-hub-repo={repo}>
+    <div ref={focusRef} className="hub-panel" data-hub-repo={repo}>
       <div className="hub-panel__sizes">
         {sizes}
         {extra}

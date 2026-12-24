@@ -81,6 +81,10 @@
       "title": "バックエンドの準備状況",
       "ready": null,
       "missing": null
+    },
+    "download": {
+      "finished": "ダウンロードが完了しました",
+      "failed": "ダウンロードに失敗しました"
     }
   },
   "recommendation": {
@@ -109,11 +113,21 @@
     "videoModels": "動画モデル",
     "voiceModels": "音声モデル",
     "musicModels": "ミュージックモデル",
-    "getPick": null,
-    "pickDownloading": null,
-    "pickSummary": null,
-    "pickSummaryNoSize": null,
-    "pickFits": null,
-    "pickTight": null
+    "getPick": "{name} を入手",
+    "pickDownloading": "{name} をダウンロード中: チャットモデルで見る",
+    "pickSummary": "このコンピューター向けで最も評価の高いチャットモデルです。ダウンロードは約 {size} です。{fit}",
+    "pickSummaryNoSize": "このコンピューター向けで最も評価の高いチャットモデルです。{fit}",
+    "pickFits": "このコンピューターで動きます。",
+    "pickTight": "このコンピューターで動きますが、メモリの余裕はわずかです。"
+  },
+  "firstModel": {
+    "badge": "最初のおすすめ",
+    "quickBadge": "すぐに試すなら",
+    "quickSummary": "すぐに使える小さなモデルです。ダウンロードは約 {size} です。",
+    "suitsSummary": "このコンピューターで快適に動くチャットモデルです。ダウンロードは約 {size} です。",
+    "fitPartly": "一部はグラフィックカードではなく通常のメモリに残るため、返答は遅くなります。",
+    "tryAgain": "もう一度試す: {name}",
+    "failed": "ダウンロードに失敗しました。{reason}",
+    "subtitleNoMusic": "チャット、画像、動画、音声を使うには、まずそのエリアのモデルページでモデルをダウンロードしてください。"
   }
 }

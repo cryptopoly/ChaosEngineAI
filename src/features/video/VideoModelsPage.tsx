@@ -33,6 +33,7 @@ import {
   ModelMemoryCell,
   ModelsPage,
   confirmAndDelete,
+  confirmAndDeleteDownload,
   fitLabel,
   resolveModelStatus,
   statusSortRank,
@@ -91,7 +92,7 @@ export interface VideoModelsPageProps {
   onOpenVideoStudio: (modelId?: string) => void;
   onVideoDownload: (repo: string, modelId?: string) => void;
   onCancelVideoDownload: (repo: string) => void;
-  onDeleteVideoDownload: (repo: string) => void;
+  onDeleteVideoDownload: (repo: string, downloadOnly?: boolean) => void;
   onOpenExternalUrl: (url: string) => void;
   onRevealPath: (path: string) => void;
   /** Injectable for tests; defaults to the app's own dialog (``confirmDeleteInApp``). */
@@ -430,6 +431,7 @@ export function VideoModelsPage({
     const actions = (
       <ModelDownloadControls
         status={status}
+        name={entry.name}
         trackedOnly={entry.trackedOnly}
         trackedOnlyTitle={trackedOnlyTitle}
         blocked={engineBlockedText(engineGap)}
@@ -439,7 +441,7 @@ export function VideoModelsPage({
         }}
         onDownload={rowActions.download}
         onPause={rowActions.pause}
-        onCancel={rowActions.cancel}
+        onCancel={() => void confirmAndDeleteDownload(entry.name, status.download?.downloadedGb, rowActions.cancel, confirmDelete)}
         onDeleteModel={() => {
           void confirmAndDelete(
             videoDeleteConfirmEntry(entry, rowActions.deleteRepo, repoUsers),

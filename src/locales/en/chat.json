@@ -702,6 +702,9 @@
     "noModelTitle": "Choose a model to start chatting",
     "chooseModel": "Choose a model"
   },
+  "firstModel": {
+    "body": "To chat, first download a model: one of these, or another one under Chat > Models."
+  },
   "codeBlock": {
     "copied": "Copied",
     "copyCode": "Copy code",

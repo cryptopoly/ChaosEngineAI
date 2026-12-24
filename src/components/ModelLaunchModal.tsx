@@ -102,6 +102,8 @@ export interface ModelLaunchModalProps {
   /** The model loaded now, when confirming would load it again (Load for Chat / Server; CHAT-11): its card says
    * Loaded with the name the composer shows, and the button reloads only when the settings differ. */
   loadedModel?: LoadedModel | null;
+  /** Opens Chat Models: offered in the window while there is no chat model to pick. */
+  onBrowseModels?: () => void;
 }
 
 export function ModelLaunchModal({
@@ -136,6 +138,7 @@ export function ModelLaunchModal({
   onInstallPackage,
   pickOnlyNote,
   loadedModel = null,
+  onBrowseModels,
 }: ModelLaunchModalProps) {
   const { t } = useTranslation("common");
   const resolvedTitle = title ?? t("modelLaunchModal.defaultTitle", { defaultValue: "Select model" });
@@ -360,13 +363,20 @@ export function ModelLaunchModal({
                   </button>
                 ))}
                 {filteredOptions.length === 0 ? (
-                  <p className="model-select-empty">
-                    {options.length === 0
-                      ? t("modelLaunchModal.emptyLibrary", {
-                          defaultValue: "No chat models downloaded yet. Download one under Chat > Models, then come back here.",
-                        })
-                      : t("modelLaunchModal.emptyState", { defaultValue: "No models match your search." })}
-                  </p>
+                  <div className="model-select-empty">
+                    <p>
+                      {options.length === 0
+                        ? t("modelLaunchModal.emptyLibrary", {
+                            defaultValue: "No chat models downloaded yet. Download one under Chat > Models, then come back here.",
+                          })
+                        : t("modelLaunchModal.emptyState", { defaultValue: "No models match your search." })}
+                    </p>
+                    {options.length === 0 && onBrowseModels ? (
+                      <button className="primary-button" type="button" onClick={onBrowseModels}>
+                        {t("chat:emptyBanner.browseDiscover", { defaultValue: "Browse models" })}
+                      </button>
+                    ) : null}
+                  </div>
                 ) : null}
               </div>
             </>

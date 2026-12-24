@@ -135,7 +135,7 @@ describe("videoRowActions (R12)", () => {
     actions.pause();
     expect(callbacks.onCancelVideoDownload).toHaveBeenCalledWith("city96/Wan2.1-T2V-14B-gguf");
     actions.cancel();
-    expect(callbacks.onDeleteVideoDownload).toHaveBeenCalledWith("city96/Wan2.1-T2V-14B-gguf");
+    expect(callbacks.onDeleteVideoDownload).toHaveBeenCalledWith("city96/Wan2.1-T2V-14B-gguf", true);
     expect(actions.deleteKind).toBe("gguf");
   });
 

@@ -97,11 +97,12 @@ export async function deleteImageDownloadById(
   repo: string,
   deps: DownloadDeps,
   modelId?: string,
+  downloadOnly?: boolean,
 ): Promise<void> {
   const { setActiveImageDownloads, setError, refreshImageData } = deps;
   setError(null);
   try {
-    await deleteImageDownload(repo, modelId);
+    await deleteImageDownload(repo, modelId, downloadOnly);
     const statuses = await getImageDownloadStatus();
     setActiveImageDownloads(buildDownloadStatusMap(statuses));
     await refreshImageData();

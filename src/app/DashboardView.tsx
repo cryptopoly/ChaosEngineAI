@@ -2,34 +2,25 @@ import i18next from "i18next";
 import { stopIdleModelProcesses, stopModelProcess } from "../api";
 import { modelsPageRequest } from "../constants";
 import { DashboardTab } from "../features/dashboard/DashboardTab";
-import { firstRunPick } from "../features/dashboard/chatPick";
 import type { AppTabContext } from "./context";
+import { firstModelOffers, hasChatModel } from "./firstModels";
 
 export function DashboardView({ ctx }: { ctx: AppTabContext }) {
-  const { workspace, backendOnline, setError, refreshWorkspace, chatLibrary, setActiveTab } = ctx;
+  const { workspace, backendOnline, setError, refreshWorkspace, setActiveTab } = ctx;
   // "Start here" until a usable chat model is on disk (or one is loaded); the library scan must have finished.
-  const hasChatModel =
-    workspace.libraryStatus === "scanning"
-      ? undefined
-      : Boolean(workspace.runtime.loadedModel) ||
-        chatLibrary.some((item) => !item.broken && !item.path.startsWith("download://"));
-  const { activeDownloads, handleDownloadModel } = ctx.models;
-  const pick = hasChatModel === false ? firstRunPick(workspace.featuredModels ?? []) : null;
-  const pickState = pick ? activeDownloads[pick.repo]?.state : undefined;
+  const anyChatModel = hasChatModel(ctx);
+  const music = ctx.musicState.runtime;
+  const musicRuns = !music || [music, music.sound, music.acemusic].some((lane) => lane && !lane.unavailableReason);
   return <DashboardTab
     system={workspace.system}
     recommendation={workspace.recommendation}
     runtime={workspace.runtime}
     activity={workspace.activity}
     backendOnline={backendOnline}
-    hasChatModel={hasChatModel}
+    hasChatModel={anyChatModel}
     onOpenModels={(area) => setActiveTab(modelsPageRequest(area))}
-    firstRunPick={pick}
-    firstRunPickDownloading={pickState === "downloading" || pickState === "completed"}
-    onGetFirstRunPick={(repo) => {
-      void handleDownloadModel(repo);
-      setActiveTab(modelsPageRequest("chat"));
-    }}
+    firstModel={anyChatModel === false ? firstModelOffers(ctx) : null}
+    musicRuns={musicRuns}
     onStopProcess={async (pid) => {
       setError(null);
       try {

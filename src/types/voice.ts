@@ -351,6 +351,8 @@ export interface VoiceModelRow {
     /** The failure as a code, plain sentence and action (``download_blocked``: sign in to Hugging Face; ``download_failed``: retry). */
     errorInfo?: VoiceErrorInfo | null;
     phase?: "weights" | "watermark" | null;
+    /** The connection is lost: the download waits and tries again by itself. */
+    retrying?: boolean;
     /** While downloading: 0..1 and GB on disk against the whole download (model, companions). */
     progress?: number | null;
     downloadedGb?: number | null;

@@ -142,10 +142,12 @@ class ChatNeedTests(unittest.TestCase):
         self.assertEqual(variant_fit(row, "chat", CUDA_24, context_tokens=32768)["basis"], "estimated")
 
     def test_the_24_gb_card_rows_do_not_say_wont_fit_on_a_24_gb_card(self):
-        from backend_service.catalog.text_models import MODEL_FAMILIES
+        from backend_service.catalog.text_models import CATALOG
 
-        rows = [v for family in MODEL_FAMILIES for v in family["variants"] if "24 GB card" in v["name"]]
-        self.assertGreaterEqual(len(rows), 4)
+        ids = {"prism-ml/Ternary-Bonsai-2-27B-gguf", "prism-ml/Ternary-Bonsai-2.5-27B-GGUF", "ggml-org/Qwen3.6-35B-A3B-GGUF",
+               "unsloth/Qwen3.6-35B-A3B-MTP-GGUF", "bartowski/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF"}
+        rows = [v for v in CATALOG if v["id"] in ids]
+        self.assertEqual(len(rows), len(ids))
         for row in rows:
             self.assertNotEqual(variant_fit(row, "chat", CUDA_24)["status"], "wont-fit", row["name"])
 

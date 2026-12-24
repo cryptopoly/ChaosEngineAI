@@ -49,7 +49,7 @@ export function VideoModelsView({ ctx }: { ctx: AppTabContext }) {
       onOpenVideoStudio={videoState.openVideoStudio}
       onVideoDownload={(repo, modelId) => void videoState.handleVideoDownload(repo, modelId)}
       onCancelVideoDownload={(repo) => void videoState.handleCancelVideoDownload(repo)}
-      onDeleteVideoDownload={(repo) => void videoState.handleDeleteVideoDownload(repo)}
+      onDeleteVideoDownload={(...what) => void videoState.handleDeleteVideoDownload(...what)}
       onOpenExternalUrl={(url) => void handleOpenExternalUrl(url)}
       onRevealPath={(path) => void handleRevealPath(path)}
       onTerritoryGateChanged={() => void videoState.refreshVideoData()}

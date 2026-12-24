@@ -988,6 +988,9 @@
       "pathLabel": "Chemin du dossier",
       "customName": null
     },
+    "defaultFolders": {
+      "notThereYet": "Pas encore créé"
+    },
     "providers": {
       "title": "Fournisseurs distants",
       "subtitle": "Utilisez une API cloud compatible avec le format OpenAI lorsqu'aucun modèle local n'est chargé. Les clés sont stockées sur cet ordinateur, dans votre profil utilisateur (secrets.json), et non dans le dossier de données.",
@@ -1104,8 +1107,16 @@
     "directoryPickerFailed": "Impossible d'ouvrir le sélecteur de répertoire.",
     "saveFailed": "Échec de l'enregistrement des réglages.",
     "about": {
-      "title": null,
+      "title": "À propos",
       "version": null
+    },
+    "help": {
+      "title": "Aide",
+      "subtitle": "Ces pages s’ouvrent dans votre navigateur. Le guide est en anglais.",
+      "guide": "Guide",
+      "whatIsNew": "Nouveautés",
+      "report": "Signaler un problème",
+      "remove": "Comment supprimer ChaosEngineAI et ses fichiers"
     },
     "saveNote": {
       "saving": null,

@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { TERMS_POINT_IDS, formatAcceptedDate, termsNeedAcceptance, type TermsSettings } from "./termsLogic";
@@ -27,6 +27,12 @@ export function TermsDialog({ mode, onAgree, onQuit, onClose, busy, error }: Ter
   const dialog = useRef<HTMLDivElement>(null);
   // First run must be answered, so Escape only closes the read-only view. Focus starts on the dialog so the title and points are read first.
   useDialogFocus(dialog, { initialFocus: "container", onEscape: mode === "read" ? onClose : undefined });
+  // At the first start nothing had the focus before: after "I agree" it goes to the page, so the next Tab is the page's
+  // first button and not the first of the whole window.
+  useEffect(() => () => {
+    if (mode !== "accept" || (document.activeElement && document.activeElement !== document.body)) return;
+    document.getElementById("main-content")?.focus({ preventScroll: true });
+  }, [mode]);
   return (
     <div className="modal-overlay terms-overlay">
       <div

@@ -524,12 +524,12 @@ export function useVideoState(
     });
   }
 
-  async function handleDeleteVideoDownload(repo: string) {
+  async function handleDeleteVideoDownload(repo: string, downloadOnly?: boolean) {
     return handleDeleteVideoDownloadAction(repo, {
       setActiveVideoDownloads,
       setError,
       refreshVideoData,
-    });
+    }, downloadOnly);
   }
 
   // ── Runtime handlers ────────────────────────────────────────

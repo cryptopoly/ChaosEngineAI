@@ -446,8 +446,8 @@ export function useImageState(
     return cancelImageDownloadById(repo, { setActiveImageDownloads, setError });
   }
 
-  function handleDeleteImageDownload(repo: string, modelId?: string): Promise<void> {
-    return deleteImageDownloadById(repo, { setActiveImageDownloads, setError, refreshImageData }, modelId);
+  function handleDeleteImageDownload(repo: string, modelId?: string, downloadOnly?: boolean): Promise<void> {
+    return deleteImageDownloadById(repo, { setActiveImageDownloads, setError, refreshImageData }, modelId, downloadOnly);
   }
 
   function applyImageQuality(presetId: ImageQualityPreset) {

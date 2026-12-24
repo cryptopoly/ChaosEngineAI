@@ -55,6 +55,17 @@ class PartialSettingsUpdateTests(unittest.TestCase):
             self.assertEqual(settings["locale"], "de")
             self.assertEqual(again.get("/api/settings/storage").json()["lmstudioDir"], str(shared.resolve()))
 
+    def test_accepting_the_terms_is_not_a_settings_change_in_the_feed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            client, state = self._client(Path(tmp) / "settings.json")
+            feed = lambda: [item["title"] for item in state.activity]
+            before = feed()
+            saved = client.patch("/api/settings", json={"termsAcceptedVersion": 1}).json()["settings"]
+            self.assertEqual(saved["termsAcceptedVersion"], 1)
+            self.assertEqual(feed(), before)
+            client.patch("/api/settings", json={"termsAcceptedVersion": 1, "locale": "de"})
+            self.assertEqual(feed()[0], "Settings updated")
+
     def test_a_small_max_tokens_is_kept_as_it_was_set(self):
         """The slider starts at 256 and the Max speed preset sets 2,048; both came back as 4,096."""
         with tempfile.TemporaryDirectory() as tmp:

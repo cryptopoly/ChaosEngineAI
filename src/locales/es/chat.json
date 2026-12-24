@@ -699,8 +699,11 @@
     "noModelLoaded": "Hay que cargar un modelo antes de poder chatear. Elige uno de tu biblioteca para cargarlo en memoria.",
     "getStartedAriaLabel": "Empezar con el chat",
     "loadModelAriaLabel": "Cargar un modelo para chatear",
-    "noModelTitle": null,
-    "chooseModel": null
+    "noModelTitle": "Elige un modelo para empezar a chatear",
+    "chooseModel": "Elegir un modelo"
+  },
+  "firstModel": {
+    "body": "Para chatear, primero descarga un modelo: uno de estos u otro en Chat > Modelos."
   },
   "codeBlock": {
     "copied": "Copiado",

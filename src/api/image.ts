@@ -102,9 +102,10 @@ export async function cancelImageDownload(repo: string): Promise<DownloadStatus>
   return result.download;
 }
 
-/** ``modelId`` says whose file to delete when a repo holds the file of more than one row; without it all of them go. */
-export async function deleteImageDownload(repo: string, modelId?: string): Promise<DeleteDownloadResult> {
-  const result = await postJson<{ result: DeleteDownloadResult }>("/api/images/download/delete", modelId ? { repo, modelId } : { repo });
+/** ``modelId`` says whose file to delete when a repo holds the file of more than one row; without it all of them go.
+ * ``downloadOnly`` is for Cancel download and Delete download: a model that was here before the download stays. */
+export async function deleteImageDownload(repo: string, modelId?: string, downloadOnly = false): Promise<DeleteDownloadResult> {
+  const result = await postJson<{ result: DeleteDownloadResult }>("/api/images/download/delete", { repo, modelId, downloadOnly });
   return result.result;
 }
 

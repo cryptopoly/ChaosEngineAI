@@ -41,6 +41,7 @@ describe("Settings save at once", () => {
         backendOnline={false}
         onRestartServer={vi.fn()}
         busyAction={null}
+        onOpenExternalUrl={vi.fn()}
       />,
     );
     expect(markup).not.toMatch(/>Save[^<]*</);

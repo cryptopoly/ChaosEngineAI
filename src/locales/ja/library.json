@@ -9,7 +9,8 @@
     "sizeTotalGb": "合計 {size} GB",
     "sizeDownloadedGb": "{size} GB ダウンロード済み",
     "speed": "{speed} MB/s",
-    "speedLeft": "{speed} MB/s、残り約 {time}"
+    "speedLeft": "{speed} MB/s、残り約 {time}",
+    "retrying": "接続が切れました。再試行中"
   },
   "myModels": {
     "empty": "モデルが見つかりません。設定でディレクトリを追加してローカルモデルをスキャンしてください。",
@@ -48,7 +49,6 @@
       "downloadedDetail": "{size} ダウンロード済み。"
     },
     "action": {
-      "deleteModel": "モデルを削除",
       "unstarModel": "お気に入りから削除",
       "starModel": "お気に入りに追加"
     }
@@ -282,7 +282,8 @@
         "retry": "再試行",
         "trackedOnly": "追跡のみ"
       },
-      "trackedOnly": "追跡のみ — まだ起動できません"
+      "trackedOnly": "追跡のみ — まだ起動できません",
+      "forModel": "{action}：{name}"
     },
     "availability": {
       "all": "すべて",
@@ -303,7 +304,8 @@
       "confirmSharedMore": "ほか {count} 件",
       "confirmTarget": "ディスクから {target} を削除します。この操作は元に戻せません。",
       "confirmTitle": "「{name}」のファイルを削除しますか？",
-      "confirmDialogTitle": "モデルファイルを削除"
+      "confirmDialogTitle": "モデルファイルを削除",
+      "confirmDownload": "「{name}」の未完了のダウンロードを削除しますか？\n\nディスクには {size} GB あります。削除すると、次のダウンロードは最初からになります。"
     },
     "detail": {
       "engine": "エンジン",
@@ -544,8 +546,10 @@
       "unfit": {
         "title": "それでも {name} をダウンロードしますか?",
         "body": "{reason}\n\nダウンロードには {size} のディスク容量が必要です。",
-        "confirm": "それでもダウンロード"
-      }
+        "confirm": "それでもダウンロード",
+        "bodyFree": "{reason}\n\nダウンロードには {size} のディスク容量が必要です。空き容量は {free} です。"
+      },
+      "noneFits": "これまでに {count} 件のリポジトリを確認しましたが、検索語をすべて含む言語モデルはありませんでした。"
     }
   },
   "hubStats": {

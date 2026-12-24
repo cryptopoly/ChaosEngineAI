@@ -135,7 +135,7 @@ describe("ChatModelsPage: catalog rows (old Discover tests)", () => {
     });
     const row = rowMarkup(markup, "catalog:Qwen/Qwen3-Coder-Next-FP8");
     expect(row).toContain("Qwen/Qwen3-Coder-Next-FP8 was not found on Hugging Face.");
-    expect(row).toContain('aria-label="Retry download"');
+    expect(row).toContain('aria-label="Retry download: ');
     expect(row).toContain('aria-label="Delete download"');
   });
 
@@ -143,14 +143,14 @@ describe("ChatModelsPage: catalog rows (old Discover tests)", () => {
     const markup = renderCatalogDownload({ repo: "Qwen/Qwen3-Coder-Next-FP8", state: "downloading", progress: 0.42, downloadedGb: 31, totalGb: 74.9, error: null });
     const row = rowMarkup(markup, "catalog:Qwen/Qwen3-Coder-Next-FP8");
     expect(row).toContain("Downloading 42%");
-    expect(row).toContain('aria-label="Pause download"');
+    expect(row).toContain('aria-label="Pause download: ');
     expect(row).not.toContain("models-card__detail");
   });
 
   it("lists available models from the catalog with a Download button", () => {
     const variant = coderVariant();
     const row = rowMarkup(render({ families: [coderFamily(variant)] }), `catalog:${variant.id}`);
-    expect(row).toContain('aria-label="Download model"');
+    expect(row).toContain('aria-label="Download model: ');
     expect(row).toContain('data-status="available"');
   });
 });
@@ -245,7 +245,7 @@ describe("ChatModelsPage: Hugging Face in the same table", () => {
     expect(row).toContain("Q4_K_M");
     expect(row).toContain("18.0 GB");
     expect(row).toContain("fit-badge--fits");
-    expect(row).toContain('aria-label="Download Q4_K_M"');
+    expect(row).toContain('aria-label="Download Q4_K_M: ');
   });
 
   it("moves a repo that is downloading up to the rows on this PC, with its progress", () => {
@@ -268,6 +268,29 @@ describe("ChatModelsPage: Hugging Face in the same table", () => {
     expect(markup).toContain("Hugging Face could not be reached.");
     expect(markup).toContain("Installed and catalogue models are still listed above.");
     expect(markup).toContain(`data-model-id="catalog:${variant.id}"`);
+  });
+
+  it("says that Hugging Face has nothing only when nothing was left out", () => {
+    const none = "Hugging Face has no language model for this search.";
+    expect(render({ searchInput: "zzz", hub: makeHubState({ query: "zzz" }) })).toContain(none);
+    const markup = render({ searchInput: "zzz", hub: makeHubState({ query: "zzz", leftOut: 40, hasMore: true }) });
+    expect(markup).not.toContain(none);
+    expect(markup).toContain("40 repositories read so far, none of them a language model with every word of this search.");
+  });
+
+  it("puts a model that is called what was typed above one whose description mentions it", () => {
+    const large = makeChatVariant({ id: "large", name: "Large 70B", repo: "a/Large-70B" });
+    const tiny = makeChatVariant({ id: "small", name: "Tiny 1B", repo: "a/Tiny-1B" });
+    const markup = render({
+      families: [
+        makeChatFamily({ id: "large", description: "Not one of the tiny ones." }, [large]),
+        makeChatFamily({ id: "small", description: "" }, [tiny]),
+      ],
+      searchInput: "tin",
+      hub: makeHubState({ query: "tin" }),
+    });
+    expect(markup.indexOf('data-model-id="catalog:small"')).toBeGreaterThan(-1);
+    expect(markup.indexOf('data-model-id="catalog:large"')).toBeGreaterThan(markup.indexOf('data-model-id="catalog:small"'));
   });
 
   it("hides Hub rows under a filter Hugging Face has no facts for", () => {
@@ -475,7 +498,7 @@ describe("ChatModelsPage: local files (old My Models tests)", () => {
     );
     expect(row).toContain("Paused 36%");
     expect(row).toContain("23.9 / 67.0 GB downloaded.");
-    expect(row).toContain('aria-label="Resume download"');
+    expect(row).toContain('aria-label="Resume download: ');
     expect(row).toContain('aria-label="Delete download"');
     expect(row).not.toContain("BROKEN");
   });
@@ -486,7 +509,7 @@ describe("ChatModelsPage: local files (old My Models tests)", () => {
     });
     expect(row).toContain("Downloading 13%");
     expect(row).toContain("8.4 / 67.0 GB downloaded.");
-    expect(row).toContain('aria-label="Pause download"');
+    expect(row).toContain('aria-label="Pause download: ');
     expect(row).toContain('aria-label="Cancel download"');
     expect(row).not.toContain("BROKEN");
     expect(row).not.toContain("No .gguf, .safetensors, or pytorch weights found");
@@ -496,11 +519,28 @@ describe("ChatModelsPage: local files (old My Models tests)", () => {
     const row = renderLocal(hfCacheItem(), bf16Variant());
     expect(row).toContain("BROKEN");
     expect(row).toContain("No .gguf, .safetensors, or pytorch weights found in HF cache entry");
-    expect(row).toContain('aria-label="Retry download"');
-    expect(row).toContain('aria-label="Delete download"');
+    expect(row).toContain('aria-label="Retry download: ');
     expect(row).toContain('aria-label="Delete model"');
+    expect(row).not.toContain('aria-label="Delete download"');
     expect(row).not.toContain("Chat in a new thread");
     expect(row).not.toContain("Load for server");
+  });
+
+  it("deletes a broken folder outside the model cache as a model: it is no download of a repository", () => {
+    const row = renderLocal(hfCacheItem({ sourceKind: "Directory", path: "/models/Qwen/Qwen3.6-35B-A3B" }), bf16Variant());
+    expect(row).toContain("BROKEN");
+    expect(row).toContain('aria-label="Delete model"');
+    expect(row).not.toContain('aria-label="Delete download"');
+  });
+
+  it("says how much of which size has arrived, in one sentence", () => {
+    const repo = "org/hub-only-model";
+    const row = (totalGb: number | null, downloadedGb = 0.1) => rowMarkup(render({
+      activeDownloads: { [repo]: { repo, state: "cancelled", progress: 0.2, downloadedGb, totalGb, error: null, file: "m-F16.gguf", label: "F16" } },
+    }), `library:download://${repo}`);
+    expect(row(0.4)).toContain(">F16 · 0.1 / 0.4 GB downloaded.</small>");
+    expect(row(null)).toContain(">F16 · 0.1 GB downloaded</small>");
+    expect(row(0.4, 0)).toContain(">F16 · 0.4 GB total</small>");
   });
 
   it("renders download-only rows without a reveal button or a download:// path", () => {
@@ -510,7 +550,7 @@ describe("ChatModelsPage: local files (old My Models tests)", () => {
     });
     const row = rowMarkup(markup, `library:download://${repo}`);
     expect(row).toContain("Downloading 3%");
-    expect(row).toContain('aria-label="Pause download"');
+    expect(row).toContain('aria-label="Pause download: ');
     expect(row).toContain('aria-label="Cancel download"');
     expect(row).not.toContain(`>download://${repo}`);
     expect(row).not.toContain("Show in Finder");
@@ -541,7 +581,7 @@ describe("ChatModelsPage: local files (old My Models tests)", () => {
     });
     expect(row).toContain("Downloading 1%");
     expect(row).toContain("2.5 / 494.1 GB downloaded.");
-    expect(row).toContain('aria-label="Pause download"');
+    expect(row).toContain('aria-label="Pause download: ');
     expect(row).toContain('aria-label="Cancel download"');
     expect(row).not.toContain("Chat in a new thread");
   });
@@ -562,7 +602,7 @@ describe("ChatModelsPage: local files (old My Models tests)", () => {
     expect(row).toContain("Missing config.json");
     expect(row).toContain('aria-label="Delete model"');
     expect(row).toContain('aria-label="Show in Finder"');
-    expect(row).not.toContain('aria-label="Retry download"');
+    expect(row).not.toContain('aria-label="Retry download: ');
     expect(row).not.toContain('aria-label="Delete download"');
   });
 

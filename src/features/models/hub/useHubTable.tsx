@@ -19,7 +19,7 @@ import {
   type ModelsPageColumn,
   type SortDir,
 } from "../../../components/models";
-import { findLibraryItemForRepo, type ChatModelEntry } from "../../../components/models/adapters/chat";
+import { chatEntryNameMatches, findLibraryItemForRepo, type ChatModelEntry } from "../../../components/models/adapters/chat";
 import type { HubSearchState } from "../../../hooks/useHubSearch";
 import type { HubModel, HubSort, LibraryItem, ModelFamily } from "../../../types";
 import { HubRow, type HubRowActions } from "./HubRow";
@@ -34,6 +34,8 @@ const ALL = "all";
 
 export interface HubTableInput extends HubRowActions {
   active: boolean;
+  /** What is typed in the search field. */
+  query: string;
   hub: HubSearchState;
   /** Catalogue and library rows that match the search. */
   matched: ChatModelEntry[];
@@ -52,6 +54,7 @@ export interface HubTableInput extends HubRowActions {
 export function hubSortOptions(
   t: TFunction<"library">,
   stats: ReadonlyMap<string, HubModel>,
+  query: string,
 ): ModelSortOption<ChatModelEntry>[] {
   const of = (entry: ChatModelEntry) => stats.get(entry.repo.toLowerCase());
   const time = (value: string | null | undefined) => (value ? Date.parse(value) : null);
@@ -73,7 +76,10 @@ export function hubSortOptions(
       label: t("models.hub.sort.best", { defaultValue: "Best match" }),
       defaultDir: "asc",
       summary: () => t("models.hub.sort.best", { defaultValue: "Best match" }).toLocaleLowerCase(),
-      compare: (a, b) => statusSortRank(a.status) - statusSortRank(b.status),
+      // The search also reads descriptions; a model that is called what was typed comes first.
+      compare: (a, b) =>
+        Number(chatEntryNameMatches(b.entry, query)) - Number(chatEntryNameMatches(a.entry, query)) ||
+        statusSortRank(a.status) - statusSortRank(b.status),
     },
     by("downloads", t("models.hub.sort.downloads", { defaultValue: "Most downloads" }), (entry) => of(entry)?.downloads),
     by("likes", t("models.hub.sort.likes", { defaultValue: "Most likes" }), (entry) => of(entry)?.likes),
@@ -87,7 +93,7 @@ export function hubSortOptions(
 export function useHubTable(input: HubTableInput) {
   const { t } = useTranslation("library");
   const {
-    active, hub, matched, library, families, activeDownloads, host, availability, formatFilter, catalogueOnly,
+    active, query, hub, matched, library, families, activeDownloads, host, availability, formatFilter, catalogueOnly,
     expanded, onToggleExpanded, onOpenModelSelector, onDownload, onPause, onCancel, onOpenExternalUrl,
   } = input;
 
@@ -205,7 +211,7 @@ export function useHubTable(input: HubTableInput) {
     { id: "status", label: "" },
   ];
 
-  const sortOptions = useMemo(() => hubSortOptions(t, stats), [t, stats]);
+  const sortOptions = useMemo(() => hubSortOptions(t, stats, query), [t, stats, query]);
 
   const leadRows = (
     <div className="hub-section" data-testid="hub-section-local">
@@ -285,7 +291,12 @@ export function useHubTable(input: HubTableInput) {
         <p className="hub-notice muted-text">
           {hub.results.length > 0
             ? t("models.hub.nothingLeft", { defaultValue: "No other Hugging Face result passes the current filters." })
-            : t("models.hub.nothing", { defaultValue: "Hugging Face has no language model for this search." })}
+            : hub.leftOut > 0
+              ? t("models.hub.noneFits", {
+                  defaultValue: "{count, plural, one {# repository} other {# repositories}} read so far, none of them a language model with every word of this search.",
+                  count: hub.leftOut,
+                })
+              : t("models.hub.nothing", { defaultValue: "Hugging Face has no language model for this search." })}
         </p>
       ) : null}
       {hub.hasMore && !catalogueOnly ? (

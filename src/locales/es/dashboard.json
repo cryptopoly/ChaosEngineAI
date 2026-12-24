@@ -81,6 +81,10 @@
       "title": "Disponibilidad del backend",
       "ready": null,
       "missing": null
+    },
+    "download": {
+      "finished": "Descarga terminada",
+      "failed": "Descarga fallida"
     }
   },
   "recommendation": {
@@ -109,11 +113,21 @@
     "videoModels": "Modelos de video",
     "voiceModels": "Modelos de voz",
     "musicModels": "Modelos de música y audio",
-    "getPick": null,
-    "pickDownloading": null,
-    "pickSummary": null,
-    "pickSummaryNoSize": null,
-    "pickFits": null,
-    "pickTight": null
+    "getPick": "Obtener {name}",
+    "pickDownloading": "Descargando {name}: verlo en Modelos de chat",
+    "pickSummary": "El modelo de chat mejor valorado para este equipo. Unos {size} de descarga. {fit}",
+    "pickSummaryNoSize": "El modelo de chat mejor valorado para este equipo. {fit}",
+    "pickFits": "Cabe en este equipo.",
+    "pickTight": "Funciona en este equipo, con poca memoria de sobra."
+  },
+  "firstModel": {
+    "badge": "Recomendado para empezar",
+    "quickBadge": "Para una prueba rápida",
+    "quickSummary": "Un modelo pequeño que estará listo pronto. Unos {size} de descarga.",
+    "suitsSummary": "Un modelo de chat que funciona bien en este equipo. Unos {size} de descarga.",
+    "fitPartly": "Una parte se queda en la memoria normal, fuera de la tarjeta gráfica, así que las respuestas son más lentas.",
+    "tryAgain": "Reintentar: {name}",
+    "failed": "La descarga falló. {reason}",
+    "subtitleNoMusic": "Para usar Chat, Imágenes, Video o Voz, primero descarga un modelo desde la página de Modelos de esa área."
   }
 }

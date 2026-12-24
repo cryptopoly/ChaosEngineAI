@@ -27,6 +27,14 @@ describe("downloadProgressPercent()", () => {
   });
 });
 
+describe("a lost connection", () => {
+  it("is said while the download tries again, and only then", () => {
+    expect(downloadProgressLabel(row({ progress: 0.4, downloadedGb: 4, retrying: true }))).toBe("Connection lost, trying again");
+    expect(downloadProgressLabel(row({ progress: 0.4, downloadedGb: 4 }))).toBe("Downloading 40%");
+    expect(downloadProgressLabel(row({ state: "cancelled", progress: 0.4, downloadedGb: 4, retrying: true }))).toBe("Paused 40%");
+  });
+});
+
 describe("a total that is not real", () => {
   const bad = row({ totalGb: 0.004, downloadedGb: 1.1, progress: 0.99 });
   it("is treated as unknown", () => {

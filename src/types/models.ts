@@ -63,6 +63,8 @@ export interface ModelVariant {
   maxContext?: number | null;
   releaseDate?: string | null;
   releaseLabel?: string | null;
+  /** The small model a newcomer is offered for a quick try. */
+  quickTry?: boolean;
   fit?: ModelFit;
 }
 

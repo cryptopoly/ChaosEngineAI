@@ -9,7 +9,8 @@
     "sizeTotalGb": "{size} Go au total",
     "sizeDownloadedGb": "{size} Go téléchargés",
     "speed": "{speed} Mo/s",
-    "speedLeft": "{speed} Mo/s, environ {time} restantes"
+    "speedLeft": "{speed} Mo/s, environ {time} restantes",
+    "retrying": "Connexion perdue, nouvelle tentative en cours"
   },
   "myModels": {
     "empty": "Aucun modèle trouvé. Ajoutez des répertoires dans Préférences pour rechercher des modèles locaux.",
@@ -48,7 +49,6 @@
       "downloadedDetail": "{size} téléchargés."
     },
     "action": {
-      "deleteModel": "Supprimer le modèle",
       "unstarModel": "Retirer des favoris",
       "starModel": "Marquer comme favori"
     }
@@ -282,7 +282,8 @@
         "retry": "Réessayer",
         "trackedOnly": "Suivi seulement"
       },
-      "trackedOnly": "Suivi uniquement — pas encore lançable"
+      "trackedOnly": "Suivi uniquement — pas encore lançable",
+      "forModel": "{action} : {name}"
     },
     "availability": {
       "all": "Tous",
@@ -303,7 +304,8 @@
       "confirmSharedMore": "et {count} de plus",
       "confirmTarget": "Cela supprime {target} du disque. Cette action est irréversible.",
       "confirmTitle": "Supprimer les fichiers de « {name} » ?",
-      "confirmDialogTitle": "Supprimer les fichiers du modèle"
+      "confirmDialogTitle": "Supprimer les fichiers du modèle",
+      "confirmDownload": "Supprimer le téléchargement inachevé de « {name} » ?\n\n{size} Go sont déjà sur le disque. Ensuite, un nouveau téléchargement repart du début."
     },
     "detail": {
       "engine": "Moteur",
@@ -544,8 +546,10 @@
       "unfit": {
         "title": "Télécharger {name} quand même ?",
         "body": "{reason}\n\nLe téléchargement occupe {size} sur le disque.",
-        "confirm": "Télécharger quand même"
-      }
+        "confirm": "Télécharger quand même",
+        "bodyFree": "{reason}\n\nLe téléchargement occupe {size} sur le disque ; {free} sont libres."
+      },
+      "noneFits": "{count, plural, one {# dépôt lu} other {# dépôts lus}} jusqu'ici, aucun n'est un modèle de langage contenant tous les mots de cette recherche."
     }
   },
   "hubStats": {

@@ -988,6 +988,9 @@
       "pathLabel": "Ordnerpfad",
       "customName": null
     },
+    "defaultFolders": {
+      "notThereYet": "Noch nicht vorhanden"
+    },
     "providers": {
       "title": "Remote-Anbieter",
       "subtitle": "Nutze eine Cloud-API im OpenAI-Format, wenn kein lokales Modell geladen ist. Schlüssel werden auf diesem Computer in deinem Benutzerprofil (secrets.json) gespeichert, nicht im Datenordner.",
@@ -1104,8 +1107,16 @@
     "directoryPickerFailed": "Die Verzeichnisauswahl konnte nicht geöffnet werden.",
     "saveFailed": "Einstellungen konnten nicht gespeichert werden.",
     "about": {
-      "title": null,
+      "title": "Über die App",
       "version": null
+    },
+    "help": {
+      "title": "Hilfe",
+      "subtitle": "Diese Seiten öffnen sich im Browser. Die Anleitung ist auf Englisch.",
+      "guide": "Anleitung",
+      "whatIsNew": "Was ist neu",
+      "report": "Problem melden",
+      "remove": "So entfernst du ChaosEngineAI und seine Dateien"
     },
     "saveNote": {
       "saving": null,

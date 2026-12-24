@@ -9,7 +9,8 @@
     "sizeTotalGb": "共 {size} GB",
     "sizeDownloadedGb": "已下載 {size} GB",
     "speed": "{speed} MB/s",
-    "speedLeft": "{speed} MB/s,約剩 {time}"
+    "speedLeft": "{speed} MB/s,約剩 {time}",
+    "retrying": "連線中斷，正在重試"
   },
   "myModels": {
     "empty": "找不到模型。請在 偏好設定 中新增目錄以掃描本地模型。",
@@ -48,7 +49,6 @@
       "downloadedDetail": "已下載 {size}。"
     },
     "action": {
-      "deleteModel": "刪除模型",
       "unstarModel": "從我的最愛中移除",
       "starModel": "加入我的最愛"
     }
@@ -282,7 +282,8 @@
         "retry": "重試",
         "trackedOnly": "僅追蹤"
       },
-      "trackedOnly": "僅追蹤 — 尚無法啟動"
+      "trackedOnly": "僅追蹤 — 尚無法啟動",
+      "forModel": "{action}：{name}"
     },
     "availability": {
       "all": "全部",
@@ -303,7 +304,8 @@
       "confirmSharedMore": "以及另外 {count} 個",
       "confirmTarget": "這會從磁碟移除 {target}，且無法復原。",
       "confirmTitle": "刪除「{name}」的檔案？",
-      "confirmDialogTitle": "刪除模型檔案"
+      "confirmDialogTitle": "刪除模型檔案",
+      "confirmDownload": "要刪除「{name}」未完成的下載嗎？\n\n磁碟上已有 {size} GB。刪除後，新的下載會從頭開始。"
     },
     "detail": {
       "engine": "引擎",
@@ -544,8 +546,10 @@
       "unfit": {
         "title": "仍要下載 {name} 嗎？",
         "body": "{reason}\n\n下載將佔用 {size} 磁碟空間。",
-        "confirm": "仍要下載"
-      }
+        "confirm": "仍要下載",
+        "bodyFree": "{reason}\n\n下載將佔用 {size} 磁碟空間，目前可用 {free}。"
+      },
+      "noneFits": "目前已讀取 {count} 個儲存庫，其中沒有包含所有搜尋詞的語言模型。"
     }
   },
   "hubStats": {

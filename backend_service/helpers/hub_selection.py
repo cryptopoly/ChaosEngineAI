@@ -14,10 +14,9 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.atomic_file import write_atomic
-from backend_service.helpers.hf_cache_paths import _hf_repo_cache_dir
+from backend_service.helpers.hf_cache_paths import _hf_repo_cache_dir, holds_its_own, removable_repo_dir
 
 NOTE_NAME = "chaosengine-selection.json"
-_SPARE_BYTES = 1024 ** 3
 # What the Hub library fetches per file without Xet, which the app's downloads switch off (its MAX_HTTP_DOWNLOAD_SIZE).
 _MAX_FILE_BYTES = 50 * 1000 ** 3
 
@@ -43,8 +42,9 @@ def _new_selection(repo: str, files: list[dict[str, Any]], model_file: str) -> d
         selection["before"] = previous["before"]
         return selection
     parts = next(quant["parts"] for quant in group_quants(files) if quant["file"] == model_file)
-    # What the repo folder held before this pick: deleting the pick must leave it alone.
-    selection["before"] = sorted(present_files(_hf_repo_cache_dir(repo)) - set(parts))
+    # What the repo folder held before this pick: deleting the pick must leave it alone, the same size too if it was whole.
+    present = present_files(_hf_repo_cache_dir(repo))
+    selection["before"] = sorted(present if present.issuperset(parts) else present - set(parts))
     return selection
 
 
@@ -104,8 +104,8 @@ def _plan(repo: str, model_file: str | None) -> dict[str, Any] | None:
     files = payload.get("allFiles") or []
     if not files and payload.get("warning") and "gguf" in repo.lower():
         raise SelectionError(
-            "The file list of this repository could not be read, so the download did not start: "
-            "without it every quant would be fetched. Try again in a moment."
+            "The list of this model's files could not be read, so the download did not start. "
+            "Check your internet connection, then try again."
         )
     quants = group_quants(files)
     if len(quants) < 2 or str(payload.get("pipelineTag") or "") in _OTHER_TASKS:
@@ -116,23 +116,6 @@ def _plan(repo: str, model_file: str | None) -> dict[str, Any] | None:
             "This repository holds several sizes and none is a complete set of files, so nothing was downloaded."
         )
     return _new_selection(repo, files, chosen["file"])
-
-
-def check_free_space(repo: str, selection: dict[str, Any], present_bytes: int) -> None:
-    """Refuse a download the model cache's disk cannot hold (1 GB is left spare)."""
-    folder = _hf_repo_cache_dir(repo)
-    while not folder.exists() and folder != folder.parent:
-        folder = folder.parent
-    try:
-        free = shutil.disk_usage(folder).free
-    except OSError:
-        return
-    needed = max(0, int(selection.get("bytes") or 0) - present_bytes)
-    if needed + _SPARE_BYTES > free:
-        raise SelectionError(
-            f"Not enough free disk space: this download needs {needed / 1024 ** 3:.1f} GB "
-            f"and {free / 1024 ** 3:.1f} GB is free on the disk that holds {folder}."
-        )
 
 
 def repo_dir_of(path: Path) -> Path | None:
@@ -193,6 +176,14 @@ def missing_files(repo_dir: Path, selection: dict[str, Any]) -> list[str]:
     return [name for name in selection["files"] if name not in present]
 
 
+def only_helpers(repo_dir: Path) -> bool:
+    """Whether every weights file here belongs beside a model (a drafter, a projector) and none is one."""
+    from backend_service.helpers.hub_quants import is_model_file
+
+    files = [name for name in present_files(repo_dir) if name.lower().endswith((".gguf", ".safetensors", ".bin", ".pt", ".pth", ".npz"))]
+    return bool(files) and all(name.lower().endswith(".gguf") and not is_model_file(name) for name in files)
+
+
 def never_started(repo_dir: Path, model_file: str) -> bool:
     """Whether a picked download left nothing here, and the repo holds another model that was there before it."""
     from backend_service.helpers.hub_quants import is_model_file
@@ -214,14 +205,13 @@ def preferred_model_file(directory: Path, model_files: list[Path]) -> Path | Non
     return None
 
 
-def discard_selection_files(repo: str) -> bool:
+def discard_selection_files(repo_dir: Path) -> bool:
     """Remove only what the picked download added, when the repo holds another model that was there before.
 
     True when it did that, False when the whole repo is this download and may be deleted.
     """
     from backend_service.helpers.hub_quants import is_model_file
 
-    repo_dir = _hf_repo_cache_dir(repo)
     note = read_note(repo_dir)
     if note is None:
         return False
@@ -229,8 +219,8 @@ def discard_selection_files(repo: str) -> bool:
     if not any(is_model_file(name) for name in kept):
         return False
     _remove_files(repo_dir, [name for name in note["files"] if name not in kept])
-    _remove_partials(repo_dir)
-    forget(repo)
+    remove_partials(repo_dir)
+    (repo_dir / NOTE_NAME).unlink(missing_ok=True)
     return True
 
 
@@ -252,16 +242,41 @@ def discard_model_file(repo: str, model_file: str, *, partials: bool) -> bool:
     note = read_note(repo_dir)
     removed = _remove_files(repo_dir, [model_file])
     if partials:
-        _remove_partials(repo_dir)
+        remove_partials(repo_dir)
     if note is not None and note["file"] == model_file:
         forget(repo)
     if read_note(repo_dir) is None and not any(others_in(repo_dir, model_file)) and not any((repo_dir / "blobs").glob("*.incomplete")):
-        shutil.rmtree(repo_dir, ignore_errors=True)  # only a README is left: the other model's download never began
+        shutil.rmtree(removable_repo_dir(repo_dir), ignore_errors=True)  # only a README is left: the other model's download never began
     return removed
 
 
-def _remove_files(repo_dir: Path, names: list[str]) -> bool:
-    """Remove these files from every snapshot, and their blobs when no other file uses them. True when one was there."""
+def revision(repo_dir: Path) -> str | None:
+    """The version (a folder in ``snapshots``) that the repo is opened at."""
+    try:
+        return (repo_dir / "refs" / "main").read_text(encoding="utf-8").strip() or None
+    except OSError:
+        return None
+
+
+def put_back(repo_dir: Path, before: str | None) -> bool:
+    """Open the version ``before`` again and remove the newer one that a download began over it. False when none was."""
+    newer = revision(repo_dir)
+    snapshots = repo_dir / "snapshots"
+    # By the names that are there: both come from files on disk, and "../.." is no version.
+    versions = {entry.name for entry in snapshots.iterdir() if entry.is_dir()} if snapshots.is_dir() else set()
+    if newer in (None, before) or before not in versions:
+        return False
+    write_atomic(repo_dir / "refs" / "main", before)
+    if newer in versions and holds_its_own(repo_dir, snapshots / newer):
+        names = [path.relative_to(snapshots / newer).as_posix() for path in (snapshots / newer).rglob("*") if not path.is_dir()]
+        _remove_files(repo_dir, names, only=newer)
+        shutil.rmtree(snapshots / newer, ignore_errors=True)
+    return True
+
+
+def _remove_files(repo_dir: Path, names: list[str], *, only: str | None = None) -> bool:
+    """Remove these files from every snapshot (or ``only`` that one), and their blobs when no other file uses them.
+    True when one was there."""
     try:
         snapshots = [entry for entry in (repo_dir / "snapshots").iterdir() if entry.is_dir()]
     except OSError:
@@ -269,9 +284,9 @@ def _remove_files(repo_dir: Path, names: list[str]) -> bool:
     doomed: list[Path] = []
     removed = False
     for snapshot in snapshots:
-        for name in names:
+        for name in names if only in (None, snapshot.name) else ():
             path = snapshot / name
-            if path.is_symlink() or path.is_file():
+            if (path.is_symlink() or path.is_file()) and holds_its_own(repo_dir, path.parent):
                 removed = True
                 if path.is_symlink():
                     doomed.append(path.resolve())
@@ -285,6 +300,8 @@ def _remove_files(repo_dir: Path, names: list[str]) -> bool:
     return removed
 
 
-def _remove_partials(repo_dir: Path) -> None:
+def remove_partials(repo_dir: Path) -> None:
+    if not holds_its_own(repo_dir, repo_dir / "blobs"):
+        return
     for partial in (repo_dir / "blobs").glob("*.incomplete"):
         partial.unlink(missing_ok=True)

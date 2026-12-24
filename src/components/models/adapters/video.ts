@@ -265,7 +265,7 @@ export function videoDeleteConfirmEntry(
 export interface VideoDownloadCallbacks {
   onVideoDownload: (repo: string, modelId?: string) => void;
   onCancelVideoDownload: (repo: string) => void;
-  onDeleteVideoDownload: (repo: string) => void;
+  onDeleteVideoDownload: (repo: string, downloadOnly?: boolean) => void;
 }
 
 export interface VideoRowActions {
@@ -292,6 +292,6 @@ export function videoRowActions(
     deleteKind: videoDeleteRepoKind(variant, deleteRepo),
     download: () => callbacks.onVideoDownload(variant.repo, variant.id),
     pause: () => callbacks.onCancelVideoDownload(download?.repo ?? variant.repo),
-    cancel: () => callbacks.onDeleteVideoDownload(deleteRepo),
+    cancel: () => callbacks.onDeleteVideoDownload(deleteRepo, true),
   };
 }

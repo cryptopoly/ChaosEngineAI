@@ -7,6 +7,7 @@ Plain ``def`` routes: the work happens in the voice worker.
 
 from __future__ import annotations
 
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -61,10 +62,11 @@ def clone_models(request: Request) -> dict[str, Any]:
 @router.post("/api/voice/clone/models/download")
 def download_clone_model(request: Request, body: ModelDownloadRequest) -> dict[str, Any]:
     from backend_service import voice_clone  # noqa: PLC0415
+    from backend_service.state.downloads import report_end  # noqa: PLC0415
 
     _guard(request)
     try:
-        return voice_clone.start_download(body.key)
+        return voice_clone.start_download(body.key, partial(report_end, request.app.state.chaosengine))
     except ValueError as exc:
         raise http_error(400, exc) from exc
 

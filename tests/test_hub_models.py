@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import importlib.machinery
+import importlib.util
 import io
 import json
 import os
@@ -13,7 +15,7 @@ from unittest import mock
 
 from backend_service.helpers import hub_api, hub_search, hub_selection
 from backend_service.helpers.hardware_class import HardwareClass
-from backend_service.helpers.hub_fit import best_quant, quant_fits
+from backend_service.helpers.hub_fit import _catalog_variants, best_quant, quant_fits, whole_repo_fit
 from backend_service.helpers.hub_quants import default_quant, group_quants, quant_label, selection_files
 from backend_service.helpers.hub_readme import readme_markdown
 from backend_service.helpers.discovery import _snapshot_has_complete_weights
@@ -134,6 +136,28 @@ class SearchTests(unittest.TestCase):
         self.assertFalse(hub_search.matches("org/Qwen3-4B-GGUF", "qwen4"))
         self.assertFalse(hub_search.matches("org/Qwen3.6-35B-Q4_K_M-GGUF", "qwen4"))
 
+    def test_the_last_word_may_be_the_beginning_of_a_word(self) -> None:
+        for query in ("tiny-cro", "crow", "gg", "acme tiny-crow-1b-gg", "qwe"):
+            with self.subTest(query=query):
+                self.assertTrue(hub_search.matches("acme/Tiny-Crow-1B-GGUF Qwen/Qwen4-1B", query))
+        for query in ("cro tiny", "row", "tin crow"):
+            with self.subTest(query=query):
+                self.assertFalse(hub_search.matches("acme/Tiny-Crow-1B-GGUF", query))
+
+    def test_the_answer_says_how_many_repositories_it_leaves_out_and_names_come_first(self) -> None:
+        body = json.dumps([
+            {"id": "a/Big-70B", "tags": ["transformers", "tiny"], "pipeline_tag": "text-generation", "downloads": 9},
+            {"id": "a/Tiny-Picture", "tags": ["diffusers"], "pipeline_tag": "text-to-image", "downloads": 8},
+            {"id": "tiny-org/Small-1B", "tags": ["gguf"], "downloads": 7},
+            {"id": "a/Tiny-1B", "tags": ["gguf"], "downloads": 5},
+        ]).encode()
+        with mock.patch.object(hub_search, "hub_get", return_value=(body, "")):
+            found = hub_search.search("tiny")
+            nothing = hub_search.search("tiny other")
+        self.assertEqual([row["repo"] for row in found["results"]], ["a/Tiny-1B", "tiny-org/Small-1B", "a/Big-70B"])
+        self.assertEqual(found["leftOut"], 1)
+        self.assertEqual((nothing["results"], nothing["leftOut"]), ([], 4))
+
     def test_repos_without_a_pipeline_tag_show_and_media_repos_do_not(self) -> None:
         row = hub_search.shape_result({
             "id": "lmstudio-community/Qwen4-35B-A3B-GGUF",
@@ -172,6 +196,17 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(answer["results"], [])
         self.assertEqual(answer["error"]["kind"], "offline")
         self.assertEqual(repo["error"]["message"], "No connection.")
+
+
+class RepoRouteTests(unittest.TestCase):
+    def test_the_answer_carries_the_free_space_for_the_question_before_a_large_download(self) -> None:
+        record = {"id": REPO, "tags": ["gguf"], "siblings": [{"rfilename": "M-Q4_K_M.gguf", "size": 5 * GB}]}
+        with tempfile.TemporaryDirectory() as cache, mock.patch.dict(os.environ, {"HF_HUB_CACHE": cache}), \
+             mock.patch.object(hub_search, "repo_info", return_value=record), \
+             mock.patch("shutil.disk_usage", return_value=mock.Mock(free=7 * GB)):
+            answer = hub_repo(repo=REPO)
+        self.assertEqual(answer["freeBytes"], 7 * GB)
+        self.assertEqual([quant["label"] for quant in answer["quants"]], ["Q4_K_M"])
 
 
 class HubApiTests(unittest.TestCase):
@@ -258,6 +293,86 @@ class FitTests(unittest.TestCase):
         self.assertNotEqual(by_file["Qwen4-35B-A3B-Q4_K_S.gguf"]["basis"], "measured")
 
 
+class TransformersOnAMacTests(unittest.TestCase):
+    """MS-07: the same model was "Best fit" in the catalogue and "Not for this machine" in search."""
+
+    MAC = HardwareClass(kind="apple", bucket="apple-64", label="Apple Silicon, 64 GB", total_gb=64.0, usable_gb=48.0)
+    CARD = FitTests.CARD
+
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.engine = Path(folder.name) / "mlx_lm"
+        (self.engine / "models").mkdir(parents=True)
+        (self.engine / "__init__.py").write_text("raise RuntimeError('looked at, never run')")
+        (self.engine / "utils.py").write_text('MODEL_REMAPPING = {\n    "tiny_old": "tiny",  # same parts\n}\n')
+        (self.engine / "models" / "tiny.py").write_text("")
+
+    def _fit(
+        self, repo: str, hardware: HardwareClass, *, files: tuple[str, ...] = ("model-00001-of-00002.safetensors",),
+        size: int = 4 * GB, **config: object,
+    ) -> str:
+        info = hub_search.shape_result({
+            "id": repo, "tags": ["transformers", "safetensors"], "pipeline_tag": "text-generation", "config": config,
+        })
+        spec = importlib.machinery.ModuleSpec("mlx_lm", None, is_package=True)
+        spec.submodule_search_locations = [str(self.engine)]
+        real = importlib.util.find_spec
+        with mock.patch.object(
+            importlib.util, "find_spec", lambda name, *rest: spec if name == "mlx_lm" else real(name, *rest),
+        ):
+            return whole_repo_fit(repo, "Transformers", size, info, hardware, ["config.json", *files])["status"]
+
+    def test_a_model_the_mac_engine_knows_is_judged_as_mlx(self) -> None:
+        for model_type in ("tiny", "tiny_old", "kolibri1"):
+            with self.subTest(model_type=model_type):
+                self.assertEqual(self._fit("a/Tiny", self.MAC, model_type=model_type), "fits")
+
+    def test_one_it_cannot_load_still_needs_an_nvidia_gpu(self) -> None:
+        self.assertEqual(self._fit("a/Other", self.MAC, model_type="other"), "unknown")
+        self.assertEqual(self._fit("a/Other", self.MAC), "unknown")
+        self.assertEqual(
+            self._fit("a/Tiny-FP8", self.MAC, model_type="tiny", quantization_config={"quant_method": "fp8"}),
+            "unknown",
+        )
+
+    def test_weights_the_mac_engine_does_not_read_still_need_an_nvidia_gpu(self) -> None:
+        for files in (("pytorch_model-00001-of-00002.bin",), ("consolidated.safetensors",), ("extra/model.safetensors",),
+                      ("model.safetensors", "hf_quant_config.json")):
+            with self.subTest(files=files):
+                self.assertEqual(self._fit("a/Tiny", self.MAC, files=files, model_type="tiny"), "unknown")
+        self.assertEqual(self._fit("a/Tiny", self.CARD, files=("pytorch_model.bin",), model_type="tiny"), "fits")
+
+    def test_a_catalogue_row_is_judged_as_the_catalogue_judges_it(self) -> None:
+        self.assertEqual(self._fit("Qwen/Qwen2.5-7B-Instruct", self.MAC, model_type="other"), "fits")
+
+    def test_a_catalogue_row_whose_repository_holds_the_weights_twice_is_judged_by_what_is_loaded(self) -> None:
+        repo = "mistralai/Mistral-Nemo-Instruct-2407"
+        self.assertEqual(self._fit(repo, self.MAC, size=49 * 10 ** 9, model_type="mistral"), "fits")
+        self.assertEqual(self._fit("a/Nemo", self.MAC, size=49 * 10 ** 9, model_type="tiny"), "wont-fit")
+
+    def test_an_nvidia_computer_uses_its_own_engine(self) -> None:
+        self.assertEqual(self._fit("a/Other", self.CARD, model_type="other"), "fits")
+
+    def test_an_nvidia_computer_judges_a_catalogue_repository_by_its_own_engine(self) -> None:
+        # The catalogue names the engine of a Mac on these rows, and hides them elsewhere; search does not.
+        large = HardwareClass(
+            kind="cuda", bucket="cuda-128", label="NVIDIA GPU, 128 GB unified", total_gb=128.0, usable_gb=110.0, unified=True,
+        )
+        repos = [row["repo"] for row in _catalog_variants() if row["format"] == "Transformers"]
+        self.assertGreater(len(repos), 30)
+        for hardware in (self.CARD, large):
+            for repo in repos:
+                with self.subTest(repo=repo, hardware=hardware.bucket):
+                    self.assertIn(self._fit(repo, hardware), ("fits", "tight", "wont-fit"))
+        self.assertEqual(self._fit("Qwen/Qwen2.5-3B-Instruct", self.CARD, size=6 * GB, model_type="qwen2"), "fits")
+        nemo = "mistralai/Mistral-Nemo-Instruct-2407"
+        self.assertEqual(self._fit(nemo, large, size=49 * 10 ** 9), "fits")
+        self.assertEqual(self._fit("a/Nemo", large, size=100 * 10 ** 9), "wont-fit")
+        nothing = HardwareClass(kind="cpu", bucket="cpu", label="No GPU", total_gb=64.0, usable_gb=48.0)
+        self.assertEqual(self._fit(nemo, nothing), "unknown")
+
+
 class _SelectionCase(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
@@ -306,12 +421,19 @@ class SelectionTests(_SelectionCase):
         self.assertEqual(again["before"], first["before"])
         self.assertNotIn("mmproj-F16.gguf", again["before"])
 
+    def test_a_size_that_was_here_whole_belongs_to_what_was_there_before(self) -> None:
+        with self.hub():
+            self.put(Q4)
+            self.assertNotIn(Q4, hub_selection.plan(REPO, Q4)["before"])  # one part of two is no whole model
+            self.put(Q4.replace("00001-of", "00002-of"))
+            self.assertIn(Q4, hub_selection.plan(REPO, Q4)["before"])
+
     def test_a_wrong_name_or_an_unreadable_file_list_downloads_nothing(self) -> None:
         with self.hub():
             with self.assertRaises(hub_selection.SelectionError):
                 hub_selection.plan(REPO, "../secret.gguf")
-        with self.hub(allFiles=[], warning="unavailable"):
-            with self.assertRaises(hub_selection.SelectionError):
+        with self.hub(allFiles=[], warning="unknown"):
+            with self.assertRaisesRegex(hub_selection.SelectionError, "Check your internet connection"):
                 hub_selection.plan(REPO)
             with self.assertRaises(hub_selection.SelectionError):
                 hub_selection.plan(REPO, Q4)
@@ -347,13 +469,6 @@ class SelectionTests(_SelectionCase):
 
     def test_patterns_match_the_exact_names_only(self) -> None:
         self.assertEqual(hub_selection.patterns_for({"files": ["a[1].gguf"]}), ["a[[]1].gguf"])
-
-    def test_too_little_disk_is_refused_with_the_sizes(self) -> None:
-        usage = mock.Mock(free=2 * GB)
-        with mock.patch("shutil.disk_usage", return_value=usage):
-            with self.assertRaisesRegex(hub_selection.SelectionError, r"needs 10\.0 GB and 2\.0 GB is free"):
-                hub_selection.check_free_space(REPO, {"bytes": 10 * GB}, 0)
-            hub_selection.check_free_space(REPO, {"bytes": 10 * GB}, 10 * GB)
 
     def test_the_picked_quant_is_the_one_that_loads_not_the_largest(self) -> None:
         self.put(Q4, 8)
@@ -394,7 +509,7 @@ class SelectionTests(_SelectionCase):
             "files": ["Q8_0/Test-35B-A3B-Q8_0-00001-of-00002.gguf", "Q8_0/never-came.gguf", "mmproj-F16.gguf"],
             "before": [Q4, "mmproj-F16.gguf"],
         })
-        self.assertTrue(hub_selection.discard_selection_files(REPO))
+        self.assertTrue(hub_selection.discard_selection_files(self.repo_dir))
         self.assertTrue(old.exists() and kept.exists())
         self.assertFalse(partial.exists())
         self.assertIsNone(hub_selection.read(REPO))
@@ -439,6 +554,32 @@ class DownloadLifecycleTests(_SelectionCase):
         _status, spawn = self._start()
         self.assertIn("Q8_0/Test-35B-A3B-Q8_0-00002-of-00002.gguf", spawn.call_args.kwargs["allow_patterns"])
         self.assertNotIn(Q4, spawn.call_args.kwargs["allow_patterns"])
+
+    def test_a_paused_size_is_listed_with_its_name_and_total_after_a_restart(self) -> None:
+        # MS-17: the row read "Transformers", with no size name and no total.
+        big = "Q8_0/Test-35B-A3B-Q8_0-00001-of-00002.gguf"
+        self._start(model_file=big)
+        blobs = self.repo_dir / "blobs"
+        blobs.mkdir(parents=True, exist_ok=True)
+        (blobs / "abc.incomplete").write_bytes(b"x" * 4096)
+
+        def after_a_restart() -> list[dict]:
+            self.state._downloads.clear()
+            self.state._paused_downloads_read = False
+            return self.state.download_status()
+
+        (record,) = after_a_restart()
+        self.assertEqual((record["repo"], record["state"], record["file"], record["label"]), (REPO, "cancelled", big, "Q8_0"))
+        self.assertAlmostEqual(record["totalGb"], 58.9, delta=1.5)
+        self.assertGreater(record["downloadedGb"], 0)
+        self.assertEqual(self.state.download_status(), [record])
+
+        # A pick that arrived whole is no download, nor is one whose files are gone.
+        for name in hub_selection.read(REPO)["files"]:
+            self.put(name)
+        self.assertEqual(after_a_restart(), [])
+        (blobs / "abc.incomplete").unlink()
+        self.assertEqual(after_a_restart(), [])
 
     def test_a_full_disk_fails_the_download_before_it_starts(self) -> None:
         status, spawn = self._start(free=GB, model_file=Q4)

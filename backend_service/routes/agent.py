@@ -147,10 +147,9 @@ def download_output_file(request: Request, path: str) -> FileResponse:
     _require_agent(request)
     from backend_service.mcp_bridge.files import fetchable
 
-    try:
-        real = fetchable(path)
-    except ValueError as exc:  # a zero byte
-        raise HTTPException(status_code=400, detail="That is not a file path.") from exc
+    if "\0" in path:  # no system has such a path, and only some of them say so
+        raise HTTPException(status_code=400, detail="That is not a file path.")
+    real = fetchable(path)
     if real is None:
         raise HTTPException(status_code=404, detail="Not an output file of this app.")
     return FileResponse(real, filename=real.name)

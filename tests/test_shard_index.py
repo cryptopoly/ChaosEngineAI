@@ -39,6 +39,16 @@ class UnusedShardTests(unittest.TestCase):
         for empty in ({}, {"weight_map": {}}, {"weight_map": None}):
             self.assertEqual(unused_shard_files(files, {"model.safetensors.index.json": empty}), set())
 
+    def test_a_set_the_index_uses_stays_whole(self):
+        # nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-FP8: part 10 of 10 holds nothing and the index does not name it, but the
+        # library's check and the loaders count the parts by their names.
+        files = ["model.safetensors.index.json", *(f"model-{i:05d}-of-00010.safetensors" for i in range(1, 11)),
+                 "model-00001-of-00004.safetensors", "model.fp16-00001-of-00010.safetensors"]
+        self.assertEqual(
+            unused_shard_files(files, {files[0]: _index(*files[1:10])}),
+            {"model-00001-of-00004.safetensors", "model.fp16-00001-of-00010.safetensors"},
+        )
+
     def test_folders_without_an_index_are_left_alone(self):
         self.assertEqual(unused_shard_files(["other/model-00001-of-00002.safetensors"], {}), set())
 
@@ -138,6 +148,18 @@ class UnreadCopyTests(unittest.TestCase):
         plain = [f"model-{i:05d}-of-00002.safetensors" for i in (1, 2)]
         fetched = self._fetched(SD35, SD35_FILES, {"text_encoder_3/model.safetensors.index.json": _index(*plain)})
         self.assertEqual({path for path in SD35_FILES if "fp16" in path}, set(SD35_FILES) - fetched)
+
+    def test_the_index_of_a_copy_goes_with_its_parts(self):
+        copies = {
+            "unet/diffusion_pytorch_model.fp16.safetensors.index.json": 1,
+            "unet/diffusion_pytorch_model.fp16-00001-of-00001.safetensors": 1,
+            "unet/diffusion_flax_model.msgpack.index.json": 1, "unet/diffusion_flax_model-00001-of-00001.msgpack": 1,
+        }
+        part = "diffusion_pytorch_model-00001-of-00001.safetensors"
+        plain = {f"unet/{part}": 1, "unet/diffusion_pytorch_model.safetensors.index.json": 1, "unet/config.json": 1}
+        indexes = {path: _index(path.rsplit("/", 1)[1].replace(".safetensors.index.json", "-00001-of-00001.safetensors"))
+                   for path in (*copies, *plain) if path.endswith(".safetensors.index.json")}
+        self.assertEqual(self._fetched(SDXL, {**copies, **plain}, indexes), set(plain))
 
     def test_a_single_file_beside_the_copy_in_parts_is_left_out_for_diffusers_only(self):
         # diffusers opens the index first, transformers the single file.

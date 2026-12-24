@@ -3,7 +3,8 @@ space, the progress bar and the sizes shown (``scripts/measure-download-sizes.py
 
 * **Unused shards**, in any repo. Some keep an old set next to the current one: LTX-2.3 distilled ships
   ``model-*-of-00008`` (38 GB, unused) beside the ``model-*-of-00018`` set its ``model.safetensors.index.json`` lists.
-  Only files with shard-style names (``-00001-of-00018.safetensors``) in a folder that has an index are candidates.
+  Only files with shard-style names (``-00001-of-00018.safetensors``) in a folder that has an index are candidates, and
+  a set goes as a whole or not at all: the library and the loaders count its parts by their names.
 * **Other copies of the same weights**, in the app's own catalogue only (``unread_copies``). SDXL ships every part six
   times over: 62 GB, of which the pipeline opens 14.
 
@@ -19,7 +20,7 @@ import sys
 from collections import defaultdict
 from typing import Any, Iterable
 
-_SHARD_NAME = re.compile(r"-\d{5}-of-\d{5}\.safetensors$")
+_SHARD_NAME = re.compile(r"-\d{5}(-of-\d{5}\.safetensors)$")
 _INDEX_SUFFIX = ".safetensors.index.json"
 
 
@@ -29,8 +30,13 @@ def _parts(data: Any) -> set[str]:
     return {name for name in (weight_map or {}).values() if isinstance(name, str)}
 
 
+def _set_of(path: str) -> str:
+    """The set a shard file is a part of: its name without the number of the part."""
+    return _SHARD_NAME.sub(r"\1", path)
+
+
 def unused_shard_files(paths: Iterable[str], indexes: dict[str, dict[str, Any]]) -> set[str]:
-    """Shard files in an indexed folder that none of that folder's indexes reference."""
+    """Shard files in an indexed folder of whose set none of that folder's indexes names a part."""
     paths = set(paths)
     referenced: dict[str, set[str]] = defaultdict(set)
     stale: set[str] = set()
@@ -39,7 +45,7 @@ def unused_shard_files(paths: Iterable[str], indexes: dict[str, dict[str, Any]])
         parts = {posixpath.join(folder, name) for name in _parts(data)}
         if not parts:
             continue
-        referenced[folder] |= parts
+        referenced[folder] |= {_set_of(part) for part in parts}
         # A converted repo can keep the index of its source, which names parts that are not here: the parts that are
         # here are then the weights (MLX reads them without the index).
         if not parts <= paths:
@@ -49,7 +55,7 @@ def unused_shard_files(paths: Iterable[str], indexes: dict[str, dict[str, Any]])
         if _SHARD_NAME.search(path)
         and (folder := posixpath.dirname(path)) in referenced
         and folder not in stale
-        and path not in referenced[folder]
+        and _set_of(path) not in referenced[folder]
     }
 
 
@@ -58,11 +64,11 @@ _SINGLE = ("model.safetensors", "diffusion_pytorch_model.safetensors")
 # The same weights in another precision (``model.fp16.safetensors``, ``model.fp16-00001-of-00002.safetensors``) or for
 # another library. A pipeline takes the plain safetensors files before all of them.
 _OTHER_COPY = re.compile(
-    r"(model|diffusion_pytorch_model)\.\w+(-\d{5}-of-\d{5})?\.safetensors"
+    r"(model|diffusion_pytorch_model)\.\w+(-\d{5}-of-\d{5})?\.safetensors(\.index\.json)?"
     r"|(model|diffusion_pytorch_model)\.safetensors\.index\.\w+\.json"
     r"|(pytorch_model|diffusion_pytorch_model)[^/]*\.bin(\.index\.json)?"
     r"|openvino_model\.(bin|xml)"
-    r"|[^/]+\.(msgpack|onnx|onnx_data)"
+    r"|[^/]+\.(msgpack|onnx|onnx_data)(\.index\.json)?"
 )
 
 

@@ -336,6 +336,16 @@ class NewTextFamiliesTests(unittest.TestCase):
             for row in self.by_id[fid]["variants"]:
                 self.assertRegex(row.get("releaseDate") or "", r"^\d{4}-\d{2}$", row["id"])
 
+    def test_full_precision_rows_list_what_their_repository_holds(self):
+        # MS-06: thirteen BF16 rows listed the size of an 8-bit file, so a Mac was told that a model fits which needs
+        # twice the memory. BF16 keeps 2 bytes for each weight and FP8 one, in any repository.
+        least = {"BF16": 1.8, "FP8": 0.93}
+        for family in MODEL_FAMILIES:
+            for row in family["variants"]:
+                if row["format"] == "Transformers" and row["quantization"] in least:
+                    with self.subTest(repo=row["repo"]):
+                        self.assertGreaterEqual(row["sizeGb"] / row["paramsB"], least[row["quantization"]])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -35,6 +35,7 @@ export function trackedFamilyName(): string {
 /** The busy line's values are compared elsewhere, so they stay as they are and are translated where they are shown. */
 const BUSY_LINES: Record<string, () => string> = {
   "Connecting...": () => i18next.t("common:busyLine.connecting", { defaultValue: "Connecting..." }),
+  "Idle": () => i18next.t("common:sidebar.engineIdle", { defaultValue: "Idle" }),
   "Loading model...": () => i18next.t("common:busyLine.loadingModel", { defaultValue: "Loading model..." }),
   "Reloading model for updated launch settings...": () => i18next.t("common:busyLine.reloadingSettings", { defaultValue: "Reloading model for updated launch settings..." }),
   "Reloading with Vision on...": () => i18next.t("common:busyLine.reloadingVision", { defaultValue: "Reloading with Vision on..." }),

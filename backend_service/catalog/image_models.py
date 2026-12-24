@@ -92,6 +92,8 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "cfgOverride": 1.0,
                 "recommendedResolution": "1024x1024",
                 "note": "Apple Silicon only — native MLX runtime, 2-3x faster than diffusers+MPS.",
+                # No Mac was timed: the figure is a graphics card's. It ranks this row among the builds and is not shown.
+                "secondsMeasuredOn": "cuda",
                 "estimatedGenerationSeconds": 2.4,
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 4},  # FU-165 reference: row defaultSteps
                 "releaseDate": "2024-10",
@@ -276,6 +278,8 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "cfgOverride": 3.5,
                 "recommendedResolution": "1024x1024",
                 "note": "Apple Silicon only — native MLX runtime, 2-3x faster than diffusers+MPS.",
+                # No Mac was timed: the figure is a graphics card's. It ranks this row among the builds and is not shown.
+                "secondsMeasuredOn": "cuda",
                 "estimatedGenerationSeconds": 7.7,
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 50, "fixed": 0.058},  # row defaultSteps, worked out from 4.5 s at 28 steps
                 "releaseDate": "2024-10",

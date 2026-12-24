@@ -43,7 +43,7 @@ CASES = [
     ("Chatterbox needs an NVIDIA GPU of compute capability 7 or newer; this one is 6.1.", "gpu_unsupported", "pick-another-model", None),
     ("Qwen3-TTS runs on Apple Silicon Macs only, so it cannot be used on this computer.", "unsupported_here", "pick-another-model", None),
     ("Orpheus is not offered on this version yet.", "unsupported_here", "pick-another-model", None),
-    ("Changing speed or pitch for this voice needs ffmpeg. Install it from Settings, or leave both at their defaults.",
+    ("Changing speed or pitch for this voice needs ffmpeg. Install it under Settings > Accelerators, or leave both at their defaults.",
      "ffmpeg_missing", "install-ffmpeg", None),
     ("FileNotFoundError: [WinError 2] No such file or directory: 'ffmpeg'", "ffmpeg_missing", "install-ffmpeg", None),
     ("Qwen3-TTS needs a voice sample of at least 5 s; this one is 3.2 s. Pick another cloning model or record a longer sample.",
@@ -188,7 +188,7 @@ class RouteErrorTests(unittest.TestCase):
                               503, "model_missing", "download-model", "not downloaded")
         self.assertVoiceError(self.speak(worker("RuntimeError: CUDA out of memory. Tried to allocate 3 GiB")),
                               503, "gpu_memory", "smaller-model", "out of memory")
-        self.assertVoiceError(self.speak(RuntimeError("Changing speed or pitch for this voice needs ffmpeg. Install it from Settings.")),
+        self.assertVoiceError(self.speak(RuntimeError("Changing speed or pitch for this voice needs ffmpeg. Install it under Settings > Accelerators.")),
                               503, "ffmpeg_missing", "install-ffmpeg", "ffmpeg")
         self.assertVoiceError(self.speak(ValueError("Chatterbox speaks en, de; 'xx' is not one of them."), language="xx"),
                               400, "language_unsupported", "pick-another-language", "not one of them")

@@ -91,7 +91,7 @@ def run(cap: Any, suite: Any):
             (RuntimeError(voice_runtime.KOKORO_MISSING), "addon_missing", "install-addon", "kokoro"),
             (RuntimeError("Qwen3-TTS 1.7B is not downloaded. Download it in Voice > Models."),
              "model_missing", "download-model", None),
-            (RuntimeError("Changing speed or pitch for this voice needs ffmpeg. Install it from Settings."),
+            (RuntimeError("Changing speed or pitch for this voice needs ffmpeg. Install it under Settings > Accelerators."),
              "ffmpeg_missing", "install-ffmpeg", None),
             (voice_client.VoiceWorkerError("The voice worker exited. See worker.log."), "worker_stopped", "retry", None),
         ]

@@ -22,7 +22,7 @@ QUIET_PEAK = 0.2
 LIFT_PEAK = 0.5
 MAX_LIFT = 12.0
 
-_NO_FFMPEG = "Changing speed or pitch for this voice needs ffmpeg. Install it from Settings, or leave both at their defaults."
+_NO_FFMPEG = "Changing speed or pitch for this voice needs ffmpeg. Install it under Settings > Accelerators, or leave both at their defaults."
 
 
 def wav_info(data: bytes) -> tuple[int, int, int, float]:

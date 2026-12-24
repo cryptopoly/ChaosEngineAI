@@ -1,12 +1,13 @@
 /**
  * The Editor's file handling (D0224). `useAddFiles`: the desktop file dialog and the desktop's own drag and drop hand
  * over paths (nothing is copied twice); a browser hands over File objects, which are uploaded first. Either way the
- * files go in with one `add_media` op, so one Undo takes them all off. `usePreviewCopies`: asks which clips need a
+ * files go in with one `add_media` op, so one Undo takes them all off; a file that cannot be read is left out and named
+ * (SF-08). `usePreviewCopies`: asks which clips need a
  * light preview copy and keeps asking while copies are being made.
  */
 import { isTauri } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getStoryboardProxies, uploadStoryboardMedia } from "../../../api";
+import { checkStoryboardMedia, getStoryboardProxies, StoryboardApiError, uploadStoryboardMedia } from "../../../api";
 import type { StoryboardProxy } from "../../../api/storyboard";
 import type { StoryboardProject } from "../../../types";
 import type { UseStoryboardResult } from "../useStoryboard";
@@ -20,20 +21,29 @@ export interface AddFilesState {
   adding: boolean;
   /** Names of files left out because the Editor does not take their type. */
   refused: string[];
+  /** Names of files left out because they cannot be read: damaged, or not what their name says. */
+  broken: string[];
   error: string | null;
 }
 
+const fileName = (path: string) => path.split(/[\\/]/).pop() ?? path;
+
 export function useAddFiles(story: UseStoryboardResult, index: () => number | undefined) {
-  const [state, setState] = useState<AddFilesState>({ uploading: null, adding: false, refused: [], error: null });
+  const [state, setState] = useState<AddFilesState>({ uploading: null, adding: false, refused: [], broken: [], error: null });
   const storyRef = useRef(story);
   storyRef.current = story;
 
   const addPaths = useCallback(
-    async (paths: string[], refused: string[] = [], names?: string[]) => {
-      setState({ uploading: null, adding: paths.length > 0, refused, error: null });
+    async (paths: string[], refused: string[] = [], names?: string[], broken: string[] = []) => {
+      setState({ uploading: null, adding: paths.length > 0, refused, broken, error: null });
       if (!paths.length) return false;
       const at = index();
-      const ok = await storyRef.current.op("add_media", { paths, ...(at !== undefined ? { index: at } : {}), ...(names ? { names } : {}) });
+      // `add_media` takes all of its files or none, so the unreadable ones are left out first. Without an answer all go in.
+      const bad = new Set(await checkStoryboardMedia(paths).then((answer) => answer.unreadable, () => []));
+      const good = <T,>(items: T[]) => items.filter((_, i) => !bad.has(i));
+      if (bad.size) setState((s) => ({ ...s, broken: [...broken, ...(names ?? paths.map(fileName)).filter((_, i) => bad.has(i))] }));
+      const ok = bad.size < paths.length
+        && await storyRef.current.op("add_media", { paths: good(paths), ...(at !== undefined ? { index: at } : {}), ...(names ? { names: good(names) } : {}) });
       setState((s) => ({ ...s, adding: false }));
       return ok;
     },
@@ -44,7 +54,7 @@ export function useAddFiles(story: UseStoryboardResult, index: () => number | un
   const addLocalPaths = useCallback(
     async (paths: string[]) => {
       const { usable, refused } = sortFiles(paths.map((path) => ({ name: path })));
-      return await addPaths(usable.map((item) => item.name), refused.map((item) => item.name.split(/[\\/]/).pop() ?? item.name));
+      return await addPaths(usable.map((item) => item.name), refused.map((item) => fileName(item.name)));
     },
     [addPaths],
   );
@@ -53,18 +63,25 @@ export function useAddFiles(story: UseStoryboardResult, index: () => number | un
   const addBrowserFiles = useCallback(
     async (files: File[]) => {
       const { usable, refused } = sortFiles(files);
-      const handles: string[] = [];
-      setState({ uploading: { done: 0, total: usable.length }, adding: false, refused: refused.map((f) => f.name), error: null });
+      const sent: { handle: string; name: string }[] = [];
+      const broken: string[] = [];
+      setState({ uploading: { done: 0, total: usable.length }, adding: false, refused: refused.map((f) => f.name), broken, error: null });
       try {
         for (const file of usable) {
-          handles.push((await uploadStoryboardMedia(file)).handle);
-          setState((s) => ({ ...s, uploading: { done: handles.length, total: usable.length } }));
+          try {
+            sent.push({ handle: (await uploadStoryboardMedia(file)).handle, name: file.name });
+          } catch (err) {
+            // 400 is about this one file (its bytes are no picture, video or sound); any other answer stops the rest too.
+            if (!(err instanceof StoryboardApiError) || err.status !== 400) throw err;
+            broken.push(file.name);
+          }
+          setState((s) => ({ ...s, uploading: { done: sent.length + broken.length, total: usable.length } }));
         }
       } catch (err) {
         setState((s) => ({ ...s, uploading: null, error: err instanceof Error ? err.message : String(err) }));
         return false;
       }
-      return await addPaths(handles, refused.map((f) => f.name), usable.map((f) => f.name));
+      return await addPaths(sent.map((f) => f.handle), refused.map((f) => f.name), sent.map((f) => f.name), broken);
     },
     [addPaths],
   );
@@ -111,7 +128,7 @@ export function useAddFiles(story: UseStoryboardResult, index: () => number | un
     };
   }, [addLocalPaths]);
 
-  const clear = useCallback(() => setState((s) => ({ ...s, refused: [], error: null })), []);
+  const clear = useCallback(() => setState((s) => ({ ...s, refused: [], broken: [], error: null })), []);
   return { state, addBrowserFiles, pickWithDialog, desktopDragOver, clear };
 }
 

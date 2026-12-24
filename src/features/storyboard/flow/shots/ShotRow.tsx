@@ -17,6 +17,7 @@ import { activeTakeOf } from "../../storyboardLogic";
 import { failureOf } from "../../usePlan";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { makingSlots } from "../pictures/makingLogic";
+import { useTextLimit } from "../useTextLimit";
 import { useTypedText } from "../useTypedText";
 import { ShotChecks } from "./ShotChecks";
 import { ExtendIcon, PenIcon, WarnIcon } from "./ShotsIcons";
@@ -51,6 +52,8 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
   const title = useTypedText(typed("title"));
   const stillPrompt = useTypedText(typed("stillPrompt"));
   const motionPrompt = useTypedText(typed("motionPrompt"));
+  const seeLimit = useTextLimit(stillPrompt.text, 4000);
+  const movesLimit = useTextLimit(motionPrompt.text, 4000);
 
   const [suggestion, setSuggestion] = useState<StoryboardRework | null>(null);
   const [writing, setWriting] = useState(false);
@@ -186,17 +189,19 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
           ) : (
             <label>
               {t("flow.shots.see", { defaultValue: "What we see" })}
-              <textarea className="text-area" rows={3} maxLength={4000} {...stillPrompt.field} disabled={locked}
+              <textarea className="text-area" rows={3} {...seeLimit.field} {...stillPrompt.field} disabled={locked} aria-describedby={seeLimit.noticeId}
                 placeholder={t("flow.shots.seePlaceholder", { defaultValue: "Who, where, light, framing" })}
                 aria-label={t("flow.shots.seeOf", { defaultValue: "What we see in shot {n}", n: number })} />
+              {seeLimit.notice}
               {stillPrompt.notice}
             </label>
           )}
           <label>
             {t("flow.shots.moves", { defaultValue: "What moves" })}
-            <textarea className="text-area" rows={3} maxLength={4000} {...motionPrompt.field} disabled={locked}
+            <textarea className="text-area" rows={3} {...movesLimit.field} {...motionPrompt.field} disabled={locked} aria-describedby={movesLimit.noticeId}
               placeholder={t("flow.shots.movesPlaceholder", { defaultValue: "What moves, and how the camera moves" })}
               aria-label={t("flow.shots.movesOf", { defaultValue: "What moves in shot {n}", n: number })} />
+            {movesLimit.notice}
             {motionPrompt.notice}
           </label>
         </div>

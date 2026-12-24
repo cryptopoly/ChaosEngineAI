@@ -185,7 +185,7 @@ test.describe("Export's check", () => {
     await expect(line).toHaveAttribute("data-level", "warn");
     await expect(line).toContainText("Shots 1, 2 have clips made from words alone, with no shot picture");
     await expect(check(page)).not.toContainText("the look holds in every shot");
-    await expect(check(page)).not.toContainText("Every picture uses the picked style picture.");
+    await expect(check(page)).not.toContainText("Every picture follows the picked style.");
     await line.getByRole("button", { name: "Go to Pictures" }).click();
     await expect(page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Pictures\b/ })).toHaveAttribute("aria-selected", "true");
   });

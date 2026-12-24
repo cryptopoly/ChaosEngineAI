@@ -159,6 +159,11 @@ export async function uploadStoryboardMedia(file: Blob): Promise<{ handle: strin
   return await readResponse<{ handle: string; bytes: number }>(response);
 }
 
+/** Which of `paths` (local paths or upload handles) no video tool can read, by place in the list (SF-08). */
+export async function checkStoryboardMedia(paths: string[]): Promise<{ unreadable: number[] }> {
+  return await request("POST", "/api/storyboard/uploads/check", { paths }, 120000);
+}
+
 export async function getStoryboardProject(projectId: string): Promise<StoryboardProjectPayload> {
   return await request("GET", base(projectId));
 }

@@ -3549,6 +3549,42 @@
       "noneClips": "Kein Shot hier kann schon mehr Clips erstellen. Ein Shot braucht zuerst ein Bild; gesperrte Shots und Uploads werden ausgelassen."
     }
   },
+  "filmSteps": {
+    "bar": {
+      "inFilm": "{n} von {total} im Film"
+    },
+    "check": {
+      "titleCard": "der Titelkarte",
+      "endCard": "der Endkarte",
+      "captions": "den Untertiteln",
+      "fontLetters": "Keine Schrift auf diesem Computer hat diese Zeichen aus {where}: {letters}. Im Film erscheinen sie als leere Kästchen.",
+      "fontOrder": "Die verwendeten Videowerkzeuge können die Schrift in {where} nicht richtig setzen: Buchstaben können unverbunden oder in falscher Reihenfolge erscheinen. Die Videowerkzeuge unter Einstellungen > Beschleuniger setzen sie richtig.",
+      "stylePicked": "Jedes Bild folgt dem gewählten Stil.",
+      "stylePickedUploads": "Die hier erstellten Bilder folgen dem gewählten Stil; {n, plural, one {# eigenes Bild behält seinen eigenen Look.} other {# eigene Bilder behalten ihren eigenen Look.}}"
+    },
+    "captions": {
+      "noRuntime": "Untertitel aus der Stimme brauchen die Stimm-Laufzeit, und die ist nicht installiert. Installiere sie unter Sprache > Modelle und klicke dann noch einmal auf „Aus der Stimme erstellen“."
+    },
+    "editor": {
+      "broken": "Nicht lesbar und ausgelassen: {names}"
+    },
+    "export": {
+      "ownFilesShape": "{shape} · {width} × {height} px. Das Format dieses Films wird hier eingestellt."
+    },
+    "limit": {
+      "count": "{n, number} von {max, number} Zeichen",
+      "cut": "Der eingefügte Text war zu lang: {n, plural, one {Das letzte Zeichen wurde} other {Die letzten {n, number} Zeichen wurden}} weggelassen. Hier passen {max, number} hinein."
+    },
+    "style": {
+      "lead": "Der Look kommt zuerst: Mit dem gewählten Stilbild sehen die Einstellungen wie ein Film aus. Die Bilder der Figuren entstehen nach ihm, die Einstellungen auch, bis eine Figur ein Bild hat. Ab dann trägt dieses Bild den Look, und die Einstellungen bekommen den Stil in Worten.",
+      "picked": "Gewählt. {reach} Ändere die Worte und erstelle jederzeit mehr; eine andere Wahl markiert erstellte Bilder als veraltet.",
+      "inUse": "Im Film. {reach} Wähle ein erstelltes Bild, um stattdessen jenes zu nutzen.",
+      "reachPicture": "Figuren und Einstellungen nutzen es als Referenz, wenn das Bildmodell eine annimmt; sobald eine Figur ein Bild hat, bekommen die Einstellungen den Stil in Worten.",
+      "reachCast": "Figuren nutzen es als Referenz. Die Einstellungen bekommen den Stil in Worten, weil eine Figur ein Bild hat, das den Look trägt.",
+      "reachWords": "Figuren nutzen es als Referenz; die Einstellungen bekommen den Stil in Worten, wie unten gewählt.",
+      "reachOff": "Figuren nutzen es als Referenz; die Einstellungen lassen den Stil weg, wie unten gewählt."
+    }
+  },
   "flow": {
     "step": {
       "style": "Stil",
@@ -3655,7 +3691,6 @@
       "empty": "Noch keine Stilbilder. Beschreibe den Stil in Worten und erstelle dann {count}.",
       "full": "Hier passen bis zu 40 Bilder. Lösche zuerst die anderen.",
       "howMany": "Wie viele",
-      "lead": "Der Look kommt zuerst. Jedes Bild im Film nutzt das gewählte Stilbild als Referenz, damit die Einstellungen wie ein Film aussehen.",
       "madeNone": "{made} erstellt. Klicke eins an, um es zu wählen.",
       "madePicked": "{made} erstellt. Gewählt: Bild {n}",
       "make": "{count} Bilder erstellen",
@@ -3666,7 +3701,6 @@
       "ownTitle": "Eigenes Stilbild hinzufügen",
       "pickTitle": "Dieses wählen",
       "picked": "Gewählt",
-      "pickedNote": "Gewählt. Jedes Figurenbild und jedes Einstellungsbild nutzt dieses als Referenz. Ändere die Worte und erstelle jederzeit mehr; eine andere Wahl markiert erstellte Bilder als veraltet.",
       "pictureN": "Bild {n}",
       "pictures": "Stilbilder",
       "skip": "Ohne Stilbild weitermachen",
@@ -3685,7 +3719,6 @@
       "inUse": "Im Film",
       "openLarge": "{name} groß öffnen",
       "dropHint": "Lege ein Bild hier ab oder füge es ein, um es als eigenes hinzuzufügen.",
-      "inUseNote": "Im Film: Jedes Figurenbild und jedes Einstellungsbild nutzt dieses als Referenz. Wähle ein erstelltes Bild, um stattdessen jenes zu nutzen.",
       "noWriterLoaded": "Es ist kein Chatmodell geladen. Lade eines unter Autor in der Übersicht oder im Chat, dann kann der Autor schreiben."
     },
     "shots": {
@@ -3994,7 +4027,6 @@
         "fullTimeEstimated": "Volle Größe dauert etwa {time} (geschätzt).",
         "lengthOk": "Der Film dauert {length}, wie gewünscht.",
         "lengthOff": "Der Film dauert {length}; gewünscht waren {target}.",
-        "stylePicked": "Jedes Bild nutzt das gewählte Stilbild.",
         "styleSkipped": "Kein Stilbild, wie gewählt.",
         "styleMissing": "Es ist kein Stilbild gewählt, daher wirken die Shots vielleicht nicht wie ein Film.",
         "unnamed": "Figur ohne Namen",
@@ -4009,7 +4041,6 @@
         "noMusic": "Keine Musik, wie gewählt.",
         "noMusicYet": "Noch keine Musik.",
         "lengthPart": "Der Film läuft {length} von {planned} geplanten; {target} war gewünscht. {n, plural, one {# Shot hat noch keinen Clip und wird ausgelassen.} other {# Shots haben noch keinen Clip und werden ausgelassen.}}",
-        "stylePickedUploads": "Die hier erstellten Bilder nutzen das gewählte Stilbild; {n, plural, one {# eigenes Bild behält seinen eigenen Look.} other {# eigene Bilder behalten ihren eigenen Look.}}",
         "uncast": "{names} {count, plural, one {wird in {n, plural, one {# Shot} other {# Shots}} genannt und ist nicht in der Besetzung} other {werden in {n, plural, one {# Shot} other {# Shots}} genannt und sind nicht in der Besetzung}}, daher kann sich ein Gesicht von Shot zu Shot ändern.",
         "castInNoShot": "{name} ist in keinem Shot.",
         "noPicture": "{n, plural, one {Shot {shots} hat einen Clip, der nur aus Worten entstand, ohne Bild des Shots,} other {Die Shots {shots} haben Clips, die nur aus Worten entstanden, ohne Bild des Shots,}} daher wurden die Bilder der Figuren und des Stils dort nicht genutzt: Gesichter und Orte können sich ändern. Erst die Bilder machen, dann die Clips neu.",

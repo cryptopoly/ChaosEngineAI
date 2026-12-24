@@ -1,7 +1,7 @@
 /**
  * Step 2, Style (WP3): the film's look in words ("Write it from the brief"), 4 to 10 pictures a go made from them
  * ("Make N pictures", then "Make N more"), a picture of your own, and one picked: the picked picture becomes the
- * style's first picture, so every character picture and every shot picture gets it as a reference. "Clear the
+ * style's first picture, which the characters' pictures and the shots are made from (`styleReach`). "Clear the
  * others" drops the rest. A picture dropped or pasted on the step is added as your own; each picture opens large.
  * Under the pictures: the colours read from the picked one, and how shots use the style. The step may be skipped.
  */
@@ -19,7 +19,7 @@ import { useWriter, useWriterOff } from "./style/useWriter";
 import { writeStyleWords } from "./style/candidatesApi";
 import { ImageIcon, UploadIcon } from "./style/FlowIcons";
 import { Callout, CandidateTiles, CountChips, TimeLine, WriterButton } from "./style/FlowParts";
-import { candidatesOf, DEFAULT_COUNT, filmStyle, inUseImage, pendingCount, pickedOf, roomFor } from "./style/flowRefsLogic";
+import { candidatesOf, DEFAULT_COUNT, filmStyle, inUseImage, pendingCount, pickedOf, roomFor, styleReach } from "./style/flowRefsLogic";
 import { useCandidateJob } from "./style/useCandidateJob";
 import { usePictureDrop } from "./style/usePictureDrop";
 
@@ -88,6 +88,13 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
   const makeLabel = made
     ? t("flow.style.makeMore", { defaultValue: "Make {count} more", count })
     : t("flow.style.make", { defaultValue: "Make {count} pictures", count });
+  /** What the shots get now, in the words of "How shots use the style" below (SF-19). */
+  const reach = {
+    picture: t("filmSteps.style.reachPicture", { defaultValue: "Characters and shots use it as a reference, where the pictures model takes one; once a character has a picture, the shots get the style in words." }),
+    cast: t("filmSteps.style.reachCast", { defaultValue: "Characters use it as a reference. The shots get the style in words, since a character has a picture that carries the look." }),
+    words: t("filmSteps.style.reachWords", { defaultValue: "Characters use it as a reference; the shots get the style in words, as chosen below." }),
+    off: t("filmSteps.style.reachOff", { defaultValue: "Characters use it as a reference; the shots leave the style out, as chosen below." }),
+  }[styleReach(project)];
   const noWords = !words.text.trim();
   const full = style !== null && roomFor(style) < count;
 
@@ -98,7 +105,7 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
           <h3 id="flow-style-h">{t("flow.step.style", { defaultValue: "Style" })}</h3>
         </div>
         <p className="muted-text">
-          {t("flow.style.lead", { defaultValue: "The look comes first. Every picture in the film uses the picked style picture as a reference, so the shots look like one film." })}
+          {t("filmSteps.style.lead", { defaultValue: "The look comes first: the picked style picture makes the shots look like one film. The characters' pictures are made from it, and the shots too until a character has a picture. From then on that picture carries the look, and the shots get the style in words." })}
         </p>
         <label className="flow-refs__field">
           <span className="flow-refs__eyebrow">{t("flow.style.wordsLabel", { defaultValue: "The style in words" })}</span>
@@ -193,10 +200,10 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
         )}
         {picked ? (
           <Callout>
-            {t("flow.style.pickedNote", { defaultValue: "Picked. Every character picture and every shot picture uses this one as a reference. Edit the words and make more at any time; changing the pick marks made pictures out of date." })}
+            {t("filmSteps.style.picked", { defaultValue: "Picked. {reach} Edit the words and make more at any time; changing the pick marks made pictures out of date.", reach })}
           </Callout>
         ) : inUse ? (
-          <Callout>{t("flow.style.inUseNote", { defaultValue: "In the film: every character picture and every shot picture uses this one as a reference. Pick a made picture to use that one instead." })}</Callout>
+          <Callout>{t("filmSteps.style.inUse", { defaultValue: "In the film. {reach} Pick a made picture to use that one instead.", reach })}</Callout>
         ) : made ? (
           <Callout tone="warn">{t("flow.style.noneYet", { defaultValue: "None picked yet. If none is right, change the words and make more." })}</Callout>
         ) : skipped ? (

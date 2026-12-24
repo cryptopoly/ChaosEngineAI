@@ -3549,6 +3549,42 @@
       "noneClips": "Aucun plan ici ne peut encore créer plus de clips. Un plan a d’abord besoin d’une image ; les plans verrouillés et les fichiers importés sont laissés de côté."
     }
   },
+  "filmSteps": {
+    "bar": {
+      "inFilm": "{n} sur {total} dans le film"
+    },
+    "check": {
+      "titleCard": "le carton de titre",
+      "endCard": "le carton de fin",
+      "captions": "les sous-titres",
+      "fontLetters": "Aucune police de cet ordinateur n’a ces lettres (texte : {where}) : {letters}. Dans le film, elles apparaissent comme des cases vides.",
+      "fontOrder": "Les outils vidéo utilisés ne savent pas composer cette écriture (texte : {where}) : les lettres peuvent être détachées ou dans le mauvais ordre. Les outils vidéo de Préférences > Accélérateurs la composent correctement.",
+      "stylePicked": "Chaque image suit le style choisi.",
+      "stylePickedUploads": "Les images faites ici suivent le style choisi ; {n, plural, one {# image à vous garde son propre aspect.} other {# images à vous gardent leur propre aspect.}}"
+    },
+    "captions": {
+      "noRuntime": "Les sous-titres tirés de la voix ont besoin du runtime vocal, qui n’est pas installé. Installez-le dans Voix > Modèles, puis cliquez de nouveau sur Créer à partir de la voix."
+    },
+    "editor": {
+      "broken": "Illisible et laissé de côté : {names}"
+    },
+    "export": {
+      "ownFilesShape": "{shape} · {width} × {height} px. Le format de ce film se règle ici."
+    },
+    "limit": {
+      "count": "{n, number} caractères sur {max, number}",
+      "cut": "Le texte collé était trop long : {n, plural, one {le dernier caractère a été laissé} other {les {n, number} derniers caractères ont été laissés}} de côté. {max, number} tiennent ici."
+    },
+    "style": {
+      "lead": "Le style d’abord : l’image de style choisie donne aux plans l’allure d’un seul film. Les images des personnages sont faites d’après elle, et les plans aussi tant qu’aucun personnage n’a d’image. Ensuite, c’est cette image qui porte le style, et les plans le reçoivent en mots.",
+      "picked": "Choisie. {reach} Modifiez les mots et créez-en d’autres à tout moment ; changer de choix marque les images faites comme dépassées.",
+      "inUse": "Dans le film. {reach} Choisissez une image créée pour utiliser celle-ci à la place.",
+      "reachPicture": "Les personnages et les plans l’utilisent comme référence, si le modèle d’images en accepte une ; dès qu’un personnage a une image, les plans reçoivent le style en mots.",
+      "reachCast": "Les personnages l’utilisent comme référence. Les plans reçoivent le style en mots, car un personnage a une image qui porte le style.",
+      "reachWords": "Les personnages l’utilisent comme référence ; les plans reçoivent le style en mots, comme choisi plus bas.",
+      "reachOff": "Les personnages l’utilisent comme référence ; les plans se passent du style, comme choisi plus bas."
+    }
+  },
   "flow": {
     "step": {
       "style": "Style",
@@ -3655,7 +3691,6 @@
       "empty": "Pas encore d'images de style. Décrivez le style en mots, puis créez-en {count}.",
       "full": "Celui-ci garde jusqu'à 40 images. Effacez d'abord les autres.",
       "howMany": "Combien",
-      "lead": "Le style d'abord. Chaque image du film utilise l'image de style choisie comme référence, pour que les plans forment un seul film.",
       "madeNone": "{made} créées. Cliquez sur une pour la choisir.",
       "madePicked": "{made} créées. Choisie : image {n}",
       "make": "Créer {count} images",
@@ -3666,7 +3701,6 @@
       "ownTitle": "Ajouter une image de style à vous",
       "pickTitle": "Choisir celle-ci",
       "picked": "Choisie",
-      "pickedNote": "Choisie. Chaque image de personnage et chaque image de plan l'utilise comme référence. Modifiez les mots et créez-en d'autres à tout moment ; changer de choix marque les images faites comme dépassées.",
       "pictureN": "Image {n}",
       "pictures": "Images de style",
       "skip": "Continuer sans image de style",
@@ -3685,7 +3719,6 @@
       "inUse": "Dans le film",
       "openLarge": "Ouvrir {name} en grand",
       "dropHint": "Déposez ou collez une image ici pour l'ajouter comme la vôtre.",
-      "inUseNote": "Dans le film : chaque image de personnage et chaque image de plan l'utilise comme référence. Choisissez une image créée pour utiliser celle-ci à la place.",
       "noWriterLoaded": "Aucun modèle de chat n'est chargé. Chargez-en un sous Rédacteur dans Vue d'ensemble, ou dans Chat, et le rédacteur pourra écrire."
     },
     "shots": {
@@ -3994,7 +4027,6 @@
         "fullTimeEstimated": "La taille finale prend environ {time} (estimé).",
         "lengthOk": "Le film dure {length}, comme demandé.",
         "lengthOff": "Le film dure {length} ; {target} était demandé.",
-        "stylePicked": "Chaque image utilise l’image de style choisie.",
         "styleSkipped": "Pas d’image de style, comme choisi.",
         "styleMissing": "Aucune image de style n’est choisie : les plans risquent de ne pas former un seul film.",
         "unnamed": "Personnage sans nom",
@@ -4009,7 +4041,6 @@
         "noMusic": "Pas de musique, comme choisi.",
         "noMusicYet": "Pas encore de musique.",
         "lengthPart": "Le film dure {length} sur les {planned} prévus ; {target} était demandé. {n, plural, one {# plan n'a pas encore de clip et est laissé de côté.} other {# plans n'ont pas encore de clip et sont laissés de côté.}}",
-        "stylePickedUploads": "Les images faites ici utilisent l’image de style choisie ; {n, plural, one {# image à vous garde son propre aspect.} other {# images à vous gardent leur propre aspect.}}",
         "uncast": "{names} {count, plural, one {est nommé dans {n, plural, one {# plan} other {# plans}} et n’est pas dans la distribution} other {sont nommés dans {n, plural, one {# plan} other {# plans}} et ne sont pas dans la distribution}}, un visage peut donc changer d’un plan à l’autre.",
         "castInNoShot": "{name} n’est dans aucun plan.",
         "noPicture": "{n, plural, one {Le plan {shots} a un clip fait à partir des mots seuls, sans image du plan,} other {Les plans {shots} ont des clips faits à partir des mots seuls, sans image du plan,}} donc les images des personnages et du style n’y ont pas servi : visages et lieux peuvent changer. Faites leurs images, puis refaites leurs clips.",

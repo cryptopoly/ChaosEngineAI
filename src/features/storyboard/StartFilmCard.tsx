@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BRIEF_MAX, briefHints, canStart } from "./briefHints";
 import { DEFAULT_RESOLUTION, RESOLUTION_ALIAS } from "./formatLogic";
+import { useTextLimit } from "./flow/useTextLimit";
 import "./startFilm.css";
 
 export interface StartFilmCardProps {
@@ -30,6 +31,7 @@ export interface StartFilmCardProps {
 export function StartFilmCard({ offline = false, working = false, error = null, chatModelInstalled = true, initialBrief = "", note = null, onStart, onByHand }: StartFilmCardProps) {
   const { t } = useTranslation("studio");
   const [brief, setBrief] = useState(initialBrief);
+  const limit = useTextLimit(brief, BRIEF_MAX);
   const ready = canStart(brief) && !offline && !working;
 
   // What the words were read as, so a size or shape that was not understood shows before Start (D0230).
@@ -60,11 +62,11 @@ export function StartFilmCard({ offline = false, working = false, error = null, 
       <textarea
         className="text-area start-film__brief"
         rows={3}
-        maxLength={BRIEF_MAX}
+        {...limit.field}
         value={brief}
         autoFocus
         aria-labelledby="start-film-title"
-        aria-describedby="start-film-read start-film-hint"
+        aria-describedby={`${limit.noticeId} start-film-read start-film-hint`}
         aria-keyshortcuts="Meta+Enter Control+Enter"
         placeholder={t("startFilm.placeholder", {
           defaultValue:
@@ -78,6 +80,7 @@ export function StartFilmCard({ offline = false, working = false, error = null, 
           }
         }}
       />
+      {limit.notice}
       <p className="start-film__read" id="start-film-read" aria-live="polite">
         {hints ? (
           <>

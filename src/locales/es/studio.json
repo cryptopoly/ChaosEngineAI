@@ -3549,6 +3549,42 @@
       "noneClips": "Ningún plano aquí puede generar más clips todavía. Un plano necesita primero una imagen; se omiten los planos bloqueados y las subidas."
     }
   },
+  "filmSteps": {
+    "bar": {
+      "inFilm": "{n} de {total} en la película"
+    },
+    "check": {
+      "titleCard": "la tarjeta de título",
+      "endCard": "la tarjeta final",
+      "captions": "los subtítulos",
+      "fontLetters": "Ninguna fuente de este ordenador tiene estas letras de {where}: {letters}. En la película salen como cuadros vacíos.",
+      "fontOrder": "Las herramientas de video en uso no pueden componer la escritura de {where}: las letras pueden salir sin unir o en otro orden. Las herramientas de video de Preferencias > Aceleradores la componen bien.",
+      "stylePicked": "Cada imagen sigue el estilo elegido.",
+      "stylePickedUploads": "Las imágenes hechas aquí siguen el estilo elegido; {n, plural, one {# imagen tuya conserva su propio aspecto.} other {# imágenes tuyas conservan su propio aspecto.}}"
+    },
+    "captions": {
+      "noRuntime": "Los subtítulos a partir de la voz necesitan el entorno de voz, que no está instalado. Instálalo en Voz > Modelos y pulsa otra vez Crear a partir de la voz."
+    },
+    "editor": {
+      "broken": "No se pudieron leer y se omitieron: {names}"
+    },
+    "export": {
+      "ownFilesShape": "{shape} · {width} × {height} px. La forma de esta película se elige aquí."
+    },
+    "limit": {
+      "count": "{n, number} de {max, number} caracteres",
+      "cut": "El texto pegado era demasiado largo: {n, plural, one {se omitió el último carácter} other {se omitieron los últimos {n, number} caracteres}}. Aquí caben {max, number}."
+    },
+    "style": {
+      "lead": "El aspecto va primero: la imagen de estilo elegida hace que los planos parezcan una sola película. Las imágenes de los personajes se crean a partir de ella, y los planos también hasta que un personaje tenga imagen. Desde entonces esa imagen lleva el aspecto y los planos reciben el estilo en palabras.",
+      "picked": "Elegida. {reach} Cambia las palabras y crea más cuando quieras; cambiar la elección marca las imágenes hechas como desactualizadas.",
+      "inUse": "En la película. {reach} Elige una imagen creada para usar esa en su lugar.",
+      "reachPicture": "Los personajes y los planos la usan como referencia, si el modelo de imágenes admite una; cuando un personaje tenga imagen, los planos recibirán el estilo en palabras.",
+      "reachCast": "Los personajes la usan como referencia. Los planos reciben el estilo en palabras, porque un personaje ya tiene una imagen que lleva el aspecto.",
+      "reachWords": "Los personajes la usan como referencia; los planos reciben el estilo en palabras, como se eligió abajo.",
+      "reachOff": "Los personajes la usan como referencia; los planos no usan el estilo, como se eligió abajo."
+    }
+  },
   "flow": {
     "step": {
       "style": "Estilo",
@@ -3655,7 +3691,6 @@
       "empty": "Aún no hay imágenes de estilo. Escribe el estilo con palabras y luego crea {count}.",
       "full": "Aquí caben hasta 40 imágenes. Borra primero las demás.",
       "howMany": "Cuántas",
-      "lead": "El aspecto va primero. Cada imagen de la película usa la imagen de estilo elegida como referencia, así los planos parecen una sola película.",
       "madeNone": "{made} creadas. Haz clic en una para elegirla.",
       "madePicked": "{made} creadas. Elegida: imagen {n}",
       "make": "Crear {count} imágenes",
@@ -3666,7 +3701,6 @@
       "ownTitle": "Añadir una imagen de estilo propia",
       "pickTitle": "Elegir esta",
       "picked": "Elegida",
-      "pickedNote": "Elegida. Cada imagen de personaje y cada imagen de plano la usa como referencia. Cambia las palabras y crea más cuando quieras; cambiar la elección marca las imágenes hechas como desactualizadas.",
       "pictureN": "Imagen {n}",
       "pictures": "Imágenes de estilo",
       "skip": "Seguir sin imagen de estilo",
@@ -3685,7 +3719,6 @@
       "inUse": "En la película",
       "openLarge": "Abrir {name} en grande",
       "dropHint": "Suelta o pega una imagen aquí para añadirla como tuya.",
-      "inUseNote": "En la película: cada imagen de personaje y cada imagen de plano la usa como referencia. Elige una imagen creada para usar esa en su lugar.",
       "noWriterLoaded": "No hay ningún modelo de chat cargado. Carga uno en Redactor, en Resumen, o en Chat, y el redactor podrá escribir."
     },
     "shots": {
@@ -3994,7 +4027,6 @@
         "fullTimeEstimated": "El tamaño completo tarda unos {time} (estimado).",
         "lengthOk": "La película dura {length}, como se pidió.",
         "lengthOff": "La película dura {length}; se pidieron {target}.",
-        "stylePicked": "Cada imagen usa la imagen de estilo elegida.",
         "styleSkipped": "Sin imagen de estilo, como elegiste.",
         "styleMissing": "No hay imagen de estilo elegida, así que los planos pueden no parecer una sola película.",
         "unnamed": "Personaje sin nombre",
@@ -4009,7 +4041,6 @@
         "noMusic": "Sin música, como elegiste.",
         "noMusicYet": "Todavía no hay música.",
         "lengthPart": "La película dura {length} de los {planned} previstos; se pidió {target}. {n, plural, one {# plano aún no tiene clip y queda fuera.} other {# planos aún no tienen clip y quedan fuera.}}",
-        "stylePickedUploads": "Las imágenes hechas aquí usan la imagen de estilo elegida; {n, plural, one {# imagen tuya conserva su propio aspecto.} other {# imágenes tuyas conservan su propio aspecto.}}",
         "uncast": "{names} {count, plural, one {aparece en {n, plural, one {# plano} other {# planos}} y no está en el reparto} other {aparecen en {n, plural, one {# plano} other {# planos}} y no están en el reparto}}, así que una cara puede cambiar de un plano a otro.",
         "castInNoShot": "{name} no está en ningún plano.",
         "noPicture": "{n, plural, one {El plano {shots} tiene un clip hecho solo con palabras, sin imagen del plano,} other {Los planos {shots} tienen clips hechos solo con palabras, sin imagen del plano,}} así que ahí no se usaron las imágenes del reparto ni del estilo: caras y lugares pueden cambiar. Haz sus imágenes y luego vuelve a hacer sus clips.",

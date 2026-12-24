@@ -33,7 +33,7 @@ import { useFullSizeTime } from "./flow/export/useFullSizeTime";
 import { useExportGuide, useUpscaleAddon } from "./useExportChecks";
 import { upscaleMethodOf, upscaleMethodPatch } from "./mixer/upscaleMethod";
 import { copyProjectFilePath, downloadProjectBundle, revealProjectFile } from "./projectFiles";
-import type { ProjectTabId } from "./projectRoute";
+import { shownTab, type ProjectTabId } from "./projectRoute";
 import type { UseStoryboardResult } from "./useStoryboard";
 import { useStoryboardRender, type UseStoryboardRenderResult } from "./useStoryboardRender";
 import { isBatchRunning } from "./storyboardLogic";
@@ -150,7 +150,8 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
       clonedVoice: hasClonedVoice(project),
       captions: filmCaptionCount(project, timeline),
     }),
-  );
+    // A film of own files has the Editor in place of the steps the fixes name (SF-18).
+  ).map((line) => (line.fix ? { ...line, fix: { ...line.fix, tab: shownTab(project, line.fix.tab) } } : line));
   const allowed = exportAllowed(readiness, canRender(timeline));
   const shotsOf = (id: "drafts" | "smaller") => lines.flatMap((line) => (line.source === "flow" && line.line.id === id ? line.line.shotIds : []));
   const fullTime = useFullSizeTime(project.id, project.revision, shotsOf("drafts"));

@@ -124,6 +124,14 @@ export function EditorTab({ story, project, timeline, render, dataDirectory, onT
           })}
         </p>
       ) : null}
+      {files.state.broken.length ? (
+        <p className="muted-text" role="status">
+          {t("filmSteps.editor.broken", {
+            defaultValue: "Could not be read and left out: {names}",
+            names: files.state.broken.slice(0, 5).join(", ") + (files.state.broken.length > 5 ? "…" : ""),
+          })}
+        </p>
+      ) : null}
       {files.state.error ? <p className="error-text" role="alert">{files.state.error}</p> : null}
     </>
   );

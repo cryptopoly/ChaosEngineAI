@@ -3549,6 +3549,42 @@
       "noneClips": "No shot here can make more clips yet. A shot needs a picture first, and locked shots and uploads are left out."
     }
   },
+  "filmSteps": {
+    "bar": {
+      "inFilm": "{n} of {total} in the film"
+    },
+    "check": {
+      "titleCard": "the title card",
+      "endCard": "the end card",
+      "captions": "the captions",
+      "fontLetters": "No font on this computer has these letters of {where}: {letters}. They come out as empty boxes in the film.",
+      "fontOrder": "The video tools in use cannot set the script of {where}: its letters may come out unjoined or in the wrong order. Video tools from Settings > Accelerators set it right.",
+      "stylePicked": "Every picture follows the picked style.",
+      "stylePickedUploads": "The pictures made here follow the picked style; {n, plural, one {# picture of your own keeps its own look.} other {# pictures of your own keep their own look.}}"
+    },
+    "captions": {
+      "noRuntime": "Captions from the voice need the voice runtime, which is not installed. Install it under Voice > Models, then press Make from voice again."
+    },
+    "editor": {
+      "broken": "Could not be read and left out: {names}"
+    },
+    "export": {
+      "ownFilesShape": "{shape} · {width} × {height} px. The shape of this film is set here."
+    },
+    "limit": {
+      "count": "{n, number} of {max, number} characters",
+      "cut": "The pasted text was too long: {n, plural, one {the last character was} other {the last {n, number} characters were}} left out. {max, number} fit here."
+    },
+    "style": {
+      "lead": "The look comes first: the picked style picture makes the shots look like one film. The characters' pictures are made from it, and the shots too until a character has a picture. From then on that picture carries the look, and the shots get the style in words.",
+      "picked": "Picked. {reach} Edit the words and make more at any time; changing the pick marks made pictures out of date.",
+      "inUse": "In the film. {reach} Pick a made picture to use that one instead.",
+      "reachPicture": "Characters and shots use it as a reference, where the pictures model takes one; once a character has a picture, the shots get the style in words.",
+      "reachCast": "Characters use it as a reference. The shots get the style in words, since a character has a picture that carries the look.",
+      "reachWords": "Characters use it as a reference; the shots get the style in words, as chosen below.",
+      "reachOff": "Characters use it as a reference; the shots leave the style out, as chosen below."
+    }
+  },
   "flow": {
     "step": {
       "style": "Style",
@@ -3655,7 +3691,6 @@
       "empty": "No style pictures yet. Write the style in words, then make {count}.",
       "full": "This one keeps up to 40 pictures. Clear the others first.",
       "howMany": "How many",
-      "lead": "The look comes first. Every picture in the film uses the picked style picture as a reference, so the shots look like one film.",
       "madeNone": "{made} made. Click one to pick it.",
       "madePicked": "{made} made. Picked: picture {n}",
       "make": "Make {count} pictures",
@@ -3666,7 +3701,6 @@
       "ownTitle": "Add a style picture of your own",
       "pickTitle": "Pick this one",
       "picked": "Picked",
-      "pickedNote": "Picked. Every character picture and every shot picture uses this one as a reference. Edit the words and make more at any time; changing the pick marks made pictures out of date.",
       "pictureN": "Picture {n}",
       "pictures": "Style pictures",
       "skip": "Go on without a style picture",
@@ -3685,7 +3719,6 @@
       "inUse": "In the film",
       "openLarge": "Open {name} large",
       "dropHint": "Drop or paste a picture here to add it as your own.",
-      "inUseNote": "In the film: every character picture and every shot picture uses this one as a reference. Pick a made picture to use that one instead.",
       "noWriterLoaded": "No chat model is loaded. Load one under Writer on Overview, or in Chat, and the writer can write."
     },
     "shots": {
@@ -3994,7 +4027,6 @@
         "fullTimeEstimated": "Full size takes about {time} (estimated).",
         "lengthOk": "The film runs {length}, as asked.",
         "lengthOff": "The film runs {length}; {target} was asked.",
-        "stylePicked": "Every picture uses the picked style picture.",
         "styleSkipped": "No style picture, as chosen.",
         "styleMissing": "No style picture is picked, so the shots may not look like one film.",
         "unnamed": "Unnamed character",
@@ -4009,7 +4041,6 @@
         "noMusic": "No music, as chosen.",
         "noMusicYet": "No music yet.",
         "lengthPart": "The film runs {length} of the {planned} planned; {target} was asked. {n, plural, one {# shot has no clip yet and is left out.} other {# shots have no clip yet and are left out.}}",
-        "stylePickedUploads": "The pictures made here use the picked style picture; {n, plural, one {# picture of your own keeps its own look.} other {# pictures of your own keep their own look.}}",
         "uncast": "{names} {count, plural, one {is named in {n, plural, one {# shot} other {# shots}} and is not in the cast} other {are named in {n, plural, one {# shot} other {# shots}} and are not in the cast}}, so a face can change from shot to shot.",
         "castInNoShot": "{name} is in none of the shots.",
         "noPicture": "{n, plural, one {Shot {shots} has a clip made from words alone, with no shot picture,} other {Shots {shots} have clips made from words alone, with no shot picture,}} so the cast and style pictures were not used there: faces and places can change. Make their pictures, then their clips again.",

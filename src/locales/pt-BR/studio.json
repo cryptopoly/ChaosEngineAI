@@ -3549,6 +3549,42 @@
       "noneClips": "Nenhum plano aqui pode fazer mais clipes ainda. Um plano precisa primeiro de uma imagem; planos bloqueados e envios ficam de fora."
     }
   },
+  "filmSteps": {
+    "bar": {
+      "inFilm": "{n} de {total} no filme"
+    },
+    "check": {
+      "titleCard": "o cartão de título",
+      "endCard": "o cartão final",
+      "captions": "as legendas",
+      "fontLetters": "Nenhuma fonte deste computador tem estas letras (texto: {where}): {letters}. No filme, elas aparecem como quadrados vazios.",
+      "fontOrder": "As ferramentas de vídeo em uso não conseguem compor esta escrita (texto: {where}): as letras podem sair separadas ou na ordem errada. As ferramentas de vídeo de Preferências > Aceleradores compõem certo.",
+      "stylePicked": "Cada imagem segue o estilo escolhido.",
+      "stylePickedUploads": "As imagens feitas aqui seguem o estilo escolhido; {n, plural, one {# imagem sua mantém o próprio visual.} other {# imagens suas mantêm o próprio visual.}}"
+    },
+    "captions": {
+      "noRuntime": "As legendas a partir da voz precisam do runtime de voz, que não está instalado. Instale-o em Voz > Modelos e clique de novo em Criar a partir da voz."
+    },
+    "editor": {
+      "broken": "Não foi possível ler e ficaram de fora: {names}"
+    },
+    "export": {
+      "ownFilesShape": "{shape} · {width} × {height} px. O formato deste filme é definido aqui."
+    },
+    "limit": {
+      "count": "{n, number} de {max, number} caracteres",
+      "cut": "O texto colado era longo demais: {n, plural, one {o último caractere ficou} other {os últimos {n, number} caracteres ficaram}} de fora. Aqui cabem {max, number}."
+    },
+    "style": {
+      "lead": "O visual vem primeiro: a imagem de estilo escolhida faz as cenas parecerem um só filme. As imagens dos personagens são feitas a partir dela, e as cenas também, até um personagem ter imagem. Daí em diante essa imagem carrega o visual, e as cenas recebem o estilo em palavras.",
+      "picked": "Escolhida. {reach} Edite as palavras e crie mais quando quiser; mudar a escolha marca as imagens feitas como desatualizadas.",
+      "inUse": "No filme. {reach} Escolha uma imagem criada para usar essa no lugar.",
+      "reachPicture": "Personagens e cenas a usam como referência, se o modelo de imagens aceitar uma; quando um personagem tiver imagem, as cenas recebem o estilo em palavras.",
+      "reachCast": "Os personagens a usam como referência. As cenas recebem o estilo em palavras, porque um personagem já tem uma imagem que carrega o visual.",
+      "reachWords": "Os personagens a usam como referência; as cenas recebem o estilo em palavras, como escolhido abaixo.",
+      "reachOff": "Os personagens a usam como referência; as cenas ficam sem o estilo, como escolhido abaixo."
+    }
+  },
   "flow": {
     "step": {
       "style": "Estilo",
@@ -3655,7 +3691,6 @@
       "empty": "Ainda sem imagens de estilo. Escreva o estilo em palavras e depois crie {count}.",
       "full": "Aqui cabem até 40 imagens. Limpe as outras primeiro.",
       "howMany": "Quantas",
-      "lead": "O visual vem primeiro. Cada imagem do filme usa a imagem de estilo escolhida como referência, para que as cenas pareçam um só filme.",
       "madeNone": "{made} criadas. Clique em uma para escolher.",
       "madePicked": "{made} criadas. Escolhida: imagem {n}",
       "make": "Criar {count} imagens",
@@ -3666,7 +3701,6 @@
       "ownTitle": "Adicionar uma imagem de estilo sua",
       "pickTitle": "Escolher esta",
       "picked": "Escolhida",
-      "pickedNote": "Escolhida. Cada imagem de personagem e cada imagem de cena a usa como referência. Edite as palavras e crie mais quando quiser; mudar a escolha marca as imagens feitas como desatualizadas.",
       "pictureN": "Imagem {n}",
       "pictures": "Imagens de estilo",
       "skip": "Seguir sem imagem de estilo",
@@ -3685,7 +3719,6 @@
       "inUse": "No filme",
       "openLarge": "Abrir {name} em tamanho grande",
       "dropHint": "Solte ou cole uma imagem aqui para adicioná-la como sua.",
-      "inUseNote": "No filme: cada imagem de personagem e cada imagem de cena a usa como referência. Escolha uma imagem criada para usar essa no lugar.",
       "noWriterLoaded": "Nenhum modelo de chat está carregado. Carregue um em Redator, na Visão geral, ou no Chat, e o redator poderá escrever."
     },
     "shots": {
@@ -3994,7 +4027,6 @@
         "fullTimeEstimated": "O tamanho cheio leva cerca de {time} (estimado).",
         "lengthOk": "O filme dura {length}, como pedido.",
         "lengthOff": "O filme dura {length}; foram pedidos {target}.",
-        "stylePicked": "Cada imagem usa a imagem de estilo escolhida.",
         "styleSkipped": "Sem imagem de estilo, como escolhido.",
         "styleMissing": "Nenhuma imagem de estilo foi escolhida, então os planos podem não parecer um só filme.",
         "unnamed": "Personagem sem nome",
@@ -4009,7 +4041,6 @@
         "noMusic": "Sem música, como escolhido.",
         "noMusicYet": "Ainda sem música.",
         "lengthPart": "O filme dura {length} dos {planned} planejados; foi pedido {target}. {n, plural, one {# plano ainda não tem clipe e fica de fora.} other {# planos ainda não têm clipe e ficam de fora.}}",
-        "stylePickedUploads": "As imagens feitas aqui usam a imagem de estilo escolhida; {n, plural, one {# imagem sua mantém o próprio visual.} other {# imagens suas mantêm o próprio visual.}}",
         "uncast": "{names} {count, plural, one {aparece em {n, plural, one {# plano} other {# planos}} e não está no elenco} other {aparecem em {n, plural, one {# plano} other {# planos}} e não estão no elenco}}, então um rosto pode mudar de um plano para outro.",
         "castInNoShot": "{name} não está em nenhum plano.",
         "noPicture": "{n, plural, one {O plano {shots} tem um clipe feito só com palavras, sem imagem do plano,} other {Os planos {shots} têm clipes feitos só com palavras, sem imagem do plano,}} então as imagens do elenco e do estilo não foram usadas ali: rostos e lugares podem mudar. Faça as imagens deles e depois refaça os clipes.",

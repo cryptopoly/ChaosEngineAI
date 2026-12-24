@@ -9,6 +9,7 @@ running state: ``idle -> <the pack's phases> -> done | error | cancelled``.
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import threading
 import time
@@ -26,6 +27,44 @@ _ENDED = ("idle", "done", "error", "cancelled")
 # In the environment of every command of a job, with the job's own mark, and so of all that a command starts.
 _MARK = "CHAOSENGINE_INSTALL_JOB"
 
+# What a person can do something about: the code (the page has the sentence in its own language) and the sentence.
+CAUSES = {
+    "offline": "No connection to the download server. Check the network and try again.",
+    "disk-full": "The disk is full. Free some space and try again.",
+    "no-version": "A package that this needs has no version for this computer.",
+}
+# The signs of each, lower case, as pip, the Hugging Face client and the systems say them in their last lines.
+_NO_ROOM = ("no space left on device", "[errno 28]", "[winerror 112]", "not enough space on the disk", "disk quota exceeded")
+_OFFLINE = (
+    "after connection broken by", "max retries exceeded", "failed to establish a new connection", "getaddrinfo failed",
+    "nodename nor servname provided", "name or service not known", "temporary failure in name resolution",
+    "network is unreachable", "connection refused", "connection reset", "[winerror 10060]", "[winerror 10061]",
+    "check your connection", "read timed out",
+)
+_NO_VERSION = ("no matching distribution found", "could not find a version that satisfies")
+_VERSIONS_LISTED = re.compile(r"\(from versions: (?!none)")
+_LAST_LINES = 25  # pip's five retries for one package, their end and a notice about pip itself
+
+
+def known_cause(output: str) -> str | None:
+    """The key in ``CAUSES`` for why a step failed, from its last lines; None for all else."""
+    said = "\n".join(output.splitlines()[-_LAST_LINES:]).lower()
+    if any(sign in said for sign in _NO_ROOM):
+        return "disk-full"
+    if _VERSIONS_LISTED.search(said):  # the server answered
+        return "no-version"
+    if any(sign in said for sign in _OFFLINE):  # before the next: without a server pip also finds no version
+        return "offline"
+    return "no-version" if any(sign in said for sign in _NO_VERSION) else None
+
+
+class StepFailed(RuntimeError):
+    """A command of an install that ended with an error; ``output`` is what it printed."""
+
+    def __init__(self, message: str, output: str) -> None:
+        super().__init__(message)
+        self.output = output
+
 
 @dataclass
 class PackInstallJob:
@@ -36,6 +75,9 @@ class PackInstallJob:
     phase: str = "idle"
     message: str = ""
     error: str | None = None
+    # The key in ``CAUSES`` when ``error`` is its sentence, and what failed in the system's own words.
+    error_code: str | None = None
+    error_details: str | None = None
     percent: float = 0.0
     log: list[str] = field(default_factory=list)
     started_at: float = 0.0
@@ -58,6 +100,8 @@ class PackInstallJob:
             "percent": round(self.percent, 1),
             "message": self.message,
             "error": self.error,
+            "errorCode": self.error_code,
+            "errorDetails": self.error_details,
             "log": self.log[-40:],
             "startedAt": self.started_at,
             "finishedAt": self.finished_at,
@@ -122,7 +166,7 @@ class PackInstallJob:
         self.process = None
         self.check_cancel()
         if process.returncode != 0:
-            raise RuntimeError(f"`{name or ' '.join(command[:4]) + ' ...'}` exited with code {process.returncode}.")
+            raise StepFailed(f"`{name or ' '.join(command[:4]) + ' ...'}` exited with code {process.returncode}.", "\n".join(lines))
         return "\n".join(lines)
 
     @contextmanager
@@ -135,6 +179,9 @@ class PackInstallJob:
             outcome, self.error = "cancelled", str(exc)
         except Exception as exc:  # noqa: BLE001 - shown to the user with the log
             outcome, self.error = "error", str(exc)
+            cause = known_cause(f"{getattr(exc, 'output', '')}\n{exc}")
+            if cause:
+                self.error, self.error_code, self.error_details = CAUSES[cause], cause, str(exc)
         self.process, self.finished_at = None, time.time()
         self.phase = outcome  # last: from here on the next install may have the record
 

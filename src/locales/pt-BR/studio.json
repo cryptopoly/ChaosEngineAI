@@ -3131,7 +3131,7 @@
       "beforeAlt": "Primeiro quadro do vídeo original",
       "afterAlt": "Primeiro quadro do vídeo ampliado",
       "loading": "Carregando o primeiro quadro…",
-      "playMissing": "O app não consegue mais reproduzir este filme sozinho (ele foi reiniciado desde então). Use “Abrir o resultado” ou “Mostrar na pasta”.",
+      "playMissing": "O app não consegue reproduzir este vídeo sozinho: ele foi movido ou excluído, ou a pasta dele não é mais a que está em uso. Tente “Abrir o resultado” ou “Mostrar na pasta”.",
       "playFailed": "Não foi possível carregar o filme: {error}"
     },
     "deinterlaceUnavailable": "O desentrelaçamento não está disponível: as ferramentas de vídeo deste computador não conseguem fazê-lo.",
@@ -3174,6 +3174,28 @@
       "phaseCheck": "Verificando se roda na placa de vídeo…",
       "sizeTooBig": "O ampliador de qualidade vai no máximo até {width} × {height}; 4K não é oferecido. Escolha um tamanho menor ou o ampliador rápido.",
       "sizeNeedsMore": "{width} × {height} precisa de uma placa de vídeo com {need} GB para o ampliador de qualidade."
+    },
+    "rows": {
+      "fast": {
+        "label": "Rápido",
+        "speed": "Dezenas de quadros por segundo em uma placa NVIDIA recente.",
+        "notes": "Bom contra blocos e ruído. Suaviza a textura fina, e uma fita com muito ruído pode tremular."
+      },
+      "strong": {
+        "label": "Rápido, limpeza mais forte",
+        "speed": "Alguns quadros por segundo em uma placa NVIDIA recente.",
+        "notes": "A limpeza mais forte para vídeo muito comprimido. Pode parecer cera, e a textura fina pode piscar."
+      },
+      "mac": {
+        "label": "Melhor qualidade (lento, Mac)",
+        "speed": "Lento: vários segundos por quadro, mais em 4K, então uma hora de fita leva dias. Teste antes com um trecho curto.",
+        "notes": "Reconstrói rostos e texturas convincentes onde os rápidos só suavizam. Ele inventa detalhes, então um rosto ou uma legenda pode sair errado, e a textura fina pode piscar."
+      }
+    },
+    "again": {
+      "cancelledStart": "Cancelado. Nada estava pronto ainda, então Retomar começa do início.",
+      "interruptedStart": "Parou quando o app foi fechado. Nada estava pronto ainda, então Retomar começa do início.",
+      "readAgain": "Ler de novo"
     },
     "result": {
       "label": "Última ampliação",

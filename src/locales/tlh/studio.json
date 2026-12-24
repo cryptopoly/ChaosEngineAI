@@ -3175,6 +3175,28 @@
       "sizeTooBig": null,
       "sizeNeedsMore": null
     },
+    "rows": {
+      "fast": {
+        "label": null,
+        "speed": null,
+        "notes": null
+      },
+      "strong": {
+        "label": null,
+        "speed": null,
+        "notes": null
+      },
+      "mac": {
+        "label": null,
+        "speed": null,
+        "notes": null
+      }
+    },
+    "again": {
+      "cancelledStart": null,
+      "interruptedStart": null,
+      "readAgain": null
+    },
     "result": {
       "label": null,
       "empty": null

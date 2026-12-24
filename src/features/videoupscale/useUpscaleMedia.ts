@@ -1,7 +1,7 @@
 /**
  * The before/after media of a finished upscale job: the first frame of the input and of the output (PNG), and
- * both films, loaded at once for a short job and on Play the result for a long one. The backend answers 404 once it has restarted after the job
- * (its work folder is removed); a URL then stays null and the card falls back to its placeholder.
+ * both films, loaded at once for a short job and on Play the result for a long one. The backend answers 404 once the film
+ * is gone or outside its output folders; a URL then stays null and the card falls back to its placeholder.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchVideoUpscaleFileUrl, fetchVideoUpscaleFrameUrl, type VideoUpscaleJob } from "../../api";

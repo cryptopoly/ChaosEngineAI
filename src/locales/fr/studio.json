@@ -3131,7 +3131,7 @@
       "beforeAlt": "Première image de la vidéo d'origine",
       "afterAlt": "Première image de la vidéo agrandie",
       "loading": "Chargement de la première image…",
-      "playMissing": "L'application ne peut plus lire ce film elle-même (elle a été redémarrée depuis). Utilisez Ouvrir le résultat ou Afficher dans le dossier.",
+      "playMissing": "L'application ne peut pas lire cette vidéo elle-même : elle a été déplacée ou supprimée, ou son dossier n'est plus celui en usage. Essayez Ouvrir le résultat ou Afficher dans le dossier.",
       "playFailed": "Impossible de charger le film : {error}"
     },
     "deinterlaceUnavailable": "Le désentrelacement n'est pas disponible : les outils vidéo de cet ordinateur ne le gèrent pas.",
@@ -3174,6 +3174,28 @@
       "phaseCheck": "Vérification du fonctionnement sur la carte graphique…",
       "sizeTooBig": "L’agrandisseur qualité produit au plus {width} × {height} ; la 4K n’est pas proposée. Choisissez une taille plus petite ou l’agrandisseur rapide.",
       "sizeNeedsMore": "{width} × {height} demande une carte graphique de {need} Go pour l’agrandisseur qualité."
+    },
+    "rows": {
+      "fast": {
+        "label": "Rapide",
+        "speed": "Des dizaines d'images par seconde sur une carte NVIDIA récente.",
+        "notes": "Efficace contre les blocs et le bruit. Il lisse la texture fine, et une cassette très bruitée peut scintiller."
+      },
+      "strong": {
+        "label": "Rapide, nettoyage plus fort",
+        "speed": "Quelques images par seconde sur une carte NVIDIA récente.",
+        "notes": "Le nettoyage le plus fort pour une vidéo très compressée. Le rendu peut paraître cireux, et la texture fine peut vaciller."
+      },
+      "mac": {
+        "label": "Meilleure qualité (lent, Mac)",
+        "speed": "Lent : plusieurs secondes par image, davantage en 4K, une heure de cassette prend donc des jours. Essayez d'abord un court passage.",
+        "notes": "Reconstruit des visages et des textures crédibles là où les rapides ne font que lisser. Il invente des détails : un visage ou un sous-titre peut être faux, et la texture fine peut vaciller."
+      }
+    },
+    "again": {
+      "cancelledStart": "Annulé. Rien n'était encore terminé, Reprendre repart donc du début.",
+      "interruptedStart": "Arrêté à la fermeture de l'application. Rien n'était encore terminé, Reprendre repart donc du début.",
+      "readAgain": "Relire"
     },
     "result": {
       "label": "Dernier agrandissement",

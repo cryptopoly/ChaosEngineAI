@@ -3131,7 +3131,7 @@
       "beforeAlt": "Primer fotograma del video original",
       "afterAlt": "Primer fotograma del video escalado",
       "loading": "Cargando el primer fotograma…",
-      "playMissing": "La app ya no puede reproducir esta película por sí misma (se reinició desde entonces). Usa Abrir el resultado o Mostrar en la carpeta.",
+      "playMissing": "La app no puede reproducir este video por sí misma: se movió o se eliminó, o su carpeta ya no es la que está en uso. Prueba Abrir el resultado o Mostrar en la carpeta.",
       "playFailed": "No se pudo cargar la película: {error}"
     },
     "deinterlaceUnavailable": "El desentrelazado no está disponible: las herramientas de video de este equipo no pueden hacerlo.",
@@ -3174,6 +3174,28 @@
       "phaseCheck": "Comprobando que funciona en la tarjeta gráfica…",
       "sizeTooBig": "El escalador de calidad llega como mucho a {width} × {height}; no se ofrece 4K. Elige un tamaño menor o el escalador rápido.",
       "sizeNeedsMore": "{width} × {height} necesita una tarjeta gráfica de {need} GB para el escalador de calidad."
+    },
+    "rows": {
+      "fast": {
+        "label": "Rápido",
+        "speed": "Decenas de fotogramas por segundo en una tarjeta NVIDIA reciente.",
+        "notes": "Bueno contra los bloques y el ruido. Suaviza la textura fina, y una cinta con mucho ruido puede titilar."
+      },
+      "strong": {
+        "label": "Rápido, limpieza más fuerte",
+        "speed": "Unos pocos fotogramas por segundo en una tarjeta NVIDIA reciente.",
+        "notes": "La limpieza más fuerte para video muy comprimido. Puede verse como cera, y la textura fina puede parpadear."
+      },
+      "mac": {
+        "label": "Mejor calidad (lento, Mac)",
+        "speed": "Lento: varios segundos por fotograma, más en 4K, así que una hora de cinta tarda días. Prueba primero con una parte corta.",
+        "notes": "Reconstruye caras y texturas creíbles donde los rápidos solo suavizan. Inventa detalles, así que una cara o un rótulo puede salir mal, y la textura fina puede parpadear."
+      }
+    },
+    "again": {
+      "cancelledStart": "Cancelado. Todavía no había nada terminado, así que Reanudar empieza desde el principio.",
+      "interruptedStart": "Se detuvo al cerrarse la app. Todavía no había nada terminado, así que Reanudar empieza desde el principio.",
+      "readAgain": "Leer de nuevo"
     },
     "result": {
       "label": "Último escalado",

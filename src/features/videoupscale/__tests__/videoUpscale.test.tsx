@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import i18n from "i18next";
+import german from "../../../locales/de/studio.json";
 import type { VideoUpscaleAddonStatus, VideoUpscaleJob, VideoUpscaleModel, VideoUpscaleProbe } from "../../../api/videoUpscale";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
@@ -10,6 +11,7 @@ vi.mock("../../../hooks/useReducedMotion", () => ({ useReducedMotion: () => moti
 import { UpscaleInstallCard } from "../UpscaleInstallCard";
 import { etaText, progressText, stateText } from "../UpscaleJobCard";
 import { UpscaleResult, stateLabel, upscaleActionIds } from "../UpscaleResult";
+import { upscalerText } from "../upscalerText";
 import { splitResultActions } from "../../../components/studio/StudioResultArea";
 import {
   MAX_SIDE,
@@ -175,6 +177,10 @@ describe("progress and time left", () => {
   it("words each state", () => {
     expect(stateText(job({ state: "failed", error: "Out of memory" }), t)).toBe("Stopped with an error: Out of memory");
     expect(stateText(job({ state: "interrupted" }), t)).toContain("Resume");
+    for (const state of ["cancelled", "interrupted"] as const) {
+      expect(stateText(job({ state, keptFrames: 240 }), t)).toContain("carries on");
+      expect(stateText(job({ state, keptFrames: 0 }), t)).toContain("Resume starts from the beginning");
+    }
   });
 });
 
@@ -319,7 +325,7 @@ describe("the job in the result area", () => {
     expect(html).not.toContain("<img");
     expect(html).toContain("No preview of this file in the app.");
     expect(html).toContain("Open the result to compare it at full size.");
-    expect(html).toContain("it was restarted since");
+    expect(html).toContain("it was moved or deleted");
     expect(html).toContain("Open the result</button>");
   });
 
@@ -394,8 +400,30 @@ describe("recent jobs in the result area", () => {
 
   it("names a running job's progress and every state", () => {
     expect(area(job(), [job()])).toContain("Upscaling · 5%");
+    // The list was read when the job started; its tile follows the job shown large.
+    const html = area(job({ framesDone: 1272 }), [job({ framesDone: 0, fraction: 0 }), job({ id: "b", state: "queued", framesDone: 0 })]);
+    expect(html).toContain("Upscaling · 53%");
+    expect(html).not.toContain("Upscaling · 0%");
     expect(stateLabel("queued", t)).toBe("Waiting");
     expect(stateLabel("cancelled", t)).toBe("Cancelled");
+  });
+});
+
+describe("what the page says about an upscaler", () => {
+  i18n.addResourceBundle("de", "studio", german, true, true);
+  const de = i18n.getFixedT("de", "studio");
+
+  it("is in the page's language, with a speed only where the backend sends one", () => {
+    const fast = upscalerText({ id: "realesr-general-x4v3", label: "Fast", speedNote: "Tens of frames", notes: "Good" }, de);
+    expect(fast.label).toBe("Schnell");
+    expect(fast.speed).toContain("NVIDIA-Karte");
+    expect(fast.notes).toContain("Rauschen");
+    expect(upscalerText({ id: "realesr-general-x4v3", label: "Fast", speedNote: "" }, de).speed).toBeNull();
+    expect(upscalerText({ id: "seedvr2-3b-mlx", label: "Best", speedNote: "Slow" }, de).label).toContain("Mac");
+  });
+
+  it("falls back to the backend's words for a row it does not know", () => {
+    expect(upscalerText({ id: "new", label: "New one", speedNote: "Quick", notes: "Fine" }, de)).toEqual({ label: "New one", speed: "Quick", notes: "Fine" });
   });
 });
 

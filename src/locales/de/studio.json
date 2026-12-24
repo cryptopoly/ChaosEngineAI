@@ -3131,7 +3131,7 @@
       "beforeAlt": "Erstes Bild des Originalvideos",
       "afterAlt": "Erstes Bild des hochskalierten Videos",
       "loading": "Erstes Bild wird geladen …",
-      "playMissing": "Die App kann diesen Film nicht mehr selbst abspielen (sie wurde seitdem neu gestartet). Nutze „Ergebnis öffnen“ oder „Im Ordner anzeigen“.",
+      "playMissing": "Die App kann diesen Film nicht selbst abspielen: Er wurde verschoben oder gelöscht, oder sein Ordner ist nicht mehr der eingestellte. Versuche „Ergebnis öffnen“ oder „Im Ordner anzeigen“.",
       "playFailed": "Der Film konnte nicht geladen werden: {error}"
     },
     "deinterlaceUnavailable": "Das Entfernen des Zeilensprungs ist nicht verfügbar: Die Videotools auf diesem Computer können es nicht.",
@@ -3174,6 +3174,28 @@
       "phaseCheck": "Es wird geprüft, ob es auf der Grafikkarte läuft …",
       "sizeTooBig": "Der Qualitäts-Hochskalierer macht höchstens {width} × {height}; 4K wird nicht angeboten. Wähle eine kleinere Größe oder den schnellen Hochskalierer.",
       "sizeNeedsMore": "{width} × {height} braucht für den Qualitäts-Hochskalierer eine Grafikkarte mit {need} GB."
+    },
+    "rows": {
+      "fast": {
+        "label": "Schnell",
+        "speed": "Dutzende Bilder pro Sekunde auf einer neueren NVIDIA-Karte.",
+        "notes": "Gut gegen Klötzchen und Rauschen. Glättet feine Strukturen, und stark verrauschte Bänder können flimmern."
+      },
+      "strong": {
+        "label": "Schnell, stärkere Bereinigung",
+        "speed": "Einige Bilder pro Sekunde auf einer neueren NVIDIA-Karte.",
+        "notes": "Die stärkste Bereinigung stark komprimierter Videos. Das Bild kann wächsern wirken, und feine Strukturen können flackern."
+      },
+      "mac": {
+        "label": "Beste Qualität (langsam, Mac)",
+        "speed": "Langsam: mehrere Sekunden pro Bild, bei 4K mehr; eine Stunde Band dauert also Tage. Probiere erst einen kurzen Teil.",
+        "notes": "Baut glaubhafte Gesichter und Strukturen wieder auf, wo die schnellen nur glätten. Es erfindet Details, daher kann ein Gesicht oder eine Einblendung falsch werden, und feine Strukturen können flackern."
+      }
+    },
+    "again": {
+      "cancelledStart": "Abgebrochen. Es war noch nichts fertig, „Fortsetzen“ beginnt von vorn.",
+      "interruptedStart": "Angehalten, als die App geschlossen wurde. Es war noch nichts fertig, „Fortsetzen“ beginnt von vorn.",
+      "readAgain": "Noch einmal lesen"
     },
     "result": {
       "label": "Letzte Hochskalierung",

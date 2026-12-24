@@ -62,6 +62,9 @@ export function UpscaleSourceField({
           onBlur={() => {
             if (pathInput.trim() !== (source?.path ?? "")) onChoose(pathInput);
           }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.nativeEvent.isComposing) onChoose(pathInput);
+          }}
         />
         <button type="button" className="secondary-button" onClick={() => void browse()}>
           {t("videoUpscale.source.browse", { defaultValue: "Browse…" })}
@@ -107,7 +110,16 @@ export function UpscaleSourceField({
           {probing ? ` ${t("videoUpscale.probe.reading", { defaultValue: "Reading the video…" })}` : ""}
         </p>
       ) : null}
-      {probeError ? <p className="error-text">{probeError}</p> : null}
+      {probeError ? (
+        <>
+          <p className="error-text">{probeError}</p>
+          <div className="button-row">
+            <button type="button" className="secondary-button small-button" onClick={() => onChoose(pathInput)}>
+              {t("videoUpscale.again.readAgain", { defaultValue: "Read it again" })}
+            </button>
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

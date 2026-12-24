@@ -57,6 +57,7 @@ export interface VideoUpscaleModel {
   licence: import("../components/LicenceChip").ModelLicence;
   licenceNote: string;
   sizeBytes: number;
+  /** Left out where the figure is for another kind of computer. */
   speedNote?: string;
   notes?: string;
   footprintBasis?: string;
@@ -165,6 +166,8 @@ export interface VideoUpscaleJob {
   segment: number;
   segments: number;
   resumedSegments: number;
+  /** Frames in the finished parts of a job that stopped, which Resume does not make again; null while it runs or when done. */
+  keptFrames?: number | null;
   error: string | null;
   notes: string[];
   startedAt: number;

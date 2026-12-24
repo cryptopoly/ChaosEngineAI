@@ -1,8 +1,8 @@
 /**
  * Where the Upscale tab shows its jobs (UX declutter phase 4): the picked job, else the newest, large (progress, or
  * the before and after when done), with the buttons its state allows as the result area's actions (Cancel, Resume,
- * Open the result, Show in folder, and Play the result for a long film; Close in the menu), and the newest jobs (the backend
- * keeps 20) as a strip to look at again or resume.
+ * Open the result, Show in folder, and Play the result for a long film; Close in the menu), and the newest 20 jobs, over a
+ * restart of the backend too, as a strip to look at again or resume.
  */
 import type { TFunction } from "i18next";
 import { useEffect, useState } from "react";
@@ -51,7 +51,7 @@ function JobTile({ job }: { job: VideoUpscaleJob }) {
         made = url;
         setFrame(url);
       })
-      .catch(() => undefined); // gone after a restart: the text tile stays
+      .catch(() => undefined); // the film is gone: the text tile stays
     return () => {
       cancelled = true;
       if (made) URL.revokeObjectURL(made);
@@ -139,6 +139,8 @@ export function UpscaleResult({
         return { id, label: t("videoUpscale.job.dismiss", { defaultValue: "Close" }), disabled: busy, onSelect: onDismiss };
     }
   };
+  // The strip's list is read when a job changes state; the job shown large is newer, so its tile shows the same progress.
+  const strip = recent.map((item) => (item.id === job?.id ? job : item));
   const actions = job ? upscaleActionIds(job, picked).filter((id) => id !== "play" || !media.playUrl).map((id) => actionFor(id, job)) : [];
 
   return (
@@ -148,14 +150,14 @@ export function UpscaleResult({
       status={actionError ? <p className="error-text">{actionError}</p> : undefined}
       actions={actions}
       buttonLimit={3}
-      recent={recent.map((item) => ({
+      recent={strip.map((item) => ({
         id: item.id,
         label: fileNameOf(item.input),
         thumb: <JobTile job={item} />,
       }))}
       selectedId={job?.id ?? null}
       onSelect={(id) => {
-        const found = recent.find((item) => item.id === id);
+        const found = strip.find((item) => item.id === id);
         if (found) onSelect(found);
       }}
       emptyText={t("videoUpscale.result.empty", { defaultValue: "Choose a video and press Start upscaling. The new video shows here." })}

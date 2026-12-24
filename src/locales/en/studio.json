@@ -3131,7 +3131,7 @@
       "beforeAlt": "First frame of the original video",
       "afterAlt": "First frame of the upscaled video",
       "loading": "Loading the first frame…",
-      "playMissing": "The app can no longer play this video itself (it was restarted since). Use Open the result or Show in folder.",
+      "playMissing": "The app cannot play this video itself: it was moved or deleted, or its folder is no longer the one in use. Try Open the result or Show in folder.",
       "playFailed": "Could not load the video: {error}"
     },
     "deinterlaceUnavailable": "Deinterlacing is not available: the video tools on this computer cannot do it.",
@@ -3174,6 +3174,28 @@
       "phaseCheck": "Checking that it runs on the graphics card…",
       "sizeTooBig": "The quality upscaler makes at most {width} × {height}; 4K is not offered. Choose a smaller size or the fast upscaler.",
       "sizeNeedsMore": "{width} × {height} needs a graphics card with {need} GB for the quality upscaler."
+    },
+    "rows": {
+      "fast": {
+        "label": "Fast",
+        "speed": "Tens of frames a second on a recent NVIDIA card.",
+        "notes": "Good against blocks and noise. It smooths fine texture, and very noisy tape can shimmer."
+      },
+      "strong": {
+        "label": "Fast, stronger clean-up",
+        "speed": "A few frames a second on a recent NVIDIA card.",
+        "notes": "The strongest clean-up of heavily compressed video. It can look waxy, and fine texture can flicker."
+      },
+      "mac": {
+        "label": "Best quality (slow, Mac)",
+        "speed": "Slow: several seconds a frame, more at 4K, so an hour of tape takes days. Try a short part first.",
+        "notes": "Rebuilds believable faces and texture where the fast ones only smooth. It invents detail, so a face or a caption can come out wrong, and fine texture can flicker."
+      }
+    },
+    "again": {
+      "cancelledStart": "Cancelled. Nothing was finished yet, so Resume starts from the beginning.",
+      "interruptedStart": "Stopped when the app closed. Nothing was finished yet, so Resume starts from the beginning.",
+      "readAgain": "Read it again"
     },
     "result": {
       "label": "Latest upscale",

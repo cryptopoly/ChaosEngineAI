@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildDeleteConfirmMessage, confirmAndDelete } from "../deleteConfirm";
+import { buildDeleteConfirmMessage, confirmAndDelete, confirmAndDeleteDownload } from "../deleteConfirm";
 
 const single = {
   name: "FLUX.1 Schnell",
@@ -78,5 +78,26 @@ describe("confirmAndDelete", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe("confirmAndDeleteDownload", () => {
+  it("asks before more than 1 GB of a download goes, with the size", async () => {
+    const onDelete = vi.fn();
+    const confirm = vi.fn((_message: string) => false);
+    expect(await confirmAndDeleteDownload("Tiny Chat Q8_0", 12.34, onDelete, confirm)).toBe(false);
+    expect(confirm.mock.calls[0][0]).toContain('Delete the unfinished download of "Tiny Chat Q8_0"?');
+    expect(confirm.mock.calls[0][0]).toContain("12.3 GB of it is on disk.");
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(await confirmAndDeleteDownload("Tiny Chat Q8_0", 12.34, onDelete, () => true)).toBe(true);
+    expect(onDelete).toHaveBeenCalledOnce();
+  });
+
+  it.each([0, 0.4, 1, null, undefined])("deletes %s GB at once", async (downloadedGb) => {
+    const onDelete = vi.fn();
+    const confirm = vi.fn(() => false);
+    expect(await confirmAndDeleteDownload("Tiny", downloadedGb, onDelete, confirm)).toBe(true);
+    expect(confirm).not.toHaveBeenCalled();
+    expect(onDelete).toHaveBeenCalledOnce();
   });
 });

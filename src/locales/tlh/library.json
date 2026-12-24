@@ -283,7 +283,8 @@
         "retry": null,
         "trackedOnly": null
       },
-      "trackedOnly": "bejlu' neH, wej chu'laH"
+      "trackedOnly": "bejlu' neH, wej chu'laH",
+      "forModel": null
     },
     "availability": {
       "all": "Hoch",
@@ -304,7 +305,8 @@
       "confirmSharedMore": "'ej {count} latlh",
       "confirmTarget": "polmeH Daqvo' {target} teqlu'. choHHa'laHbe'lu'.",
       "confirmTitle": "\"{name}\" nav DaQaw''a'?",
-      "confirmDialogTitle": null
+      "confirmDialogTitle": null,
+      "confirmDownload": null
     },
     "detail": {
       "engine": "jonta'",

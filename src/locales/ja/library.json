@@ -283,7 +283,8 @@
         "retry": "再試行",
         "trackedOnly": "追跡のみ"
       },
-      "trackedOnly": "追跡のみ — まだ起動できません"
+      "trackedOnly": "追跡のみ — まだ起動できません",
+      "forModel": "{action}：{name}"
     },
     "availability": {
       "all": "すべて",
@@ -304,7 +305,8 @@
       "confirmSharedMore": "ほか {count} 件",
       "confirmTarget": "ディスクから {target} を削除します。この操作は元に戻せません。",
       "confirmTitle": "「{name}」のファイルを削除しますか？",
-      "confirmDialogTitle": "モデルファイルを削除"
+      "confirmDialogTitle": "モデルファイルを削除",
+      "confirmDownload": "「{name}」の未完了のダウンロードを削除しますか？\n\nディスクには {size} GB あります。削除すると、次のダウンロードは最初からになります。"
     },
     "detail": {
       "engine": "エンジン",

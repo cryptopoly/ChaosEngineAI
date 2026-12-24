@@ -283,7 +283,8 @@
         "retry": "Reintentar",
         "trackedOnly": "Solo seguimiento"
       },
-      "trackedOnly": "Solo en seguimiento — aún no se puede lanzar"
+      "trackedOnly": "Solo en seguimiento — aún no se puede lanzar",
+      "forModel": "{action}: {name}"
     },
     "availability": {
       "all": "Todos",
@@ -304,7 +305,8 @@
       "confirmSharedMore": "y {count} más",
       "confirmTarget": "Esto elimina {target} del disco. No se puede deshacer.",
       "confirmTitle": "¿Eliminar los archivos de «{name}»?",
-      "confirmDialogTitle": "Eliminar archivos del modelo"
+      "confirmDialogTitle": "Eliminar archivos del modelo",
+      "confirmDownload": "¿Eliminar la descarga sin terminar de «{name}»?\n\nHay {size} GB en el disco. Después, una nueva descarga empieza desde el principio."
     },
     "detail": {
       "engine": "Motor",

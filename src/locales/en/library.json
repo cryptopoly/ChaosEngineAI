@@ -283,7 +283,8 @@
         "retry": "Retry",
         "trackedOnly": "Tracked only"
       },
-      "trackedOnly": "Tracked only — not yet launchable"
+      "trackedOnly": "Tracked only — not yet launchable",
+      "forModel": "{action}: {name}"
     },
     "availability": {
       "all": "All",
@@ -304,7 +305,8 @@
       "confirmSharedMore": "and {count} more",
       "confirmTarget": "This removes {target} from disk. It cannot be undone.",
       "confirmTitle": "Delete the files of \"{name}\"?",
-      "confirmDialogTitle": "Delete model files"
+      "confirmDialogTitle": "Delete model files",
+      "confirmDownload": "Delete the unfinished download of \"{name}\"?\n\n{size} GB of it is on disk. After this, a new download starts from the beginning."
     },
     "detail": {
       "engine": "Engine",

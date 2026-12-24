@@ -2,7 +2,7 @@ import { useCallback, useRef } from "react";
 
 /** The heading an element stands under: the last one before it in the smallest part of the page that has one, or that
  * part itself where its name is only a label. Never outside its dialog. */
-function headingAbove(element: Element): HTMLElement | null {
+export function headingAbove(element: Element): HTMLElement | null {
   for (let part = element.parentElement; part; part = part.parentElement) {
     const above = [...part.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6")]
       .filter((heading) => heading.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING && heading.getClientRects().length > 0);

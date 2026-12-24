@@ -110,9 +110,9 @@ describe("ImageModelsPage", () => {
 
   it("offers Resume and Delete download on a paused row (not Download model)", () => {
     const row = rowMarkup(render({ catalog: catalog(), activeImageDownloads: downloads }), "sd35");
-    expect(row).toContain('aria-label="Resume download"');
+    expect(row).toContain('aria-label="Resume download: ');
     expect(row).toContain('aria-label="Delete download"');
-    expect(row).not.toContain('aria-label="Download model"');
+    expect(row).not.toContain('aria-label="Download model: ');
     expect(row).toContain("Paused: Paused 36% / 8.6 / 23.8 GB");
   });
 
@@ -130,7 +130,7 @@ describe("ImageModelsPage", () => {
     expect(row).toContain("Gated Model is gated on Hugging Face");
     expect(row).toContain(">Hugging Face</button>");
     expect(row).toContain(">Settings</button>");
-    expect(row).toContain('aria-label="Retry download"');
+    expect(row).toContain('aria-label="Retry download: ');
   });
 
   it("disables the download of a tracked-only row and says why (FU-061)", () => {
@@ -138,7 +138,7 @@ describe("ImageModelsPage", () => {
     expect(row).toContain("Watching upstream");
     expect(row).toMatch(/aria-label="Tracked only — not yet launchable"[^>]*>|disabled=""[^>]*aria-label="Tracked only/);
     expect(row).toContain('disabled=""');
-    expect(row).not.toContain('aria-label="Download model"');
+    expect(row).not.toContain('aria-label="Download model: ');
   });
 
   it("filters by the availability preset", () => {
@@ -213,7 +213,7 @@ describe("ImageModelsPage", () => {
 });
 
 describe("ImageModelsPage while a model's engine is missing (M1, M11)", () => {
-  const button = (row: string, label: string) => row.match(new RegExp(`<button[^>]*aria-label="${label}"[^>]*>`))?.[0] ?? "";
+  const button = (row: string, label: string) => row.match(new RegExp(`<button[^>]*aria-label="${label}(?:: [^"]*)?"[^>]*>`))?.[0] ?? "";
 
   it("turns Download off with the reason for an engine the app cannot install", () => {
     const row = rowMarkup(render({ catalog: [makeImageFamily({}, [makeImageVariant({ id: "gguf", engineMissing: SDCPP_MISSING })])] }), "gguf");

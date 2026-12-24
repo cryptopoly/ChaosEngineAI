@@ -283,7 +283,8 @@
         "retry": "Réessayer",
         "trackedOnly": "Suivi seulement"
       },
-      "trackedOnly": "Suivi uniquement — pas encore lançable"
+      "trackedOnly": "Suivi uniquement — pas encore lançable",
+      "forModel": "{action} : {name}"
     },
     "availability": {
       "all": "Tous",
@@ -304,7 +305,8 @@
       "confirmSharedMore": "et {count} de plus",
       "confirmTarget": "Cela supprime {target} du disque. Cette action est irréversible.",
       "confirmTitle": "Supprimer les fichiers de « {name} » ?",
-      "confirmDialogTitle": "Supprimer les fichiers du modèle"
+      "confirmDialogTitle": "Supprimer les fichiers du modèle",
+      "confirmDownload": "Supprimer le téléchargement inachevé de « {name} » ?\n\n{size} Go sont déjà sur le disque. Ensuite, un nouveau téléchargement repart du début."
     },
     "detail": {
       "engine": "Moteur",

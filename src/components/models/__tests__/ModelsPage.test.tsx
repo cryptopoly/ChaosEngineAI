@@ -162,6 +162,7 @@ describe("ModelCard and ModelDownloadControls", () => {
     const item = entry({ id: "qwen", availableLocally: true, hasLocalData: true });
     const markup = renderToStaticMarkup(
       <ModelDownloadControls
+        name="Tiny"
         status={resolveModelStatus(item)}
         onDownload={vi.fn()}
         onPause={vi.fn()}
@@ -185,6 +186,7 @@ describe("ModelCard and ModelDownloadControls", () => {
   it("hides the launch actions on a row that is not installed", () => {
     const markup = renderToStaticMarkup(
       <ModelDownloadControls
+        name="Tiny"
         status={resolveModelStatus(entry({ id: "x" }))}
         onDownload={vi.fn()}
         onPause={vi.fn()}
@@ -193,7 +195,7 @@ describe("ModelCard and ModelDownloadControls", () => {
         overflow={[{ id: "chat", icon: "chat", label: "Use in this chat", onClick: vi.fn() }]}
       />,
     );
-    expect(markup).toContain('aria-label="Download model"');
+    expect(markup).toContain('aria-label="Download model: Tiny"');
     expect(markup).not.toContain('aria-label="Chat"');
     expect(markup).not.toContain("model-action-menu");
   });
@@ -242,6 +244,7 @@ describe("ModelCard and ModelDownloadControls", () => {
     const item = entry({ id: "qwen" });
     const markup = renderToStaticMarkup(
       <ModelDownloadControls
+        name="Tiny"
         status={resolveModelStatus(item)}
         onDownload={vi.fn()}
         onPause={vi.fn()}

@@ -10,6 +10,7 @@ import {
   FitBadge,
   ModelCard,
   ModelDownloadControls,
+  confirmAndDeleteDownload,
   resolveModelStatus,
   type ModelEntry,
   type ModelLaunchAction,
@@ -168,6 +169,8 @@ export function HubRow({
   const actions = (
     <ModelDownloadControls
       status={status}
+      name={model.name}
+      row={model.repo}
       canDownload={!nothingToFetch}
       labels={quant ? { download: t("models.hub.downloadQuantAria", { defaultValue: "Download {quant}", quant: quant.label }) } : undefined}
       onDownload={() =>
@@ -178,7 +181,7 @@ export function HubRow({
         )
       }
       onPause={() => onPause(model.repo)}
-      onCancel={() => onCancel(model.repo)}
+      onCancel={() => void confirmAndDeleteDownload(model.name, download?.downloadedGb, () => onCancel(model.repo))}
       launch={launch}
       overflow={overflow}
       menu={[

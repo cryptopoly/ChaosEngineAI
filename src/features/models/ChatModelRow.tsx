@@ -18,6 +18,7 @@ import {
   ModelCard,
   ModelDetailList,
   ModelDownloadControls,
+  confirmAndDeleteDownload,
   fitLabel,
   type ModelLaunchAction,
   type ModelRow,
@@ -346,19 +347,16 @@ export function ChatModelRow(props: ChatModelRowProps) {
     });
   }
   if (item) menu.push({ id: "reveal", icon: "reveal", label: fileRevealLabel, onClick: () => onRevealPath(item.path) });
-  if (status.state === "broken" && canDownload && item) {
-    menu.push({
-      id: "deleteBroken",
-      icon: "delete",
-      label: t("myModels.action.deleteModel", { defaultValue: "Delete model" }),
-      danger: true,
-      onClick: () => onDeleteModel(item),
-    });
-  }
+  // One delete item per row. Only the model cache keeps downloads by repository; a broken folder elsewhere goes as it is.
+  const brokenFolder = status.state === "broken" && item && item.sourceKind !== "HF cache" ? item : null;
+  const downloadedGb = download ? download.downloadedGb : item?.sizeGb;
 
   const actions = (
     <ModelDownloadControls
       status={status}
+      name={entry.name}
+      row={transferRepo || entry.id}
+      labels={brokenFolder ? { deleteDownload: t("myModels.action.deleteModel", { defaultValue: "Delete model" }) } : undefined}
       canDownload={canDownload}
       // A paused or failed download goes on with its own files unless another size was picked since; a new one
       // takes the picked size.
@@ -366,7 +364,11 @@ export function ChatModelRow(props: ChatModelRowProps) {
         onDownloadModel(transferRepo, downloadFileFor(status.state, status.state === "available" ? picked : undefined, picked, download?.file))
       }
       onPause={() => onCancelModelDownload(transferRepo)}
-      onCancel={() => onDeleteModelDownload(transferRepo)}
+      onCancel={() =>
+        brokenFolder
+          ? onDeleteModel(brokenFolder)
+          : void confirmAndDeleteDownload(entry.name, downloadedGb, () => onDeleteModelDownload(transferRepo))
+      }
       onDeleteModel={item ? () => onDeleteModel(item) : undefined}
       launch={launch}
       overflow={overflow}

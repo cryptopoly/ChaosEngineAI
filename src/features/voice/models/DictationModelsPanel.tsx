@@ -19,6 +19,7 @@ import { sttLanguageMode, sttLanguageModeText } from "../voiceLanguages";
 import { VoiceErrorLine } from "./VoiceErrorLine";
 import { gpuDefaultPending, licenceLabel, licenceUrl, recommendedSttModel, sttDeleteConfirmText, sttFitText, sttGuideText } from "./voiceModelsLogic";
 import { appConfirmAction } from "../../../utils/appConfirm";
+import { guardClicks } from "../../../utils/clickGuard";
 import { downloadProgressLabel, knownDownloadTotalGb } from "../../../utils/downloads";
 
 type TF = (key: string, options?: Record<string, unknown>) => string;
@@ -181,7 +182,14 @@ function DownloadOrMenu({
   }
   if (cannotRun) return null;
   return (
-    <button type="button" className="secondary-button" onClick={() => void download.start()}>
+    <button
+      type="button"
+      className="secondary-button"
+      onClick={(event) => {
+        guardClicks(event);
+        void download.start();
+      }}
+    >
       {t("voice.cost.download", { defaultValue: "Download {gb} GB", gb: sizeGb })}
     </button>
   );

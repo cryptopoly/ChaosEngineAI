@@ -283,7 +283,8 @@
         "retry": "Erneut versuchen",
         "trackedOnly": "Nur beobachtet"
       },
-      "trackedOnly": "Nur beobachtet — noch nicht startbar"
+      "trackedOnly": "Nur beobachtet — noch nicht startbar",
+      "forModel": "{action}: {name}"
     },
     "availability": {
       "all": "Alle",
@@ -304,7 +305,8 @@
       "confirmSharedMore": "und {count} weitere",
       "confirmTarget": "Dadurch wird {target} von der Festplatte entfernt. Das lässt sich nicht rückgängig machen.",
       "confirmTitle": "Dateien von „{name}“ löschen?",
-      "confirmDialogTitle": "Modelldateien löschen"
+      "confirmDialogTitle": "Modelldateien löschen",
+      "confirmDownload": "Den unfertigen Download von „{name}“ löschen?\n\nDavon liegen {size} GB auf der Festplatte. Ein neuer Download beginnt danach wieder von vorn."
     },
     "detail": {
       "engine": "Engine",

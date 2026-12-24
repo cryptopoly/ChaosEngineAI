@@ -149,15 +149,15 @@ describe("VideoModelsPage", () => {
 
   it("offers Resume and Delete download on a paused row, labelled for the shared GGUF (R10)", () => {
     const row = rowMarkup(render({ catalog: catalog(), activeVideoDownloads: downloads }), Q6);
-    expect(row).toContain('aria-label="Resume download"');
+    expect(row).toContain('aria-label="Resume download: ');
     expect(row).toContain('aria-label="Delete shared GGUF download"');
-    expect(row).not.toContain('aria-label="Download model"');
+    expect(row).not.toContain('aria-label="Download model: ');
     expect(row).toContain('data-status="paused"');
   });
 
   it("offers Pause and Cancel on a running download", () => {
     const row = rowMarkup(render({ catalog: catalog(), activeVideoDownloads: downloads }), Q8);
-    expect(row).toContain('aria-label="Pause download"');
+    expect(row).toContain('aria-label="Pause download: ');
     expect(row).toContain('aria-label="Cancel download"');
   });
 
@@ -172,7 +172,7 @@ describe("VideoModelsPage", () => {
 
   it("offers Download on the not-installed LTX-2.5 row and shows its note as the one line under the name", () => {
     const row = rowMarkup(render({ catalog: catalog() }), ltx25.id);
-    expect(row).toContain('aria-label="Download model"');
+    expect(row).toContain('aria-label="Download model: ');
     expect(row).not.toContain('aria-label="Generate"');
     expect(row).toContain('aria-expanded="false"');
     expect(row).toContain(">LTX-2.5 distilled. Gated: accept the licence on Hugging Face first.</small>");
@@ -204,7 +204,7 @@ describe("VideoModelsPage", () => {
     });
     const row = rowMarkup(render({ catalog: [makeVideoFamily({}, [partial])] }), "partial");
     expect(row).toContain('data-status="partial"');
-    expect(row).toContain('aria-label="Resume download"');
+    expect(row).toContain('aria-label="Resume download: ');
     expect(row).toContain('aria-label="Delete model"');
     expect(row).toContain("Text encoder weights are missing.");
   });
@@ -222,7 +222,7 @@ describe("VideoModelsPage", () => {
     expect(row).toContain("LTX-2.5 · distilled q4 (ltx-2-mlx) is gated on Hugging Face");
     expect(row).toContain(">Hugging Face</button>");
     expect(row).toContain(">Settings</button>");
-    expect(row).toContain('aria-label="Retry download"');
+    expect(row).toContain('aria-label="Retry download: ');
     expect(row).toContain('aria-label="Delete download"');
   });
 
@@ -298,7 +298,7 @@ describe("VideoModelsPage", () => {
 });
 
 describe("VideoModelsPage while a model's engine is missing (M1, M11)", () => {
-  const button = (row: string, label: string) => row.match(new RegExp(`<button[^>]*aria-label="${label}"[^>]*>`))?.[0] ?? "";
+  const button = (row: string, label: string) => row.match(new RegExp(`<button[^>]*aria-label="${label}(?:: [^"]*)?"[^>]*>`))?.[0] ?? "";
 
   it("turns Download off with the reason for an engine the app cannot install", () => {
     const row = rowMarkup(render({ catalog: [makeVideoFamily({}, [makeVideoVariant({ id: "gguf", engineMissing: SDCPP_MISSING })])] }), "gguf");

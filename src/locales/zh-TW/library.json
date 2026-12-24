@@ -283,7 +283,8 @@
         "retry": "重試",
         "trackedOnly": "僅追蹤"
       },
-      "trackedOnly": "僅追蹤 — 尚無法啟動"
+      "trackedOnly": "僅追蹤 — 尚無法啟動",
+      "forModel": "{action}：{name}"
     },
     "availability": {
       "all": "全部",
@@ -304,7 +305,8 @@
       "confirmSharedMore": "以及另外 {count} 個",
       "confirmTarget": "這會從磁碟移除 {target}，且無法復原。",
       "confirmTitle": "刪除「{name}」的檔案？",
-      "confirmDialogTitle": "刪除模型檔案"
+      "confirmDialogTitle": "刪除模型檔案",
+      "confirmDownload": "要刪除「{name}」未完成的下載嗎？\n\n磁碟上已有 {size} GB。刪除後，新的下載會從頭開始。"
     },
     "detail": {
       "engine": "引擎",

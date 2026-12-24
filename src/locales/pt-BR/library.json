@@ -283,7 +283,8 @@
         "retry": "Tentar de novo",
         "trackedOnly": "Só acompanhado"
       },
-      "trackedOnly": "Apenas monitorado — ainda não executável"
+      "trackedOnly": "Apenas monitorado — ainda não executável",
+      "forModel": "{action}: {name}"
     },
     "availability": {
       "all": "Todos",
@@ -304,7 +305,8 @@
       "confirmSharedMore": "e mais {count}",
       "confirmTarget": "Isso remove {target} do disco. Não é possível desfazer.",
       "confirmTitle": "Excluir os arquivos de \"{name}\"?",
-      "confirmDialogTitle": "Excluir arquivos do modelo"
+      "confirmDialogTitle": "Excluir arquivos do modelo",
+      "confirmDownload": "Excluir o download inacabado de \"{name}\"?\n\n{size} GB dele estão no disco. Depois disso, um novo download começa do zero."
     },
     "detail": {
       "engine": "Motor",

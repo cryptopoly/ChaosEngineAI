@@ -29,6 +29,7 @@ import {
   ModelMemoryCell,
   ModelsPage,
   confirmAndDelete,
+  confirmAndDeleteDownload,
   fitLabel,
   resolveModelStatus,
   statusSortRank,
@@ -377,12 +378,15 @@ export function ImageModelsPage({
     const actions = (
       <ModelDownloadControls
         status={status}
+        name={entry.name}
         trackedOnly={entry.trackedOnly}
         trackedOnlyTitle={trackedOnlyTitle}
         blocked={engineBlockedText(engineGap)}
         onDownload={() => onImageDownload(entry.downloadKey, entry.id)}
         onPause={() => onCancelImageDownload(download?.repo ?? entry.downloadKey)}
-        onCancel={() => onDeleteImageDownload(entry.deleteTarget, entry.id)}
+        onCancel={() => {
+          void confirmAndDeleteDownload(entry.name, download?.downloadedGb, () => onDeleteImageDownload(entry.deleteTarget, entry.id), confirmDelete);
+        }}
         onDeleteModel={() => {
           void confirmAndDelete(entry, (repo) => onDeleteImageDownload(repo, entry.id), confirmDelete);
         }}

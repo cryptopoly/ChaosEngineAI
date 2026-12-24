@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
 import { fitLabel, fitTooltip, type Fit } from "../../../components/models";
 import { appConfirm } from "../../../utils/appConfirm";
+import { guardClicks } from "../../../utils/clickGuard";
 
 /** Why this computer is not expected to run the size ("Won't fit. Needs about 53 GB of 22 GB..."), or null when it
  * is, or when nobody can tell (SC-13). */
@@ -23,5 +24,7 @@ export async function downloadIfWanted(
       confirmLabel: t("models.hub.unfit.confirm", { defaultValue: "Download anyway" }),
     },
   );
-  if (wanted) download();
+  if (!wanted) return;
+  if (reason) guardClicks(); // the question is gone, and a second click would hit what was under it
+  download();
 }

@@ -375,6 +375,7 @@ export function SpeechModelsPanel({ catalog, runtime, availability, onAvailabili
     ) : (
       <ModelDownloadControls
         status={status}
+        name={entry.name}
         labels={{ download: t("voice.cost.download", { defaultValue: "Download {gb} GB", gb: (entry.sizeGb ?? row.sizeGb).toFixed(2) }) }}
         onDownload={() => void catalog.download(row.key)}
         onPause={() => {}}

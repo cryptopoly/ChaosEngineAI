@@ -283,7 +283,8 @@
         "retry": "재시도",
         "trackedOnly": "추적 전용"
       },
-      "trackedOnly": "추적 전용 — 아직 실행 불가"
+      "trackedOnly": "추적 전용 — 아직 실행 불가",
+      "forModel": "{action}: {name}"
     },
     "availability": {
       "all": "전체",
@@ -304,7 +305,8 @@
       "confirmSharedMore": "외 {count}개",
       "confirmTarget": "디스크에서 {target}을(를) 삭제합니다. 되돌릴 수 없습니다.",
       "confirmTitle": "\"{name}\"의 파일을 삭제할까요?",
-      "confirmDialogTitle": "모델 파일 삭제"
+      "confirmDialogTitle": "모델 파일 삭제",
+      "confirmDownload": "\"{name}\"의 완료되지 않은 다운로드를 삭제할까요?\n\n디스크에 {size} GB가 있습니다. 삭제하면 새 다운로드는 처음부터 시작합니다."
     },
     "detail": {
       "engine": "엔진",

@@ -135,7 +135,7 @@ describe("ChatModelsPage: catalog rows (old Discover tests)", () => {
     });
     const row = rowMarkup(markup, "catalog:Qwen/Qwen3-Coder-Next-FP8");
     expect(row).toContain("Qwen/Qwen3-Coder-Next-FP8 was not found on Hugging Face.");
-    expect(row).toContain('aria-label="Retry download"');
+    expect(row).toContain('aria-label="Retry download: ');
     expect(row).toContain('aria-label="Delete download"');
   });
 
@@ -143,14 +143,14 @@ describe("ChatModelsPage: catalog rows (old Discover tests)", () => {
     const markup = renderCatalogDownload({ repo: "Qwen/Qwen3-Coder-Next-FP8", state: "downloading", progress: 0.42, downloadedGb: 31, totalGb: 74.9, error: null });
     const row = rowMarkup(markup, "catalog:Qwen/Qwen3-Coder-Next-FP8");
     expect(row).toContain("Downloading 42%");
-    expect(row).toContain('aria-label="Pause download"');
+    expect(row).toContain('aria-label="Pause download: ');
     expect(row).not.toContain("models-card__detail");
   });
 
   it("lists available models from the catalog with a Download button", () => {
     const variant = coderVariant();
     const row = rowMarkup(render({ families: [coderFamily(variant)] }), `catalog:${variant.id}`);
-    expect(row).toContain('aria-label="Download model"');
+    expect(row).toContain('aria-label="Download model: ');
     expect(row).toContain('data-status="available"');
   });
 });
@@ -245,7 +245,7 @@ describe("ChatModelsPage: Hugging Face in the same table", () => {
     expect(row).toContain("Q4_K_M");
     expect(row).toContain("18.0 GB");
     expect(row).toContain("fit-badge--fits");
-    expect(row).toContain('aria-label="Download Q4_K_M"');
+    expect(row).toContain('aria-label="Download Q4_K_M: ');
   });
 
   it("moves a repo that is downloading up to the rows on this PC, with its progress", () => {
@@ -498,7 +498,7 @@ describe("ChatModelsPage: local files (old My Models tests)", () => {
     );
     expect(row).toContain("Paused 36%");
     expect(row).toContain("23.9 / 67.0 GB downloaded.");
-    expect(row).toContain('aria-label="Resume download"');
+    expect(row).toContain('aria-label="Resume download: ');
     expect(row).toContain('aria-label="Delete download"');
     expect(row).not.toContain("BROKEN");
   });
@@ -509,7 +509,7 @@ describe("ChatModelsPage: local files (old My Models tests)", () => {
     });
     expect(row).toContain("Downloading 13%");
     expect(row).toContain("8.4 / 67.0 GB downloaded.");
-    expect(row).toContain('aria-label="Pause download"');
+    expect(row).toContain('aria-label="Pause download: ');
     expect(row).toContain('aria-label="Cancel download"');
     expect(row).not.toContain("BROKEN");
     expect(row).not.toContain("No .gguf, .safetensors, or pytorch weights found");
@@ -519,11 +519,18 @@ describe("ChatModelsPage: local files (old My Models tests)", () => {
     const row = renderLocal(hfCacheItem(), bf16Variant());
     expect(row).toContain("BROKEN");
     expect(row).toContain("No .gguf, .safetensors, or pytorch weights found in HF cache entry");
-    expect(row).toContain('aria-label="Retry download"');
+    expect(row).toContain('aria-label="Retry download: ');
     expect(row).toContain('aria-label="Delete download"');
-    expect(row).toContain('aria-label="Delete model"');
+    expect(row).not.toContain('aria-label="Delete model"');
     expect(row).not.toContain("Chat in a new thread");
     expect(row).not.toContain("Load for server");
+  });
+
+  it("deletes a broken folder outside the model cache as a model: it is no download of a repository", () => {
+    const row = renderLocal(hfCacheItem({ sourceKind: "Directory", path: "/models/Qwen/Qwen3.6-35B-A3B" }), bf16Variant());
+    expect(row).toContain("BROKEN");
+    expect(row).toContain('aria-label="Delete model"');
+    expect(row).not.toContain('aria-label="Delete download"');
   });
 
   it("renders download-only rows without a reveal button or a download:// path", () => {
@@ -533,7 +540,7 @@ describe("ChatModelsPage: local files (old My Models tests)", () => {
     });
     const row = rowMarkup(markup, `library:download://${repo}`);
     expect(row).toContain("Downloading 3%");
-    expect(row).toContain('aria-label="Pause download"');
+    expect(row).toContain('aria-label="Pause download: ');
     expect(row).toContain('aria-label="Cancel download"');
     expect(row).not.toContain(`>download://${repo}`);
     expect(row).not.toContain("Show in Finder");
@@ -564,7 +571,7 @@ describe("ChatModelsPage: local files (old My Models tests)", () => {
     });
     expect(row).toContain("Downloading 1%");
     expect(row).toContain("2.5 / 494.1 GB downloaded.");
-    expect(row).toContain('aria-label="Pause download"');
+    expect(row).toContain('aria-label="Pause download: ');
     expect(row).toContain('aria-label="Cancel download"');
     expect(row).not.toContain("Chat in a new thread");
   });
@@ -585,7 +592,7 @@ describe("ChatModelsPage: local files (old My Models tests)", () => {
     expect(row).toContain("Missing config.json");
     expect(row).toContain('aria-label="Delete model"');
     expect(row).toContain('aria-label="Show in Finder"');
-    expect(row).not.toContain('aria-label="Retry download"');
+    expect(row).not.toContain('aria-label="Retry download: ');
     expect(row).not.toContain('aria-label="Delete download"');
   });
 

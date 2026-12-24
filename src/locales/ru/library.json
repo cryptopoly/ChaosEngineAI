@@ -283,7 +283,8 @@
         "retry": "Повторить",
         "trackedOnly": "Только отслеживается"
       },
-      "trackedOnly": "Только отслеживается — пока нельзя запустить"
+      "trackedOnly": "Только отслеживается — пока нельзя запустить",
+      "forModel": "{action}: {name}"
     },
     "availability": {
       "all": "Все",
@@ -304,7 +305,8 @@
       "confirmSharedMore": "и ещё {count}",
       "confirmTarget": "Это удалит {target} с диска. Отменить это действие нельзя.",
       "confirmTitle": "Удалить файлы «{name}»?",
-      "confirmDialogTitle": "Удалить файлы модели"
+      "confirmDialogTitle": "Удалить файлы модели",
+      "confirmDownload": "Удалить незавершённую загрузку «{name}»?\n\nНа диске уже {size} ГБ. После этого новая загрузка начнётся с начала."
     },
     "detail": {
       "engine": "Движок",

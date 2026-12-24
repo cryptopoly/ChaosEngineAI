@@ -69,13 +69,23 @@ describe("what the chat takes (SC-4)", () => {
   });
 
   it("finds the pictures that cannot be opened, and leaves documents alone (CHAT-25)", async () => {
-    const [broken, short, notes] = [file("broken.png", "image/png"), file("short.png", "image/png"), file("notes.txt", "text/plain")];
-    const good = new File(["\x89PNG IDAT IEND"], "good.png", { type: "image/png" });
+    const made = (name: string, bytes: string, type = "image/png") =>
+      new File([Uint8Array.from(bytes, (sign) => sign.charCodeAt(0))], name, { type });
+    const [broken, notes] = [file("broken.png", "image/png"), file("notes.txt", "text/plain")];
+    const good = made("good.png", "\x89PNG IDAT IEND");
+    const short = made("short.png", "\x89PNG IDAT");
     const close = vi.fn();
     vi.stubGlobal("createImageBitmap", (picture: File) =>
       picture.name === "broken.png" ? Promise.reject(new DOMException("no", "InvalidStateError")) : Promise.resolve({ close }));
     expect(await damagedPictures([good, broken, short, notes])).toEqual([broken, short]);
     expect(close).toHaveBeenCalledTimes(2);
+    // A camera's JPEG: its header holds a small picture with an end of its own.
+    const jpeg = "\xff\xd8\xff\xe1\x00\x08\xff\xd8\xff\xd9..\xff\xda\x00\x02 pixels";
+    const photo = made("photo.jpg", `${jpeg}\xff\xd9`, "image/jpeg");
+    const cut = made("cut.jpg", jpeg, "image/jpeg");
+    const cutEarly = made("early.jpg", jpeg.slice(0, 9), "image/jpeg");
+    const misnamed = [made("a.png", `${jpeg}\xff\xd9`), made("b.jpg", "\x89PNG IDAT IEND", "image/jpeg"), made("c.png", "RIFF WEBP")];
+    expect(await damagedPictures([photo, cut, cutEarly, ...misnamed])).toEqual([cut, cutEarly]);
     vi.stubGlobal("createImageBitmap", undefined);
     expect(await damagedPictures([broken])).toEqual([]);
     vi.unstubAllGlobals();

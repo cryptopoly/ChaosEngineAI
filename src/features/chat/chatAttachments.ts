@@ -69,15 +69,28 @@ export function pastedFiles(clipboard: Pick<DataTransfer, "files" | "types" | "g
   return textMeant ? [] : Array.from(clipboard.files);
 }
 
+/** Whether a PNG or a JPEG has its end. By what is in it: a picture's name often says another type. */
+async function hasEnd(picture: File): Promise<boolean> {
+  const bytes = new Uint8Array(await picture.arrayBuffer());
+  const text = new TextDecoder("latin1").decode(bytes); // one character for each byte
+  if (text.startsWith("PNG", 1)) return text.includes("IEND");
+  if (!text.startsWith("\u00ff\u00d8")) return true;
+  let at = 2; // over the parts of the header, one of which may hold a small picture with an end of its own
+  while (bytes[at] === 0xff && bytes[at + 1] !== 0xda) {
+    at += bytes[at + 1] === 0xff ? 1 : 2 + bytes[at + 2] * 256 + bytes[at + 3];
+  }
+  return text.includes("\u00ff\u00d9", at);
+}
+
 /** The pictures the page itself cannot open: the model could not see them either (CHAT-25). The macOS window opens a
- * PNG that was cut short, so its end is looked for. */
+ * PNG or a JPEG that was cut short, so its end is looked for. */
 export async function damagedPictures(files: File[]): Promise<File[]> {
   if (typeof createImageBitmap !== "function") return [];
   const opened = await Promise.all(files.map(async (file) => {
     if (!file.type.startsWith("image/")) return true;
     try {
       (await createImageBitmap(file)).close();
-      return file.type !== "image/png" || new TextDecoder("latin1").decode(await file.arrayBuffer()).includes("IEND");
+      return await hasEnd(file);
     } catch {
       return false;
     }

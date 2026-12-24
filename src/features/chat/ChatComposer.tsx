@@ -261,6 +261,7 @@ export function ChatComposer({
   }, [threadId]);
 
   async function attachFiles(files: File[], alreadyRefused: RefusedFile[] = []) {
+    onSetError(null);
     const { usable: taken, refused } = sortAttachments(files, picturesAllowed);
     const damaged = await damagedPictures(taken);
     const usable = taken.filter((file) => !damaged.includes(file));

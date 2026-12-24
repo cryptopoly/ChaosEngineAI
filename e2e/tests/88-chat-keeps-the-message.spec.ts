@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
-import { goTo } from "./helpers";
+import { goTo, openTab } from "./helpers";
 import { loadedModel, mockChat, push, savedThread, scriptStream, sentBodies, type ChatWorld } from "./chatMocks";
 
 // Fresh review 2026-12-22 (CHAT-12, 14, 18, 19, 20, 22, 25): what is typed or attached in Chat stays with its chat,
@@ -120,6 +120,24 @@ test("CHAT-25: a damaged picture is refused at once, and a refused file names wh
   await expect(pictures(page)).toHaveCount(1);
   await attach(page).setInputFiles({ name: "letter.docx", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", buffer: PNG });
   await expect(banner(page)).toContainText("letter.docx is not a file this chat can read. It takes PDF, text files");
+  await attach(page).setInputFiles(picture); // one that is taken puts the refusal away
+  await expect(pictures(page)).toHaveCount(2);
+  await expect(banner(page)).toHaveCount(0);
+});
+
+test("CHAT-20: a deleted chat takes along what was typed in it", async ({ page }) => {
+  await openChat(page);
+  await page.route("**/api/chat/sessions/*", (route) =>
+    route.request().method() === "DELETE" ? route.fulfill({ json: {} }) : route.fallback());
+  await open(page, "Boat hire");
+  await box(page).fill("my private question");
+  const kept = () => page.evaluate(() => Object.entries(localStorage).filter(([key]) => key.startsWith("chat.draft.")));
+  expect(await kept()).toEqual([[`chat.draft.${BOATS.id}`, "my private question"]]);
+  const deleted = page.waitForRequest((request) => request.method() === "DELETE");
+  await page.getByRole("button", { name: 'Delete "Boat hire"' }).click();
+  await openTab(page, "Chat", "Models"); // leaving Chat ends the time for Undo
+  await deleted;
+  await expect.poll(kept).toEqual([]);
 });
 
 test("CHAT-18: a chat opens at its end, also when the one before stood further down", async ({ page }) => {

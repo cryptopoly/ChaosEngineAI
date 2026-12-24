@@ -844,6 +844,10 @@
     "ctxLabel": "コンテキスト {value}%",
     "ctxTitle": "この返答の後、コンテキスト {total} トークン中 {used} トークンを使用"
   },
+  "chatContext": {
+    "full": "コンテキスト満杯",
+    "fullTitle": "このチャットの以前のメッセージは、{total} トークンのコンテキストに収まりません"
+  },
   "videoStudioRuntimeBanner": {
     "cudaTorchInstalledHeading": "CUDA torch がインストール済みです。",
     "cudaTorchRestartIntro": "実行中のバックエンドはまだ古い torch がモジュールキャッシュに残っています。新しいホイールを有効化するにはバックエンドを再起動してください",

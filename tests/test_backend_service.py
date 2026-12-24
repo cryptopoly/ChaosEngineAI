@@ -3074,6 +3074,7 @@ class ChaosEngineBackendTests(unittest.TestCase):
         self.assertEqual(settings["preferredServerPort"], 8899)
         self.assertTrue(settings["allowRemoteConnections"])
         self.assertEqual(settings["launchPreferences"]["contextTokens"], 16384)
+        self.assertEqual(settings["launchPreferences"]["maxTokens"], 1024)
         self.assertEqual(settings["launchPreferences"]["cacheStrategy"], "native")
         self.assertIs(settings["launchPreferences"]["speculativeDecoding"], True)
         self.assertEqual(settings["launchPreferences"]["treeBudget"], 12)

@@ -245,6 +245,20 @@
       "upload": null
     }
   },
+  "chatContent": {
+    "noText": null,
+    "badPicture": null,
+    "picture": null,
+    "pictureLarge": null,
+    "pictureUnseen": null,
+    "leftOut": null,
+    "leftOutPictures": null,
+    "documentsCut": null,
+    "longerThanContext": null,
+    "cutAtLimit": null,
+    "cutThinking": null,
+    "cutContextFull": null
+  },
   "htmlChallenge": {
     "titlePlaceholder": "qaD pong",
     "promptPlaceholder": "Hoch yab wIvlu'ta'bogh De' nav qaD rap yIngeH...",

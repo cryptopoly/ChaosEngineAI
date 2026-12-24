@@ -38,12 +38,19 @@ export function newMessageId(): string {
 }
 
 
+/** Without pictures a message has no ``images`` at all, as the backend saves it. */
+function withPictures(images: string[] | undefined): Pick<ChatMessage, "images"> {
+  return images?.length ? { images } : {};
+}
+
+
 export function appendOptimisticTurn(
   setWorkspace: WorkspaceSetter,
   sessionId: string,
   prompt: string,
   messageId: string,
   before?: ChatMessage[],
+  images?: string[],
 ): void {
   const updatedAt = new Date().toLocaleString();
   setWorkspace((current) => ({
@@ -60,7 +67,7 @@ export function appendOptimisticTurn(
             updatedAt,
             messages: [
               ...(before ?? session.messages),
-              { id: messageId, role: "user" as const, text: prompt, metrics: null, createdAt: Date.now() },
+              { id: messageId, role: "user" as const, text: prompt, metrics: null, createdAt: Date.now(), ...withPictures(images) },
               {
                 id: `${messageId}-reply`,
                 role: "assistant" as const,
@@ -109,6 +116,7 @@ export function replaceOptimisticAssistant(
   prompt: string,
   messageId: string,
   text: string,
+  images?: string[],
 ): void {
   const updatedAt = new Date().toLocaleString();
   setWorkspace((current) => ({
@@ -118,7 +126,7 @@ export function replaceOptimisticAssistant(
       const before = endsWithEmptyTurn(session.messages, messageId) ? session.messages.slice(0, -2) : session.messages;
       const messages: ChatMessage[] = [
         ...before,
-        { role: "user", text: prompt, metrics: null, createdAt: Date.now() },
+        { role: "user", text: prompt, metrics: null, createdAt: Date.now(), ...withPictures(images) },
         { role: "assistant", text, metrics: null },
       ];
       return { ...session, updatedAt, messages };

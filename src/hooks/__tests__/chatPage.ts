@@ -13,7 +13,7 @@ vi.mock("../../api", async (original) => ({
   ...(await original<Record<string, unknown>>()),
   ...Object.fromEntries([
     "addMessageVariant", "cancelChatGeneration", "cancelModelLoad", "checkBackend", "createSession", "deleteSession",
-    "delveMessage", "fetchStudioTurn", "forkChatSession", "generateChatStream", "getTauriBackendInfo",
+    "delveMessage", "fetchStudioTurn", "forkChatSession", "generateChatStream", "getChat", "getTauriBackendInfo",
     "restartManagedBackend", "updateSession", "uploadSessionDocument",
   ].map((name) => [name, vi.fn()])),
 }));
@@ -116,7 +116,9 @@ export async function openChatPage(given: Given = {}) {
       change(next);
     });
     const [online, setOnline] = useState(given.online ?? true);
-    const [error, setError] = useState<string | null>(null);
+    const [error, showError] = useState<string | null>(null);
+    const setError = (msg: string | null, only?: string) =>
+      showError((shown) => (only === undefined || shown === only ? msg : shown));
     const chat = useChat(
       workspace, setWorkspace, online, setOnline, setError, { ...launch, ...given.launch }, load, given.firstModel ?? null,
       "Launch label", "Loaded label", refresh, endLoad,

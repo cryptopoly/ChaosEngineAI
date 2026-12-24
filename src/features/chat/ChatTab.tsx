@@ -249,10 +249,7 @@ export function ChatTab({
   const pendingDeleteRef = useRef(pendingDelete);
   pendingDeleteRef.current = pendingDelete;
   const onDeleteSessionRef = useRef(onDeleteSession);
-  onDeleteSessionRef.current = (sessionId) => {
-    draftMessage.forget(sessionId);
-    onDeleteSession(sessionId);
-  };
+  onDeleteSessionRef.current = onDeleteSession;
   const commitPendingDelete = useCallback(() => {
     if (deleteTimerRef.current != null) window.clearTimeout(deleteTimerRef.current);
     deleteTimerRef.current = null;

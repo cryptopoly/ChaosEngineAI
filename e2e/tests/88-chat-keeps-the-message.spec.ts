@@ -199,3 +199,95 @@ test.describe("narrow window", () => {
     await expect(box(page)).toBeFocused();
   });
 });
+
+test("CHAT-20: a message that was not taken goes back to its own chat, also while another one is open", async ({ page }) => {
+  await scriptStream(page, "later");
+  await mockChat(page, { sameSettings: true, thread: false, otherThreads: [BOATS, TIDES] });
+  await goTo(page, "Chat", "Chat");
+  await open(page, "Boat hire");
+  await attach(page).setInputFiles(picture);
+  await expect(pictures(page)).toHaveCount(1);
+  await box(page).fill("What does it cost?");
+  await box(page).press("Enter");
+  await expect.poll(async () => (await sentBodies(page)).length).toBe(1);
+  await open(page, "Tide tables");
+  await box(page).fill("for the tides");
+  await page.evaluate(() => (window as unknown as { __refuse: () => void }).__refuse());
+  await expect(banner(page)).toBeVisible();
+  await expect(box(page)).toHaveValue("for the tides");
+  await expect(pictures(page)).toHaveCount(0);
+  await open(page, "Boat hire");
+  await expect(box(page)).toHaveValue("What does it cost?");
+  await expect(pictures(page)).toHaveCount(1);
+});
+
+test("CHAT-20: the first message of a new thread that was not taken goes before what is typed in the next one", async ({ page }) => {
+  await scriptStream(page, "later");
+  await mockChat(page, { sameSettings: true, thread: false, otherThreads: [BOATS, TIDES] });
+  await goTo(page, "Chat", "Chat");
+  await newThread(page).click();
+  await attach(page).setInputFiles(picture);
+  await expect(pictures(page)).toHaveCount(1);
+  await box(page).fill("first idea");
+  await box(page).press("Enter");
+  await expect.poll(async () => (await sentBodies(page)).length).toBe(1);
+  await newThread(page).click();
+  await expect(pictures(page)).toHaveCount(0);
+  await box(page).fill("second idea");
+  await page.evaluate(() => (window as unknown as { __refuse: () => void }).__refuse());
+  await expect(box(page)).toHaveValue("first idea\n\nsecond idea");
+  await expect(pictures(page)).toHaveCount(1);
+  await box(page).press("End");
+  await box(page).pressSequentially("!");
+  await open(page, "Boat hire");
+  await newThread(page).click();
+  await expect(box(page)).toHaveValue(/first idea[^]*second idea/);
+  await expect(pictures(page)).toHaveCount(1);
+});
+
+test("CHAT-20: what is typed after a first message goes along when that one was not taken and another chat is open", async ({ page }) => {
+  await scriptStream(page, "later");
+  await mockChat(page, { sameSettings: true, thread: false, otherThreads: [BOATS, TIDES] });
+  await goTo(page, "Chat", "Chat");
+  await newThread(page).click();
+  await box(page).fill("first question");
+  await box(page).press("Enter");
+  await expect.poll(async () => (await sentBodies(page)).length).toBe(1);
+  await box(page).fill("typed while it waits");
+  await attach(page).setInputFiles(picture);
+  await expect(pictures(page)).toHaveCount(1);
+  await open(page, "Boat hire");
+  await expect(box(page)).toHaveValue("");
+  await page.evaluate(() => (window as unknown as { __refuse: () => void }).__refuse());
+  await expect(banner(page)).toBeVisible();
+  await expect(box(page)).toHaveValue("");
+  await expect(pictures(page)).toHaveCount(0);
+  await newThread(page).click(); // the thread of the first message is empty again and in no list
+  await expect(box(page)).toHaveValue("first question\n\ntyped while it waits");
+  await expect(pictures(page)).toHaveCount(1);
+  await page.reload();
+  await goTo(page, "Chat", "Chat");
+  await newThread(page).click();
+  await expect(box(page)).toHaveValue("first question\n\ntyped while it waits");
+});
+
+test("CHAT-20: a message that was not taken is not kept once its chat was deleted", async ({ page }) => {
+  await scriptStream(page, "later");
+  await mockChat(page, { sameSettings: true, thread: false, otherThreads: [BOATS, TIDES] });
+  await page.route("**/api/chat/sessions/*", (route) =>
+    route.request().method() === "DELETE" ? route.fulfill({ json: {} }) : route.fallback());
+  await goTo(page, "Chat", "Chat");
+  await open(page, "Boat hire");
+  await box(page).fill("my private question");
+  await box(page).press("Enter");
+  await expect.poll(async () => (await sentBodies(page)).length).toBe(1);
+  await page.getByRole("button", { name: 'Delete "Boat hire"' }).click();
+  await openTab(page, "Chat", "Models"); // leaving Chat ends the time for Undo
+  await openTab(page, "Chat", "Chat");
+  await expect(page.locator(".session-button", { hasText: "Tide tables" })).toBeVisible();
+  await expect(page.locator(".session-button", { hasText: "Boat hire" })).toHaveCount(0);
+  await page.evaluate(() => (window as unknown as { __refuse: () => void }).__refuse());
+  await expect(banner(page)).toBeVisible();
+  await expect(box(page)).toHaveValue("");
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("chat.draft.")))).toEqual([]);
+});

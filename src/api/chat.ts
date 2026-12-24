@@ -478,6 +478,9 @@ export interface SessionDocument {
   uploadedAt: string;
 }
 
+/** The document has no text the model could read: it is empty, or a scan. */
+export class DocumentWithoutText extends Error {}
+
 export async function uploadSessionDocument(sessionId: string, file: File): Promise<SessionDocument> {
   const formData = new FormData();
   formData.append("file", file);
@@ -486,6 +489,8 @@ export async function uploadSessionDocument(sessionId: string, file: File): Prom
     body: formData,
   });
   if (!response.ok) {
+    const refused = await response.clone().json().catch(() => null);
+    if (refused?.detail?.code === "noText") throw new DocumentWithoutText(refused.detail.message);
     throw new Error(await readErrorDetail(response, `Upload failed with status ${response.status}`));
   }
   const result = await response.json();

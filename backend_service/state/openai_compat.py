@@ -40,6 +40,7 @@ from backend_service.models import (
     OpenAIChatCompletionRequest,
     OpenAIEmbeddingsRequest,
 )
+from backend_service.reasoning_split import split_at_unopened_close
 from backend_service.state.chat_turn import VISION_OFF_DETAIL, _refuse_while_chat_model_away
 from backend_service.state.replies import (
     STILL_WORKING_SECONDS,
@@ -701,9 +702,9 @@ def _chat_completion(
                             detail=failure.text) from exc
 
     gen_elapsed = round(time.perf_counter() - gen_start, 2)
-    message: dict[str, Any] = {"role": "assistant", "content": result.text}
     finish_reason = result.finishReason
     calls, visible = _reply_tool_calls(result, tools)
+    message: dict[str, Any] = {"role": "assistant", "content": split_at_unopened_close(visible)[1]}
     if calls:
         message = {"role": "assistant", "content": visible or None, "tool_calls": calls}
         finish_reason = "tool_calls"

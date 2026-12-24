@@ -12,6 +12,7 @@ from backend_service.state._helpers import _estimate_tokens
 from tests.test_chat_turn_ends import _Base
 
 WAYS = ("streamed", "in one piece")
+PICTURE = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC"  # one red pixel
 
 
 class _BothWays(_Base):
@@ -89,7 +90,7 @@ class UnseenPicturesTests(_BothWays):
         for way in WAYS:
             with self.subTest(way):
                 self.state.logs.clear()
-                reply, _why = self.ask(way, "What is this?", images=["aGk="])
+                reply, _why = self.ask(way, "What is this?", images=[PICTURE])
                 self.assertIn("cannot read images, so 1 attached image was not sent", reply["metrics"]["runtimeNote"] or "")
                 self.assertEqual(self.logged(), ["[Tide 8B] Left out 1 attached image(s): this model cannot see images, "
                                                  "as the llama.cpp engine runs it."])
@@ -99,9 +100,9 @@ class UnseenPicturesTests(_BothWays):
         self.info.visionEnabled = True
         for way in WAYS:
             with self.subTest(way):
-                reply, _why = self.ask(way, "What is this?", images=["aGk="])
+                reply, _why = self.ask(way, "What is this?", images=[PICTURE])
                 self.assertIsNone(reply["metrics"]["runtimeNote"])
-        self.assertEqual((self.given, self.logged()), ([["aGk="], ["aGk="]], []))
+        self.assertEqual((self.given, self.logged()), ([[PICTURE], [PICTURE]], []))
 
 
 class NoMemoryTests(_BothWays):

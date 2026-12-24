@@ -100,6 +100,12 @@ describe("buildContextChip", () => {
     expect(usage(9000, 500, 8192)?.label).toBe("Context 100%");
   });
 
+  it("says that the context is full when messages were left out, whatever share the rest takes (CHAT-06)", () => {
+    const chip = buildContextChip({ promptTokens: 800, completionTokens: 80, contextTokens: 2048, leftOutMessages: 4 });
+    expect([chip?.label, chip?.tone]).toEqual(["Context full", "warn"]);
+    expect(chip?.title).toContain((2048).toLocaleString());
+  });
+
   it("is left out when the window or the token counts are unknown", () => {
     expect(usage(100, 20, null)).toBeNull();
     expect(usage(100, 20, undefined)).toBeNull();

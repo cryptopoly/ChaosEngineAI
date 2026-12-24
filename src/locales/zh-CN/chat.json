@@ -245,6 +245,20 @@
       "upload": null
     }
   },
+  "chatContent": {
+    "noText": "未附加 {name}：其中没有模型能读取的文字。文件为空，或者是扫描件（页面的图片）。",
+    "badPicture": "消息未发送，因为有附加的图片无法使用。图片必须是 PNG、JPEG、WebP、GIF 或 BMP 格式，且不超过 10 MB。",
+    "picture": "图片 {n}",
+    "pictureLarge": "放大显示图片 {n}",
+    "pictureUnseen": "{count, plural, other {模型已看不到这些图片。要就此提问，请重新附加。}}",
+    "leftOut": "{count, plural, other {上下文已满，模型没有收到较早的 {total} 条消息。可以加大上下文或新建聊天。}}",
+    "leftOutPictures": "{count, plural, other {模型没有收到较早的 {total} 张图片：上下文放不下，或者此模型无法识别图片。}}",
+    "documentsCut": "上下文放不下完整的文档，因此模型只收到了其中一部分。可以加大上下文。",
+    "longerThanContext": "内容超过了已加载的上下文（{used} / {total} 个 token）。这会占用比计划更多的内存，回答也可能遗漏部分内容。可以加大上下文。",
+    "cutAtLimit": "已在 {total} 个 token 的上限处截断。要更长的回答，请调高“最大 tokens”。",
+    "cutThinking": "没有回答：思考用完了 {total} 个 token 的上限。请调高“最大 tokens”或关闭思考。",
+    "cutContextFull": "已截断：{total} 个 token 的上下文已满。可以加大上下文或新建聊天。"
+  },
   "htmlChallenge": {
     "titlePlaceholder": "挑战标题",
     "promptPlaceholder": "用同一个网页挑战向所有选中的模型发起提示...",

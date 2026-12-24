@@ -38,6 +38,11 @@ export function turnErrorText(detail: string, t: TFunction<"chat">): string {
       defaultValue: "The backend is not answering, so the message was not sent. Send it again when the app has reconnected.",
     });
   }
+  if (detail.includes('"badPicture"')) {
+    return t("chatContent.badPicture", {
+      defaultValue: "The message was not sent, because an attached picture cannot be used. It must be a PNG, JPEG, WebP, GIF or BMP picture of at most 10 MB.",
+    });
+  }
   return t("replyFailed.other", { defaultValue: "Chat error: {detail}", detail });
 }
 
@@ -99,9 +104,8 @@ export function streamHandlers({
       setWorkspace((current) => syncRuntime({ ...current, chatSessions: withSaved(current.chatSessions, session) }, runtime));
       onSaved(session);
     },
-    onNotSaved: () => setError(t("replyFailed.notSaved", {
-      defaultValue: "Your chats cannot be saved. The disk may be full. Free some space before you close the app.",
-    })),
+    // The notice on every page says it, until the workspace says that a save worked again.
+    onNotSaved: () => setWorkspace((current) => ({ ...current, chatsNotSaved: true })),
     // Stopped by the user (the Stop button, or the backend saying so): not an error.
     onCancelled: () => endReply({ reason: "stopped" }),
     onError: (detail, { kind, modelStopped, session, runtime }) => {

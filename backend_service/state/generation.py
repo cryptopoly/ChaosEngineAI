@@ -24,6 +24,7 @@ from fastapi import HTTPException
 from backend_service.helpers.request_guards import RequestNotUsable
 from backend_service.inference.base import GenerationResult
 from backend_service.models import GenerateRequest
+from backend_service.state.chat_pictures import check_pictures, forget_pictures, kept_pictures, with_last_pictures
 from backend_service.state.chat_stream import ReplyFrames
 from backend_service.state.chat_turn import (  # noqa: F401 - not used here, but still imported from here
     _desired_vision,
@@ -38,8 +39,10 @@ from backend_service.state.chat_turn import (
     memory_refusal,
     model_for_turn,
     note_turn_in_session,
+    pictures_for,
     reply_message,
     system_prompt_with_documents,
+    with_pictures_sent_again,
 )
 from backend_service.state.replies import (
     STILL_WORKING_SECONDS,
@@ -94,12 +97,14 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
     and Studio tools that need a window. Two more differences, not on purpose: the model's thoughts are not kept, and
     with tools the token counts are the sum of all steps where the streamed reply gives the last one."""
     refuse_impossible_retry(state, request.sessionId, request.replaces)
+    check_pictures(request.images)
     # FU-194: a message sent here stops an active Keep going run, as on the streaming path. This path has no
     # Studio tools, so it never carries a run on.
     from backend_service import keep_going as _keep_going
 
     _keep_going.on_user_turn(state, request.sessionId, request.model_dump(exclude_none=True), request.prompt,
                              plain=True)
+    request, pictures_again = with_pictures_sent_again(state, request)
     # The state lock is held to read and to write the chat, never while the model loads, the documents are searched or
     # the reply is written (BC-07). The count goes up first, so that no render unloads the model in between.
     with state._lock:
@@ -115,10 +120,10 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
     if refusal is not None:  # before the message is in the chat, so that it need not be taken out again
         raise HTTPException(status_code=503, detail=refusal)
 
-    with state._lock:
+    with kept_pictures(state, session["id"], request.images, pictures_again) as pictures, state._lock:
         session = _still_there(state, session)
         turn = Turn(state, counted, session, request.prompt, message_id=request.messageId,
-                    replaces=request.replaces)
+                    replaces=request.replaces, pictures=pictures)
         earlier = list(turn.earlier)
         turn.begin()
         note_turn_in_session(state, request, session, loaded, profile)
@@ -126,9 +131,11 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
 
     log_unseen_images(state, request, loaded, model_tag)
     effective_system_prompt, rag_citations = system_prompt_with_documents(state, request, session, profile, model_tag)
+    earlier = with_last_pictures(state, session["id"], earlier, loaded, request.images)
     sent = SentThread(earlier, request.prompt, context_tokens=profile.context_tokens, max_tokens=request.maxTokens,
                       system_prompt=effective_system_prompt,
                       tool_tokens=tool_block_tokens(None, request.availableTools) if request.enableTools else 0)
+    images = pictures_for(state, request, session, sent, loaded)
     state.add_log("chat", "info",
                   f"[{model_tag}] Running chat completion on conversation with {len(sent.history) + 1} messages.")
     state.add_log("chat", "info", f"[{model_tag}] Generating response...")
@@ -144,7 +151,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
                 system_prompt=effective_system_prompt,
                 max_tokens=request.maxTokens,
                 temperature=request.temperature,
-                images=request.images,
+                images=images,
                 available_tools=request.availableTools,
             )
             # A real GenerationResult, so ``assistant_metrics_payload`` can call
@@ -184,7 +191,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
                 system_prompt=effective_system_prompt,
                 max_tokens=request.maxTokens,
                 temperature=request.temperature,
-                images=request.images,
+                images=images,
                 thinking_mode=profile.thinking_mode,
                 samplers=_build_sampler_overrides(request),
                 reasoning_effort=request.reasoningEffort,
@@ -195,10 +202,13 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
         failure = reply_failure(state, exc)
         with state._lock:
             # The caller has only the error, so its message goes again. A streamed one stays: a window shows it.
-            if turn.take_back():
+            taken_back = turn.take_back()
+            if taken_back:
                 session["updatedAt"] = state._time_label()
                 state._persist_sessions()
             state.add_log("chat", "error", f"[{model_tag}] Generation failed: {failure.text}")
+        if taken_back:
+            forget_pictures(state, session["id"], pictures)
         raise HTTPException(status_code=400 if isinstance(exc, RequestNotUsable) else 500,
                             detail=failure.text) from exc
 
@@ -207,6 +217,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
         counted.end()
         state.requests_served += 1
         metrics = state._assistant_metrics_payload(result, requested_runtime=profile.requested_runtime)
+        sent.note_in(metrics)
         assistant_message = reply_message(result.text, metrics, tool_calls=tool_call_payloads, citations=rag_citations)
         if turn.replaces is not None and not result.text.strip():
             raise HTTPException(status_code=500, detail=NO_WORDS)
@@ -298,6 +309,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         request = request.model_copy(update={k: v for k, v in own.items()
                                              if v is not None and k in type(request).model_fields})
     refuse_impossible_retry(state, request.sessionId, request.replaces)
+    check_pictures(request.images)
     # FU-191: a message the user sent stops an active Keep going run, or carries on one that asked a question.
     # Called before the state lock: the controller never waits on it while holding its own.
     if keep_going is None:
@@ -308,6 +320,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
     else:
         kg_auto_until = keep_going.get("autoUntil")
     kg_abort = keep_going.get("abort") if keep_going is not None else None
+    request, pictures_again = with_pictures_sent_again(state, request)
     # The state lock is held to read and to write the chat, never while the model loads, the documents are searched or
     # the reply is written (BC-07). The count goes up first, so that no render unloads the model in between.
     with state._lock:
@@ -325,11 +338,11 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
 
     _apply_canonical_hint(state, profile.canonical_repo)
 
-    with state._lock:
+    with kept_pictures(state, session["id"], request.images, pictures_again) as pictures, state._lock:
         session = _still_there(state, session)
         afresh = keep_going is not None and keep_going.get("afresh")
         turn = Turn(state, counted, session, request.prompt, message_id=request.messageId,
-                    replaces=request.replaces)
+                    replaces=request.replaces, pictures=pictures)
         earlier = _owner_only(turn.earlier) if afresh else list(turn.earlier)
         if keep_going is not None:  # shown in the thread as the app's message, not the user's
             turn.message["keepGoing"] = {"runId": keep_going.get("runId"), "nudge": keep_going.get("nudge"),
@@ -432,9 +445,11 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
 
     # B0231: the tool block (about 15,800 characters for the Studio tools) and the documents', the lead's or the
     # skills' text in the system prompt take context too, so this comes after them.
+    earlier = with_last_pictures(state, session["id"], earlier, loaded, request.images)
     sent = SentThread(earlier, request.prompt, context_tokens=profile.context_tokens, max_tokens=request.maxTokens,
                       system_prompt=effective_system_prompt,
                       tool_tokens=tool_block_tokens(chat_registry, available_tools) if enable_tools else 0)
+    images = pictures_for(state, request, session, sent, loaded)
 
     if background and studio_gate is None:
         raise HTTPException(status_code=400, detail="A background turn needs the studio tools.")
@@ -498,7 +513,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                     prompt=sent.prompt, history=sent.history,
                     system_prompt=effective_system_prompt,
                     max_tokens=request.maxTokens, temperature=request.temperature,
-                    images=request.images,
+                    images=images,
                     available_tools=available_tools,
                     **({"tool_registry": chat_registry, "gate": studio_gate, "max_iterations": 30}
                        if chat_registry is not None else {}),
@@ -511,7 +526,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                     prompt=sent.prompt, history=sent.history,
                     system_prompt=effective_system_prompt,
                     max_tokens=request.maxTokens, temperature=request.temperature,
-                    images=request.images,
+                    images=images,
                     thinking_mode=profile.thinking_mode,
                     samplers=_build_sampler_overrides(request),
                     reasoning_effort=request.reasoningEffort,
@@ -600,9 +615,12 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                 metrics["promptTokens"] = written.agent_prompt_tokens
                 metrics["completionTokens"] = written.agent_completion_tokens
                 metrics["totalTokens"] = written.agent_prompt_tokens + written.agent_completion_tokens
+                metrics["finishReason"] = written.agent_finish_reason
+            sent.note_in(metrics)
 
             assistant_message = reply_message(
-                written.full_text, metrics, reasoning=written.full_reasoning, tool_calls=written.agent_tool_calls,
+                written.full_text, metrics, reasoning=written.full_reasoning,
+                thinking=profile.thinking_mode != "off", tool_calls=written.agent_tool_calls,
                 studio_plans=studio_gate.resolved if studio_gate is not None else None,
                 citations=stream_rag_citations, cut=cut)
             # Right after its own message: a newer one may have arrived while this turn was still stopping, and it

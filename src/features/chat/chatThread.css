@@ -43,3 +43,8 @@
 .chat-undo-toast + .chat-undo-toast {
   top: 124px;
 }
+
+.reply-note {
+  display: block;
+  margin-top: 4px;
+}

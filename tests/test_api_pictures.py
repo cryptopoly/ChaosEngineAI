@@ -15,6 +15,7 @@ from backend_service.inference._tensorfold_wire import build_messages
 from backend_service.inference.llama_cpp_engine import _apply_llama_chat_template_fixes, _chat_messages
 from backend_service.inference.mlx_engine import MLXWorkerEngine
 from backend_service.mlx_worker_multimodal import format_multimodal_prompt
+from tests.test_chat_both_ways import PICTURE
 from tests.test_chat_turn_ends import _Base
 
 CAT, DOG = (base64.b64encode(name).decode() for name in (b"a cat", b"a dog"))
@@ -214,7 +215,7 @@ class RefusedTests(_Pictures):
     def test_the_chat_page_keeps_its_note(self):
         """There a picture the model cannot see is left out and the reply says so, as before."""
         self.runtime.loaded_model.visionEnabled = False
-        response = self.client.post("/api/chat/generate", json={"sessionId": self.session_id, "prompt": "hi", "images": [CAT]})
+        response = self.client.post("/api/chat/generate", json={"sessionId": self.session_id, "prompt": "hi", "images": [PICTURE]})
         self.assertEqual(response.status_code, 200)
 
 

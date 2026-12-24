@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Request, UploadFile, File
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
+from backend_service.helpers import image_preview
 from backend_service.i18n import localized_detail
 from backend_service.models import (
     AddVariantRequest,
@@ -16,6 +18,7 @@ from backend_service.models import (
     UpdateSessionRequest,
     GenerateRequest,
 )
+from backend_service.state import chat_pictures
 from backend_service.tools import registry as tool_registry
 
 router = APIRouter()
@@ -176,6 +179,26 @@ def cancel_generate(request: Request, session_id: str) -> dict[str, Any]:
 
     keep_going.on_chat_cancel(state, session_id)  # FU-191: Stop in the chat also ends a Keep going run
     return state.request_cancel_chat(session_id)
+
+
+@router.get("/api/chat/sessions/{session_id}/images/{name}")
+def session_picture(request: Request, session_id: str, name: str, size: int | None = None) -> Response:
+    """A picture sent in this chat, by the name in its message: whole, or at most ``size`` pixels a side."""
+    file = chat_pictures.picture_file(request.app.state.chaosengine, session_id, name)
+    if file is None:
+        raise HTTPException(status_code=404, detail="This chat has no such picture.")
+    shown: tuple[Path | bytes, str] | None = file, chat_pictures.PICTURE_TYPES[file.suffix]
+    if size is not None and file.suffix in image_preview.PICTURE_TYPES:
+        if size not in image_preview.PREVIEW_SIZES:
+            raise HTTPException(status_code=400, detail=f"size is one of {', '.join(map(str, image_preview.PREVIEW_SIZES))}.")
+        shown = image_preview.preview(file, file.parent, size)
+    if shown is None:
+        raise HTTPException(status_code=404, detail="This picture cannot be read.")
+    body, kind = shown
+    headers = {"X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=86400"}
+    if isinstance(body, Path):
+        return FileResponse(body, media_type=kind, headers=headers)
+    return Response(body, media_type=kind, headers=headers)
 
 
 @router.get("/api/chat/sessions/{session_id}/documents")

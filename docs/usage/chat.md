@@ -51,7 +51,7 @@ behind it something about your chat: **Load picture** fetches it. Formulas betwe
 Every reply has:
 
 - **Copy** and **Read aloud**.
-- **Retry.** Asks the same question again. When later messages would go, the app asks first and says how many.
+- **Retry.** Asks the same question again, with its pictures. When later messages would go, the app asks first and says how many.
 - **Fork.** Starts a new thread from that message.
 - **Compare with another warm model.** When a second model is still loaded (warm), the same question goes to it and
   both replies show side by side.
@@ -59,6 +59,28 @@ Every reply has:
 - **Delete.**
 
 To answer one turn with another loaded model, use **Send next via** beside the model name. It counts for one turn.
+
+## Documents and pictures
+
+The model knows which documents are attached to the chat, so you can ask for a summary without naming one. Documents
+that take up to two thirds of the context go along whole. Of longer ones the model gets the beginning and the passages
+that fit your question, as much as that holds, and the reply says so. Load the model with a larger **Context** to give it
+more. A document without text, such as a scan, is refused: there is nothing in it to read.
+
+A picture shows small in its message. Click it to see it large. Your next questions go with the pictures you sent last, so
+you can keep asking about them: as copies of at most 1,024 pixels a side, so that they do not take long to read each
+time. Attach a picture again to ask about something small in it. When the pictures do not fit the context, or the model
+loaded by then cannot see pictures, the reply says that it did not get them. Older pictures say that the model no longer
+sees them: attach one again to ask about it. **Retry** sends the picture of a message again, in full size.
+
+Both are kept with the chat: a fork gets its own copies, and deleting the chat deletes them.
+
+## When a chat gets long
+
+The context holds only so much. When a chat no longer fits, the oldest messages stay on screen but no longer go to the
+model, and the reply says how many. Load the model with a larger **Context**, or start a new chat.
+
+A reply that reached **Max tokens** says that it was cut off, or that the thinking used up the limit before the answer.
 
 ## Tool calls
 

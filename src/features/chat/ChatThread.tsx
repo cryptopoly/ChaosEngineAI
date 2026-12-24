@@ -118,6 +118,7 @@ export function ChatThread({
     onCancelGeneration: () => latest.current.onCancelGeneration(),
     onReloadSettings: (metrics) => latest.current.onReloadSettings(metrics),
   }));
+  const lastPictures = (activeChat?.messages ?? []).map((message) => Boolean(message.images?.length)).lastIndexOf(true);
   return (
     <div
       className="message-list message-scroll"
@@ -167,6 +168,7 @@ export function ChatThread({
               index={index}
               last={last}
               isStreamingMessage={replying && last && !message.metrics}
+              picturesSeen={index >= lastPictures}
               replying={replying}
               cannotRetry={replying || !retryTurn(messages, index)}
               chatId={activeChat.id}

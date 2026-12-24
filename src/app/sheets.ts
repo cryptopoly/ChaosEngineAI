@@ -50,6 +50,7 @@ import "../features/chat/chatComposer.css";
 import "../components/modelLaunchModal.css";
 import "../features/chat/compareView.css";
 import "../features/chat/htmlChallenge.css";
+import "../features/chat/messagePictures.css";
 import "../features/benchmarks/benchmarks.css";
 import "../features/dashboard/dashboard.css";
 import "../features/server/serverActivity.css";

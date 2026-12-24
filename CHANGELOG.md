@@ -178,6 +178,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - `CHAOSENGINE_BEHIND_PROXY=1` for a backend behind a web server (reverse proxy), and a guide with an example for it: nobody gets the API key without having it, and every caller counts as one from another computer.
 - **API:** embeddings as base64, `max_completion_tokens`, `tool_choice`, JSON mode, a usage chunk (`stream_options.include_usage`), the model's thinking in streams (`reasoning_content`) and a sign of life while the model is silent. With tools on llama.cpp the text arrives word by word.
 - **Chat**: each chat keeps its own draft, also over a reload, and a message that was not taken goes back into its chat. Pictures and files can be pasted, and maths written in `\( \)` and `\[ \]` is drawn. Compare goes on while another page is open.
+- **Chat**: pictures stay in the chat, also after a restart; a click shows them large, Retry sends them again, and the next questions still see the last ones.
 
 ### Changed
 
@@ -211,6 +212,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Error notices** stay until you dismiss them or the action works; they no longer vanish by themselves.
 - **Links in replies** open in your browser, and pictures from the web load only after a click. The desktop window loads nothing but the app's own pages, so on macOS and Linux a web page inside an HTML preview no longer shows.
 - **Launch settings** chosen in Select model are kept for the next model and after a restart, and a Max tokens value under 4,096 stays as set.
+- **Documents in chat**: the model always gets the names of the attached files. A document that takes up to two thirds of the context goes along whole, and a longer one with its beginning and the passages that fit the question best.
+- **Chat** says when a reply was cut at the token limit, and when documents, pictures or earlier messages did not all fit the context.
 
 ### Removed
 
@@ -298,6 +301,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Conversion**: a running conversion is shown again after a reload, with Cancel and its result. **Copy diagnostics** leaves out your account name in more spellings.
 - **Chat**: when chats cannot be saved (a full disk), a notice stands on every page until a save works again, and the app tries again by itself.
 - **Chat**: damaged pictures are refused before they are sent, a chat opens at its end with the keyboard in the message box, and a saved file is announced with its name and place.
+- **Documents in chat**: "Summarise the attached document" sent the model nothing of the document. A scan or an empty file is now refused with the reason when it is attached.
 
 ### Known limits
 

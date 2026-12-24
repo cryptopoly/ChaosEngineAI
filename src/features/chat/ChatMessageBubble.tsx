@@ -16,6 +16,8 @@ import type { ChatMessage, ChatMessageVariant, GenerationMetrics, WarmModel } fr
 import { number } from "../../utils";
 import { VariantPickerButton } from "./VariantPickerButton";
 import { KeepGoingEyebrow } from "./ChatKeepGoing";
+import { MessagePictures } from "./MessagePictures";
+import { ReplyNotes } from "./ReplyNotes";
 import { nudgeBody } from "./keepGoing";
 import {
   hasDecodeSpeed,
@@ -54,6 +56,8 @@ export interface ChatMessageBubbleProps {
   index: number;
   last: boolean;
   isStreamingMessage: boolean;
+  /** No later message has pictures, so the next question goes with this one's. */
+  picturesSeen: boolean;
   /** A reply is being written in this chat. */
   replying: boolean;
   cannotRetry: boolean;
@@ -80,6 +84,7 @@ export const ChatMessageBubble = memo(function ChatMessageBubble({
   index,
   last,
   isStreamingMessage,
+  picturesSeen,
   replying,
   cannotRetry,
   chatId,
@@ -295,7 +300,12 @@ export const ChatMessageBubble = memo(function ChatMessageBubble({
           <RichMarkdown>{message.text || "​"}</RichMarkdown>
         </div>
       ) : (
-        <p className="message-text">{message.keepGoing ? nudgeBody(message.text) : message.text}</p>
+        <>
+          {message.images?.length ? (
+            <MessagePictures key={`${chatId}-${message.id}`} chatId={chatId} images={message.images} seen={picturesSeen} />
+          ) : null}
+          <p className="message-text">{message.keepGoing ? nudgeBody(message.text) : message.text}</p>
+        </>
       )}
       {message.role === "assistant" && message.cut ? (
         <small className="message-meta" title={message.cut.detail}>
@@ -306,6 +316,7 @@ export const ChatMessageBubble = memo(function ChatMessageBubble({
               : t("thread.cut.failed", { defaultValue: "Cut off: the model stopped responding" })}
         </small>
       ) : null}
+      {message.role === "assistant" ? <ReplyNotes message={message} /> : null}
       {message.studioPlans?.length ? (
         <div className="studio-plan-stack">
           {message.studioPlans.map((plan) => (

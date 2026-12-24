@@ -11,8 +11,13 @@ from fastapi import HTTPException
 
 from backend_service.helpers.request_guards import RequestNotUsable
 from backend_service.models import GenerateRequest, LoadModelRequest
-from backend_service.state._helpers import _compose_chat_system_prompt, _estimate_tokens
+from backend_service.reasoning_split import split_at_unopened_close
+from backend_service.state._helpers import _compose_chat_system_prompt
+from backend_service.state.chat_documents import documents_for
+from backend_service.state.chat_pictures import earlier_pictures, read_pictures
 from backend_service.state.metrics import speculative_profile
+from backend_service.state.replies import SentThread
+from backend_service.state.turns import message_to_send_again
 
 
 @dataclass
@@ -281,6 +286,23 @@ def _refuse_images_without_vision(state: Any, request: GenerateRequest) -> None:
         raise HTTPException(status_code=409, detail=VISION_OFF_DETAIL)
 
 
+def with_pictures_sent_again(state: Any, request: GenerateRequest) -> tuple[GenerateRequest, list[str]]:
+    """A Retry names its message and not the pictures in it: the request with them, and their names (CHAT-01)."""
+    message = None if request.images else message_to_send_again(state, request.sessionId, request.replaces)
+    names = list((message or {}).get("images") or [])
+    if not names:
+        return request, []
+    return request.model_copy(update={"images": read_pictures(state, str(request.sessionId), message)}), names
+
+
+def pictures_for(state: Any, request: GenerateRequest, session: dict[str, Any], sent: SentThread,
+                 loaded: Any) -> list[str] | None:
+    """The message's pictures, after those of the messages without an answer that go along with it. Each one once."""
+    new = request.images or []
+    before = earlier_pictures(state, session["id"], sent.unanswered, new=new) if loaded.visionEnabled else []
+    return [*dict.fromkeys(before), *new] if before else request.images
+
+
 def log_unseen_images(state: Any, request: GenerateRequest, loaded: Any, model_tag: str) -> None:
     """Pictures for a model that cannot see. They stay in the request: the runtime and the engines leave them out and say
     so in the reply's note (``guard_chat_request``), which a request without them would not get. A reply with tools has
@@ -339,29 +361,24 @@ def note_turn_in_session(state: Any, request: GenerateRequest, session: dict[str
 
 def system_prompt_with_documents(state: Any, request: GenerateRequest, session: dict[str, Any], profile: LaunchProfile,
                                  model_tag: str) -> tuple[str, list[dict[str, Any]]]:
-    """The system prompt with what the chat's documents say about the message before it, and where that stands in them
-    (without the state lock: the search reads files and may run a model)."""
+    """The system prompt with what the chat's documents give the model before it, and where that stands in them
+    (without the state lock: this reads files, and the search may run a model)."""
     effective_system_prompt = _compose_chat_system_prompt(request.systemPrompt, profile.thinking_mode)
-    for passages in (5, 2, 1):  # fewer when they would take more than two thirds of the context
-        doc_context, citations = state._retrieve_session_context(session["id"], request.prompt, passages)
-        if _estimate_tokens(doc_context) <= profile.context_tokens * 2 // 3:
-            break
+    doc_context, citations = documents_for(state, session["id"], request.prompt, profile.context_tokens)
     if doc_context:
-        rag_preamble = (
-            "You have access to the following document context retrieved from the user's uploaded files. "
-            "Use it to answer their questions when relevant.\n\n--- DOCUMENT CONTEXT ---\n"
-            + doc_context
-            + "\n--- END CONTEXT ---"
-        )
-        effective_system_prompt = (rag_preamble + "\n\n" + effective_system_prompt).strip()
+        effective_system_prompt = f"{doc_context}\n\n{effective_system_prompt}".strip()
         state.add_log("chat", "info", f"[{model_tag}] Injected {len(doc_context)} chars of document context.")
     return effective_system_prompt, citations
 
 
-def reply_message(text: str, metrics: dict[str, Any], *, reasoning: str = "",
+def reply_message(text: str, metrics: dict[str, Any], *, reasoning: str = "", thinking: bool = False,
                   tool_calls: list[dict[str, Any]] | None = None, studio_plans: list[dict[str, Any]] | None = None,
                   citations: list[dict[str, Any]] | None = None, cut: dict[str, Any] | None = None) -> dict[str, Any]:
-    """A reply as the chat keeps it. ``cut``: why it is not whole."""
+    """A reply as the chat keeps it. ``cut``: why it is not whole. ``thinking``: thoughts that the model closed without
+    opening them are kept with its others."""
+    thoughts, text = split_at_unopened_close(text)
+    if thinking and thoughts:
+        reasoning = f"{reasoning}\n\n{thoughts}".strip()
     message: dict[str, Any] = {
         "role": "assistant",
         "text": text,

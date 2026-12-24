@@ -844,6 +844,10 @@
     "ctxLabel": "上下文 {value}%",
     "ctxTitle": "此回覆後已使用 {used} / {total} 個上下文權杖"
   },
+  "chatContext": {
+    "full": "上下文已滿",
+    "fullTitle": "此聊天中較早的訊息已放不進 {total} 個 token 的上下文"
+  },
   "videoStudioRuntimeBanner": {
     "cudaTorchInstalledHeading": "CUDA torch 已安裝。",
     "cudaTorchRestartIntro": "執行中的後端的模組快取仍是舊版 torch。請重新啟動後端以啟用新的 wheel",

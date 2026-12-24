@@ -132,12 +132,24 @@ function buildPerfChips(
  * the model was loaded with. Null when either figure is missing.
  */
 function buildContextChip(
-  metrics: Pick<GenerationMetrics, "promptTokens" | "completionTokens" | "contextTokens">,
+  metrics: Pick<GenerationMetrics, "promptTokens" | "completionTokens" | "contextTokens" | "leftOutMessages">,
   t: TFunction | typeof defaultTranslator = defaultTranslator,
 ): PerfChip | null {
   const total = metrics.contextTokens ?? 0;
   const used = (metrics.promptTokens ?? 0) + (metrics.completionTokens ?? 0);
   if (!(total > 0) || !(used > 0)) return null;
+  if (metrics.leftOutMessages) {
+    // The share would look like there is room: what was sent is what was left after the cut.
+    return {
+      key: "ctx",
+      label: t("chatContext.full", { defaultValue: "Context full" }),
+      title: t("chatContext.fullTitle", {
+        defaultValue: "Earlier messages of this chat no longer fit the context of {total} tokens",
+        total: total.toLocaleString(),
+      }),
+      tone: "warn",
+    };
+  }
   const percent = Math.min(100, Math.round((used / total) * 100));
   return {
     key: "ctx",

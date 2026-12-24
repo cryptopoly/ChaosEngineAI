@@ -1023,8 +1023,9 @@ class ChaosEngineState:
     def delete_session(self, session_id: str) -> dict[str, Any]:
         return _sessions.delete_session(self, session_id)
 
-    def _retrieve_session_context(self, session_id: str, prompt: str, top_k: int = 5) -> tuple[str, list[dict[str, Any]]]:
-        return _docs.retrieve_session_context(self, session_id, prompt, top_k)
+    def _retrieve_session_context(self, session_id: str, prompt: str, top_k: int = 5,
+                                  most_tokens: int | None = None) -> tuple[str, list[dict[str, Any]]]:
+        return _docs.retrieve_session_context(self, session_id, prompt, top_k, most_tokens)
 
     def generate(self, request: GenerateRequest) -> dict[str, Any]:
         return _generation.generate(self, request)

@@ -162,6 +162,20 @@ class JsonTests(_Runtime):
         self.assertEqual(self.given("tools", "json_schema", tools=[TIME], response_format={"type": "json_object"}), ([TIME], None))
 
 
+class OnePieceTests(_Runtime):
+    def test_a_thinking_tag_that_was_never_opened_stays_out(self):
+        plain = self.runtime.generate
+
+        def generate(**kwargs):
+            result = plain(**kwargs)
+            result.text = "Let me see. </think>It is four."
+            return result
+
+        self.runtime.generate = generate
+        for tools in (None, [TIME]):
+            self.assertEqual(self.ask(tools=tools).json()["choices"][0]["message"]["content"], "It is four.")
+
+
 class StreamTests(_Runtime):
     def test_the_counts_come_when_asked_for(self):
         events = self.events(stream_options={"include_usage": True})

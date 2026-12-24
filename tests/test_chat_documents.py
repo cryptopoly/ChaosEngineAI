@@ -18,6 +18,14 @@ NOTES = "The harbour closes at nine. The keeper is called Ilse. " * 4
 BOOK = "".join(f"Chapter {n}. {KNOWN * 8}\n\n" for n in range(1, 200)) + "The lighthouse was sold for eleven crowns."
 # Longer than six pages, shorter than two thirds of a context of 32K.
 REPORT = "".join(f"Section {n}. {KNOWN * 12}\n\n" for n in range(1, 41)) + "This document ends with the sale of the lighthouse."
+# Four passages have more words of the question than the one with the answer. The five take more than half of the room
+# that the documents have in a context of 8K.
+COUNCIL = "".join(
+    f"Item {n}, 14 March 2024, file 2024/0314-1250. "
+    f"{'The council talked about the old lighthouse. ' * 2 if n in (6, 18, 27, 36) else ''}"
+    f"{'The lighthouse goes to Ilse. ' if n == 31 else ''}{KNOWN * 30}"
+    "Paid on 14 March 2024: 1,250 and 3,475 crowns.\n\n" for n in range(1, 46))
+DECIDED = "What was decided about the old lighthouse?"
 
 
 class _Attached(_FullContext):
@@ -82,15 +90,54 @@ class GivenTests(_Attached):
 
     def test_of_a_large_one_the_beginning_and_the_passages_go_along_when_it_finds_some(self):
         for way in WAYS:
-            with self.subTest(way):
-                system_prompt, reply = self.given(way, "What was the lighthouse sold for?", book=BOOK)
-                self.assertIn("Chapter 1.", system_prompt)
-                self.assertIn("eleven crowns", system_prompt)
-                # As much of it as when nothing is found: "document" in the text says nothing about the question.
-                self.assertGreater(_estimate_tokens(system_prompt), self.context // 2)
-                self.assertLessEqual(_estimate_tokens(system_prompt), self.context * 3 // 4)
-                self.assertGreater(reply["citations"][0]["chunkIndex"], 0)
-                self.assertTrue(reply["metrics"]["documentsCut"])
+            for context in (CONTEXT, 32768):
+                with self.subTest(way, context=context):
+                    self.context = self.runtime.loaded_model.contextTokens = context
+                    system_prompt, reply = self.given(way, "What was the lighthouse sold for?", book=BOOK)
+                    self.assertIn("Chapter 1.", system_prompt)
+                    self.assertIn("eleven crowns", system_prompt)
+                    # As much of it as when nothing is found: "document" in the text says nothing about the question.
+                    self.assertGreater(_estimate_tokens(system_prompt), context // 2)
+                    self.assertLessEqual(_estimate_tokens(system_prompt), context * 3 // 4)
+                    self.assertGreater(reply["citations"][0]["chunkIndex"], 0)
+                    self.assertTrue(reply["metrics"]["documentsCut"])
+
+    def test_the_last_of_the_passages_found_goes_along_beside_the_beginning(self):
+        for way in WAYS:
+            for context in (6144, 8192):
+                with self.subTest(way, context=context):
+                    self.context = self.runtime.loaded_model.contextTokens = context
+                    chat = self.new_chat()
+                    self.attach(chat, council=COUNCIL)
+                    self.assertNotIn("goes to Ilse", self.state._retrieve_session_context(chat, DECIDED, 4)[0])
+                    reply, why = self.ask(way, DECIDED, chat)
+                    self.assertTrue(reply, why)
+                    system_prompt = self.asked[-1]["system_prompt"]
+                    self.assertIn("The lighthouse goes to Ilse.", system_prompt)
+                    self.assertIn("rest does not fit:\nItem 1,", system_prompt)
+                    self.assertEqual(len(reply["citations"]), 5)
+                    self.assertLessEqual(_estimate_tokens(system_prompt), context * 3 // 4)
+
+    def test_fewer_passages_go_along_when_they_would_fill_the_context(self):
+        """And the search runs once whatever their number: a semantic one runs a model for every passage of the files."""
+        search = self.state._retrieve_session_context
+        for way in WAYS:
+            for context, passages in ((1024, 1), (2048, 1), (4096, 3), (8192, 5)):
+                with self.subTest(way, context=context), \
+                        mock.patch.object(self.state, "_retrieve_session_context", side_effect=search) as searched:
+                    self.context = self.runtime.loaded_model.contextTokens = context
+                    system_prompt, reply = self.given(way, DECIDED, council=COUNCIL)
+                    self.assertEqual((searched.call_count, len(reply["citations"]), len(self.asked)), (1, passages, 1))
+                    self.assertIn("talked about the old lighthouse", system_prompt)
+
+    def test_files_that_do_not_fit_at_all_are_told_to_the_model_and_the_reply_says_so(self):
+        for way in WAYS:
+            for files in ({f"notes{n}": NOTES for n in range(40)}, {"notes": NOTES, **{f"book{n}": BOOK for n in range(40)}}):
+                with self.subTest(way, files=len(files)):
+                    self.context = self.runtime.loaded_model.contextTokens = 2048
+                    system_prompt, reply = self.given(way, "Fasse das zusammen", **files)
+                    self.assertIn("you cannot read them", system_prompt)
+                    self.assertTrue(reply["metrics"]["documentsCut"])
 
     def test_several_files_are_all_named_and_share_the_room(self):
         for way in WAYS:

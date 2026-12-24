@@ -332,6 +332,7 @@ class LaterQuestionTests(_Pictures):
         self.assertEqual(self.sent, [[RED], [RED]])
 
     def test_it_is_left_out_when_the_engine_finds_the_request_too_long(self):
+        self.context = self.runtime.loaded_model.contextTokens = 8192  # a third of it has room for the picture
         chat = self.new_chat()
         self.ask("streamed", "What is this?", chat, images=[RED])
         stream = self.runtime.stream_generate

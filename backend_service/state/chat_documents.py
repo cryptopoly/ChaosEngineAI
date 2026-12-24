@@ -12,6 +12,7 @@ from backend_service.state._helpers import _MIN_PART_TOKENS, _estimate_tokens
 _BEGIN, _END = "\n--- DOCUMENT CONTEXT ---\n", "\n--- END CONTEXT ---"
 _CUT = "\n[…]\n[The rest did not fit.]"
 _PART = ", only its beginning, the rest does not fit"
+_LEFT_OUT = "Files whose text is not given to you do not fit, so you cannot read them: say so when the question is about them."
 
 
 @dataclass
@@ -92,18 +93,17 @@ def documents_for(state: Any, session_id: str, prompt: str, context_tokens: int)
     """What goes before the system prompt, and where it stands in the documents. It takes at most two thirds of the
     context, and documents that fit in that go along whole. The search finds only passages that share a word with the
     message, so a general question ("Summarise this", or one in another language) finds nothing, or a passage that has
-    just the word "document". So of longer documents the beginning always goes along, as far as the passages leave room;
-    it stands first, because the engine reads the same text at the same place of the next request only once."""
+    just the word "document". So of longer documents the beginning always goes along, as far as the passages leave room,
+    which is a quarter of it or more; it stands first, because the engine reads the same text at the same place of the
+    next request only once."""
     documents = attached_documents(state, session_id)
     readable = [doc for doc in documents if doc.text]
     named = _names(documents, context_tokens // 8) if documents else ""
     room = context_tokens * 2 // 3 - _estimate_tokens(named)
     total = sum(_estimate_tokens(doc.text) for doc in readable)
     whole = 0 < total <= room
-    for passages in (5, 2, 1):  # fewer when they would leave the beginning less than half of the room
-        found, citations = state._retrieve_session_context(session_id, prompt, passages)  # noqa: SLF001
-        if whole or _estimate_tokens(found) <= room - min(total, room // 2):
-            break
+    found, citations = state._retrieve_session_context(  # noqa: SLF001
+        session_id, prompt, 5, None if whole else room - min(total, room // 4))
     if whole:
         given, found = {doc.id: doc.text for doc in readable}, ""
     else:
@@ -115,6 +115,8 @@ def documents_for(state: Any, session_id: str, prompt: str, context_tokens: int)
     cited = {citation.get("docId") for citation in citations}
     citations = [*citations, *({"docId": doc.id, "docName": doc.name, "chunkIndex": 0, "page": None,
                                 "preview": doc.text[:200]} for doc in readable if doc.id in given and doc.id not in cited)]
+    if len(given) < len(readable):
+        named = f"{named} {_LEFT_OUT}"
     if not parts:
         return named, citations
     about = ("Below is what you can read of them. Use it to answer when it is relevant. Where only the beginning of a file "
@@ -124,8 +126,8 @@ def documents_for(state: Any, session_id: str, prompt: str, context_tokens: int)
 
 def documents_cut(system_prompt: str | None) -> bool:
     """Whether the model gets only a part of the documents in ``system_prompt``."""
-    text = (system_prompt or "").partition(_BEGIN)[2]
-    return f"{_PART}:\n" in text or f"{_CUT}{_END}" in text
+    named, _begin, text = (system_prompt or "").partition(_BEGIN)
+    return _LEFT_OUT in named or f"{_PART}:\n" in text or f"{_CUT}{_END}" in text
 
 
 def with_less_of_the_documents(system_prompt: str | None, tokens: int) -> str | None:

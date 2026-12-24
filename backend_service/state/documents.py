@@ -29,6 +29,7 @@ from backend_service.helpers.documents import (
     _extract_text_from_file,
     _sanitize_filename,
 )
+from backend_service.state._helpers import _estimate_tokens
 
 
 # Workspace uploads run in worker threads, so two can overlap: each reads the registry file, changes its
@@ -328,11 +329,14 @@ def retrieve_session_context(
     session_id: str,
     prompt: str,
     top_k: int = 5,
+    most_tokens: int | None = None,
 ) -> tuple[str, list[dict[str, Any]]]:
     """Retrieve relevant document chunks for a prompt.
 
     Returns ``(context_text, citations)`` where citations is a list of
-    dicts with docId, docName, chunkIndex, page, preview keys.
+    dicts with docId, docName, chunkIndex, page, preview keys. The last
+    ones found are left out while the text is longer than ``most_tokens``,
+    down to one.
 
     Phase 2.6: when an llama-embedding binary + embedding GGUF are
     both discoverable via env vars or ``<dataDir>/embeddings/``,
@@ -414,5 +418,8 @@ def retrieve_session_context(
         return "", []
 
     context = "\n\n---\n\n".join(r["text"] for r in results)
+    while most_tokens is not None and len(results) > 1 and _estimate_tokens(context) > most_tokens:
+        results.pop()
+        context = "\n\n---\n\n".join(r["text"] for r in results)
     citations = [r["citation"] for r in results]
     return context, citations

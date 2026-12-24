@@ -306,24 +306,14 @@ class ToolsAndDocumentsTests(_FullContext):
 
     def test_all_passages_of_the_documents_are_sent_when_they_fit(self):
         """Five passages of 1,800 tokens in all, which the estimate takes for 2,500."""
-        def search(_session, _prompt, passages=5):
+        def search(_session, _prompt, passages, most_tokens):
+            self.assertLess(_estimate_tokens(KNOWN * 32) * passages, most_tokens)
             return "\n\n".join([KNOWN * 32] * passages), [{"docId": "d1", "chunkIndex": n} for n in range(passages)]
 
         for way in WAYS:
             with self.subTest(way), mock.patch.object(self.state, "_retrieve_session_context", search):
                 self.ask(way, "What does it say?", self.chat("Hi.", "Hello."))
                 self.assertEqual(self.asked[0]["system_prompt"].count(KNOWN * 32), 5)
-
-    def test_fewer_passages_of_the_documents_are_sent_when_they_would_fill_the_context(self):
-        def search(_session, _prompt, passages=5):
-            return "\n\n".join([UNKNOWN * 60] * passages), [{"docId": "d1", "chunkIndex": n} for n in range(passages)]
-
-        for way in WAYS:
-            with self.subTest(way), mock.patch.object(self.state, "_retrieve_session_context", search):
-                self.runtime.loaded_model.contextTokens = 2048
-                self.asked.clear()
-                reply, _why = self.ask(way, "What does it say?", self.chat("Hi.", "Hello."), contextTokens=2048)
-                self.assertEqual(self.asked[0]["system_prompt"].count(UNKNOWN * 60), 1)
 
 
 class RefusalInTheStreamTests(unittest.TestCase):

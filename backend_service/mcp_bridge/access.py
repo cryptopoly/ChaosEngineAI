@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.atomic_file import write_atomic
+from backend_service.helpers.network import same_token
 
 OFF_MESSAGE = (
     "Agent access is off. Turn it on in ChaosEngineAI: Settings > Integrations > Agent access."
@@ -111,7 +112,7 @@ def rotate_token() -> str:
 
 def token_ok(provided: str) -> bool:
     provided = (provided or "").strip()
-    return bool(provided) and secrets.compare_digest(provided, get_token())
+    return bool(provided) and same_token(provided, get_token())
 
 
 # ---------------------------------------------------------------------------
@@ -194,11 +195,11 @@ def principal_for(provided: str, loopback: bool = True) -> Principal | None:
     if not provided:
         return None
     scopes: frozenset[str] | None = None
-    if secrets.compare_digest(provided, get_token()):
+    if same_token(provided, get_token()):
         scopes = frozenset(get_scopes())
     else:
         read_token = get_read_token()
-        if read_token and secrets.compare_digest(provided, read_token):
+        if read_token and same_token(provided, read_token):
             scopes = frozenset({"read"})
     if scopes is None:
         return None

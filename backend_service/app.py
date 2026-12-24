@@ -72,6 +72,7 @@ from backend_service.helpers.settings import (
     _load_settings as _load_settings_impl,
     _save_settings as _save_settings_impl,
 )
+from backend_service.helpers.network import behind_proxy, same_token
 from backend_service.helpers.cache import (
     compute_cache_preview as compute_cache_preview_impl,
 )
@@ -546,7 +547,7 @@ def create_app(
 
         provided_token = _extract_auth_token(request)
         expected_token = str(app.state.chaosengine_api_token)
-        if not provided_token or not secrets.compare_digest(provided_token, expected_token):
+        if not provided_token or not same_token(provided_token, expected_token):
             # FU-195: this middleware sits outside CORSMiddleware, so without these headers the app's window
             # (another origin) saw a network error instead of the 401 and never re-read the token.
             origin = request.headers.get("origin", "").strip()
@@ -561,8 +562,8 @@ def create_app(
         return await call_next(request)
 
     # D0159: with remote access on the backend binds every interface and LAN clients ask by the machine's own
-    # address or name, so only the loopback-only bind checks the Host.
-    app.state.chaosengine_check_host = _is_loopback_host(DEFAULT_HOST)
+    # address or name, so only the loopback-only bind checks the Host. A web server in front asks by its site's name.
+    app.state.chaosengine_check_host = _is_loopback_host(DEFAULT_HOST) and not behind_proxy()
 
     @app.middleware("http")
     async def require_loopback_host(request: Request, call_next):
@@ -692,7 +693,7 @@ def _apply_bind_host(host: str) -> None:
     os.environ["CHAOSENGINE_HOST"] = host
     module = importlib.import_module("backend_service.app")
     module.DEFAULT_HOST = host
-    module.app.state.chaosengine_check_host = _is_loopback_host(host)
+    module.app.state.chaosengine_check_host = _is_loopback_host(host) and not behind_proxy()
 
 
 def main() -> None:

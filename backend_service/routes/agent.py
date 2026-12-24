@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import secrets
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
@@ -10,6 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
 from backend_service.helpers import torch_status
+from backend_service.helpers.network import came_through_proxy, same_token
 from backend_service.mcp_bridge import access
 from backend_service.mcp_bridge.protocol import handle_message
 from backend_service.mcp_bridge.scopes import scope_error
@@ -34,7 +34,7 @@ def _bearer(request: Request) -> str:
 
 def _is_loopback(request: Request) -> bool:
     host = request.client.host if request.client else ""
-    return host in ("127.0.0.1", "::1", "localhost") or host.startswith("::ffff:127.")
+    return (host in ("127.0.0.1", "::1", "localhost") or host.startswith("::ffff:127.")) and not came_through_proxy(request)
 
 
 def _principal(request: Request) -> access.Principal | None:
@@ -43,7 +43,7 @@ def _principal(request: Request) -> access.Principal | None:
     if not provided:
         return None
     app_token = str(getattr(request.app.state, "chaosengine_api_token", "") or "")
-    if app_token and secrets.compare_digest(provided, app_token):
+    if app_token and same_token(provided, app_token):
         return access.Principal(access.ALL_SCOPES, "app")
     return access.principal_for(provided, _is_loopback(request))
 

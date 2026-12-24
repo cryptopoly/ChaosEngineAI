@@ -2,9 +2,40 @@
 from __future__ import annotations
 
 import ipaddress
+import os
+import secrets
 import socket
+from typing import Any
 
 import psutil
+
+# What web servers, tunnels and content networks add to a request they pass on (and every ``X-Forwarded...``).
+_PROXY_HEADERS = frozenset({
+    "forwarded", "via", "x-real-ip", "x-client-ip", "x-cluster-client-ip", "true-client-ip", "cf-connecting-ip",
+    "fastly-client-ip", "fly-client-ip", "x-original-forwarded-for", "x-envoy-external-address", "cdn-loop",
+})
+
+
+def behind_proxy() -> bool:
+    """``CHAOSENGINE_BEHIND_PROXY=1``: a web server in front of the backend passes requests on to it. Such a request
+    comes from 127.0.0.1 whoever sent it, so then no request counts as one from this computer."""
+    return os.environ.get("CHAOSENGINE_BEHIND_PROXY", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def came_through_proxy(request: Any) -> bool:
+    """The request may be a visitor's although its connection comes from this computer. A proxy that adds no header
+    cannot be told from a program here: that is what ``CHAOSENGINE_BEHIND_PROXY`` is for."""
+    headers = getattr(request, "headers", None) or {}
+    return behind_proxy() or any(
+        name in _PROXY_HEADERS or name.startswith("x-forwarded") for name in (str(key).lower() for key in headers))
+
+
+def same_token(provided: str, expected: str) -> bool:
+    """Compare a token from a request header with ours, in constant time and for any letters. Header text arrives as
+    Latin-1, so a client that sent UTF-8 is compared by the bytes it sent."""
+    want = expected.encode("utf-8")
+    sent = provided.encode("latin-1", errors="replace")
+    return secrets.compare_digest(sent, want) | secrets.compare_digest(provided.encode("utf-8"), want)
 
 
 def _local_ipv4_addresses() -> list[str]:

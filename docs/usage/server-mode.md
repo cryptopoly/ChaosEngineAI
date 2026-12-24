@@ -110,10 +110,63 @@ needs the API key (`Authorization: Bearer <key>`); without it the answer is 401.
 
 - **LAN access** opens the server to your network. Anyone who has the key can chat with your models, load and unload
   them, and make files on your computer, so share it only with people you trust. The traffic is not encrypted: beyond
-  your own network, put a reverse proxy with TLS in front.
+  your own network, put a [web server with TLS in front](#behind-a-web-server-reverse-proxy).
 - **Require the API key** can be turned off for a program that cannot send a key. Other websites open in your browser
   are still refused, unless you name them in `CHAOSENGINE_ALLOWED_ORIGINS`.
 - Agents use a token of their own: **Settings > Integrations > Agent access**.
+
+### Behind a web server (reverse proxy)
+
+To reach the server from the internet, put a web server with TLS in front of it. On the same computer that web server
+connects from `127.0.0.1`, as your own programs do, and those may read the API key without having it. So set three
+things:
+
+1. Start the backend for a server, with a key of your own:
+
+    ```bash
+    export CHAOSENGINE_API_TOKEN=choose-a-long-random-value
+    export CHAOSENGINE_BEHIND_PROXY=1
+    ./scripts/chaosengine-cli serve
+    ```
+
+    `CHAOSENGINE_BEHIND_PROXY=1` turns `/api/auth/session`, the address that gives out the key, off for everybody,
+    counts every caller as one from another computer, and accepts the name of your site. Commands on that computer
+    then need `CHAOSENGINE_API_TOKEN` too.
+
+2. Let the web server refuse that address and pass on who is asking. For nginx:
+
+    ```nginx
+    server {
+        listen 443 ssl;
+        server_name ai.example.com;
+        ssl_certificate     /etc/ssl/ai.example.com.pem;
+        ssl_certificate_key /etc/ssl/ai.example.com.key;
+
+        # Gives the API key to programs on the same computer: never to visitors.
+        location = /api/auth/session { return 403; }
+
+        location / {
+            proxy_pass http://127.0.0.1:8876;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_buffering off;        # answers and progress arrive word by word
+            proxy_read_timeout 1h;
+            client_max_body_size 200m;  # pictures and sound sent with a request
+        }
+    }
+    ```
+
+3. Leave **Require the API key** on.
+
+**LAN access** must be on (or `CHAOSENGINE_HOST=0.0.0.0` for `serve`) when the web server runs on another computer. It
+must also be on when the desktop app itself is behind a web server: do not set `CHAOSENGINE_BEHIND_PROXY` for the app,
+because its own window reads the key the same way. With LAN access off and without the setting, a request that names
+your site is answered `400 Invalid Host header.`
+
+A request that carries one of the usual proxy headers (`X-Forwarded-For`, `X-Real-IP`, `Forwarded`, `Via` and the
+like) never gets the key, with or without the setting. A web server or tunnel that adds none cannot be told from a
+program on your computer: then only the setting and the blocked address protect the key.
 
 The app goes online to look for updates and model information, to download the models and
 engines you ask for, and to use a remote provider when you set one up. Your chats and files

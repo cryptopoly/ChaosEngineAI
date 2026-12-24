@@ -71,6 +71,13 @@ export CHAOSENGINE_API_TOKEN=choose-a-long-random-value
 ./scripts/chaosengine-cli serve
 ```
 
+If people reach this computer through a web server (reverse proxy), also set
+`CHAOSENGINE_BEHIND_PROXY=1` and block `/api/auth/session` in that web server.
+Otherwise it can give your key to its visitors. A web server on another computer
+also needs LAN access: `CHAOSENGINE_HOST=0.0.0.0`. See
+[Behind a web server](../usage/server-mode.md#behind-a-web-server-reverse-proxy)
+for an example.
+
 ## Smoke test
 
 ```bash

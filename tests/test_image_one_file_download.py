@@ -162,8 +162,8 @@ class DeleteTests(DownloadCase):
             self.state._download_processes[REPO] = process
         return partial, process
 
-    def delete(self, model: str) -> str:
-        answer = self.client.post("/api/images/download/delete", json={"repo": REPO, "modelId": model})
+    def delete(self, model: str, **body: object) -> str:
+        answer = self.client.post("/api/images/download/delete", json={"repo": REPO, "modelId": model, **body})
         self.assertEqual(answer.status_code, 200, answer.text)
         return answer.json()["result"]["state"]
 
@@ -254,6 +254,63 @@ class DeleteTests(DownloadCase):
                     self.assertTrue(kept.is_file())
                     self.assertNotIn(REPO, self.state._downloads)
                     self.assertIsNone(hub_selection.read(REPO))
+
+    def test_cancel_download_of_an_installed_one_keeps_it(self) -> None:
+        """Downloaded again, over a new version or not: only Delete model takes the file that was here before."""
+        for beside in (True, False):
+            for model, file, _other, other_file in self.PAIRS:
+                for state in ("downloading", "cancelled", "failed"):
+                    with self.subTest(model=model, beside=beside, state=state):
+                        self.reset()
+                        kept, _ = self.fetched(file)
+                        other = self.fetched(other_file)[0] if beside else None
+                        before = kept.parent.name
+                        (self.repo_dir / "refs").mkdir(exist_ok=True)
+                        (self.repo_dir / "refs" / "main").write_text(before, encoding="utf-8")
+                        partial, _ = self.begun(model, state)
+                        # Beside the files as well: a restart forgets the record.
+                        self.assertLessEqual({"hadModel", "hadRevision"}, set(hub_selection.read(REPO)))
+                        (self.repo_dir / "refs" / "main").write_text("newer", encoding="utf-8")
+                        readme = self.repo_dir / "snapshots" / "newer" / "README.md"
+                        readme.parent.mkdir()
+                        readme.write_text("new", encoding="utf-8")
+                        self.state._downloads[REPO].update(folder=str(self.repo_dir), hadModel=True, hadRevision=before)
+                        self.assertEqual(self.delete(model, downloadOnly=True), "deleted")
+                        self.assertEqual(kept.stat().st_size, 8)
+                        self.assertTrue(other is None or other.is_file())
+                        self.assertFalse(partial.exists() or readme.exists())
+                        self.assertEqual((self.repo_dir / "refs" / "main").read_text(encoding="utf-8"), before)
+                        self.assertNotIn(REPO, self.state._downloads)
+                        self.assertEqual(self.delete(model), "deleted")
+                        self.assertFalse(kept.is_symlink() or kept.exists())
+
+    def test_cancel_download_keeps_it_in_another_model_folder_too(self) -> None:
+        """The drive with the model was connected while it was being fetched again, and the download went on there."""
+        self.fetched(Q4_FILE)
+        drive = self.repo_dir.parents[1] / "drive"
+        installed = drive / self.repo_dir.name / "snapshots" / "rev" / Q8_FILE
+        installed.parent.mkdir(parents=True)
+        installed.write_bytes(b"0" * 8)
+        with mock.patch("backend_service.helpers.hf_cache_paths.extra_hub_roots", return_value=[drive]), \
+                mock.patch("backend_service.state.downloads.extra_hub_roots", return_value=[drive]):
+            self.state._downloads[REPO] = {"repo": REPO, "state": "cancelled", "file": Q8_FILE, "folder": str(installed.parents[2]),
+                                           "hadModel": True, "hadRevision": None}
+            self.assertEqual(self.delete(Q8, downloadOnly=True), "deleted")
+        self.assertTrue(installed.is_file())
+
+    def test_cancel_download_of_a_new_one_keeps_the_other_in_its_own_version(self) -> None:
+        for model, _file, _other, other_file in self.PAIRS:
+            with self.subTest(model=model):
+                self.reset()
+                kept, _ = self.fetched(other_file)
+                (self.repo_dir / "refs").mkdir(exist_ok=True)
+                (self.repo_dir / "refs" / "main").write_text("newer", encoding="utf-8")
+                partial, _ = self.begun(model)
+                self.state._downloads[REPO].update(folder=str(self.repo_dir), hadModel=True, hadRevision=kept.parent.name)
+                self.assertEqual(self.delete(model, downloadOnly=True), "deleted")
+                self.assertTrue(kept.is_file())
+                self.assertFalse(partial.exists())
+                self.assertEqual((self.repo_dir / "refs" / "main").read_text(encoding="utf-8"), kept.parent.name)
 
     def test_a_model_the_repo_does_not_have_deletes_nothing(self) -> None:
         kept, _ = self.fetched(Q8_FILE)

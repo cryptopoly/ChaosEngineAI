@@ -248,6 +248,8 @@ export interface ImageUpscalePayload {
   artifactId?: string;
   path?: string;
   scale: number;
+  /** The page's own id of this run; Cancel names it. */
+  runId?: string;
 }
 
 export interface ImageGenerationPayload {
@@ -289,6 +291,8 @@ export interface ImageGenerationPayload {
   fp8LayerwiseCasting?: boolean;
   /** The person's "Run anyway" for this one run: the backend's memory estimate then does not stop it. */
   runAnyway?: boolean;
+  /** The page's own id of this run; Cancel names it. */
+  runId?: string;
 }
 
 export interface ImageRuntimeStatus {

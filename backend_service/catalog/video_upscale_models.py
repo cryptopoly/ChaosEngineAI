@@ -52,7 +52,8 @@ VIDEO_UPSCALE_MODELS: list[dict[str, Any]] = [
         "runtimeFootprintMpsGb": 3.0,
         "runtimeFootprintGb": 3.0,
         "footprintBasis": "estimated",
-        "speedNote": "Fast: tens of frames a second on a recent NVIDIA card.",
+        "speedNote": "Tens of frames a second on a recent NVIDIA card.",
+        "speedNoteFor": "cuda",
         "notes": "Good on blocking and noise; smooths fine texture. No temporal model, so noisy tape can shimmer.",
     },
     {
@@ -81,6 +82,7 @@ VIDEO_UPSCALE_MODELS: list[dict[str, Any]] = [
         "runtimeFootprintGb": 7.0,
         "footprintBasis": "estimated",
         "speedNote": "A few frames a second on a recent NVIDIA card.",
+        "speedNoteFor": "cuda",
         "notes": "Strongest clean-up of heavy compression; can look waxy and flickers on fine texture.",
     },
     {
@@ -299,12 +301,14 @@ def unpinned_rows() -> list[dict[str, Any]]:
 
 
 def catalog_with_fit(hardware: Any = None) -> list[dict[str, Any]]:
-    """Copies of the rows with ``fit`` from ``helpers.fit.variant_fit`` (a video row: platform ``any``)."""
+    """Copies of the rows with ``fit`` from ``helpers.fit.variant_fit`` (a video row: platform ``any``). A speed that holds
+    for NVIDIA cards only (``speedNoteFor``) is left out on every other computer, where the job shows its real speed."""
     from backend_service.helpers.fit import variant_fit  # noqa: PLC0415
     from backend_service.helpers.hardware_class import host_hardware_class  # noqa: PLC0415
 
     hw = hardware or host_hardware_class()
-    return [{**row, "fit": variant_fit(row, "video", hw)} for row in VIDEO_UPSCALE_MODELS if offered_here(row)]
+    return [{**row, "speedNote": row["speedNote"] if row.get("speedNoteFor", hw.kind) == hw.kind else "",
+             "fit": variant_fit(row, "video", hw)} for row in VIDEO_UPSCALE_MODELS if offered_here(row)]
 
 
 def quality_catalog_with_fit(hardware: Any = None) -> list[dict[str, Any]]:

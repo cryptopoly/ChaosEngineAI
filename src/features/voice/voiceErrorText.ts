@@ -94,6 +94,22 @@ export function voiceErrorSentence(code: VoiceErrorCode): string {
       return i18next.t("studio:voice.errors.download_failed", {
         defaultValue: "The download did not finish.",
       });
+    case "nothing_to_speak":
+      return i18next.t("studio:voice.errors.nothing_to_speak", {
+        defaultValue: "There is nothing to speak in this text.",
+      });
+    case "stt_model_missing":
+      return i18next.t("studio:voice.errors.stt_model_missing", {
+        defaultValue: "Type the words of the sample, or download a speech-to-text model that writes them down.",
+      });
+    case "disk_full":
+      return i18next.t("studio:voice.errors.disk_full", {
+        defaultValue: "The disk is full, so this could not be saved.",
+      });
+    case "library_unwritable":
+      return i18next.t("studio:voice.errors.library_unwritable", {
+        defaultValue: "The folder of the Voice Library could not be written, so this was not saved.",
+      });
     case "worker_busy":
       return i18next.t("studio:voice.errors.worker_busy", {
         defaultValue: "Another voice job is running.",
@@ -178,6 +194,15 @@ export function describeVoiceErrorInfo(info: VoiceErrorInfo | null, raw: string)
 /** The same for anything a voice call threw: a ``VoiceApiError``, another ``Error`` or a string. */
 export function describeVoiceError(error: unknown): VoiceErrorView {
   if (error instanceof VoiceApiError) return describeVoiceErrorInfo(error.info, error.message);
+  // A request that never arrived: the browser's own words for it say nothing to a person.
+  if (error instanceof TypeError && /failed to fetch|load failed|networkerror/i.test(error.message)) {
+    return {
+      ...describeVoiceErrorInfo({ code: "unknown", message: "", action: "retry", extra: null }, error.message),
+      sentence: i18next.t("studio:voice.errors.offline", {
+        defaultValue: "The backend is not answering. Try again when the app has reconnected.",
+      }),
+    };
+  }
   const raw = error instanceof Error ? error.message : typeof error === "string" ? error : "";
   return describeVoiceErrorInfo(null, raw);
 }

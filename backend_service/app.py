@@ -257,7 +257,7 @@ def _load_video_outputs() -> list[dict[str, Any]]:
 
 
 def _save_video_artifact(artifact: dict[str, Any]) -> dict[str, Any]:
-    return _save_video_artifact_impl(artifact, _current_video_outputs_dir())
+    return _save_video_artifact_impl(artifact, _current_video_outputs_dir(), VIDEO_OUTPUTS_DIR)
 
 
 def _find_video_output(artifact_id: str) -> dict[str, Any] | None:

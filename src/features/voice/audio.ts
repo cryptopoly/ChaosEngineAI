@@ -87,6 +87,11 @@ export function encodeWav(samples: Float32Array, sampleRate = STT_SAMPLE_RATE): 
   return new Blob([buffer], { type: "audio/wav" });
 }
 
+/** Seconds of audio in a 16-bit mono WAV blob size (what the mic capture makes), header excluded. */
+export function wavSeconds(bytes: number, sampleRate = STT_SAMPLE_RATE): number {
+  return Math.max(0, bytes - 44) / (2 * sampleRate);
+}
+
 export function concatChunks(chunks: Float32Array[]): Float32Array {
   const total = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
   const out = new Float32Array(total);
@@ -120,9 +125,49 @@ export interface MicCapture {
 
 export interface MicCaptureOptions {
   onLevel?: (level: number) => void;
-  /** Called when the recording hits MAX_RECORDING_SECONDS. */
+  /** Called when the recording hits ``maxSeconds``. */
   onLimit?: () => void;
+  /** MAX_RECORDING_SECONDS when left out; never longer than that. */
+  maxSeconds?: number;
+  /** Given up before the microphone answered: it is closed as soon as it opens, and the start fails. */
+  signal?: AbortSignal;
   deviceId?: string;
+}
+
+// ---------------------------------------------------------------------------
+// One microphone at a time
+// ---------------------------------------------------------------------------
+
+let endOfRecording: (() => void) | null = null;
+let openCalls = 0;
+
+/** A recording starts: one that still runs ends first. ``end`` ends this one; the answer is called when it is over. */
+export function claimMicrophone(end: () => void): () => void {
+  endRecordingOutOfSight();
+  endOfRecording = end;
+  return () => {
+    if (endOfRecording === end) endOfRecording = null;
+  };
+}
+
+/** What shows the running recording goes out of sight (SND-01): the recording ends, and what was said is kept. */
+export function endRecordingOutOfSight(): void {
+  endOfRecording?.();
+}
+
+/** A voice call covers the page as long as it is open: no recording may run behind it. */
+export function claimMicrophoneForCall(): () => void {
+  endRecordingOutOfSight();
+  openCalls += 1;
+  let open = true;
+  return () => {
+    if (open) openCalls -= 1;
+    open = false;
+  };
+}
+
+export function callIsOpen(): boolean {
+  return openCalls > 0;
 }
 
 const WORKLET_SOURCE = `
@@ -180,7 +225,11 @@ interface MicGraph {
 }
 
 /** Open the microphone and call ``onBlock`` with raw blocks at the device rate. */
-async function openMic(onBlock: (block: Float32Array, sampleRate: number) => void, deviceId?: string): Promise<MicGraph> {
+async function openMic(
+  onBlock: (block: Float32Array, sampleRate: number) => void,
+  deviceId?: string,
+  signal?: AbortSignal,
+): Promise<MicGraph> {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: {
       deviceId: deviceId ? { exact: deviceId } : undefined,
@@ -190,6 +239,30 @@ async function openMic(onBlock: (block: Float32Array, sampleRate: number) => voi
       autoGainControl: true,
     },
   });
+  const close = () => stream.getTracks().forEach((track) => track.stop());
+  const refuseLate = () => {
+    if (signal?.aborted) throw new DOMException("The microphone is not wanted any more.", "AbortError");
+  };
+  signal?.addEventListener("abort", close, { once: true });
+  try {
+    refuseLate();
+    const graph = await buildGraph(stream, close, onBlock);
+    if (signal?.aborted) graph.teardown();
+    refuseLate();
+    return graph;
+  } catch (err) {
+    close();
+    throw err;
+  } finally {
+    signal?.removeEventListener("abort", close);
+  }
+}
+
+async function buildGraph(
+  stream: MediaStream,
+  close: () => void,
+  onBlock: (block: Float32Array, sampleRate: number) => void,
+): Promise<MicGraph> {
   const context = new AudioContext();
   const source = context.createMediaStreamSource(stream);
   let finished = false;
@@ -222,7 +295,7 @@ async function openMic(onBlock: (block: Float32Array, sampleRate: number) => voi
     sampleRate: context.sampleRate,
     teardown() {
       finished = true;
-      stream.getTracks().forEach((track) => track.stop());
+      close();
       try {
         source.disconnect();
         node.disconnect();
@@ -245,14 +318,15 @@ export async function startMicCapture(options: MicCaptureOptions = {}): Promise<
     samples += block.length;
     options.onLevel?.(levelOf(block));
     if (samples >= maxSamples) options.onLimit?.();
-  }, options.deviceId);
-  maxSamples = MAX_RECORDING_SECONDS * graph.sampleRate;
+  }, options.deviceId, options.signal);
+  maxSamples = Math.min(options.maxSeconds ?? MAX_RECORDING_SECONDS, MAX_RECORDING_SECONDS) * graph.sampleRate;
 
   return {
     startedAt,
     async stop() {
       graph.teardown();
-      return encodeWav(resample(concatChunks(chunks), graph.sampleRate));
+      // The last block can go past the limit.
+      return encodeWav(resample(concatChunks(chunks).subarray(0, maxSamples), graph.sampleRate));
     },
     cancel() {
       graph.teardown();

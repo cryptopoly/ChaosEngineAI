@@ -136,8 +136,19 @@
   height: 100%;
   object-fit: contain;
 }
+/* The frame sets the size, not the picture: a tall one shows whole instead of growing past the frame and being cut. */
+.gallery-card:not(.gallery-card--expanded) .gallery-card__preview > img,
+.gallery-card:not(.gallery-card--expanded) .gallery-card__preview > .video-output-stage {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+}
 .gallery-card__preview > .muted-text {
-  padding: 0 12px;
+  position: relative;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(7, 9, 12, 0.72);
+  color: #b8c0c8;
   font-size: 0.84rem;
   text-align: center;
 }
@@ -256,6 +267,7 @@
   aspect-ratio: auto;
   max-height: min(70vh, 720px);
 }
+.gallery-card--expanded .gallery-card__preview > img,
 .gallery-card--expanded .gallery-card__preview > .video-output-stage > video {
   max-height: min(70vh, 720px);
 }

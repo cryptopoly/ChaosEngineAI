@@ -354,7 +354,6 @@
     },
     "image": {
       "emptyAttention": "buS nISbogh mIllogh yab tu'lu'be'.",
-      "emptyCatalog": "wej tetlhDaq mIllogh yab tu'lu'. QaptaH'a' qoD pat? yI'ol.",
       "loadingCatalog": null,
       "emptyDownloading": "lI'lI'bogh mIllogh yab tu'lu'be'.",
       "emptyInstalled": "wej mIllogh yab jomlu'. yab tu'lu'bogh yIwIv 'ej yIlI'."
@@ -376,7 +375,6 @@
     },
     "subtitle": "{total, plural, other {# yab}}vo' {shown} · {installed} jomlu'ta'",
     "video": {
-      "emptyCatalog": "wej tetlhDaq mIllogh vIH yab tu'lu'. QaptaH'a' qoD pat? yI'ol.",
       "loadingCatalog": null,
       "emptyInstalled": "wej mIllogh vIH yab jomlu'. yab tu'lu'bogh yIwIv 'ej yIlI'.",
       "emptyDownloading": "lI'lI'bogh mIllogh vIH yab tu'lu'be'.",

@@ -41,6 +41,7 @@ export function sdcppReasonText(code: string | null | undefined): string {
 /** Why the model cannot run yet: under Generate, on a row that is off, and as a tooltip. ``check``: the program is
  * there by now (``useSdcppCheck``). */
 export function engineMissingText(gap: EngineMissing, check: SdcppCheck = null): string {
+  if (gap.engine === "nvidia") return i18next.t("studio:needsNvidia.text", { defaultValue: "This model runs only on an NVIDIA graphics card, and none was found in this computer. Choose another model." });
   if (check === "checking") {
     return i18next.t("studio:engineMissing.checking", {
       engine: gap.name,
@@ -171,6 +172,7 @@ export function makerUnusableText(
 
 /** The status line under a Studio's model picker: "mflux engine not installed". */
 export function engineStatusText(gap: EngineMissing, check: SdcppCheck = null): string {
+  if (gap.engine === "nvidia") return i18next.t("studio:needsNvidia.status", { defaultValue: "Needs an NVIDIA graphics card" });
   if (check) return i18next.t("studio:engineMissing.statusNotReady", { engine: gap.name, defaultValue: "{engine} engine not ready yet" });
   if (gap.minBuild) return i18next.t("studio:engineMissing.statusOutdated", { engine: gap.name, defaultValue: "{engine} is too old for this model" });
   return i18next.t("studio:engineMissing.status", { engine: gap.name, defaultValue: "{engine} engine not installed" });

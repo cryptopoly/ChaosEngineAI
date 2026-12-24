@@ -67,10 +67,12 @@ window is optional: the app starts with sensible values.
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| The window says the backend is offline | Bundled Python failed to extract, or the backend stopped | Press **Restart backend**. If it comes back, Settings > Diagnostics > **Re-extract runtime**. |
+| The window says "ChaosEngineAI could not start" | The app's Python runtime could not be unpacked (a full disk, for example), or its backend ended while starting | Read the message, make room if the disk is full, then press **Try again**. If it still does not start, restart the computer, then install the app again over this one: chats, projects and models stay. **Copy details** and **Show log file** help with a bug report. |
+| The app ran, then says the backend is offline | The backend stopped | Press **Restart backend**. If it happens again, open Settings > Diagnostics once the backend runs and press **Re-extract runtime**. |
 | No GPU detected on a computer that has one | The check ran before the driver was ready | Restart the app, or Settings > Diagnostics > **Refresh**. |
 | Model load fails with "MLX is not available" | The bundled Python's `mlx` didn't import | Confirm Apple Silicon hardware; on Windows and Linux, use GGUF models with `llama.cpp` instead. |
-| Updater banner won't dismiss | An update check is still in flight | Wait ~30 s for it to finish, or restart the app — the banner is sticky during the check. |
+| An update could not be downloaded or installed | No connection, a full disk, or an app folder that cannot be written to | You can go on with the version you have. Open **Details** in the line above the page to see why, then press **Try again**. |
+| A version you skipped is not offered any more | **Skip this version** holds until a newer one is out; **Later** holds only until the next start | Settings > General > About > **Check for updates** offers it again. |
 
 See [Troubleshooting](../troubleshooting/faq.md) for the longer list.
 

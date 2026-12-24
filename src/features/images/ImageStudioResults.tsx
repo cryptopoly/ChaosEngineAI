@@ -18,6 +18,8 @@ export interface ImageStudioResultsProps {
   recentImageOutputs: ImageOutputArtifact[];
   imageCatalog: ImageModelFamily[];
   imageBusy: boolean;
+  /** False while there is no model: the form to write a prompt in is not there yet. */
+  hasModels?: boolean;
   onUseSameImageSettings: (artifact: ImageOutputArtifact) => void;
   onVaryImageSeed: (artifact: ImageOutputArtifact) => void;
   onOpenExternalUrl: (url: string) => void;
@@ -32,6 +34,7 @@ export function ImageStudioResults({
   recentImageOutputs,
   imageCatalog,
   imageBusy,
+  hasModels = true,
   onUseSameImageSettings,
   onVaryImageSeed,
   onOpenExternalUrl,
@@ -157,9 +160,13 @@ export function ImageStudioResults({
       onSelect={setPickedId}
       onOpenGallery={onOpenImageGallery}
       galleryLabel={t("imageStudio.recent.openGallery", { defaultValue: "Open Gallery" })}
-      emptyText={t("imageStudio.recent.emptyHint", {
-        defaultValue: "Nothing here yet. Write a prompt and press Generate image; every image is saved to the Gallery.",
-      })}
+      emptyText={
+        hasModels
+          ? t("imageStudio.recent.emptyHint", {
+              defaultValue: "Nothing here yet. Write a prompt and press Generate image; every image is saved to the Gallery.",
+            })
+          : t("picturePages.first.emptyResult", { defaultValue: "Your pictures show here once an image model is installed." })
+      }
     />
   );
 }

@@ -7,7 +7,6 @@
     "generate": "生成图像",
     "generating": "正在生成图像…",
     "modelLabel": "模型",
-    "noModelsOption": "未安装模型 — 从 图像 > 模型 中下载",
     "qualityPreset": "质量预设",
     "previewLabel": "预览",
     "diffusionCache": "扩散缓存",
@@ -148,14 +147,13 @@
       "downloaded": "已下载"
     },
     "noModelsCallout": {
-      "message": "你还没有下载任何图像模型。前往 图像 > 模型 浏览并安装一个模型,然后回到这里生成。",
       "openDiscover": "打开图像模型"
     },
     "download": {
       "failedMessage": "{name} 未正确完成下载。ChaosEngineAI 只发现部分本地快照,因此无法加载真实的图像管线。",
       "pausedMessage": "{name} 已部分下载。准备就绪后恢复,ChaosEngineAI 将从磁盘已有的文件继续。",
       "completeMessage": "{name} 已完成下载。已安装模型扫描将自动刷新。",
-      "notInstalledMessage": "{name} 未在本地安装。从模型页面下载以启用本地生成。",
+      "notInstalledMessage": "{name} 尚未安装。",
       "huggingFace": "Hugging Face",
       "settings": "设置",
       "technicalDetails": "技术细节",
@@ -354,10 +352,8 @@
       "incomplete": "不完整"
     },
     "noModelsCallout": {
-      "message": "尚未安装任何视频模型。打开 视频 > 模型 下载一个。",
       "openDiscover": "打开视频模型",
-      "loading": "正在加载视频模型…",
-      "noCatalog": "无法列出视频模型。请检查后端是否正在运行。"
+      "loading": "正在加载视频模型…"
     },
     "stats": {
       "clipDuration": "{value} 秒片段"
@@ -457,7 +453,7 @@
       "applyTitle": "应用 {label}",
       "useSafer": "使用更安全的设置 ({label})",
       "browseSmaller": "浏览更小的模型",
-      "reasonDangerOver": "模型在标准放置下需要约 {model} GB 常驻,但 {platform} 上共有 {total} GB,仅约 {working} GB 可安全使用。运行时将自动回退到顺序 CPU offload — 生成会成功,但每一步会慢几倍,因为子模块每次都要在 CPU 和 {offloadDevice} 内存之间交换。要获得全速生成,请选择更小的模型(LTX-Video 常驻约 2 GB)或内存更大的机器。",
+      "reasonDangerOver": "模型在标准放置下需要约 {model} GB 常驻,但 {platform} 上共有 {total} GB,仅约 {working} GB 可安全使用。这时应用会在每一步把模型的一部分在 CPU 和 {offloadDevice} 内存之间来回移动,速度会慢几倍,而且内存仍可能不足。请选择更小的模型或内存更大的机器。",
       "reasonDangerNear": "模型需要约 {model} GB 常驻,本次运行峰值约 {peak} GB。在 {platform} 上共有 {total} GB,这超过了高风险阈值(约 {highRisk} GB)且接近估算工作集(约 {working} GB)。运行时可能会启用 CPU offload 以使其装下 — 如果你想要全速生成,请降低设置或选择更小的模型。",
       "reasonCaution": "模型需要约 {model} GB 常驻。在 {platform} 上共有 {total} GB,这超过了保守舒适目标(约 {comfort} GB),但仍低于估算工作集(约 {working} GB)。生成应能装下;如果不稳定请降低设置。"
     },
@@ -582,7 +578,7 @@
   },
   "imageGallery": {
     "subtitle": {
-      "count": "{filtered} / {total, plural, other {# 个已保存输出}}",
+      "count": "{filtered, number} / {total, plural, other {# 个已保存输出}}",
       "empty": "已保存的生成、过滤器和快速复用操作"
     },
     "actions": {
@@ -662,6 +658,65 @@
       "searchPlaceholder": "提示词、模型、运行时",
       "sortNewest": "最新优先",
       "sortOldest": "最旧优先"
+    }
+  },
+  "picturePages": {
+    "deleteImage": "删除这张图像及其文件吗？此操作无法撤销。",
+    "deleteClip": "删除这个片段及其文件吗？此操作无法撤销。",
+    "run": {
+      "waiting": "正在排队",
+      "own": "在打开此页面之前启动。完成后，结果会保存到图库。",
+      "notOwn": "这是由影片或代理启动的：请在那里停止。"
+    },
+    "first": {
+      "noImageModel": "还没有图像模型",
+      "noVideoModel": "还没有视频模型",
+      "imageModel": "你的第一个图像模型：{name}",
+      "videoModel": "你的第一个视频模型：{name}",
+      "recommended": "推荐用于这台电脑。",
+      "tight": "可以在这里运行，但内存所剩不多：请先关闭大型应用。",
+      "engineLater": "它还需要 GPU 运行时：接下来此页面会提供安装。",
+      "others": "其他模型",
+      "emptyResult": "安装图像模型后，你的图片会显示在这里。",
+      "downloading": "正在下载 {name}。你可以先写提示词。"
+    },
+    "onlyJust": "{model} 可以在这里运行，但内存所剩不多：模型在这台电脑上可用 {usable}，它约需 {size}。请先关闭大型应用。",
+    "onlyJustTitle": "内存刚刚够用",
+    "onlyJustRun": "此次运行约需 {peak} GB，而模型在这里可用 {free} GB，所剩不多。请先关闭大型应用。如果仍然失败，请使用更小的尺寸或更小的模型。",
+    "unread": {
+      "image": "无法读取图像模型列表。",
+      "video": "无法读取视频模型列表。",
+      "retry": "重试"
+    },
+    "onlyJustBlocked": "内存刚刚够用：勾选“仍然运行”即可继续。",
+    "busy": {
+      "imageModel": "图像模型",
+      "videoModel": "视频模型",
+      "loading": "正在将 {name} 加载到内存…",
+      "unloading": "正在从内存中卸载 {name}…",
+      "image": "正在生成图像…",
+      "clip": "正在用 {name} 生成 {frames} 帧的片段…",
+      "gpuStart": "正在开始安装 GPU 组件包…",
+      "gpuPrepare": "正在准备安装 GPU 组件包…",
+      "gpuPackage": "正在安装 GPU 组件包：{name}（{index}/{total}，{percent}%）",
+      "gpuVerify": "正在检查 CUDA 是否可用…",
+      "gpuDone": "GPU 组件包已安装。",
+      "gpuWorking": "正在处理…",
+      "gpuUnread": "安装仍在继续。刚才未能读取其进度。",
+      "gpuRestart": "重启后端以启用 GPU 加速。",
+      "mp4": "正在安装 mp4 编码器（imageio、imageio-ffmpeg）…",
+      "packages": "正在安装视频运行时软件包（{packages}）…"
+    },
+    "tracked": "最新 / 已跟踪",
+    "pictureFiles": "图像",
+    "galleryFolder": "图库显示此处设置的文件夹，不显示以前的文件夹。",
+    "promptLength": {
+      "count": "{length, number}/{limit, number} 个字符。",
+      "over": "提示词过长：请缩短后再生成。"
+    },
+    "gated": {
+      "refused": "{name} 在 Hugging Face 上是受限模型。你的账户或令牌尚未获得批准。请打开 Hugging Face，申请或接受访问权限，在首选项中添加具有读取权限的令牌，然后重试。",
+      "thisModel": "此模型"
     }
   },
   "voice": {
@@ -1052,6 +1107,17 @@
       "modelsNeed": "这些声音需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。",
       "needsMacOrNvidia": "需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。"
     },
+    "speakRun": {
+      "kept": "已完成并保留 {done}/{total} 部分。继续时使用相同的声音和设置。",
+      "oldText": "已完成部分的文字已更改，因此继续时会使用开始时的文本。",
+      "continue": "从第 {n} 部分继续",
+      "saveDone": "保存已完成部分",
+      "discard": "放弃",
+      "ready": "音频已就绪",
+      "useSeed": "使用此种子",
+      "replaced": "此处原有的文本已被替换。",
+      "bringBack": "恢复原文"
+    },
     "studio": {
       "title": "语音工作室",
       "openModels": "打开语音模型",
@@ -1070,6 +1136,18 @@
       "title": "队列",
       "open": "打开",
       "remove": "移除"
+    },
+    "recorder": {
+      "waiting": "正在等待麦克风…",
+      "emptyFile": "{name} 是空的。",
+      "endedByLeaving": "离开此页面时录音已结束。",
+      "endedByLimit": "录音已达到 15 分钟上限并结束。",
+      "tryAgain": "重试",
+      "notInLibrary": "此转写尚未保存到资料库。",
+      "clearFinished": "从此列表清除已完成项",
+      "changesNotSaved": "您的更改尚未保存到资料库。更改保留在此处，稍后会再次尝试保存。",
+      "transcriptDeleted": "此转写已从资料库中删除，因此无法保存您的更改。如果仍需要，请在此复制或导出。",
+      "discard": "放弃"
     },
     "editor": {
       "heading": "转写稿",
@@ -1193,6 +1271,18 @@
       "stepName": "名称",
       "stepModel": "模型"
     },
+    "cloneForm": {
+      "recordHint": "录音，或把文件拖到这里。录音到 30 秒会自动结束。",
+      "recordAgainHint": "重新录制，或改用文件。",
+      "chooseFile": "选择文件",
+      "removeSample": "移除",
+      "missing": "还缺少：{things}。",
+      "missingBasis": "这是谁的声音",
+      "missingConfirm": "“授权”下的勾选",
+      "missingSample": "3 到 30 秒的样本",
+      "missingName": "说话者姓名",
+      "missingModel": "克隆模型"
+    },
     "cost": {
       "kokoroChip": "快速，小于 1 GB",
       "chip": "{peak} GB，每 10 秒语音 {seconds} s",
@@ -1285,10 +1375,15 @@
       "no_backup_voice": "所选语音无法朗读，且未设置备用语音。",
       "download_blocked": "下载被拒绝；该模型可能需要登录 Hugging Face。",
       "download_failed": "下载未完成。",
+      "nothing_to_speak": "此文本中没有可朗读的内容。",
+      "stt_model_missing": "请输入样本中的话，或下载可将其写下的语音转文字模型。",
+      "disk_full": "磁盘已满，无法保存。",
+      "library_unwritable": "无法写入语音资料库的文件夹，因此未保存。",
       "worker_busy": "另一个语音任务正在运行。",
       "worker_timeout": "语音工作进程响应超时。",
       "worker_stopped": "语音工作进程意外停止。",
-      "unknown": "语音因应用无法识别的原因而失败。"
+      "unknown": "语音因应用无法识别的原因而失败。",
+      "offline": "后端没有响应。请在应用重新连接后重试。"
     },
     "setup": {
       "chooseParts": "选择组件",
@@ -1337,6 +1432,16 @@
         "unavailable": "这台机器不支持：{why}",
         "missingInChat": "缺少：{what}。在对话中进行",
         "missing": "缺少：{what}"
+      },
+      "update": {
+        "name": "语音运行时",
+        "ready": "更新已就绪。只下载有变化的部分，最多约 {gb} GB。",
+        "button": "更新"
+      },
+      "failed": {
+        "offline": "无法连接到下载服务器。请检查网络后重试。",
+        "diskFull": "磁盘已满。请释放一些空间后重试。",
+        "noVersion": "所需的某个软件包没有适用于此计算机的版本。"
       },
       "presetBasic": "基础：快速语音，约 {gb} GB",
       "presetFullPartial": "此 GPU 的完整配置：GPU 组件，约 {gb} GB；模型列表加载完成后会提供自然语音模型",
@@ -1837,7 +1942,7 @@
       "waiting": "{n, plural, other {还有 # 个任务在等待}}",
       "failedVariations": "{n, plural, other {# 个变体未能生成。各镜头的变体面板会说明原因。}}"
     },
-    "conflictNotice": "已在别处更改；显示的是最新版本",
+    "conflictNotice": "你上次的更改未生效：此处已先在别处更改。现在显示的是最新内容。",
     "defaults": {
       "automatic": "自动（已安装的模型）",
       "automaticName": "自动",
@@ -2306,6 +2411,10 @@
           "skipped": "不做口型同步",
           "unassigned": "没有人声"
         },
+        "failed": {
+          "state": "未能生成",
+          "count": "未能生成 {n}"
+        },
         "reason": {
           "otherSpeed": "以其他速度播放；口型同步需要真实速度。",
           "locked": "此镜头已锁定。",
@@ -2372,6 +2481,12 @@
       "actionImageModels": "打开图像模型",
       "engineMissing": "此镜头所用模型的引擎尚未安装。",
       "modelTooLarge": "已下载的模型对这台电脑来说可能过大，因此“自动”不会使用它。若仍要使用，请在“概览”的“模型”下选择它，或获取更小的模型。"
+    },
+    "failureHelp": {
+      "draft": "以草稿尺寸制作",
+      "disk": "查看占用空间的内容",
+      "olderPicture": "新图片没有做成；影片中的图片保持不变。",
+      "olderClip": "新片段没有做成；影片中的片段保持不变。"
     },
     "quality": {
       "tag": "草稿 {size}",
@@ -3034,12 +3149,27 @@
     "videoStudio": "打开视频工作室",
     "tooLarge": "{name} 已下载，但对这台电脑来说可能过大：它约需 {need} GB，而此处模型可用内存约为 {usable} GB。“自动”不会使用它。您仍可在“概览”的“模型”下为影片选择它。",
     "alsoTooLarge": "{engine}此外，它对这台电脑来说可能过大：约需 {need} GB，而此处模型可用内存约为 {usable} GB，因此“自动”不会使用它。",
+    "tight": {
+      "alone": "{name} 已下载，但只是勉强放得下：这台电脑上模型可用的 {usable} GB 中，它约需 {need} GB，留给其他工作的内存太少。“自动”不会使用它。你仍可在“概览”的“模型”下为影片选择它。",
+      "also": "{engine}此外，它只是勉强放得下：这台电脑上模型可用的 {usable} GB 中，它约需 {need} GB，留给其他工作的内存太少，因此“自动”不会使用它。"
+    },
     "overTotal": "{name} 已下载，但无法在这台电脑上运行：它约需 {need} GB，超过了全部内存。请选择更小的模型。",
     "notOffered": "这部影片使用 {name}，但此电脑上已不再提供该模型。请在“概览”的“模型”中为影片选择其他模型。",
     "notInstalled": "这部影片使用 {name}，但该模型尚未安装。请安装它，或在“概览”的“模型”中为影片选择其他模型。",
     "notOfferedShort": "不再提供",
     "noPictures": "没有安装图片模型。请在“图像 > 模型”里获取一个。",
     "noClips": "没有安装片段模型。请在“视频 > 模型”里获取一个。"
+  },
+  "lipSyncModel": {
+    "cannot": "{n, plural, other {# 个镜头}}有需要口型同步的人声，而 {model} 做不到。",
+    "none": "{n, plural, other {# 个镜头}}有需要口型同步的人声，但还没有能做到的片段模型可用。",
+    "nobody": "能做到的模型都无法在这台电脑上运行。去掉人声后，这些镜头会作为普通片段制作。",
+    "use": "{model} 可以做到。之后由它制作这部影片的所有片段。",
+    "get": "下载 {size} 后，{model} 可以做到。之后由它制作这部影片的所有片段。",
+    "getPlain": "下载后，{model} 可以做到。之后由它制作这部影片的所有片段。",
+    "without": "不做口型同步",
+    "withoutHint": "去掉这些镜头的人声，作为普通片段制作。撤销可恢复。",
+    "row": "影片的片段模型无法为此镜头的人声做口型同步。"
   },
   "emptyPick": {
     "pictures": "这里没有适合这台电脑的图片模型。",
@@ -3053,7 +3183,7 @@
     "video": "一段视频",
     "step": "第 {step} 步，共 {total} 步",
     "elapsed": "已用时 {minutes} 分 {seconds} 秒",
-    "hint": "由另一个界面启动，例如某部影片的批量任务。请等它完成后再开始新的任务。"
+    "hint": "在打开此页面之前启动，或由另一个界面启动，例如某部影片的批量任务。请等它完成后再开始新的任务。"
   },
   "videoUpscale": {
     "statusFailed": "无法读取放大器状态：{error}",
@@ -3131,7 +3261,7 @@
       "beforeAlt": "原视频的第一帧",
       "afterAlt": "放大后视频的第一帧",
       "loading": "正在加载第一帧…",
-      "playMissing": "应用已无法自行播放此影片（此后它重启过）。请使用“打开结果”或“在文件夹中显示”。",
+      "playMissing": "应用无法自行播放此视频：它已被移动或删除，或者它所在的文件夹已不再使用。请试试“打开结果”或“在文件夹中显示”。",
       "playFailed": "无法加载影片：{error}"
     },
     "deinterlaceUnavailable": "无法去隔行：这台电脑上的视频工具做不到。",
@@ -3174,6 +3304,30 @@
       "phaseCheck": "正在检查能否在显卡上运行…",
       "sizeTooBig": "高画质放大器最大只到 {width} × {height}，不提供 4K。请选择更小的尺寸或快速放大器。",
       "sizeNeedsMore": "用高画质放大器生成 {width} × {height} 需要 {need} GB 的显卡。"
+    },
+    "rows": {
+      "fast": {
+        "label": "快速",
+        "speed": "在较新的 NVIDIA 显卡上每秒几十帧。",
+        "notes": "擅长消除方块和噪点。会抹平细微纹理，噪点很多的录像带可能会闪动。"
+      },
+      "strong": {
+        "label": "快速，更强清理",
+        "speed": "在较新的 NVIDIA 显卡上每秒几帧。",
+        "notes": "对高度压缩的视频清理最强。画面可能像蜡一样，细微纹理可能闪烁。"
+      },
+      "mac": {
+        "label": "最佳画质（较慢，Mac）",
+        "speed": "较慢：每帧数秒，4K 更久，所以一小时录像带需要数天。请先用一小段试试。",
+        "notes": "快速方式只会抹平的面孔和纹理，它能重建得很逼真。它会凭空补出细节，因此面孔或字幕可能出错，细微纹理也可能闪烁。"
+      }
+    },
+    "again": {
+      "cancelledStart": "已取消。还没有完成的部分，因此“继续”会从头开始。",
+      "interruptedStart": "应用关闭时已停止。还没有完成的部分，因此“继续”会从头开始。",
+      "readAgain": "重新读取",
+      "notFound": "找不到 {name}。请检查路径。",
+      "notAVideo": "无法将 {name} 作为视频读取。"
     },
     "result": {
       "label": "最新放大结果",
@@ -3549,6 +3703,42 @@
       "noneClips": "这里还没有能再做片段的镜头。镜头需要先有图片；已锁定的镜头和上传的内容会被略过。"
     }
   },
+  "filmSteps": {
+    "bar": {
+      "inFilm": "影片中有 {n}/{total} 个角色"
+    },
+    "check": {
+      "titleCard": "片头字幕卡",
+      "endCard": "片尾字幕卡",
+      "captions": "字幕",
+      "fontLetters": "这台电脑上没有任何字体包含{where}中的这些字：{letters}。它们在影片里会显示为空方框。",
+      "fontOrder": "当前的视频工具无法正确排版{where}的文字：字母可能不相连或顺序错误。“首选项 > 加速器”中的视频工具可以正确排版。",
+      "stylePicked": "每张画面都遵循选定的风格。",
+      "stylePickedUploads": "这里制作的画面遵循选定的风格；{n, plural, other {# 张你自己的画面保持各自的样子。}}"
+    },
+    "captions": {
+      "noRuntime": "根据声音生成字幕需要语音运行时，但它尚未安装。请在“语音 > 模型”中安装，然后再次点击“根据声音生成”。"
+    },
+    "editor": {
+      "broken": "无法读取，已排除：{names}"
+    },
+    "export": {
+      "ownFilesShape": "{shape} · {width} × {height} px。这部影片的画幅在这里设置。"
+    },
+    "limit": {
+      "count": "{n, number} / {max, number} 个字符",
+      "cut": "粘贴的文字太长：{n, plural, other {最后 {n, number} 个字符}}未能放入。这里最多 {max, number} 个字符。"
+    },
+    "style": {
+      "lead": "先定风格：选定的风格图片让所有镜头像同一部影片。角色图片以它为参考制作；在角色有图片之前，镜头也是如此。之后由角色图片体现风格，镜头则以文字获得风格。",
+      "picked": "已选。{reach}随时可以修改文字再生成；更换选择会把已生成的图片标为过时。",
+      "inUse": "用在影片中。{reach}选一张生成的图片即可改用那一张。",
+      "reachPicture": "如果图片模型支持参考图，角色和镜头都以它为参考；角色有了图片后，镜头以文字获得风格。",
+      "reachCast": "角色以它为参考。已有角色图片体现风格，因此镜头以文字获得风格。",
+      "reachWords": "角色以它为参考；按下方的选择，镜头以文字获得风格。",
+      "reachOff": "角色以它为参考；按下方的选择，镜头不使用风格。"
+    }
+  },
   "flow": {
     "step": {
       "style": "风格",
@@ -3655,7 +3845,6 @@
       "empty": "还没有风格图片。先用文字写出风格，再生成 {count} 张。",
       "full": "这里最多保留 40 张图片。请先清除其他的。",
       "howMany": "数量",
-      "lead": "先定风格。影片中的每张图片都以选定的风格图片为参考，让所有镜头像同一部影片。",
       "madeNone": "已生成 {made} 张。点击一张来选择。",
       "madePicked": "已生成 {made} 张。已选：第 {n} 张",
       "make": "生成 {count} 张图片",
@@ -3666,7 +3855,6 @@
       "ownTitle": "添加自己的风格图片",
       "pickTitle": "选这张",
       "picked": "已选",
-      "pickedNote": "已选。每张角色图片和镜头图片都以它为参考。随时可以修改文字再生成；更换选择会把已生成的图片标为过时。",
       "pictureN": "图片 {n}",
       "pictures": "风格图片",
       "skip": "不用风格图片继续",
@@ -3685,7 +3873,6 @@
       "inUse": "用在影片中",
       "openLarge": "放大查看 {name}",
       "dropHint": "把图片拖到这里或粘贴到这里，即可作为自己的图片添加。",
-      "inUseNote": "用在影片中：每张角色图片和镜头图片都以它为参考。选一张生成的图片即可改用那一张。",
       "noWriterLoaded": "尚未加载聊天模型。在“概览”的“写作模型”中或在“聊天”中加载一个，就能开始写了。"
     },
     "shots": {
@@ -3994,7 +4181,6 @@
         "fullTimeEstimated": "完整尺寸约需 {time}（估算）。",
         "lengthOk": "影片时长 {length}，与要求一致。",
         "lengthOff": "影片时长 {length}；要求的是 {target}。",
-        "stylePicked": "每张画面都使用了选定的风格图。",
         "styleSkipped": "按你的选择，不用风格图。",
         "styleMissing": "还没有选风格图，镜头看起来可能不像同一部影片。",
         "unnamed": "未命名角色",
@@ -4009,7 +4195,6 @@
         "noMusic": "按你的选择，不加音乐。",
         "noMusicYet": "还没有音乐。",
         "lengthPart": "影片时长 {length}，计划为 {planned}；要求为 {target}。{n, plural, other {# 个镜头还没有片段，已被略过。}}",
-        "stylePickedUploads": "这里制作的画面使用了选定的风格图；{n, plural, other {# 张你自己的画面保持各自的样子。}}",
         "uncast": "{names} 出现在 {n} 个镜头里，但不在角色里，所以不同镜头里的脸可能会变。",
         "castInNoShot": "{name} 不在任何镜头里。",
         "noPicture": "{n, plural, other {镜头 {shots} 的片段没有镜头图片，仅凭文字生成，}}因此没有用到角色和风格图片：面孔和地点可能变化。请先生成图片，再重新生成片段。",
@@ -4050,7 +4235,6 @@
         "label": "镜头 {n}：{title}",
         "seconds": "{n} 秒",
         "edit": "更多设置",
-        "retry": "重试",
         "words": "编辑文字",
         "allTakes": "全部画面和片段（{n}）",
         "unsure": "这张图片可能与镜头的文字或图片模型不符：它们可能在图片生成之后改过。",
@@ -4169,6 +4353,10 @@
     "rest": {
       "finished": "导出之前的步骤都已完成。请检查影片并导出。",
       "pauseShort": "已暂停：有一个步骤无法完成。",
+      "pauseWhy": {
+        "length": "已暂停：镜头总长 {seconds} 秒，而影片应为 {target} 秒。请在“镜头”中更改镜头长度，或在“概览”中更改影片长度。",
+        "solved": "已暂停：让它停下的步骤现在已完成。继续做剩下的部分。"
+      },
       "doing": "正在完成剩下的 · {step}",
       "doingPlain": "正在完成剩下的",
       "stop": "停止",
@@ -4512,6 +4700,10 @@
     "checkAgain": "重新检查",
     "both": "{pictures} 和 {clips} 在 {engine} 引擎上运行，该引擎尚未安装。",
     "bothNoBuild": "{pictures} 和 {clips} 在 {engine} 上运行，而应用无法在这台电脑上安装它。{reason}"
+  },
+  "needsNvidia": {
+    "text": "此模型只能在 NVIDIA 显卡上运行，而这台电脑中没有找到。请选择其他模型。",
+    "status": "需要 NVIDIA 显卡"
   },
   "runErrors": {
     "imageModelFirst": "请先选择一个图像模型。",

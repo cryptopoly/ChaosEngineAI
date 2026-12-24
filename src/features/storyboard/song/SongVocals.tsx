@@ -5,7 +5,7 @@
  * all off. Running it is the parent's job, since "Yes, lip-sync" chains it after the cut.
  */
 import { useTranslation } from "react-i18next";
-import type { StoryboardLipSyncCoverage, StoryboardShot, StoryboardSongVocals } from "../../../types";
+import type { StoryboardFailure, StoryboardLipSyncCoverage, StoryboardShot, StoryboardSongVocals } from "../../../types";
 import { LIP_SYNC_RANGE, type FixAction } from "./coverageLogic";
 import { LipSyncCoverage } from "./LipSyncCoverage";
 
@@ -21,9 +21,10 @@ export interface SongVocalsProps {
   canOpenShot?: boolean;
   onAssign: () => void;
   onFix: (action: FixAction) => void;
+  failures?: StoryboardFailure[];
 }
 
-export function SongVocals({ coverage, shots, result, problem, disabled, working, batchRunning, canOpenShot, onAssign, onFix }: SongVocalsProps) {
+export function SongVocals({ coverage, shots, result, problem, disabled, working, batchRunning, canOpenShot, onAssign, onFix, failures }: SongVocalsProps) {
   const { t } = useTranslation("studio");
   const busy = disabled || working;
   const unassigned = coverage?.counts.unassigned ?? 0;
@@ -48,7 +49,7 @@ export function SongVocals({ coverage, shots, result, problem, disabled, working
         </p>
       ) : null}
       {coverage ? (
-        <LipSyncCoverage coverage={coverage} shots={shots} busy={busy} batchRunning={batchRunning} canOpenShot={canOpenShot} onFix={onFix} />
+        <LipSyncCoverage coverage={coverage} shots={shots} busy={busy} batchRunning={batchRunning} canOpenShot={canOpenShot} onFix={onFix} failures={failures} />
       ) : null}
       <div className="song-panel__actions">
         <button type="button" className="secondary-button" disabled={busy} onClick={onAssign}>

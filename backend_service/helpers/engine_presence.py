@@ -134,17 +134,35 @@ def _outdated(variant: dict[str, Any]) -> dict[str, Any] | None:
     return gap | {"installable": False, "downloadGb": None, "diskGb": None} if source == "bundled" else gap
 
 
+def missing_card(variant: dict[str, Any], hardware: Any = None) -> dict[str, Any] | None:
+    """The gap of a row that runs on an NVIDIA card only (``needsNvidia``) on a computer without one, or None. No
+    install closes it, so the row is marked, never recommended and never started, like one without its engine."""
+    from backend_service.helpers.gpu import nvidia_gpu_present
+    from backend_service.helpers.hardware_class import host_hardware_class
+
+    if not variant.get("needsNvidia") or (hardware or host_hardware_class()).kind == "cuda":
+        return None
+    if hardware is None and nvidia_gpu_present():  # a card is there, only its memory could not be read just now
+        return None
+    return {"engine": "nvidia", "name": "NVIDIA", "installable": False, "reasonCode": None, "downloadGb": None, "diskGb": None,
+            "message": "It needs an NVIDIA graphics card, and none was found in this computer."}
+
+
 def missing_engine(variant: dict[str, Any]) -> dict[str, Any] | None:
-    """What this row lacks to run (see ``_gap``), or None."""
+    """What this row lacks to run (see ``_gap`` and ``missing_card``), or None."""
+    card = missing_card(variant)
+    if card is not None:
+        return card
     engine = engine_of(variant)
     if engine is not None and not installed(engine):
         return _gap(engine)
     return _outdated(variant) if engine == "sdcpp" else None
 
 
-def mark_missing_engines(families: list[dict[str, Any]], missing: Any = None) -> list[dict[str, Any]]:
+def mark_missing_engines(families: list[dict[str, Any]], missing: Any = None, hardware: Any = None) -> list[dict[str, Any]]:
     """Set ``engineMissing`` (see ``missing_engine``, None when nothing is) on every row of these payload families and
-    return them. Each engine is looked up once. ``missing`` names the absent engines instead of looking them up."""
+    return them. Each engine is looked up once. ``missing`` names the absent engines instead of looking them up,
+    ``hardware`` the computer when it is not this one."""
     gaps: dict[str | None, dict[str, Any] | None] = {None: None}
     for family in families:
         for variant in family.get("variants") or []:
@@ -153,6 +171,8 @@ def mark_missing_engines(families: list[dict[str, Any]], missing: Any = None) ->
                 here = installed(engine) if missing is None else engine not in missing
                 gaps[engine] = None if here else _gap(engine)
             variant["engineMissing"] = gaps[engine] or (_outdated(variant) if engine == "sdcpp" and missing is None else None)
+            if missing is None and variant["engineMissing"] is None:
+                variant["engineMissing"] = missing_card(variant, hardware)
     return families
 
 

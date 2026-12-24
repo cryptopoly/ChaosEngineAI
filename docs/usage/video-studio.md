@@ -32,11 +32,17 @@ in the trees, a low engine hum. The status line of such a model says **makes sou
 
 - On a Mac they run on an engine of their own. If it is missing, press **Install LTX-2.3 engine** (about 1 GB) in the
   Studio.
-- On Windows and Linux with an NVIDIA card, **LTX-2.3 · distilled 4-bit** runs on the GPU runtime.
+- On Windows and Linux with an NVIDIA card, **LTX-2.3 · distilled 4-bit** runs on the GPU runtime. Without such a card
+  the 4-bit rows say **Needs NVIDIA** and cannot be downloaded or run.
 - LTX-2.5 is gated: accept its licence on Hugging Face and add your token under **Settings > Providers** first.
 - The fast (distilled) models have no steps, guidance or negative prompt; those controls are hidden.
 
 ## Make a clip
+
+With no video model installed the Studio shows one card: the model that suits your computer, its download size with the
+engine it needs, and **Download model**. The card also says when the model is gated, with a link to the page where you
+accept its terms, and when it will be slow here. If none can run here, it says why. If the download fails, the reason
+and **Try again** show there.
 
 1. Pick the **Model**. The line under it says whether it is installed and the largest size this computer can make. When
    another model suits your computer better, **Better options** opens to the **Recommended** one, with the reason. If the
@@ -52,7 +58,8 @@ in the trees, a low engine hum. The status line of such a model says **makes sou
 - **Negative prompt**, for models that use one.
 - **End image**: the clip ends on this picture.
 - **Vocal for lip sync**: a WAV or FLAC file the mouth follows. The clip starts from the start image, lasts 3 to 8
-  seconds and keeps this sound. A voice without music follows best.
+  seconds and keeps this sound. A voice without music follows best. The clip can start later in the vocal, but not
+  after its end.
 
 **Expert** holds the engine settings. On an NVIDIA card these include **Diffusion cache**, **Preview VAE** and **FP8
 layerwise**. See [Cache strategies](../features/cache-strategies.md).
@@ -62,6 +69,12 @@ layerwise**. See [Cache strategies](../features/cache-strategies.md).
 You see the step, the time and, for most models, a small preview. **Hide** puts the window away and the run goes on;
 **Cancel** stops it. The finished clip plays in the Studio, with **Use settings**, **Upscale this**, **Reveal file** and
 **Open gallery**. If a run fails, the reason and **Try again** show.
+
+Load the page again and your run is still there, with **Cancel**, and so are the prompt, the model and the settings.
+**Delete** in the Gallery and the Studio asks first: the file is deleted too and cannot be brought back.
+
+A finished clip is not lost when it cannot be saved in the folder you chose, for example because the disk is full or
+gone. The app keeps it in its own folder, and the note on the clip says where.
 
 ## Upscaling
 
@@ -73,7 +86,11 @@ You see the step, the time and, for most models, a small preview. **Hide** puts 
 - **Quality** adds new detail. It needs an NVIDIA card, takes much longer, and can change faces and written text.
 
 Choose 2x, 4x or a height such as 1080p, tick **Deinterlace first** for tape recordings that show comb-like lines, and
-press **Start upscaling**. A stopped run can go on with **Resume**. The original is never changed.
+press **Start upscaling**. A stopped run can go on with **Resume** and keeps its file name.
+
+The original is never changed, and a new film never replaces another one: if the name is taken, by a file or by a run
+that waits or was stopped, `-2`, `-3` and so on is added. Finished films are still listed after a restart of the app,
+with **Show in folder**.
 
 ## Programmatic alternative
 

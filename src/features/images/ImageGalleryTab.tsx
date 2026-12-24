@@ -10,6 +10,7 @@ import { PageHeaderActions } from "../../components/PageHeaderActions";
 import { GalleryListWait } from "../../components/gallery/GalleryListWait";
 import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/GalleryToolbar";
 import { useGrowingList } from "../../components/gallery/useGrowingList";
+import { useFocusAfterDelete } from "../../components/gallery/useFocusAfterDelete";
 import { useGallerySend } from "../../components/gallery/useGallerySend";
 import type { FilterChip } from "../../components/FilterChips";
 import type { SendItem } from "../storyboard/sendToStoryboardLogic";
@@ -100,13 +101,14 @@ export function ImageGalleryTab({
   onDeleteImageArtifact,
   onUpscaleImage,
 }: ImageGalleryTabProps) {
-  const { t: tStudio } = useTranslation("studio");
+  const { t: tStudio, i18n } = useTranslation("studio");
   const storyboard = useSendToStoryboard((tab) => onActiveTabChange(tab));
   const send = useGallerySend(storyboard);
   const [layout, setLayout] = useState<GalleryLayout>("grid");
   const [projectFilter, setProjectFilter] = useState(ALL_PROJECTS);
   const filteredImageOutputs = filterByProject(hookFilteredImageOutputs, projectFilter);
   const { shown, end } = useGrowingList(filteredImageOutputs);
+  const focusAfterDelete = useFocusAfterDelete();
   const projects = useMemo(() => projectOptions(imageOutputs), [imageOutputs]);
   const picked = projects.find((project) => project.id === projectFilter) ?? null;
   const onResetImageGalleryFilters = () => {
@@ -118,7 +120,7 @@ export function ImageGalleryTab({
   const runtimeLabel = tStudio("imageGallery.toolbar.runtime", { defaultValue: "Runtime" });
   const frameLabel = tStudio("imageGallery.toolbar.frame", { defaultValue: "Frame" });
   // The counts the old header block showed as badges now sit on the choices they belong to.
-  const counted = (label: string, count: number) => (count > 0 ? `${label} (${count})` : label);
+  const counted = (label: string, count: number) => (count > 0 ? `${label} (${count.toLocaleString(i18n.language)})` : label);
   const runtimeOptions: Array<{ value: ImageGalleryRuntimeFilter; label: string }> = [
     { value: "all", label: tStudio("imageGallery.toolbar.allRuntimes", { defaultValue: "All runtimes" }) },
     { value: "diffusers", label: counted(tStudio("imageGallery.toolbar.runtimeReal", { defaultValue: "Real engine" }), imageGalleryRealCount) },
@@ -169,7 +171,7 @@ export function ImageGalleryTab({
         subtitle={imageOutputs.length > 0 && imageOutputsLoad === "ready"
           ? tStudio("imageGallery.subtitle.count", {
               defaultValue:
-                "{filtered} of {total, plural, one {# saved output} other {# saved outputs}}",
+                "{filtered, number} of {total, plural, one {# saved output} other {# saved outputs}}",
               filtered: filteredImageOutputs.length,
               total: imageOutputs.length,
             })
@@ -308,7 +310,7 @@ export function ImageGalleryTab({
           </div>
         ) : (
           <div className={`gallery-grid${layout === "list" ? " gallery-grid--list" : ""}`} role="list">
-            {shown.map((artifact) => {
+            {shown.map((artifact, index) => {
               const item = artifact.imagePath ? imageItem(artifact) : null;
               return (
                 <div role="listitem" key={artifact.metadataPath ?? artifact.artifactId}>
@@ -320,7 +322,10 @@ export function ImageGalleryTab({
                     onUseSameSettings={onUseSameImageSettings}
                     onVarySeed={(a) => onVaryImageSeed(a)}
                     onRevealPath={(path) => onRevealPath(path)}
-                    onDelete={(id) => onDeleteImageArtifact(id)}
+                    onDelete={(id) => {
+                      focusAfterDelete(index);
+                      onDeleteImageArtifact(id);
+                    }}
                     onNavigateSettings={() => onActiveTabChange("settings")}
                     menuExtra={[
                       ...(canUpscale(artifact)

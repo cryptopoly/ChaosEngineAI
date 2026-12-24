@@ -11,6 +11,7 @@ const image = makeImageVariant({ availableLocally: true, hasLocalData: true });
 const video = makeVideoVariant({ availableLocally: true, hasLocalData: true });
 const api = vi.hoisted(() => ({
   runs: [] as { asked: Record<string, unknown>; fail: (why: string) => void }[],
+  cancels: [] as unknown[],
   engineReads: 0,
 }));
 const run = vi.hoisted(() => (asked: Record<string, unknown>) =>
@@ -19,11 +20,15 @@ const missing = vi.hoisted(() => () => {
   api.engineReads += 1;
   return Promise.resolve({ supported: true, installed: false });
 });
+const cancel = vi.hoisted(() => (runId: unknown) => {
+  api.cancels.push(runId);
+  return Promise.resolve({ cancelled: true });
+});
 const nothing = () => undefined;
 
 vi.mock("../../api", async (original) => ({
   ...(await original<Record<string, unknown>>()),
-  generateImage: run, generateVideo: run,
+  generateImage: run, generateVideo: run, cancelImageGeneration: cancel, cancelVideoGeneration: cancel,
   getImageCatalog: () => Promise.resolve({ families: [makeImageFamily({}, [image])], latest: [] }),
   getVideoCatalog: () => Promise.resolve({ families: [makeVideoFamily({}, [video])], latest: [] }),
   getImageOutputs: () => Promise.resolve([]), getVideoOutputs: () => Promise.resolve([]),
@@ -46,6 +51,7 @@ const HOOKS = {
     await pass(0, () => hook.now.setImagePrompt("a lighthouse"));
     return {
       start: () => void hook.now.submitImageGeneration(),
+      cancel: () => void hook.now.handleCancelImageGeneration(),
       unload: () => void hook.now.handleUnloadImageModel(),
       busy: () => [hook.now.imageBusy, hook.now.imageBusyLabel],
       retry: () => hook.now.imageGenerationRunInfo?.retry?.(),
@@ -62,6 +68,7 @@ const HOOKS = {
     await pass(0, () => hook.now.setVideoPrompt("a lighthouse"));
     return {
       start: () => void hook.now.handleVideoGenerate(),
+      cancel: () => void hook.now.handleCancelVideoGeneration(),
       unload: () => void hook.now.handleUnloadVideoModel(),
       busy: () => [hook.now.videoBusy, hook.now.videoBusyLabel],
       retry: () => hook.now.videoGenerationRunInfo?.retry?.(),
@@ -81,6 +88,7 @@ describe.each(["image", "video"] as const)("a %s run while the page is in use", 
     stubPage();
     Object.assign(window, { addEventListener: nothing, removeEventListener: nothing });
     api.runs.length = 0;
+    api.cancels.length = 0;
     api.engineReads = 0;
     studio = await HOOKS[kind]();
   });
@@ -97,6 +105,19 @@ describe.each(["image", "video"] as const)("a %s run while the page is in use", 
     expect(studio.busy()).toEqual([true, null]);
     await pass(0, () => api.runs[0].fail("cancelled"));
     expect(studio.busy()).toEqual([false, null]);
+  });
+
+  it("every run has an id of its own, and Cancel names the run at work (IMG-02)", async () => {
+    await pass(0, studio.start);
+    await pass(0, studio.cancel);
+    await pass(0, () => api.runs[0].fail("cancelled"));
+    await pass(0, studio.start);
+    await pass(0, studio.cancel);
+    const ids = api.runs.map((one) => one.asked.runId);
+    expect(ids[0]).toMatch(/^[0-9a-f]{32}$/);
+    expect(ids[1]).not.toBe(ids[0]);
+    expect(api.cancels).toEqual(ids);
+    await pass(0, () => api.runs[1].fail("cancelled"));
   });
 
   it("Try again asks for the seed of the run that failed and leaves one typed since alone", async () => {

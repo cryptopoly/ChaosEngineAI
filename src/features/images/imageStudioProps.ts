@@ -19,6 +19,8 @@ export interface ImageStudioTabProps {
   imageCatalog: ImageModelFamily[];
   /** True until the first catalogue and runtime answers arrive: the Studio then says it is checking, not that nothing is installed. */
   modelsChecking?: boolean;
+  /** Asks for the catalogue again after it could not be read. */
+  onReloadModels?: () => void;
   /** GB held by loaded chat models; the memory estimate counts it. */
   residentChatModelGb?: number;
   /** How many loaded chat models hold it (the memory note words it for one or several). */
@@ -120,7 +122,7 @@ export interface ImageStudioTabProps {
   /** The mflux engine's install, started here or by a download on the Models page. */
   mfluxInstall: UseMfluxInstallReturn;
   onCancelImageDownload: (repo: string) => void;
-  onDeleteImageDownload: (repo: string, modelId?: string) => void;
+  onDeleteImageDownload: (repo: string, modelId?: string, downloadOnly?: boolean) => void;
   onOpenExternalUrl: (url: string) => void;
   onRestartServer: () => void;
   onUseSameImageSettings: (artifact: ImageOutputArtifact, closeModal?: boolean) => void;

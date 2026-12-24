@@ -2,22 +2,26 @@ import { useEffect, useRef, useState } from "react";
 import { CloneStatement } from "./CloneStatement";
 import { useTranslation } from "react-i18next";
 import { MicSettingsButton } from "../MicSettingsButton";
-import { formatClock, micErrorMessage, startMicCapture, type MicCapture } from "../audio";
+import { RecordDrop } from "../RecordDrop";
+import { formatClock, micErrorMessage } from "../audio";
+import { useRecorder } from "../recorder";
 import { useVoice } from "../VoiceContext";
-import { describeVoiceError, type VoiceErrorView } from "../voiceErrorText";
+import { describeVoiceError } from "../voiceErrorText";
+import { useVoiceStore } from "../voiceStore";
 import { CloneModelPicker } from "./CloneModelPicker";
-import { createClonedVoice, downloadCloneModel, getCloneModels, type CloneModel, type ClonedVoice } from "./cloneApi";
+import { downloadCloneModel, getCloneModels, type CloneModel } from "./cloneApi";
 import {
+  MAX_SAMPLE_S,
   SAMPLE_EXTENSIONS,
-  canSaveVoice,
   cloneErrorFix,
   isSampleFile,
+  missingForVoice,
   pickCloneModel,
   sampleLengthProblem,
-  wavSeconds,
-  type CloneBasis,
+  type MissingForVoice,
   type NewVoiceDetails,
 } from "./cloneLogic";
+import { changeNewVoice, newVoiceDraft, saveNewVoice, setSample } from "./newVoiceDraft";
 import { VoiceErrorNotice } from "./VoiceErrorNotice";
 
 type StepName = "permission" | "sample" | "name" | "model";
@@ -29,32 +33,18 @@ type StepName = "permission" | "sample" | "name" | "model";
  * button (``describeVoiceError``), with the raw text under Details.
  */
 export function NewVoiceForm({
-  onCreated,
-  onCancel,
   onOpenSetup,
 }: {
-  onCreated: (voice: ClonedVoice) => void;
-  /** Shows a Cancel button; leave out when the form is a screen of its own. */
-  onCancel?: () => void;
   /** The fix for a missing runtime, add-on or ffmpeg; Voice Models when not given. */
   onOpenSetup?: () => void;
 }) {
   const { t } = useTranslation("studio");
   const { platform, openVoiceModels } = useVoice();
-  const [details, setDetails] = useState<NewVoiceDetails>({ basis: null, speakerName: "", voiceName: "", confirmed: false });
-  const [file, setFile] = useState<File | null>(null);
-  const [fileInputKey, setFileInputKey] = useState(0);
-  const [recording, setRecording] = useState<{ blob: Blob; url: string; seconds: number } | null>(null);
-  const [recordingNow, setRecordingNow] = useState(false);
-  const [sampleText, setSampleText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<VoiceErrorView | null>(null);
+  const { details, sampleText, file, recording, model: chosenModel, saving, error } = useVoiceStore(newVoiceDraft);
   // Only a blocked microphone has its own button (open the system settings); it reads the raw text.
   const [micError, setMicError] = useState<string | null>(null);
-  const captureRef = useRef<MicCapture | null>(null);
   const stepRefs = useRef<Partial<Record<StepName, HTMLElement | null>>>({});
   const [models, setModels] = useState<CloneModel[]>([]);
-  const [chosenModel, setChosenModel] = useState("");
 
   const refreshModels = async () => {
     try {
@@ -77,91 +67,53 @@ export function NewVoiceForm({
   const preselected = pickCloneModel(models);
   const modelKey = models.some((m) => m.key === chosenModel && m.installed && m.supported) ? chosenModel : (preselected?.key ?? "");
 
-  const set = (patch: Partial<NewVoiceDetails>) => setDetails((current) => ({ ...current, ...patch }));
-  const fail = (err: unknown) => {
-    setMicError(null);
-    setError(describeVoiceError(err));
-  };
-  const clearError = () => {
-    setError(null);
-    setMicError(null);
-  };
+  const set = (patch: Partial<NewVoiceDetails>) => changeNewVoice({ details: { ...details, ...patch } });
   const stepTitle = (n: number, label: string) => t("voice.clone.stepTitle", { defaultValue: "{n}. {label}", n, label });
 
-  const discardRecording = () => {
-    if (recording) URL.revokeObjectURL(recording.url);
-    setRecording(null);
-  };
-
   const chooseFile = (next: File | null) => {
-    clearError();
-    setFile(next);
-    // One sample at a time: a chosen file replaces a recording.
-    if (next) discardRecording();
+    setMicError(null);
+    setSample(next);
   };
 
-  const toggleRecording = async () => {
-    clearError();
-    if (captureRef.current) {
-      const blob = await captureRef.current.stop();
-      captureRef.current = null;
-      setRecordingNow(false);
-      discardRecording();
-      setRecording({ blob, url: URL.createObjectURL(blob), seconds: wavSeconds(blob.size) });
-      // A recording replaces a chosen file.
-      setFile(null);
-      setFileInputKey((key) => key + 1);
-      return;
-    }
-    try {
-      captureRef.current = await startMicCapture();
-      setRecordingNow(true);
-    } catch (err) {
+  const recorder = useRecorder({
+    maxSeconds: MAX_SAMPLE_S,
+    onRecording: ({ blob, seconds, end }) => {
+      // A recording cut off by leaving, too short to use, does not replace the sample that was there.
+      if (end !== "left" || sampleLengthProblem(seconds) === null) setSample(null, { blob, seconds });
+    },
+    onError: (err) => {
       const message = micErrorMessage(err, platform);
       setMicError(message);
-      setError(describeVoiceError(message));
-    }
-  };
+      changeNewVoice({ error: describeVoiceError(message) });
+    },
+  });
+  const recordingNow = useVoiceStore(recorder.store, (now) => now.phase !== "idle");
 
   const fileTypeProblem = file !== null && !isSampleFile(file.name);
   const lengthProblem = file ? null : sampleLengthProblem(recording?.seconds ?? null);
   const hasSample = (file !== null && !fileTypeProblem) || (recording !== null && lengthProblem === null);
 
-  const save = async () => {
-    const sample = file ?? recording?.blob;
-    if (!sample || !details.basis) return;
-    setBusy(true);
-    clearError();
-    try {
-      onCreated(
-        await createClonedVoice({
-          speakerName: details.speakerName.trim(),
-          basis: details.basis as CloneBasis,
-          name: details.voiceName.trim() || details.speakerName.trim(),
-          sample,
-          sampleName: file ? file.name : "recording.wav",
-          referenceText: sampleText.trim(),
-          model: modelKey,
-        }),
-      );
-    } catch (err) {
-      fail(err);
-    } finally {
-      setBusy(false);
-    }
+  const missing = missingForVoice(details, hasSample, modelKey);
+  const missingText: Record<MissingForVoice, string> = {
+    basis: t("voice.cloneForm.missingBasis", { defaultValue: "whose voice it is" }),
+    confirm: t("voice.cloneForm.missingConfirm", { defaultValue: "the tick under Permission" }),
+    sample: t("voice.cloneForm.missingSample", { defaultValue: "a sample of 3 to 30 seconds" }),
+    name: t("voice.cloneForm.missingName", { defaultValue: "the speaker's name" }),
+    model: t("voice.cloneForm.missingModel", { defaultValue: "a cloning model" }),
   };
 
   const goTo = (step: StepName) => stepRefs.current[step]?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
   // The one button of an error: what this form can do for its action; none for the others (the sentence stands alone).
   const errorAction = (() => {
+    // The model that hears the sample's words is not one of the cloning models below.
+    if (error?.code === "stt_model_missing") return openVoiceModels;
     const fix = error ? cloneErrorFix(error.action) : null;
     switch (fix) {
       case "retry":
-        return () => void save();
+        return () => void saveNewVoice(modelKey);
       case "sample":
         return () => {
           chooseFile(null);
-          setFileInputKey((key) => key + 1);
           goTo("sample");
         };
       case "permission":
@@ -211,31 +163,41 @@ export function NewVoiceForm({
             defaultValue: "Chatterbox-Turbo needs at least 5 seconds. A sample of 10 seconds or more works with every cloning model.",
           })}
         </p>
-        <input
-          key={fileInputKey}
-          type="file"
-          aria-label={t("voice.clone.sampleFile", { defaultValue: "Voice sample file" })}
+        <RecordDrop
+          recorder={recorder}
+          recordLabel={recording ? t("voice.clone.recordAgain", { defaultValue: "Record again" }) : t("voice.record", { defaultValue: "Record" })}
+          hint={
+            recording
+              ? t("voice.cloneForm.recordAgainHint", { defaultValue: "Record again, or use a file instead." })
+              : t("voice.cloneForm.recordHint", { defaultValue: "Record, or drop a file here. A recording ends by itself at 30 seconds." })
+          }
+          chooseLabel={t("voice.cloneForm.chooseFile", { defaultValue: "Choose a file" })}
           accept={SAMPLE_EXTENSIONS.join(",")}
-          onChange={(e) => chooseFile(e.target.files?.[0] ?? null)}
+          inputLabel={t("voice.clone.sampleFile", { defaultValue: "Voice sample file" })}
+          maxSeconds={MAX_SAMPLE_S}
+          onFiles={([next]) => {
+            // A drop does not throw away the recording that is being made.
+            if (!recordingNow) chooseFile(next);
+          }}
         />
-        <div className="button-row">
-          <button type="button" className={recordingNow ? "primary-button" : "secondary-button"} onClick={() => void toggleRecording()}>
-            {recordingNow
-              ? t("voice.stopRecording", { defaultValue: "Stop recording" })
-              : recording
-                ? t("voice.clone.recordAgain", { defaultValue: "Record again" })
-                : t("voice.record", { defaultValue: "Record" })}
-          </button>
-          {recording ? (
-            <>
-              <audio controls src={recording.url} aria-label={t("voice.clone.recordingPlayback", { defaultValue: "Your recording" })} />
-              <span className="muted-text">{formatClock(recording.seconds)}</span>
-            </>
-          ) : null}
-        </div>
+        {file || recording ? (
+          <div className="button-row voice-clone__chosen">
+            {recording ? (
+              <>
+                <audio controls src={recording.url} aria-label={t("voice.clone.recordingPlayback", { defaultValue: "Your recording" })} />
+                <span className="muted-text">{formatClock(recording.seconds)}</span>
+              </>
+            ) : (
+              <span className="voice-clone__file">{file?.name}</span>
+            )}
+            <button type="button" className="link-button" disabled={saving} onClick={() => chooseFile(null)}>
+              {t("voice.cloneForm.removeSample", { defaultValue: "Remove" })}
+            </button>
+          </div>
+        ) : null}
         <label className="voice-settings__field">
           <span>{t("voice.clone.sampleText", { defaultValue: "Words spoken in the sample (optional; filled in automatically)" })}</span>
-          <input className="text-input" maxLength={2000} value={sampleText} onChange={(e) => setSampleText(e.target.value)} />
+          <input className="text-input" maxLength={2000} value={sampleText} onChange={(e) => changeNewVoice({ sampleText: e.target.value })} />
         </label>
         {fileTypeProblem ? (
           <p className="voice-error" role="alert">
@@ -268,28 +230,35 @@ export function NewVoiceForm({
           title={stepTitle(4, t("voice.clone.stepModel", { defaultValue: "Model" }))}
           models={models}
           selected={modelKey}
-          onSelect={setChosenModel}
+          onSelect={(model) => changeNewVoice({ model })}
           onDownload={(key) =>
             void downloadCloneModel(key).then(refreshModels, (err: unknown) => {
-              fail(err);
+              setMicError(null);
+              changeNewVoice({ error: describeVoiceError(err) });
               return refreshModels();
             })
           }
         />
       </div>
-      <div className="button-row">
+      <div className="button-row voice-clone__save">
         <button
           type="button"
           className="primary-button"
-          disabled={!canSaveVoice(details, hasSample, modelKey) || recordingNow || busy}
-          onClick={() => void save()}
+          disabled={missing.length > 0 || recordingNow || saving}
+          onClick={() => {
+            setMicError(null);
+            void saveNewVoice(modelKey);
+          }}
         >
-          {busy ? t("voice.clone.saving", { defaultValue: "Saving the voice…" }) : t("voice.clone.save", { defaultValue: "Save voice" })}
+          {saving ? t("voice.clone.saving", { defaultValue: "Saving the voice…" }) : t("voice.clone.save", { defaultValue: "Save voice" })}
         </button>
-        {onCancel ? (
-          <button type="button" className="secondary-button" disabled={busy} onClick={onCancel}>
-            {t("voice.cancel", { defaultValue: "Cancel" })}
-          </button>
+        {missing.length > 0 ? (
+          <span className="muted-text">
+            {t("voice.cloneForm.missing", {
+              defaultValue: "Still missing: {things}.",
+              things: missing.map((what) => missingText[what]).join(", "),
+            })}
+          </span>
         ) : null}
       </div>
       {error ? <VoiceErrorNotice view={error} onAction={errorAction} /> : null}

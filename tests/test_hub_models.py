@@ -421,6 +421,13 @@ class SelectionTests(_SelectionCase):
         self.assertEqual(again["before"], first["before"])
         self.assertNotIn("mmproj-F16.gguf", again["before"])
 
+    def test_a_size_that_was_here_whole_belongs_to_what_was_there_before(self) -> None:
+        with self.hub():
+            self.put(Q4)
+            self.assertNotIn(Q4, hub_selection.plan(REPO, Q4)["before"])  # one part of two is no whole model
+            self.put(Q4.replace("00001-of", "00002-of"))
+            self.assertIn(Q4, hub_selection.plan(REPO, Q4)["before"])
+
     def test_a_wrong_name_or_an_unreadable_file_list_downloads_nothing(self) -> None:
         with self.hub():
             with self.assertRaises(hub_selection.SelectionError):

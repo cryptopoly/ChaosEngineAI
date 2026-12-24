@@ -66,8 +66,41 @@ describe("Export's count and its style line (review m9, m10)", () => {
     expect(style).toEqual({ id: "style", state: "picked", uploaded: 1 });
     const lines = checkList(g.readiness, flowLines(own, timeline, g), []);
     const html = renderToStaticMarkup(<ExportCheck project={own} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
-    expect(html).toContain("The pictures made here use the picked style picture; 1 picture of your own keeps its own look.");
-    expect(html).not.toContain("Every picture uses the picked style picture.");
+    expect(html).toContain("The pictures made here follow the picked style; 1 picture of your own keeps its own look.");
+    expect(html).not.toContain("Every picture follows the picked style.");
+  });
+});
+
+describe("a film of own files (SF-18), and letters no font has (SF-02)", () => {
+  const own = (id: string, over: Record<string, unknown> = {}) =>
+    shot(id, { startFrom: "upload", referenceImages: [], takes: [{ id: "t", still: null, clip: "c.mp4", origin: "upload" }], activeTake: "t", ...over });
+  const files = (shots: unknown[]) => ({ ...project, references: { characters: [], places: [], styles: [] }, shots }) as unknown as StoryboardProject;
+  const g = guide({ stages: [stage("style", "todo"), stage("timeline", "no-music")] });
+
+  it("asks nothing about style while no shot is made by a model", () => {
+    expect(flowLines(files([own("a"), own("b"), own("c")]), timeline, g).map((line) => line.id)).not.toContain("style");
+    // One shot to be made has a look to hold.
+    expect(flowLines(files([own("a"), own("b"), shot("c", { startFrom: "generate", takes: [], activeTake: null })]), timeline, g).map((line) => line.id)).toContain("style");
+  });
+
+  it("names the letters and the texts they are in, in place of the backend's English sentence", () => {
+    const missing = guide({ readiness: { worthFixing: [
+      { ...item("font-letters", null), data: { letters: "漢 字", parts: "title,captions" } },
+      { ...item("font-order", null), data: { parts: "end" } },
+    ] } });
+    const film = files([own("a"), own("b"), own("c")]);
+    const lines = checkList(missing.readiness, flowLines(film, timeline, missing), []);
+    expect(ids(lines).filter((id) => id.startsWith("warn"))).toEqual(["warn:fontLetters", "warn:fontOrder"]);
+    const html = renderToStaticMarkup(<ExportCheck project={film} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
+    expect(html).toContain("No font on this computer has these letters of the title card and the captions: 漢 字.");
+    expect(html).toContain("cannot set the script of the end card");
+    expect(html).not.toContain("sentence");
+  });
+
+  it("calls the Editor by its name on a fix that leads there", () => {
+    const html = renderToStaticMarkup(<ExportCheck project={project} lines={[{ level: "warn", source: "guide", code: "missing-clips", message: "x", shotIds: [], fix: { kind: "clips", tab: "editor", shotId: null } }]}
+      fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
+    expect(html).toContain("Go to Editor");
   });
 });
 
@@ -374,7 +407,7 @@ describe("clips made without their shot picture (B1525 fix D)", () => {
     expect(html).toContain("Shots 1, 3 have clips made from words alone, with no shot picture, so the cast and style pictures were not used there");
     expect(html).toMatch(/data-code="noPicture"[^]*?Go to Pictures/);
     expect(html).not.toContain("the look holds in every shot");
-    expect(html).not.toContain("Every picture uses the picked style picture.");
+    expect(html).not.toContain("Every picture follows the picked style.");
     // Owl has no picture: that line still says so.
     expect(html).toContain("Owl: no picture picked");
   });

@@ -65,7 +65,7 @@ function story(p: StoryboardProject): UseStoryboardResult {
 
 function step(p: StoryboardProject, hold: string | null = null, songList = false) {
   const props = {
-    story: story(p), project: p, timeline: {} as FlowStepProps["timeline"], guide: null,
+    story: story(p), project: p, timeline: { total: 4, shots: [] } as unknown as FlowStepProps["timeline"], guide: null,
     deps: { imageGallery: [], videoGallery: [], imageModels: [], videoModels: [], chat: {} },
     render: {} as FlowStepProps["render"], onTab: noop, onOpenShot: noop,
     focus: { shotId: null, onFocused: noop, editRequest: null, onEditRequestHandled: noop },
@@ -182,9 +182,10 @@ describe("Shots step screen", () => {
   });
 
   it("a film cut to a song keeps its Song section and no length target", () => {
-    const html = step(project({ song: { path: "media/song.wav" } as StoryboardProject["song"], shots: [shot("a", { stillPrompt: "x", seconds: 4 })] }));
+    const html = step(project({ song: { path: "media/song.wav" } as StoryboardProject["song"], shots: [shot("a", { stillPrompt: "x", seconds: 4.4 })] }));
     expect(html).toContain("data-song-panel");
     expect(html).not.toContain("Spread");
+    // The length of the film, not of its clips, which overlap the cuts (SF-21).
     expect(html).toContain("1 shot, 4 s");
   });
 

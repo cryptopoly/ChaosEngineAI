@@ -600,6 +600,11 @@ def diarize(request: dict[str, Any]) -> dict[str, Any]:
     return {"turns": turns}
 
 
+def length(request: dict[str, Any]) -> dict[str, Any]:
+    """How long an audio file is, in seconds. Loads no model."""
+    return {"durationS": round(len(decode_audio(str(request["path"]))) / STT_SAMPLE_RATE, 2)}
+
+
 def encode(request: dict[str, Any]) -> dict[str, Any]:
     """Re-encode an audio file (``mp3`` only for now) next to ``out``."""
     import av  # type: ignore[import-untyped]
@@ -693,6 +698,7 @@ _COMMANDS = {
     "synthesize": synthesize,
     "vad": vad,
     "diarize": diarize,
+    "length": length,
     "encode": encode,
     "watermark": watermark,
     "detectWatermark": detect_watermark,

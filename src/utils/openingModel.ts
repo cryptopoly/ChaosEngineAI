@@ -5,11 +5,28 @@
  */
 import type { AdviceJob, EngineMissing, ModelAdvicePick } from "../types";
 
+interface RowFit {
+  status: string;
+  needGb?: number | null;
+  usableGb?: number | null;
+  overTotal?: boolean;
+}
+
 interface Row {
   id: string;
   advice?: ModelAdvicePick[];
-  fit?: { status: string; needGb?: number | null; overTotal?: boolean } | null;
+  fit?: RowFit | null;
   engineMissing?: EngineMissing | null;
+}
+
+/** It takes nearly all the memory a model can use here, and not more: it can run, with little to spare (FS-13). */
+export function onlyJustFits(fit: RowFit | null | undefined): boolean {
+  return Boolean(fit && fit.status !== "fits" && !fit.overTotal && fit.needGb && fit.usableGb && fit.needGb <= fit.usableGb);
+}
+
+/** The app knows that this row cannot be used on this computer: its download is not offered (FS-15). */
+export function cannotRunHere(row: Pick<Row, "fit" | "engineMissing">): boolean {
+  return Boolean(row.engineMissing && !row.engineMissing.installable) || (row.fit?.status === "wont-fit" && !onlyJustFits(row.fit));
 }
 
 /**

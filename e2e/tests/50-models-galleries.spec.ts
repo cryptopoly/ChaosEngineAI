@@ -127,7 +127,7 @@ test.describe("Models pages and libraries at 1400 x 920", () => {
     await menu.locator("summary").click();
     await menu.getByRole("menuitem", { name: "Delete model" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Delete", exact: true }).click();
-    expect((await asked).postDataJSON().modelId).toBe(id);
+    expect((await asked).postDataJSON()).toMatchObject({ modelId: id, downloadOnly: false });
   });
 
   test("Music Models: platform chips name only the lane this computer has (B1382)", async ({ page }) => {

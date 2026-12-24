@@ -78,6 +78,7 @@ export function FinishPanel({ story, project, timeline, render, dataDirectory }:
         </label>
         <button
           type="button"
+          data-starts-work=""
           className="primary-button"
           disabled={story.busy || running || empty || hold !== null}
           title={hold ?? undefined}

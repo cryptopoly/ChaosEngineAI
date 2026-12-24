@@ -7,7 +7,6 @@
     "generate": "Generate image",
     "generating": "Generating image…",
     "modelLabel": "Model",
-    "noModelsOption": "No models installed — download one from Images > Models",
     "qualityPreset": "Quality preset",
     "previewLabel": "Preview",
     "diffusionCache": "Diffusion cache",
@@ -148,14 +147,13 @@
       "downloaded": "Downloaded"
     },
     "noModelsCallout": {
-      "message": "You don't have any image models downloaded yet. Head to Images > Models to browse and install one, then come back here to generate.",
       "openDiscover": "Open Image Models"
     },
     "download": {
       "failedMessage": "{name} did not finish downloading correctly. ChaosEngineAI only found a partial local snapshot, so it cannot load the real image pipeline yet.",
       "pausedMessage": "{name} is partially downloaded. Resume when you're ready and ChaosEngineAI will continue from the files already on disk.",
       "completeMessage": "{name} finished downloading. The installed-model scan will refresh automatically.",
-      "notInstalledMessage": "{name} is not installed locally. Download it from the Models page to enable local generation.",
+      "notInstalledMessage": "{name} is not installed yet.",
       "huggingFace": "Hugging Face",
       "settings": "Settings",
       "technicalDetails": "Technical details",
@@ -354,10 +352,8 @@
       "incomplete": "incomplete"
     },
     "noModelsCallout": {
-      "message": "No video models installed yet. Open Video > Models to download one.",
       "openDiscover": "Open Video Models",
-      "loading": "Loading the video models…",
-      "noCatalog": "The video models could not be listed. Check that the backend is running."
+      "loading": "Loading the video models…"
     },
     "stats": {
       "clipDuration": "{value}s clip"
@@ -457,7 +453,7 @@
       "applyTitle": "Apply {label}",
       "useSafer": "Use safer settings ({label})",
       "browseSmaller": "Browse smaller models",
-      "reasonDangerOver": "The model needs ~{model} GB resident at the standard placement, but {platform} with {total} GB total only has ~{working} GB safely available. The runtime will fall back to sequential CPU offload automatically -- generation will succeed but each step will be a few times slower because submodules swap between CPU and {offloadDevice} memory each pass. For full-speed generation, pick a smaller model (LTX-Video is ~2 GB resident) or a machine with more memory.",
+      "reasonDangerOver": "The model needs ~{model} GB resident at the standard placement, but {platform} with {total} GB total only has ~{working} GB safely available. The app then moves parts of the model between CPU and {offloadDevice} memory at each step, which is several times slower and can still run out of memory. Pick a smaller model or a machine with more memory.",
       "reasonDangerNear": "The model needs ~{model} GB resident and this run peaks around ~{peak} GB. On {platform} with {total} GB total, that's above the high-risk threshold (~{highRisk} GB) and close to the estimated working set (~{working} GB). The runtime may engage CPU offload to make it fit -- lower the settings or pick a smaller model if you want full-speed generation.",
       "reasonCaution": "The model needs ~{model} GB resident. On {platform} with {total} GB total, that's above the conservative comfort target (~{comfort} GB) but below the estimated working set (~{working} GB). Generation should fit; lower the settings if it becomes unstable."
     },
@@ -582,7 +578,7 @@
   },
   "imageGallery": {
     "subtitle": {
-      "count": "{filtered} of {total, plural, one {# saved output} other {# saved outputs}}",
+      "count": "{filtered, number} of {total, plural, one {# saved output} other {# saved outputs}}",
       "empty": "Saved generations, filters, and quick reuse actions"
     },
     "actions": {
@@ -662,6 +658,65 @@
       "searchPlaceholder": "Prompt, model, runtime",
       "sortNewest": "Newest first",
       "sortOldest": "Oldest first"
+    }
+  },
+  "picturePages": {
+    "deleteImage": "Delete this image and its file? This cannot be undone.",
+    "deleteClip": "Delete this clip and its file? This cannot be undone.",
+    "run": {
+      "waiting": "Waiting for its turn",
+      "own": "Started before this page was opened. When it is done, the result is saved to the Gallery.",
+      "notOwn": "A film or an agent started this one: stop it there."
+    },
+    "first": {
+      "noImageModel": "No image model yet",
+      "noVideoModel": "No video model yet",
+      "imageModel": "Your first image model: {name}",
+      "videoModel": "Your first video model: {name}",
+      "recommended": "Recommended for this computer.",
+      "tight": "It runs here with little memory to spare: close large apps first.",
+      "engineLater": "It also needs the GPU runtime: this page offers to install that next.",
+      "others": "Other models",
+      "emptyResult": "Your pictures show here once an image model is installed.",
+      "downloading": "{name} is downloading. You can write your prompt meanwhile."
+    },
+    "onlyJust": "{model} runs here with little memory to spare: it needs about {size} of the {usable} a model can use on this computer. Close large apps first.",
+    "onlyJustTitle": "Only just enough memory",
+    "onlyJustRun": "This run needs about {peak} GB of the {free} GB a model can use here, so there is little to spare. Close large apps first. If it still fails, use a smaller size or a smaller model.",
+    "unread": {
+      "image": "The list of image models could not be read.",
+      "video": "The list of video models could not be read.",
+      "retry": "Try again"
+    },
+    "onlyJustBlocked": "Only just enough memory: tick \"Run anyway\" to go ahead.",
+    "busy": {
+      "imageModel": "the image model",
+      "videoModel": "the video model",
+      "loading": "Loading {name} into memory…",
+      "unloading": "Unloading {name} from memory…",
+      "image": "Generating the image…",
+      "clip": "Generating a clip of {frames} frames with {name}…",
+      "gpuStart": "Starting the GPU bundle install…",
+      "gpuPrepare": "Preparing the GPU bundle install…",
+      "gpuPackage": "Installing the GPU bundle: {name} ({index}/{total}, {percent}%)",
+      "gpuVerify": "Checking that CUDA works…",
+      "gpuDone": "GPU bundle installed.",
+      "gpuWorking": "Working…",
+      "gpuUnread": "The install goes on. Its progress could not be read just now.",
+      "gpuRestart": "Restart the backend to activate GPU acceleration.",
+      "mp4": "Installing the mp4 encoder (imageio, imageio-ffmpeg)…",
+      "packages": "Installing video runtime packages ({packages})…"
+    },
+    "tracked": "Latest / Tracked",
+    "pictureFiles": "Images",
+    "galleryFolder": "The Gallery shows the folder set here, not earlier ones.",
+    "promptLength": {
+      "count": "{length, number} of {limit, number} characters.",
+      "over": "The prompt is too long: shorten it to generate."
+    },
+    "gated": {
+      "refused": "{name} is gated on Hugging Face. Your account or token is not approved for it yet. Open Hugging Face, request or accept access, add a read-enabled HF token in Settings, then retry.",
+      "thisModel": "This model"
     }
   },
   "voice": {
@@ -1052,6 +1107,17 @@
       "modelsNeed": "These voices need an Apple Silicon Mac or an NVIDIA GPU.",
       "needsMacOrNvidia": "Needs an Apple Silicon Mac or an NVIDIA GPU."
     },
+    "speakRun": {
+      "kept": "{done} of {total} parts are finished and kept. Continue goes on with the same voice and settings.",
+      "oldText": "A finished part reads differently now, so Continue speaks the text as it was when you started.",
+      "continue": "Continue from part {n}",
+      "saveDone": "Save what is done",
+      "discard": "Discard",
+      "ready": "Audio ready",
+      "useSeed": "Use this seed",
+      "replaced": "The text you had here was replaced.",
+      "bringBack": "Bring it back"
+    },
     "studio": {
       "title": "Voice Studio",
       "openModels": "Open Voice Models",
@@ -1070,6 +1136,18 @@
       "title": "Queue",
       "open": "Open",
       "remove": "Remove"
+    },
+    "recorder": {
+      "waiting": "Waiting for the microphone…",
+      "emptyFile": "{name} is empty.",
+      "endedByLeaving": "The recording ended when this page was left.",
+      "endedByLimit": "The recording ended at its limit of 15 minutes.",
+      "tryAgain": "Try again",
+      "notInLibrary": "This transcript is not in the Library yet.",
+      "clearFinished": "Clear finished from this list",
+      "changesNotSaved": "Your changes are not in the Library yet. They stay here and are tried again.",
+      "transcriptDeleted": "This transcript was deleted from the Library, so your changes cannot be saved. Copy or export it here if you still need it.",
+      "discard": "Discard"
     },
     "editor": {
       "heading": "Transcript",
@@ -1193,6 +1271,18 @@
       "stepName": "Name",
       "stepModel": "Model"
     },
+    "cloneForm": {
+      "recordHint": "Record, or drop a file here. A recording ends by itself at 30 seconds.",
+      "recordAgainHint": "Record again, or use a file instead.",
+      "chooseFile": "Choose a file",
+      "removeSample": "Remove",
+      "missing": "Still missing: {things}.",
+      "missingBasis": "whose voice it is",
+      "missingConfirm": "the tick under Permission",
+      "missingSample": "a sample of 3 to 30 seconds",
+      "missingName": "the speaker's name",
+      "missingModel": "a cloning model"
+    },
     "cost": {
       "kokoroChip": "fast, under 1 GB",
       "chip": "{peak} GB, {seconds} s per 10 s",
@@ -1285,10 +1375,15 @@
       "no_backup_voice": "The chosen voice could not speak and no backup voice is set.",
       "download_blocked": "The download was refused; the model may need a Hugging Face sign-in.",
       "download_failed": "The download did not finish.",
+      "nothing_to_speak": "There is nothing to speak in this text.",
+      "stt_model_missing": "Type the words of the sample, or download a speech-to-text model that writes them down.",
+      "disk_full": "The disk is full, so this could not be saved.",
+      "library_unwritable": "The folder of the Voice Library could not be written, so this was not saved.",
       "worker_busy": "Another voice job is running.",
       "worker_timeout": "The voice worker took too long to answer.",
       "worker_stopped": "The voice worker stopped unexpectedly.",
-      "unknown": "Voice failed for a reason the app does not recognise."
+      "unknown": "Voice failed for a reason the app does not recognise.",
+      "offline": "The backend is not answering. Try again when the app has reconnected."
     },
     "setup": {
       "chooseParts": "Choose parts",
@@ -1337,6 +1432,16 @@
         "unavailable": "Not on this machine: {why}",
         "missingInChat": "Missing: {what}. Happens in Chat",
         "missing": "Missing: {what}"
+      },
+      "update": {
+        "name": "Voice runtime",
+        "ready": "An update is ready. It downloads only what changed, at most about {gb} GB.",
+        "button": "Update"
+      },
+      "failed": {
+        "offline": "No connection to the download server. Check the network and try again.",
+        "diskFull": "The disk is full. Free some space and try again.",
+        "noVersion": "A package that this needs has no version for this computer."
       },
       "presetBasic": "Basic: quick voices, about {gb} GB",
       "presetFullPartial": "Full for this GPU: the GPU parts, about {gb} GB; the natural voice model is offered once the list of models loads",
@@ -1837,7 +1942,7 @@
       "waiting": "{n, plural, one {# more run waiting} other {# more runs waiting}}",
       "failedVariations": "{n, plural, one {# variation did not render. The shot's Variations panel says why.} other {# variations did not render. The Variations panel of each shot says why.}}"
     },
-    "conflictNotice": "Changed elsewhere; showing the latest",
+    "conflictNotice": "Your last change was not made: this changed elsewhere first. You now see the latest.",
     "defaults": {
       "automatic": "Automatic (an installed model)",
       "automaticName": "Automatic",
@@ -2306,6 +2411,10 @@
           "skipped": "Not lip-synced",
           "unassigned": "No vocal"
         },
+        "failed": {
+          "state": "Did not render",
+          "count": "{n} did not render"
+        },
         "reason": {
           "otherSpeed": "Plays at another speed; lip sync needs real time.",
           "locked": "The shot is locked.",
@@ -2372,6 +2481,12 @@
       "actionImageModels": "Open Image Models",
       "engineMissing": "The engine this shot's model runs on is not installed.",
       "modelTooLarge": "The downloaded model is probably too large for this computer, so Automatic leaves it out. Choose it under Models on Overview to use it anyway, or get a smaller one."
+    },
+    "failureHelp": {
+      "draft": "Make it at draft size",
+      "disk": "See what takes up space",
+      "olderPicture": "The new picture was not made; the one in the film stays.",
+      "olderClip": "The new clip was not made; the one in the film stays."
     },
     "quality": {
       "tag": "Draft {size}",
@@ -3034,12 +3149,27 @@
     "videoStudio": "Open Video Studio",
     "tooLarge": "{name} is downloaded, but it is probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here. Automatic leaves it out. You can still choose it for the film, under Models on Overview.",
     "alsoTooLarge": "{engine} It is also probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here, so Automatic would not take it.",
+    "tight": {
+      "alone": "{name} is downloaded, but it only just fits: it takes about {need} GB of the {usable} GB a model can use on this computer, which leaves too little for the rest of the work. Automatic leaves it out. You can still choose it for the film, under Models on Overview.",
+      "also": "{engine} It would also only just fit: it takes about {need} GB of the {usable} GB a model can use on this computer, which leaves too little for the rest of the work, so Automatic would not take it."
+    },
     "overTotal": "{name} is downloaded, but it cannot run on this computer: it takes about {need} GB, more than all of its memory. Choose a smaller model.",
     "notOffered": "This film uses {name}, which is no longer offered on this computer. Choose another model for the film, under Models on Overview.",
     "notInstalled": "This film uses {name}, which is not installed. Install it, or choose another model for the film, under Models on Overview.",
     "notOfferedShort": "No longer offered",
     "noPictures": "No picture model is installed. Get one under Images > Models.",
     "noClips": "No clip model is installed. Get one under Video > Models."
+  },
+  "lipSyncModel": {
+    "cannot": "{n, plural, one {# shot has} other {# shots have}} a vocal to lip-sync, and {model} cannot do that.",
+    "none": "{n, plural, one {# shot has} other {# shots have}} a vocal to lip-sync, and no clip model that can do that is ready.",
+    "nobody": "None that can runs on this computer. Without their vocals, these shots are made as ordinary clips.",
+    "use": "{model} can. It then makes every clip of this film.",
+    "get": "{model} can, after a download of {size}. It then makes every clip of this film.",
+    "getPlain": "{model} can, once it is downloaded. It then makes every clip of this film.",
+    "without": "Film without lip sync",
+    "withoutHint": "Takes the vocals off these shots, so they are made as ordinary clips. Undo brings them back.",
+    "row": "The film's clip model cannot lip-sync this shot's vocal."
   },
   "emptyPick": {
     "pictures": "No picture model here fits this computer well.",
@@ -3053,7 +3183,7 @@
     "video": "A video",
     "step": "step {step} of {total}",
     "elapsed": "{minutes} min {seconds} s elapsed",
-    "hint": "Started from another screen, such as a film's batch. Wait for it to finish before starting another."
+    "hint": "Started before this page was opened, or from another screen, such as a film's batch. Wait for it to finish before starting another."
   },
   "videoUpscale": {
     "statusFailed": "Could not read the upscaler status: {error}",
@@ -3131,7 +3261,7 @@
       "beforeAlt": "First frame of the original video",
       "afterAlt": "First frame of the upscaled video",
       "loading": "Loading the first frame…",
-      "playMissing": "The app can no longer play this video itself (it was restarted since). Use Open the result or Show in folder.",
+      "playMissing": "The app cannot play this video itself: it was moved or deleted, or its folder is no longer the one in use. Try Open the result or Show in folder.",
       "playFailed": "Could not load the video: {error}"
     },
     "deinterlaceUnavailable": "Deinterlacing is not available: the video tools on this computer cannot do it.",
@@ -3174,6 +3304,30 @@
       "phaseCheck": "Checking that it runs on the graphics card…",
       "sizeTooBig": "The quality upscaler makes at most {width} × {height}; 4K is not offered. Choose a smaller size or the fast upscaler.",
       "sizeNeedsMore": "{width} × {height} needs a graphics card with {need} GB for the quality upscaler."
+    },
+    "rows": {
+      "fast": {
+        "label": "Fast",
+        "speed": "Tens of frames a second on a recent NVIDIA card.",
+        "notes": "Good against blocks and noise. It smooths fine texture, and very noisy tape can shimmer."
+      },
+      "strong": {
+        "label": "Fast, stronger clean-up",
+        "speed": "A few frames a second on a recent NVIDIA card.",
+        "notes": "The strongest clean-up of heavily compressed video. It can look waxy, and fine texture can flicker."
+      },
+      "mac": {
+        "label": "Best quality (slow, Mac)",
+        "speed": "Slow: several seconds a frame, more at 4K, so an hour of tape takes days. Try a short part first.",
+        "notes": "Rebuilds believable faces and texture where the fast ones only smooth. It invents detail, so a face or a caption can come out wrong, and fine texture can flicker."
+      }
+    },
+    "again": {
+      "cancelledStart": "Cancelled. Nothing was finished yet, so Resume starts from the beginning.",
+      "interruptedStart": "Stopped when the app closed. Nothing was finished yet, so Resume starts from the beginning.",
+      "readAgain": "Read it again",
+      "notFound": "{name} was not found. Check the path.",
+      "notAVideo": "{name} could not be read as a video."
     },
     "result": {
       "label": "Latest upscale",
@@ -3549,6 +3703,42 @@
       "noneClips": "No shot here can make more clips yet. A shot needs a picture first, and locked shots and uploads are left out."
     }
   },
+  "filmSteps": {
+    "bar": {
+      "inFilm": "{n} of {total} in the film"
+    },
+    "check": {
+      "titleCard": "the title card",
+      "endCard": "the end card",
+      "captions": "the captions",
+      "fontLetters": "No font on this computer has these letters of {where}: {letters}. They come out as empty boxes in the film.",
+      "fontOrder": "The video tools in use cannot set the script of {where}: its letters may come out unjoined or in the wrong order. Video tools from Settings > Accelerators set it right.",
+      "stylePicked": "Every picture follows the picked style.",
+      "stylePickedUploads": "The pictures made here follow the picked style; {n, plural, one {# picture of your own keeps its own look.} other {# pictures of your own keep their own look.}}"
+    },
+    "captions": {
+      "noRuntime": "Captions from the voice need the voice runtime, which is not installed. Install it under Voice > Models, then press Make from voice again."
+    },
+    "editor": {
+      "broken": "Could not be read and left out: {names}"
+    },
+    "export": {
+      "ownFilesShape": "{shape} · {width} × {height} px. The shape of this film is set here."
+    },
+    "limit": {
+      "count": "{n, number} of {max, number} characters",
+      "cut": "The pasted text was too long: {n, plural, one {the last character was} other {the last {n, number} characters were}} left out. {max, number} fit here."
+    },
+    "style": {
+      "lead": "The look comes first: the picked style picture makes the shots look like one film. The characters' pictures are made from it, and the shots too until a character has a picture. From then on that picture carries the look, and the shots get the style in words.",
+      "picked": "Picked. {reach} Edit the words and make more at any time; changing the pick marks made pictures out of date.",
+      "inUse": "In the film. {reach} Pick a made picture to use that one instead.",
+      "reachPicture": "Characters and shots use it as a reference, where the pictures model takes one; once a character has a picture, the shots get the style in words.",
+      "reachCast": "Characters use it as a reference. The shots get the style in words, since a character has a picture that carries the look.",
+      "reachWords": "Characters use it as a reference; the shots get the style in words, as chosen below.",
+      "reachOff": "Characters use it as a reference; the shots leave the style out, as chosen below."
+    }
+  },
   "flow": {
     "step": {
       "style": "Style",
@@ -3655,7 +3845,6 @@
       "empty": "No style pictures yet. Write the style in words, then make {count}.",
       "full": "This one keeps up to 40 pictures. Clear the others first.",
       "howMany": "How many",
-      "lead": "The look comes first. Every picture in the film uses the picked style picture as a reference, so the shots look like one film.",
       "madeNone": "{made} made. Click one to pick it.",
       "madePicked": "{made} made. Picked: picture {n}",
       "make": "Make {count} pictures",
@@ -3666,7 +3855,6 @@
       "ownTitle": "Add a style picture of your own",
       "pickTitle": "Pick this one",
       "picked": "Picked",
-      "pickedNote": "Picked. Every character picture and every shot picture uses this one as a reference. Edit the words and make more at any time; changing the pick marks made pictures out of date.",
       "pictureN": "Picture {n}",
       "pictures": "Style pictures",
       "skip": "Go on without a style picture",
@@ -3685,7 +3873,6 @@
       "inUse": "In the film",
       "openLarge": "Open {name} large",
       "dropHint": "Drop or paste a picture here to add it as your own.",
-      "inUseNote": "In the film: every character picture and every shot picture uses this one as a reference. Pick a made picture to use that one instead.",
       "noWriterLoaded": "No chat model is loaded. Load one under Writer on Overview, or in Chat, and the writer can write."
     },
     "shots": {
@@ -3994,7 +4181,6 @@
         "fullTimeEstimated": "Full size takes about {time} (estimated).",
         "lengthOk": "The film runs {length}, as asked.",
         "lengthOff": "The film runs {length}; {target} was asked.",
-        "stylePicked": "Every picture uses the picked style picture.",
         "styleSkipped": "No style picture, as chosen.",
         "styleMissing": "No style picture is picked, so the shots may not look like one film.",
         "unnamed": "Unnamed character",
@@ -4009,7 +4195,6 @@
         "noMusic": "No music, as chosen.",
         "noMusicYet": "No music yet.",
         "lengthPart": "The film runs {length} of the {planned} planned; {target} was asked. {n, plural, one {# shot has no clip yet and is left out.} other {# shots have no clip yet and are left out.}}",
-        "stylePickedUploads": "The pictures made here use the picked style picture; {n, plural, one {# picture of your own keeps its own look.} other {# pictures of your own keep their own look.}}",
         "uncast": "{names} {count, plural, one {is named in {n, plural, one {# shot} other {# shots}} and is not in the cast} other {are named in {n, plural, one {# shot} other {# shots}} and are not in the cast}}, so a face can change from shot to shot.",
         "castInNoShot": "{name} is in none of the shots.",
         "noPicture": "{n, plural, one {Shot {shots} has a clip made from words alone, with no shot picture,} other {Shots {shots} have clips made from words alone, with no shot picture,}} so the cast and style pictures were not used there: faces and places can change. Make their pictures, then their clips again.",
@@ -4050,7 +4235,6 @@
         "label": "Shot {n}: {title}",
         "seconds": "{n} s",
         "edit": "More settings",
-        "retry": "Try again",
         "words": "Edit the words",
         "allTakes": "All pictures and clips ({n})",
         "unsure": "This picture may not match the shot's words or the picture model: they may have changed after it was made.",
@@ -4169,6 +4353,10 @@
     "rest": {
       "finished": "Everything before Export is done. Check the film and export it.",
       "pauseShort": "Paused: a step could not be done.",
+      "pauseWhy": {
+        "length": "Paused: the shots add up to {seconds} s, but the film is to be {target} s. Change the shots’ lengths on Shots, or the film’s length on Overview.",
+        "solved": "Paused: what stopped it is done now. Carry on with the rest."
+      },
       "doing": "Doing the rest · {step}",
       "doingPlain": "Doing the rest",
       "stop": "Stop",
@@ -4512,6 +4700,10 @@
     "checkAgain": "Check again",
     "both": "{pictures} and {clips} run on the {engine} engine, which is not installed yet.",
     "bothNoBuild": "{pictures} and {clips} run on {engine}, which the app cannot install on this computer. {reason}"
+  },
+  "needsNvidia": {
+    "text": "This model runs only on an NVIDIA graphics card, and none was found in this computer. Choose another model.",
+    "status": "Needs an NVIDIA graphics card"
   },
   "runErrors": {
     "imageModelFirst": "Choose an image model first.",

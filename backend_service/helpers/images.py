@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from backend_service.catalog import IMAGE_MODEL_FAMILIES, LATEST_IMAGE_TRACKED_SEEDS
+from backend_service.catalog.image_models import current_image_id
 from backend_service.catalog.image_upscale_models import upscale_variants
 from backend_service.helpers.fit import annotate_fit
 from backend_service.helpers.formatting import _bytes_to_gb
@@ -299,8 +300,8 @@ def _image_model_payloads(
             }
         )
     families = filter_mlx_only_families(families, on_apple_silicon=is_apple_silicon())
-    # A row whose plain time is a Mac figure carries its NVIDIA time too: show the one for this machine, if any. Done
-    # before the fit pass, which reads ``estimatedGenerationSeconds``.
+    # A row whose plain time is a Mac figure carries its NVIDIA time too: take the one for this machine, if any. Done
+    # before the fit pass, which ranks the builds of a family by it, wherever it was taken.
     from backend_service.helpers.hardware_class import host_hardware_class
     from backend_service.helpers.time_estimate import catalog_seconds_for_host
 
@@ -320,10 +321,16 @@ def _image_model_payloads(
 
     annotate_advice(families, "image", hardware.kind if hardware else None)
     # Studio "Recommended for this machine" panel: ``recommendedSettings`` per variant.
-    return annotate_recommendations(families, "image", hardware)
+    families = annotate_recommendations(families, "image", hardware)
+    # What is shown is only a time taken on this kind of computer (IMG-07).
+    for family in families:
+        for variant in family.get("variants") or []:
+            variant["estimatedGenerationSeconds"] = catalog_seconds_for_host(variant, hardware_kind, "image")
+    return families
 
 
 def _find_image_variant(model_id: str) -> dict[str, Any] | None:
+    model_id = current_image_id(model_id)
     # Search curated families first
     for family in IMAGE_MODEL_FAMILIES:
         for variant in family["variants"]:

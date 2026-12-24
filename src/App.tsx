@@ -12,6 +12,7 @@ import {
 import { FirstLaunchLocaleBanner } from "./components/FirstLaunchLocaleBanner";
 import { emptyLaunchPreferences } from "./defaults";
 import { TermsGate } from "./features/terms/TermsOfUse";
+import { termsNeedAcceptance } from "./features/terms/termsLogic";
 import { changeLocale, normaliseLocale, SUPPORTED_LOCALES, type SupportedLocale } from "./i18n";
 import { performDeleteModel, performUnloadModel } from "./features/app/modelActions";
 import { threadPatchFromOption, threadPatchFromVariant } from "./features/app/variantPayloads";
@@ -24,6 +25,9 @@ import { loadTabsWhenIdle, loadTabView, tabViewFor } from "./app/tabViews";
 import { deriveModelSelections } from "./app/modelSelections";
 import { WorkspaceHeader } from "./app/WorkspaceHeader";
 import { StatusBanners } from "./app/StatusBanners";
+import { UpdateNotice } from "./app/UpdateNotice";
+import { useCloseQuestion } from "./app/useCloseQuestion";
+import { useTypedText } from "./hooks/useTypedText";
 import { EngineStoppedBanner } from "./features/chat/EngineStoppedBanner";
 import { useOpenDraft } from "./features/chat/draftText";
 import { requestSettingsSection } from "./features/settings/settingsSection";
@@ -874,6 +878,8 @@ export default function App() {
   };
 
   const terms = useTermsAcceptance(setWorkspace);
+  useCloseQuestion(!loading && termsNeedAcceptance(workspace.settings));
+  useTypedText(activeTab);
 
   return (
     <div
@@ -926,6 +932,7 @@ export default function App() {
       <main className="workspace">
         <WorkspaceHeader activeTab={activeTab} onOpenTab={setActiveTab} />
 
+        <UpdateNotice />
         <StatusBanners
           gpuStatus={gpuStatus}
           cudaTorchResult={cudaTorchResult}

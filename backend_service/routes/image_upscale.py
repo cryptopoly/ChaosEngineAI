@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from backend_service.catalog.image_upscale_models import UPSCALE_REPO, upscale_variant
 from backend_service.i18n import localized_detail
+from backend_service.models import RunId
 from backend_service.progress import GenerationCancelled
 
 router = APIRouter()
@@ -37,6 +38,7 @@ class ImageUpscaleRequest(BaseModel):
     artifactId: str | None = Field(default=None, max_length=128)
     path: str | None = Field(default=None, max_length=4096)
     scale: Literal[2, 4] = 2
+    runId: RunId | None = None
 
     @model_validator(mode="after")
     def _one_source(self) -> "ImageUpscaleRequest":
@@ -81,7 +83,7 @@ def upscale_image(request: Request, body: ImageUpscaleRequest) -> dict[str, Any]
     from backend_service.helpers.job_queue import HEAVY_JOBS  # noqa: PLC0415
 
     try:
-        with HEAVY_JOBS.slot("image", "ui", _variant()["id"]):
+        with HEAVY_JOBS.slot("image", "ui", _variant()["id"], run_id=body.runId):
             return _upscale_locked(request, body)
     except GenerationCancelled:
         request.app.state.chaosengine.add_log("images", "info", "Image upscale cancelled by user.")
@@ -124,10 +126,11 @@ def memory_refusal(width: int, height: int, scale: int, available_gb: float, dev
 
 
 def _upscale_locked(request: Request, body: ImageUpscaleRequest) -> dict[str, Any]:
-    from backend_service.app import _save_image_artifact  # noqa: PLC0415
     from backend_service.helpers.image_validation import _image_repo_runtime_ready  # noqa: PLC0415
     from backend_service.helpers.memory_gate import snapshot_memory_signals  # noqa: PLC0415
+    from backend_service.helpers.run_failure import memory_failure  # noqa: PLC0415
     from backend_service.image_runtime import _release_gpu_speech  # noqa: PLC0415
+    from backend_service.media_artifacts import PictureNotSaved, _save_image_artifact  # noqa: PLC0415
     from backend_service.music_runtime import free_idle_worker  # noqa: PLC0415
     from backend_service.routes.images import _unload_idle_video_runtime_for_image  # noqa: PLC0415
     from backend_service.sdcpp_upscale_runtime import UpscaleRefused, check_output_size, open_source  # noqa: PLC0415
@@ -175,9 +178,10 @@ def _upscale_locked(request: Request, body: ImageUpscaleRequest) -> dict[str, An
         raise refuse(400, str(exc)) from None
     except Exception as exc:
         state.add_log("images", "error", f"Image upscale failed: {type(exc).__name__}: {exc}")
-        raise HTTPException(status_code=500, detail=localized_detail(request, f"The upscale failed: {exc}")) from exc
+        detail = "\n\n".join(part for part in (memory_failure(exc), f"The upscale failed: {exc}") if part)
+        raise HTTPException(status_code=500, detail=localized_detail(request, detail)) from exc
 
-    saved = _save_image_artifact({
+    record = {
         "artifactId": f"img-{uuid.uuid4().hex[:12]}",
         "modelId": variant["id"],
         "modelName": variant["name"],
@@ -204,7 +208,11 @@ def _upscale_locked(request: Request, body: ImageUpscaleRequest) -> dict[str, An
             "sourceModelName": origin.get("modelName") or None,
         },
         **{key: origin[key] for key in ("projectId", "projectName", "shotId") if origin.get(key)},
-    })
+    }
+    try:
+        saved = _save_image_artifact(record)
+    except PictureNotSaved as exc:
+        raise refuse(507, str(exc)) from exc
     state.add_log("images", "info", f"Upscaled {source.name} to {result.width}x{result.height} in {result.duration_seconds}s.")
     state.add_activity("Image upscaled", f"{result.width}x{result.height}")
     return {"artifacts": [saved], "runtime": state.image_runtime.capabilities()}

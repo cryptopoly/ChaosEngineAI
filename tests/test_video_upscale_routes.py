@@ -195,13 +195,16 @@ class ProbeTests(_Routes):
         def post(path):
             return self.client.post("/api/video/upscale/probe", json={"inputPath": str(path)})
 
-        self.assertEqual(post(self.root / "nope.mp4").status_code, 400)
+        # The page says these two in its own language and knows them by these words (UpscaleSourceField, sourceProblem).
+        gone = post(self.root / "nope.mp4")
+        self.assertEqual((gone.status_code, gone.json()["detail"]), (400, "File not found: nope.mp4"))
         text = self.root / "notes.txt"
         text.write_text("x")
         self.assertEqual(post(text).status_code, 400)
         junk = self.root / "junk.mp4"
         junk.write_bytes(b"not a video")
-        self.assertEqual(post(junk).status_code, 400)
+        damaged = post(junk)
+        self.assertEqual((damaged.status_code, damaged.json()["detail"]), (400, "Could not read junk.mp4 as a video."))
         self.assertEqual(self.client.post("/api/video/upscale/probe", json={}).status_code, 422)
 
     def test_probe_without_ffmpeg_offers_the_install(self):

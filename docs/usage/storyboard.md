@@ -28,14 +28,18 @@ writer**), **Do the rest for me**, **Project settings** (the film's name), **Und
 
 Type what you want in **What film do you want to make?** and press **Start**. The app reads the length, the size and
 the name from your words and opens the film's **Overview** with your words as its brief. Nothing renders until you ask.
+The brief holds 4,000 characters. Near the limit a count shows, and a pasted text that was cut says how much was left
+out.
 
 You can also start by hand:
 
 - **Blank or template** opens **New project**: **Name**, **Start from** (**Blank**, **Music video** or **Edit my own
-  files**), **Aspect ratio**, **Resolution**, **Frame rate** and, folded away, **Models**.
+  files**), **Aspect ratio**, **Resolution**, **Frame rate** and, folded away, **Models**. A size this computer cannot
+  make clips at says so; **Overview** and **Do the rest for me** give the same answer.
 - **Music video** starts with a song. See [Music videos](#music-videos).
 - **Edit my own files** opens the **Editor**. Add your videos, pictures and a song in one go. They line up in the order
-  you pick them; then trim, reorder and export. No model is needed.
+  you pick them; then trim, reorder and export. No model is needed. A file that cannot be read is left out and named;
+  the others go in.
 
 ## Projects
 
@@ -81,7 +85,9 @@ the run. Steps you finished yourself are kept: it does not make them again.
 
 While it works, one status line with **Stop** shows on every step. Making, exporting and loading a chat model are off;
 you can still edit text, the order and the cast. **Stop** lets the render that is running finish; nothing starts after
-it. If it pauses, the line says why. **Carry on** goes on from the film as it is, also after the app was closed.
+it. If it pauses, the line says why. **Carry on** goes on from the film as it is, also after the app was closed. When
+what stopped it is put right by hand, the line says that too. When the shots stay too long or too short for the length
+you asked for, it stops and names both lengths.
 
 On a computer whose graphics memory cannot hold both, the chat model leaves for the renders and comes back when it is
 needed.
@@ -92,8 +98,10 @@ Optional, but it makes the shots look like one film. Write the look in **The sty
 the brief**. **Make 4 pictures** (or 6, 8 or 10) and pick one, or **Add a picture of your own**. **Go on without a style
 picture** skips the step.
 
-**How shots use the style**: **Automatic** sends the picture as a reference when the picture model takes one, **Always
-as words** writes the look into each prompt, **Off** leaves the shots alone.
+**How shots use the style**: **Automatic** sends the picture as a reference when the picture model takes one, until a
+character has a picture. From then on the character's picture carries the look, and the shots get the style in words.
+**Always as words** writes the look into each prompt, **Off** leaves the shots alone. The pictures on **Cast** are made
+from the picked style picture either way.
 
 ## Cast
 
@@ -148,6 +156,10 @@ and pick one. A draft you like has **Make at full size**.
 When a clip does not fit this computer's memory, the step says so and offers the longest length that does (**Shorten
 to … s**), or the draft size. A clip that starts from a picture needs a clip model that takes one, such as LTX-2.3.
 
+When a picture or clip did not render, its row says why in plain words, with the one button that helps (try again, free
+some memory, get the model). The technical text is behind **Technical details**. A new take that failed is named too when the shot
+keeps an older one.
+
 **Sound in clips.** Some clip models make sound with the picture. In a film they are asked for the sound of the scene
 only, never music: music inside a clip would start again at every cut. The film gets one music track under all its
 shots instead.
@@ -201,19 +213,23 @@ Open **Captions** on the Timeline (it starts closed).
 ## Export
 
 **Check** at the top lists what stops the export and what is worth fixing, each with a button to the right step. Only
-the first kind blocks it: otherwise the button reads **Export anyway**.
+the first kind blocks it: otherwise the button reads **Export anyway**. A film of your own files is not asked about style,
+and its fixes lead to the **Editor**.
 
 - **Shape** is the film's aspect ratio. **Export in another shape** reframes the shots: they are not made again, so the
   edges are cut or padded.
 - **Upscale**: **Same size**, **1440p** or **2160p (4K)**. **Standard stretch** adds pixels, not detail. **Sharper**
   uses the Upscale add-on (Video > Upscale).
 - **Loudness target**: -16 LUFS suits web video. Empty leaves the mix as it is.
-- **Title and end cards**, 1 to 5 seconds each.
+- **Title and end cards**, 1 to 5 seconds each. Cards and burnt-in captions are drawn in a font on this computer that has
+  the letters of their text, in any script. When no font has a letter, **Check** names it before you export.
 - **Colour** matches each shot to its scene, with a grade and grain. Your clips are not changed; turn it off any time.
 - **Captions and extras**: the AI tag, an **SRT file**, **Burn in** (captions drawn into the picture) and **Audio lanes
   as separate files**.
 - **Export MP4.** When it finishes you see the size and length, with **Reveal file**, and the other files it wrote.
 - **Export for an editor (.otio)** and **Project bundle** (below).
+
+The files carry the film's name in its own letters; only what a file name cannot hold is left out.
 
 The film is made from each take's measured length. Crossfades shorten the film by their length. Exports run one at a
 time.
@@ -233,10 +249,11 @@ finished shot and makes only the rest.
 ### Exporting for an editor
 
 **Export for an editor (.otio)** writes the cut as an OpenTimelineIO file: the clips, each shot's own sound and a track
-per sound lane. Crossfades become dissolves. Each clip links to the file in your project folder, so it opens on this
-computer; to open it elsewhere, copy the project's `media/` folder and relink. Gain, fades and ducking are written as
-notes on each clip, because the format has no field for them. Editors read a shot with a changed speed differently;
-the app warns about it. Check the result in your editor.
+per sound lane. A still picture becomes a clip on that picture, as long as it is held. Crossfades become dissolves.
+Each clip links to the file in your project folder, so it opens on this computer; to open it elsewhere, copy the
+project's `media/` folder and relink. Gain, fades and ducking are written as notes on each clip, because the format has
+no field for them. Editors read a shot with a changed speed differently; the app warns about it. Check the result in
+your editor.
 
 ### Lane stems
 
@@ -252,8 +269,15 @@ the film (48 kHz stereo). A stem has its clips' gain, fades, trims and positions
 2. Answer **Does someone sing on screen?** Then **Cut the song into shots**: to its sections and beats, or, with
    singing, into shots short enough to lip-sync.
 3. Go through **Style**, **Cast**, **Shots**, **Pictures** and **Clips** as in any film.
-4. **Lip sync** lists which shots sing and makes their clips. A separate vocal track (a stem) follows best. Lip sync
-   needs LTX-2.3 as the clip model, and a clip of 3 to 8 seconds. A shot does not have to sing.
+4. **Lip sync** lists which shots sing. Its button makes their clips and opens **Clips**, where you follow them. A
+   separate vocal track (a stem) follows best. A shot does not have to sing; a sung clip is 3 to 8 seconds long and
+   makes 3 takes, which the time counts.
+
+Only some clip models can lip-sync, such as LTX-2.3. In a film where a shot has a vocal, **Automatic** takes one that
+can, and makes every clip of the film with it. When none is on the disk, or the one you chose cannot, **Do the rest**,
+**Clips** and **Lip sync** say so before anything is made and name the model to get or choose. When none can run on this
+computer, **Film without lip sync** takes the vocals off the shots; Undo brings them back. Until then a run leaves these
+shots out, their pictures too, and makes the others.
 
 ## Board and Editor
 
@@ -316,6 +340,8 @@ or back it up. Paths inside are relative to the folder.
 
 ## Limits
 
+- A change you make while a picture or clip is being saved is kept. When two windows change the same thing, the second
+  change is not kept, and a notice at the foot of the window says so.
 - Captions have one style (white text with an outline at the bottom), and their times are not edited by hand: move the
   clip, or remove and add the caption.
 - A project can hold up to 500 shots, 500 sound clips and 50 takes per shot.

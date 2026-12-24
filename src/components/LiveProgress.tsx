@@ -140,6 +140,8 @@ export function LiveProgress({
           position: realProgress.queue.position,
         })
     : null;
+  // Its turn has not come: nothing is ticked and no bar moves, only the place in the queue shows (IMG-14).
+  const notStarted = waitingText !== null && !realProgress?.active;
   // Read out the phase, not the 250 ms clock: this text changes only when the phase or the queue changes.
   const announcement = waitingText ?? `${title}: ${phases[activeIndex]?.label ?? ""}`;
 
@@ -192,19 +194,21 @@ export function LiveProgress({
 
       {waitingText ? <div className="live-progress__subtitle">{waitingText}</div> : null}
 
-      <div
-        className="live-progress__bar"
-        role="progressbar"
-        aria-label={title}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={progressValueNow(fillPct, overrunning)}
-      >
+      {notStarted ? null : (
         <div
-          className={`live-progress__bar-fill${overrunning ? " live-progress__bar-fill--indeterminate" : ""}`}
-          style={overrunning ? undefined : { width: `${fillPct}%` }}
-        />
-      </div>
+          className="live-progress__bar"
+          role="progressbar"
+          aria-label={title}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progressValueNow(fillPct, overrunning)}
+        >
+          <div
+            className={`live-progress__bar-fill${overrunning ? " live-progress__bar-fill--indeterminate" : ""}`}
+            style={overrunning ? undefined : { width: `${fillPct}%` }}
+          />
+        </div>
+      )}
 
       {realProgress?.active && realProgress.thumbnail ? (
         <div className="live-progress__thumbnail">
@@ -220,7 +224,7 @@ export function LiveProgress({
 
       <div className="live-progress__phases">
         {phases.map((phase, i) => {
-          const state = i < activeIndex ? "done" : i === activeIndex ? "active" : "pending";
+          const state = notStarted ? "pending" : i < activeIndex ? "done" : i === activeIndex ? "active" : "pending";
           const showLiveStepLabel =
             state === "active"
             && realProgress?.active

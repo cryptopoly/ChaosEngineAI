@@ -179,6 +179,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **API:** embeddings as base64, `max_completion_tokens`, `tool_choice`, JSON mode, a usage chunk (`stream_options.include_usage`), the model's thinking in streams (`reasoning_content`) and a sign of life while the model is silent. With tools on llama.cpp the text arrives word by word.
 - **Chat**: each chat keeps its own draft, also over a reload, and a message that was not taken goes back into its chat. Pictures and files can be pasted, and maths written in `\( \)` and `\[ \]` is drawn. Compare goes on while another page is open.
 - **Chat**: pictures stay in the chat, also after a restart; a click shows them large, Retry sends them again, and the next questions still see the last ones.
+- **Studio Projects**: Export shows the running film with its time left, Pause and Stop.
 
 ### Changed
 
@@ -214,6 +215,16 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Launch settings** chosen in Select model are kept for the next model and after a restart, and a Max tokens value under 4,096 stays as set.
 - **Documents in chat**: the model always gets the names of the attached files. A document that takes up to two thirds of the context goes along whole, and a longer one with its beginning and the passages that fit the question best.
 - **Chat** says when a reply was cut at the token limit, and when documents, pictures or earlier messages did not all fit the context.
+- **Updates**: a line above every page offers a new version (Download, Later, Skip this version), shows the percent and then asks before it restarts the app when something is running or text is typed. A check, download or install that fails says why, with Try again.
+- Closing the window or quitting asks first while a reply, render or download is running; a second press closes.
+- **Studio Projects, lip sync**: in a film where a shot has a sung vocal, Automatic takes a clip model that can lip-sync, for all of its clips. When none is ready, the film says so before any picture is made, with the model to get, or makes the clips without lip sync.
+- **Studio Projects**: a picture or clip that failed says why in plain words, with a button that helps and the technical details folded away.
+- **Voice**: an update of the voice add-on has its own row, size and button, and a failed install names the cause: no network, no room, or no version for this computer.
+- **Image and Video Studio without a model** show one card with the next step: which model fits this computer, its size, whether it asks for its terms, and why a download failed, with Try again.
+- **Gallery**: cards show the whole picture or poster frame, and Delete asks first.
+- A reload of the page finds a running picture or clip again, with Cancel, and keeps the prompt, the model and the settings.
+- A picture's expected time is shown only for the kind of computer it was measured on.
+- **Voice**: recordings end by themselves (15 minutes, a voice sample at 30 seconds), and the seed of a spoken clip shows on it, with Use this seed.
 
 ### Removed
 
@@ -222,6 +233,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - The **Logs** tab: Server > Activity replaces it and old ids redirect.
 - **Mochi 1** from the Video Models catalogue: its repository (`genmo/mochi-1-preview`) is no longer on Hugging Face. A copy already downloaded still runs.
 - The install of Wan clips through mlx-video, with the commands `wan-status` and `wan-inventory`: Wan on a Mac runs the way it did. Folders that an earlier version made, `~/.chaosengine/mlx-video-wan` and `~/.chaosengine/mlx-video-wan-raw`, are not used and can be deleted by hand.
+- The five FLUX.1 GGUF rows that ran through diffusers. Pictures and films that name one open the full FLUX.1 model.
 
 ### Security
 
@@ -302,6 +314,17 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Chat**: when chats cannot be saved (a full disk), a notice stands on every page until a save works again, and the app tries again by itself.
 - **Chat**: damaged pictures are refused before they are sent, a chat opens at its end with the keyboard in the message box, and a saved file is announced with its name and place.
 - **Documents in chat**: "Summarise the attached document" sent the model nothing of the document. A scan or an empty file is now refused with the reason when it is attached.
+- The app no longer restarts for an update in the middle of work, and a start that failed has Try again, Copy details and Show log file.
+- **Studio Projects**: a click on a shot during a run is no longer lost, the time for sung clips counts every take, and Do the rest stops when the shots move away from the film's length.
+- **Voice**: Cancel ends the speech or transcript it belongs to and no other, one seed holds for a whole text, and a finished transcript or cloned speech that the Library could not take is kept and can be saved again.
+- **Video**: finished clips and lip-sync takes are kept when a later one fails or the folder takes no file, and a clip that cannot work here (an NVIDIA-only model without the card) is refused before anything is loaded, with the reason.
+- **Upscale**: an upscaled film never takes another one's place, finished ones are still listed after a restart, and Resume goes on when the file is back.
+- Pictures: a batch that fails half-way keeps the finished ones and says what went wrong; a full disk no longer loses a picture; Cancel stops only your own run; a run without enough memory says so in plain words; a damaged reference picture is refused before the run, and one that lies on its side is used upright.
+- **Studio Projects**: title cards and burnt-in captions are drawn in a font that has their letters, Arabic and Hebrew the right way round, and Export names letters that no installed font has.
+- **Studio Projects**: a film with a still in the cut exports for an editor, files keep names in every script, New project and Overview say the same about each size, own files that cannot be read are named while the rest go in, and a cut paste says so.
+- **Studio Projects**: a key press never lands on another button after the one with the focus went away.
+- **Voice**: nothing spoken or typed is lost. Leaving a page ends the microphone and keeps the recording; a dictation or transcript that failed is kept with Try again; the Transcribe queue, a Speak run and the form of a new voice go on while another page is open; changes to a transcript that could not be saved are tried again.
+- **Chat**: a dictation is sent by itself only into the chat it was spoken in.
 
 ### Known limits
 

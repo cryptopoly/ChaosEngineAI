@@ -37,7 +37,7 @@ class ImageRuntimeStatus:
     missingDependencies: list[str] = field(default_factory=list)
     loadedModelRepo: str | None = None
     # Total memory available to the inference device, in GB. Populated via
-    # ``backend_service.helpers.gpu.get_device_vram_total_gb`` — NVIDIA VRAM
+    # ``backend_service.helpers.hardware_class.run_memory_gb`` — NVIDIA VRAM
     # from nvidia-smi on CUDA, unified memory from sysctl on Apple Silicon,
     # system RAM on CPU Linux/Windows. Used by the frontend image-safety
     # heuristic (``assessImageGenerationSafety``) to scale its memory-
@@ -71,7 +71,7 @@ class ImageGenerationConfig:
     qualityPreset: str | None = None
     sampler: str | None = None
     # GGUF quantization: when set, the transformer is loaded from a single
-    # .gguf file (e.g. city96/FLUX.1-dev-gguf / flux1-dev-Q4_K_S.gguf) while
+    # .gguf file (e.g. leejet/FLUX.1-dev-gguf / flux1-dev-q4_k.gguf) while
     # the VAE and text encoders come from the base ``repo`` snapshot. The
     # pipeline cache keys on (repo, ggufFile) so multiple quant levels of
     # the same model can coexist without stomping on each other.

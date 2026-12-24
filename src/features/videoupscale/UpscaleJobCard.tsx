@@ -39,9 +39,11 @@ export function stateText(job: VideoUpscaleJob, t: TFunction<"studio">): string 
     case "failed":
       return t("videoUpscale.job.failed", { defaultValue: "Stopped with an error: {error}", error: job.error || "?" });
     case "cancelled":
+      if (job.keptFrames === 0) return t("videoUpscale.again.cancelledStart", { defaultValue: "Cancelled. Nothing was finished yet, so Resume starts from the beginning." });
       return t("videoUpscale.job.cancelled", { defaultValue: "Cancelled. The finished parts are kept, so Resume carries on from there." });
     case "interrupted":
     default:
+      if (job.keptFrames === 0) return t("videoUpscale.again.interruptedStart", { defaultValue: "Stopped when the app closed. Nothing was finished yet, so Resume starts from the beginning." });
       return t("videoUpscale.job.interrupted", { defaultValue: "Stopped when the app closed. Resume carries on from where it stopped." });
   }
 }
@@ -136,7 +138,7 @@ export function UpscaleJobView({ job, modelLabel, media }: UpscaleJobViewProps) 
           {media.playState === "missing" ? (
             <p className="muted-text">
               {t("videoUpscale.compare.playMissing", {
-                defaultValue: "The app can no longer play this video itself (it was restarted since). Use Open the result or Show in folder.",
+                defaultValue: "The app cannot play this video itself: it was moved or deleted, or its folder is no longer the one in use. Try Open the result or Show in folder.",
               })}
             </p>
           ) : null}

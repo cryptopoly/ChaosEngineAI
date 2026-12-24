@@ -13,6 +13,7 @@ from e2e_phases import territory_gate as _territory_gate
 from e2e_phases import image_upscale as _image_upscale
 from e2e_phases import new_media_rows as _new_media_rows
 from e2e_phases import picture_previews as _picture_previews
+from e2e_phases import picture_runs as _picture_runs
 from e2e_phases import rtx4090_pass as _rtx4090
 
 
@@ -353,6 +354,8 @@ def run(cap: Any, suite: Any) -> Any:
         ("library", _library), ("runtime", _runtime),
         ("sd.cpp device label read from the binary (B0436)", _sdcpp_device),
         ("saved pictures are listed by address, with a small copy for the screen (M2)", lambda: _picture_previews.check(suite)),
+        ("Cancel with a run id stops that run and no other (IMG-02)", lambda: _picture_runs.cancel_by_run_id(suite)),
+        ("a batch whose last picture fails keeps the finished ones and says why (IMG-03)", lambda: _picture_runs.batch_with_a_failure(suite)),
         ("generate", _generate),
         ("memory returns after unload; a second generation is not refused", _memory_returns_after_unload),
         ("generate via mflux (FU-096)", _generate_mflux),

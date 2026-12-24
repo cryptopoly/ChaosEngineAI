@@ -45,7 +45,7 @@ def _detect_device_memory_gb(device: str | None) -> float | None:
 
     - ``cuda``: dedicated VRAM from ``nvidia-smi`` (via ``get_gpu_metrics``).
     - ``mps`` / ``cpu`` on macOS: unified memory from ``sysctl hw.memsize``.
-    - ``cpu`` on Linux/Windows: system RAM via psutil.
+    - ``cpu`` on Linux/Windows: system RAM, the total the fit figures come from.
 
     Returns ``None`` when detection fails — the frontend safety heuristic
     treats ``None`` as "stay conservative" and falls back to its 16 GB-safe
@@ -58,11 +58,11 @@ def _detect_device_memory_gb(device: str | None) -> float | None:
     15s fetch budget on Windows.
     """
     try:
-        from backend_service.helpers.gpu import get_device_vram_total_gb
+        from backend_service.helpers.hardware_class import run_memory_gb
     except Exception:
         return None
     try:
-        return get_device_vram_total_gb()
+        return run_memory_gb()
     except Exception:
         return None
 

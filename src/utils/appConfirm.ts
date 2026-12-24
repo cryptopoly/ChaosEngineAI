@@ -16,6 +16,8 @@ export interface ConfirmOptions {
   cancelLabel?: string;
   /** "danger" draws the confirm button as a destructive action. */
   tone?: ConfirmTone;
+  /** Shown before the asks that are already open (closing the app). */
+  first?: boolean;
 }
 
 export interface ConfirmRequest extends ConfirmOptions {
@@ -37,7 +39,8 @@ function emit() {
 export function appConfirm(message: string, options: ConfirmOptions = {}): Promise<boolean> {
   if (listeners.size === 0) return Promise.resolve(false);
   return new Promise<boolean>((resolve) => {
-    queue = [...queue, { ...options, id: nextId++, message, resolve }];
+    const request = { ...options, id: nextId++, message, resolve };
+    queue = options.first ? [request, ...queue] : [...queue, request];
     emit();
   });
 }

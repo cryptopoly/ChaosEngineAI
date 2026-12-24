@@ -180,11 +180,6 @@ class CommandLineTests(unittest.TestCase):
             self._run("Linux", referenceImagePaths=[str(self.dir / "ref.png")])
         self.assertFalse(self.record.exists())
 
-    def test_a_failed_run_is_an_error_not_a_diffusers_fallback(self):
-        from backend_service.image_runtime import _NO_DIFFUSERS_PIPELINE
-
-        self.assertIn(H3_IMAGE_GGUF_REPO, _NO_DIFFUSERS_PIPELINE)
-
 
 class GateTests(unittest.TestCase):
     """The image row goes through the same territory confirm as the H3 video row, under its own licence key."""

@@ -6,6 +6,7 @@
  */
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useReducedMotion } from "../../../hooks/useReducedMotion";
 import type { StoryboardProject } from "../../../types";
 import { PlanModelBar } from "../PlanModelBar";
 import type { PlanChatDeps } from "../planChatDeps";
@@ -32,9 +33,10 @@ export function BoardSide({ story, project, selected, chat, onTab, onClearSelect
   const bar = useRef<HTMLDivElement>(null);
   const chatModel = status?.chatModel ?? null;
   const canAsk = Boolean(chatModel);
+  const calm = useReducedMotion();
   const showModelMissing = () => {
     void reload();
-    bar.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    bar.current?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
   };
 
   async function load(key: string) {

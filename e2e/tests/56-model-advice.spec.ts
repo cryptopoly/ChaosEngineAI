@@ -117,9 +117,10 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
     test("Image Studio offers the recommended model when nothing is installed (M7)", async ({ page }) => {
       await mockImages(page, { kleinInstalled: false }, (rows) => rows.forEach((row) => Object.assign(row, { availableLocally: false, hasLocalData: false })));
       await goTo(page, "Images", "Studio");
-      const offer = page.locator(".image-callout").filter({ hasText: "Qwen-Image-2.1 is not installed locally" });
-      await expect(offer.getByRole("button", { name: "Download model" })).toBeVisible({ timeout: 20_000 });
-      await expect(page.locator(".image-studio__model .model-advice")).toContainText("Recommended");
+      const offer = page.getByTestId("first-model");
+      await expect(offer).toContainText("Your first image model: Qwen-Image-2.1 · 23 GB", { timeout: 20_000 });
+      await expect(offer).toContainText("Recommended for this computer. Qwen Research licence: no commercial use.");
+      await expect(offer.getByRole("button", { name: "Download model" })).toBeEnabled();
       await shot(page, "image-studio-nothing-installed");
     });
 
@@ -131,10 +132,10 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
       await goTo(page, "Images", "Studio");
       const note = page.getByTestId("empty-pick");
       await expect(note).toContainText("No picture model here fits this computer well. Qwen-Image-2.1 asks for the least memory of those you can use here: about 10 GB, and a model can use about 8 GB on this computer.", { timeout: 20_000 });
-      await expect(page.locator(".image-callout").filter({ hasText: "Qwen-Image-2.1 is not installed locally" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Download model" })).toHaveCount(0);
       await note.scrollIntoViewIfNeeded();
       await shot(page, "image-studio-nothing-fits");
-      // One button, the callout's: nothing is installed.
+      // One button: nothing is installed.
       await page.getByRole("button", { name: "Open Image Models" }).click();
       await expect(page.getByRole("heading", { name: "Image Models" }).first()).toBeVisible();
       await goTo(page, "Video", "Studio");

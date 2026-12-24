@@ -184,12 +184,14 @@ def _cast(project: Project) -> dict[str, Any]:
     # Once some character is in a shot, a character who is in none of them does not hold the film up (review M5): the
     # Cast step names them as in no shot, with Remove. Before that, every character counts.
     used = in_a_shot(project) if project.shots else set()
+    everyone = len(characters)
     if any(r.id in used for r in characters):
         characters = [r for r in characters if r.id in used]
     picked = sum(1 for r in characters if r.has_picture())
     if picked == len(characters):
-        return _stage("cast", "done", "Every character has a picture.", None,
-                      _short("picked", n=picked, total=len(characters)), optional=True)
+        # Fewer than Cast shows: the line says why (SF-21).
+        short = _short("picked", n=picked, total=picked) if picked == everyone else _short("in-film", n=picked, total=everyone)
+        return _stage("cast", "done", "Every character has a picture.", None, short, optional=True)
     left = len(characters) - picked
     # The step line says what to do while the step is to do, and what is once it is done (review M4).
     return _stage("cast", "in-progress", f"Make and pick a picture for {_n(left, 'character', 'characters')}.",
@@ -211,6 +213,10 @@ def _shots(project: Project) -> dict[str, Any]:
     if song is None and target and abs(total - target) >= LENGTH_SLACK:
         return _stage("shots", "in-progress", f"The shots run {_clock(total)} of the film's {_clock(target)}.",
                       "open-shots", _short("length", seconds=total, target=float(target)))
+    if song is not None:  # cut to its song: the clips overlap the cuts, so their own lengths add up to more than the film
+        from backend_service.storyboard.timeline import compute_timeline
+
+        total = compute_timeline(project).total
     return _stage("shots", "done", "The shots are written.", None,
                   _short("shots", n=len(project.shots), seconds=total))
 
@@ -288,6 +294,10 @@ def _lipsync(project: Project, cov: dict[str, Any] | None) -> dict[str, Any]:
     gaps = [r for r in cov["shots"] if r["state"] == "skipped" and r["fix"]]
     short = _short("count", n=counts["synced"], total=counts["total"])
     summary = f"{counts['synced']} of {counts['total']} shots are lip-synced."
+    failed = [r for r in cov["shots"] if r["state"] == "waiting" and getattr(project.shot(r["shotId"]), "status", "") == "failed"]
+    if failed:
+        return _stage("lipsync", "needs-attention", f"{summary} {_n(len(failed), 'clip', 'clips')} did not render.",
+                      "make-lipsync", short, optional=True)
     if counts["waiting"]:
         return _stage("lipsync", "in-progress", f"{summary} {_n(counts['waiting'], 'clip', 'clips')} to make.",
                       "make-lipsync", short, optional=True)

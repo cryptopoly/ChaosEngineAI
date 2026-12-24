@@ -365,7 +365,7 @@ export function ChatModelRow(props: ChatModelRowProps) {
       }
       onPause={() => onCancelModelDownload(transferRepo)}
       onCancel={() =>
-        ownFolder
+        ownFolder && !download?.hadModel // a new version over a whole one: the download goes, not the folder
           ? void confirmAndDelete(entry, (folder) => onDeleteModelDownload(transferRepo, folder))
           : void confirmAndDeleteDownload(entry.name, download?.downloadedGb, () => onDeleteModelDownload(transferRepo))
       }

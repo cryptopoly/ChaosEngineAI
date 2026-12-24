@@ -429,6 +429,18 @@ impl BackendManager {
             Some("The backend sidecar has not answered yet and may still be starting.".to_string());
     }
 
+    /// Whether closing the app could end work: only the sidecar this app started ends with it, and one that never answered
+    /// has none. Never waits, since the window's thread asks; while the state is in use the answer is yes.
+    pub(crate) fn may_be_working(&self) -> bool {
+        match self.inner.try_lock() {
+            Ok(mut inner) => {
+                inner.restart.has_served()
+                    && inner.child.as_mut().is_some_and(|child| matches!(child.try_wait(), Ok(None)))
+            }
+            Err(_) => true,
+        }
+    }
+
     fn sidecar_running(&self) -> bool {
         let mut inner = self.inner.lock().expect("backend lock poisoned");
         match inner.child.as_mut() {
@@ -876,6 +888,24 @@ mod tests {
         let alive = manager(Some(Command::new("sleep").arg("30").spawn().expect("spawn sleep")), None, false, 1);
         assert!(alive.sidecar_running());
         stop(&alive);
+    }
+
+    #[test]
+    fn only_a_running_sidecar_that_has_answered_may_be_working() {
+        let sleeping = Command::new("sleep").arg("30").spawn().expect("spawn sleep");
+        let working = manager(Some(sleeping), None, false, 1);
+        assert!(!working.may_be_working(), "it has not answered yet");
+        working.inner.lock().expect("lock").restart.on_served();
+        assert!(working.may_be_working());
+        let held = working.inner.lock().expect("lock");
+        assert!(working.may_be_working(), "nobody may wait here");
+        drop(held);
+        stop(&working);
+
+        let dead = manager(Some(exited_child(1)), None, false, 1);
+        dead.inner.lock().expect("lock").restart.on_served();
+        assert!(!dead.may_be_working());
+        assert!(!manager(None, None, false, 1).may_be_working(), "attached to another copy's backend");
     }
 
     #[test]

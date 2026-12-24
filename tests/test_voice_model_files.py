@@ -377,9 +377,8 @@ class InMemoryTests(unittest.TestCase):
             self.assertEqual(voice_runtime_disk.in_memory()[0]["name"], "Kokoro")
 
     def test_worker_tracks_what_it_loaded(self) -> None:
-        worker = voice_client.VoiceWorker.__new__(voice_client.VoiceWorker)
+        worker = voice_client.VoiceWorker()
         worker.loaded = {"tts": "x"}
-        worker._process = None
         worker._kill()
         self.assertEqual(worker.loaded, {})
 

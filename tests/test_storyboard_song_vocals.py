@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 from backend_service.app import create_app
 from backend_service.storyboard import song, song_vocals as sv
 from backend_service.storyboard.ffmpeg_bin import ffmpeg_exe
+from backend_service.storyboard.stages import _shots
 from backend_service.storyboard.timeline import compute_timeline
 from tests.storyboard_fixtures import StoreCase, fake_wav
 from tests.test_storyboard_song import song_args, song_samples, write_wav
@@ -80,6 +81,14 @@ class PlanTests(StoreCase):
         self.assertEqual(sv.plan_vocals(done)["items"][1]["songStart"], 3.6)  # applying again gives the same windows
         undone = self.store.undo(done.id, done.revision)
         self.assertIsNone(undone.shots[1].vocalClip)
+
+    def test_the_step_bar_says_the_films_length_not_the_clips_added_up(self):  # SF-21
+        project = self.project([4.0] * 5)
+        items = [{"shotId": s.id, "audio": str(fake_wav(self.src / f"{s.id}.wav")), "lead": 0.4 if i else 0.0, "length": 4.0}
+                 for i, s in enumerate(project.shots)]
+        done = self.op(project, "set_shot_vocals", items=items)
+        self.assertAlmostEqual(sum(s.seconds for s in done.shots), 21.6)  # with what overlaps the four cuts
+        self.assertEqual(_shots(done)["short"], {"code": "shots", "n": 5, "seconds": 20})
 
     def test_room_after_the_phrase_is_made_then_cut_off_by_the_out_point(self):
         # FU-609: the slice runs 0.5 s past the shot; trimOut cuts it off, so the film keeps its length.

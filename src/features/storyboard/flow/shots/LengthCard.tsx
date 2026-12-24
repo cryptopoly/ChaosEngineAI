@@ -18,11 +18,13 @@ export interface LengthCardProps {
   cap: number;
   /** Redo all shots and Add a shot, drawn beside the total. */
   actions: ReactNode;
+  /** The film's planned length, for a film cut to its song: the shots' own seconds overlap there. */
+  songFilm?: number | null;
   /** The film's made length (the timeline over the made clips), when it differs from the shots' total (STUDIO-5). */
   made?: number | null;
 }
 
-export function LengthCard({ story, shots, target, cap, actions, made = null }: LengthCardProps) {
+export function LengthCard({ story, shots, target, cap, actions, songFilm = null, made = null }: LengthCardProps) {
   const { t } = useTranslation("studio");
   const [note, setNote] = useState<string | null>(null);
   const state = lengthState(shots, target);
@@ -58,7 +60,7 @@ export function LengthCard({ story, shots, target, cap, actions, made = null }: 
     <section className="flow-shots__card" aria-label={t("flow.shots.length.label", { defaultValue: "Length" })}>
       <div className="flow-len__status" role="status">
         {state.verdict === "none" ? (
-          <strong>{t("flow.shots.length.total", { defaultValue: "{n, plural, one {# shot} other {# shots}}, {seconds} s", n: shots.length, seconds: state.total })}</strong>
+          <strong>{t("flow.shots.length.total", { defaultValue: "{n, plural, one {# shot} other {# shots}}, {seconds} s", n: shots.length, seconds: songFilm ?? state.total })}</strong>
         ) : state.verdict === "match" ? (
           <>
             <strong>{t("flow.shots.length.seconds", { defaultValue: "{n} s", n: state.total })}</strong>

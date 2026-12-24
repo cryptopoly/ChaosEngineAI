@@ -101,9 +101,10 @@ export async function cancelImageDownload(repo: string): Promise<DownloadStatus>
   return result.download;
 }
 
-/** ``modelId`` says whose file to delete when a repo holds the file of more than one row; without it all of them go. */
-export async function deleteImageDownload(repo: string, modelId?: string): Promise<DeleteDownloadResult> {
-  const result = await postJson<{ result: DeleteDownloadResult }>("/api/images/download/delete", modelId ? { repo, modelId } : { repo });
+/** ``modelId`` says whose file to delete when a repo holds the file of more than one row; without it all of them go.
+ * ``downloadOnly`` is for Cancel download and Delete download: a model that was here before the download stays. */
+export async function deleteImageDownload(repo: string, modelId?: string, downloadOnly = false): Promise<DeleteDownloadResult> {
+  const result = await postJson<{ result: DeleteDownloadResult }>("/api/images/download/delete", { repo, modelId, downloadOnly });
   return result.result;
 }
 
@@ -137,12 +138,20 @@ export async function upscaleImage(payload: ImageUpscalePayload): Promise<ImageG
   return await postJson<ImageGenerationResponse>("/api/images/upscale", payload, null);
 }
 
-export async function cancelImageGeneration(): Promise<{ cancelled: boolean }> {
-  return await postJson<{ cancelled: boolean }>("/api/images/cancel", {}, 10000);
+/** Stops the run with this id, waiting or at work, and no other. ``cancelled: false``: there was none to stop. */
+export async function cancelImageGeneration(runId: string | null): Promise<{ cancelled: boolean }> {
+  return await postJson<{ cancelled: boolean }>("/api/images/cancel", runId ? { runId } : {}, 10000);
 }
 
 export async function deleteImageOutput(artifactId: string): Promise<{ deleted: string }> {
-  return await deleteJson<{ deleted: string }>(
-    `/api/images/outputs/${encodeURIComponent(artifactId)}`,
-  );
+  try {
+    return await deleteJson<{ deleted: string }>(
+      `/api/images/outputs/${encodeURIComponent(artifactId)}`,
+    );
+  } catch (err) {
+    // Another window may have deleted it first: what the list no longer has is gone, as was asked.
+    const left = await getImageOutputs().catch(() => null);
+    if (!left || left.some((output) => output.artifactId === artifactId)) throw err;
+    return { deleted: artifactId };
+  }
 }

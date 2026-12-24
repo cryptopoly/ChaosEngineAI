@@ -9,14 +9,17 @@ import type { StoryboardProject, StoryboardTimeline } from "../../types";
 import { roundSeconds } from "./planLogic";
 
 export interface FilmLength {
-  /** The sum of the shots' seconds. */
+  /** The sum of the shots' seconds; for a film cut to its song the timeline's length, since its clips overlap the cuts
+   *  and add up to more than the film (SF-21). */
   planned: number;
   /** The timeline's length over the made clips; null while no shot has a measured clip. */
   made: number | null;
 }
 
-export function filmLength(project: Pick<StoryboardProject, "shots">, timeline: StoryboardTimeline | null | undefined): FilmLength {
-  const planned = roundSeconds(project.shots.reduce((sum, shot) => sum + (Number.isFinite(shot.seconds) ? shot.seconds : 0), 0));
+export function filmLength(project: Pick<StoryboardProject, "shots"> & Partial<Pick<StoryboardProject, "song">>, timeline: StoryboardTimeline | null | undefined): FilmLength {
+  const planned = roundSeconds(project.song && timeline
+    ? timeline.total
+    : project.shots.reduce((sum, shot) => sum + (Number.isFinite(shot.seconds) ? shot.seconds : 0), 0));
   const measured = Boolean(timeline?.shots?.some((span) => span.measured));
   return { planned, made: measured && timeline ? roundSeconds(timeline.total) : null };
 }

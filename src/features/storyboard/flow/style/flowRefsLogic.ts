@@ -10,6 +10,7 @@ import type {
   StoryboardRefImage,
   StoryboardReference,
 } from "../../../../types";
+import { brandOf } from "../../planLogic";
 
 /** How many pictures one go makes (D0243: 4 a go, up to 10). */
 export const COUNTS = [4, 6, 8, 10] as const;
@@ -49,6 +50,16 @@ export function roomFor(ref: StoryboardReference | null | undefined): number {
 /** The style the film follows: the first style reference (the Style step edits this one). */
 export function filmStyle(project: StoryboardProject): StoryboardReference | null {
   return project.references.styles?.[0] ?? null;
+}
+
+/**
+ * How the shots get the style (`style.style_mode` in the backend): from the style's picture; in words, since a
+ * character's picture carries the look from then on ("cast"); in words as chosen; or not at all.
+ */
+export function styleReach(project: Pick<StoryboardProject, "brand" | "references">): "picture" | "cast" | "words" | "off" {
+  const use = brandOf(project).styleUse;
+  if (use !== "auto") return use;
+  return project.references.characters.some((ref) => ref.images.length > 0) ? "cast" : "picture";
 }
 
 /** The picture a character or place is made with: the first style picture (as the backend reads it). */

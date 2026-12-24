@@ -7,7 +7,6 @@
     "generate": "生成影像",
     "generating": "正在生成影像…",
     "modelLabel": "模型",
-    "noModelsOption": "未安裝模型 — 從 影像 > 模型 中下載",
     "qualityPreset": "品質預設",
     "previewLabel": "預覽",
     "diffusionCache": "擴散快取",
@@ -148,14 +147,13 @@
       "downloaded": "已下載"
     },
     "noModelsCallout": {
-      "message": "您尚未下載任何影像模型。前往「影像 > 模型」瀏覽並安裝模型,然後回到此處進行生成。",
       "openDiscover": "開啟影像模型"
     },
     "download": {
       "failedMessage": "{name} 未正確完成下載。ChaosEngineAI 僅找到部分本地快照,因此尚無法載入實際的影像管線。",
       "pausedMessage": "{name} 已部分下載。準備就緒後可恢復,ChaosEngineAI 將從已存在磁碟的檔案繼續。",
       "completeMessage": "{name} 已完成下載。已安裝模型清單將自動重新整理。",
-      "notInstalledMessage": "{name} 尚未在本機安裝。請從「模型」頁面下載以啟用本地生成。",
+      "notInstalledMessage": "{name} 尚未安裝。",
       "huggingFace": "Hugging Face",
       "settings": "設定",
       "technicalDetails": "技術細節",
@@ -354,10 +352,8 @@
       "incomplete": "未完成"
     },
     "noModelsCallout": {
-      "message": "尚未安裝任何影片模型。請開啟 影片 > 模型 以下載。",
       "openDiscover": "開啟影片模型",
-      "loading": "正在載入影片模型…",
-      "noCatalog": "無法列出影片模型。請確認後端正在執行。"
+      "loading": "正在載入影片模型…"
     },
     "stats": {
       "clipDuration": "{value} 秒片段"
@@ -457,7 +453,7 @@
       "applyTitle": "套用 {label}",
       "useSafer": "使用較安全的設定 ({label})",
       "browseSmaller": "瀏覽較小型的模型",
-      "reasonDangerOver": "模型在標準放置下需要約 {model} GB 常駐,但 {platform} 上總共 {total} GB,只有約 {working} GB 可安全使用。執行環境會自動回退至循序 CPU 卸載 -- 生成會成功,但每步都會慢上數倍,因為子模組會在每次傳遞時於 CPU 與 {offloadDevice} 記憶體之間交換。若要全速生成,請選擇較小型的模型 (LTX-Video 約 2 GB 常駐) 或記憶體較多的機器。",
+      "reasonDangerOver": "模型在標準放置下需要約 {model} GB 常駐,但 {platform} 上總共 {total} GB,只有約 {working} GB 可安全使用。這時應用程式會在每一步把模型的一部分在 CPU 與 {offloadDevice} 記憶體之間來回移動,速度會慢上數倍,而且記憶體仍可能不足。請選擇較小型的模型或記憶體較多的機器。",
       "reasonDangerNear": "模型需要約 {model} GB 常駐,此次執行峰值約 {peak} GB。在 {platform} 上,總共 {total} GB,這已超過高風險閾值 (約 {highRisk} GB),並接近估計的工作集 (約 {working} GB)。執行環境可能啟用 CPU 卸載以容納 -- 若要全速生成,請降低設定或選擇較小型的模型。",
       "reasonCaution": "模型需要約 {model} GB 常駐。在 {platform} 上,總共 {total} GB,這已超過保守的舒適目標 (約 {comfort} GB),但仍低於估計的工作集 (約 {working} GB)。生成應該可以容納;若變得不穩定請降低設定。"
     },
@@ -582,7 +578,7 @@
   },
   "imageGallery": {
     "subtitle": {
-      "count": "{filtered} / {total, plural, other {# 個已儲存輸出}}",
+      "count": "{filtered, number} / {total, plural, other {# 個已儲存輸出}}",
       "empty": "已儲存的生成、篩選器與快速重用動作"
     },
     "actions": {
@@ -662,6 +658,65 @@
       "searchPlaceholder": "提示詞、模型、執行階段",
       "sortNewest": "最新優先",
       "sortOldest": "最舊優先"
+    }
+  },
+  "picturePages": {
+    "deleteImage": "刪除這張影像及其檔案嗎？此操作無法復原。",
+    "deleteClip": "刪除這個片段及其檔案嗎？此操作無法復原。",
+    "run": {
+      "waiting": "正在排隊",
+      "own": "在開啟此頁面之前啟動。完成後，結果會儲存到圖庫。",
+      "notOwn": "這是由影片或代理啟動的：請在那裡停止。"
+    },
+    "first": {
+      "noImageModel": "還沒有圖像模型",
+      "noVideoModel": "還沒有影片模型",
+      "imageModel": "您的第一個圖像模型：{name}",
+      "videoModel": "您的第一個影片模型：{name}",
+      "recommended": "建議用於這台電腦。",
+      "tight": "可以在這裡執行，但記憶體所剩不多：請先關閉大型應用程式。",
+      "engineLater": "它還需要 GPU 執行環境：接下來此頁面會提供安裝。",
+      "others": "其他模型",
+      "emptyResult": "安裝圖像模型後，您的圖片會顯示在這裡。",
+      "downloading": "正在下載 {name}。您可以先寫提示詞。"
+    },
+    "onlyJust": "{model} 可以在這裡執行，但記憶體所剩不多：模型在這台電腦上可用 {usable}，它約需 {size}。請先關閉大型應用程式。",
+    "onlyJustTitle": "記憶體剛好夠用",
+    "onlyJustRun": "此次執行約需 {peak} GB，而模型在這裡可用 {free} GB，所剩不多。請先關閉大型應用程式。如果仍然失敗，請使用更小的尺寸或更小的模型。",
+    "unread": {
+      "image": "無法讀取圖像模型清單。",
+      "video": "無法讀取影片模型清單。",
+      "retry": "重試"
+    },
+    "onlyJustBlocked": "記憶體剛好夠用：勾選「仍然執行」即可繼續。",
+    "busy": {
+      "imageModel": "圖像模型",
+      "videoModel": "影片模型",
+      "loading": "正在將 {name} 載入記憶體…",
+      "unloading": "正在從記憶體卸載 {name}…",
+      "image": "正在生成圖像…",
+      "clip": "正在用 {name} 生成 {frames} 幀的片段…",
+      "gpuStart": "正在開始安裝 GPU 套件組…",
+      "gpuPrepare": "正在準備安裝 GPU 套件組…",
+      "gpuPackage": "正在安裝 GPU 套件組：{name}（{index}/{total}，{percent}%）",
+      "gpuVerify": "正在檢查 CUDA 是否可用…",
+      "gpuDone": "GPU 套件組已安裝。",
+      "gpuWorking": "正在處理…",
+      "gpuUnread": "安裝仍在繼續。剛才未能讀取其進度。",
+      "gpuRestart": "重新啟動後端以啟用 GPU 加速。",
+      "mp4": "正在安裝 mp4 編碼器（imageio、imageio-ffmpeg）…",
+      "packages": "正在安裝影片執行環境套件（{packages}）…"
+    },
+    "tracked": "最新 / 已追蹤",
+    "pictureFiles": "圖像",
+    "galleryFolder": "圖庫顯示此處設定的資料夾，不顯示先前的資料夾。",
+    "promptLength": {
+      "count": "{length, number}/{limit, number} 個字元。",
+      "over": "提示詞過長：請縮短後再生成。"
+    },
+    "gated": {
+      "refused": "{name} 在 Hugging Face 上是受限模型。你的帳戶或權杖尚未獲得核准。請開啟 Hugging Face，申請或接受存取權限，在偏好設定中新增具有讀取權限的權杖，然後重試。",
+      "thisModel": "此模型"
     }
   },
   "voice": {
@@ -1052,6 +1107,17 @@
       "modelsNeed": "這些聲音需要搭載 Apple 晶片的 Mac 或 NVIDIA GPU。",
       "needsMacOrNvidia": "需要搭載 Apple 晶片的 Mac 或 NVIDIA GPU。"
     },
+    "speakRun": {
+      "kept": "已完成並保留 {done}/{total} 部分。繼續時使用相同的聲音和設定。",
+      "oldText": "已完成部分的文字已變更，因此繼續時會使用開始時的文字。",
+      "continue": "從第 {n} 部分繼續",
+      "saveDone": "儲存已完成部分",
+      "discard": "捨棄",
+      "ready": "音訊已就緒",
+      "useSeed": "使用此種子",
+      "replaced": "此處原有的文字已被取代。",
+      "bringBack": "還原"
+    },
     "studio": {
       "title": "語音工作室",
       "openModels": "開啟語音模型",
@@ -1070,6 +1136,18 @@
       "title": "佇列",
       "open": "開啟",
       "remove": "移除"
+    },
+    "recorder": {
+      "waiting": "正在等待麥克風…",
+      "emptyFile": "{name} 是空的。",
+      "endedByLeaving": "離開此頁面時錄音已結束。",
+      "endedByLimit": "錄音已達 15 分鐘上限並結束。",
+      "tryAgain": "重試",
+      "notInLibrary": "此轉寫尚未儲存到資料庫。",
+      "clearFinished": "從此清單清除已完成項目",
+      "changesNotSaved": "您的變更尚未儲存到資料庫。變更保留在此處，稍後會再次嘗試儲存。",
+      "transcriptDeleted": "此轉寫已從資料庫中刪除，因此無法儲存您的變更。如果仍需要，請在此複製或匯出。",
+      "discard": "捨棄"
     },
     "editor": {
       "heading": "逐字稿",
@@ -1193,6 +1271,18 @@
       "stepName": "名稱",
       "stepModel": "模型"
     },
+    "cloneForm": {
+      "recordHint": "錄音，或把檔案拖到這裡。錄音到 30 秒會自動結束。",
+      "recordAgainHint": "重新錄製，或改用檔案。",
+      "chooseFile": "選擇檔案",
+      "removeSample": "移除",
+      "missing": "還缺少：{things}。",
+      "missingBasis": "這是誰的聲音",
+      "missingConfirm": "「授權」下的勾選",
+      "missingSample": "3 至 30 秒的樣本",
+      "missingName": "說話者姓名",
+      "missingModel": "複製模型"
+    },
     "cost": {
       "kokoroChip": "快速,小於 1 GB",
       "chip": "{peak} GB,每 10 秒 {seconds} 秒",
@@ -1285,10 +1375,15 @@
       "no_backup_voice": "所選語音無法朗讀，且未設定備用語音。",
       "download_blocked": "下載被拒絕；該模型可能需要登入 Hugging Face。",
       "download_failed": "下載未完成。",
+      "nothing_to_speak": "此文字中沒有可朗讀的內容。",
+      "stt_model_missing": "請輸入樣本中的話，或下載可將其寫下的語音轉文字模型。",
+      "disk_full": "磁碟已滿，無法儲存。",
+      "library_unwritable": "無法寫入語音資料庫的資料夾，因此未儲存。",
       "worker_busy": "另一個語音工作正在執行。",
       "worker_timeout": "語音工作程序回應逾時。",
       "worker_stopped": "語音工作程序意外停止。",
-      "unknown": "語音因應用程式無法辨識的原因而失敗。"
+      "unknown": "語音因應用程式無法辨識的原因而失敗。",
+      "offline": "後端沒有回應。請在應用程式重新連線後重試。"
     },
     "setup": {
       "chooseParts": "選擇元件",
@@ -1337,6 +1432,16 @@
         "unavailable": "這台電腦不支援：{why}",
         "missingInChat": "缺少：{what}。在對話中進行",
         "missing": "缺少：{what}"
+      },
+      "update": {
+        "name": "語音執行階段",
+        "ready": "更新已就緒。只下載有變更的部分，最多約 {gb} GB。",
+        "button": "更新"
+      },
+      "failed": {
+        "offline": "無法連線到下載伺服器。請檢查網路後再試一次。",
+        "diskFull": "磁碟已滿。請釋出一些空間後再試一次。",
+        "noVersion": "所需的某個套件沒有適用於此電腦的版本。"
       },
       "presetBasic": "基本：快速語音，約 {gb} GB",
       "presetFullPartial": "此 GPU 的完整配置：GPU 元件，約 {gb} GB；模型清單載入完成後會提供自然語音模型",
@@ -1837,7 +1942,7 @@
       "waiting": "{n, plural, other {還有 # 個工作在等待}}",
       "failedVariations": "{n, plural, other {# 個變體未能產生。各鏡頭的變體面板會說明原因。}}"
     },
-    "conflictNotice": "已在別處變更；顯示的是最新版本",
+    "conflictNotice": "您上次的變更未生效：此處已先在別處變更。現在顯示的是最新內容。",
     "defaults": {
       "automatic": "自動（已安裝的模型）",
       "automaticName": "自動",
@@ -2306,6 +2411,10 @@
           "skipped": "不做嘴型同步",
           "unassigned": "沒有人聲"
         },
+        "failed": {
+          "state": "未能生成",
+          "count": "未能生成 {n}"
+        },
         "reason": {
           "otherSpeed": "以其他速度播放；嘴型同步需要實際速度。",
           "locked": "此鏡頭已鎖定。",
@@ -2372,6 +2481,12 @@
       "actionImageModels": "開啟影像模型",
       "engineMissing": "此鏡頭所用模型的引擎尚未安裝。",
       "modelTooLarge": "已下載的模型對這台電腦來說可能過大，因此「自動」不會使用它。若仍要使用，請在「總覽」的「模型」下選擇它，或取得較小的模型。"
+    },
+    "failureHelp": {
+      "draft": "以草稿尺寸製作",
+      "disk": "查看佔用空間的內容",
+      "olderPicture": "新圖片沒有做成；影片中的圖片保持不變。",
+      "olderClip": "新片段沒有做成；影片中的片段保持不變。"
     },
     "quality": {
       "tag": "草稿 {size}",
@@ -3034,12 +3149,27 @@
     "videoStudio": "開啟影片工作室",
     "tooLarge": "{name} 已下載，但對這台電腦來說可能過大：它約需 {need} GB，而此處模型可用記憶體約為 {usable} GB。「自動」不會使用它。您仍可在「總覽」的「模型」下為影片選擇它。",
     "alsoTooLarge": "{engine}此外，它對這台電腦來說可能過大：約需 {need} GB，而此處模型可用記憶體約為 {usable} GB，因此「自動」不會使用它。",
+    "tight": {
+      "alone": "{name} 已下載，但只是勉強放得下：這台電腦上模型可用的 {usable} GB 中，它約需 {need} GB，留給其他工作的記憶體太少。「自動」不會使用它。您仍可在「總覽」的「模型」下為影片選擇它。",
+      "also": "{engine}此外，它只是勉強放得下：這台電腦上模型可用的 {usable} GB 中，它約需 {need} GB，留給其他工作的記憶體太少，因此「自動」不會使用它。"
+    },
     "overTotal": "{name} 已下載，但無法在這台電腦上執行：它約需 {need} GB，超過了全部記憶體。請選擇更小的模型。",
     "notOffered": "這部影片使用 {name}，但這部電腦已不再提供該模型。請在「總覽」的「模型」中為影片選擇其他模型。",
     "notInstalled": "這部影片使用 {name}，但該模型尚未安裝。請安裝它，或在「總覽」的「模型」中為影片選擇其他模型。",
     "notOfferedShort": "不再提供",
     "noPictures": "沒有安裝圖片模型。請在「影像 > 模型」裡取得一個。",
     "noClips": "沒有安裝片段模型。請在「影片 > 模型」裡取得一個。"
+  },
+  "lipSyncModel": {
+    "cannot": "{n, plural, other {# 個鏡頭}}有需要嘴型同步的人聲，而 {model} 做不到。",
+    "none": "{n, plural, other {# 個鏡頭}}有需要嘴型同步的人聲，但還沒有能做到的片段模型可用。",
+    "nobody": "能做到的模型都無法在這台電腦上執行。去掉人聲後，這些鏡頭會作為普通片段製作。",
+    "use": "{model} 可以做到。之後由它製作這部影片的所有片段。",
+    "get": "下載 {size} 後，{model} 可以做到。之後由它製作這部影片的所有片段。",
+    "getPlain": "下載後，{model} 可以做到。之後由它製作這部影片的所有片段。",
+    "without": "不做嘴型同步",
+    "withoutHint": "去掉這些鏡頭的人聲，作為普通片段製作。復原可還原。",
+    "row": "影片的片段模型無法為此鏡頭的人聲做嘴型同步。"
   },
   "emptyPick": {
     "pictures": "這裡沒有適合這台電腦的圖片模型。",
@@ -3053,7 +3183,7 @@
     "video": "一段影片",
     "step": "第 {step} 步,共 {total} 步",
     "elapsed": "已耗時 {minutes} 分 {seconds} 秒",
-    "hint": "由另一個畫面啟動，例如某部影片的批次工作。請等它完成後再開始新的工作。"
+    "hint": "在開啟此頁面之前啟動，或由另一個畫面啟動，例如某部影片的批次工作。請等它完成後再開始新的工作。"
   },
   "videoUpscale": {
     "statusFailed": "無法讀取放大器狀態：{error}",
@@ -3131,7 +3261,7 @@
       "beforeAlt": "原始影片的第一幀",
       "afterAlt": "放大後影片的第一幀",
       "loading": "正在載入第一幀…",
-      "playMissing": "應用程式已無法自行播放此影片（之後它重新啟動過）。請使用「開啟結果」或「在資料夾中顯示」。",
+      "playMissing": "應用程式無法自行播放此影片：它已被移動或刪除，或者它所在的資料夾已不再使用。請試試「開啟結果」或「在資料夾中顯示」。",
       "playFailed": "無法載入影片：{error}"
     },
     "deinterlaceUnavailable": "無法去交錯：這台電腦上的影片工具辦不到。",
@@ -3174,6 +3304,30 @@
       "phaseCheck": "正在檢查能否在顯示卡上執行…",
       "sizeTooBig": "高畫質放大器最大只到 {width} × {height}，不提供 4K。請選擇較小的尺寸或快速放大器。",
       "sizeNeedsMore": "用高畫質放大器產生 {width} × {height} 需要 {need} GB 的顯示卡。"
+    },
+    "rows": {
+      "fast": {
+        "label": "快速",
+        "speed": "在較新的 NVIDIA 顯示卡上每秒數十格。",
+        "notes": "擅長消除方塊和雜訊。會抹平細微紋理，雜訊很多的錄影帶可能會閃動。"
+      },
+      "strong": {
+        "label": "快速，更強清理",
+        "speed": "在較新的 NVIDIA 顯示卡上每秒幾格。",
+        "notes": "對高度壓縮的影片清理最強。畫面可能像蠟一樣，細微紋理可能閃爍。"
+      },
+      "mac": {
+        "label": "最佳畫質（較慢，Mac）",
+        "speed": "較慢：每格數秒，4K 更久，所以一小時錄影帶需要數天。請先用一小段試試。",
+        "notes": "快速方式只會抹平的臉孔和紋理，它能重建得很逼真。它會憑空補出細節，因此臉孔或字幕可能出錯，細微紋理也可能閃爍。"
+      }
+    },
+    "again": {
+      "cancelledStart": "已取消。還沒有完成的部分，因此「繼續」會從頭開始。",
+      "interruptedStart": "應用程式關閉時已停止。還沒有完成的部分，因此「繼續」會從頭開始。",
+      "readAgain": "重新讀取",
+      "notFound": "找不到 {name}。請檢查路徑。",
+      "notAVideo": "無法將 {name} 當作影片讀取。"
     },
     "result": {
       "label": "最新放大結果",
@@ -3549,6 +3703,42 @@
       "noneClips": "這裡還沒有能再做片段的鏡頭。鏡頭需要先有圖片；已鎖定的鏡頭和上傳的內容會被略過。"
     }
   },
+  "filmSteps": {
+    "bar": {
+      "inFilm": "影片中有 {n}/{total} 個角色"
+    },
+    "check": {
+      "titleCard": "片頭卡",
+      "endCard": "片尾卡",
+      "captions": "字幕",
+      "fontLetters": "這台電腦上沒有任何字型包含{where}中的這些字：{letters}。它們在影片裡會顯示為空方框。",
+      "fontOrder": "目前的影片工具無法正確排版{where}的文字：字母可能不相連或順序錯誤。「偏好設定 > 加速器」中的影片工具可以正確排版。",
+      "stylePicked": "每張畫面都遵循選定的風格。",
+      "stylePickedUploads": "這裡製作的畫面遵循選定的風格；{n, plural, other {# 張你自己的畫面保持各自的樣子。}}"
+    },
+    "captions": {
+      "noRuntime": "根據聲音產生字幕需要語音執行階段，但它尚未安裝。請在「語音 > 模型」中安裝，然後再按一次「根據聲音產生」。"
+    },
+    "editor": {
+      "broken": "無法讀取，已排除：{names}"
+    },
+    "export": {
+      "ownFilesShape": "{shape} · {width} × {height} px。這部影片的畫幅在這裡設定。"
+    },
+    "limit": {
+      "count": "{n, number} / {max, number} 個字元",
+      "cut": "貼上的文字太長：{n, plural, other {最後 {n, number} 個字元}}未能放入。這裡最多 {max, number} 個字元。"
+    },
+    "style": {
+      "lead": "先定風格：選定的風格圖片讓所有鏡頭像同一部影片。角色圖片以它為參考製作；在角色有圖片之前，鏡頭也是如此。之後由角色圖片呈現風格，鏡頭則以文字取得風格。",
+      "picked": "已選。{reach}隨時可以修改文字再產生；更換選擇會把已產生的圖片標為過時。",
+      "inUse": "用在影片中。{reach}選一張產生的圖片即可改用那一張。",
+      "reachPicture": "如果圖片模型支援參考圖，角色和鏡頭都以它為參考；角色有了圖片後，鏡頭以文字取得風格。",
+      "reachCast": "角色以它為參考。已有角色圖片呈現風格，因此鏡頭以文字取得風格。",
+      "reachWords": "角色以它為參考；依下方的選擇，鏡頭以文字取得風格。",
+      "reachOff": "角色以它為參考；依下方的選擇，鏡頭不使用風格。"
+    }
+  },
   "flow": {
     "step": {
       "style": "風格",
@@ -3655,7 +3845,6 @@
       "empty": "還沒有風格圖片。先用文字寫出風格，再產生 {count} 張。",
       "full": "這裡最多保留 40 張圖片。請先清除其他的。",
       "howMany": "數量",
-      "lead": "先定風格。影片中的每張圖片都以選定的風格圖片為參考，讓所有鏡頭像同一部影片。",
       "madeNone": "已產生 {made} 張。點一張來選擇。",
       "madePicked": "已產生 {made} 張。已選：第 {n} 張",
       "make": "產生 {count} 張圖片",
@@ -3666,7 +3855,6 @@
       "ownTitle": "新增自己的風格圖片",
       "pickTitle": "選這張",
       "picked": "已選",
-      "pickedNote": "已選。每張角色圖片和鏡頭圖片都以它為參考。隨時可以修改文字再產生；更換選擇會把已產生的圖片標為過時。",
       "pictureN": "圖片 {n}",
       "pictures": "風格圖片",
       "skip": "不用風格圖片繼續",
@@ -3685,7 +3873,6 @@
       "inUse": "用在影片中",
       "openLarge": "放大檢視 {name}",
       "dropHint": "把圖片拖到這裡或貼到這裡，即可作為自己的圖片新增。",
-      "inUseNote": "用在影片中：每張角色圖片和鏡頭圖片都以它為參考。選一張產生的圖片即可改用那一張。",
       "noWriterLoaded": "尚未載入聊天模型。在「總覽」的「寫作模型」中或在「聊天」中載入一個，就能開始寫了。"
     },
     "shots": {
@@ -3994,7 +4181,6 @@
         "fullTimeEstimated": "完整尺寸約需 {time}（估算）。",
         "lengthOk": "影片長度 {length}，與要求一致。",
         "lengthOff": "影片長度 {length}；要求的是 {target}。",
-        "stylePicked": "每張畫面都使用了選定的風格圖。",
         "styleSkipped": "依你的選擇，不用風格圖。",
         "styleMissing": "還沒有選風格圖，鏡頭看起來可能不像同一部影片。",
         "unnamed": "未命名角色",
@@ -4009,7 +4195,6 @@
         "noMusic": "依你的選擇，不加音樂。",
         "noMusicYet": "還沒有音樂。",
         "lengthPart": "影片長度 {length}，計畫為 {planned}；要求為 {target}。{n, plural, other {# 個鏡頭還沒有片段，已被略過。}}",
-        "stylePickedUploads": "這裡製作的畫面使用了選定的風格圖；{n, plural, other {# 張你自己的畫面保持各自的樣子。}}",
         "uncast": "{names} 出現在 {n} 個鏡頭裡，但不在角色裡，所以不同鏡頭裡的臉可能會變。",
         "castInNoShot": "{name} 不在任何鏡頭裡。",
         "noPicture": "{n, plural, other {鏡頭 {shots} 的片段沒有鏡頭圖片，僅憑文字生成，}}因此沒有用到角色和風格圖片：面孔和地點可能變化。請先生成圖片，再重新生成片段。",
@@ -4050,7 +4235,6 @@
         "label": "鏡頭 {n}：{title}",
         "seconds": "{n} 秒",
         "edit": "更多設定",
-        "retry": "重試",
         "words": "編輯文字",
         "allTakes": "全部畫面和片段（{n}）",
         "unsure": "這張圖片可能與鏡頭的文字或圖片模型不符：它們可能在圖片生成之後改過。",
@@ -4169,6 +4353,10 @@
     "rest": {
       "finished": "匯出之前的步驟都已完成。請檢查影片並匯出。",
       "pauseShort": "已暫停：有一個步驟無法完成。",
+      "pauseWhy": {
+        "length": "已暫停：鏡頭總長 {seconds} 秒，而影片應為 {target} 秒。請在「鏡頭」變更鏡頭長度，或在「總覽」變更影片長度。",
+        "solved": "已暫停：讓它停下的步驟現在已完成。繼續做剩下的部分。"
+      },
       "doing": "正在完成剩下的 · {step}",
       "doingPlain": "正在完成剩下的",
       "stop": "停止",
@@ -4512,6 +4700,10 @@
     "checkAgain": "重新檢查",
     "both": "{pictures} 和 {clips} 在 {engine} 引擎上執行，該引擎尚未安裝。",
     "bothNoBuild": "{pictures} 和 {clips} 在 {engine} 上執行，而應用程式無法在這台電腦上安裝它。{reason}"
+  },
+  "needsNvidia": {
+    "text": "此模型只能在 NVIDIA 顯示卡上執行，而這台電腦中沒有找到。請選擇其他模型。",
+    "status": "需要 NVIDIA 顯示卡"
   },
   "runErrors": {
     "imageModelFirst": "請先選擇影像模型。",

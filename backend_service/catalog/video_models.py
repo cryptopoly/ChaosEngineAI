@@ -246,6 +246,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "fast", "motion", "audio", "quantized"],
                 "taskSupport": ["txt2video", "img2video"],
                 "cudaOnly": True,
+                "needsNvidia": True,  # bitsandbytes runs the 4-bit parts on an NVIDIA card only
                 # 14.4 GB transformer + 8.4 GB Gemma 3 text encoder (both bitsandbytes NF4) + 6.3 GB connectors +
                 # 1.8 GB VAEs and vocoder: 31 GB on disk and about 25 GB in memory.
                 "sizeGb": 31.0,

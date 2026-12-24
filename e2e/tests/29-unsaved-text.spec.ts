@@ -51,7 +51,7 @@ test("Two windows: the refused title card text stays with Put it back, beside th
 
   // B leaves the field: its save meets the newer revision. B shows the latest, and its own text with Put it back.
   await titleB.blur();
-  await expect(other.getByText("Changed elsewhere; showing the latest")).toBeVisible();
+  await expect(other.getByText("Your last change was not made: this changed elsewhere first. You now see the latest.")).toBeVisible();
   await expect(titleB).toHaveValue("A: a busy market");
   const notice = other.locator(".unsaved-text");
   await expect(notice).toContainText("The text has changed since you typed yours.");

@@ -20,6 +20,9 @@ takes of the 2-take shot must carry a score (skipped, with the reason, when it i
 FU-607 / FU-609 (no model): with a synthetic vocal stem, song to shots moves the cut between two sung shots to the
 next phrase start and gives a shot whose phrase runs to its end 0.5 s of room that ``trimOut`` cuts off again, so the
 film keeps its length.
+
+SF-01 (no model run): a film with a sung shot and the clips model on Automatic names a model that can lip-sync, or says
+before anything is made that none is ready, with the model to get; then Do the rest is refused and names nothing.
 """
 
 from __future__ import annotations
@@ -118,6 +121,10 @@ def run(cap: Any, suite: Any):
         if code != 200:
             return "fail", f"HTTP {code}: {str(res)[:300]}", {}
         art = res["artifact"]
+        # The page takes this as the engine's state (VID-01): all of the status, with the engine that ran.
+        status, whole = res.get("runtime") or {}, api("GET", "/api/video/runtime")[1]["runtime"]
+        if set(whole) - set(status) or not str(status.get("activeEngine")).startswith("lipsync-"):
+            return "fail", f"the answer's runtime status is not whole or names another engine: {status}", {}
         if not art.get("hasAudio"):
             return "fail", "the clip has no sound track", {}
         if abs(float(art.get("clipDurationSeconds") or 0) - 121 / 24) > 0.01:
@@ -227,6 +234,9 @@ def run(cap: Any, suite: Any):
             for item in folder.iterdir():
                 item.unlink(missing_ok=True)
             folder.rmdir()
+
+    def sung_film_on_automatic():
+        return sung_film(api)
 
     def song_to_shots_phrases():
         # FU-607 / FU-609: two 4 s shots, a 12 s song and a stem sung 0.2-3.3 s and 4.6-12 s. The cut moves from 4.0 to
@@ -361,6 +371,8 @@ def run(cap: Any, suite: Any):
         ("song to shots: each shot gets its vocal slice with a 0.4 s lead-in, and keeps its vocal fields", song_to_shots),
         ("song to shots with a stem: cuts move to phrase starts, a phrase that runs on gets room past trimOut",
          song_to_shots_phrases),
+        ("a sung film on Automatic takes a clips model that can lip-sync, or says so before anything is made",
+         sung_film_on_automatic),
         ("a Kokoro line and a still make a 5 s lip-sync clip with the line as its sound", real_shot),
         ("2 takes of that shot: one kept, the other in the Video Gallery", real_takes),
         ("with sync scoring installed, both takes are scored", takes_scored),
@@ -369,6 +381,82 @@ def run(cap: Any, suite: Any):
     fails = [c for c in phase.checks if c.status == "fail"]
     phase.status = "fail" if fails else ("skip" if all(c.status == "skip" for c in phase.checks) else "pass")
     return phase
+
+
+def sung_film(api: Any) -> tuple[str, str, dict[str, Any]]:
+    """Two shots, one with a vocal, on a throwaway film. Do the rest is started only where it must be refused, so
+    nothing is ever made here."""
+    import wave
+
+    from backend_service.lipsync_runtime import engine_for
+
+    code, made = api("POST", "/api/storyboard/projects", {"name": "E2E sung film on Automatic"})
+    if code == 404:
+        return "skip", "storyboard not present in this build", {}
+    if code != 200:
+        return "fail", f"create project: HTTP {code}", {}
+    pid, project = made["project"]["id"], made["project"]
+    url = f"/api/storyboard/projects/{pid}"
+    folder = Path(tempfile.mkdtemp(prefix="e2e-sung-film-"))
+    try:
+        def op(name: str, args: dict[str, Any]) -> None:
+            nonlocal project
+            code, body = api("POST", f"{url}/ops", {"revision": project["revision"], "op": name, "args": args})
+            if code != 200:
+                raise RuntimeError(f"{name}: HTTP {code} {str(body)[:200]}")
+            project = body["project"]
+
+        def clips() -> dict[str, Any]:
+            code, body = api("GET", f"{url}/lead/ready")
+            if code != 200:
+                raise RuntimeError(f"lead/ready: HTTP {code} {str(body)[:200]}")
+            return next(line for line in body["lines"] if line["id"] == "clips")
+
+        for title in ("sung", "a street"):
+            op("add_shot", {"title": title, "seconds": 4, "stillPrompt": title})
+        ordinary = clips()
+        vocal = folder / "vocal.wav"
+        with wave.open(str(vocal), "wb") as out:
+            out.setnchannels(1)
+            out.setsampwidth(2)
+            out.setframerate(16000)
+            out.writeframes(b"\x00\x00" * 16000 * 4)
+        sung = project["shots"][0]["id"]
+        op("set_vocal_clip", {"shotId": sung, "audio": str(vocal)})
+        line, detail = clips(), {"ordinary": ordinary.get("model")}
+        gap = line.get("lipSync")
+        if ordinary.get("lipSync"):
+            return "fail", "a film without a vocal is told about lip sync", {}
+        if gap is None:
+            code, data = api("GET", "/api/video/catalog")
+            rows = [v for f in (data or {}).get("families", []) for v in f.get("variants", [])] if code == 200 else []
+            row = next((v for v in rows if v.get("id") == line.get("modelId")), None)
+            if engine_for(row) is None:
+                return "fail", f"Automatic takes {line.get('model')!r} for a sung film, which cannot lip-sync", {}
+            return "pass", "", {**detail, "sung": line["model"]}
+        pick = gap["pick"]
+        if gap["shotIds"] != [sung] or line["level"] != "stop" or (pick and not pick.get("name")):
+            return "fail", f"the missing lip-sync model is not told right: {line}", {}
+        code, body = api("POST", f"{url}/lead/start", {"grant": "auto", "job": "rest"})
+        if code != 400:
+            return "fail", f"Do the rest started a film whose vocal no model can follow: HTTP {code} {str(body)[:200]}", {}
+        code, body = api("GET", url)
+        named = body["project"]["defaults"].get("videoModel") if code == 200 else f"HTTP {code}"
+        if named is not None:
+            return "fail", f"the refused start named the clips model {named!r}", {}
+        op("clear_vocals", {"shotIds": [sung]})
+        if clips().get("lipSync"):
+            return "fail", "the film without its vocals is still told about lip sync", {}
+        return "pass", "", {**detail, "toGet": pick and pick["name"], "gb": pick and pick.get("sizeGb")}
+    except RuntimeError as exc:
+        return "fail", str(exc), {}
+    finally:
+        code, body = api("GET", url)
+        if code == 200:
+            api("DELETE", f"{url}?revision={body['project']['revision']}")
+        for item in folder.iterdir():
+            item.unlink(missing_ok=True)
+        folder.rmdir()
 
 
 def _frame_motion(video: Path) -> float | None:

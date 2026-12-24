@@ -487,22 +487,26 @@ def _cached_no_music() -> str | None:
 
 
 _CLIP_MODEL: list[Any] = [0.0, None]  # when, and the id of the clip model Automatic picks
+_LIP_SYNC_MODEL: list[Any] = [0.0, None]  # the same for a film with a vocal to lip-sync
 
 
-def _cached_clip_model(state: Any) -> str | None:
+def _cached_clip_model(state: Any, project: Any = None) -> str | None:
     """The clip model a start names in a film on Automatic (``lead.ready.pin_models``), read at most every 30 s, like
     the music check: a model may make its drafts larger than half the film's size."""
     import time
 
     from backend_service.mcp_bridge.models import film_model
+    from backend_service.storyboard.automatic import has_vocal, lip_sync_model
 
-    now = time.monotonic()
-    if now - _CLIP_MODEL[0] > MUSIC_CHECK_SECONDS:
+    now, sings = time.monotonic(), has_vocal(project)
+    kept = _LIP_SYNC_MODEL if sings else _CLIP_MODEL
+    if now - kept[0] > MUSIC_CHECK_SECONDS:
         try:
-            _CLIP_MODEL[:] = [now, (film_model(state, "video") or {}).get("id")]
+            picked = (lip_sync_model(state, installed_only=True) if sings else None) or film_model(state, "video") or {}
+            kept[:] = [now, picked.get("id")]
         except Exception:  # noqa: BLE001 - the count then goes by half the film's size
-            _CLIP_MODEL[:] = [now, None]
-    return _CLIP_MODEL[1]
+            kept[:] = [now, None]
+    return kept[1]
 
 
 def chat_loaded(state: Any) -> Callable[[], bool] | None:
@@ -517,7 +521,7 @@ def plan_for(project: Any, folder: Any, state: Any = None) -> dict[str, Any]:
     something for the project now (pictures, clips, lines, ambience or music), so the run card says what only then,
     never while the run only waits (re-run 17 Dec: "Making the sound" through a two-minute wait)."""
     out = plan(project, film_state(project, folder), _cached_no_music, chat_loaded(state), _cached_no_speech,
-               clip_model=lambda: _cached_clip_model(state))
+               clip_model=lambda: _cached_clip_model(state, project))
     out["making"] = making(project)
     return out
 
@@ -536,14 +540,19 @@ def making(project: Any) -> bool:
 # -- what the app does itself ---------------------------------------------------------------------------------------
 
 
-def _marks(project: Any, since: float, jobs: list[Any]) -> list[str]:
-    """Takes and music this run made that are in use and not marked yet."""
+def _marks(project: Any, since: float, jobs: list[Any], pauses: list[list[float]] | None = None) -> list[str]:
+    """Takes and music this run made that are in use and not marked yet. What was started while the run was paused is
+    the owner's own work."""
     from backend_service.keep_going import assets as kg_assets
 
     have = set(project.flow.writerPicks)
+    started = {r.takeId: b.createdAt for b in project.batches for r in b.results if r.takeId}
     out: list[str] = []
     for shot in project.shots:
         take = shot.active()
+        at = started.get(take.id, take.createdAt) if take is not None else 0.0
+        if any(stop <= at <= on for stop, on in pauses or []):
+            continue
         if take is not None and take.createdAt >= since and take.id not in have:
             out.append(take.id)
     made = [a for a in kg_assets.made_files(jobs, since) if a.kind == "music"]
@@ -661,6 +670,24 @@ def _ambience_failed(project_id: str) -> str | None:
 _LINES_STARTED: dict[str, str] = {}  # project id -> the speech job this run started
 
 
+def check_lip_sync(app_request: Any, project: Any, folder: Any) -> None:
+    """A start is refused while the film's clips model cannot follow the vocal of a shot whose clip the run would make:
+    it would make every picture first, and then fail at each of those clips."""
+    from backend_service.routes.storyboard import _project_variant
+    from backend_service.storyboard.automatic import film_model_id, has_vocal, lip_sync_refusal, lip_syncs
+
+    if not has_vocal(project):
+        return
+    clips = plan_for(project, folder, app_request.app.state.chaosengine)["steps"][ORDER.index("clips")]
+    ids = {*clips.get("draftIds", ()), *clips.get("fullIds", ())}
+    if not any(lip_syncs(shot) for shot in project.shots if shot.id in ids):
+        return
+    refusal = lip_sync_refusal(app_request, project,
+                               _project_variant(app_request, "video", film_model_id(app_request, project, "video"))[0])
+    if refusal:
+        raise ValueError(refusal)
+
+
 def check_caller(app_request: Any, project: Any) -> None:
     """The run speaks the film's lines for whoever starts it: refused here, before anything is made, when that would be
     in a cloned voice they may not use (B1649). A film with no shots yet gets its lines in the run, so there the voices
@@ -759,6 +786,7 @@ def start_clips(app_request: Any, store: Any, project_id: str) -> None:
     from backend_service.routes.storyboard import start_batch
 
     project = store.load(project_id)
+    check_lip_sync(app_request, project, store.folder(project_id))  # a vocal given since the start
     shots = sorted(project.shots, key=lambda s: s.order)
     from backend_service.storyboard.stages import clip_needs_picture
 
@@ -986,7 +1014,8 @@ class RestAdapter:
         return any(b.state in ("queued", "running") for b in project.batches)
 
     def read(self, *, goal: str, project_id: str | None, outcome: Any = None, last_reply: str = "",
-             jobs: list[Any] | None = None, since: float = 0.0, renders_ok: bool = False) -> View:
+             jobs: list[Any] | None = None, since: float = 0.0, renders_ok: bool = False,
+             pauses: list[list[float]] | None = None) -> View:
         from backend_service.storyboard.store import ProjectNotFound
 
         if not project_id:
@@ -997,7 +1026,7 @@ class RestAdapter:
             return View(project_id=project_id, before_nudge=(FAILED, FOLDER_GONE))
         except Exception as exc:  # noqa: BLE001 - the project is broken: the run stops and says so
             return View(project_id=project_id, before_nudge=(FAILED, f"The project could not be read: {exc}"))
-        store_ids = _marks(project, since, jobs or [])
+        store_ids = _marks(project, since, jobs or [], pauses)
         steps = plan(project, film, self._can_make, self._can_write, self._can_speak, self._sound_check)
         current = steps["current"]
         signature = {**film.snapshot(), "refs": [(r.id, len(r.candidates), r.picked) for r in project.references.all()],
@@ -1053,6 +1082,8 @@ class RestAdapter:
             base["extra"]["render"] = _step_render(project, next(s for s in steps["steps"] if s["id"] == current))
             return View(**base, act=lambda req: start(req, self.store(), project.id))
         summary = self._summary(project, steps)
+        if current == "shots" and project.shots and not _to_write(project, film) and (target := project.plan.filmSeconds):
+            base["extra"]["lengthOff"] = (abs(film.seconds - target), f"{film.seconds:.0f} s instead of {round(target)} s", target)
         return View(**base, summary=summary, next_step=self._next_step(project, film, current, jobs or [], since))
 
     # -- style and cast ------------------------------------------------------------------------------------------
@@ -1207,9 +1238,10 @@ class RestAdapter:
                     "of the brief.")
         left = [n for n, s in enumerate(sorted(project.shots, key=lambda s: s.order), start=1) if not _made(s)]
         only = f" Change only shot {_numbers(left)}: the others are made." if len(left) < len(project.shots) else ""
+        more = " or storyboard_shot add for more of the story" if film.seconds < (target or 0) else ": shorten them, add none"
         return (f"The shots run {film.seconds:.0f} s and the film is {round(target or 0)} s: make them add up within "
-                f"a second, with storyboard_shot edit fields.seconds (0.5 to 60 s, a clip is at most about 10 s) or "
-                f"storyboard_shot add for more of the story (project_id {pid}).{only}{_line_floors(project)}{names}")
+                f"a second, with storyboard_shot edit fields.seconds (0.5 to 60 s, a clip is at most about 10 s)"
+                f"{more} (project_id {pid}).{only}{_line_floors(project)}{names}")
 
 
 SONG_SLOTS = 10  # shots of a film cut to its song asked for in one nudge, each with its song time and lyric (B1568)

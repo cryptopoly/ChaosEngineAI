@@ -6,7 +6,7 @@ import { HiddenRunReady, useHideableRun } from "./HiddenRun";
 import { LiveProgress, type LiveProgressPhase } from "./LiveProgress";
 import { SoundBadge } from "./SoundBadge";
 import { fetchVideoOutputBlobUrl } from "../api";
-import { useGenerationProgress } from "../hooks/useGenerationProgress";
+import { useOwnRunProgress } from "../hooks/useOwnRunProgress";
 import { number, formatImageTimestamp } from "../utils";
 import type { TabId, VideoModelVariant, VideoOutputArtifact } from "../types";
 
@@ -17,6 +17,8 @@ export interface VideoGenerationRunInfo {
   fps: number;
   steps: number;
   needsPipelineLoad: boolean;
+  /** The page's own id of the run, which the backend may name in its progress. */
+  runId?: string;
   /** The same run again, with the settings it was started with. */
   retry?: () => void;
 }
@@ -73,7 +75,7 @@ export function VideoGenerationModal({
   const videoBusy = pageBusy && videoGenerationStartedAt !== null;
   // Hook ordering rule: invoke even when hidden so React's render order
   // stays consistent across mounts/unmounts.
-  const realProgress = useGenerationProgress("video", videoBusy);
+  const realProgress = useOwnRunProgress("video", videoBusy ? videoGenerationStartedAt : null, videoGenerationRunInfo?.runId ?? null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [videoLoadError, setVideoLoadError] = useState<string | null>(null);
   const activeUrlRef = useRef<string | null>(null);

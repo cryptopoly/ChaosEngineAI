@@ -103,6 +103,18 @@ function lookOf(html: string, name: string): string | null {
   return item?.match(/stage-rail__step--(\w+)/)?.[1] ?? null;
 }
 
+describe("a tab's name and its badge are read apart (SF-21)", () => {
+  const apart = (html: string) => html.replace(/<span class="sr-only">(, )<\/span>/g, "$1").replace(/<[^>]+>/g, "");
+
+  it("on Clips as a step, and on Cast and Clips as plain tabs", () => {
+    const bar = (rail: ReturnType<typeof railStages> | null) =>
+      apart(renderToStaticMarkup(<StageRail items={navItems(rail)} selected={null} onSelect={vi.fn()} castCount={2} staleCount={1} />));
+    expect(bar(railStages(guideWith("clips").stages, {}))).toContain("Clips, 1 stale");
+    expect(bar(null)).toContain("Cast, 2");
+    expect(bar(null)).toContain("Clips, 1 stale");
+  });
+});
+
 describe("step bar for a film without a song", () => {
   it("lists eight steps, Song and Lip sync hidden, with the current one marked", () => {
     const html = render(guideWith("shots"));

@@ -65,6 +65,7 @@ from backend_service.video_runtime.repos import (
     IMAGE_TO_VIDEO_REGISTRY,
     PIPELINE_REGISTRY,
     _gguf_video_transformer_class_for_repo,
+    can_preload,
 )
 from backend_service.video_runtime.pipeline_helpers import (
     build_pipeline_kwargs,
@@ -117,9 +118,8 @@ class DiffusersVideoEngine:
         self._loaded_path: str | None = None
         self._loaded_variant_key: str | None = None
         self._device: str | None = None
-        # FU-019 / FU-016: notes accumulated during pipeline load (LoRA
-        # fuse, attention backend). Reset on each load; surfaced via
-        # GeneratedVideo.runtimeNote.
+        # FU-019: what did not load as asked (a LoRA that failed). Reset on
+        # each load; surfaced via GeneratedVideo.runtimeNote.
         self._load_notes: list[str] = []
 
     # ---------- public API ----------
@@ -399,9 +399,8 @@ class DiffusersVideoEngine:
                 )
 
             VIDEO_PROGRESS.set_phase(PHASE_SAVING, message="Saving to gallery")
-            # FU-019 / FU-016: surface per-pipeline load notes (LoRA
-            # fuse, attention backend) on every generated mp4 so the
-            # user sees what was applied. Joined with " · " for a
+            # What differs from what was asked for, never what the engine
+            # always does (that is in the log). Joined with " · " for a
             # single-line UI presentation.
             note_parts = [*self._load_notes, *finalize_notes, *kwarg_notes]
             if cache_note:
@@ -795,7 +794,7 @@ class DiffusersVideoEngine:
                 )
                 sage_note = maybe_apply_sage_attention(pipeline)
                 if sage_note:
-                    self._load_notes.append(sage_note)
+                    _LOG.info("video.attention: %s", sage_note)
             except Exception:
                 pass
 
@@ -837,9 +836,7 @@ class DiffusersVideoEngine:
 
             if lora_repo and lora_file and not distill_active:
                 try:
-                    self._load_notes.append(
-                        fuse_catalog_lora(pipeline, lora_repo, lora_file, lora_scale)
-                    )
+                    _LOG.info("video.lora: %s", fuse_catalog_lora(pipeline, lora_repo, lora_file, lora_scale))
                 except Exception as exc:  # noqa: BLE001 — non-fatal
                     self._load_notes.append(
                         f"LoRA load failed ({type(exc).__name__}: {exc}). "
@@ -1083,6 +1080,22 @@ class VideoRuntimeManager:
             status["loadedModelRepo"] = warm_loaded_repo()  # a warm ltx-2-mlx pipeline counts as loaded
         return status
 
+    def runtime_status(self, engine: str | None = None, loaded: str | None = None) -> dict[str, Any]:
+        """The status every clip answer carries: all of ``capabilities()`` (what ``GET /api/video/runtime`` gives), with
+        the engine that made the clip and the model it holds laid over it. The page takes it as its new status, so one
+        engine's own probe will not do: that knows neither this computer's memory nor the other engines."""
+        status = {**self.capabilities()}
+        if engine:
+            status["activeEngine"] = engine
+        if loaded:
+            status["loadedModelRepo"] = loaded
+        return status
+
+    def _status_of(self, engine: Any) -> dict[str, Any]:
+        """``runtime_status`` with the name and model of the engine that just ran."""
+        ran = engine.probe().to_dict()
+        return self.runtime_status(ran.get("activeEngine"), ran.get("loadedModelRepo"))
+
     def mlx_video_capabilities(self) -> dict[str, Any]:
         """Probe the mlx-video engine so Setup can surface install state.
 
@@ -1108,40 +1121,34 @@ class VideoRuntimeManager:
         return status
 
     def preload(self, repo: str, use_nf4: bool = False) -> dict[str, Any]:
-        from backend_service.sdcpp_video_runtime import requires_sdcpp
-
-        if requires_sdcpp(repo):
-            return self._get_sdcpp_video().probe().to_dict()  # one process per clip: nothing to hold in memory
+        if not can_preload(repo):
+            return self.runtime_status()
         with self._lock:
-            if self._is_ltx2_mlx_repo(repo):
-                return self._get_ltx2_mlx().preload(repo).to_dict()
-            if self._is_mlx_video_repo(repo):
-                mlx = self._get_mlx_video()
-                status = mlx.probe()
-                if not status.realGenerationAvailable:
-                    raise RuntimeError(status.message)
-                return mlx.preload(repo).to_dict()
             status = self._engine.probe()
             if not status.realGenerationAvailable:
                 raise RuntimeError(status.message)
             _release_gpu_speech()
             if use_nf4:
-                return _MODEL_THREAD.run(self._engine.preload, repo, use_nf4=True).to_dict()
-            return _MODEL_THREAD.run(self._engine.preload, repo).to_dict()
+                _MODEL_THREAD.run(self._engine.preload, repo, use_nf4=True)
+            else:
+                _MODEL_THREAD.run(self._engine.preload, repo)
+            return self.runtime_status()
 
     def unload(self, repo: str | None = None) -> dict[str, Any]:
         with self._lock:
             if self._is_ltx2_mlx_repo(repo):
-                return self._get_ltx2_mlx().unload(repo).to_dict()
-            if self._is_mlx_video_repo(repo):
-                return self._get_mlx_video().unload(repo).to_dict()
-            if repo is None and self._ltx2_mlx is not None:
-                self._ltx2_mlx.release("unloaded")  # the warm ltx-2-mlx worker, when it idles
-            if repo is None:
-                from backend_service.lipsync_runtime import release_worker
+                self._get_ltx2_mlx().unload(repo)
+            elif self._is_mlx_video_repo(repo):
+                self._get_mlx_video().unload(repo)
+            else:
+                if repo is None and self._ltx2_mlx is not None:
+                    self._ltx2_mlx.release("unloaded")  # the warm ltx-2-mlx worker, when it idles
+                if repo is None:
+                    from backend_service.lipsync_runtime import release_worker
 
-                release_worker("unloaded")  # the warm lip-sync worker, when it idles
-            return _MODEL_THREAD.run(self._engine.unload, repo).to_dict()
+                    release_worker("unloaded")  # the warm lip-sync worker, when it idles
+                _MODEL_THREAD.run(self._engine.unload, repo)
+            return self.runtime_status()
 
     def generate(self, config: VideoGenerationConfig) -> tuple[GeneratedVideo, dict[str, Any]]:
         """Run a single video generation, returning (video, runtime_status).
@@ -1161,7 +1168,7 @@ class VideoRuntimeManager:
             with self._lock:
                 self._engine.unload(None)
                 video = ltx2.generate(config)
-                runtime = ltx2.probe().to_dict()
+                runtime = self._status_of(ltx2)
             return video, runtime
 
         # Another engine is about to load its own weights: free the warm LTX pipeline first.
@@ -1187,7 +1194,7 @@ class VideoRuntimeManager:
                 with self._lock:
                     self._engine.unload(None)
                     video = sdcpp.generate(config)
-                    runtime = sdcpp.probe().to_dict()
+                    runtime = self._status_of(sdcpp)
                 VIDEO_PROGRESS.set_phase(PHASE_SAVING, message="Saving to gallery")
                 return video, runtime
             finally:
@@ -1230,7 +1237,7 @@ class VideoRuntimeManager:
                 try:
                     with self._lock:
                         video = mlx.generate(config, on_progress=_on_mlx_progress)
-                        runtime = mlx.probe().to_dict()
+                        runtime = self._status_of(mlx)
                     VIDEO_PROGRESS.set_phase(PHASE_SAVING, message="Saving to gallery")
                     return video, runtime
                 finally:
@@ -1246,5 +1253,5 @@ class VideoRuntimeManager:
             raise RuntimeError(status.message)
         with self._lock:
             video = _MODEL_THREAD.run(self._engine.generate, config)
-            runtime = self._engine.probe().to_dict()
+            runtime = self.runtime_status()
         return video, runtime

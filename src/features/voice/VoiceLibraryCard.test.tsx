@@ -5,7 +5,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 
 import type { VoiceLibrarySummary } from "../../types";
 import type { UseSendToStoryboard } from "../storyboard/useSendToStoryboard";
-import { LibraryCard } from "./VoiceLibraryTab";
+import { LibraryCard, selectedShown } from "./VoiceLibraryTab";
 
 const storyboard: UseSendToStoryboard = {
   enabled: false,
@@ -83,5 +83,13 @@ describe("Voice Library speech card", () => {
     const html = render(item({ kind: "transcript", audio: null }));
     expect(html).not.toContain("Speak again");
     expect(html).toContain("Open");
+  });
+});
+
+describe("Delete selected (SND-07)", () => {
+  it("takes the ticked items that are shown and no hidden one", () => {
+    const shown = [item({ id: "a" }), item({ id: "b" })];
+    expect(selectedShown(shown, new Set(["b", "hidden"]))).toEqual(["b"]);
+    expect(selectedShown([], new Set(["b"]))).toEqual([]);
   });
 });

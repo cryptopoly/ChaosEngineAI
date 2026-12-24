@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { StoryboardResolution, VideoModelVariant } from "../../../types";
+import type { VideoModelVariant } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
@@ -18,11 +18,9 @@ import {
   fpsNeedsConversion,
   modelSizeFor,
   newProjectDefaults,
-  resolutionFit,
   resolutionText,
   sizeFor,
   upscaleSize,
-  type VideoFitContext,
 } from "../formatLogic";
 
 function model(extra: Partial<VideoModelVariant> = {}): VideoModelVariant {
@@ -32,8 +30,9 @@ function model(extra: Partial<VideoModelVariant> = {}): VideoModelVariant {
   } as unknown as VideoModelVariant;
 }
 
-function ctx(m: VideoModelVariant | null, memoryGb: number, device = "cuda"): VideoFitContext {
-  return { model: m, device, deviceMemoryGb: memoryGb, residentGb: null };
+/** The backend's answer about the sizes (`fetchFilmSizes`): one level for all of them. */
+function sizes(level: "safe" | "tight" | "wontfit" | "unknown", needGb: number | null, model: string | null = "Test model") {
+  return { model, modelId: model && "m", resolutions: Object.fromEntries(RESOLUTIONS.map((r) => [r, { level, needGb }])) };
 }
 
 describe("size table", () => {
@@ -109,39 +108,6 @@ describe("fit hint", () => {
     const capped = modelSizeFor(wan, sizeFor("16:9", "2160p"));
     expect(capped && capped.width <= 1280 && capped.width * capped.height <= 1280 * 720).toBe(true);
     expect(capped && capped.width % 16 === 0 && capped.height % 16 === 0).toBe(true);
-    expect(resolutionFit(ctx(wan, 24), "16:9", "2160p", 24).modelSize).toEqual(capped);
-  });
-
-  it("grades by the device memory: bigger sizes need more", () => {
-    const m = model({ maxSide: 4096, maxPixels: 4096 * 4096 });
-    const small = resolutionFit(ctx(m, 24), "16:9", "480p", 24);
-    const big = resolutionFit(ctx(m, 24), "16:9", "2160p", 24);
-    expect(small.peakGb).not.toBeNull();
-    expect(big.peakGb as number).toBeGreaterThan(small.peakGb as number);
-    expect(big.level).toBe("wontfit");
-    expect(resolutionFit(ctx(m, 192), "16:9", "480p", 24).level).toBe("safe");
-  });
-
-  it("goes by the model's own figure from the Models page (M25)", () => {
-    // Wan 2.1 1.3B on a 64 GB Mac: the page says 23 of 48 GB, the old estimate about 46 GB.
-    const wan = (status: "fits" | "wont-fit", usableGb: number) => model({
-      recommendedResolution: "832x480", defaultDurationSeconds: 4, sizeGb: 16.4, runtimeFootprintGb: 23,
-      fit: { status, needGb: 23, usableGb, headroomPct: 0, reason: "", basis: "estimated" },
-    });
-    const at = (m: VideoModelVariant, memoryGb: number, resolution: StoryboardResolution) =>
-      resolutionFit(ctx(m, memoryGb, "mps"), "16:9", resolution, 24);
-    const own = at(wan("fits", 48), 64, "480p");
-    expect(own.level).toBe("safe");
-    expect(own.peakGb as number).toBeLessThan(25);
-    const peaks = RESOLUTIONS.map((r) => at(wan("fits", 48), 64, r).peakGb as number);
-    expect(peaks).toEqual([...peaks].sort((a, b) => a - b));
-    expect(at(wan("fits", 48), 64, "1080p").level).toBe("wontfit");
-    // What the page calls "won't fit" is not called tight here, even just under the whole of the memory.
-    expect(at(wan("wont-fit", 24), 32, "480p").level).toBe("wontfit");
-  });
-
-  it("says nothing without a model", () => {
-    expect(resolutionFit(ctx(null, 24), "16:9", "720p", 24).level).toBe("unknown");
   });
 
   it("uses the project's model, or the first installed one for Automatic", () => {
@@ -165,7 +131,7 @@ describe("format fields", () => {
   const html = (props: Partial<Parameters<typeof FormatFields>[0]> = {}) =>
     renderToStaticMarkup(
       createElement(FormatFields, {
-        aspect: "16:9", resolution: "720p", fps: 24, fit: ctx(model({ maxSide: 1280, maxPixels: 1280 * 720, nativeFps: 16 }), 24),
+        aspect: "16:9", resolution: "720p", fps: 24, fit: { model: model({ maxSide: 1280, maxPixels: 1280 * 720, nativeFps: 16 }) }, sizes: sizes("safe", 12.4),
         onAspect: () => undefined, onResolution: () => undefined, onFps: () => undefined, ...props,
       }),
     );
@@ -190,7 +156,7 @@ describe("format fields", () => {
   });
 
   it("offers every resolution and frame rate, none disabled by the machine", () => {
-    const out = html({ fit: ctx(model({ sizeGb: 200, runtimeFootprintGb: 220 }), 8) });
+    const out = html({ sizes: sizes("wontfit", 220) });
     for (const r of ["480p", "720p", "1080p", "1440p", "2160p (4K)"]) expect(out).toContain(r);
     for (const f of FPS_CHOICES) expect(out).toContain(`${f} fps`);
     expect(out).not.toContain("disabled");
@@ -199,8 +165,22 @@ describe("format fields", () => {
 
   it("says the peak memory with one unit", () => {
     const out = html();
-    expect(out).toMatch(/about [\d.]+ GB at peak/);
+    expect(out).toContain("Test model: about 12 GB at peak for a 4-second clip. This fits.");
     expect(out).not.toContain("GB GB");
+  });
+
+  it("says about each size what the backend says, and nothing while that is not known (SF-07)", () => {
+    const mixed = sizes("safe", 9);
+    mixed.resolutions["1440p"] = { level: "wontfit", needGb: 59.2 };
+    const out = html({ resolution: "1440p", sizes: mixed });
+    expect(out.match(/>Fits</g)).toHaveLength(4);
+    expect(out.match(/>Will not fit</g)).toHaveLength(1);
+    expect(out).toContain("about 59 GB at peak for a 4-second clip. This will not fit on this computer.");
+    for (const unknown of [html({ sizes: null }), html({ sizes: undefined }), html({ sizes: sizes("unknown", null) })]) {
+      expect(unknown).not.toMatch(/>(Fits|Tight|Will not fit)</);
+      expect(unknown).not.toContain("Install a video model");
+    }
+    expect(html({ sizes: sizes("unknown", null, null) })).toContain("Install a video model");
   });
 
   it("notes a capped size and a frame-rate conversion", () => {

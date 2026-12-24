@@ -354,7 +354,6 @@
     },
     "image": {
       "emptyAttention": "No image model needs attention.",
-      "emptyCatalog": "No image models in the catalog yet. Check that the backend is running.",
       "loadingCatalog": "Loading the image models…",
       "emptyDownloading": "No image model is downloading.",
       "emptyInstalled": "No image models installed yet. Pick one from the available models to download it."
@@ -376,7 +375,6 @@
     },
     "subtitle": "{shown} of {total, plural, one {# model} other {# models}} · {installed} installed",
     "video": {
-      "emptyCatalog": "No video models in the catalog yet. Check that the backend is running.",
       "loadingCatalog": "Loading the video models…",
       "emptyInstalled": "No video models installed yet. Pick one from the available models to download it.",
       "emptyDownloading": "No video model is downloading.",

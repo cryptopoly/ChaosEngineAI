@@ -7,15 +7,47 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 vi.mock("../../../../../hooks/useDialogFocus", () => ({ useDialogFocus: () => undefined }));
 vi.mock("../audioModels", async (original) => ({ ...(await original<object>()), useAudioModels: () => null }));
 
+const fetchFilmSizes = vi.hoisted(() => vi.fn());
+vi.mock("../../../../../api/storyboardLead", async (original) => ({ ...(await original<object>()), fetchFilmSizes }));
+
 import { mountHook } from "../../../__tests__/hookRunner";
 import { FilmAdviceContext, FilmModelAdvice } from "../../../FilmModelAdvice";
+import { FormatFields } from "../../../FormatFields";
 import { ProjectDialog } from "../../../ProjectDialog";
 
 type El = ReactElement<Record<string, unknown>>;
 const all = (node: unknown, match: (el: El) => boolean): El[] => Array.isArray(node) ? node.flatMap((child) => all(child, match))
   : isValidElement(node) ? [...(match(node as El) ? [node as El] : []), ...all((node as El).props.children, match)] : [];
 
+fetchFilmSizes.mockResolvedValue({ model: null, modelId: null, resolutions: {} });
+
 describe("New project", () => {
+  it("asks the backend what each size takes, again for another clips model, and never for a film of own files (SF-07)", async () => {
+    const answer = { model: "LTX-2.5", modelId: "ltx", resolutions: { "1440p": { level: "wontfit", needGb: 59.2 } } };
+    fetchFilmSizes.mockClear();
+    fetchFilmSizes.mockResolvedValue(answer);
+    const dialog = mountHook(() => ProjectDialog({
+      mode: "create", busy: false, error: null, videoModels: [{ id: "wan", name: "Wan" }], onSubmit: vi.fn(), onCancel: vi.fn(),
+    }) as El);
+    const fields = () => all(dialog.now, (el) => el.type === FormatFields)[0].props;
+    expect(fields().sizes).toBeNull();
+    await vi.waitFor(() => expect(fields().sizes).toEqual(answer));
+    const [clips] = all(dialog.now, (el) => el.type === "select" && renderToStaticMarkup(el).includes('value="wan"'));
+    (clips.props.onChange as (event: unknown) => void)({ target: { value: "wan" } });
+    (fields().onAspect as (aspect: string) => void)("9:16");
+    await vi.waitFor(() => expect(fetchFilmSizes.mock.calls).toEqual([["16:9", 24, null], ["9:16", 24, "wan"]]));
+    dialog.unmount();
+
+    fetchFilmSizes.mockClear();
+    const own = mountHook(() => ProjectDialog({
+      mode: "create", initialTemplate: "editor", busy: false, error: null, onSubmit: vi.fn(), onCancel: vi.fn(),
+    }) as El);
+    await Promise.resolve();
+    expect(fetchFilmSizes).not.toHaveBeenCalled();
+    expect(all(own.now, (el) => el.type === FormatFields)[0].props.sizes).toBeUndefined();
+    own.unmount();
+  });
+
   it("offers every kind of model: pictures, clips, music, effects and the writer", () => {
     const html = renderToStaticMarkup(
       <ProjectDialog mode="create" busy={false} error={null} imageModels={[{ id: "klein", name: "FLUX 3 Image Klein" }]}

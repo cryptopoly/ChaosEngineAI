@@ -20,6 +20,7 @@ from backend_service.helpers.generation_limits import (
     size_limits,
 )
 from backend_service.helpers.images import _image_variant_inputs
+from backend_service.helpers.media_input import upright_pictures
 from backend_service.helpers.step_presets import run_guidance, run_steps
 from backend_service.helpers.video_audio import mp4_has_audio_bytes
 from backend_service.models import ImageGenerationRequest, VideoGenerationRequest
@@ -29,10 +30,30 @@ if TYPE_CHECKING:
     from backend_service.video_runtime import VideoRuntimeManager
 
 
-def _save_image_artifact(artifact: dict[str, Any]) -> dict[str, Any]:
-    from backend_service.app import _save_image_artifact as save
+class PictureNotSaved(RuntimeError):
+    """A finished picture that no folder took; the text is a sentence for the user."""
 
-    return save(artifact)
+
+def _save_image_artifact(artifact: dict[str, Any]) -> dict[str, Any]:
+    """Save into the folder chosen in Settings. When that takes no file (a full disk, a drive that is gone), a finished
+    picture is not lost: it goes to the app's own folder, and its note says so."""
+    from backend_service import app
+    from backend_service.helpers.image_artifacts import _save_image_artifact as save_in
+    from backend_service.helpers.run_failure import disk_full, no_room, with_note
+
+    try:
+        return app._save_image_artifact(artifact)
+    except OSError as exc:
+        error = exc
+    chosen, own = app._current_image_outputs_dir(), app.IMAGE_OUTPUTS_DIR
+    why = f"the disk of {chosen} is full" if disk_full(error) else f"{chosen} could not take it ({error.strerror or error})"
+    if chosen != own:
+        note = with_note(f"This picture is in {own}: {why}.", artifact.get("runtimeNote"))
+        try:
+            return save_in({**artifact, "runtimeNote": note}, own)
+        except OSError as exc:
+            error = exc
+    raise PictureNotSaved(no_room(chosen) if disk_full(error) else f"The picture could not be saved: {why}.") from error
 
 
 def _save_video_artifact(artifact: dict[str, Any]) -> dict[str, Any]:
@@ -162,59 +183,62 @@ def _generate_image_artifacts(
     if steps_note:
         size_note = " ".join(part for part in (size_note, steps_note) if part)
 
-    rendered_images, runtime_status = runtime_manager.generate(
-        ImageGenerationConfig(
-            modelId=request.modelId,
-            modelName=str(variant["name"]),
-            repo=str(variant["repo"]),
-            prompt=request.prompt,
-            negativePrompt=request.negativePrompt or "",
-            width=effective_width,
-            height=effective_height,
-            steps=effective_steps,
-            guidance=effective_guidance,
-            batchSize=request.batchSize,
-            seed=request.seed,
-            qualityPreset=request.qualityPreset,
-            sampler=request.sampler,
-            ggufRepo=(variant.get("ggufRepo") or None),
-            ggufFile=(variant.get("ggufFile") or None),
-            sdcppAux=(variant.get("sdcppAux") or None),
-            sdcppArgs=(variant.get("sdcppArgs") or None),
-            mfluxQuantize=(variant.get("mfluxQuantize") or None),
-            referenceImagePaths=(request.referenceImagePaths or None),
-            imageStrength=request.imageStrength,
-            runtime=(variant.get("engine") or None),
-            cacheStrategy=request.cacheStrategy,
-            cacheRelL1Thresh=request.cacheRelL1Thresh,
-            cfgDecay=request.cfgDecay,
-            previewVae=request.previewVae,
-            # FU-019: when the catalog variant pins a Hyper-SD / FLUX-Turbo /
-            # lightx2v LoRA, the engine fuses it into the pipeline at
-            # load time.
-            loraRepo=(variant.get("loraRepo") or None),
-            loraFile=(variant.get("loraFile") or None),
-            loraScale=(variant.get("loraScale") if variant.get("loraScale") is not None else None),
-            defaultSteps=(variant.get("defaultSteps") if variant.get("defaultSteps") is not None else None),
-            cfgOverride=(variant.get("cfgOverride") if variant.get("cfgOverride") is not None else None),
-            # FU-023: variant-pinned Nunchaku SVDQuant snapshot. Threads
-            # through to ``_ensure_pipeline`` which prefers it over
-            # NF4 / int8wo on CUDA when nunchaku is installed.
-            nunchakuRepo=(variant.get("nunchakuRepo") or None),
-            nunchakuFile=(variant.get("nunchakuFile") or None),
-            # FU-024: opt-in FP8 layerwise casting. Threaded from the
-            # request rather than the catalog so users can experiment
-            # without the catalog committing to fp8 readiness per repo.
-            fp8LayerwiseCasting=request.fp8LayerwiseCasting,
-            # Whole-pipeline VRAM for this variant: lets FLUX skip CPU
-            # offload on a card that clearly holds it.
-            fullGpuFootprintGb=(
-                float(variant["fullGpuFootprintGb"])
-                if isinstance(variant.get("fullGpuFootprintGb"), (int, float))
-                else None
-            ),
+    with upright_pictures(request.referenceImagePaths) as references:
+        rendered_images, runtime_status = runtime_manager.generate(
+            ImageGenerationConfig(
+                modelId=request.modelId,
+                modelName=str(variant["name"]),
+                repo=str(variant["repo"]),
+                prompt=request.prompt,
+                negativePrompt=request.negativePrompt or "",
+                width=effective_width,
+                height=effective_height,
+                steps=effective_steps,
+                guidance=effective_guidance,
+                batchSize=request.batchSize,
+                seed=request.seed,
+                qualityPreset=request.qualityPreset,
+                sampler=request.sampler,
+                ggufRepo=(variant.get("ggufRepo") or None),
+                ggufFile=(variant.get("ggufFile") or None),
+                sdcppAux=(variant.get("sdcppAux") or None),
+                sdcppArgs=(variant.get("sdcppArgs") or None),
+                mfluxQuantize=(variant.get("mfluxQuantize") or None),
+                referenceImagePaths=(references or None),
+                imageStrength=request.imageStrength,
+                runtime=(variant.get("engine") or None),
+                cacheStrategy=request.cacheStrategy,
+                cacheRelL1Thresh=request.cacheRelL1Thresh,
+                cfgDecay=request.cfgDecay,
+                previewVae=request.previewVae,
+                # FU-019: when the catalog variant pins a Hyper-SD / FLUX-Turbo /
+                # lightx2v LoRA, the engine fuses it into the pipeline at
+                # load time.
+                loraRepo=(variant.get("loraRepo") or None),
+                loraFile=(variant.get("loraFile") or None),
+                loraScale=(variant.get("loraScale") if variant.get("loraScale") is not None else None),
+                defaultSteps=(variant.get("defaultSteps") if variant.get("defaultSteps") is not None else None),
+                cfgOverride=(variant.get("cfgOverride") if variant.get("cfgOverride") is not None else None),
+                # FU-023: variant-pinned Nunchaku SVDQuant snapshot. Threads
+                # through to ``_ensure_pipeline`` which prefers it over
+                # NF4 / int8wo on CUDA when nunchaku is installed.
+                nunchakuRepo=(variant.get("nunchakuRepo") or None),
+                nunchakuFile=(variant.get("nunchakuFile") or None),
+                # FU-024: opt-in FP8 layerwise casting. Threaded from the
+                # request rather than the catalog so users can experiment
+                # without the catalog committing to fp8 readiness per repo.
+                fp8LayerwiseCasting=request.fp8LayerwiseCasting,
+                # Whole-pipeline VRAM for this variant: lets FLUX skip CPU
+                # offload on a card that clearly holds it.
+                fullGpuFootprintGb=(
+                    float(variant["fullGpuFootprintGb"])
+                    if isinstance(variant.get("fullGpuFootprintGb"), (int, float))
+                    else None
+                ),
+            )
         )
-    )
+    from backend_service.helpers.run_failure import with_note
+
     created_at = datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
     artifacts: list[dict[str, Any]] = []
     for rendered in rendered_images:
@@ -242,7 +266,14 @@ def _generate_image_artifacts(
             "referenceImagePaths": request.referenceImagePaths or None,
             "imageStrength": request.imageStrength if request.referenceImagePaths else None,
         }
-        artifacts.append(_save_image_artifact(artifact))
+        try:
+            artifacts.append(_save_image_artifact(artifact))
+        except PictureNotSaved as exc:
+            if not artifacts:
+                raise
+            logger.warning("Saving ended after %d of %d pictures", len(artifacts), len(rendered_images), exc_info=True)
+            note = f"Only {len(artifacts)} of {len(rendered_images)} pictures could be saved: {exc}"
+            return [{**saved, "runtimeNote": with_note(note, saved["runtimeNote"])} for saved in artifacts], runtime_status
     return artifacts, runtime_status
 
 

@@ -66,8 +66,8 @@ describe("two models in one GGUF repo", () => {
     const running = status({ file: "q8.gguf" });
     const { page, deps, state } = list({ [REPO]: running });
     api.getImageDownloadStatus.mockResolvedValue([running]);
-    await deleteImageDownloadById(REPO, deps, `${REPO}-q4`);
-    expect(api.deleteImageDownload).toHaveBeenCalledWith(REPO, `${REPO}-q4`);
+    await deleteImageDownloadById(REPO, deps, `${REPO}-q4`, true);
+    expect(api.deleteImageDownload).toHaveBeenCalledWith(REPO, `${REPO}-q4`, true);
     expect(page.map[REPO]).toEqual(running);
     expect([state(4), state(8)]).toEqual(["available", "downloading"]);
   });

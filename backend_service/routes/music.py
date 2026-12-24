@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from backend_service.catalog.music_models import sound_max_seconds
 from backend_service.helpers.render_need import CUDA_HOST_PEAK_GB  # noqa: F401 - kept importable from here
 from backend_service.i18n import localized_detail
+from backend_service.models import RunCancelRequest, RunId
 from backend_service.progress import MUSIC_PROGRESS, GenerationCancelled
 
 router = APIRouter()
@@ -43,6 +44,7 @@ class MusicGenerateRequest(BaseModel):
     vocalLanguage: str | None = Field(default=None, pattern=r"^([a-z]{2}|yue|unknown)$")
     task: Literal["text2music"] = "text2music"
     title: str | None = Field(default=None, max_length=200)
+    runId: RunId | None = None
 
     @field_validator("key")
     @classmethod
@@ -96,6 +98,7 @@ class SoundGenerateRequest(BaseModel):
     # Diffusion steps; the chosen row's own range is checked below. Missing = the row's default.
     steps: int | None = Field(default=None, ge=1, le=1000)
     title: str | None = Field(default=None, max_length=200)
+    runId: RunId | None = None
 
     @model_validator(mode="after")
     def _described(self) -> "SoundGenerateRequest":
@@ -190,15 +193,16 @@ def music_estimate(request: Request, body: MusicEstimateRequest) -> dict[str, An
 def music_progress() -> dict[str, Any]:
     from backend_service.helpers.job_queue import HEAVY_JOBS
 
-    return {"progress": {**MUSIC_PROGRESS.snapshot(), "queue": HEAVY_JOBS.queue_state("music")}}
+    return {"progress": {**MUSIC_PROGRESS.snapshot(), **HEAVY_JOBS.run_state("music")}}
 
 
 @router.post("/api/music/cancel")
-def cancel_music(request: Request) -> dict[str, Any]:
-    """Stop the Studio's own running job (worker cancel, then a kill after 3 s) and its waiting jobs."""
+def cancel_music(request: Request, body: RunCancelRequest | None = None) -> dict[str, Any]:
+    """Stop the Studio's own running job (worker cancel, then a kill after 3 s) and its waiting jobs, or with a
+    ``runId`` only that run."""
     from backend_service.helpers.job_queue import HEAVY_JOBS
 
-    signalled = HEAVY_JOBS.cancel_studio("music", MUSIC_PROGRESS.request_cancel)
+    signalled = HEAVY_JOBS.cancel_studio("music", MUSIC_PROGRESS.request_cancel, body.runId if body else None)
     if signalled:
         request.app.state.chaosengine.add_log("music", "info", "Cancel signal sent to the running music job.")
     return {"cancelled": signalled}
@@ -294,7 +298,7 @@ def generate_music(request: Request, body: MusicGenerateRequest) -> dict[str, An
 
     label = body.title or body.caption[:60]
     try:
-        with HEAVY_JOBS.slot("music", "ui", label):
+        with HEAVY_JOBS.slot("music", "ui", label, run_id=body.runId):
             return generate_music_locked(request, body, source="ui")
     except GenerationCancelled:
         raise HTTPException(status_code=409, detail="cancelled") from None
@@ -353,7 +357,7 @@ def generate_music_locked(request: Request, body: MusicGenerateRequest, source: 
         state.add_log("music", "warning", f"Memory gate refused music: {refusal['code']}")
         raise HTTPException(status_code=503, detail={**localized_detail(request, refusal["message"]), "say": refusal["say"]})
 
-    fields = {**body.model_dump(), "model": variant["id"], "source": source}
+    fields = {**body.model_dump(exclude={"runId"}), "model": variant["id"], "source": source}
     MUSIC_PROGRESS.begin(run_label=f"{int(body.seconds)} s · {variant['name']}", total_steps=8,
                          phase="encode", message="Starting")
     try:
@@ -404,7 +408,7 @@ def generate_sound(request: Request, body: SoundGenerateRequest) -> dict[str, An
 
     label = body.title or body.caption[:60]
     try:
-        with HEAVY_JOBS.slot("music", "ui", label):
+        with HEAVY_JOBS.slot("music", "ui", label, run_id=body.runId):
             return generate_sound_locked(request, body, source="ui")
     except GenerationCancelled:
         raise HTTPException(status_code=409, detail="cancelled") from None
@@ -430,7 +434,7 @@ def generate_sound_locked(request: Request, body: SoundGenerateRequest, source: 
         state.add_log("music", "warning", f"Memory gate refused a sound: {refusal['code']}")
         raise HTTPException(status_code=503, detail={**localized_detail(request, refusal["message"]), "say": refusal["say"]})
 
-    fields = {**body.model_dump(), "model": variant["id"], "source": source}
+    fields = {**body.model_dump(exclude={"runId"}), "model": variant["id"], "source": source}
     MUSIC_PROGRESS.begin(run_label=f"{body.seconds:g} s sound · {variant['name']}",
                          total_steps=int(body.steps or (variant.get("defaultSettings") or {}).get("steps") or 8),
                          phase="encode", message="Starting")

@@ -6,23 +6,42 @@ from backend_service.catalog import licences
 # What FLUX.1 holds in memory besides its transformer (M3; file sizes on the Hub, so the same on every computer):
 # T5-XXL, CLIP-L and the VAE are 9.9 GB, the largest of them (T5) 9.5 GB, and a 1024 px picture works in about 4.5 GB
 # with the whole pipeline in place, 1.5 GB when one part at a time is on the card.
-# A Mac holds all of it at once; the app sends an NVIDIA card one part at a time (model offload), 4-bit when the row
-# is not a GGUF, so there the largest part counts, and all of them wait in system memory (``loadMemoryGb``).
+# A Mac holds all of it at once; the app sends an NVIDIA card one part at a time (model offload), the transformer in 4-bit,
+# so there the largest part counts, and all of them wait in system memory (``loadMemoryGb``).
 # ``runtimeFootprintCpuGb``, here and on the other rows, is worked out and not measured: a computer without a card holds
-# all of it too, and runs it in full precision (``preferred_torch_dtype``), so everything but a GGUF transformer takes
-# 4 bytes a weight, twice the half-precision file (weights counted from the files' headers on the Hub, 2026-12-22).
+# all of it too, and runs it in full precision (``preferred_torch_dtype``), so everything takes 4 bytes a weight, twice
+# the half-precision file (weights counted from the files' headers on the Hub, 2026-12-22).
 
 
-def _flux_1_memory(transformer_gb: float, *, gguf: bool) -> dict[str, float]:
-    on_the_card = max(9.5, transformer_gb if gguf else 0.0) + 1.5
-    no_card = transformer_gb * (1 if gguf else 2) + 2 * 9.9 + 4.5
-    # Where the parts take turns on a card the full transformer is made 4-bit while it is read, a 10 GB file at a time.
-    smaller = {} if gguf else {"loadMemoryInPartsGb": 26.0}
+def _flux_1_memory(transformer_gb: float) -> dict[str, float]:
     return {
-        **smaller,
-        "runtimeFootprintMpsGb": round(transformer_gb + 9.9 + 4.5, 1), "runtimeFootprintCudaGb": round(on_the_card, 1),
-        "runtimeFootprintCpuGb": round(no_card, 1), "loadMemoryGb": round(transformer_gb + 10.0, 1),
+        # Where the parts take turns on a card the full transformer is made 4-bit while it is read, a 10 GB file at a time.
+        "loadMemoryInPartsGb": 26.0,
+        "runtimeFootprintMpsGb": round(transformer_gb + 9.9 + 4.5, 1), "runtimeFootprintCudaGb": 9.5 + 1.5,
+        "runtimeFootprintCpuGb": round(2 * (transformer_gb + 9.9) + 4.5, 1), "loadMemoryGb": round(transformer_gb + 10.0, 1),
     }
+
+
+def _lora_note(size_gb: float) -> str:
+    return (f"The LoRA ({size_gb} GB) downloads on the first run. It needs the peft package, which the app does not install "
+            "yet: without it the picture is made without the LoRA, and its note says so.")
+
+
+# Rows the catalogue no longer has, each with the row that is nearest to it. The five GGUF rows of FLUX.1 ran in the
+# pipeline of the full model, whose files they used, and never got a GGUF file of their own; the stable-diffusion.cpp
+# rows are the GGUF builds now. A saved film or an older picture may still name one of them.
+RETIRED_IMAGE_MODELS: dict[str, str] = {
+    "black-forest-labs/FLUX.1-schnell-gguf-q4ks": "black-forest-labs/FLUX.1-schnell",
+    "black-forest-labs/FLUX.1-schnell-gguf-q8": "black-forest-labs/FLUX.1-schnell",
+    "black-forest-labs/FLUX.1-dev-gguf-q4ks": "black-forest-labs/FLUX.1-dev",
+    "black-forest-labs/FLUX.1-dev-gguf-q6k": "black-forest-labs/FLUX.1-dev",
+    "black-forest-labs/FLUX.1-dev-gguf-q8": "black-forest-labs/FLUX.1-dev",
+}
+
+
+def current_image_id(model_id: str) -> str:
+    """The catalogue id a saved one stands for now."""
+    return RETIRED_IMAGE_MODELS.get(model_id, model_id)
 
 
 IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
@@ -48,7 +67,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "general", "fast"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 23.7,
-                **_flux_1_memory(23.7, gguf=False),
+                **_flux_1_memory(23.7),
                 "fullGpuFootprintGb": 38.0,  # 23.8 GB bf16 transformer + 9.9 GB T5 / CLIP-L / VAE + 4.5 GB activations and buffers (the overhead measured on the Nunchaku row)
                 # Black Forest Labs' card: 4 steps, no guidance (1 keeps it off).
                 "defaultSteps": 4,
@@ -58,56 +77,6 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "estimatedGenerationSeconds": 4.2,
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 4},  # FU-165 reference: row defaultSteps
                 "releaseDate": "2024-08",
-            },
-            {
-                "id": "black-forest-labs/FLUX.1-schnell-gguf-q4ks",
-                "licence": licences.as_gated(licences.APACHE_2_0),
-                "familyId": "flux-fast",
-                "name": "FLUX.1 Schnell · GGUF Q4_K_S",
-                "provider": "Black Forest Labs · city96",
-                "repo": "black-forest-labs/FLUX.1-schnell",
-                "ggufRepo": "city96/FLUX.1-schnell-gguf",
-                "ggufFile": "flux1-schnell-Q4_K_S.gguf",
-                "link": "https://huggingface.co/city96/FLUX.1-schnell-gguf",
-                "runtime": "Stub diffusion pipeline",
-                "styleTags": ["photoreal", "general", "fast", "gguf"],
-                "taskSupport": ["txt2img"],
-                "sizeGb": 6.8,
-                **_flux_1_memory(6.8, gguf=True),
-                "fullGpuFootprintGb": 21.0,  # 6.8 GB GGUF + 9.9 GB T5 / CLIP-L / VAE + 4.5 GB overhead (estimated like the Nunchaku row)
-                # Black Forest Labs' card: 4 steps, no guidance (1 keeps it off).
-                "defaultSteps": 4,
-                "cfgOverride": 1.0,
-                "recommendedResolution": "1024x1024",
-                "note": "GGUF Q4_K_S — quantizes the FLUX transformer; the full diffusers pipeline still carries the base text encoders/VAE in memory.",
-                "estimatedGenerationSeconds": 5.2,
-                "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 4},  # FU-165 reference: row defaultSteps
-                "releaseDate": "2024-09",
-            },
-            {
-                "id": "black-forest-labs/FLUX.1-schnell-gguf-q8",
-                "licence": licences.as_gated(licences.APACHE_2_0),
-                "familyId": "flux-fast",
-                "name": "FLUX.1 Schnell · GGUF Q8_0",
-                "provider": "Black Forest Labs · city96",
-                "repo": "black-forest-labs/FLUX.1-schnell",
-                "ggufRepo": "city96/FLUX.1-schnell-gguf",
-                "ggufFile": "flux1-schnell-Q8_0.gguf",
-                "link": "https://huggingface.co/city96/FLUX.1-schnell-gguf",
-                "runtime": "Stub diffusion pipeline",
-                "styleTags": ["photoreal", "general", "quality", "gguf"],
-                "taskSupport": ["txt2img"],
-                "sizeGb": 12.7,
-                **_flux_1_memory(12.7, gguf=True),
-                "fullGpuFootprintGb": 27.0,  # 12.7 GB GGUF + 9.9 GB T5 / CLIP-L / VAE + 4.5 GB overhead (estimated)
-                # Black Forest Labs' card: 4 steps, no guidance (1 keeps it off).
-                "defaultSteps": 4,
-                "cfgOverride": 1.0,
-                "recommendedResolution": "1024x1024",
-                "note": "GGUF Q8_0 — near-bf16 transformer quality; text encoders/VAE still make the full FLUX runtime memory-heavy.",
-                "estimatedGenerationSeconds": 4.8,
-                "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 4},  # FU-165 reference: row defaultSteps
-                "releaseDate": "2024-09",
             },
             {
                 "id": "black-forest-labs/FLUX.1-schnell-mflux",
@@ -128,6 +97,8 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "cfgOverride": 1.0,
                 "recommendedResolution": "1024x1024",
                 "note": "Apple Silicon only — native MLX runtime, 2-3x faster than diffusers+MPS.",
+                # No Mac was timed: the figure is a graphics card's. It ranks this row among the builds and is not shown.
+                "secondsMeasuredOn": "cuda",
                 "estimatedGenerationSeconds": 2.4,
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 4},  # FU-165 reference: row defaultSteps
                 "releaseDate": "2024-10",
@@ -245,7 +216,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "detailed", "balanced"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 23.8,
-                **_flux_1_memory(23.8, gguf=False),
+                **_flux_1_memory(23.8),
                 "fullGpuFootprintGb": 38.0,  # 23.8 GB bf16 transformer + 9.9 GB T5 / CLIP-L / VAE + 4.5 GB activations and buffers (the overhead measured on the Nunchaku row)
                 # Black Forest Labs' card: 50 steps, guidance 3.5.
                 "defaultSteps": 50,
@@ -255,81 +226,6 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "estimatedGenerationSeconds": 9.7,
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 50, "fixed": 0.457},  # FU-165 reference: row defaultSteps
                 "releaseDate": "2024-08",
-            },
-            {
-                "id": "black-forest-labs/FLUX.1-dev-gguf-q4ks",
-                "licence": licences.FLUX_1_DEV_NC,
-                "familyId": "flux-dev",
-                "name": "FLUX.1 Dev · GGUF Q4_K_S",
-                "provider": "Black Forest Labs · city96",
-                "repo": "black-forest-labs/FLUX.1-dev",
-                "ggufRepo": "city96/FLUX.1-dev-gguf",
-                "ggufFile": "flux1-dev-Q4_K_S.gguf",
-                "link": "https://huggingface.co/city96/FLUX.1-dev-gguf",
-                "runtime": "Stub diffusion pipeline",
-                "styleTags": ["general", "detailed", "gguf"],
-                "taskSupport": ["txt2img"],
-                "sizeGb": 6.8,
-                **_flux_1_memory(6.8, gguf=True),
-                "fullGpuFootprintGb": 21.0,  # 6.8 GB GGUF + 9.9 GB T5 / CLIP-L / VAE + 4.5 GB overhead (estimated)
-                # Black Forest Labs' card: 50 steps, guidance 3.5.
-                "defaultSteps": 50,
-                "cfgOverride": 3.5,
-                "recommendedResolution": "1024x1024",
-                "note": "GGUF Q4_K_S — quantizes the FLUX Dev transformer; expect the full diffusers pipeline to remain memory-heavy from text encoders/VAE.",
-                "estimatedGenerationSeconds": 11.8,
-                "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 50, "fixed": 0.457},  # FU-165 reference: row defaultSteps
-                "releaseDate": "2024-09",
-            },
-            {
-                "id": "black-forest-labs/FLUX.1-dev-gguf-q6k",
-                "licence": licences.FLUX_1_DEV_NC,
-                "familyId": "flux-dev",
-                "name": "FLUX.1 Dev · GGUF Q6_K",
-                "provider": "Black Forest Labs · city96",
-                "repo": "black-forest-labs/FLUX.1-dev",
-                "ggufRepo": "city96/FLUX.1-dev-gguf",
-                "ggufFile": "flux1-dev-Q6_K.gguf",
-                "link": "https://huggingface.co/city96/FLUX.1-dev-gguf",
-                "runtime": "Stub diffusion pipeline",
-                "styleTags": ["general", "detailed", "quality", "gguf"],
-                "taskSupport": ["txt2img"],
-                "sizeGb": 9.9,
-                **_flux_1_memory(9.9, gguf=True),
-                "fullGpuFootprintGb": 25.0,  # 9.9 GB GGUF + 9.9 GB T5 / CLIP-L / VAE + 4.5 GB overhead (estimated)
-                # Black Forest Labs' card: 50 steps, guidance 3.5.
-                "defaultSteps": 50,
-                "cfgOverride": 3.5,
-                "recommendedResolution": "1024x1024",
-                "note": "GGUF Q6_K — mid-point between Q4 size and Q8 transformer quality; FLUX text encoders/VAE still dominate runtime memory.",
-                "estimatedGenerationSeconds": 11.0,
-                "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 50, "fixed": 0.457},  # FU-165 reference: row defaultSteps
-                "releaseDate": "2024-09",
-            },
-            {
-                "id": "black-forest-labs/FLUX.1-dev-gguf-q8",
-                "licence": licences.FLUX_1_DEV_NC,
-                "familyId": "flux-dev",
-                "name": "FLUX.1 Dev · GGUF Q8_0",
-                "provider": "Black Forest Labs · city96",
-                "repo": "black-forest-labs/FLUX.1-dev",
-                "ggufRepo": "city96/FLUX.1-dev-gguf",
-                "ggufFile": "flux1-dev-Q8_0.gguf",
-                "link": "https://huggingface.co/city96/FLUX.1-dev-gguf",
-                "runtime": "Stub diffusion pipeline",
-                "styleTags": ["general", "detailed", "quality", "gguf"],
-                "taskSupport": ["txt2img"],
-                "sizeGb": 12.7,
-                **_flux_1_memory(12.7, gguf=True),
-                "fullGpuFootprintGb": 27.0,  # 12.7 GB GGUF + 9.9 GB T5 / CLIP-L / VAE + 4.5 GB overhead (estimated)
-                # Black Forest Labs' card: 50 steps, guidance 3.5.
-                "defaultSteps": 50,
-                "cfgOverride": 3.5,
-                "recommendedResolution": "1024x1024",
-                "note": "GGUF Q8_0 — near-bf16 transformer quality; text encoders/VAE still make the full FLUX runtime memory-heavy.",
-                "estimatedGenerationSeconds": 10.3,
-                "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 50, "fixed": 0.457},  # FU-165 reference: row defaultSteps
-                "releaseDate": "2024-09",
             },
             {
                 "id": "leejet/FLUX.1-dev-gguf-q4k",
@@ -387,13 +283,15 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "cfgOverride": 3.5,
                 "recommendedResolution": "1024x1024",
                 "note": "Apple Silicon only — native MLX runtime, 2-3x faster than diffusers+MPS.",
+                # No Mac was timed: the figure is a graphics card's. It ranks this row among the builds and is not shown.
+                "secondsMeasuredOn": "cuda",
                 "estimatedGenerationSeconds": 7.7,
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 50, "fixed": 0.058},  # row defaultSteps, worked out from 4.5 s at 28 steps
                 "releaseDate": "2024-10",
             },
             # FU-019 distill LoRAs. Drop FLUX.1-dev from 25-step base
             # quality to 8-step quality. Stacks cleanly with NF4
-            # (CUDA) / int8wo (MPS) / GGUF — the LoRA is loaded onto
+            # (CUDA) / int8wo (MPS) — the LoRA is loaded onto
             # the already-quantized transformer at fuse time. CFG and
             # step counts come from the LoRA author's recommended
             # workflow.
@@ -414,13 +312,13 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "detailed", "fast", "lora"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 23.8,
-                **_flux_1_memory(23.8, gguf=False),
+                **_flux_1_memory(23.8),
                 "fullGpuFootprintGb": 38.0,  # bf16 FLUX.1 Dev with the LoRA fused in, same as the base row
                 "recommendedResolution": "1024x1024",
                 "note": (
                     "8-step Hyper-SD distillation LoRA fused into FLUX.1 Dev. "
                     "Close to the base FLUX.1 Dev picture in a fraction of its time. "
-                    "Stacks with NF4/int8wo/GGUF."
+                    "Stacks with NF4 and int8wo. " + _lora_note(1.4)
                 ),
                 "estimatedGenerationSeconds": 2.4,
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 8},  # FU-165 reference: row defaultSteps
@@ -443,13 +341,13 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "detailed", "fast", "lora"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 23.8,
-                **_flux_1_memory(23.8, gguf=False),
+                **_flux_1_memory(23.8),
                 "fullGpuFootprintGb": 38.0,  # bf16 FLUX.1 Dev with the LoRA fused in, same as the base row
                 "recommendedResolution": "1024x1024",
                 "note": (
                     "alimama's 8-step Turbo Alpha LoRA fused into FLUX.1 Dev. "
                     "Same wall-time win as Hyper-SD with slightly different "
-                    "stylistic bias — try both and pick by output."
+                    "stylistic bias — try both and pick by output. " + _lora_note(0.7)
                 ),
                 "estimatedGenerationSeconds": 2.4,
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 8},  # FU-165 reference: row defaultSteps
@@ -660,6 +558,8 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "provider": "Alibaba Qwen · lightx2v",
                 "repo": "Qwen/Qwen-Image",
                 "loraRepo": "lightx2v/Qwen-Image-Lightning",
+                "loraFile": "Qwen-Image-Lightning-8steps-V2.0-bf16.safetensors",
+                "loraScale": 1.0,
                 "link": "https://huggingface.co/lightx2v/Qwen-Image-Lightning",
                 "runtime": "diffusers QwenImagePipeline",
                 "styleTags": ["photoreal", "typography", "fast"],
@@ -672,7 +572,10 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "defaultSteps": 8,
                 "cfgOverride": 1.0,
                 "recommendedResolution": "1328x1328",
-                "note": "Lightning distill LoRA fused onto Qwen-Image — 8-step generation at ~CFG 1.0 for fast iteration.",
+                "note": (
+                    "Lightning distill LoRA fused onto Qwen-Image — 8-step generation at ~CFG 1.0 for fast iteration. "
+                    + _lora_note(0.8)
+                ),
                 "estimatedGenerationSeconds": 6.0,
                 "estimateRef": {"width": 1328, "height": 1328, "frames": 1, "steps": 8},  # FU-165 reference: row defaultSteps
                 "releaseDate": "2026-03",

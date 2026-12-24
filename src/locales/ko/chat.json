@@ -481,6 +481,14 @@
     "clonedVoice": "복제한 음성",
     "readingWith": "{voice} 읽기"
   },
+  "dictation": {
+    "waitingForMic": "마이크를 기다리는 중…",
+    "cancel": "취소",
+    "letGoEarly": "마이크가 아직 켜지지 않았습니다. 한 번 클릭하거나 시계가 움직일 때까지 버튼을 누르고 있으세요.",
+    "kept": "녹음은 그대로 남아 있습니다.",
+    "tryAgain": "다시 시도",
+    "discard": "버리기"
+  },
   "voiceCall": {
     "starting": "마이크를 시작하는 중…",
     "listening": "듣는 중…",

@@ -3,7 +3,7 @@
  * runs in the backend, so nothing here streams: the screen polls `fetchLead` for the thread, the turn in progress,
  * the run and the job that is rendering.
  */
-import type { ModelAdvicePick, PictureInput, TooLarge, WaitingModel } from "../types";
+import type { LipSyncGap, ModelAdvicePick, PictureInput, TooLarge, WaitingModel } from "../types";
 import type { ChatMessage, KeepGoingRun, StudioJob, StudioPlan, ToolCallInfo } from "../types";
 import { request } from "./storyboard";
 
@@ -91,6 +91,8 @@ export interface LeadReadyLine {
   /** The largest size that fits, when the chosen one does not. */
   fitsAt?: string | null;
   cast?: string[];
+  /** Clips: shots with a vocal that this model cannot follow, with what to do. */
+  lipSync?: LipSyncGap;
 }
 
 export interface LeadReady {
@@ -113,6 +115,19 @@ export async function fetchLead(projectId: string, have?: number): Promise<LeadS
 
 export async function fetchLeadReady(projectId: string): Promise<LeadReady> {
   return await request("GET", `${base(projectId)}/ready`);
+}
+
+/** What each size takes on this computer with the clips model of the film (Automatic's pick with none chosen). */
+export interface FilmSizes {
+  model: string | null;
+  modelId: string | null;
+  resolutions: LeadReady["resolutions"];
+}
+
+/** The size marks of a film that is not made yet: what `fetchLeadReady` answers once it is (SF-07). */
+export async function fetchFilmSizes(aspect: string, fps: number, videoModel: string | null): Promise<FilmSizes> {
+  const query = new URLSearchParams({ aspect, fps: String(fps), ...(videoModel ? { videoModel } : {}) });
+  return await request("GET", `/api/storyboard/lead/sizes?${query}`);
 }
 
 /** Start the lead or carry it on; `job` "rest" is "Do the rest for me" in the project header. */

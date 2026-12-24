@@ -35,6 +35,10 @@ Hugging Face token under **Settings > Providers**.
 
 ![Image Studio](../screenshots/image-studio.png)
 
+With no image model installed the Studio shows one card: the model that suits your computer, its download size with the
+engine it needs, and **Download model**. The card also says when the model is gated, with a link to the page where you
+accept its terms, and when it will be slow here. If none can run here, it says why.
+
 1. Pick the **Model**. The line under it says whether it is installed; **Details** tells more. When another model suits
    your computer better, **Better options** opens to the **Recommended** one, with the reason and a button to get it.
 2. If the engine is missing, its install button is under the model, for example **Install mflux engine** (about
@@ -57,7 +61,12 @@ computer has are kept under **More options**, and a size that cannot fit is refu
 While it runs you see the step, the time and, for most models, a small preview of the picture. **Hide** puts the window
 away and the run goes on; **Cancel** stops it. Pictures of a batch that were finished before the stop are kept.
 
-If a run fails, the reason and **Try again** show.
+Load the page again and your run is still there, with **Cancel**, and so are the prompt, the model and the settings. A
+run that waits for another job shows its place in the queue.
+
+If a run fails, the reason and **Try again** show. When only some pictures of a batch fail, you get the finished ones with
+a note that says what went wrong. When the disk of your pictures folder is full, a finished picture is kept in the app's
+own folder and its note says where.
 
 ## Image Gallery
 
@@ -66,7 +75,11 @@ card has:
 
 - **Use same settings** and **Vary seed**, to make it again.
 - **Open** and **Reveal**, to see the file.
-- **Upscale…**, **Use in storyboard** and **Delete**, under **More actions**.
+- **Upscale…**, **Use in storyboard** and **Delete**, under **More actions**. **Delete** asks first: the file is
+  deleted too and cannot be brought back.
+
+The Gallery shows the images folder set under **Settings > Storage**. After you choose another folder, your earlier
+pictures stay in the old one and are listed again when you set it back.
 
 ### Upscaling
 

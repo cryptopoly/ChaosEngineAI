@@ -142,14 +142,15 @@ class DeleteTests(unittest.TestCase):
             _put(root / NAME / "blobs" / "abc.1.incomplete")
         return root / NAME
 
-    def _begin(self) -> Path:
+    def _begin(self, spawned: bool = False) -> Path:
         """Press Download while no model folder but the main one is there; the connection fails after a first piece."""
         def spawn(repo: str, _env, log, **_kwargs):
             _put(self.hub / NAME / "blobs" / "new.1.incomplete")
             log.write("refused")
             return mock.Mock(returncode=1, poll=mock.Mock(return_value=1))
 
-        with mock.patch.object(downloads, "_spawn_snapshot_download", side_effect=spawn), \
+        starts = downloads._spawn_snapshot_download if spawned else mock.Mock(side_effect=spawn)
+        with mock.patch.object(downloads, "_spawn_snapshot_download", starts), \
                 mock.patch("backend_service.helpers.huggingface._hf_repo_preflight_size_gb", return_value=1.0), \
                 mock.patch("backend_service.helpers.huggingface._hub_repo_files", return_value={"files": [], "allFiles": []}):
             self.state.start_download(REPO, allow_patterns=["*"])
@@ -164,10 +165,33 @@ class DeleteTests(unittest.TestCase):
             "repo": REPO, "state": state, "progress": 0.0, "downloadedGb": 0.1, "totalGb": 1.0, "error": None, **more,
         }
 
-    def _ask(self, route: str = "models", **body: str):
+    def _ask(self, route: str = "models", **body: object):
         if self.client is None:
             self.client = TestClient(create_app(state=self.state, api_token="token"), base_url="http://127.0.0.1")
         return self.client.post(f"/api/{route}/download/delete", json={"repo": REPO, **body}, headers={"Authorization": "Bearer token"})
+
+    def _updating(self, repo: str = REPO) -> tuple[Path, Path, Path]:
+        """A complete model of two parts, and a newer version of it of which one part is here: (folder, old, new)."""
+        folder = self.hub / f"models--{repo.replace('/', '--')}"
+        shutil.rmtree(folder, ignore_errors=True)
+        index = json.dumps({"weight_map": {"a": "model-00001-of-00002.safetensors", "b": "model-00002-of-00002.safetensors"}})
+        for version, parts in (("old", ("1", "2")), ("new", ("1",))):
+            settings = _put(folder / "blobs" / "settings", 2)
+            self._link_file(folder / "snapshots" / version / "config.json", settings)
+            for part in parts:
+                self._link_file(folder / "snapshots" / version / f"model-0000{part}-of-00002.safetensors", _put(folder / "blobs" / f"{version}-{part}"))
+            (folder / "snapshots" / version / "model.safetensors.index.json").write_text(index, encoding="utf-8")
+        _put(folder / "blobs" / "new-2.1.incomplete")
+        (folder / "refs").mkdir()
+        (folder / "refs" / "main").write_text("new", encoding="utf-8")
+        return folder, folder / "snapshots" / "old", folder / "snapshots" / "new"
+
+    def _link_file(self, at: Path, to: Path) -> None:
+        at.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            at.symlink_to(to)
+        except OSError:  # Windows without the right to make links: a copy, as the Hub's client leaves it
+            shutil.copyfile(to, at)
 
     def test_a_row_deletes_its_own_copy_and_the_record_never_the_complete_copy(self) -> None:
         for kind in ("stub", "cut-off"):
@@ -260,6 +284,102 @@ class DeleteTests(unittest.TestCase):
         self.assertFalse(downloads._had_before(self.hub / NAME)["hadModel"])
         _put(self.hub / NAME / "snapshots" / "rev" / "model.gguf", whole=True)
         self.assertTrue(downloads._had_before(self.hub / NAME)["hadModel"])
+
+    def test_a_projector_beside_other_weights_does_not_hide_the_model(self) -> None:
+        _put(self.hub / NAME / "snapshots" / "rev" / "mmproj-model.gguf", whole=True)
+        _put(self.hub / NAME / "snapshots" / "rev" / "config.json")
+        _put(self.hub / NAME / "snapshots" / "rev" / "model.safetensors")
+        self.assertTrue(downloads._had_before(self.hub / NAME)["hadModel"])
+
+    # -- ending the download of a newer version ------------------------------------------------------------------
+
+    def test_ending_the_download_of_a_newer_version_opens_the_old_one_again_on_every_page(self) -> None:
+        pages = {"models": REPO, "images": REPO, "video": "city96/LTX-Video-gguf", "music": "ACE-Step/Ace-Step1.5"}
+        for route, repo in pages.items():
+            for known in ("downloading", "cancelled", "failed"):
+                for by_path in (False, True) if route == "models" else (False,):
+                    with self.subTest(route=route, known=known, by_path=by_path):
+                        folder, old, new = self._updating(repo)
+                        self.state._downloads[repo] = {"repo": repo, "state": known, "downloadedGb": 0.1, "folder": str(folder),
+                                                       "hadModel": True, "hadRevision": "old"}
+                        what = ({"path": str(folder)} if by_path else {}) if route == "models" else {"downloadOnly": True}
+                        self.assertEqual(self._ask(route, repo=repo, **what).json()["result"]["state"], "deleted")
+                        self.assertEqual(sorted(path.name for path in old.iterdir() if path.read_bytes()),
+                                         ["config.json", "model-00001-of-00002.safetensors", "model-00002-of-00002.safetensors", "model.safetensors.index.json"])
+                        self.assertFalse(new.exists())
+                        self.assertTrue(downloads._is_complete(folder))
+                        self.assertEqual((folder / "refs" / "main").read_text(encoding="utf-8"), "old")
+                        self.assertEqual([path.name for path in (folder / "blobs").iterdir() if path.name.startswith("new")], [])
+                        self.assertEqual(self.state.download_status(), [])
+
+    def test_delete_model_deletes_it_while_a_newer_version_is_on_its_way(self) -> None:
+        for route, repo in {"images": REPO, "video": "city96/LTX-Video-gguf", "music": "ACE-Step/Ace-Step1.5"}.items():
+            with self.subTest(route=route):
+                folder, _old, _new = self._updating(repo)
+                self.state._downloads[repo] = {"repo": repo, "state": "failed", "folder": str(folder), "hadModel": True, "hadRevision": "old"}
+                self._ask(route, repo=repo)
+                self.assertFalse(folder.exists())
+
+    def test_a_picture_pack_that_stays_keeps_the_parts_it_brought(self) -> None:
+        parts = _put(self.hub / "models--org--base" / "snapshots" / "rev" / "vae" / "config.json")
+        with mock.patch("backend_service.routes.images._nunchaku_variant_for_pack", return_value={"repo": "org/base"}):
+            for only, left in ((True, True), (False, False)):
+                folder, _old, _new = self._updating()
+                self._known("cancelled", folder=str(folder), hadModel=True, hadRevision="old")
+                self._ask("images", downloadOnly=only)
+                self.assertEqual((folder.exists(), parts.exists()), (left, left))
+
+    def test_a_download_notes_the_version_it_finds_and_keeps_it_over_a_retry(self) -> None:
+        folder, old, new = self._updating()
+        shutil.rmtree(new)
+        (folder / "refs" / "main").write_text("old", encoding="utf-8")
+        with mock.patch.object(downloads, "_spawn_snapshot_download", side_effect=self._new_version(folder)):
+            for _ in range(2):  # Retry finds the newer version begun: the old one is still what was there before
+                self._begin(spawned=True)
+                self.assertEqual(self.state._downloads[REPO]["hadRevision"], "old")
+        self._ask()
+        self.assertTrue(old.exists())
+        self.assertFalse(new.exists())
+
+    def _new_version(self, folder: Path):
+        def spawn(repo: str, _env, log, **_kwargs):
+            (folder / "refs" / "main").write_text("new", encoding="utf-8")
+            _put(folder / "snapshots" / "new" / "config.json")
+            log.write("refused")
+            return mock.Mock(returncode=1, poll=mock.Mock(return_value=1))
+
+        return spawn
+
+    def test_the_version_from_before_is_still_known_after_a_restart(self) -> None:
+        shutil.rmtree(self.hub / NAME, ignore_errors=True)
+        other = _put(self.hub / NAME / "snapshots" / "old" / "small.gguf", whole=True)
+        self.state._downloads.clear()
+        _put(self.hub / NAME / "blobs" / "big.1.incomplete")
+        _put(self.hub / NAME / "snapshots" / "new" / "README.md")
+        _put(self.hub / NAME / "refs" / "main").write_text("new", encoding="utf-8")
+        note = {"file": "big.gguf", "files": ["big.gguf", "README.md"], "bytes": 100, "before": ["small.gguf"], "hadModel": True, "hadRevision": "old"}
+        (self.hub / NAME / hub_selection.NOTE_NAME).write_text(json.dumps(note), encoding="utf-8")
+        self.assertEqual([row["state"] for row in self.state.download_status()], ["cancelled"])
+        self._ask()
+        self.assertTrue(other.exists())
+        self.assertEqual((self.hub / NAME / "refs" / "main").read_text(encoding="utf-8"), "old")
+        self.assertFalse((self.hub / NAME / hub_selection.NOTE_NAME).exists())
+
+    def test_a_version_named_by_a_path_is_not_followed(self) -> None:
+        folder, old, new = self._updating()
+        for name in ("..", "../../models--org--other", str(self.other.parent), ".", "", "gone"):
+            with self.subTest(name=name):
+                self.assertFalse(hub_selection.put_back(folder, name))
+                self.assertTrue(old.exists() and new.exists() and self.other.exists())
+
+    def test_another_unfinished_copy_goes_and_the_updated_one_stays(self) -> None:
+        folder, old, _new = self._updating()
+        self.assertFalse(downloads._is_complete(folder))  # the library says so of a copy with half a new version
+        stub = self._copy(self.library, "stub")
+        self._known("cancelled", folder=str(folder), hadModel=True, hadRevision="old")
+        self._ask()
+        self.assertTrue(old.exists())
+        self.assertFalse(stub.exists())
 
     def test_a_link_from_one_model_folder_to_another_is_refused(self) -> None:
         other = self._copy(self.hub, "complete")

@@ -135,11 +135,12 @@ export async function handleDeleteVideoDownload(
     setError: (msg: string | null) => void;
     refreshVideoData: () => Promise<unknown>;
   },
+  downloadOnly?: boolean,
 ): Promise<void> {
   const { setActiveVideoDownloads, setError, refreshVideoData } = deps;
   setError(null);
   try {
-    await deleteVideoDownload(repo);
+    await deleteVideoDownload(repo, downloadOnly);
     const statuses = await getVideoDownloadStatus();
     setActiveVideoDownloads(buildDownloadStatusMap(statuses));
     await refreshVideoData();

@@ -76,8 +76,10 @@ class CastInNoShotTests(Case):
         project = self.op(project, "add_reference", kind="character", name="Skipper")
         project = self.op(project, "set_shot_cast", shotId=a, characters=[mara])
         stage = self.stage(project, "cast")
-        self.assertEqual((stage["status"], stage["short"]), ("done", {"code": "picked", "n": 1, "total": 1}))
+        self.assertEqual((stage["status"], stage["short"]), ("done", {"code": "in-film", "n": 1, "total": 2}))
         self.assertNotEqual(self.stages(project)["current"], "cast")
+        project = self.op(project, "remove_reference", refId=project.references.characters[1].id)
+        self.assertEqual(self.stage(project, "cast")["short"], {"code": "picked", "n": 1, "total": 1})
 
     def test_before_the_shots_every_character_counts(self):
         project = self.op(self.new(), "add_reference", kind="character", name="Skipper")

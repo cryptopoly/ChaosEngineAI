@@ -403,3 +403,10 @@
 .model-advice--quiet[open] > .model-advice__summary {
   margin-bottom: 2px;
 }
+
+/* ---- The card of a Studio without a model ---- */
+.first-model__failure {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

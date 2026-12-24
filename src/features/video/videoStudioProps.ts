@@ -22,6 +22,8 @@ export interface VideoStudioTabProps {
   videoCatalog: VideoModelFamily[];
   /** The catalogue has not answered yet: the model list says so instead of "No video models installed yet". */
   catalogLoading?: boolean;
+  /** Asks for the catalogue again after it could not be read. */
+  onReloadModels?: () => void;
   /** GB held by loaded chat models; the memory estimate counts it. */
   residentChatModelGb?: number;
   /** How many loaded chat models hold it (the memory note words it for one or several). */

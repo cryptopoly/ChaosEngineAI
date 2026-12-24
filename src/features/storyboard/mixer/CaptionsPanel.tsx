@@ -79,13 +79,13 @@ export function CaptionsPanel(props: CaptionsPanelProps) {
         {state.error ? <p className="callout error" role="alert">{state.error}</p> : null}
         <ul className="captions-panel__list">
           {rows.map((row) => (
-            <li key={`${row.id}:${row.text}`} className="captions-panel__row">
+            <li key={row.id} className="captions-panel__row">
               <span className="muted-text captions-panel__time">
                 {row.start === null
                   ? t("mixer.captions.trimmedAway", { defaultValue: "Trimmed away" })
                   : `${formatTimecode(row.start)} – ${formatTimecode(row.end ?? row.start)}`}
               </span>
-              <CaptionText id={row.id} saved={row.text} disabled={working} label={t("mixer.captions.textLabel", { defaultValue: "Caption text" })} onEditText={props.onEditText} />
+              <CaptionText key={row.text /* the field starts anew from saved words; the row's Remove stays, with its focus */} id={row.id} saved={row.text} disabled={working} label={t("mixer.captions.textLabel", { defaultValue: "Caption text" })} onEditText={props.onEditText} />
               <button type="button" className="secondary-button" disabled={working} onClick={() => props.onRemove(row.id)}>
                 {t("mixer.captions.remove", { defaultValue: "Remove" })}
               </button>

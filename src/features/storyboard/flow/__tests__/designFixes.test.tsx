@@ -105,6 +105,28 @@ describe("people the shots name who are not in the cast (review M1)", () => {
     expect(uncastNames(song)).toEqual([]);
   });
 
+  // SF-12. Prompts as pairs: what we see, what moves; none ends in a full stop, as people type them.
+  const typed = (brief: string, ...shots: [string, string][]) => film({ name: "X", brief, shots: shots.map(([stillPrompt, motionPrompt]) => ({ stillPrompt, motionPrompt })) });
+
+  it("takes the first word of the next text for no name when the one before has no full stop", () => {
+    expect(uncastNames(typed("Morning in a harbour.",
+      ["A quiet pier at dawn", "Waves roll in"], ["Boats at the quay", "Waves hit the wall"], ["Gulls over the mast", "Boats drift, Waves break"]))).toEqual([]);
+  });
+
+  it("takes no noun of a German film for a person", () => {
+    expect(uncastNames(typed("Eine Bäckerin backt Brot in der Stadt.",
+      ["Die Bäckerin formt das Brot im Licht der Lampe", "Mehl fällt auf den Tisch"], ["Eine alte Stadt im Regen, das Brot im Korb", "Die Bäckerin geht über die Brücke"]))).toEqual([]);
+  });
+
+  it("still finds a missing person: in English, in French, and in a German film whose shots the writer wrote in English", () => {
+    expect(uncastNames(typed("At dawn Ada feeds the gulls.",
+      ["On the pier Ada feeds the gulls", "Waves roll in"], ["Boats rock in the harbour", "Boats turn"], ["In the wind Ada waves", "Boats drift"]))).toEqual([{ name: "Ada", shotIds: ["s1", "s3"] }]);
+    expect(uncastNames(typed("Chaque matin, Colette ouvre la boulangerie de la rue.",
+      ["Dans la rue, on voit Colette sous la pluie", "Elle marche"], ["Le four éclaire Colette", "La porte s'ouvre"]))).toEqual([{ name: "Colette", shotIds: ["s1", "s2"] }]);
+    expect(uncastNames(typed("Die Bäckerin Anna backt Brot in der Stadt.",
+      ["At dawn Anna kneads the dough", "She looks up"], ["In the street Anna carries bread", "Rain falls"]))).toEqual([{ name: "Anna", shotIds: ["s1", "s2"] }]);
+  });
+
   it("joins the names in the app's language", () => {
     expect(nameList(["Ada", "Felix"], "en")).toBe("Ada and Felix");
     expect(nameList(["Ada"], "en")).toBe("Ada");
@@ -149,6 +171,15 @@ describe("the run bar and the rows while a run is live (review M2, M3)", () => {
     expect(other).toContain("Clips paused: 2 to make");
     expect(other).toContain(">Go to Clips</button>");
     expect(other).not.toContain(">Resume</button>");
+  });
+
+  it("shows the run in full on Export, where Make at full size starts it, with Pause and Stop", () => {
+    const running = batch("clip", [{ kind: "clip", state: "running", shotId: "s1" }], { state: "running" });
+    const html = renderToStaticMarkup(<RunStrip story={{ ...story(running), pauseBatch: vi.fn() } as unknown as UseStoryboardResult} hold={null} />);
+    expect(html).toContain("Making clips");
+    expect(html).toContain(">Pause</button>");
+    expect(html).toContain(">Stop the rest</button>");
+    expect(html).not.toContain("flow-run-link");
   });
 
   it("says a paused run in one line with no buttons while Do the rest holds the project: that run carries it on (ST-3)", () => {

@@ -1186,42 +1186,40 @@
     }
   },
   "startupProgress": {
-    "error": {
-      "title": "バックエンドの起動に失敗しました"
-    },
+    "title": "準備しています",
+    "detail": "初回の起動と、アップデート後の最初の起動には 1 分ほどかかることがあります。",
+    "slow": "いつもより時間がかかっています。あと 2 分たっても終わらない場合は、アプリを閉じてもう一度開いてください。",
     "elapsed": "{seconds} 秒経過",
-    "elapsedSlow": "{seconds} 秒経過 — 初回起動は最大 1 分ほどかかることがあります",
+    "logPath": "バックエンドログ: {path}",
+    "failed": {
+      "title": "ChaosEngineAI を起動できませんでした",
+      "hint": "まず「再試行」を押してください。問題の内容は下に表示されています。",
+      "again": "まだ起動しません。コンピューターを再起動してください。それでも起動しない場合は、このアプリに上書きして再インストールしてください。チャット、プロジェクト、モデルは残ります。",
+      "starting": "起動中…",
+      "copy": "詳細をコピー",
+      "showLog": "ログファイルを表示"
+    },
     "phase": {
-      "loadingWorkspace": {
-        "title": "ワークスペースの状態を読み込み中",
-        "detail": "バックエンドが起動しました — モデル、セッション、設定を取得しています。"
-      },
       "startingSidecar": {
-        "title": "バックエンドサイドカーを起動中",
-        "detail": "ChaosEngineAI ランタイムを起動しています。"
+        "title": "バックエンドサイドカーを起動中"
       },
       "extractingRuntime": {
-        "title": "埋め込みランタイムを展開中",
-        "detail": "初回起動のみ — バンドルされた Python ランタイムと llama.cpp をアプリキャッシュに展開しています。"
+        "title": "埋め込みランタイムを展開中"
       },
       "startingPython": {
-        "title": "Python ランタイムを起動中",
-        "detail": "コア API を読み込み、ワークスペースの状態を復元しています。"
+        "title": "Python ランタイムを起動中"
       },
       "waitingBackend": {
-        "title": "バックエンドを待機中",
-        "detail": "サイドカーが API ポートをバインド中で、ローカルランタイムの状態を確認しています。"
+        "title": "バックエンドを待機中"
       },
-      "stillLoading": {
-        "title": "まだ読み込み中",
-        "detail": "コールドスタートのインポートに通常より時間がかかっています。これが 2 分以上停止する場合は、終了して再度開いてください — 古いマニフェストが再展開を強制することがあります。"
+      "loadingWorkspace": {
+        "title": "ワークスペースの状態を読み込み中"
       },
       "browserWaiting": {
         "title": "バックエンドを待っています",
         "detail": "まだバックエンドが応答していません。アプリまたはそのバックエンドを起動してください。応答があるとこのページは自動で読み込まれます。"
       }
-    },
-    "logPath": "バックエンドログ: {path}"
+    }
   },
   "rag": {
     "vectorTooltip": "ローカルの埋め込みモデルを使って、意味でドキュメントを検索します。",
@@ -1565,11 +1563,32 @@
   },
   "updater": {
     "noUpdatesMessage": "ChaosEngineAI は最新バージョンです。",
-    "noUpdatesTitle": "アップデートなし",
-    "availableMessage": "バージョン {version} が利用可能です(現在のバージョン: {current})。\n\n今すぐダウンロードしてインストールしますか?",
-    "availableTitle": "ChaosEngineAI のアップデートがあります",
-    "failedMessage": "アップデートの確認に失敗しました: {error}",
-    "failedTitle": "アップデートエラー"
+    "noUpdatesTitle": "アップデートなし"
+  },
+  "updateNotice": {
+    "offered": "バージョン {version} があります。現在は {current} です。ダウンロード中も作業を続けられます。その後、インストールのためにアプリが再起動します。",
+    "skip": "このバージョンをスキップ",
+    "downloading": "バージョン {version} をダウンロード中",
+    "percent": "{percent}%",
+    "ready": "バージョン {version} をダウンロードしました。インストールするにはアプリを再起動します。",
+    "later": "後で",
+    "restartNow": "今すぐ再起動",
+    "restartAndInstall": "再起動してバージョン {version} をインストール",
+    "restartTitle": "再起動してバージョン {version} をインストールしますか?",
+    "typedText": "入力したテキスト: 送信または保存したか確認してください",
+    "installing": "バージョン {version} をインストール中。アプリは自動で再起動します。",
+    "installed": "バージョン {version} をインストールしました。アプリが自動で再起動しない場合は、閉じてもう一度開いてください。",
+    "offline": "更新サーバーに接続できません。インターネット接続を確認してから、もう一度お試しください。",
+    "checkFailed": "アップデートを確認できませんでした。",
+    "downloadFailed": "バージョン {version} をダウンロードできませんでした。バージョン {current} のまま作業を続けられます。",
+    "installFailed": "バージョン {version} をインストールできませんでした。バージョン {current} のまま作業を続けられます。",
+    "details": "詳細"
+  },
+  "closeApp": {
+    "title": "アプリを閉じますか?",
+    "confirm": "閉じる",
+    "body": "アプリを閉じると次の作業が終了します:\n{list}\n\n終わっていない作業は失われるか、改めて開始する必要があります。完成した画像、クリップ、ファイルは残ります。",
+    "unknown": "実行中かもしれない作業をすべては確認できませんでした。アプリを閉じると、終わっていない返信、レンダリング、ダウンロード、インストールはすべて終了します。"
   },
   "modelActions": {
     "unloading": "モデルをアンロード中…",

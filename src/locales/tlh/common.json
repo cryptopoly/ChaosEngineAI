@@ -1186,42 +1186,40 @@
     }
   },
   "startupProgress": {
-    "error": {
-      "title": "tagh luj qoD pat"
-    },
+    "title": null,
+    "detail": null,
+    "slow": null,
     "elapsed": "{seconds} lup qaSta'",
-    "elapsedSlow": "{seconds} lup qaSta'; tagh wa'DIch wa' tup nI'laH",
+    "logPath": "qoD pat QonoS: {path}",
+    "failed": {
+      "title": null,
+      "hint": null,
+      "again": null,
+      "starting": null,
+      "copy": null,
+      "showLog": null
+    },
     "phase": {
-      "loadingWorkspace": {
-        "title": "vumpa' Dotlh qemlI'",
-        "detail": "Qap qoD pat; yablIj, ja'chuqlIj, wIvlIj je qemlI'."
-      },
       "startingSidecar": {
-        "title": "qoD pat sidecar taghlI'",
-        "detail": "ChaosEngineAI jonta' chu'lI'."
+        "title": "qoD pat sidecar taghlI'"
       },
       "extractingRuntime": {
-        "title": "jonta' ngaSlu'bogh poSmoHlI'",
-        "detail": "tagh wa'DIch neH: app cacheDaq Python jonta' llama.cpp je lanlI'."
+        "title": "jonta' ngaSlu'bogh poSmoHlI'"
       },
       "startingPython": {
-        "title": "Python jonta' taghlI'",
-        "detail": "API Hal chu'lI' 'ej vumpa' Dotlh cheghmoHlI'."
+        "title": "Python jonta' taghlI'"
       },
       "waitingBackend": {
-        "title": "qoD pat loStaH",
-        "detail": "wej API portDaj rar sidecar 'ej jonta' Dotlh naDev nuDtaH."
+        "title": "qoD pat loStaH"
       },
-      "stillLoading": {
-        "title": "chu'taH",
-        "detail": "motlh nI' law', DaH nI' puS tagh qem. cha' tup Hop mevchugh, yImej 'ej yIpoSmoHqa'; manifest ngo' poSmoHqa' poQlaH."
+      "loadingWorkspace": {
+        "title": "vumpa' Dotlh qemlI'"
       },
       "browserWaiting": {
         "title": null,
         "detail": null
       }
-    },
-    "logPath": "qoD pat QonoS: {path}"
+    }
   },
   "rag": {
     "vectorTooltip": "embedding yab naDev lo'taHvIS mu' meq nej ghItlh.",
@@ -1565,11 +1563,32 @@
   },
   "updater": {
     "noUpdatesMessage": null,
-    "noUpdatesTitle": null,
-    "availableMessage": null,
-    "availableTitle": null,
-    "failedMessage": null,
-    "failedTitle": null
+    "noUpdatesTitle": null
+  },
+  "updateNotice": {
+    "offered": null,
+    "skip": null,
+    "downloading": null,
+    "percent": null,
+    "ready": null,
+    "later": null,
+    "restartNow": null,
+    "restartAndInstall": null,
+    "restartTitle": null,
+    "typedText": null,
+    "installing": null,
+    "installed": null,
+    "offline": null,
+    "checkFailed": null,
+    "downloadFailed": null,
+    "installFailed": null,
+    "details": null
+  },
+  "closeApp": {
+    "title": null,
+    "confirm": null,
+    "body": null,
+    "unknown": null
   },
   "modelActions": {
     "unloading": null,

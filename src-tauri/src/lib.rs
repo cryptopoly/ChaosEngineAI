@@ -18,6 +18,7 @@ pub(crate) const BACKEND_POLL_INTERVAL: Duration = Duration::from_millis(200);
 
 mod settings;
 mod binaries;
+mod closing;
 mod dropped_files;
 mod env_setup;
 mod runtime;
@@ -434,7 +435,14 @@ fn allow_microphone(app: &tauri::App) {
 }
 
 pub fn run() {
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "macos")]
+    let builder = builder.menu(closing::menu).on_menu_event(|app, event| {
+        if event.id() == closing::QUIT {
+            closing::requested(app);
+        }
+    });
+    let app = builder
         // D0171: registered first, so a second launch hands over to this copy and exits
         // before it touches the backend, the lease or the runtime folder.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
@@ -449,6 +457,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(dropped_files::DroppedFiles::default())
+        .manage(closing::Closing::default())
         .on_window_event(dropped_files::remember)
         .setup(|app| {
             // FU-042: seed the rust-i18n active locale from the user's
@@ -504,7 +513,9 @@ pub fn run() {
             rebuild_llama_cpp,
             pick_directory,
             dropped_files::read_dropped_file,
-            set_app_locale
+            set_app_locale,
+            closing::hold_close,
+            closing::stay_open
         ])
         .build(tauri::generate_context!())
         .expect("error while running ChaosEngineAI");
@@ -546,7 +557,7 @@ pub fn run() {
                 ..
             } => {
                 api.prevent_close();
-                app_handle.exit(0);
+                closing::requested(app_handle);
             }
             tauri::RunEvent::Exit => {
                 app_handle.state::<BackendManager>().shutdown_on_exit();

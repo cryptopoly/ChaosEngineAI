@@ -91,7 +91,7 @@ export function RoughCutStage({ cut, player, width, height, caption, captionLook
               data-card={piece.media.which}
             >
               {cardLogoUrl ? <img className="rough-cut__brand-card-logo" src={cardLogoUrl} alt="" /> : null}
-              {piece.media.text ? <span className="rough-cut__brand-card-text">{piece.media.text}</span> : null}
+              {piece.media.text ? <span className="rough-cut__brand-card-text" dir="auto">{piece.media.text}</span> : null}
             </div>
           );
         }
@@ -144,7 +144,7 @@ export function RoughCutStage({ cut, player, width, height, caption, captionLook
         </div>
       ) : null}
       {caption ? (
-        <p className={`rough-cut__caption rough-cut__caption--${position}`} style={captionStyle} aria-live="off">
+        <p className={`rough-cut__caption rough-cut__caption--${position}`} style={captionStyle} dir="auto" aria-live="off">
           {caption}
         </p>
       ) : null}

@@ -18,6 +18,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.atomic_file import write_atomic
 from backend_service.helpers.output_files import media_beside, metadata_to_delete, saved_path
 from backend_service.helpers.output_records import is_meant, named_as_other_kind, with_own_ids
 from backend_service.helpers.video_audio import mp4_has_audio_file
@@ -81,7 +82,36 @@ def _hydrate_video_artifact(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _save_video_artifact(artifact: dict[str, Any], video_outputs_dir: Path) -> dict[str, Any]:
+class ClipNotSaved(RuntimeError):
+    """A finished clip that no folder took; the text is a sentence for the user."""
+
+
+def _save_video_artifact(artifact: dict[str, Any], video_outputs_dir: Path, own_dir: Path | None = None) -> dict[str, Any]:
+    """Save into the folder chosen in Settings. When that takes no file (a full disk, a folder that may not be changed),
+    a finished clip is not lost: it goes to the app's own folder (``own_dir``), and its note says so."""
+    from backend_service.helpers.run_failure import disk_full, with_note
+
+    try:
+        return _write_clip(artifact, video_outputs_dir)
+    except OSError as exc:
+        error = exc
+    full = video_outputs_dir if disk_full(error) else None
+    why = f"{video_outputs_dir} could not take it ({error.strerror or error})"
+    if own_dir is not None and own_dir != video_outputs_dir:
+        note = f"This clip is in {own_dir}: " + (f"the disk of {video_outputs_dir} is full." if full else f"{why}.")
+        try:
+            return _write_clip({**artifact, "runtimeNote": with_note(note, artifact.get("runtimeNote"))}, own_dir)
+        except OSError as exc:
+            error = exc
+            full = full or (own_dir if disk_full(error) else None)
+    then = "choose another videos folder in Settings under Storage, then generate again."
+    if full:  # a film tells a full disk by "disk is full" (``storyboard/failure.py``) and offers to free space, not to retry
+        raise ClipNotSaved(f"The disk is full: there is no room for the clip in {full}. Free some space, or {then}") from error
+    raise ClipNotSaved(f"The finished clip could not be saved: {why}. C{then[1:]}") from error
+
+
+def _write_clip(artifact: dict[str, Any], video_outputs_dir: Path) -> dict[str, Any]:
+    """Both files or neither: an error leaves no half clip and no clip without its settings."""
     from backend_service.helpers.provenance import stamp
 
     artifact = stamp(artifact)
@@ -104,7 +134,7 @@ def _save_video_artifact(artifact: dict[str, Any], video_outputs_dir: Path) -> d
                 "returned zero video bytes. The engine likely failed silently "
                 "— check the backend log for this generation."
             )
-        video_path.write_bytes(bytes(video_bytes))
+        write_atomic(video_path, bytes(video_bytes))
         if extension.lower() == "mp4":
             from backend_service.helpers.output_metadata import embed_mp4_settings, generation_settings
 
@@ -125,7 +155,11 @@ def _save_video_artifact(artifact: dict[str, Any], video_outputs_dir: Path) -> d
         for key, value in persisted.items()
         if key not in {"videoBytes", "videoMimeType", "videoExtension"}
     }
-    metadata_path.write_text(json.dumps(metadata_payload, indent=2), encoding="utf-8")
+    try:
+        write_atomic(metadata_path, json.dumps(metadata_payload, indent=2))
+    except OSError:
+        video_path.unlink(missing_ok=True)
+        raise
     return _hydrate_video_artifact(persisted)
 
 

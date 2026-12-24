@@ -27,8 +27,8 @@ async function mockDownloads(page: Page, prefix: string) {
     return record;
   };
   const answer = (name: string, act: (repo: string) => unknown) => async (route: Route) => {
-    const { repo } = route.request().postDataJSON();
-    world.calls.push(`${name} ${repo}`);
+    const { repo, downloadOnly } = route.request().postDataJSON();
+    world.calls.push(`${name}${downloadOnly ? " download only" : ""} ${repo}`);
     if (world.hold) await world.hold;
     await route.fulfill({ json: act(repo) as object });
   };
@@ -126,7 +126,8 @@ test.describe("Pictures: a row that starts to download moves up", () => {
     await askToDelete(page, row);
     await answerAppConfirm(page, true);
     await expect(button(row, "download")).toBeVisible();
-    expect(downloads.calls.filter((call) => call.startsWith("delete"))).toHaveLength(1);
+    // An installed model that was being downloaded again stays: the page says that only the download goes.
+    expect(downloads.calls.filter((call) => call.startsWith("delete"))).toEqual([`delete download only ${repo}`]);
   });
 
   test("a lost connection says that the download tries again, and Pause works meanwhile", async ({ page }) => {
@@ -315,6 +316,27 @@ test.describe("Chat: two copies of one model, one of them not complete", () => {
       });
     }
   }
+
+  test("Delete download of a newer version over a whole model does not say that the folder goes", async ({ page }) => {
+    const repo = "acme/Two-Copies";
+    files.cutOff(cache); // what the library sees while one part of the newer version is here
+    files.complete(library);
+    await bothListed(page);
+    await page.route("**/api/models/download/status", (route) => route.fulfill({ json: { downloads: [
+      { repo, state: "cancelled", progress: 0.5, downloadedGb: 2.5, totalGb: 5, error: null, hadModel: true },
+    ] } }));
+    let sent: object | null = null;
+    await page.route("**/api/models/download/delete", (route) => {
+      sent = route.request().postDataJSON();
+      return route.fulfill({ json: { result: { repo, state: "deleted" } } });
+    });
+    await goTo(page, "Chat", "Models");
+    await askToDelete(page, rowOf(page, cache));
+    const asked = await answerAppConfirm(page, true);
+    expect(asked).toContain("2.5 GB");
+    expect(asked).not.toContain(folder);
+    await expect.poll(() => sent).toEqual({ repo });
+  });
 });
 
 const saveLocale = (page: Page, locale: string) =>

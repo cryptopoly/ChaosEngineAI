@@ -8,10 +8,14 @@ frees what else holds memory, runs the honest memory gate and saves the clip to 
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from fastapi import HTTPException, Request
 
+from backend_service.helpers.clip_failure import with_advice
+from backend_service.helpers.run_failure import with_note
+from backend_service.helpers.video import ClipNotSaved
 from backend_service.progress import VIDEO_PROGRESS, GenerationCancelled
 
 
@@ -77,6 +81,7 @@ def generate_lipsync_locked(request: Request, body: Any, variant: dict[str, Any]
     try:
         body = body.model_copy(update={"audioPath": str(lipsync_runtime.resolve_audio(body.audioPath))})
         lipsync_runtime.shot_frames(body.numFrames, body.fps)
+        lipsync_runtime.check_start(Path(body.audioPath), body.audioStartSeconds)
     except lipsync_runtime.LipSyncError as exc:
         raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
 
@@ -97,17 +102,26 @@ def generate_lipsync_locked(request: Request, body: Any, variant: dict[str, Any]
         if VIDEO_PROGRESS.is_cancelled():
             raise HTTPException(status_code=409, detail="cancelled") from None
         state.add_log("video", "error", f"Lip sync failed for {variant['name']}: {type(exc).__name__}: {exc}")
-        raise HTTPException(status_code=500, detail=f"Lip sync failed for {variant['name']}: {exc}") from exc
+        raise HTTPException(status_code=500, detail=with_advice(exc, f"Lip sync failed for {variant['name']}: {exc}")) from exc
     others = fields.pop("otherTakes", None) or []
     saved = []  # the takes the score did not keep stay one click away in the Video Gallery (D-110)
-    for other in others:
-        saved.append(_save_video_artifact({**{k: v for k, v in fields.items() if k != "lipSyncTakes"}, **other}))
-    artifact = _save_video_artifact(fields)
+    try:
+        artifact = _save_video_artifact(fields)
+    except ClipNotSaved as exc:
+        state.add_log("video", "error", f"{exc} ({exc.__cause__})")
+        raise HTTPException(status_code=507, detail=str(exc)) from exc
+    try:
+        for other in others:
+            saved.append(_save_video_artifact({**{k: v for k, v in fields.items() if k != "lipSyncTakes"}, **other}))
+    except ClipNotSaved as exc:  # the kept take is safe: the run is not thrown away for the others
+        state.add_log("video", "error", f"{exc} ({exc.__cause__})")
+        note = f"Only {len(saved) + 1} of {len(others) + 1} takes could be saved: {exc}"
+        artifact = {**artifact, "runtimeNote": with_note(note, artifact.get("runtimeNote"))}
     if others:
         state.add_log("video", "info", f"Lip sync made {len(others) + 1} takes; kept {artifact.get('artifactId')} "
                                        f"(seed {artifact.get('seed')}).")
     state.add_log("video", "info", f"Lip-synced clip made with {variant['name']} in {artifact.get('durationSeconds')} s.")
     state.add_activity("Lip-sync clip generated", f"{variant['name']} · {artifact.get('numFrames')}f")
-    runtime = {"activeEngine": "lipsync-" + engine, "loadedModelRepo": lipsync_runtime.loaded_repo()}
+    runtime = state.video_runtime.runtime_status("lipsync-" + engine, lipsync_runtime.loaded_repo())
     # B0606: a Studio project adds the others to the shot as takes it does not use.
     return {"artifact": artifact, "outputs": _load_video_outputs(), "runtime": runtime, "otherArtifacts": saved}

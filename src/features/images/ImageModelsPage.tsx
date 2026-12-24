@@ -54,6 +54,8 @@ export interface ImageModelsPageProps {
   catalog: ImageModelFamily[];
   /** True until the first catalogue request has answered: the empty list then says "Loading" (FU-476). */
   catalogLoading?: boolean;
+  /** Asks for the catalogue again after it could not be read. */
+  onReloadModels?: () => void;
   /** Tracked "latest" rows (``imgState.latestImageDiscoverResults``). */
   latest: ImageModelVariant[];
   searchInput: string;
@@ -78,7 +80,7 @@ export interface ImageModelsPageProps {
   /** ``modelId`` tells the rows of one repo apart: it decides which engine the download brings (M11). */
   onImageDownload: (repo: string, modelId?: string) => void;
   onCancelImageDownload: (repo: string) => void;
-  onDeleteImageDownload: (repo: string, modelId?: string) => void;
+  onDeleteImageDownload: (repo: string, modelId?: string, downloadOnly?: boolean) => void;
   onOpenExternalUrl: (url: string) => void;
   onRevealPath: (path: string) => void;
   /** Injectable for tests; defaults to the app's own dialog (``confirmDeleteInApp``). */
@@ -192,6 +194,7 @@ function defaultDirFor(sort: DiscoverSort): SortDir {
 export function ImageModelsPage({
   catalog,
   catalogLoading = false,
+  onReloadModels,
   latest,
   searchInput,
   onSearchInputChange,
@@ -385,7 +388,7 @@ export function ImageModelsPage({
         onDownload={() => onImageDownload(entry.downloadKey, entry.id)}
         onPause={() => onCancelImageDownload(download?.repo ?? entry.downloadKey)}
         onCancel={() => {
-          void confirmAndDeleteDownload(entry.name, download?.downloadedGb, () => onDeleteImageDownload(entry.deleteTarget, entry.id), confirmDelete);
+          void confirmAndDeleteDownload(entry.name, download?.downloadedGb, () => onDeleteImageDownload(entry.deleteTarget, entry.id, true), confirmDelete);
         }}
         onDeleteModel={() => {
           void confirmAndDelete(entry, (repo) => onDeleteImageDownload(repo, entry.id), confirmDelete);
@@ -545,9 +548,12 @@ export function ImageModelsPage({
       renderRow={renderRow}
       emptyCatalog={catalogLoading
         ? t("models.image.loadingCatalog", { defaultValue: "Loading the image models…" })
-        : t("models.image.emptyCatalog", {
-            defaultValue: "No image models in the catalog yet. Check that the backend is running.",
-          })}
+        : (
+          <>
+            {t("studio:picturePages.unread.image", { defaultValue: "The list of image models could not be read." })}{" "}
+            <button type="button" className="link-button" onClick={onReloadModels}>{t("studio:picturePages.unread.retry", { defaultValue: "Try again" })}</button>
+          </>
+        )}
       emptyByAvailability={{
         installed: t("models.image.emptyInstalled", {
           defaultValue: "No image models installed yet. Pick one from the available models to download it.",

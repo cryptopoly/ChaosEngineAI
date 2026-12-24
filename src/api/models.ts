@@ -97,6 +97,8 @@ export interface DownloadStatus {
   /** The quant being fetched, when one was picked from a GGUF repo. */
   file?: string;
   label?: string;
+  /** A complete model lay in the folder before this download began: ending the download leaves it. */
+  hadModel?: boolean;
 }
 
 export interface DeleteDownloadResult {

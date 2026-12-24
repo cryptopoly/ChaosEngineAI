@@ -257,8 +257,17 @@ export function isGatedImageAccessError(message: string | null | undefined) {
     lowered.includes("cannot access gated repo")
     || lowered.includes("gated repo")
     || lowered.includes("authorized list")
+    || lowered.includes("is gated on hugging face")
     || (lowered.includes("access to model") && lowered.includes("restricted"))
   );
+}
+
+/** What to do about a model whose terms this account has not accepted, or whose token is missing. */
+export function gatedAccessText(name?: string | null): string {
+  return i18next.t("studio:picturePages.gated.refused", {
+    name: name ?? i18next.t("studio:picturePages.gated.thisModel", { defaultValue: "This model" }),
+    defaultValue: "{name} is gated on Hugging Face. Your account or token is not approved for it yet. Open Hugging Face, request or accept access, add a read-enabled HF token in Settings, then retry.",
+  });
 }
 
 export function formatImageAccessError(
@@ -269,5 +278,5 @@ export function formatImageAccessError(
   if (!isGatedImageAccessError(message)) {
     return message;
   }
-  return `${variant?.name ?? "This model"} is gated on Hugging Face. Your account or token is not approved for it yet. Open Hugging Face, request or accept access, add a read-enabled HF token in Settings, then retry.`;
+  return gatedAccessText(variant?.name);
 }

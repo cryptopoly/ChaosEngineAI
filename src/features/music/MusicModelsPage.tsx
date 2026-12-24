@@ -264,7 +264,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
         onDownload={() => void music.startDownload(entry.downloadKey)}
         onPause={() => void music.pauseDownload(download?.repo ?? entry.downloadKey)}
         onCancel={() => {
-          void confirmAndDeleteDownload(entry.name, download?.downloadedGb, () => void music.deleteDownload(entry.deleteTarget));
+          void confirmAndDeleteDownload(entry.name, download?.downloadedGb, () => void music.deleteDownload(entry.deleteTarget, true));
         }}
         onDeleteModel={() => {
           void confirmAndDelete(entry, (repo) => void music.deleteDownload(repo));

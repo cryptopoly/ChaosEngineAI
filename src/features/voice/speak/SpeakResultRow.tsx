@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { clipSaved } from "./speakRun";
 import { SendToStoryboardMenu } from "../../../components/SendToStoryboardMenu";
 import { encodeMp3, getLibraryAudio, getLibraryItem, revealModelPath, saveSpeech } from "../../../api";
 import type { TabId, VoiceEntryKind } from "../../../types";
@@ -22,6 +23,8 @@ export interface SpeakOutput {
   cloned: boolean;
   /** Set once the clip is in the Library: every Speak result is saved there automatically. */
   libraryId: string | null;
+  /** The seed all of it was made with; null for the quick voices. */
+  seed: number | null;
 }
 
 /**
@@ -35,23 +38,21 @@ export function SpeakResultRow({
   onTabChange,
   onError,
   onOpenLibrary,
+  onUseSeed,
 }: {
   output: SpeakOutput;
   onTabChange?: (tab: TabId) => void;
   onError: (error: unknown) => void;
   /** Open the Voice Library on Speech. */
   onOpenLibrary?: () => void;
+  /** Put the clip's seed into the form; left out while it is there already. */
+  onUseSeed?: (seed: number) => void;
 }) {
   const { t } = useTranslation("studio");
   const storyboard = useSendToStoryboard((tab) => onTabChange?.(tab));
-  const [savedId, setSavedId] = useState<string | null>(output.libraryId);
+  const savedId = output.libraryId;
   const [busyExport, setBusyExport] = useState(false);
   const fail = (err: unknown) => onError(err);
-  const rowRef = useRef<HTMLDivElement>(null);
-  // The player lands under the Generate button, below the fold in a short window: bring each new clip into view.
-  useEffect(() => {
-    rowRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
-  }, [output.url]);
 
   const exportMp3 = async () => {
     setBusyExport(true);
@@ -74,7 +75,7 @@ export function SpeakResultRow({
       voiceName: output.voiceName,
       voiceKind: output.voiceKind,
     });
-    setSavedId(item.id);
+    clipSaved(output.url, item.id);
     return item.id;
   };
 
@@ -102,10 +103,20 @@ export function SpeakResultRow({
   };
 
   return (
-    <div className="voice-studio__result" ref={rowRef}>
+    // tabIndex: a new clip takes the focus that the Cancel button had.
+    <div className="voice-studio__result" tabIndex={-1}>
       <p className="muted-text voice-speak__hint">
         {heading.words ? `"${heading.words}${heading.truncated ? "…" : ""}"` : ""}
         {output.voiceName ? ` · ${output.voiceName}` : ""}
+        {output.seed !== null ? ` · ${t("voice.speak.summarySeed", { defaultValue: "Seed {n}", n: String(output.seed) })}` : ""}
+        {output.seed !== null && onUseSeed ? (
+          <>
+            {" "}
+            <button type="button" className="link-button" onClick={() => onUseSeed(output.seed!)}>
+              {t("voice.speakRun.useSeed", { defaultValue: "Use this seed" })}
+            </button>
+          </>
+        ) : null}
       </p>
       <audio controls src={output.url} />
       <div className="button-row">

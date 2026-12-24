@@ -239,6 +239,7 @@ export async function cancelMusicDownload(repo: string): Promise<DownloadStatus>
   return (await request<{ download: DownloadStatus }>("POST", "/api/music/download/cancel", { repo })).download;
 }
 
-export async function deleteMusicDownload(repo: string): Promise<DeleteDownloadResult> {
-  return (await request<{ result: DeleteDownloadResult }>("POST", "/api/music/download/delete", { repo })).result;
+/** ``downloadOnly`` is for Cancel download and Delete download: a model that was here before the download stays. */
+export async function deleteMusicDownload(repo: string, downloadOnly = false): Promise<DeleteDownloadResult> {
+  return (await request<{ result: DeleteDownloadResult }>("POST", "/api/music/download/delete", { repo, downloadOnly })).result;
 }

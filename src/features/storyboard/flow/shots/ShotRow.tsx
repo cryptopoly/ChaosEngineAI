@@ -17,6 +17,7 @@ import { activeTakeOf } from "../../storyboardLogic";
 import { failureOf } from "../../usePlan";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { makingSlots } from "../pictures/makingLogic";
+import { useTextLimit } from "../useTextLimit";
 import { useTypedText } from "../useTypedText";
 import { ShotChecks } from "./ShotChecks";
 import { ExtendIcon, PenIcon, WarnIcon } from "./ShotsIcons";
@@ -51,6 +52,8 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
   const title = useTypedText(typed("title"));
   const stillPrompt = useTypedText(typed("stillPrompt"));
   const motionPrompt = useTypedText(typed("motionPrompt"));
+  const seeLimit = useTextLimit(stillPrompt.text, 4000);
+  const movesLimit = useTextLimit(motionPrompt.text, 4000);
 
   const [suggestion, setSuggestion] = useState<StoryboardRework | null>(null);
   const [writing, setWriting] = useState(false);
@@ -127,12 +130,12 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
             onKeyDown={(event) => event.key === "Enter" && title.save()}
           />
           <span className="flow-stepper" role="group" aria-label={t("flow.shots.lengthOf", { defaultValue: "Length of shot {n}", n: number })}>
-            <button type="button" aria-label={t("flow.shots.shorter", { defaultValue: "Shorter" })} disabled={locked || shot.seconds <= 1}
+            <button type="button" data-pair="length" aria-label={t("flow.shots.shorter", { defaultValue: "Shorter" })} disabled={locked || shot.seconds <= 1}
               onClick={() => setSeconds(Math.max(1, shot.seconds - 1))}>
               <MinusIcon width={14} height={14} />
             </button>
             <output>{t("flow.shots.seconds", { defaultValue: "{n} s", n: Math.round(shot.seconds * 10) / 10 })}</output>
-            <button type="button" aria-label={t("flow.shots.longer", { defaultValue: "Longer" })} disabled={locked || shot.seconds >= cap}
+            <button type="button" data-pair="length" aria-label={t("flow.shots.longer", { defaultValue: "Longer" })} disabled={locked || shot.seconds >= cap}
               onClick={() => setSeconds(Math.min(cap, shot.seconds + 1))}>
               <PlusIcon width={14} height={14} />
             </button>
@@ -186,17 +189,19 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
           ) : (
             <label>
               {t("flow.shots.see", { defaultValue: "What we see" })}
-              <textarea className="text-area" rows={3} maxLength={4000} {...stillPrompt.field} disabled={locked}
+              <textarea className="text-area" rows={3} {...seeLimit.field} {...stillPrompt.field} disabled={locked} aria-describedby={seeLimit.noticeId}
                 placeholder={t("flow.shots.seePlaceholder", { defaultValue: "Who, where, light, framing" })}
                 aria-label={t("flow.shots.seeOf", { defaultValue: "What we see in shot {n}", n: number })} />
+              {seeLimit.notice}
               {stillPrompt.notice}
             </label>
           )}
           <label>
             {t("flow.shots.moves", { defaultValue: "What moves" })}
-            <textarea className="text-area" rows={3} maxLength={4000} {...motionPrompt.field} disabled={locked}
+            <textarea className="text-area" rows={3} {...movesLimit.field} {...motionPrompt.field} disabled={locked} aria-describedby={movesLimit.noticeId}
               placeholder={t("flow.shots.movesPlaceholder", { defaultValue: "What moves, and how the camera moves" })}
               aria-label={t("flow.shots.movesOf", { defaultValue: "What moves in shot {n}", n: number })} />
+            {movesLimit.notice}
             {motionPrompt.notice}
           </label>
         </div>
@@ -260,12 +265,12 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
             {t("flow.shots.extend", { defaultValue: "Extend" })}
           </button>
           <span className="flow-shot__spacer" />
-          <button type="button" className="icon-button" disabled={index === 0}
+          <button type="button" data-pair="move" className="icon-button" disabled={index === 0}
             aria-label={t("flow.shots.up", { defaultValue: "Move shot {n} up", n: number })} title={t("flow.shots.upShort", { defaultValue: "Move up" })}
             onClick={() => void story.op("reorder", { order: movedOrder(ids, shot.id, -1) })}>
             <ChevronUpIcon width={14} height={14} />
           </button>
-          <button type="button" className="icon-button" disabled={index === ids.length - 1}
+          <button type="button" data-pair="move" className="icon-button" disabled={index === ids.length - 1}
             aria-label={t("flow.shots.down", { defaultValue: "Move shot {n} down", n: number })} title={t("flow.shots.downShort", { defaultValue: "Move down" })}
             onClick={() => void story.op("reorder", { order: movedOrder(ids, shot.id, 1) })}>
             <ChevronDownIcon width={14} height={14} />

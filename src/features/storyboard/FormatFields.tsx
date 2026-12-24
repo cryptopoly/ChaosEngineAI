@@ -1,5 +1,6 @@
 /** Aspect ratio, Resolution and Frame rate pickers with a fit hint per choice (D-64). Shared by the New project dialog and Project defaults. */
 import { useTranslation } from "react-i18next";
+import type { FilmSizes } from "../../api/storyboardLead";
 import type { StoryboardExportPreset, StoryboardResolution, StoryboardResolutionLabel } from "../../types";
 import { gbFigure } from "../../utils/format";
 import { shapeUse } from "../../utils/shapeUse";
@@ -10,7 +11,7 @@ import {
   RESOLUTIONS,
   RESOLUTION_ALIAS,
   fpsNeedsConversion,
-  resolutionFit,
+  modelSizeFor,
   sizeFor,
   type FitLevel,
   type VideoFitContext,
@@ -22,6 +23,9 @@ export interface FormatFieldsProps {
   fps: number;
   disabled?: boolean;
   fit: VideoFitContext;
+  /** What each size takes on this computer, the backend's answer; null while it is not known, and left out where no
+   *  clip is made (a film of own files). */
+  sizes?: FilmSizes | null;
   /** Leave the Resolution row out: inside a project the size is chosen in one place, Film size on Overview. */
   noResolution?: boolean;
   onAspect: (aspect: StoryboardExportPreset) => void;
@@ -29,7 +33,7 @@ export interface FormatFieldsProps {
   onFps: (fps: number) => void;
 }
 
-export function FormatFields({ aspect, resolution, fps, disabled, fit, noResolution, onAspect, onResolution, onFps }: FormatFieldsProps) {
+export function FormatFields({ aspect, resolution, fps, disabled, fit, sizes, noResolution, onAspect, onResolution, onFps }: FormatFieldsProps) {
   const { t } = useTranslation("studio");
   const levelLabel: Record<FitLevel, string | null> = {
     safe: t("storyProjects.format.fit.safe", { defaultValue: "Fits" }),
@@ -37,22 +41,23 @@ export function FormatFields({ aspect, resolution, fps, disabled, fit, noResolut
     wontfit: t("storyProjects.format.fit.wontfit", { defaultValue: "Will not fit" }),
     unknown: null,
   };
-  const selected = resolutionFit(fit, aspect, resolution, fps);
+  const levelOf = (key: string): FitLevel => sizes?.resolutions[key]?.level ?? "unknown";
+  const level = levelOf(resolution);
+  const needGb = sizes?.resolutions[resolution]?.needGb ?? null;
   const modelName = fit.model?.name ?? "";
   const size = sizeFor(aspect, resolution);
+  const modelSize = modelSizeFor(fit.model, size);
 
-  let fitNote: string;
-  if (!fit.model) {
+  let fitNote = "";
+  if (sizes && !sizes.model) {
     fitNote = t("storyProjects.format.note.noModel", { defaultValue: "Install a video model to see whether each size fits this computer." });
-  } else if (selected.peakGb == null) {
-    fitNote = "";
-  } else {
+  } else if (sizes && needGb !== null) {
     // The sentence carries the unit ("about {peak} GB"): pass the number only.
-    const args = { model: modelName, peak: gbFigure(selected.peakGb), seconds: HINT_CLIP_SECONDS };
+    const args = { model: sizes.model ?? "", peak: gbFigure(needGb), seconds: HINT_CLIP_SECONDS };
     fitNote =
-      selected.level === "safe"
+      level === "safe"
         ? t("storyProjects.format.note.safe", { defaultValue: "{model}: about {peak} GB at peak for a {seconds}-second clip. This fits.", ...args })
-        : selected.level === "tight"
+        : level === "tight"
           ? t("storyProjects.format.note.tight", {
               defaultValue: "{model}: about {peak} GB at peak for a {seconds}-second clip. This is close to the limit of this computer.",
               ...args,
@@ -62,11 +67,11 @@ export function FormatFields({ aspect, resolution, fps, disabled, fit, noResolut
               ...args,
             });
   }
-  const cappedNote = selected.modelSize
+  const cappedNote = sizes && modelSize
     ? t("storyProjects.format.note.capped", {
         defaultValue: "{model} makes up to {size} px, so its clips are scaled up to {resolution} when the film is joined.",
         model: modelName,
-        size: `${selected.modelSize.width} × ${selected.modelSize.height}`,
+        size: `${modelSize.width} × ${modelSize.height}`,
         resolution: `${size.width} × ${size.height}`,
       })
     : null;
@@ -109,7 +114,7 @@ export function FormatFields({ aspect, resolution, fps, disabled, fit, noResolut
         <div className="preset-row" role="radiogroup" aria-label={t("storyProjects.dialog.resolution", { defaultValue: "Resolution" })}>
           {RESOLUTIONS.map((key) => {
             const pixels = sizeFor(aspect, key);
-            const label = levelLabel[resolutionFit(fit, aspect, key, fps).level];
+            const label = levelLabel[levelOf(key)];
             return (
               <button
                 key={key}
@@ -130,7 +135,7 @@ export function FormatFields({ aspect, resolution, fps, disabled, fit, noResolut
         <p className="muted-text">
           {t("storyProjects.format.note.cost", { defaultValue: "Higher resolutions render slower and use more memory." })}
           {fitNote ? ` ${fitNote}` : ""}
-          {fit.model ? ` ${t("storyProjects.format.note.estimated", { defaultValue: "Fits, Tight and Will not fit are estimates; every size stays selectable." })}` : ""}
+          {level !== "unknown" ? ` ${t("storyProjects.format.note.estimated", { defaultValue: "Fits, Tight and Will not fit are estimates; every size stays selectable." })}` : ""}
         </p>
         {cappedNote ? <p className="muted-text">{cappedNote}</p> : null}
       </div>

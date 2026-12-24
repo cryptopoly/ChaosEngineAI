@@ -9,6 +9,8 @@ import type { ImageGenerationRunInfo } from "../components/ImageGenerationModal"
 import { withNewOutputs } from "../features/image/galleryActions";
 import { upscaleSourceOf, type ImageUpscaleSource } from "../features/image/upscaleLogic";
 import type { ImageOutputArtifact, ImageRuntimeStatus, ImageUpscaleStatus } from "../types";
+import { isTransientNetworkError } from "../utils";
+import { beginOwnRun, endOwnRun } from "../utils/ownRun";
 import { useSdcppChanges } from "./useSdcppInstall";
 
 export interface ImageUpscaleDeps {
@@ -25,6 +27,8 @@ export interface ImageUpscaleDeps {
   setImageGenerationArtifacts: (artifacts: ImageOutputArtifact[]) => void;
   setSelectedImageGenerationArtifactId: (id: string | null) => void;
   setImageGenerationRunInfo: (info: ImageGenerationRunInfo) => void;
+  /** The run the dialog's Cancel stops. */
+  imageRunIdRef: { current: string | null };
 }
 
 export function useImageUpscale(deps: ImageUpscaleDeps) {
@@ -63,6 +67,9 @@ export function useImageUpscale(deps: ImageUpscaleDeps) {
     if (!source) return;
     setOpen(false);
     const name = status?.model.name ?? "";
+    const runId = beginOwnRun("image");
+    deps.imageRunIdRef.current = runId;
+    let answered = true;
     deps.setShowImageGenerationModal(true);
     deps.setImageGenerationStartedAt(Date.now());
     deps.setImageGenerationError(null);
@@ -71,13 +78,13 @@ export function useImageUpscale(deps: ImageUpscaleDeps) {
     deps.setImageGenerationArtifacts([]);
     deps.setSelectedImageGenerationArtifactId(null);
     deps.setImageGenerationRunInfo({
-      modelName: name, prompt: source.name, batchSize: 1, steps: 1, needsPipelineLoad: true, upscale: true,
+      modelName: name, prompt: source.name, batchSize: 1, steps: 1, needsPipelineLoad: true, upscale: true, runId,
       retry: () => void startUpscale(scale),
     });
     deps.setImageBusyLabel(name);
     try {
       const response = await upscaleImage(
-        source.artifactId ? { artifactId: source.artifactId, scale } : { path: source.path, scale },
+        source.artifactId ? { artifactId: source.artifactId, scale, runId } : { path: source.path, scale, runId },
       );
       deps.setImageOutputs((current) => withNewOutputs(response.artifacts, current));
       if (response.runtime) deps.setImageRuntimeStatus(response.runtime);
@@ -85,6 +92,7 @@ export function useImageUpscale(deps: ImageUpscaleDeps) {
       deps.setSelectedImageGenerationArtifactId(response.artifacts[0]?.artifactId ?? null);
       deps.setError(null);
     } catch (err) {
+      answered = !isTransientNetworkError(err);
       const message = err instanceof Error ? err.message : String(err);
       if (message === "cancelled") {
         deps.setImageGenerationCancelled(true);
@@ -93,6 +101,7 @@ export function useImageUpscale(deps: ImageUpscaleDeps) {
         deps.setImageGenerationError(message);
       }
     } finally {
+      if (answered) endOwnRun("image", runId);
       deps.setImageBusyLabel(null);
       deps.setImageGenerationStartedAt(null);
       deps.setImageGenerationCancelling(false);

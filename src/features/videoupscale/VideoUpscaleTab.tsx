@@ -49,6 +49,7 @@ import {
   type UpscaleTier,
   type VideoSize,
 } from "./upscaleLogic";
+import { upscalerText } from "./upscalerText";
 import { clearUpscaleRequest, peekUpscaleRequest, readLastJob, writeLastJob, type UpscaleSource } from "./upscaleSource";
 import "./videoUpscale.css";
 
@@ -98,6 +99,7 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath, onOpenGallery }: Vid
   const [probe, setProbe] = useState<VideoUpscaleProbe | null>(null);
   const [probing, setProbing] = useState(false);
   const [probeError, setProbeError] = useState<string | null>(null);
+  const [probeRound, setProbeRound] = useState(0); // one more reads the same path again
   const [job, setJob] = useState<VideoUpscaleJob | null>(null);
   const [recent, setRecent] = useState<VideoUpscaleJob[]>([]);
   const [startError, setStartError] = useState<string | null>(null);
@@ -119,7 +121,7 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath, onOpenGallery }: Vid
       .then((found) => {
         if (!cancelled) setJob(found);
       })
-      .catch(() => writeLastJob(null)); // gone (finished and cleaned up, or never started)
+      .catch(() => writeLastJob(null)); // gone (its film was deleted, or it never started)
     return () => {
       cancelled = true;
     };
@@ -176,7 +178,7 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath, onOpenGallery }: Vid
     return () => {
       cancelled = true;
     };
-  }, [sourcePath]);
+  }, [sourcePath, probeRound]);
 
   const quality = qualityRow(qualityModels, qualityStatus);
   const qualityChosen = tier === "quality" && quality !== null;
@@ -193,7 +195,9 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath, onOpenGallery }: Vid
     setPathInput(trimmed);
     setPreviewSize(null);
     setStartError(null);
-    setSource(trimmed ? { path: trimmed } : null);
+    setProbeRound((round) => round + 1);
+    // The same path again: the video stays (a clip from the Gallery keeps its preview) and is read once more.
+    setSource((current) => (!trimmed ? null : current?.path === trimmed ? current : { path: trimmed }));
   };
 
   const sizePart = sizeRequest(sizeChoice, sourceSize);
@@ -203,7 +207,7 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath, onOpenGallery }: Vid
     ? Boolean(quality?.qualityFit.offered && qualityStatus?.installed) && qualitySizeBlock(chosenSize, quality!) === null
     : selectedModel ? qualityOption(selectedModel).selectable && !addon?.needsGpuRuntime : false;
   const startModelId = qualityChosen ? quality?.id ?? null : modelId;
-  const canStart = Boolean(source?.path) && modelOk && sizePart !== null && !jobLive && !busy && Boolean(addon?.installed);
+  const canStart = Boolean(source?.path) && !probeError && modelOk && sizePart !== null && !jobLive && !busy && Boolean(addon?.installed);
 
   const start = () => {
     if (!source || !startModelId || !sizePart) return;
@@ -249,6 +253,7 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath, onOpenGallery }: Vid
     writeLastJob(null);
   };
 
+  const shownModel = shown ? [...models, ...qualityModels].find((model) => model.id === shown.modelId) ?? null : null;
   const licence = useMemo(() => {
     const row = models.find((model) => model.default) ?? models[0];
     return row ? { licence: row.licence.name, note: row.licenceNote } : null;
@@ -392,7 +397,7 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath, onOpenGallery }: Vid
               job={shown}
               picked={job !== null}
               recent={recent}
-              modelLabel={shown ? [...models, ...qualityModels].find((model) => model.id === shown.modelId)?.label ?? null : null}
+              modelLabel={shownModel ? upscalerText(shownModel, t).label : null}
               media={media}
               busy={busy}
               actionError={actionError}

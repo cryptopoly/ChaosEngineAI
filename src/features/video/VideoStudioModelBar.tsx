@@ -7,14 +7,19 @@ import { useTranslation } from "react-i18next";
 import { EngineMissingNotice } from "../../components/EngineMissingNotice";
 import { Ltx2EngineBanner } from "../../components/Ltx2EngineBanner";
 import { ModelAdviceLine } from "../../components/studio/ModelAdvice";
+import { DownloadFailure, termsPage } from "../../components/studio/DownloadFailure";
 import { EmptyPickNote } from "../../components/studio/EmptyPickNote";
+import { FirstModelCard } from "../../components/studio/FirstModelCard";
+import { ModelsUnread } from "../../components/studio/ModelsUnread";
 import { adviceOptionLabel, recommendedFamiliesFirst, recommendedFor } from "../../components/studio/adviceText";
 import { engineBlockedText, engineStatusText } from "../../components/studio/engineText";
 import { StudioStatusLine, type StudioModelState } from "../../components/studio/StudioStatusLine";
 import { useSdcppCheck } from "../../hooks/useSdcppInstall";
-import type { AdviceJob } from "../../types";
+import type { DownloadStatus } from "../../api";
+import type { AdviceJob, VideoModelVariant } from "../../types";
 import { modelsPageRequest } from "../../constants/tabRedirects";
-import { downloadProgressLabel, number, videoDownloadStatusForVariant, videoPrimarySizeLabel, videoSecondarySizeLabel } from "../../utils";
+import { downloadProgressLabel, number, videoDownloadRepos, videoDownloadStatusForVariant, videoPrimarySizeLabel, videoSecondarySizeLabel } from "../../utils";
+import { pickVideoDownloadStatus } from "./downloadActions";
 import { isGpuBundleActive } from "./installActions";
 import type { VideoStudioModel } from "./useVideoStudioModel";
 import { VideoStudioRuntimeBanner } from "./VideoStudioRuntimeBanner";
@@ -33,6 +38,12 @@ export function familySuffix(variantName: string, familyName: string): string {
 interface SectionProps {
   p: VideoStudioTabProps;
   m: VideoStudioModel;
+}
+
+/** The row's last download. By its repos too: a page loaded again no longer knows which row a download was started for. */
+function lastDownload(downloads: Record<string, DownloadStatus>, row: VideoModelVariant): DownloadStatus | undefined {
+  return videoDownloadStatusForVariant(downloads, row)
+    ?? pickVideoDownloadStatus(videoDownloadRepos(row).map((repo) => downloads[repo]).filter(Boolean));
 }
 
 /** The model takes more than all the memory of this computer: no engine is offered for it, the memory warning says why. */
@@ -132,6 +143,35 @@ export function VideoStudioModelBar({
   const jobs: AdviceJob[] = [p.videoStartImage ? "clip-from-picture" : "clip-from-words"];
   const tf = t as unknown as (key: string, options: Record<string, unknown>) => string;
   const rows = p.videoCatalog.flatMap((family) => family.variants);
+  const last = variant ? lastDownload(p.activeVideoDownloads, variant) : undefined;
+
+  if (!m.hasAnyInstalled && !p.catalogLoading) {
+    return (
+      <div className="video-studio__model">
+        {p.videoCatalog.length === 0 ? (
+          // The list did not come: what is installed is unknown, so do not say that nothing is.
+          <ModelsUnread kind="video" onRetry={p.onReloadModels} />
+        ) : (
+          <FirstModelCard
+            kind="video"
+            rows={rows}
+            jobs={["clip-from-words", "clip-from-picture"]}
+            selected={variant}
+            engineLater={(row) => row.engine !== "sdcpp" && !row.engineMissing && !row.runtime?.toLowerCase().includes("ltx-2-mlx") && !p.videoRuntimeStatus.realGenerationAvailable}
+            download={(row) => lastDownload(p.activeVideoDownloads, row)}
+            disabled={!p.backendOnline}
+            onDownload={(row) => {
+              p.onSelectedVideoModelIdChange(row.id);
+              p.onVideoDownload(row.repo, row.id);
+            }}
+            onOpenModels={() => p.onActiveTabChange(modelsPageRequest("video", "available"))}
+            onOpenExternalUrl={p.onOpenExternalUrl}
+            onOpenSettings={() => p.onActiveTabChange("settings")}
+          />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="video-studio__model">
@@ -159,27 +199,10 @@ export function VideoStudioModelBar({
           </select>
         ) : p.catalogLoading ? (
           <p className="muted-text">{t("videoStudio.noModelsCallout.loading", { defaultValue: "Loading the video models…" })}</p>
-        ) : p.videoCatalog.length === 0 ? (
-          // The catalogue did not load: what is installed is unknown, so do not say nothing is.
-          <p className="muted-text">
-            {t("videoStudio.noModelsCallout.noCatalog", {
-              defaultValue: "The video models could not be listed. Check that the backend is running.",
-            })}
-          </p>
-        ) : (
-          <div className="callout image-callout">
-            <p>{t("videoStudio.noModelsCallout.message", { defaultValue: "No video models installed yet. Open Video > Models to download one." })}</p>
-            <div className="button-row">
-              <button className="primary-button" type="button" onClick={() => p.onActiveTabChange(modelsPageRequest("video", "available"))}>
-                {t("videoStudio.noModelsCallout.openDiscover", { defaultValue: "Open Video Models" })}
-              </button>
-            </div>
-          </div>
-        )}
+        ) : null}
       </label>
-      {/* With nothing installed the callout above has the button. */}
       <EmptyPickNote kind="video" rows={rows} jobs={["clip-from-words", "clip-from-picture"]} said={engineGap}
-        onOpenModels={m.hasAnyInstalled ? () => p.onActiveTabChange(modelsPageRequest("video", "available")) : undefined} />
+        onOpenModels={() => p.onActiveTabChange(modelsPageRequest("video", "available"))} />
 
       {variant && m.hasAnyInstalled ? (
         <StudioStatusLine
@@ -254,6 +277,15 @@ export function VideoStudioModelBar({
         />
       ) : null}
 
+      {variant && !m.isDownloaded && last?.state === "failed" && last.error ? (
+        <div className="callout image-callout" role="alert">
+          <strong>{t("common:actionErrors.download", { defaultValue: "Download failed" })}</strong>
+          <DownloadFailure
+            name={variant.name} error={last.error} terms={termsPage(variant)} link={variant.link}
+            onOpenExternalUrl={p.onOpenExternalUrl} onOpenSettings={() => p.onActiveTabChange("settings")}
+          />
+        </div>
+      ) : null}
       {variant?.localStatusReason && !m.isDownloaded && !m.isDownloading ? (
         <p className="muted-text video-studio__warning">{variant.localStatusReason}</p>
       ) : null}

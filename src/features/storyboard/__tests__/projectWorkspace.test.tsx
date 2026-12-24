@@ -282,8 +282,7 @@ describe("project shell header and cast card", () => {
   it("renders one step bar with the open step selected, counts on Cast and Clips, and Project settings", () => {
     const items = navItems(null);
     const html = renderToStaticMarkup(
-      <ProjectShellHeader project={project} busy={false} conflict
-        onDismissConflict={() => undefined} onBack={() => undefined}
+      <ProjectShellHeader project={project} busy={false} onBack={() => undefined}
         onUndo={() => undefined} onRedo={() => undefined}
         nav={{ items, selected: selectedNavItem(items, "cast", null), onSelect: () => undefined }}
         settings={<ProjectSettingsPopover project={project} busy={false} onRename={() => undefined} onOpenSettings={() => undefined} />} />,
@@ -297,7 +296,6 @@ describe("project shell header and cast card", () => {
     // D0178: the format moved from chips into the Project settings button's popover; the button's title says it.
     expect(html).toContain(">Project settings<");
     expect(html).toContain('title="9:16 · 4K · 30 fps"');
-    expect(html).toContain("Changed elsewhere; showing the latest");
     expect(html).toContain("Projects");
   });
 

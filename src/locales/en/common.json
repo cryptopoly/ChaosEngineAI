@@ -1186,42 +1186,40 @@
     }
   },
   "startupProgress": {
-    "error": {
-      "title": "Backend failed to start"
-    },
+    "title": "Getting ready",
+    "detail": "The first start, and the first one after an update, can take a minute.",
+    "slow": "This takes longer than usual. If it does not end within two more minutes, close the app and open it again.",
     "elapsed": "{seconds}s elapsed",
-    "elapsedSlow": "{seconds}s elapsed — first launches can take up to a minute",
+    "logPath": "Backend log: {path}",
+    "failed": {
+      "title": "ChaosEngineAI could not start",
+      "hint": "Press Try again first. What went wrong is written below.",
+      "again": "It still does not start. Restart the computer. If that does not help, install the app again over this one: your chats, projects and models stay.",
+      "starting": "Starting…",
+      "copy": "Copy details",
+      "showLog": "Show log file"
+    },
     "phase": {
-      "loadingWorkspace": {
-        "title": "Loading workspace state",
-        "detail": "Backend is up — fetching your models, sessions, and settings."
-      },
       "startingSidecar": {
-        "title": "Starting backend sidecar",
-        "detail": "Launching the ChaosEngineAI runtime."
+        "title": "Starting backend sidecar"
       },
       "extractingRuntime": {
-        "title": "Preparing runtime",
-        "detail": "Locating the bundled Python runtime and llama.cpp. After an update this can include unpacking them once."
+        "title": "Preparing runtime"
       },
       "startingPython": {
-        "title": "Starting Python runtime",
-        "detail": "Loading the core API and restoring workspace state."
+        "title": "Starting Python runtime"
       },
       "waitingBackend": {
-        "title": "Waiting for backend",
-        "detail": "The sidecar is still binding its API port and checking local runtime state."
+        "title": "Waiting for backend"
       },
-      "stillLoading": {
-        "title": "Still loading",
-        "detail": "Cold-start imports are taking longer than usual. If this stalls for more than two minutes, quit and reopen — a stale manifest can force a re-extract."
+      "loadingWorkspace": {
+        "title": "Loading workspace state"
       },
       "browserWaiting": {
         "title": "Waiting for the backend",
         "detail": "No backend answers yet. Start the app or its backend; this page loads by itself once it answers."
       }
-    },
-    "logPath": "Backend log: {path}"
+    }
   },
   "rag": {
     "vectorTooltip": "Documents are searched by meaning using a local embedding model.",
@@ -1565,11 +1563,32 @@
   },
   "updater": {
     "noUpdatesMessage": "You're on the latest version of ChaosEngineAI.",
-    "noUpdatesTitle": "No updates",
-    "availableMessage": "Version {version} is available (you're on {current}).\n\nDownload and install now?",
-    "availableTitle": "ChaosEngineAI update available",
-    "failedMessage": "Update check failed: {error}",
-    "failedTitle": "Update error"
+    "noUpdatesTitle": "No updates"
+  },
+  "updateNotice": {
+    "offered": "Version {version} is available. You have {current}. You can go on working while it downloads. The app restarts afterwards to install it.",
+    "skip": "Skip this version",
+    "downloading": "Downloading version {version}",
+    "percent": "{percent}%",
+    "ready": "Version {version} is downloaded. The app restarts to install it.",
+    "later": "Later",
+    "restartNow": "Restart now",
+    "restartAndInstall": "Restart and install version {version}",
+    "restartTitle": "Restart to install version {version}?",
+    "typedText": "Text you typed: check that it is sent or saved",
+    "installing": "Installing version {version}. The app restarts by itself.",
+    "installed": "Version {version} is installed. If the app does not restart by itself, close it and open it again.",
+    "offline": "No connection to the update server. Check your internet connection, then try again.",
+    "checkFailed": "The app could not check for updates.",
+    "downloadFailed": "Version {version} could not be downloaded. You can go on working with version {current}.",
+    "installFailed": "Version {version} could not be installed. You can go on working with version {current}.",
+    "details": "Details"
+  },
+  "closeApp": {
+    "title": "Close the app?",
+    "confirm": "Close",
+    "body": "Closing the app ends this work:\n{list}\n\nWhat is not finished is lost or has to be started again. Finished pictures, clips and files stay.",
+    "unknown": "The app could not check everything that may be running. Closing it ends any reply, render, download or install that is not finished."
   },
   "modelActions": {
     "unloading": "Unloading model…",

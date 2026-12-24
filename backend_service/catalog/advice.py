@@ -110,9 +110,6 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
             {
                 "models": [
                     "black-forest-labs/FLUX.1-dev-mflux",
-                    "black-forest-labs/FLUX.1-dev-gguf-q8",
-                    "black-forest-labs/FLUX.1-dev-gguf-q6k",
-                    "black-forest-labs/FLUX.1-dev-gguf-q4ks",
                     "black-forest-labs/FLUX.1-dev",
                     "black-forest-labs/FLUX.1-dev-nunchaku-int4",
                     "leejet/FLUX.1-dev-gguf-q4k",
@@ -124,8 +121,6 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
             {
                 "models": [
                     "black-forest-labs/FLUX.1-schnell-mflux",
-                    "black-forest-labs/FLUX.1-schnell-gguf-q8",
-                    "black-forest-labs/FLUX.1-schnell-gguf-q4ks",
                     "black-forest-labs/FLUX.1-schnell",
                     "black-forest-labs/FLUX.1-schnell-nunchaku-int4",
                     "leejet/FLUX.1-schnell-gguf-q4k",

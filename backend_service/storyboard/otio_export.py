@@ -11,7 +11,8 @@ A crossfade becomes a ``SMPTE_Dissolve`` transition centred on the cut: each nei
 fade at the joint (the editor reads those frames from the media beyond the clip's edge), so the track is
 as long as the rendered film. Gain, fades and ducking have no OTIO equivalent and ride along in each
 clip's ``metadata.chaosengine``. A shot with a speed change carries a ``LinearTimeWarp`` effect; editors
-differ in how they read it, so it is reported as a warning.
+differ in how they read it, so it is reported as a warning. A held picture is a clip on its image file, as long as
+the picture is held, with a gap on the sound track.
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ from typing import Any
 from backend_service.helpers.atomic_file import write_atomic
 from backend_service.storyboard.media import inside, make_dir, writing
 from backend_service.storyboard.models import Project
-from backend_service.storyboard.timeline import compute_timeline
+from backend_service.storyboard.timeline import compute_timeline, holds_still
 
 LANES = (("voice", "Voice"), ("music", "Music"), ("sfx", "Sound effects"), ("import", "Imported audio"))
 
@@ -69,8 +70,9 @@ def build_otio(project: Project, folder: Path) -> tuple[dict[str, Any], list[str
     for index, span in enumerate(spans):
         shot = project.shot(span.id)
         take = shot.active() if shot else None
-        assert shot is not None and take is not None and take.clip
-        path = inside(folder, take.clip)
+        assert shot is not None and take is not None
+        still = holds_still(shot)
+        path = inside(folder, take.still if still else take.clip)  # type: ignore[arg-type]
         head = span.transition_seconds / 2 if span.transition_type == "crossfade" else 0.0
         nxt = spans[index + 1] if index + 1 < len(spans) else None
         tail = nxt.transition_seconds / 2 if nxt is not None and nxt.transition_type == "crossfade" else 0.0
@@ -79,13 +81,17 @@ def build_otio(project: Project, folder: Path) -> tuple[dict[str, Any], list[str
                                in_offset=_rt(span.transition_seconds / 2, rate),
                                out_offset=_rt(span.transition_seconds / 2, rate)))
         duration = span.duration - head - tail
+        label = shot.title or shot.id
+        if still:  # its image has one frame and no length of its own: the editor holds it for the shot's seconds
+            video.append(_clip(label, path, span.duration, head, duration, rate, {"shotId": shot.id, "still": True}))
+            native.append(_gap(duration, rate))
+            continue
         effects = []
         if shot.speed != 1.0:
             effects.append(_item("LinearTimeWarp.1", "Speed", effect_name="LinearTimeWarp", time_scalar=shot.speed))
             warnings.append(f"shot {shot.title or shot.id}: speed {shot.speed:g}x is written as a LinearTimeWarp; "
                             "check it in your editor")
         start = span.source_in + head * shot.speed
-        label = shot.title or shot.id
         meta = {"shotId": shot.id, "trimIn": shot.trimIn, "speed": shot.speed}
         video.append(_clip(label, path, take.measuredSeconds, start, duration, rate, meta, effects))
         native.append(_clip(f"{label} (sound)", path, take.measuredSeconds, start, duration, rate,

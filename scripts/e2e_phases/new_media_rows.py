@@ -11,6 +11,8 @@ returns ``(status, reason, detail)`` for the suite's ``_check``.
 from __future__ import annotations
 
 import json
+import platform
+import sys
 from typing import Any
 
 IMAGE_ROWS = {
@@ -46,11 +48,32 @@ def _nvidia(h: Any) -> bool:
     return code == 200 and isinstance(check, dict) and check.get("memoryKind") == "gpu"
 
 
+def _on_apple_silicon() -> bool:
+    return sys.platform == "darwin" and platform.machine() == "arm64"
+
+
+def computer_kind(h: Any) -> str:
+    """The backend's kind of computer, as ``hardware_class`` names it."""
+    return "cuda" if _nvidia(h) else "apple" if _on_apple_silicon() else "cpu"
+
+
+def time_problem(row: dict[str, Any], kind: str) -> str:
+    """What is wrong with the time an image row shows, or an empty text. A figure taken on another kind of computer is
+    left out (IMG-07), so a row without one is right when the catalogue has none for this kind."""
+    from backend_service.helpers.images import _find_image_variant
+    from backend_service.helpers.time_estimate import catalog_seconds_for_host
+
+    shown = row.get("estimatedGenerationSeconds")
+    known = catalog_seconds_for_host(_find_image_variant(str(row.get("id"))) or {}, kind, "image")
+    return "" if shown == known else f"{row.get('id')} shows the time {shown!r}, the catalogue has {known!r} here ({kind})"
+
+
 def image_rows(h: Any) -> tuple[str, str, dict[str, Any]]:
     rows = _rows(h, "/api/images/catalog")
     if isinstance(rows, str):
         return "fail", rows, {}
-    nvidia = _nvidia(h)
+    kind = computer_kind(h)
+    nvidia = kind == "cuda"
     # A CUDA-only row is hidden on a host without an NVIDIA GPU (Apple Silicon), by design.
     hidden = [rid for rid, (_e, _m, needs_cuda) in IMAGE_ROWS.items() if needs_cuda and not nvidia and rid not in rows]
     missing = [rid for rid in IMAGE_ROWS if rid not in rows and rid not in hidden]
@@ -62,8 +85,10 @@ def image_rows(h: Any) -> tuple[str, str, dict[str, Any]]:
         row = rows[rid]
         if row.get("engine") != engine:
             return "fail", f"{rid} routed to {row.get('engine')!r}, expected {engine!r}", {}
-        if not isinstance(row.get("estimateRef"), dict) or not row.get("estimatedGenerationSeconds"):
-            return "fail", f"{rid} has no time estimate", {}
+        if not isinstance(row.get("estimateRef"), dict):
+            return "fail", f"{rid} does not say what its time was measured at", {}
+        if problem := time_problem(row, kind):
+            return "fail", problem, {}
     rendered: list[str] = []
     skipped = [f"{rid}: CUDA-only row, not listed without an NVIDIA GPU" for rid in hidden]
     for rid, (_engine, marker, needs_cuda) in IMAGE_ROWS.items():

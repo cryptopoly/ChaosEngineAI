@@ -12,6 +12,7 @@
 import i18next from "i18next";
 import { preloadVideoModel, unloadVideoModel } from "../../api";
 import type { VideoModelVariant, VideoRuntimeStatus } from "../../types";
+import { loadingModelLabel, unloadingModelLabel } from "../../utils/busyLabels";
 
 
 export async function handlePreloadVideoModel(
@@ -27,7 +28,7 @@ export async function handlePreloadVideoModel(
     setError(i18next.t("studio:runErrors.installedVideoModelFirst", { defaultValue: "Choose an installed video model first." }));
     return;
   }
-  setVideoBusyLabel(`Loading ${variant.name} into memory...`);
+  setVideoBusyLabel(loadingModelLabel("video", variant.name));
   try {
     const runtime = await preloadVideoModel(variant.id);
     setVideoRuntimeStatus(runtime);
@@ -50,9 +51,7 @@ export async function handleUnloadVideoModel(
   },
 ): Promise<void> {
   const { setVideoBusyLabel, setVideoRuntimeStatus, setError, loadedVideoVariant } = deps;
-  setVideoBusyLabel(
-    `Unloading ${variant?.name ?? loadedVideoVariant?.name ?? "video model"} from memory...`,
-  );
+  setVideoBusyLabel(unloadingModelLabel("video", variant?.name ?? loadedVideoVariant?.name));
   try {
     const runtime = await unloadVideoModel(variant?.id);
     setVideoRuntimeStatus(runtime);

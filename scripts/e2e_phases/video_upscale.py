@@ -10,7 +10,7 @@ the real ``/api/video/upscale`` routes and must come out with exactly the source
 
 A second in-process case (B1328) is an MPEG-TS clip whose timestamps start 1.4 s in (a broadcast capture), 520 frames at
 25 fps so the job has three segments: the segments after the first used to seek past frames and the film came back
-short with the job "done". It must come out with all 520 frames.
+short with the job "done". It must come out with all 520 frames. A third one upscales two clips of one file name.
 
 Each run asserts: the job reaches ``done``; ``framesTotal`` and ``framesDone`` are the source's real frame count;
 the output decodes to the same number of frames as the source (the tail of the film is neither padded nor dropped);
@@ -161,7 +161,20 @@ def _seedvr2_runner() -> Callable[..., dict[str, Any]]:
     return seedvr2.runner(send)
 
 
-def _in_process(exe: str, *, transport_stream: bool = False, seedvr2_row: bool = False) -> tuple[str, str, dict[str, Any]]:
+def _same_name_twice(http: Http, exe: str, root: Path) -> dict[str, Any]:
+    """VID-02: two clips of one name from two folders. The second film goes beside the first one, never over it."""
+    details = []
+    for folder in ("first", "second"):
+        (root / folder).mkdir()
+        details.append(_upscale_and_verify(http, exe, root / folder, {"scale": 2.0}, timeout_s=120.0))
+    films = [Path(detail["output"]) for detail in details]
+    if films[0] == films[1] or not all(film.is_file() for film in films):
+        raise AssertionError(f"two upscales of one name left {sorted({film.name for film in films if film.is_file()})}")
+    return {"films": [film.name for film in films]}
+
+
+def _in_process(exe: str, *, transport_stream: bool = False, seedvr2_row: bool = False,
+                same_name: bool = False) -> tuple[str, str, dict[str, Any]]:
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
@@ -201,6 +214,8 @@ def _in_process(exe: str, *, transport_stream: bool = False, seedvr2_row: bool =
         if transport_stream:
             detail = _upscale_and_verify(http, exe, root, {"scale": 2.0}, timeout_s=180.0, make=_make_ts_clip,
                                          name="e2e-upscale-capture.ts", expected=TS_FRAMES)
+        elif same_name:
+            detail = _same_name_twice(http, exe, root)
         elif seedvr2_row:
             detail = _upscale_and_verify(http, exe, root, {"modelId": "seedvr2-3b-mlx", "scale": 2.0}, timeout_s=180.0)
         else:
@@ -270,6 +285,8 @@ def run(cap: Any, suite: Any):
          "PNG first frames (in process, pixel-doubling stand-in)", lambda: _in_process(exe)),
         ("an MPEG-TS capture that starts 1.4 s in, three segments: every frame comes out and the job is done "
          "(in process, pixel-doubling stand-in)", lambda: _in_process(exe, transport_stream=True)),
+        ("two clips with the same file name: two films, the first one is still there (in process, pixel-doubling "
+         "stand-in)", lambda: _in_process(exe, same_name=True)),
         ("the same job on the running backend with the real model", _live_check),
         ("SeedVR2 (a Mac row): the job goes through its own runner with no warm-up or padding and every frame comes "
          "out (in process, stand-in model)", lambda: _in_process(exe, seedvr2_row=True)),

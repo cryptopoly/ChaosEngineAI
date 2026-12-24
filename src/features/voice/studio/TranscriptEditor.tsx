@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { updateLibraryItem } from "../../../api";
 import type { VoiceLibraryItem, VoiceLibraryPatch, TranscriptSegment } from "../../../types";
 import { saveFile } from "../../../utils/saveFile";
 import { formatClock } from "../audio";
@@ -17,37 +16,38 @@ import {
   type ExportFormat,
   type HandOff,
 } from "./transcript";
+import { isUnsaved, transcriptChanged } from "./transcribeQueue";
+import { changeTranscript, forgetTranscripts, saveTranscript, waitingChanges } from "./transcriptSaves";
+import { useVoiceStore } from "../voiceStore";
 
 export interface TranscriptEditorProps {
   item: VoiceLibraryItem;
   /** Object URL of the item's audio, or null when it has none. */
   audioUrl: string | null;
-  onSaved: (item: VoiceLibraryItem) => void;
   onSendToChat: (text: string) => void;
 }
 
 const EXPORTS: ExportFormat[] = ["txt", "md", "srt", "vtt", "json"];
 const HAND_OFFS: HandOff[] = ["summary", "actions", "notes"];
-const SAVE_DELAY_MS = 800;
 
 /**
  * A transcript synced to its audio: click a time or word to play from there,
  * edit a line in place (its times stay), name the speakers, export, or hand
  * the text to chat. Changes save to the Library on their own.
  */
-export function TranscriptEditor({ item, audioUrl, onSaved, onSendToChat }: TranscriptEditorProps) {
+export function TranscriptEditor({ item, audioUrl, onSendToChat }: TranscriptEditorProps) {
   const { t } = useTranslation("studio");
-  const [title, setTitle] = useState(item.title);
-  const [segments, setSegments] = useState<TranscriptSegment[]>(item.segments);
-  const [speakers, setSpeakers] = useState<Record<string, string>>(item.speakers ?? {});
+  const itemId = item.id;
+  const unsaved = isUnsaved(item);
+  // A change that the Library has not taken yet belongs to the transcript as well.
+  const change = useVoiceStore(waitingChanges)[itemId];
+  const [title, setTitle] = useState(change?.patch.title ?? item.title);
+  const [segments, setSegments] = useState<TranscriptSegment[]>(change?.patch.segments ?? item.segments);
+  const [speakers, setSpeakers] = useState<Record<string, string>>(change?.patch.speakers ?? item.speakers ?? {});
   const [time, setTime] = useState(0);
   const [editing, setEditing] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
-  const [saveState, setSaveState] = useState<"saved" | "pending" | "error">("saved");
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const pending = useRef<VoiceLibraryPatch>({});
-  const timer = useRef<number | null>(null);
-  const itemId = item.id;
 
   const name = useMemo(
     () => speakerNamer(speakers, (n) => t("voice.editor.speaker", { defaultValue: "Speaker {n}", n: n + 1 })),
@@ -57,40 +57,7 @@ export function TranscriptEditor({ item, audioUrl, onSaved, onSendToChat }: Tran
   const active = audioUrl ? segmentAt(segments, time) : -1;
   const activeWord = active >= 0 ? wordAt(segments[active], time) : -1;
 
-  const flush = useCallback(async () => {
-    timer.current = null;
-    const patch = pending.current;
-    pending.current = {};
-    if (Object.keys(patch).length === 0) return;
-    try {
-      onSaved(await updateLibraryItem(itemId, patch));
-      setSaveState("saved");
-    } catch {
-      pending.current = { ...patch, ...pending.current };
-      setSaveState("error");
-    }
-  }, [itemId, onSaved]);
-
-  const queueSave = useCallback(
-    (patch: VoiceLibraryPatch) => {
-      pending.current = { ...pending.current, ...patch };
-      setSaveState("pending");
-      if (timer.current != null) window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => void flush(), SAVE_DELAY_MS);
-    },
-    [flush],
-  );
-
-  // Save what is pending when leaving the item.
-  useEffect(
-    () => () => {
-      if (timer.current != null) {
-        window.clearTimeout(timer.current);
-        void flush();
-      }
-    },
-    [flush],
-  );
+  const queueSave = (patch: VoiceLibraryPatch) => (unsaved ? transcriptChanged(itemId, patch) : changeTranscript(itemId, patch));
 
   const seek = (seconds: number) => {
     const audio = audioRef.current;
@@ -107,6 +74,17 @@ export function TranscriptEditor({ item, audioUrl, onSaved, onSendToChat }: Tran
     setSegments(next);
     queueSave({ segments: next, text: joinedText(next, item.language) });
   };
+
+  // On leaving: the line that is being edited counts, and what waits is saved now.
+  const leave = useRef(commitEdit);
+  leave.current = commitEdit;
+  useEffect(
+    () => () => {
+      leave.current();
+      void saveTranscript(itemId);
+    },
+    [itemId],
+  );
 
   const exportAs = (format: ExportFormat) => {
     const out = exportTranscript(format, { ...item, title, speakers }, segments, name);
@@ -136,13 +114,32 @@ export function TranscriptEditor({ item, audioUrl, onSaved, onSendToChat }: Tran
           }}
         />
         <span className="muted-text voice-editor__save" aria-live="polite">
-          {saveState === "pending"
-            ? t("voice.editor.saving", { defaultValue: "Saving…" })
-            : saveState === "error"
-              ? t("voice.editor.saveFailed", { defaultValue: "Not saved" })
+          {unsaved || change?.failed
+            ? t("voice.editor.saveFailed", { defaultValue: "Not saved" })
+            : change
+              ? t("voice.editor.saving", { defaultValue: "Saving…" })
               : t("voice.editor.savedToLibrary", { defaultValue: "Saved to Library" })}
         </span>
       </div>
+      {change?.failed ? (
+        <div className="voice-error voice-editor__not-saved" role="alert">
+          {change.deleted ? (
+            <p>
+              {t("voice.recorder.transcriptDeleted", {
+                defaultValue: "This transcript was deleted from the Library, so your changes cannot be saved. Copy or export it here if you still need it.",
+              })}
+            </p>
+          ) : (
+            <p>
+              {t("voice.recorder.changesNotSaved", { defaultValue: "Your changes are not in the Library yet. They stay here and are tried again." })}{" "}
+              {change.failed}
+            </p>
+          )}
+          <button type="button" className="secondary-button" onClick={() => (change.deleted ? forgetTranscripts([itemId]) : void saveTranscript(itemId))}>
+            {change.deleted ? t("voice.recorder.discard", { defaultValue: "Discard" }) : t("voice.recorder.tryAgain", { defaultValue: "Try again" })}
+          </button>
+        </div>
+      ) : null}
 
       {audioUrl ? (
         // eslint-disable-next-line jsx-a11y/media-has-caption -- the transcript below is the caption

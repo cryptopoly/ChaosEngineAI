@@ -26,7 +26,7 @@ export function WriterButton({ label, busy, disabled, off, onClick }: {
 }) {
   const { t } = useTranslation("studio");
   return (
-    <button type="button" className={`flow-writer-button${busy ? " is-writing" : ""}`} disabled={busy || disabled || Boolean(off)}
+    <button type="button" data-starts-work="" className={`flow-writer-button${busy ? " is-writing" : ""}`} disabled={busy || disabled || Boolean(off)}
       title={off ?? undefined} onClick={onClick} aria-busy={busy}>
       <PenIcon />
       {busy ? t("flow.style.writing", { defaultValue: "Writing…" }) : label}

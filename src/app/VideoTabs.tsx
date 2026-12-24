@@ -22,6 +22,7 @@ export function VideoModelsView({ ctx }: { ctx: AppTabContext }) {
     <VideoModelsPage
       catalog={videoState.videoCatalog}
       catalogLoading={!videoState.videoCatalogSettled}
+      onReloadModels={() => void videoState.refreshVideoData()}
       latest={videoState.latestVideoDiscoverResults}
       searchInput={videoState.videoDiscoverSearchInput}
       onSearchInputChange={videoState.setVideoDiscoverSearchInput}
@@ -48,7 +49,7 @@ export function VideoModelsView({ ctx }: { ctx: AppTabContext }) {
       onOpenVideoStudio={videoState.openVideoStudio}
       onVideoDownload={(repo, modelId) => void videoState.handleVideoDownload(repo, modelId)}
       onCancelVideoDownload={(repo) => void videoState.handleCancelVideoDownload(repo)}
-      onDeleteVideoDownload={(repo) => void videoState.handleDeleteVideoDownload(repo)}
+      onDeleteVideoDownload={(...what) => void videoState.handleDeleteVideoDownload(...what)}
       onOpenExternalUrl={(url) => void handleOpenExternalUrl(url)}
       onRevealPath={(path) => void handleRevealPath(path)}
       onTerritoryGateChanged={() => void videoState.refreshVideoData()}
@@ -80,6 +81,7 @@ export function VideoStudioView({ ctx }: { ctx: AppTabContext }) {
     <VideoStudioTab
       videoCatalog={videoState.videoCatalogWithLatest}
       catalogLoading={!videoState.videoCatalogSettled}
+      onReloadModels={() => void videoState.refreshVideoData()}
       residentChatModelGb={workspace.runtime.residentModelGb}
       residentChatModelCount={workspace.runtime.residentModelCount}
       hostSystem={workspace.system}

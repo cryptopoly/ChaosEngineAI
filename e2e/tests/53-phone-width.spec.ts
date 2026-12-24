@@ -3,6 +3,7 @@ import { test, expect } from "./fixtures";
 import { goToProjects, openApp, openProjectTab, openTab, primaryNav, showExperimentalTabs } from "./helpers";
 import { deleteSeededProjects, seedProject } from "./seededProjects";
 import { mockChat } from "./chatMocks";
+import { mockImageModels } from "./libraryMocks";
 import { mockVideoStudio } from "./videoMocks";
 import { mockHost, mockMusic, mockUpscale } from "./audioUpscaleMocks";
 import { mockVoiceApi } from "./voiceMocks";
@@ -132,6 +133,7 @@ test("Select Model: a row's text wraps instead of running under its badge (B1396
 test("each studio's main action can be reached without scrolling sideways", async ({ page }) => {
   test.setTimeout(120_000);
   await mockHost(page, "pc");
+  await mockImageModels(page, 1);
   await mockVideoStudio(page, {});
   await mockMusic(page, {});
   await mockUpscale(page, { quality: "offered", qualityInstalled: true });

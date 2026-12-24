@@ -92,6 +92,8 @@ export interface ImageGenerationSafety {
   exceedsDevice: boolean;
   /** The model takes more than all the memory of this computer, at any size: "Run anyway" is not offered, the backend refuses it too. */
   cannotRun?: boolean;
+  /** Held back at danger level though it takes no more than a model can use here. */
+  onlyJust?: boolean;
   effectiveDevice: EffectiveDevice;
   effectiveDeviceWasInferred: boolean;
   cardMemoryUnknown: boolean;
@@ -278,7 +280,7 @@ function assessImageGenerationSafetyForBudget(opts: {
     deviceMemoryGb: totalMemoryGb,
     effectiveDevice,
     effectiveDeviceWasInferred: judgedFor.effectiveDeviceWasInferred,
-    cardMemoryUnknown: cardMemoryUnknown(effectiveDevice, deviceMemoryGb),
+    cardMemoryUnknown: cardMemoryUnknown(effectiveDevice, deviceMemoryGb, opts.fit?.onProcessor),
   };
   const budgetGb = budgetAfterResidentModels(effectiveBudgetGb(totalMemoryGb, effectiveDevice), opts.otherResidentGb);
 
@@ -325,6 +327,7 @@ function assessImageGenerationSafetyForBudget(opts: {
       ...target,
       exceedsDevice: judged.peakGb > freeGb,
       cannotRun: Boolean(fit.overTotal),
+      onlyJust: judged.onlyJust,
       reason: fitReason(fit, judged, freeGb),
       suggestion: judged.riskLevel !== "safe" && growthGb > 0 && !judged.modelTooLarge
         ? { ...recommended, label: `${recommended.width}×${recommended.height}` }

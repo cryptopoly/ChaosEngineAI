@@ -277,10 +277,7 @@ class SdCppVideoEngine:
             width=config.width,
             height=config.height,
             runtimeLabel=_RUNTIME_LABEL,
-            runtimeNote=(
-                f"Generated via sd.cpp subprocess "
-                f"({Path(model_path).name})."
-            ),
+            runtimeNote=None,
             effectiveSteps=config.steps,
             effectiveGuidance=config.guidance,
         )
@@ -303,6 +300,11 @@ class SdCppVideoEngine:
             raise RuntimeError(f"{config.modelName} needs a start frame to follow an end frame (sd.cpp FL2VA takes both).")
         seed = config.seed if config.seed is not None else int(time.time())
         aligned = replace(config, width=width, height=height, numFrames=frames, fps=_H3_FPS)
+        changed = []  # what the model cannot make as asked
+        if (width, height) != (config.width, config.height):
+            changed.append(f"size {config.width}x{config.height} changed to {width}x{height}")
+        if (frames, _H3_FPS) != (config.numFrames, config.fps):
+            changed.append(f"{config.numFrames} frames at {config.fps} fps changed to {frames} at {_H3_FPS}")
         with tempfile.TemporaryDirectory(prefix="chaosengine-sdcpp-h3-") as tmpdir:
             output_path = Path(tmpdir) / f"sdcpp-h3-{seed}.webm"
             # The start (and end) still at the clip's aligned size, covered and centre-cropped as the other engines
@@ -338,10 +340,7 @@ class SdCppVideoEngine:
             width=width,
             height=height,
             runtimeLabel=_RUNTIME_LABEL,
-            runtimeNote=(
-                "MiniMax H3 via sd.cpp (territory-limited licence; not tested by the maintainers). "
-                f"Sides align to 32 and frames to 17k+5: {width}x{height}, {frames} frames at 24 fps."
-            ),
+            runtimeNote="; ".join(changed) or None,
             effectiveSteps=config.steps,
             effectiveGuidance=1.0,
         )

@@ -210,6 +210,7 @@ export function ExportPanel(props: ExportPanelProps) {
           ) : (
             <button
               type="button"
+              data-starts-work=""
               className="primary-button"
               disabled={disabled || rendering || empty}
               aria-describedby={empty || rendering ? "export-why" : undefined}

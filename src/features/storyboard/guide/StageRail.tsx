@@ -64,6 +64,8 @@ export function useStageNames() {
         return t("flow.short.noBrief", { defaultValue: "No brief yet" });
       case "picked":
         return short.total ? t("flow.short.pickedCount", { defaultValue: "{n} picked", n }) : t("flow.short.picked", { defaultValue: "Picked" });
+      case "in-film":
+        return t("filmSteps.bar.inFilm", { defaultValue: "{n} of {total} in the film", n, total });
       case "pick-one":
         return t("flow.short.pickOne", { defaultValue: "Pick one" });
       case "skipped":
@@ -134,10 +136,14 @@ export function StageRail({ items, selected, onSelect, castCount = 0, staleCount
     freestyle: t("board.freestyle.tab", { defaultValue: "Board" }),
     editor: t("projectShell.tab.editor", { defaultValue: "Editor" }),
   };
+  // The comma is for a screen reader, which reads the name and the count as one word without it.
   const staleBadge = staleCount > 0 ? (
-    <span className="project-shell__count project-shell__count--warning">
-      {t("storyProjects.card.stale", { defaultValue: "{n} stale", n: staleCount })}
-    </span>
+    <>
+      <span className="sr-only">, </span>
+      <span className="project-shell__count project-shell__count--warning">
+        {t("storyProjects.card.stale", { defaultValue: "{n} stale", n: staleCount })}
+      </span>
+    </>
   ) : null;
 
   function onKey(event: KeyboardEvent<HTMLDivElement>) {
@@ -206,7 +212,7 @@ export function StageRail({ items, selected, onSelect, castCount = 0, staleCount
                 className={`stage-rail__step stage-rail__step--tab${VIEW_TABS.has(item.tab) ? " stage-rail__step--view" : ""}${firstView ? " stage-rail__step--first-view" : ""}${isSelected ? " is-shown" : ""}`}>
                 <span className="stage-rail__name">
                   {tabNames[item.tab]}
-                  {item.tab === "cast" && castCount > 0 ? <span className="project-shell__count">{castCount}</span> : null}
+                  {item.tab === "cast" && castCount > 0 ? <><span className="sr-only">, </span><span className="project-shell__count">{castCount}</span></> : null}
                   {item.tab === "clips" ? staleBadge : null}
                 </span>
               </button>

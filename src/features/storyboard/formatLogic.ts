@@ -1,12 +1,10 @@
 /**
  * Pure rules for a project's format (D-64): aspect ratio, resolution, frame rate and the export upscale,
- * and the fit hint shown per choice. The hint reuses the Video Studio's memory check, so the model's own figure from
- * the Models page (M25), and the catalog's size and frame-rate rows; nothing here is a number of its own. No React here so
- * the rules are unit-tested directly.
+ * and what the clips model makes of a size and a rate (the catalog's rows). Whether a size fits this computer is the
+ * backend's answer (`fetchFilmSizes`), the same in New project, Overview and Do the rest (SF-07). No React here so the
+ * rules are unit-tested directly.
  */
 import type { StoryboardExportPreset, StoryboardResolution, StoryboardResolutionLabel, StoryboardUpscale, VideoModelVariant } from "../../types";
-import { defaultNumFramesFor } from "../../hooks/videoStateDefaults";
-import { assessVideoGenerationSafety } from "../../utils/videos";
 
 export const ASPECTS: StoryboardExportPreset[] = ["16:9", "9:16", "1:1", "4:5", "3:4"];
 export const RESOLUTIONS: StoryboardResolution[] = ["480p", "720p", "1080p", "1440p", "2160p"];
@@ -85,20 +83,10 @@ export function fillsFrame(source: { width: number; height: number }, film: { wi
 // ---- fit hints ----
 export type FitLevel = "safe" | "tight" | "wontfit" | "unknown";
 
-/** What the hint needs from the machine and the chosen video model. */
+/** What the hint needs from the chosen video model. */
 export interface VideoFitContext {
   /** The project's video model, or the first installed one when it is "Automatic". */
   model: VideoModelVariant | null;
-  device: string | null;
-  deviceMemoryGb: number | null;
-  residentGb: number | null;
-}
-
-export interface ResolutionFit {
-  level: FitLevel;
-  /** The size the model would render at, when it is below the project size. */
-  modelSize: { width: number; height: number } | null;
-  peakGb: number | null;
 }
 
 /** The seconds of a typical shot (a new shot is 4 s); the estimate is for a clip this long. */
@@ -126,39 +114,6 @@ export function modelSizeFor(
   return { width: snap16(size.width * scale), height: snap16(size.height * scale) };
 }
 
-export function resolutionFit(
-  ctx: VideoFitContext,
-  aspect: StoryboardExportPreset,
-  resolution: StoryboardResolutionLabel,
-  fps: number,
-): ResolutionFit {
-  const model = ctx.model;
-  if (!model) return { level: "unknown", modelSize: null, peakGb: null };
-  const size = sizeFor(aspect, resolution);
-  const capped = modelSizeFor(model, size);
-  const run = capped ?? size;
-  const safety = assessVideoGenerationSafety({
-    width: run.width,
-    height: run.height,
-    numFrames: Math.max(8, Math.round(HINT_CLIP_SECONDS * fps)),
-    device: model.engineDevice ?? ctx.device,
-    deviceMemoryGb: ctx.deviceMemoryGb,
-    baseModelFootprintGb: model.sizeGb,
-    runtimeFootprintGb: model.runtimeFootprintGb,
-    runtimeFootprintMpsGb: model.runtimeFootprintMpsGb,
-    runtimeFootprintCudaGb: model.runtimeFootprintCudaGb,
-    runtimeFootprintCpuGb: model.runtimeFootprintCpuGb,
-    repo: model.repo,
-    otherResidentGb: ctx.residentGb,
-    fit: model.fit,
-    recommendedResolution: model.recommendedResolution,
-    recommendedFrames: defaultNumFramesFor(model.defaultDurationSeconds),
-    skipAttentionEstimate: Boolean(model.runtime?.toLowerCase().includes("ltx-2-mlx")),
-  });
-  const level: FitLevel = safety.riskLevel === "danger" ? "wontfit" : safety.riskLevel === "safe" ? "safe" : "tight";
-  return { level, modelSize: capped, peakGb: safety.estimatedPeakGb };
-}
-
 /** True when the model states a frame rate and it differs from the project's. */
 export function fpsNeedsConversion(model: Pick<VideoModelVariant, "nativeFps"> | null, fps: number): boolean {
   return Boolean(model?.nativeFps && model.nativeFps !== fps);
@@ -176,10 +131,5 @@ export interface VideoFitSource {
 export function fitContext(source: VideoFitSource | undefined, videoModelId: string | null): VideoFitContext {
   const variants = source?.variants ?? [];
   const model = variants.find((variant) => variant.id === videoModelId) ?? (videoModelId ? null : (variants[0] ?? null));
-  return {
-    model,
-    device: source?.device ?? null,
-    deviceMemoryGb: source?.deviceMemoryGb ?? null,
-    residentGb: source?.residentGb ?? null,
-  };
+  return { model };
 }

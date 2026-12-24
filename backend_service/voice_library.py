@@ -20,6 +20,7 @@ import shutil
 import threading
 import time
 import uuid
+from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
@@ -113,7 +114,7 @@ def create(
     audio_file: Path | None = None,
     audio_ext: str | None = None,
 ) -> dict[str, Any]:
-    """Save a new item; ``audio_file`` is moved into the library."""
+    """Save a new item; ``audio_file`` is moved into the library. An ``OSError`` leaves nothing of it behind."""
     if kind not in KINDS:
         raise ValueError(f"Unknown item kind {kind!r}.")
     from backend_service.helpers.provenance import stamp
@@ -143,13 +144,20 @@ def create(
                 "clonedVoice", "cloneVoiceId", "projectId", "projectName", "shotId"):
         if fields.get(key) is not None:
             item[key] = fields[key]
+    if kind == "clone":
+        item["consent"] = dict(fields["consent"])
     with _LOCK:
-        if audio_file is not None:
-            shutil.move(str(audio_file), str(library_dir() / f"{item['id']}{ext}"))
-            item["audio"] = ext
-        if kind == "clone":
-            item["consent"] = dict(fields["consent"])
-        _write(item)
+        audio = library_dir() / f"{item['id']}{ext}" if audio_file is not None else None
+        try:
+            if audio is not None:
+                shutil.move(str(audio_file), str(audio))
+                item["audio"] = ext
+            _write(item)
+        except OSError:
+            if audio is not None:
+                with suppress(OSError):
+                    audio.unlink(missing_ok=True)
+            raise
     return item
 
 

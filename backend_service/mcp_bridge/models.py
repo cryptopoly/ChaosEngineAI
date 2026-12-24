@@ -249,6 +249,9 @@ def waiting_reason(waiting: dict[str, Any]) -> str:
     if large.get("overTotal"):
         return f"It takes about {need:g} GB, more than all the memory of this computer, so it cannot run here."
     figures = f": it takes about {need:g} GB, and a model can use about {usable:g} GB here" if need and usable else ""
+    if figures and need <= usable:  # it only just fits (``fit.TIGHT_MAX_SHARE``): the two figures alone would say it does (SF-14)
+        figures = (f": it takes about {need:g} GB of the {usable:g} GB a model can use here, which leaves too little for the "
+                   "rest of the work")
     return (f"{engine + ' ' if engine else ''}It is {'also ' if engine else ''}probably too large for this computer{figures}. "
             "Automatic leaves it out, but you can choose it yourself anyway.")
 
@@ -451,15 +454,13 @@ def default_model(state: Any, kind: str) -> dict[str, Any] | None:
     seconds; rows with no figure come last, in catalogue order. Other kinds: the catalogue's best fit."""
     rows = _candidates(state, kind)
     if kind == "image":
-        timed = [r for r in rows if isinstance(r.get("secondsPerStill"), (int, float)) and r["secondsPerStill"] > 0]
-        if timed:
-            return min(timed, key=lambda r: r["secondsPerStill"])  # min keeps the first of equal times
-        # No time is known for this kind of computer: the times taken on a card still order the models by speed.
+        # A time that is not known for this kind of computer: the one taken elsewhere still orders the models by speed.
         from backend_service.helpers.images import _find_image_variant
         from backend_service.helpers.time_estimate import curve_seconds
 
-        order = {r["id"]: curve_seconds(_find_image_variant(str(r["id"])), "image", *STILL_RANK_SIZE) for r in rows}
-        if any(order.values()):
+        order = {r["id"]: r.get("secondsPerStill") or curve_seconds(_find_image_variant(str(r["id"])), "image", *STILL_RANK_SIZE)
+                 for r in rows}
+        if any(order.values()):  # min keeps the first of equal times
             return min(rows, key=lambda r: order[r["id"]] or float("inf"))
     return rows[0] if rows else None
 

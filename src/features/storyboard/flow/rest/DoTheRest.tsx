@@ -14,7 +14,7 @@ import type { UseLeadResult } from "../../lead/useLead";
 import { OffReason } from "../../OffReason";
 import type { PlanChatDeps } from "../../planChatDeps";
 import type { ProjectAppTab } from "../../ProjectShell";
-import { OpenFilmSettings } from "../../WaitingModelHelp";
+import { OpenFilmSettings, refusalText } from "../../WaitingModelHelp";
 import { PenIcon } from "../style/FlowIcons";
 import { RestDialog } from "./RestDialog";
 import { restControl, restHours } from "./restLogic";
@@ -54,7 +54,7 @@ export function DoTheRest({ lead, stepNames, busy = false, project, ready, chat,
   // The refusal of the last start (the backend's sentence: no chat model, the lead at work), shown here.
   const [tried, setTried] = useState(false);
   const [asking, setAsking] = useState(false);
-  const problem = tried ? lead.error : null;
+  const problem = tried && lead.error ? refusalText(lead.error, ready) : null;
   const control = restControl(lead.lead);
   const hours = restHours(lead.lead);
 

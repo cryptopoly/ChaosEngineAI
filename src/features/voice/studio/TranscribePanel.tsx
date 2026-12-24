@@ -1,15 +1,30 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../../components/Panel";
-import { getLibraryAudio, getLibraryItem, transcribeBlob } from "../../../api";
-import type { VoiceLibraryItem, SttModel, VoiceRuntime } from "../../../types";
+import { getLibraryAudio, getLibraryItem } from "../../../api";
+import type { SttModel, VoiceRuntime } from "../../../types";
 import { MicSettingsButton } from "../MicSettingsButton";
-import { formatClock, micErrorMessage, startMicCapture, type MicCapture } from "../audio";
+import { RecordDrop } from "../RecordDrop";
+import { formatClock, micErrorMessage } from "../audio";
+import { useRecorder } from "../recorder";
 import { useVoice } from "../VoiceContext";
-import { describeVoiceError, type VoiceErrorView } from "../voiceErrorText";
+import { describeVoiceError } from "../voiceErrorText";
 import { sttFindsLanguageItself } from "../voiceLanguages";
+import { useVoiceStore, voiceStore } from "../voiceStore";
 import { TranscribeSettings, type JobOptions } from "./TranscribeSettings";
 import { TranscriptEditor } from "./TranscriptEditor";
+import {
+  addToTranscribe,
+  cancelTranscribeJob,
+  clearFinishedJobs,
+  openJob,
+  openTranscript,
+  removeTranscribeJob,
+  transcribeAgain,
+  transcribeJobs,
+  type TranscribeJob,
+} from "./transcribeQueue";
+import { saveUnsavedTranscript } from "./transcriptSaves";
 
 const ACCEPTED_FILES = "audio/*,video/*,.wav,.mp3,.m4a,.aac,.flac,.ogg,.opus,.webm,.mp4,.mov,.mkv,.m4v,.aiff,.caf";
 const MAX_FILE_BYTES = 500 * 1024 * 1024;
@@ -25,19 +40,6 @@ export function pickDefaultSttModel(models: SttModel[], preferred?: string): Stt
   return pool.find((m) => m.installed) ?? recommended ?? pool[0];
 }
 
-interface Job {
-  id: number;
-  name: string;
-  file: Blob;
-  options: JobOptions;
-  status: "queued" | "running" | "done" | "error" | "cancelled";
-  error?: VoiceErrorView;
-  libraryId?: string;
-  startedAt?: number;
-  seconds?: number;
-  note?: string;
-}
-
 export interface OpenRequest {
   id: string;
   /** Changes on every request, so opening the same item twice works. */
@@ -51,32 +53,32 @@ export interface TranscribePanelProps {
   onOpenModels: () => void;
 }
 
+/** What was chosen above the drop area, once something was; null for the saved defaults. */
+const chosenOptions = voiceStore<JobOptions | null>(null);
+
+// A transcript that another page asked for is opened once, not again on each visit.
+let openedNonce = 0;
+
 export function TranscribePanel({ runtime, openRequest, onSendToChat, onOpenModels }: TranscribePanelProps) {
   const { t } = useTranslation("studio");
   const { settings, platform, saveSettings } = useVoice();
-  const [options, setOptions] = useState<JobOptions>({
+  const [defaults] = useState<JobOptions>(() => ({
     model: pickDefaultSttModel(runtime.sttModels, settings.sttModel)?.id ?? "",
     language: settings.language,
     translate: false,
     speakers: false,
     speakerCount: 0,
-  });
-  const [jobs, setJobs] = useState<Job[]>([]);
-  const [recording, setRecording] = useState(false);
-  const [level, setLevel] = useState(0);
-  const [seconds, setSeconds] = useState(0);
-  const [dragging, setDragging] = useState(false);
+  }));
+  const options = useVoiceStore(chosenOptions) ?? defaults;
+  const setOptions = chosenOptions.set;
+  const jobs = useVoiceStore(transcribeJobs);
+  const open = useVoiceStore(openTranscript);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [remember, setRemember] = useState(false);
   const [now, setNow] = useState(Date.now());
-  const [open, setOpen] = useState<{ item: VoiceLibraryItem; audioUrl: string | null } | null>(null);
-  const captureRef = useRef<MicCapture | null>(null);
-  const abortRef = useRef<{ id: number; controller: AbortController } | null>(null);
-  const nextId = useRef(1);
-  const fileInput = useRef<HTMLInputElement | null>(null);
   const modelSelect = useRef<HTMLSelectElement | null>(null);
   const languageSelect = useRef<HTMLSelectElement | null>(null);
-  const audioUrlRef = useRef<string | null>(null);
 
   const model = runtime.sttModels.find((m) => m.id === options.model);
   const canTranslate = model?.translate === true;
@@ -101,41 +103,37 @@ export function TranscribePanel({ runtime, openRequest, onSendToChat, onOpenMode
   useEffect(() => {
     if (!options.model) {
       const picked = pickDefaultSttModel(runtime.sttModels, settings.sttModel)?.id ?? "";
-      if (picked) setOptions((o) => ({ ...o, model: picked }));
+      if (picked) setOptions({ ...options, model: picked });
     }
-  }, [options.model, runtime.sttModels, settings.sttModel]);
+  }, [options, runtime.sttModels, setOptions, settings.sttModel]);
 
   const running = jobs.some((j) => j.status === "running");
   useEffect(() => {
-    if (!running && !recording) return;
+    if (!running) return;
     const timer = window.setInterval(() => setNow(Date.now()), 500);
     return () => window.clearInterval(timer);
-  }, [running, recording]);
+  }, [running]);
 
-  const showItem = useCallback((item: VoiceLibraryItem, audio: Blob | null) => {
-    if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
-    audioUrlRef.current = audio ? URL.createObjectURL(audio) : null;
-    setOpen({ item, audioUrl: audioUrlRef.current });
-  }, []);
-
-  useEffect(
-    () => () => {
-      captureRef.current?.cancel();
-      abortRef.current?.controller.abort();
-      if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
-    },
-    [],
-  );
+  const audio = open?.audio ?? null;
+  useEffect(() => {
+    const url = audio ? URL.createObjectURL(audio) : null;
+    setAudioUrl(url);
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [audio]);
 
   // Open a Library item sent here from the Library page.
   useEffect(() => {
-    if (!openRequest) return;
+    if (!openRequest || openRequest.nonce === openedNonce) return;
     let cancelled = false;
     void (async () => {
       try {
         const item = await getLibraryItem(openRequest.id);
-        const audio = item.audio ? await getLibraryAudio(item.id).catch(() => null) : null;
-        if (!cancelled) showItem(item, audio);
+        const sound = item.audio ? await getLibraryAudio(item.id).catch(() => null) : null;
+        if (cancelled) return;
+        openedNonce = openRequest.nonce;
+        openTranscript.set({ item, audio: sound });
       } catch (err) {
         if (!cancelled) setError(describeVoiceError(err).sentence);
       }
@@ -143,122 +141,60 @@ export function TranscribePanel({ runtime, openRequest, onSendToChat, onOpenMode
     return () => {
       cancelled = true;
     };
-  }, [openRequest, showItem]);
+  }, [openRequest]);
 
-  const patchJob = (id: number, patch: Partial<Job>) => setJobs((all) => all.map((j) => (j.id === id ? { ...j, ...patch } : j)));
+  /** What a file or recording is transcribed with: the settings above, without what this model or computer cannot do. */
+  const jobOptions = { ...options, translate: options.translate && canTranslate, speakers: options.speakers && runtime.speakersAvailable };
 
-  // Work through the queue one file at a time.
-  useEffect(() => {
-    if (running) return;
-    const job = jobs.find((j) => j.status === "queued");
-    if (!job) return;
-    const controller = new AbortController();
-    abortRef.current = { id: job.id, controller };
-    patchJob(job.id, { status: "running", startedAt: Date.now() });
-    void (async () => {
-      try {
-        const result = await transcribeBlob(job.file, job.name, {
-          model: job.options.model || undefined,
-          language: job.options.language || undefined,
-          task: job.options.translate ? "translate" : "transcribe",
-          words: true,
-          speakers: job.options.speakers,
-          speakerCount: job.options.speakerCount,
-          save: true,
-          signal: controller.signal,
-        });
-        patchJob(job.id, {
-          status: "done",
-          libraryId: result.libraryId,
-          seconds: result.seconds ?? undefined,
-          note: result.note ?? undefined,
-        });
-        if (result.libraryId) {
-          const item = await getLibraryItem(result.libraryId);
-          // Show the first finished file, or this one if nothing is open.
-          setOpen((current) => {
-            if (current) return current;
-            if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
-            audioUrlRef.current = URL.createObjectURL(job.file);
-            return { item, audioUrl: audioUrlRef.current };
-          });
-        }
-      } catch (err) {
-        if (controller.signal.aborted) patchJob(job.id, { status: "cancelled" });
-        else patchJob(job.id, { status: "error", error: describeVoiceError(err) });
-      } finally {
-        if (abortRef.current?.id === job.id) abortRef.current = null;
+  const onFiles = (files: File[]) => {
+    const refused = files.flatMap(({ name, size }) =>
+      size > MAX_FILE_BYTES
+        ? [t("voice.transcribe.tooBig", { defaultValue: "{name} is larger than 500 MB.", name })]
+        : size === 0
+          ? [t("voice.recorder.emptyFile", { defaultValue: "{name} is empty.", name })]
+          : [],
+    );
+    setError(refused.length > 0 ? refused.join(" ") : null);
+    addToTranscribe(
+      files.filter(({ size }) => size > 0 && size <= MAX_FILE_BYTES).map((file) => ({ blob: file, name: file.name })),
+      jobOptions,
+    );
+  };
+
+  const recorder = useRecorder({
+    onRecording: ({ blob, seconds, end }) => {
+      const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const name = `${t("voice.transcribe.recordingName", { defaultValue: "Recording" })} ${stamp}.wav`;
+      if (seconds === 0) {
+        setError(t("voice.recorder.emptyFile", { defaultValue: "{name} is empty.", name }));
+        return;
       }
-    })();
-  }, [jobs, running]);
+      const note =
+        end === "left"
+          ? t("voice.recorder.endedByLeaving", { defaultValue: "The recording ended when this page was left." })
+          : end === "limit"
+            ? t("voice.recorder.endedByLimit", { defaultValue: "The recording ended at its limit of 15 minutes." })
+            : undefined;
+      addToTranscribe([{ blob, name, note }], jobOptions);
+    },
+    onError: (err) => setError(micErrorMessage(err, platform)),
+  });
+  const phase = useVoiceStore(recorder.store, (state) => state.phase);
+  useEffect(() => {
+    if (phase === "starting") setError(null);
+  }, [phase]);
 
-  const enqueue = (files: { blob: Blob; name: string }[]) => {
-    const tooBig = files.filter((f) => f.blob.size > MAX_FILE_BYTES);
-    if (tooBig.length) setError(t("voice.transcribe.tooBig", { defaultValue: "{name} is larger than 500 MB.", name: tooBig[0].name }));
-    const accepted = files.filter((f) => f.blob.size <= MAX_FILE_BYTES && f.blob.size > 0);
-    const snapshot = { ...options, translate: options.translate && canTranslate, speakers: options.speakers && runtime.speakersAvailable };
-    setJobs((all) => [
-      ...all,
-      ...accepted.map((f) => ({ id: nextId.current++, name: f.name, file: f.blob, options: snapshot, status: "queued" as const })),
-    ]);
-  };
-
-  const onFiles = (list: FileList | null) => {
-    if (list?.length) enqueue(Array.from(list, (file) => ({ blob: file, name: file.name })));
-  };
-
-  const stopRecording = useCallback(async () => {
-    const capture = captureRef.current;
-    captureRef.current = null;
-    setRecording(false);
-    setLevel(0);
-    if (!capture) return;
-    const wav = await capture.stop();
-    const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    enqueue([{ blob: wav, name: `${t("voice.transcribe.recordingName", { defaultValue: "Recording" })} ${stamp}.wav` }]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- enqueue reads the latest options when called
-  }, [options, canTranslate, runtime.speakersAvailable, t]);
-
-  const record = async () => {
-    if (recording) {
-      await stopRecording();
-      return;
-    }
-    setError(null);
+  const show = async (job: TranscribeJob) => {
     try {
-      captureRef.current = await startMicCapture({ onLevel: setLevel, onLimit: () => void stopRecording() });
-      setSeconds(0);
-      setRecording(true);
-      const started = Date.now();
-      const tick = window.setInterval(() => {
-        if (!captureRef.current) window.clearInterval(tick);
-        else setSeconds((Date.now() - started) / 1000);
-      }, 250);
-    } catch (err) {
-      setError(micErrorMessage(err, platform));
-    }
-  };
-
-  const cancelJob = (job: Job) => {
-    if (job.status === "running") abortRef.current?.controller.abort();
-    else patchJob(job.id, { status: "cancelled" });
-  };
-
-  const openJob = async (job: Job) => {
-    if (!job.libraryId) return;
-    try {
-      showItem(await getLibraryItem(job.libraryId), job.file);
+      await openJob(job);
     } catch (err) {
       setError(describeVoiceError(err).sentence);
     }
   };
 
-  // The one button an error offers: try the file again, point at the setting to change, or go where the part is added.
-  const runErrorAction = (job: Job) => {
+  // The button an error offers beside Try again: point at the setting to change, or go where the part is added.
+  const runErrorAction = (job: TranscribeJob) => {
     switch (job.error?.action) {
-      case "retry":
-        patchJob(job.id, { status: "queued", error: undefined });
-        break;
       case "pick-another-language":
         languageSelect.current?.focus();
         break;
@@ -271,7 +207,7 @@ export function TranscribePanel({ runtime, openRequest, onSendToChat, onOpenMode
     }
   };
 
-  const statusText = (job: Job) => {
+  const statusText = (job: TranscribeJob) => {
     switch (job.status) {
       case "queued":
         return t("voice.queue.queued", { defaultValue: "Waiting" });
@@ -313,59 +249,16 @@ export function TranscribePanel({ runtime, openRequest, onSendToChat, onOpenMode
             onOpenModels={onOpenModels}
           />
 
-          <div
-            className={`voice-drop${dragging ? " voice-drop--active" : ""}`}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDragging(true);
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDragging(false);
-              onFiles(e.dataTransfer.files);
-            }}
-          >
-            <button
-              type="button"
-              className={`voice-record${recording ? " voice-record--active" : ""}`}
-              onClick={() => void record()}
-              aria-label={recording ? t("voice.stopRecording", { defaultValue: "Stop recording" }) : t("voice.record", { defaultValue: "Record" })}
-            >
-              <span className="voice-record__dot" />
-            </button>
-            <div className="voice-drop__text">
-              {recording ? (
-                <>
-                  <strong>{formatClock(seconds)}</strong>
-                  <span className="voice-level">
-                    <span className="voice-level__fill" style={{ transform: `scaleX(${0.05 + level * 0.95})` }} />
-                  </span>
-                </>
-              ) : (
-                <span>
-                  {t("voice.transcribe.hintQueue", { defaultValue: "Record, or drop files here (several at once is fine)." })}{" "}
-                  <button type="button" className="link-button" onClick={() => fileInput.current?.click()}>
-                    {t("voice.transcribe.chooseFiles", { defaultValue: "Choose files" })}
-                  </button>{" "}
-                  <small className="muted-text voice-drop__types">
-                    {t("voice.transcribe.fileTypes", { defaultValue: "WAV, MP3, M4A, FLAC, OGG, MP4, MOV and more" })}
-                  </small>
-                </span>
-              )}
-            </div>
-            <input
-              ref={fileInput}
-              type="file"
-              accept={ACCEPTED_FILES}
-              multiple
-              hidden
-              onChange={(e) => {
-                onFiles(e.target.files);
-                e.target.value = "";
-              }}
-            />
-          </div>
+          <RecordDrop
+            recorder={recorder}
+            recordLabel={t("voice.record", { defaultValue: "Record" })}
+            hint={t("voice.transcribe.hintQueue", { defaultValue: "Record, or drop files here (several at once is fine)." })}
+            chooseLabel={t("voice.transcribe.chooseFiles", { defaultValue: "Choose files" })}
+            types={t("voice.transcribe.fileTypes", { defaultValue: "WAV, MP3, M4A, FLAC, OGG, MP4, MOV and more" })}
+            accept={ACCEPTED_FILES}
+            multiple
+            onFiles={onFiles}
+          />
 
           {error ? (
             <p className="voice-error" role="alert">
@@ -377,7 +270,7 @@ export function TranscribePanel({ runtime, openRequest, onSendToChat, onOpenMode
           {jobs.length > 0 ? (
             <ul className="voice-queue" aria-label={t("voice.queue.title", { defaultValue: "Queue" })}>
               {jobs.map((job) => (
-                <li key={job.id} className={`voice-queue__item voice-queue__item--${job.status}${open?.item.id === job.libraryId ? " voice-queue__item--open" : ""}`}>
+                <li key={job.id} className={`voice-queue__item voice-queue__item--${job.status}${open && open.item.id === (job.unsaved?.id ?? job.libraryId) ? " voice-queue__item--open" : ""}`}>
                   <span className="voice-queue__name" title={job.name}>
                     {job.name}
                   </span>
@@ -385,22 +278,37 @@ export function TranscribePanel({ runtime, openRequest, onSendToChat, onOpenMode
                     {statusText(job)}
                     {job.note ? ` · ${job.note}` : ""}
                   </span>
-                  {job.status === "done" ? (
-                    <button type="button" className="link-button" onClick={() => void openJob(job)}>
-                      {t("voice.queue.open", { defaultValue: "Open" })}
-                    </button>
-                  ) : job.status === "queued" || job.status === "running" ? (
-                    <button type="button" className="link-button" onClick={() => cancelJob(job)}>
-                      {t("voice.cancel", { defaultValue: "Cancel" })}
-                    </button>
-                  ) : (
-                    <button type="button" className="link-button" onClick={() => setJobs((all) => all.filter((j) => j.id !== job.id))}>
-                      {t("voice.queue.remove", { defaultValue: "Remove" })}
-                    </button>
-                  )}
-                  {job.status === "error" && job.error && (job.error.actionLabel || job.error.details) ? (
-                    <span className="voice-queue__error" style={{ gridColumn: "1 / -1" }}>
-                      {job.error.actionLabel ? (
+                  <span className="voice-queue__actions">
+                    {job.status === "done" ? (
+                      <button type="button" className="link-button" onClick={() => void show(job)}>
+                        {t("voice.queue.open", { defaultValue: "Open" })}
+                      </button>
+                    ) : job.status === "queued" || job.status === "running" ? (
+                      <button type="button" className="link-button" onClick={() => cancelTranscribeJob(job.id)}>
+                        {t("voice.cancel", { defaultValue: "Cancel" })}
+                      </button>
+                    ) : (
+                      <button type="button" className="link-button" onClick={() => transcribeAgain(job.id, jobOptions)}>
+                        {t("voice.recorder.tryAgain", { defaultValue: "Try again" })}
+                      </button>
+                    )}
+                    {job.status === "error" || job.status === "cancelled" || job.unsaved ? (
+                      <button type="button" className="link-button" onClick={() => removeTranscribeJob(job.id)}>
+                        {t("voice.queue.remove", { defaultValue: "Remove" })}
+                      </button>
+                    ) : null}
+                  </span>
+                  {job.unsaved ? (
+                    <span className="voice-queue__error voice-error" role="alert">
+                      {t("voice.recorder.notInLibrary", { defaultValue: "This transcript is not in the Library yet." })} {job.notSaved}{" "}
+                      <button type="button" className="link-button" onClick={() => void saveUnsavedTranscript(job.id)}>
+                        {t("voice.saveToLibrary", { defaultValue: "Save to Library" })}
+                      </button>
+                    </span>
+                  ) : null}
+                  {job.status === "error" && job.error && ((job.error.actionLabel && job.error.action !== "retry") || job.error.details) ? (
+                    <span className="voice-queue__error">
+                      {job.error.actionLabel && job.error.action !== "retry" ? (
                         <button type="button" className="link-button" onClick={() => runErrorAction(job)}>
                           {job.error.actionLabel}
                         </button>
@@ -416,6 +324,13 @@ export function TranscribePanel({ runtime, openRequest, onSendToChat, onOpenMode
                 </li>
               ))}
             </ul>
+          ) : null}
+          {jobs.some((job) => job.libraryId) ? (
+            <div className="button-row">
+              <button type="button" className="link-button" onClick={clearFinishedJobs}>
+                {t("voice.recorder.clearFinished", { defaultValue: "Clear finished from this list" })}
+              </button>
+            </div>
           ) : null}
         </div>
       </Panel>
@@ -434,8 +349,7 @@ export function TranscribePanel({ runtime, openRequest, onSendToChat, onOpenMode
           <TranscriptEditor
             key={open.item.id}
             item={open.item}
-            audioUrl={open.audioUrl}
-            onSaved={(item) => setOpen((current) => (current && current.item.id === item.id ? { ...current, item } : current))}
+            audioUrl={audioUrl}
             onSendToChat={onSendToChat}
           />
         ) : (

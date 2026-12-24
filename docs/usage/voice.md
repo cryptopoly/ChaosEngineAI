@@ -21,6 +21,10 @@ style**, **Clone or design a voice**, **Speech to text on GPU**, **Voice calls**
    pick them one by one.
 2. Press the install button. Later, **Install what is missing** adds the rest.
 
+When the voice runtime needs an update, the card shows it in a row of its own with **Update** and the most it can
+download. An update never brings a model along. When an install or update fails for want of a network, of room on the disk
+or of a package for this computer, the card says so; the command that failed is under **Details**.
+
 The optional parts are tick boxes. Tick one to install it, untick it to remove it:
 
 - **Quick voices (Kokoro)**: fast voices that need no graphics card.
@@ -85,14 +89,20 @@ opens the list, in five groups:
 - **Recommended**: the best voices for this computer and your language.
 - **Quick**: the Kokoro voices.
 - **Cloned**: your cloned voices, and **Clone a voice**.
-- **Designed**: a voice made from a written description. It changes on every run unless you set a seed.
+- **Designed**: a voice made from a written description. It changes on every run unless you set a seed; all sentences
+  of one run are made with the same seed.
 - **More**: the other natural voices, and **Get more voices**.
 
 Below it are the controls that voice has: **Style**, sound tags, **Speech language**, **Expression**, and **Speed**.
 **Advanced** holds the pitch, the seed and, for some cloned voices, **Follow the voice sample closely**. The app offers
 only what the voice can do.
 
-**Generate audio** makes the clip. A finished clip has **Send to storyboard**, which puts it in a film project.
+**Generate audio** makes the clip. A finished clip has **Send to storyboard**, which puts it in a film project. Its
+line names the **seed** it was made with, and **Use this seed** makes the next one with the same.
+
+A text of several paragraphs is spoken part by part, all with one seed. If a part fails, or you press **Cancel**, the
+finished parts are kept: **Continue** goes on from the next one, and **Save what is done** makes a clip of what is there.
+The text and a run that is going stay when you open another page; the text also stays when the page is loaded again.
 
 ### Voices
 
@@ -105,8 +115,12 @@ Choose the model and the language, then record, or drop audio and video files (W
 more; several at once is fine). **Label speakers** marks who says what. **Translate to English** works with Whisper
 Small and Base.
 
+A recording ends by itself after 15 minutes, and when you leave the page; it is transcribed all the same. The list goes
+on while another page is open. A file that failed or was cancelled can be tried again.
+
 Click a time or a word to play from there and double-click a line to edit it. Export as TXT, Markdown, SRT, VTT or
-JSON, or send the transcript to a chat. Transcripts are kept in the Library.
+JSON, or send the transcript to a chat. Transcripts are kept in the Library. A change or a transcript that could not be
+saved, because the disk is full for example, stays on the page with the reason until it is saved.
 
 ### Clone a voice
 
@@ -118,9 +132,12 @@ Every clip is labelled as AI-made and watermarked, and neither can be turned off
 
 1. **Permission**: say whose voice it is and tick the statement.
 2. **Sample**: 3 to 30 seconds of the same person speaking clearly; 10 to 20 seconds works best. Upload a WAV, MP3,
-   M4A, FLAC or OGG file, or record it.
+   M4A, FLAC or OGG file, or record it. Type its words, or leave them out: a downloaded speech-to-text model then
+   writes them down. Without such a model the app says which one to download.
 3. **Name**: the speaker's name, and a name for the voice if you want one.
-4. **Model**: pick one, then **Save voice**.
+4. **Model**: pick one, then **Save voice**. Beside the button stands what is still missing.
+
+A recording ends by itself at 30 seconds. The form is still there, as you left it, when you come back from another page.
 
 The permission record is kept with the voice. **Delete** removes the voice, its sample and the record. A local log,
 `~/.chaosengine/voice/clone-audit.jsonl`, notes when voices are made, used and deleted, never the text. It is not
@@ -131,7 +148,10 @@ says how. Agents can never make a new cloned voice.
 
 ## In Chat
 
-- **Dictation.** The microphone button in the composer.
+- **Dictation.** The microphone button in the composer: click it to start and to stop, or hold it while you talk. It
+  is listening once the clock runs. A recording whose text did not come is kept, with the reason and **Try again**.
+  With **Send the message as soon as dictation finishes** on, a message goes by itself only in the chat it was spoken
+  in; if you opened another one meanwhile, the text waits in the message box.
 - **Read-aloud.** A speaker button on every reply, or have every reply read.
 - **Voice calls.** Press **Call** and talk. The app hears when you stop, the model answers out loud, and you can talk
   over it to interrupt. Every turn is saved in the chat.
@@ -148,3 +168,15 @@ but is not used in calls. A voice that starts slowly is labelled **Slow for call
 The Voice Library keeps every transcript and every clip you made. Search it, show only transcripts or only speech,
 filter by the kind of voice, and sort. Speech cards have **Play**, **Speak again**, which opens Speak with the same text
 and voice, and, under **More actions**, **Send to storyboard**. Clips made with a cloned voice are marked as AI-made.
+
+## For programs
+
+- `POST /api/voice/speak` (JSON) and `POST /api/voice/transcribe` (a form) take a `runId` of your own, up to 64
+  characters. `POST /api/voice/speak/cancel` and `POST /api/voice/transcribe/cancel` with the same `runId` stop that run
+  and no other, waiting or running. The cancelled request answers 499, and nothing of it is saved.
+- `GET /api/voice/speak/queue` names the run that is made now (`runningRunId`) and the first one that waits (`runId`).
+- The answer of `speak` has the `seed` that all its sentences were made with; send it again for the same speech. The
+  quick voices have none.
+- With `save`, `transcribe` answers `saved`. When the Library cannot be written, the text comes back all the same, with
+  `saved: false` and the reason in `saveError`. `POST /api/voice/library/transcript` saves it later: a form with the
+  answer as a JSON file (`transcript`) and, if you like, the recording (`audio`).

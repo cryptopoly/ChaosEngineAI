@@ -354,7 +354,6 @@
     },
     "image": {
       "emptyAttention": "没有需要关注的图像模型。",
-      "emptyCatalog": "目录中暂无图像模型。请确认后端正在运行。",
       "loadingCatalog": "正在加载图像模型…",
       "emptyDownloading": "没有正在下载的图像模型。",
       "emptyInstalled": "尚未安装图像模型。请从可下载的模型中选择一个进行下载。"
@@ -376,7 +375,6 @@
     },
     "subtitle": "{total, plural, other {# 个模型}}中显示 {shown} 个 · 已安装 {installed} 个",
     "video": {
-      "emptyCatalog": "目录中暂无视频模型。请确认后端正在运行。",
       "loadingCatalog": "正在加载视频模型…",
       "emptyInstalled": "尚未安装视频模型。请从可下载的模型中选择一个进行下载。",
       "emptyDownloading": "没有正在下载的视频模型。",

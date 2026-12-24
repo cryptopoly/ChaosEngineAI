@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getRunningWork, type RunningWork } from "../../../api/models";
+import { hasTypedText } from "../../../hooks/useTypedText";
 import { answerConfirm, subscribeConfirm, type ConfirmRequest } from "../../../utils/appConfirm";
 import { confirmRestart, runningWorkLines } from "../restartConfirm";
 
 vi.mock("../../../api/models", () => ({ getRunningWork: vi.fn() }));
+vi.mock("../../../hooks/useTypedText", () => ({ hasTypedText: vi.fn(() => false) }));
 
 const idle: RunningWork = { replies: 0, jobs: [], waiting: 0, downloads: [], installs: [], unchecked: [] };
 const busy: RunningWork = {
@@ -93,5 +95,34 @@ describe("the question before a restart (SC-11)", () => {
     await vi.waitFor(() => expect(asked?.message).toContain("could not check everything that may be running"));
     answerConfirm(asked!.id, false);
     await expect(result).resolves.toBe(false);
+  });
+
+  describe("to install an update", () => {
+    afterEach(() => void vi.mocked(hasTypedText).mockReturnValue(false));
+
+    it("goes on at once when nothing is running or typed", async () => {
+      vi.mocked(getRunningWork).mockResolvedValue(idle);
+      await expect(confirmRestart("0.11.0")).resolves.toBe(true);
+      expect(asked).toBeUndefined();
+    });
+
+    it("asks the same question with Restart now and Later", async () => {
+      vi.mocked(getRunningWork).mockResolvedValue(busy);
+      const result = confirmRestart("0.11.0");
+      await vi.waitFor(() => expect(asked?.message).toContain("A restart ends this work:\n• Image: Qwen-Image 2.1, step 4 of 40\n"));
+      expect(asked).toMatchObject({ title: "Restart to install version 0.11.0?", confirmLabel: "Restart now", cancelLabel: "Later" });
+      answerConfirm(asked!.id, false);
+      await expect(result).resolves.toBe(false);
+    });
+
+    it("asks when only text is typed; the restart of the server alone does not", async () => {
+      vi.mocked(hasTypedText).mockReturnValue(true);
+      vi.mocked(getRunningWork).mockResolvedValue(idle);
+      await expect(confirmRestart()).resolves.toBe(true);
+      const result = confirmRestart("0.11.0");
+      await vi.waitFor(() => expect(asked?.message).toContain("• Text you typed: check that it is sent or saved\n"));
+      answerConfirm(asked!.id, true);
+      await expect(result).resolves.toBe(true);
+    });
   });
 });

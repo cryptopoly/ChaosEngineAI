@@ -32,6 +32,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
+from backend_service.helpers.run_failure import keep_finished
 from backend_service.helpers.sdcpp_progress import parse_step
 from backend_service.helpers.stop_on_cancel import cancelled_without_result, stop_on_cancel
 from backend_service.helpers.whole_png import is_whole_png
@@ -367,6 +368,10 @@ class SdCppImageEngine:
         except GenerationCancelled:
             if not out_images:
                 raise  # else: the pictures finished before the cancel are kept
+        except Exception as exc:
+            if not out_images:
+                raise
+            return keep_finished(out_images, batch, exc)
         finally:
             IMAGE_PROGRESS.finish()
 

@@ -7,7 +7,6 @@
     "generate": "Gerar imagem",
     "generating": "Gerando imagem…",
     "modelLabel": "Modelo",
-    "noModelsOption": "Nenhum modelo instalado — baixe um em Imagens > Modelos",
     "qualityPreset": "Predefinição de qualidade",
     "previewLabel": "Pré-visualização",
     "diffusionCache": "Cache de difusão",
@@ -148,14 +147,13 @@
       "downloaded": "Baixado"
     },
     "noModelsCallout": {
-      "message": "Você ainda não tem nenhum modelo de imagem baixado. Vá para Imagens > Modelos para navegar e instalar um, depois volte aqui para gerar.",
       "openDiscover": "Abrir modelos de imagens"
     },
     "download": {
       "failedMessage": "{name} não terminou o download corretamente. O ChaosEngineAI encontrou apenas um snapshot local parcial, então ainda não pode carregar o pipeline de imagem real.",
       "pausedMessage": "{name} foi parcialmente baixado. Retome quando estiver pronto e o ChaosEngineAI continuará a partir dos arquivos já em disco.",
       "completeMessage": "{name} terminou de baixar. A varredura de modelos instalados será atualizada automaticamente.",
-      "notInstalledMessage": "{name} não está instalado localmente. Baixe-o na página Modelos para habilitar a geração local.",
+      "notInstalledMessage": "{name} ainda não está instalado.",
       "huggingFace": "Hugging Face",
       "settings": "Configurações",
       "technicalDetails": "Detalhes técnicos",
@@ -354,10 +352,8 @@
       "incomplete": "incompleto"
     },
     "noModelsCallout": {
-      "message": "Nenhum modelo de vídeo instalado ainda. Abra Vídeo > Modelos para baixar um.",
       "openDiscover": "Abrir modelos de vídeo",
-      "loading": "Carregando os modelos de vídeo…",
-      "noCatalog": "Não foi possível listar os modelos de vídeo. Verifique se o backend está em execução."
+      "loading": "Carregando os modelos de vídeo…"
     },
     "stats": {
       "clipDuration": "clipe de {value}s"
@@ -457,7 +453,7 @@
       "applyTitle": "Aplicar {label}",
       "useSafer": "Usar configurações mais seguras ({label})",
       "browseSmaller": "Navegar por modelos menores",
-      "reasonDangerOver": "O modelo precisa de ~{model} GB residentes no posicionamento padrão, mas {platform} com {total} GB no total tem apenas ~{working} GB disponíveis com segurança. O runtime fará fallback automático para CPU offload sequencial -- a geração será bem-sucedida mas cada passo será algumas vezes mais lento porque submódulos trocam entre CPU e memória {offloadDevice} a cada passagem. Para geração em velocidade máxima, escolha um modelo menor (LTX-Video é ~2 GB residente) ou uma máquina com mais memória.",
+      "reasonDangerOver": "O modelo precisa de ~{model} GB residentes no posicionamento padrão, mas {platform} com {total} GB no total tem apenas ~{working} GB disponíveis com segurança. O app então move partes do modelo entre a memória da CPU e a de {offloadDevice} a cada passo, o que é várias vezes mais lento e ainda pode ficar sem memória. Escolha um modelo menor ou uma máquina com mais memória.",
       "reasonDangerNear": "O modelo precisa de ~{model} GB residentes e esta execução tem pico em torno de ~{peak} GB. Em {platform} com {total} GB no total, isso está acima do limiar de alto risco (~{highRisk} GB) e próximo do working set estimado (~{working} GB). O runtime pode acionar CPU offload para encaixar -- reduza as configurações ou escolha um modelo menor se quiser geração em velocidade máxima.",
       "reasonCaution": "O modelo precisa de ~{model} GB residentes. Em {platform} com {total} GB no total, isso está acima do alvo conservador de conforto (~{comfort} GB) mas abaixo do working set estimado (~{working} GB). A geração deve caber; reduza as configurações se ficar instável."
     },
@@ -582,7 +578,7 @@
   },
   "imageGallery": {
     "subtitle": {
-      "count": "{filtered} de {total, plural, one {# saída salva} other {# saídas salvas}}",
+      "count": "{filtered, number} de {total, plural, one {# saída salva} other {# saídas salvas}}",
       "empty": "Gerações salvas, filtros e ações de reutilização rápida"
     },
     "actions": {
@@ -662,6 +658,65 @@
       "searchPlaceholder": "Prompt, modelo, runtime",
       "sortNewest": "Mais recentes primeiro",
       "sortOldest": "Mais antigas primeiro"
+    }
+  },
+  "picturePages": {
+    "deleteImage": "Excluir esta imagem e o arquivo dela? Isso não pode ser desfeito.",
+    "deleteClip": "Excluir este clipe e o arquivo dele? Isso não pode ser desfeito.",
+    "run": {
+      "waiting": "Aguardando a vez",
+      "own": "Iniciado antes de esta página ser aberta. Quando terminar, o resultado é salvo na Galeria.",
+      "notOwn": "Foi iniciado por um filme ou um agente: pare-o lá."
+    },
+    "first": {
+      "noImageModel": "Ainda não há modelo de imagem",
+      "noVideoModel": "Ainda não há modelo de vídeo",
+      "imageModel": "Seu primeiro modelo de imagem: {name}",
+      "videoModel": "Seu primeiro modelo de vídeo: {name}",
+      "recommended": "Recomendado para este computador.",
+      "tight": "Funciona aqui com pouca memória de sobra: feche antes os aplicativos grandes.",
+      "engineLater": "Ele também precisa do runtime de GPU: esta página oferece a instalação em seguida.",
+      "others": "Outros modelos",
+      "emptyResult": "Suas imagens aparecem aqui quando houver um modelo de imagem instalado.",
+      "downloading": "{name} está sendo baixado. Enquanto isso, você pode escrever seu prompt."
+    },
+    "onlyJust": "{model} funciona aqui com pouca memória de sobra: precisa de cerca de {size} dos {usable} que um modelo pode usar neste computador. Feche antes os aplicativos grandes.",
+    "onlyJustTitle": "Memória no limite",
+    "onlyJustRun": "Esta execução precisa de cerca de {peak} GB dos {free} GB que um modelo pode usar aqui, então sobra pouco. Feche antes os aplicativos grandes. Se ainda assim falhar, use um tamanho menor ou um modelo menor.",
+    "unread": {
+      "image": "Não foi possível ler a lista de modelos de imagem.",
+      "video": "Não foi possível ler a lista de modelos de vídeo.",
+      "retry": "Tentar novamente"
+    },
+    "onlyJustBlocked": "Memória no limite: marque \"Executar mesmo assim\" para continuar.",
+    "busy": {
+      "imageModel": "o modelo de imagem",
+      "videoModel": "o modelo de vídeo",
+      "loading": "Carregando {name} na memória…",
+      "unloading": "Removendo {name} da memória…",
+      "image": "Gerando a imagem…",
+      "clip": "Gerando um clipe de {frames} quadros com {name}…",
+      "gpuStart": "Iniciando a instalação do pacote de GPU…",
+      "gpuPrepare": "Preparando a instalação do pacote de GPU…",
+      "gpuPackage": "Instalando o pacote de GPU: {name} ({index}/{total}, {percent}%)",
+      "gpuVerify": "Verificando se o CUDA funciona…",
+      "gpuDone": "Pacote de GPU instalado.",
+      "gpuWorking": "Em andamento…",
+      "gpuUnread": "A instalação continua. Não foi possível ler o progresso agora.",
+      "gpuRestart": "Reinicie o backend para ativar a aceleração por GPU.",
+      "mp4": "Instalando o codificador mp4 (imageio, imageio-ffmpeg)…",
+      "packages": "Instalando pacotes do runtime de vídeo ({packages})…"
+    },
+    "tracked": "Recentes / Acompanhados",
+    "pictureFiles": "Imagens",
+    "galleryFolder": "A Galeria mostra a pasta definida aqui, não as anteriores.",
+    "promptLength": {
+      "count": "{length, number} de {limit, number} caracteres.",
+      "over": "O prompt é longo demais: encurte-o para gerar."
+    },
+    "gated": {
+      "refused": "{name} tem acesso restrito no Hugging Face. Sua conta ou seu token ainda não foi aprovado. Abra o Hugging Face, solicite ou aceite o acesso, adicione em Preferências um token com permissão de leitura e tente novamente.",
+      "thisModel": "Este modelo"
     }
   },
   "voice": {
@@ -1052,6 +1107,17 @@
       "modelsNeed": "Estas vozes precisam de um Mac com Apple Silicon ou de uma GPU NVIDIA.",
       "needsMacOrNvidia": "Precisa de um Mac com Apple Silicon ou de uma GPU NVIDIA."
     },
+    "speakRun": {
+      "kept": "{done} de {total} partes estão prontas e guardadas. Ao continuar, a voz e as configurações são as mesmas.",
+      "oldText": "Uma parte pronta mudou, então ao continuar é lido o texto como estava no início.",
+      "continue": "Continuar da parte {n}",
+      "saveDone": "Salvar o que está pronto",
+      "discard": "Descartar",
+      "ready": "Áudio pronto",
+      "useSeed": "Usar esta seed",
+      "replaced": "O texto que estava aqui foi substituído.",
+      "bringBack": "Trazer de volta"
+    },
     "studio": {
       "title": "Estúdio de voz",
       "openModels": "Abrir Modelos de voz",
@@ -1070,6 +1136,18 @@
       "title": "Fila",
       "open": "Abrir",
       "remove": "Remover"
+    },
+    "recorder": {
+      "waiting": "Aguardando o microfone…",
+      "emptyFile": "{name} está vazio.",
+      "endedByLeaving": "A gravação terminou ao sair desta página.",
+      "endedByLimit": "A gravação terminou no limite de 15 minutos.",
+      "tryAgain": "Tentar de novo",
+      "notInLibrary": "Esta transcrição ainda não está na biblioteca.",
+      "clearFinished": "Tirar os concluídos desta lista",
+      "changesNotSaved": "Suas alterações ainda não estão na biblioteca. Elas ficam aqui e serão salvas em nova tentativa.",
+      "transcriptDeleted": "Esta transcrição foi excluída da biblioteca, então suas alterações não podem ser salvas. Copie ou exporte aqui se ainda precisar dela.",
+      "discard": "Descartar"
     },
     "editor": {
       "heading": "Transcrição",
@@ -1193,6 +1271,18 @@
       "stepName": "Nome",
       "stepModel": "Modelo"
     },
+    "cloneForm": {
+      "recordHint": "Grave ou solte um arquivo aqui. A gravação termina sozinha aos 30 segundos.",
+      "recordAgainHint": "Grave de novo ou use um arquivo.",
+      "chooseFile": "Escolher um arquivo",
+      "removeSample": "Remover",
+      "missing": "Ainda falta: {things}.",
+      "missingBasis": "de quem é a voz",
+      "missingConfirm": "a caixa em Permissão",
+      "missingSample": "uma amostra de 3 a 30 segundos",
+      "missingName": "o nome de quem fala",
+      "missingModel": "um modelo de clonagem"
+    },
     "cost": {
       "kokoroChip": "rápido, abaixo de 1 GB",
       "chip": "{peak} GB, {seconds} s por 10 s",
@@ -1285,10 +1375,15 @@
       "no_backup_voice": "A voz escolhida não pôde falar e nenhuma voz de backup está definida.",
       "download_blocked": "O download foi recusado; o modelo pode exigir login no Hugging Face.",
       "download_failed": "O download não terminou.",
+      "nothing_to_speak": "Não há nada para falar neste texto.",
+      "stt_model_missing": "Digite as palavras da amostra ou baixe um modelo de fala para texto que as escreva.",
+      "disk_full": "O disco está cheio, por isso não foi possível salvar.",
+      "library_unwritable": "Não foi possível gravar na pasta da biblioteca de voz, por isso não foi salvo.",
       "worker_busy": "Outra tarefa de voz está em andamento.",
       "worker_timeout": "O processo de voz demorou demais para responder.",
       "worker_stopped": "O processo de voz parou inesperadamente.",
-      "unknown": "A voz falhou por um motivo que o app não reconhece."
+      "unknown": "A voz falhou por um motivo que o app não reconhece.",
+      "offline": "O backend não está respondendo. Tente de novo quando o app tiver se reconectado."
     },
     "setup": {
       "chooseParts": "Escolher componentes",
@@ -1337,6 +1432,16 @@
         "unavailable": "Indisponível nesta máquina: {why}",
         "missingInChat": "Falta: {what}. Acontece no Chat",
         "missing": "Falta: {what}"
+      },
+      "update": {
+        "name": "Runtime de voz",
+        "ready": "Há uma atualização pronta. Ela baixa só o que mudou, no máximo cerca de {gb} GB.",
+        "button": "Atualizar"
+      },
+      "failed": {
+        "offline": "Sem conexão com o servidor de downloads. Verifique a rede e tente novamente.",
+        "diskFull": "O disco está cheio. Libere espaço e tente novamente.",
+        "noVersion": "Um pacote necessário não tem versão para este computador."
       },
       "presetBasic": "Básico: vozes rápidas, cerca de {gb} GB",
       "presetFullPartial": "Completo para esta GPU: os componentes da GPU, cerca de {gb} GB; o modelo de voz natural é oferecido quando a lista de modelos carregar",
@@ -1837,7 +1942,7 @@
       "waiting": "{n, plural, one {mais # execução aguardando} other {mais # execuções aguardando}}",
       "failedVariations": "{n, plural, one {# variação não foi gerada. O painel Variações do plano explica o motivo.} other {# variações não foram geradas. O painel Variações de cada plano explica o motivo.}}"
     },
-    "conflictNotice": "Alterado em outro lugar; mostrando a versão mais recente",
+    "conflictNotice": "Sua última alteração não foi feita: isto mudou antes em outro lugar. Agora você vê a versão mais recente.",
     "defaults": {
       "automatic": "Automático (um modelo instalado)",
       "automaticName": "Automático",
@@ -2306,6 +2411,10 @@
           "skipped": "Sem sincronia labial",
           "unassigned": "Sem vocal"
         },
+        "failed": {
+          "state": "Não foi criado",
+          "count": "{n} não criados"
+        },
         "reason": {
           "otherSpeed": "Toca em outra velocidade; a sincronia labial exige tempo real.",
           "locked": "O plano está bloqueado.",
@@ -2372,6 +2481,12 @@
       "actionImageModels": "Abrir modelos de imagens",
       "engineMissing": "O motor do modelo deste plano não está instalado.",
       "modelTooLarge": "O modelo baixado provavelmente é grande demais para este computador, então “Automático” o deixa de fora. Escolha-o em Modelos, na Visão geral, para usá-lo mesmo assim, ou baixe um menor."
+    },
+    "failureHelp": {
+      "draft": "Criá-lo em tamanho de rascunho",
+      "disk": "Ver o que ocupa espaço",
+      "olderPicture": "A nova imagem não foi criada; a do filme continua.",
+      "olderClip": "O novo clipe não foi criado; o do filme continua."
     },
     "quality": {
       "tag": "Rascunho {size}",
@@ -3034,12 +3149,27 @@
     "videoStudio": "Abrir Estúdio de vídeo",
     "tooLarge": "{name} está baixado, mas provavelmente é grande demais para este computador: ele precisa de cerca de {need} GB, e aqui um modelo pode usar cerca de {usable} GB. “Automático” o deixa de fora. Você ainda pode escolhê-lo para o filme, em Modelos, na Visão geral.",
     "alsoTooLarge": "{engine} Ele também provavelmente é grande demais para este computador: precisa de cerca de {need} GB, e um modelo pode usar cerca de {usable} GB aqui; por isso o “Automático” não o escolheria.",
+    "tight": {
+      "alone": "{name} está baixado, mas cabe por muito pouco: ele precisa de cerca de {need} GB dos {usable} GB que um modelo pode usar neste computador, o que deixa muito pouco para o resto do trabalho. “Automático” o deixa de fora. Você ainda pode escolhê-lo para o filme, em Modelos, na Visão geral.",
+      "also": "{engine} Além disso, ele cabe por muito pouco: precisa de cerca de {need} GB dos {usable} GB que um modelo pode usar neste computador, o que deixa muito pouco para o resto do trabalho; por isso o “Automático” não o escolheria."
+    },
     "overTotal": "{name} está baixado, mas não pode rodar neste computador: precisa de cerca de {need} GB, mais do que toda a memória dele. Escolha um modelo menor.",
     "notOffered": "Este filme usa {name}, que não é mais oferecido neste computador. Escolha outro modelo para o filme, em Modelos, na Visão geral.",
     "notInstalled": "Este filme usa {name}, que não está instalado. Instale-o ou escolha outro modelo para o filme, em Modelos, na Visão geral.",
     "notOfferedShort": "Não é mais oferecido",
     "noPictures": "Nenhum modelo de imagem está instalado. Obtenha um em Imagens > Modelos.",
     "noClips": "Nenhum modelo de clipe está instalado. Obtenha um em Vídeo > Modelos."
+  },
+  "lipSyncModel": {
+    "cannot": "{n, plural, one {# plano tem} other {# planos têm}} um vocal para sincronizar com os lábios, e {model} não consegue fazer isso.",
+    "none": "{n, plural, one {# plano tem} other {# planos têm}} um vocal para sincronizar com os lábios, e nenhum modelo de clipe que consiga fazer isso está pronto.",
+    "nobody": "Nenhum que consiga roda neste computador. Sem o vocal, estes planos são criados como clipes comuns.",
+    "use": "{model} consegue. Ele então cria todos os clipes deste filme.",
+    "get": "{model} consegue, depois de um download de {size}. Ele então cria todos os clipes deste filme.",
+    "getPlain": "{model} consegue, depois de baixado. Ele então cria todos os clipes deste filme.",
+    "without": "Filmar sem sincronia labial",
+    "withoutHint": "Tira o vocal destes planos, que então são criados como clipes comuns. Desfazer o traz de volta.",
+    "row": "O modelo de clipe do filme não consegue sincronizar os lábios com o vocal deste plano."
   },
   "emptyPick": {
     "pictures": "Nenhum modelo de imagem se ajusta bem a este computador.",
@@ -3053,7 +3183,7 @@
     "video": "Um vídeo",
     "step": "passo {step} de {total}",
     "elapsed": "{minutes} min {seconds} s decorridos",
-    "hint": "Iniciado em outra tela, como o lote de um filme. Aguarde terminar antes de iniciar outro."
+    "hint": "Iniciado antes de esta página ser aberta ou em outra tela, como o lote de um filme. Aguarde terminar antes de iniciar outro."
   },
   "videoUpscale": {
     "statusFailed": "Não foi possível ler o estado do ampliador: {error}",
@@ -3131,7 +3261,7 @@
       "beforeAlt": "Primeiro quadro do vídeo original",
       "afterAlt": "Primeiro quadro do vídeo ampliado",
       "loading": "Carregando o primeiro quadro…",
-      "playMissing": "O app não consegue mais reproduzir este filme sozinho (ele foi reiniciado desde então). Use “Abrir o resultado” ou “Mostrar na pasta”.",
+      "playMissing": "O app não consegue reproduzir este vídeo sozinho: ele foi movido ou excluído, ou a pasta dele não é mais a que está em uso. Tente “Abrir o resultado” ou “Mostrar na pasta”.",
       "playFailed": "Não foi possível carregar o filme: {error}"
     },
     "deinterlaceUnavailable": "O desentrelaçamento não está disponível: as ferramentas de vídeo deste computador não conseguem fazê-lo.",
@@ -3174,6 +3304,30 @@
       "phaseCheck": "Verificando se roda na placa de vídeo…",
       "sizeTooBig": "O ampliador de qualidade vai no máximo até {width} × {height}; 4K não é oferecido. Escolha um tamanho menor ou o ampliador rápido.",
       "sizeNeedsMore": "{width} × {height} precisa de uma placa de vídeo com {need} GB para o ampliador de qualidade."
+    },
+    "rows": {
+      "fast": {
+        "label": "Rápido",
+        "speed": "Dezenas de quadros por segundo em uma placa NVIDIA recente.",
+        "notes": "Bom contra blocos e ruído. Suaviza a textura fina, e uma fita com muito ruído pode tremular."
+      },
+      "strong": {
+        "label": "Rápido, limpeza mais forte",
+        "speed": "Alguns quadros por segundo em uma placa NVIDIA recente.",
+        "notes": "A limpeza mais forte para vídeo muito comprimido. Pode parecer cera, e a textura fina pode piscar."
+      },
+      "mac": {
+        "label": "Melhor qualidade (lento, Mac)",
+        "speed": "Lento: vários segundos por quadro, mais em 4K, então uma hora de fita leva dias. Teste antes com um trecho curto.",
+        "notes": "Reconstrói rostos e texturas convincentes onde os rápidos só suavizam. Ele inventa detalhes, então um rosto ou uma legenda pode sair errado, e a textura fina pode piscar."
+      }
+    },
+    "again": {
+      "cancelledStart": "Cancelado. Nada estava pronto ainda, então Retomar começa do início.",
+      "interruptedStart": "Parou quando o app foi fechado. Nada estava pronto ainda, então Retomar começa do início.",
+      "readAgain": "Ler de novo",
+      "notFound": "{name} não foi encontrado. Confira o caminho.",
+      "notAVideo": "Não foi possível ler {name} como vídeo."
     },
     "result": {
       "label": "Última ampliação",
@@ -3549,6 +3703,42 @@
       "noneClips": "Nenhum plano aqui pode fazer mais clipes ainda. Um plano precisa primeiro de uma imagem; planos bloqueados e envios ficam de fora."
     }
   },
+  "filmSteps": {
+    "bar": {
+      "inFilm": "{n} de {total} no filme"
+    },
+    "check": {
+      "titleCard": "o cartão de título",
+      "endCard": "o cartão final",
+      "captions": "as legendas",
+      "fontLetters": "Nenhuma fonte deste computador tem estas letras (texto: {where}): {letters}. No filme, elas aparecem como quadrados vazios.",
+      "fontOrder": "As ferramentas de vídeo em uso não conseguem compor esta escrita (texto: {where}): as letras podem sair separadas ou na ordem errada. As ferramentas de vídeo de Preferências > Aceleradores compõem certo.",
+      "stylePicked": "Cada imagem segue o estilo escolhido.",
+      "stylePickedUploads": "As imagens feitas aqui seguem o estilo escolhido; {n, plural, one {# imagem sua mantém o próprio visual.} other {# imagens suas mantêm o próprio visual.}}"
+    },
+    "captions": {
+      "noRuntime": "As legendas a partir da voz precisam do runtime de voz, que não está instalado. Instale-o em Voz > Modelos e clique de novo em Criar a partir da voz."
+    },
+    "editor": {
+      "broken": "Não foi possível ler e ficaram de fora: {names}"
+    },
+    "export": {
+      "ownFilesShape": "{shape} · {width} × {height} px. O formato deste filme é definido aqui."
+    },
+    "limit": {
+      "count": "{n, number} de {max, number} caracteres",
+      "cut": "O texto colado era longo demais: {n, plural, one {o último caractere ficou} other {os últimos {n, number} caracteres ficaram}} de fora. Aqui cabem {max, number}."
+    },
+    "style": {
+      "lead": "O visual vem primeiro: a imagem de estilo escolhida faz os planos parecerem um só filme. As imagens dos personagens são feitas a partir dela, e os planos também, até um personagem ter imagem. Daí em diante essa imagem carrega o visual, e os planos recebem o estilo em palavras.",
+      "picked": "Escolhida. {reach} Edite as palavras e crie mais quando quiser; mudar a escolha marca as imagens feitas como desatualizadas.",
+      "inUse": "No filme. {reach} Escolha uma imagem criada para usar essa no lugar.",
+      "reachPicture": "Personagens e planos a usam como referência, se o modelo de imagens aceitar uma; quando um personagem tiver imagem, os planos recebem o estilo em palavras.",
+      "reachCast": "Os personagens a usam como referência. Os planos recebem o estilo em palavras, porque um personagem já tem uma imagem que carrega o visual.",
+      "reachWords": "Os personagens a usam como referência; os planos recebem o estilo em palavras, como escolhido abaixo.",
+      "reachOff": "Os personagens a usam como referência; os planos ficam sem o estilo, como escolhido abaixo."
+    }
+  },
   "flow": {
     "step": {
       "style": "Estilo",
@@ -3655,7 +3845,6 @@
       "empty": "Ainda sem imagens de estilo. Escreva o estilo em palavras e depois crie {count}.",
       "full": "Aqui cabem até 40 imagens. Limpe as outras primeiro.",
       "howMany": "Quantas",
-      "lead": "O visual vem primeiro. Cada imagem do filme usa a imagem de estilo escolhida como referência, para que as cenas pareçam um só filme.",
       "madeNone": "{made} criadas. Clique em uma para escolher.",
       "madePicked": "{made} criadas. Escolhida: imagem {n}",
       "make": "Criar {count} imagens",
@@ -3666,7 +3855,6 @@
       "ownTitle": "Adicionar uma imagem de estilo sua",
       "pickTitle": "Escolher esta",
       "picked": "Escolhida",
-      "pickedNote": "Escolhida. Cada imagem de personagem e cada imagem de cena a usa como referência. Edite as palavras e crie mais quando quiser; mudar a escolha marca as imagens feitas como desatualizadas.",
       "pictureN": "Imagem {n}",
       "pictures": "Imagens de estilo",
       "skip": "Seguir sem imagem de estilo",
@@ -3685,7 +3873,6 @@
       "inUse": "No filme",
       "openLarge": "Abrir {name} em tamanho grande",
       "dropHint": "Solte ou cole uma imagem aqui para adicioná-la como sua.",
-      "inUseNote": "No filme: cada imagem de personagem e cada imagem de cena a usa como referência. Escolha uma imagem criada para usar essa no lugar.",
       "noWriterLoaded": "Nenhum modelo de chat está carregado. Carregue um em Redator, na Visão geral, ou no Chat, e o redator poderá escrever."
     },
     "shots": {
@@ -3994,7 +4181,6 @@
         "fullTimeEstimated": "O tamanho cheio leva cerca de {time} (estimado).",
         "lengthOk": "O filme dura {length}, como pedido.",
         "lengthOff": "O filme dura {length}; foram pedidos {target}.",
-        "stylePicked": "Cada imagem usa a imagem de estilo escolhida.",
         "styleSkipped": "Sem imagem de estilo, como escolhido.",
         "styleMissing": "Nenhuma imagem de estilo foi escolhida, então os planos podem não parecer um só filme.",
         "unnamed": "Personagem sem nome",
@@ -4009,7 +4195,6 @@
         "noMusic": "Sem música, como escolhido.",
         "noMusicYet": "Ainda sem música.",
         "lengthPart": "O filme dura {length} dos {planned} planejados; foi pedido {target}. {n, plural, one {# plano ainda não tem clipe e fica de fora.} other {# planos ainda não têm clipe e ficam de fora.}}",
-        "stylePickedUploads": "As imagens feitas aqui usam a imagem de estilo escolhida; {n, plural, one {# imagem sua mantém o próprio visual.} other {# imagens suas mantêm o próprio visual.}}",
         "uncast": "{names} {count, plural, one {aparece em {n, plural, one {# plano} other {# planos}} e não está no elenco} other {aparecem em {n, plural, one {# plano} other {# planos}} e não estão no elenco}}, então um rosto pode mudar de um plano para outro.",
         "castInNoShot": "{name} não está em nenhum plano.",
         "noPicture": "{n, plural, one {O plano {shots} tem um clipe feito só com palavras, sem imagem do plano,} other {Os planos {shots} têm clipes feitos só com palavras, sem imagem do plano,}} então as imagens do elenco e do estilo não foram usadas ali: rostos e lugares podem mudar. Faça as imagens deles e depois refaça os clipes.",
@@ -4050,7 +4235,6 @@
         "label": "Plano {n}: {title}",
         "seconds": "{n} s",
         "edit": "Mais ajustes",
-        "retry": "Tentar novamente",
         "words": "Editar as palavras",
         "allTakes": "Todas as imagens e clipes ({n})",
         "unsure": "Esta imagem pode não combinar com as palavras do plano ou com o modelo de imagem: eles podem ter mudado depois que ela foi feita.",
@@ -4169,6 +4353,10 @@
     "rest": {
       "finished": "Tudo antes de Exportar está feito. Confira o filme e exporte-o.",
       "pauseShort": "Em pausa: uma etapa não pôde ser feita.",
+      "pauseWhy": {
+        "length": "Em pausa: os planos somam {seconds} s, mas o filme deve ter {target} s. Mude a duração dos planos em Planos ou a do filme em Visão geral.",
+        "solved": "Em pausa: o que o parou já está feito. Continue com o resto."
+      },
       "doing": "Fazendo o resto · {step}",
       "doingPlain": "Fazendo o resto",
       "stop": "Parar",
@@ -4512,6 +4700,10 @@
     "checkAgain": "Verificar de novo",
     "both": "{pictures} e {clips} rodam no motor {engine}, que ainda não está instalado.",
     "bothNoBuild": "{pictures} e {clips} rodam no {engine}, que o app não consegue instalar neste computador. {reason}"
+  },
+  "needsNvidia": {
+    "text": "Este modelo só funciona com uma placa de vídeo NVIDIA, e nenhuma foi encontrada neste computador. Escolha outro modelo.",
+    "status": "Precisa de uma placa de vídeo NVIDIA"
   },
   "runErrors": {
     "imageModelFirst": "Escolha um modelo de imagem primeiro.",

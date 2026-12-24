@@ -253,20 +253,21 @@ def discard_model_file(repo: str, model_file: str, *, partials: bool) -> bool:
 def revision(repo_dir: Path) -> str | None:
     """The version (a folder in ``snapshots``) that the repo is opened at."""
     try:
-        name = (repo_dir / "refs" / "main").read_text(encoding="utf-8").strip()
+        return (repo_dir / "refs" / "main").read_text(encoding="utf-8").strip() or None
     except OSError:
         return None
-    return name if name and Path(name).name == name else None
 
 
 def put_back(repo_dir: Path, before: str | None) -> bool:
     """Open the version ``before`` again and remove the newer one that a download began over it. False when none was."""
     newer = revision(repo_dir)
     snapshots = repo_dir / "snapshots"
-    if not before or not newer or newer == before or Path(before).name != before or not (snapshots / before).is_dir():
+    # By the names that are there: both come from files on disk, and "../.." is no version.
+    versions = {entry.name for entry in snapshots.iterdir() if entry.is_dir()} if snapshots.is_dir() else set()
+    if newer in (None, before) or before not in versions:
         return False
     write_atomic(repo_dir / "refs" / "main", before)
-    if (snapshots / newer).is_dir() and holds_its_own(repo_dir, snapshots / newer):
+    if newer in versions and holds_its_own(repo_dir, snapshots / newer):
         names = [path.relative_to(snapshots / newer).as_posix() for path in (snapshots / newer).rglob("*") if not path.is_dir()]
         _remove_files(repo_dir, names, only=newer)
         shutil.rmtree(snapshots / newer, ignore_errors=True)

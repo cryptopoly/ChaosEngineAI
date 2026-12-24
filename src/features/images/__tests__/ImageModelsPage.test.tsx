@@ -90,10 +90,11 @@ const downloads: Record<string, DownloadStatus> = {
 };
 
 describe("ImageModelsPage loading state (FU-476)", () => {
-  it("says Loading until the first catalogue answer, and the backend sentence only after it", () => {
+  it("says Loading until the first catalogue answer, and that the list could not be read only after it", () => {
     expect(render({ catalogLoading: true })).toContain("Loading the image models…");
-    expect(render({ catalogLoading: true })).not.toContain("Check that the backend is running");
-    expect(render({ catalogLoading: false })).toContain("Check that the backend is running");
+    expect(render({ catalogLoading: true })).not.toContain("could not be read");
+    expect(render({ catalogLoading: false })).toContain("The list of image models could not be read.");
+    expect(render({ catalogLoading: false })).toContain(">Try again</button>");
   });
 });
 

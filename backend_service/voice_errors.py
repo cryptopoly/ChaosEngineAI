@@ -74,6 +74,10 @@ _TABLE: dict[str, tuple[str, str]] = {
     "no_backup_voice": ("The chosen voice could not speak and no backup voice is set.", "none"),
     "download_blocked": ("The download was refused; the model may need a Hugging Face sign-in.", "add-hf-token"),
     "download_failed": ("The download did not finish.", "retry"),
+    "nothing_to_speak": ("There is nothing to speak in this text.", "none"),
+    "stt_model_missing": ("Type the words of the sample, or download a speech-to-text model that writes them down.", "download-model"),
+    "disk_full": ("The disk is full, so this could not be saved.", "none"),
+    "library_unwritable": ("The folder of the Voice Library could not be written, so this was not saved.", "none"),
     "worker_busy": ("Another voice job is running.", "retry"),
     "worker_timeout": ("The voice worker took too long to answer.", "retry"),
     "worker_stopped": ("The voice worker stopped unexpectedly.", "retry"),
@@ -82,6 +86,10 @@ _TABLE: dict[str, tuple[str, str]] = {
 
 # Python modules the speech GPU add-on brings; a missing one means the add-on is not (fully) installed.
 _SPEECH_GPU_MODULES = {"torch", "torchaudio", "chatterbox", "voxcpm", "qwen_tts", "sox", "accelerate", "snac", "transformers"}
+
+# How ``not_saved`` begins, whatever the system said.
+_NOT_SAVED = "The Voice Library could not be written"
+_DISK_FULL = ("no space left", "not enough space", "disk quota", "disk is full")
 
 _DURATION = re.compile(r"this one is (\d+(?:\.\d+)?) s")
 
@@ -107,6 +115,11 @@ def classify(raw: object, status: int | None = None) -> VoiceErrorInfo:
     """The code, plain sentence and action for a raw error text (or an exception)."""
     text = str(raw or "")
     low = text.lower()
+
+    if _NOT_SAVED.lower() in low:
+        return _info("disk_full" if any(sign in low for sign in _DISK_FULL) else "library_unwritable")
+    if "nothing to speak" in low:
+        return _info("nothing_to_speak")
 
     # The worker itself: a dead, slow or busy process, told apart from what the request asked for.
     if "did not answer within" in low:
@@ -140,6 +153,8 @@ def classify(raw: object, status: int | None = None) -> VoiceErrorInfo:
     if module:
         name = module.group(1).split(".")[0]
         return _info("addon_missing", "speech-gpu" if name in _SPEECH_GPU_MODULES else None)
+    if "no speech-to-text model is downloaded" in low:
+        return _info("stt_model_missing")
     if "is not downloaded" in low:
         return _info("model_missing")
 
@@ -202,6 +217,17 @@ def http_error(status_code: int, raw: object) -> VoiceHTTPError:
     """The voice route error for ``raw`` at ``status_code``: same status and ``detail`` as a plain HTTPException."""
     text = str(raw)
     return VoiceHTTPError(status_code, text, classify(text, status_code))
+
+
+def not_saved(exc: OSError) -> VoiceHTTPError:
+    """The route error (507) for something finished that the Voice Library's folder did not take."""
+    return http_error(507, f"{_NOT_SAVED}: {exc}")
+
+
+def save_error(exc: OSError) -> dict[str, Any]:
+    """The same inside an answer that brings the finished work back (``saved: false``): the fields and ``detail``."""
+    error = not_saved(exc)
+    return {**error.info.fields(), "detail": error.detail}
 
 
 async def _voice_http_error_handler(request: Request, exc: VoiceHTTPError) -> JSONResponse:

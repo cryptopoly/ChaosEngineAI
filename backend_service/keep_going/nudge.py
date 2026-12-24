@@ -198,24 +198,27 @@ def asks_owner(outcome: TurnOutcome) -> str | None:
     return _SENTENCE_END.split(text)[-1].strip()[-400:]
 
 
-def stall_cause(outcome: TurnOutcome, bad: tuple[str | None, str] | None, last: tuple[str, str] | None) -> str:
+def stall_cause(outcome: TurnOutcome, bad: tuple[str | None, str] | None, last: tuple[str, str] | None,
+                length: bool = False) -> str:
     """Why a turn made no progress, as far as the turn shows (FU-198): its call could not be read, a call was
-    refused (with the call, to see the same one again), or something else."""
+    refused (with the call, to see the same one again), the film's length was asked (``length``), or something else."""
     if bad is not None:
         return "unreadable"
     if last is not None:
         return "refused:" + call_signature(outcome.tool_calls[-1])
-    return "other"
+    return "length" if length else "other"
 
 
 def stall_stop(causes: list[str], limit: int, bad: tuple[str | None, str] | None,
-               last: tuple[str, str] | None) -> tuple[str, str | None]:
+               last: tuple[str, str] | None, length: str | None = None) -> tuple[str, str | None]:
     """The no-progress stop, named for its cause when every stalled turn had the same one (FU-198)."""
     if len(causes) == limit and len(set(causes)) == 1:
         if causes[0] == "unreadable" and bad is not None:
             return "calls_unreadable", f"{bad[0]}: {bad[1]}" if bad[0] else bad[1]
         if causes[0].startswith("refused:") and last is not None:
             return "call_refused", f"{last[0]}: {last[1]}"
+        if causes[0] == "length" and length:
+            return "length_off", length
     return "no_progress", None
 
 

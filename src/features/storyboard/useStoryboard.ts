@@ -237,7 +237,8 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
 
   /**
    * Run one change after the previous one finished, always against the newest revision. One that something else overtook
-   * (a run saved a picture, another window changed another field) is sent once more when `again` says so (SF-03).
+   * (a run saved a picture, another window changed another field) is sent again, up to three times, while `again` says so
+   * (SF-03): a run saves the shot, the take and its own record within a moment.
    */
   const mutate = useCallback(
     (
@@ -250,18 +251,20 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
         const id = idRef.current;
         const current = projectRef.current;
         if (!id || !current) return false;
-        const request = run(id, current.revision, current);
+        const send = (at: StoryboardProject, left: number): Promise<StoryboardProjectPayload> | null =>
+          run(id, at.revision, at)?.catch((err) => {
+            const failure = classifyFailure(err);
+            const next = left > 0 && failure.kind === "conflict" && again(current, failure.project) ? send(failure.project, left - 1) : null;
+            if (!next) throw err;
+            return next;
+          }) ?? null;
+        const request = send(current, 3);
         if (!request) return false;
         const gate = busyGate.current;
         if (gate) gate.begin();
         else setBusy(true);
         try {
-          adopt(await request.catch((err) => {
-            const failure = classifyFailure(err);
-            const next = failure.kind === "conflict" && again(current, failure.project) ? run(id, failure.project.revision, failure.project) : null;
-            if (!next) throw err;
-            return next;
-          }));
+          adopt(await request);
           setError(null);
           return true;
         } catch (err) {

@@ -1,5 +1,5 @@
 /**
- * SF-03: a click made just before a picture or clip is saved is sent once more at the new revision; one that would undo
+ * SF-03: a click made just before a picture or clip is saved is sent again at the new revision; one that would undo
  * what another window or the run did is not, and says so. The hook runs without a DOM against a stand-in that keeps one
  * project, as the backend does.
  */
@@ -127,11 +127,23 @@ describe("a change that something else overtook", () => {
     m.unmount();
   });
 
-  it("is sent once more, not for ever", async () => {
+  it("is sent three times more, not for ever", async () => {
     const m = await open();
-    server.meanwhile = () => { finishTake(); server.meanwhile = () => finishTake("b"); };
+    const often = (times: number) => () => { finishTake("b"); server.meanwhile = times > 1 ? often(times - 1) : null; };
+    server.meanwhile = often(3);  // a take saves the shot, the batch and its end within a moment
+    expect(await done(m.now.op("edit_shot", { shotId: "a", seconds: 6 }))).toBe(true);
+    expect([server.sent.length, m.now.notice, shots()[0].seconds]).toEqual([4, null, 6]);
+    server.meanwhile = often(9);
+    expect(await done(m.now.op("edit_shot", { shotId: "a", seconds: 7 }))).toBe(false);
+    expect([server.sent.length, m.now.notice, shots()[0].seconds]).toEqual([8, "conflict", 6]);
+    m.unmount();
+  });
+
+  it("is not sent over a change of the same thing that comes while it is sent again", async () => {
+    const m = await open();
+    server.meanwhile = () => { finishTake("b"); server.meanwhile = () => elsewhere("a", { seconds: 9 }); };
     expect(await done(m.now.op("edit_shot", { shotId: "a", seconds: 6 }))).toBe(false);
-    expect([server.sent.length, m.now.notice]).toEqual([2, "conflict"]);
+    expect([server.sent.length, m.now.notice, shots()[0].seconds]).toEqual([2, "conflict", 9]);
     m.unmount();
   });
 

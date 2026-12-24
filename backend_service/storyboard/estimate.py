@@ -410,7 +410,7 @@ def estimate(
             part = scaled
         else:
             measured_all = False
-            catalog = catalog_seconds_for_host(variant)
+            catalog = catalog_seconds_for_host(variant, kind="image" if kind == "still" else None)
             if not isinstance(catalog, (int, float)) or catalog <= 0:
                 seconds, parts[kind] = None, None
                 continue

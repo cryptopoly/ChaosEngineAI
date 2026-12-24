@@ -57,7 +57,9 @@ computer has are kept under **More options**, and a size that cannot fit is refu
 While it runs you see the step, the time and, for most models, a small preview of the picture. **Hide** puts the window
 away and the run goes on; **Cancel** stops it. Pictures of a batch that were finished before the stop are kept.
 
-If a run fails, the reason and **Try again** show.
+If a run fails, the reason and **Try again** show. When only some pictures of a batch fail, you get the finished ones with
+a note that says what went wrong. When the disk of your pictures folder is full, a finished picture is kept in the app's
+own folder and its note says where.
 
 ## Image Gallery
 

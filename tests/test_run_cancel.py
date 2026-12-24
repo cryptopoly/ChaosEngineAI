@@ -49,6 +49,25 @@ class QueueTests(unittest.TestCase):
             self.assertFalse(self._cancel(run_id, kind))
         self.assertEqual((self.stops, [ticket.cancelled for ticket in self.others]), ([], [False, False]))
 
+    def test_no_run_gets_its_turn_between_the_look_at_the_running_and_at_the_waiting_ones(self):
+        """It was in neither then: Cancel said no, and the run went to its end."""
+        look, free = self.queue.cancel_waiting, []
+
+        def another_thread() -> None:
+            free.append(self.queue._cond.acquire(blocking=False))
+            if free[-1]:
+                self.queue._cond.release()
+
+        def cancel_waiting(*args, **kwargs):
+            thread = threading.Thread(target=another_thread)
+            thread.start()
+            thread.join()
+            return look(*args, **kwargs)
+
+        with mock.patch.object(self.queue, "cancel_waiting", side_effect=cancel_waiting):
+            self.assertTrue(self._cancel("b"))
+        self.assertEqual(free, [False])
+
     def test_without_an_id_cancel_works_as_before(self):
         """The run that is being made stops; the ones that wait go only when there is none."""
         self.assertTrue(self._cancel(None))

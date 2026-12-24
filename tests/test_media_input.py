@@ -76,6 +76,24 @@ class ResolveInputImageTests(unittest.TestCase):
         with upright_pictures(None) as ready:
             self.assertIsNone(ready)
 
+    def test_a_16_bit_grey_picture_keeps_its_tones_when_it_is_turned(self):
+        """Its copy was white: every value above 255 was cut."""
+        from PIL import Image
+
+        from backend_service.helpers.media_input import upright_pictures
+
+        image = Image.new("I;16", (60, 40), 50000)
+        image.paste(Image.new("I;16", (20, 40), 10000), (0, 0))
+        exif = Image.Exif()
+        exif[0x0112] = 6
+        path = self.dir / "grey.png"
+        image.save(path, exif=exif)
+        with upright_pictures([str(path)]) as ready:
+            self.assertNotEqual(ready[0], str(path))
+            with Image.open(ready[0]) as turned:
+                self.assertEqual(turned.size, (40, 60))
+                self.assertEqual([turned.getpixel(spot) for spot in ((20, 5), (20, 50))], [10000, 50000])
+
     def test_the_run_gets_the_upright_copy_and_the_saved_record_names_the_photo(self):
         from backend_service import app as app_module
         from backend_service.helpers.images import _find_image_variant
@@ -110,6 +128,15 @@ class ResolveInputImageTests(unittest.TestCase):
             with self.subTest(name), self.assertRaisesRegex(InputImageError, f"damaged or not a picture: {name}"):
                 checked_reference_images([str(self.dir / name)], klein)
         self.assertEqual(len(checked_reference_images([str(self.dir / "whole.png")], klein)), 1)
+
+    def test_a_whole_reference_with_too_many_pixels_is_not_called_damaged(self):
+        from backend_service.helpers.images import _find_image_variant
+        from backend_service.helpers.media_input import checked_reference_images
+
+        path = _png(self.dir / "huge.png", (2000, 1500))
+        with mock.patch("PIL.Image.MAX_IMAGE_PIXELS", 1_000_000), \
+                self.assertRaisesRegex(InputImageError, "more than 2 million pixels: huge.png"):
+            checked_reference_images([str(path)], _find_image_variant("leejet/flux-3-image-klein-GGUF-q8"))
 
     def test_size_cap(self):
         path = _png(self.dir / "big.png")

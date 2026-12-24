@@ -12,6 +12,8 @@ import ast
 import re
 from typing import Any
 
+from backend_service.helpers.run_failure import NO_MEMORY
+
 # code -> (plain sentence, action code). The app maps the action code to one button.
 FAILURES: dict[str, tuple[str, str]] = {
     "out-of-memory": ("There was not enough free memory to make this shot at this size.", "smaller-size"),
@@ -45,12 +47,9 @@ _PHRASES: tuple[tuple[str, tuple[str, ...]], ...] = (
                              "ffmpeg is not available", "no usable ffmpeg", "ffmpeg was not found")),
     ("disk-full", ("no space left on device", "disk is full", "not enough space on the disk", "errno 28",
                    "not enough disk space", "not enough free disk space")),
-    ("out-of-memory", ("out of memory", "outofmemoryerror", "memory pressure is", "gb of free memory",
+    ("out-of-memory", (*NO_MEMORY, "memory pressure is", "gb of free memory",
                        "gb of free gpu memory", "gb of free system memory",  # ``lipsync_runtime.memory_refusal``
-                       "of ram available", "not enough memory", "not enough free memory", "memory_gate_",
-                       "cuda error: out of memory", "failed to allocate", "unable to allocate", "cannot allocate memory",
-                       "insufficient memory", "erroroutofmemory", "[metal::malloc]",  # a Mac's graphics memory
-                       "paging file is too small",  # Windows
+                       "of ram available", "not enough free memory", "memory_gate_",
                        "exit code -9", "exited with code -9", "exited with code 137")),  # ended by the system for its memory
     ("download-blocked", ("gated", "accept the licence", "accept the license", "401 client error",
                           "403 client error", "connection error", "could not connect", "offline mode",

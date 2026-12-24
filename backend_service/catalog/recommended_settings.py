@@ -73,7 +73,7 @@ _ENTRIES: tuple[_Entry, ...] = (
     # ---- Image, diffusers -------------------------------------------------------------
     _Entry(
         "image",
-        ("black-forest-labs/FLUX.1-dev", "black-forest-labs/FLUX.1-dev-gguf-*"),
+        ("black-forest-labs/FLUX.1-dev",),
         {"cacheStrategy": "fbcache", "cacheThreshold": 0.12},
         {"cacheStrategy": _FBCACHE_IMAGE, "cacheThreshold": _FBCACHE_IMAGE},
     ),

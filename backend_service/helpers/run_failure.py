@@ -14,7 +14,7 @@ import re
 from typing import Any
 
 # Lower case, as the engines, PyTorch, MLX, the graphics drivers and the systems say it.
-_NO_MEMORY = (
+NO_MEMORY = (
     "out of memory", "outofmemory", "not enough memory", "insufficient memory", "failed to allocate", "unable to allocate",
     "cannot allocate memory", "[metal::malloc]", "bad_alloc", "outofdevicememory", "outofhostmemory",
     "paging file is too small",
@@ -30,7 +30,7 @@ _REASON_CHARS = 300
 def memory_failure(exc: BaseException) -> str | None:
     """The sentence for a run that ended for lack of memory, else None."""
     text = str(exc)
-    if isinstance(exc, MemoryError) or any(sign in text.lower() for sign in _NO_MEMORY):
+    if isinstance(exc, MemoryError) or any(sign in text.lower() for sign in NO_MEMORY):
         return f"There was not enough memory to make this picture. {_ADVICE}"
     if _KILLED.search(text):
         return f"The system stopped the engine, which it does when there is not enough memory. {_ADVICE}"

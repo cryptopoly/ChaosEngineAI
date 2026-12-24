@@ -22,6 +22,11 @@ def _flux_1_memory(transformer_gb: float) -> dict[str, float]:
     }
 
 
+def _lora_note(size_gb: float) -> str:
+    return (f"The LoRA ({size_gb} GB) downloads on the first run. It needs the peft package, which the app does not install "
+            "yet: without it the picture is made without the LoRA, and its note says so.")
+
+
 # Rows the catalogue no longer has, each with the row that is nearest to it. The five GGUF rows of FLUX.1 ran in the
 # pipeline of the full model, whose files they used, and never got a GGUF file of their own; the stable-diffusion.cpp
 # rows are the GGUF builds now. A saved film or an older picture may still name one of them.
@@ -313,7 +318,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "note": (
                     "8-step Hyper-SD distillation LoRA fused into FLUX.1 Dev. "
                     "Close to the base FLUX.1 Dev picture in a fraction of its time. "
-                    "Stacks with NF4 and int8wo. The LoRA (1.4 GB) downloads on the first run."
+                    "Stacks with NF4 and int8wo. " + _lora_note(1.4)
                 ),
                 "estimatedGenerationSeconds": 2.4,
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 8},  # FU-165 reference: row defaultSteps
@@ -342,7 +347,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "note": (
                     "alimama's 8-step Turbo Alpha LoRA fused into FLUX.1 Dev. "
                     "Same wall-time win as Hyper-SD with slightly different "
-                    "stylistic bias — try both and pick by output. The LoRA (0.7 GB) downloads on the first run."
+                    "stylistic bias — try both and pick by output. " + _lora_note(0.7)
                 ),
                 "estimatedGenerationSeconds": 2.4,
                 "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 8},  # FU-165 reference: row defaultSteps
@@ -569,7 +574,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "recommendedResolution": "1328x1328",
                 "note": (
                     "Lightning distill LoRA fused onto Qwen-Image — 8-step generation at ~CFG 1.0 for fast iteration. "
-                    "The LoRA (0.8 GB) downloads on the first run."
+                    + _lora_note(0.8)
                 ),
                 "estimatedGenerationSeconds": 6.0,
                 "estimateRef": {"width": 1328, "height": 1328, "frames": 1, "steps": 8},  # FU-165 reference: row defaultSteps

@@ -365,13 +365,15 @@ def update_settings(
                 "info",
                 "Remote connection setting changed. Restart the API service to apply the new bind mode.",
             )
-        state.add_activity(
-            "Settings updated",
-            (
-                f"{len(library)} models discovered across "
-                f"{len(state.settings['modelDirectories'])} configured directories."
-            ),
-        )
+        # "I agree" on the first start changes no setting: the feed does not open with it (FS-22).
+        if set(request.model_dump(exclude_none=True)) != {"termsAcceptedVersion"}:
+            state.add_activity(
+                "Settings updated",
+                (
+                    f"{len(library)} models discovered across "
+                    f"{len(state.settings['modelDirectories'])} configured directories."
+                ),
+            )
         payload = state._settings_payload(library)
         response: dict[str, Any] = {"settings": payload}
         if restart_required_for_data_dir:

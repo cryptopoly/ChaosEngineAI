@@ -485,11 +485,12 @@ class FilmTimeTests(StoreCase):
         from backend_service.storyboard.estimate import estimate
 
         project = self.new(shots=2)
-        turbo = ROWS[VulkanTests.TURBO]
+        mac_time = ROWS[VulkanTests.TURBO]  # its only time was taken on a computer without a card
+        card_time = {**mac_time, "estimatedGenerationSecondsCuda": 20.0}
         with mock.patch.object(sdcpp_release, "resolve", return_value=None):
-            for host, known in ((WINDOWS, True), (OTHER_CARD, False)):
-                with self.subTest(host=host), on(host):
-                    told = estimate(project, self.folder(project), what="still", image_variant=turbo, video_variant=None, missing=[],
+            for host, row, known in ((WINDOWS, card_time, True), (WINDOWS, mac_time, False), (OTHER_CARD, card_time, False)):
+                with self.subTest(host=host, row=row is card_time), on(host):
+                    told = estimate(project, self.folder(project), what="still", image_variant=row, video_variant=None, missing=[],
                                     hardware=MACHINES["NVIDIA 24 GB"])
                     self.assertEqual((told["stills"], told["seconds"] is not None), (2, known))
 

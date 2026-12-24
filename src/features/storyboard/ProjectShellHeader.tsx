@@ -1,7 +1,7 @@
 /**
  * The project shell's header (D-65, D0178; the step flow, schema 4): one row with the back link to the list, the
  * step bar (the steps, then the Board and the Editor; `guide/StageRail.tsx`), "Do the rest for me" (`flow/rest/`: the
- * project lead's run for the steps not done, with its progress and Stop), Project settings (name and format, in a popover), Undo and Redo and the "Changed elsewhere" chip; under
+ * project lead's run for the steps not done, with its progress and Stop), Project settings (name and format, in a popover), Undo and Redo; under
  * it the step line. The workspace header above names the project, so this one does not repeat it.
  */
 import "./guide/guide.css";

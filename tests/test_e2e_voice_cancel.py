@@ -11,7 +11,7 @@ from unittest import mock
 
 from backend_service.helpers.job_queue import HEAVY_JOBS
 from tests.test_voice_clone import make_wav
-from tests.voice_stand_in import StandInWorkerCase
+from tests.voice_stand_in import StandInWorkerCase, until
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from e2e_phases import voice_cancel  # noqa: E402
@@ -47,6 +47,7 @@ class VoiceCancelCheckTests(StandInWorkerCase):
         from backend_service import voice_client
 
         def everything(_run_id: str) -> bool:
+            until(lambda: self.asked())  # the transcript has reached the worker: before, there is nothing to end
             HEAVY_JOBS.cancel_studio("voice", lambda: False, _run_id)
             return voice_client.interrupt_all() or True
 

@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { desktopShell, inShell, shellCalls } from "./desktopShell";
 import { openApp, openTab, primaryNav } from "./helpers";
+import { mockImageModels } from "./libraryMocks";
 
 // Updates, closing and a failed start in the desktop app (FS-01, FS-02, FS-03, FS-10, FS-11, FS-17, D0319). The shell is
 // pretended: nothing is downloaded, installed, restarted or closed.
@@ -76,6 +77,7 @@ test.describe("An update (FS-01, FS-02, FS-10, FS-11)", () => {
 
   test("text typed on any page is asked about before the restart, from the line and from Settings", async ({ page }) => {
     await runningWork(page);
+    await mockImageModels(page, 1); // without a model the Studio shows no prompt field
     await desktopShell(page, { update: UPDATE });
     await offered(page);
     await openTab(page, "Images", "Studio");

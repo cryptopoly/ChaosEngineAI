@@ -1,10 +1,12 @@
-"""What the chat keeps of a reply: its answer without a stray closing tag (CHAT-09). The engine is a stand-in."""
+"""What the chat keeps of a reply: its answer without a stray closing tag (CHAT-09), how many
+messages the model did not get (CHAT-06), and that it ended at the limit (CHAT-08). The engine is a stand-in."""
 
 from __future__ import annotations
 
 from backend_service.inference import StreamChunk
 from backend_service.inference.base import GenerationResult
 from tests.test_chat_both_ways import WAYS, _BothWays
+from tests.test_chat_overflow import KNOWN, UNKNOWN, _FullContext
 
 
 class StrayTagTests(_BothWays):
@@ -32,3 +34,45 @@ class StrayTagTests(_BothWays):
                     self.assertEqual(kept["text"], "5 + 7 = 12.")
                     if way == "streamed":  # the other way keeps no thoughts
                         self.assertEqual(kept.get("reasoning"), "5 + 7 = 12" if thinking == "auto" else None)
+
+
+class LeftOutTests(_FullContext):
+    def test_the_reply_says_how_many_messages_the_model_did_not_get(self):
+        long = KNOWN * 40
+        for way in WAYS:
+            with self.subTest(way):
+                chat = self.chat("My code is ZEBRA-42.", "Noted.", *[long] * 10)
+                reply, why = self.ask(way, "What is my code?", chat)
+                self.assertTrue(reply, why)
+                given = len(self.asked[-1]["history"])
+                self.assertGreater(given, 0)
+                self.assertEqual(reply["metrics"]["leftOutMessages"], 12 - given)
+                self.assertEqual(self.thread(chat)[-1]["metrics"]["leftOutMessages"], 12 - given)
+
+    def test_it_counts_what_goes_after_the_engine_refused_the_first_request(self):
+        for way in WAYS:
+            with self.subTest(way):
+                chat = self.chat("My code is ZEBRA-42.", "Noted.", *[UNKNOWN * 40] * 4)
+                reply, why = self.ask(way, "What is my code?", chat)
+                self.assertTrue(reply, why)
+                self.assertGreater(len(self.asked), 1)
+                self.assertEqual(reply["metrics"]["leftOutMessages"], 6 - len(self.asked[-1]["history"]))
+
+    def test_nothing_is_said_when_all_went_along(self):
+        for way in WAYS:
+            with self.subTest(way):
+                chat = self.chat("My name is Ada.", "Hello Ada!", "Where am I?", "", "Again?", "Again.")
+                self.assertNotIn("leftOutMessages", self.ask(way, "What is my name?", chat)[0]["metrics"])
+                chat = self.chat("My name is Ada.", "Hello Ada!")
+                self.thread(chat).extend({"id": f"again{n}", "role": "user", "text": "Same words"} for n in range(2))
+                self.assertNotIn("leftOutMessages", self.ask(way, "Same words", chat)[0]["metrics"])
+
+
+class LimitTests(_BothWays):
+    def test_a_reply_with_tools_that_ended_at_the_limit_says_so(self):
+        self.runtime.generate = lambda **_ask: GenerationResult(
+            text="Once upon a", finishReason="length", promptTokens=9, completionTokens=60, totalTokens=69, tokS=1.0,
+            responseSeconds=0.1, runtimeNote=None)
+        reply, why = self.ask("streamed", "Tell me a story", enableTools=True, availableTools=["calculator"])
+        self.assertTrue(reply, why)
+        self.assertEqual((reply["metrics"]["finishReason"], reply["metrics"]["completionTokens"]), ("length", 60))

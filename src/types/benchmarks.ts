@@ -62,6 +62,8 @@ export interface GenerationMetrics {
   modelSource?: string | null;
   modelPath?: string | null;
   contextTokens?: number | null;
+  /** Messages of the thread that no longer fit the context, so the model did not get them. */
+  leftOutMessages?: number | null;
   generatedAt?: string | null;
 }
 

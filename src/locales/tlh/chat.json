@@ -70,7 +70,12 @@
     "badPicture": null,
     "picture": null,
     "pictureLarge": null,
-    "pictureOnce": null
+    "pictureOnce": null,
+    "leftOut": null,
+    "longerThanContext": null,
+    "cutAtLimit": null,
+    "cutThinking": null,
+    "cutContextFull": null
   },
   "header": {
     "expandChatList": "ja'chuq tetlh yIcha'",

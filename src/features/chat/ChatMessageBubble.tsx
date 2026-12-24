@@ -17,6 +17,7 @@ import { number } from "../../utils";
 import { VariantPickerButton } from "./VariantPickerButton";
 import { KeepGoingEyebrow } from "./ChatKeepGoing";
 import { MessagePictures } from "./MessagePictures";
+import { ReplyNotes } from "./ReplyNotes";
 import { nudgeBody } from "./keepGoing";
 import {
   hasDecodeSpeed,
@@ -312,6 +313,7 @@ export const ChatMessageBubble = memo(function ChatMessageBubble({
               : t("thread.cut.failed", { defaultValue: "Cut off: the model stopped responding" })}
         </small>
       ) : null}
+      {message.role === "assistant" ? <ReplyNotes message={message} /> : null}
       {message.studioPlans?.length ? (
         <div className="studio-plan-stack">
           {message.studioPlans.map((plan) => (

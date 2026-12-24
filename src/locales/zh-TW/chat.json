@@ -70,7 +70,12 @@
     "badPicture": "訊息未傳送，因為有附加的圖片無法使用。圖片必須是 PNG、JPEG、WebP、GIF 或 BMP 格式，且不超過 10 MB。",
     "picture": "圖片 {n}",
     "pictureLarge": "放大顯示圖片 {n}",
-    "pictureOnce": "{count, plural, other {模型只在這則訊息中看到這些圖片。要繼續提問，請重新附加。}}"
+    "pictureOnce": "{count, plural, other {模型只在這則訊息中看到這些圖片。要繼續提問，請重新附加。}}",
+    "leftOut": "{count, plural, other {上下文已滿，模型沒有收到較早的 {total} 則訊息。可以加大上下文或開新聊天。}}",
+    "longerThanContext": "內容超過了已載入的上下文（{used} / {total} 個 token）。這會佔用比計畫更多的記憶體，回答也可能遺漏部分內容。可以加大上下文。",
+    "cutAtLimit": "已在 {total} 個 token 的上限處截斷。要更長的回答，請調高「最大 tokens」。",
+    "cutThinking": "沒有回答：思考用完了 {total} 個 token 的上限。請調高「最大 tokens」或關閉思考。",
+    "cutContextFull": "已截斷：{total} 個 token 的上下文已滿。可以加大上下文或開新聊天。"
   },
   "header": {
     "expandChatList": "展開對話清單",

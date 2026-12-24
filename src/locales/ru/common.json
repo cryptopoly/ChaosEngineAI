@@ -841,6 +841,10 @@
     "ctxLabel": "Контекст {value}%",
     "ctxTitle": "После этого ответа занято {used} из {total} токенов контекста"
   },
+  "chatContext": {
+    "full": "Контекст заполнен",
+    "fullTitle": "Более ранние сообщения этого чата больше не помещаются в контекст в {total} токенов"
+  },
   "videoStudioRuntimeBanner": {
     "cudaTorchInstalledHeading": "CUDA torch установлен.",
     "cudaTorchRestartIntro": "У работающего бэкенда в кэше модулей всё ещё старый torch. Перезапустите бэкенд, чтобы активировать новое колесо",

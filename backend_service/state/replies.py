@@ -228,7 +228,8 @@ def with_unanswered_joined(messages: list[dict[str, Any]], prompt: str) -> tuple
 class SentThread:
     """What the model gets of a thread with a new message: as many of the newest ``messages`` as fit the context beside
     the prompts, the tools and the reply (``history``), and the message, with those before it that got no answer and fit
-    (``prompt``). The new message is never cut, and what is left out stays in the thread on screen."""
+    (``prompt``). The new message is never cut, and what is left out stays in the thread on screen, with their number
+    (``left_out``) in the reply's metrics."""
 
     def __init__(self, messages: list[dict[str, Any]], prompt: str, *, context_tokens: int, max_tokens: int,
                  system_prompt: str | None, tool_tokens: int = 0) -> None:
@@ -259,7 +260,15 @@ class SentThread:
             # re-feeding it bloats the prompt every turn.
             preserve_reasoning=False)
         self.unanswered = waiting  # the messages before the new one that are in ``prompt`` with it
+        # The same words sent again count once, and once is what the model gets.
+        again = sum(a.get("role") == b.get("role") == "user" and a.get("text") == b.get("text")
+                    for a, b in zip(earlier, earlier[1:]))
+        self.left_out = max(0, len(earlier) - again - len(window))  # messages of the thread the model does not get
         self.history, self.prompt = with_unanswered_joined(window, prompt)
+
+    def note_in(self, metrics: dict[str, Any]) -> None:
+        if self.left_out:
+            metrics["leftOutMessages"] = self.left_out
 
     def cut(self, excess: int | None, since: list[dict[str, Any]] | None = None) -> bool:
         """Leave out more, for an engine that counted ``excess`` tokens more than its context holds: the estimate was

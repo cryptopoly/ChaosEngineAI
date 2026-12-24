@@ -386,6 +386,7 @@ def _write_variant(
         response_seconds=elapsed,
     )
     metrics.update({"model": model_name, "modelRef": model_ref, **(more_metrics or {})})
+    sent.note_in(metrics)
     with state._lock:
         kept_on = next((m for m in session.get("messages") or [] if m.get("id") == target.get("id")), None)
         if kept_on is None or not any(s is session for s in state.chat_sessions):

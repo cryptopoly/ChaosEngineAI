@@ -841,6 +841,10 @@
     "ctxLabel": "컨텍스트 {value}%",
     "ctxTitle": "이 답변 후 컨텍스트 토큰 {total}개 중 {used}개 사용"
   },
+  "chatContext": {
+    "full": "컨텍스트 가득 참",
+    "fullTitle": "이 채팅의 이전 메시지가 {total} 토큰 컨텍스트에 더 이상 들어가지 않습니다"
+  },
   "videoStudioRuntimeBanner": {
     "cudaTorchInstalledHeading": "CUDA torch가 설치되었습니다.",
     "cudaTorchRestartIntro": "실행 중인 백엔드의 모듈 캐시에는 여전히 이전 torch가 남아 있습니다. 새 휠을 활성화하려면 백엔드를 재시작하세요",

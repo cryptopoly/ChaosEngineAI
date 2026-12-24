@@ -70,7 +70,12 @@
     "badPicture": "A mensagem não foi enviada porque uma imagem anexada não pode ser usada. Ela precisa ser PNG, JPEG, WebP, GIF ou BMP, com no máximo 10 MB.",
     "picture": "Imagem {n}",
     "pictureLarge": "Ver a imagem {n} em tamanho grande",
-    "pictureOnce": "{count, plural, one {O modelo vê esta imagem só com esta mensagem. Anexe-a de novo para perguntar mais sobre ela.} other {O modelo vê estas imagens só com esta mensagem. Anexe-as de novo para perguntar mais sobre elas.}}"
+    "pictureOnce": "{count, plural, one {O modelo vê esta imagem só com esta mensagem. Anexe-a de novo para perguntar mais sobre ela.} other {O modelo vê estas imagens só com esta mensagem. Anexe-as de novo para perguntar mais sobre elas.}}",
+    "leftOut": "{count, plural, one {O contexto está cheio e o modelo não recebeu 1 mensagem anterior. Um contexto maior ou um chat novo ajuda.} other {O contexto está cheio e o modelo não recebeu {total} mensagens anteriores. Um contexto maior ou um chat novo ajuda.}}",
+    "longerThanContext": "Isto era maior que o contexto carregado ({used} de {total} tokens). Usa mais memória que o previsto, e a resposta pode omitir partes. Um contexto maior ajuda.",
+    "cutAtLimit": "Cortada no limite de {total} tokens. Aumente “Tokens máx.” para respostas mais longas.",
+    "cutThinking": "Sem resposta: o raciocínio usou todo o limite de {total} tokens. Aumente “Tokens máx.” ou desative o raciocínio.",
+    "cutContextFull": "Cortada: o contexto de {total} tokens está cheio. Um contexto maior ou um chat novo ajuda."
   },
   "header": {
     "expandChatList": "Expandir a lista de chats",

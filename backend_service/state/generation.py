@@ -216,6 +216,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
         counted.end()
         state.requests_served += 1
         metrics = state._assistant_metrics_payload(result, requested_runtime=profile.requested_runtime)
+        sent.note_in(metrics)
         assistant_message = reply_message(result.text, metrics, tool_calls=tool_call_payloads, citations=rag_citations)
         if turn.replaces is not None and not result.text.strip():
             raise HTTPException(status_code=500, detail=NO_WORDS)
@@ -612,6 +613,8 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                 metrics["promptTokens"] = written.agent_prompt_tokens
                 metrics["completionTokens"] = written.agent_completion_tokens
                 metrics["totalTokens"] = written.agent_prompt_tokens + written.agent_completion_tokens
+                metrics["finishReason"] = written.agent_finish_reason
+            sent.note_in(metrics)
 
             assistant_message = reply_message(
                 written.full_text, metrics, reasoning=written.full_reasoning,

@@ -50,6 +50,7 @@ class ReplyFrames:
         self.agent_tool_calls: list[dict[str, Any]] = []
         self.agent_prompt_tokens = 0
         self.agent_completion_tokens = 0  # the agent loop's last reply, for the context chip (no final_chunk there)
+        self.agent_finish_reason = "stop"
         self.max_iterations = False
         # Phase 2.0: track prompt-eval → generating phase transition so the
         # client can render an explicit "Processing prompt..." indicator
@@ -176,6 +177,7 @@ class ReplyFrames:
                 # Agent loop finished: the reply is saved by whoever reads these frames
                 self.agent_prompt_tokens = int(event.get("prompt_tokens") or 0)
                 self.agent_completion_tokens = int(event.get("completion_tokens") or 0)
+                self.agent_finish_reason = event.get("finish_reason") or "stop"
                 self.max_iterations = bool(event.get("max_iterations_reached"))
 
     def from_engine(self, engine_stream: Iterable[Any]) -> Iterator[str]:

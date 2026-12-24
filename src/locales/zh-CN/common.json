@@ -841,6 +841,10 @@
     "ctxLabel": "上下文 {value}%",
     "ctxTitle": "此回复后已使用 {used} / {total} 个上下文令牌"
   },
+  "chatContext": {
+    "full": "上下文已满",
+    "fullTitle": "此聊天中较早的消息已放不进 {total} 个 token 的上下文"
+  },
   "videoStudioRuntimeBanner": {
     "cudaTorchInstalledHeading": "CUDA torch 已安装。",
     "cudaTorchRestartIntro": "正在运行的后端在模块缓存中仍持有旧的 torch。请重启后端以激活新版本",

@@ -589,6 +589,7 @@ def run_agent_loop_streaming(
                 "iterations": iteration + 1,
                 "prompt_tokens": last_prompt_tokens,
                 "completion_tokens": last_completion_tokens,
+                "finish_reason": "length" if _truncated(result) else "stop",
             }
             return
 

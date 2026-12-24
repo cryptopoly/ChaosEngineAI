@@ -841,6 +841,10 @@
     "ctxLabel": null,
     "ctxTitle": null
   },
+  "chatContext": {
+    "full": null,
+    "fullTitle": null
+  },
   "videoStudioRuntimeBanner": {
     "cudaTorchInstalledHeading": "CUDA torch jomlu'ta'.",
     "cudaTorchRestartIntro": "qoD pat QaptaHbogh module cacheDaq torch ngo' ratlh. wheel chu' chu'meH qoD pat yItaghqa'",

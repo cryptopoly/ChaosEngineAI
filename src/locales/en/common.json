@@ -841,6 +841,10 @@
     "ctxLabel": "Context {value}%",
     "ctxTitle": "{used} of {total} context tokens in use after this reply"
   },
+  "chatContext": {
+    "full": "Context full",
+    "fullTitle": "Earlier messages of this chat no longer fit the context of {total} tokens"
+  },
   "videoStudioRuntimeBanner": {
     "cudaTorchInstalledHeading": "CUDA torch installed.",
     "cudaTorchRestartIntro": "The running backend still has the old torch in its module cache. Restart the backend to activate the new wheel",

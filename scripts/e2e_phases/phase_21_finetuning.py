@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import time
 import uuid
 from pathlib import Path
 from typing import Any
@@ -80,10 +81,15 @@ def run(cap: Any, suite: Any):
             (base / name).mkdir(parents=True)
             (base / name / "adapter_config.json").write_text(json.dumps(config), encoding="utf-8")
             (base / name / "adapters.safetensors").write_bytes(b"\0" * 4096)
-        code, data = api("GET", "/api/adapters")
-        if code != 200:
-            return "fail", f"HTTP {code}", {}
-        mine = {row.get("name"): row for row in data["adapters"] if tag in str(row.get("path", ""))}
+        mine: dict = {}
+        until = time.monotonic() + 65  # the backend keeps one list for a minute, and the check before this asked for it
+        while set(mine) != set(configs) and time.monotonic() < until:
+            code, data = api("GET", "/api/adapters")
+            if code != 200:
+                return "fail", f"HTTP {code}", {}
+            mine = {row.get("name"): row for row in data["adapters"] if tag in str(row.get("path", ""))}
+            if set(mine) != set(configs):
+                time.sleep(2)
         if set(mine) != set(configs):
             return "fail", f"listed {sorted(mine)}, expected {sorted(configs)}", {}
         # The fields the tab reads; it crashed on a row without them.

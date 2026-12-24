@@ -284,7 +284,7 @@ def run(cap: Any, suite: Any):
         proj = state["main"]
         first = proj.shot(0)["id"]
         code, est = api("POST", f"/api/storyboard/projects/{proj.id}/estimate", {"what": "final"})
-        if code != 200 or "passes" not in est or set(est["passes"]) != {"draft", "final"}:
+        if code != 200 or not {"draft", "final", "all"} <= set(est.get("passes") or {}):
             return "fail", f"estimate final: HTTP {code} {str(est)[:160]}", {}
         if est["passes"]["final"].get("shots") != 1:
             return "fail", f"the final pass counts {est['passes']['final'].get('shots')} kept shots, wanted 1", {}

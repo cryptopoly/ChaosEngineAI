@@ -57,6 +57,9 @@
 .lip-sync-coverage__state--synced {
   color: var(--success, inherit);
 }
+.lip-sync-coverage__state--failed {
+  color: var(--danger);
+}
 .lip-sync-coverage__state--skipped {
   color: var(--warning, inherit);
 }

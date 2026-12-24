@@ -94,6 +94,37 @@ describe("maths in brackets (CHAT-13)", () => {
     }
   });
 
+  it("is not made of the brackets in an address", () => {
+    const page = "https://en.wikipedia.org/wiki/";
+    for (const text of [
+      `[Python](${page}Python_\\(programming_language\\)).`,
+      `[Bath](${page}Bath_\\(UK\\) "The town")`,
+      `[both](${page}Foo_(bar)_\\(UK\\))`,
+      `![Bath](/pictures/Bath_\\(UK\\).png)`,
+      `see ${page}Bath_\\(UK\\) or www.example.com/Bath_\\(UK\\)`,
+      `see <${page}Bath_\\(UK\\)>`,
+      `see [Bath][1]\n\n[1]: ${page}Bath_\\(UK\\)`,
+      `[${page}Bath_\\(UK\\)](${page}Bath_\\(UK\\))`,
+    ]) {
+      expect(dollarMaths(text)).toBe(text);
+    }
+    expect(html(`[Python](${page}Python_\\(programming_language\\))`)).toContain(`href="${page}Python_(programming_language)"`);
+    expect(dollarMaths(`\\(a\\) in [Bath](${page}Bath_\\(UK\\))\\(b\\), \\(c\\)`)).toBe(`$$a$$ in [Bath](${page}Bath_\\(UK\\))$$b$$, $$c$$`);
+    expect(dollarMaths("a[0](see \\(x\\)) and \\(f[x](y)\\)")).toBe("a[0](see $$x$$) and $$f[x](y)$$");
+  });
+
+  it("stays in the cell of a table", () => {
+    const out = html("| Law | Formula |\n| --- | --- |\n| Ohm | \\[ U = R I \\] |\n| Work | \\(W = F s\\) |");
+    expect(out.match(/<tr>/g)).toHaveLength(3);
+    expect(out.match(/<td>/g)).toHaveLength(4);
+    expect(out.match(/class="katex"/g)).toHaveLength(2);
+    expect(out).not.toContain("$$");
+  });
+
+  it("is found after a run of ticks that nothing closes", () => {
+    expect(dollarMaths("``` a \\(x\\) `` \\(y\\) ``")).toBe("``` a $$x$$ `` \\(y\\) ``");
+  });
+
   it("holds dollar signs and leaves the ones around it", () => {
     expect(drawn("It is \\( \\text{\\$5} \\) then.")).toBe(1);
     expect(drawn("Both $a$ and $$b$$ stay.")).toBe(2);

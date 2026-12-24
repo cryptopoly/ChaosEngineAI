@@ -4,21 +4,31 @@ import { cancelImageGeneration, cancelVideoGeneration } from "../api";
 import { useFocusHandOn } from "../hooks/useFocusHandOn";
 import { useGenerationProgress } from "../hooks/useGenerationProgress";
 import type { GenerationProgressSnapshot } from "../types";
-import { endOwnRun, ownRunId, watchedRunEnded } from "../utils/ownRun";
+import { endOwnRun, ownRunIds, watchedRunEnded } from "../utils/ownRun";
 
 const WATCH_INTERVAL_MS = 2000;
 
+export interface FoundRun {
+  /** The person's own at work, their own waiting for its turn, or another's. */
+  whose: "own" | "waiting" | "other";
+  /** The run Cancel names. */
+  id: string | null;
+}
+
 /**
- * Whose run a screen has found, when `own` is the last run this browser started and saw no end of: "own" at work, "waiting"
- * for its turn, or another's. A backend that does not name the run at work leaves it to Cancel, which stops only a
- * Studio's own runs.
+ * The run a screen has found, when `own` are the runs this browser started and saw no end of, the latest last. A backend
+ * that does not name the run at work leaves it to Cancel, which stops only a Studio's own runs.
  */
-export function foundRun(snapshot: GenerationProgressSnapshot | null, own: string | null): "own" | "waiting" | "other" | null {
+export function foundRun(snapshot: GenerationProgressSnapshot | null, own: readonly string[]): FoundRun | null {
   if (!snapshot) return null;
-  if (own && snapshot.active && snapshot.runId === own) return "own";
-  if (own && snapshot.queue?.waiting && (snapshot.queue.runId === undefined || snapshot.queue.runId === own)) return "waiting";
+  const latest = own[own.length - 1] ?? null;
+  const mine = (id: string | null | undefined): string | null => (id === undefined ? latest : id !== null && own.includes(id) ? id : null);
+  const running = snapshot.active ? mine(snapshot.runId) : null;
+  const waiting = snapshot.queue?.waiting ? mine(snapshot.queue.runId) : null;
+  if (running && snapshot.runId !== undefined) return { whose: "own", id: running };
+  if (waiting) return { whose: "waiting", id: waiting };
   if (!snapshot.active) return null;
-  return own && snapshot.runId === undefined ? "own" : "other";
+  return running ? { whose: "own", id: running } : { whose: "other", id: null };
 }
 
 /**
@@ -33,33 +43,34 @@ export function RunningElsewhere({ kind, ownRunActive, className = "" }: { kind:
   /** Cancel found nothing of this browser's to stop: a film or an agent has the run. */
   const [notOwn, setNotOwn] = useState(false);
   const cancelButton = useFocusHandOn();
-  const found = ownRunActive ? null : foundRun(snapshot, ownRunId(kind));
+  const run = ownRunActive ? null : foundRun(snapshot, ownRunIds(kind));
+  const found = run?.whose ?? null;
   /** The job at work; the next one of a batch starts between two looks. */
-  const run = !ownRunActive && snapshot?.active ? snapshot.startedAt : null;
+  const job = !ownRunActive && snapshot?.active ? snapshot.startedAt : null;
 
   // It may have ended while the person was on another screen.
   useEffect(() => {
-    if (!ownRunActive && ownRunId(kind)) watchedRunEnded(kind);
+    if (!ownRunActive && ownRunIds(kind).length > 0) watchedRunEnded(kind);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind]);
-  const ownId = found === "own" ? ownRunId(kind) : null;
-  const before = useRef<{ run: number; own: string | null } | null>(null);
+  const ownId = found === "own" ? run?.id ?? null : null;
+  const before = useRef<{ job: number; own: string | null } | null>(null);
   useEffect(() => {
     const was = before.current;
-    before.current = run === null ? null : { run, own: ownId };
-    if (was?.run === run) return;
+    before.current = job === null ? null : { job, own: ownId };
+    if (was?.job === job) return;
     setCancelling(false);
     setNotOwn(false);
     if (ownRunActive || !was) return;
     endOwnRun(kind, was.own);
     watchedRunEnded(kind);
-  }, [kind, run, ownId, ownRunActive]);
-  if (!snapshot || !found) return null;
+  }, [kind, job, ownId, ownRunActive]);
+  if (!snapshot || !run) return null;
 
   const waiting = found === "waiting";
   async function cancel() {
     if (cancelling) return;
-    const id = ownRunId(kind);
+    const id = run?.id ?? null;
     setCancelling(true);
     try {
       const { cancelled } = await (kind === "image" ? cancelImageGeneration(id) : cancelVideoGeneration(id));

@@ -1,40 +1,46 @@
 /**
- * The picture or clip run this browser started. Every run has an id of the page's own, sent with the request and with
+ * The picture and clip runs this browser started. Every run has an id of the page's own, sent with the request and with
  * Cancel, so Cancel stops that run and no other. It is kept until the run ends: a page that is loaded again in the middle
- * of a run still knows that the run is the person's own.
+ * of a run still knows that the run is the person's own. There can be several: another window's, or one started after a
+ * reload while the first goes on.
  */
 export type OwnRunKind = "image" | "video";
 
 const keyOf = (kind: OwnRunKind) => `chaosengine.${kind}Run.v1`;
 
-/** The run started here that has not ended as far as this browser knows. */
-export function ownRunId(kind: OwnRunKind): string | null {
+/** Of runs whose end this browser never saw (its window was closed) no more than this many ids stay. */
+const KEPT = 5;
+
+/** The runs started here that have not ended as far as this browser knows, the latest last. */
+export function ownRunIds(kind: OwnRunKind): string[] {
   try {
-    return window.localStorage.getItem(keyOf(kind));
+    const kept: unknown = JSON.parse(window.localStorage.getItem(keyOf(kind)) ?? "[]");
+    return Array.isArray(kept) ? kept.filter((id) => typeof id === "string") : [];
   } catch {
-    return null;
+    return [];
+  }
+}
+
+function keep(kind: OwnRunKind, ids: string[]): void {
+  try {
+    if (ids.length > 0) window.localStorage.setItem(keyOf(kind), JSON.stringify(ids));
+    else window.localStorage.removeItem(keyOf(kind));
+  } catch {
+    // Without storage only a reload in the middle of a run forgets it.
   }
 }
 
 /** A new run's id, kept from now on. Not ``crypto.randomUUID``, which a page opened over plain http lacks. */
 export function beginOwnRun(kind: OwnRunKind): string {
   const id = Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) => part.toString(16).padStart(8, "0")).join("");
-  try {
-    window.localStorage.setItem(keyOf(kind), id);
-  } catch {
-    // Without storage only a reload in the middle of the run forgets it.
-  }
+  keep(kind, [...ownRunIds(kind), id].slice(-KEPT));
   return id;
 }
 
-/** The run with this id is over; one started since, in another window, stays. */
+/** The run with this id is over; the others, started in another window or since, stay. */
 export function endOwnRun(kind: OwnRunKind, id: string | null): void {
-  if (!id || ownRunId(kind) !== id) return;
-  try {
-    window.localStorage.removeItem(keyOf(kind));
-  } catch {
-    // As above.
-  }
+  const ids = ownRunIds(kind);
+  if (id && ids.includes(id)) keep(kind, ids.filter((other) => other !== id));
 }
 
 const listeners: Record<OwnRunKind, Set<() => void>> = { image: new Set(), video: new Set() };

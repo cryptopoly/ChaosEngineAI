@@ -107,8 +107,9 @@ test("a picture run found after a reload is the person's own: it has Cancel, and
 });
 
 test("a backend that names the run at work: another's run has no Cancel, and Cancel that finds nothing says where to stop it", async ({ page }) => {
+  // Two runs were started here: this window's, and one of a second window since.
   await page.addInitScript(() => {
-    if (!sessionStorage.getItem("seeded")) localStorage.setItem("chaosengine.imageRun.v1", "mine");
+    if (!sessionStorage.getItem("seeded")) localStorage.setItem("chaosengine.imageRun.v1", JSON.stringify(["mine", "later"]));
     sessionStorage.setItem("seeded", "1");
   });
   backend.progress = atWork({ runId: "of-a-film" });
@@ -116,13 +117,18 @@ test("a backend that names the run at work: another's run has no Cancel, and Can
   await expect(found(page)).toContainText("step 3 of 8");
   await expect(found(page).getByRole("button")).toHaveCount(0);
 
-  // One that names none: only Cancel can tell, and it leaves a film's run alone.
-  backend.progress = atWork();
+  // The earlier one is at work: it is the person's own, and Cancel names it.
+  backend.progress = atWork({ runId: "mine", startedAt: now() + 5, queue: { waiting: true, position: 1, agentAhead: false, runId: "later" } });
+  await found(page).getByRole("button", { name: "Cancel generation" }).click();
+  await expect.poll(() => backend.cancels).toEqual([{ runId: "mine" }]);
+
+  // A backend that names none: only Cancel can tell, and it leaves a film's run alone.
+  backend.progress = atWork({ startedAt: now() + 10 });
   backend.stops = false;
   await found(page).getByRole("button", { name: "Cancel generation" }).click();
   await expect(found(page)).toContainText("A film or an agent started this one: stop it there.");
   await expect(found(page).getByRole("button")).toHaveCount(0);
-  expect(backend.cancels).toEqual([{ runId: "mine" }]);
+  expect(backend.cancels).toEqual([{ runId: "mine" }, { runId: "later" }]);
 });
 
 test("a run that waits for its turn shows its place in the queue and none of the other job's steps (IMG-14)", async ({ page }) => {

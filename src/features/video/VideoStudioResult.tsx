@@ -226,7 +226,8 @@ export function VideoStudioResult({ p, hasModels }: { p: VideoStudioTabProps; ha
               {
                 id: "use-settings",
                 label: t("videoStudio.result.useSettings", { defaultValue: "Use settings" }),
-                disabled: p.videoBusy,
+                // Before the list of models is there, its maker would be said not to be installed.
+                disabled: p.videoBusy || p.catalogLoading,
                 onSelect: () => useSettings(shown),
               },
               {

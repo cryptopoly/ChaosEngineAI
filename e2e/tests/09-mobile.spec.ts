@@ -99,7 +99,7 @@ test("375 px: Music Models fits the width", async ({ page }) => {
 
 test("375 px: Music Studio and Voice Library", async ({ page }) => {
   await goTo(page, "Music and Audio", "Studio");
-  await expect(page.getByText("ACE-Step 1.5 turbo")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Music or sound effects" })).toBeVisible();
   await look(page, "music-studio");
   await openTab(page, "Voice", "Library");
   await expect(page.locator(".workspace-header").getByRole("heading", { name: "Voice Library" })).toBeVisible();

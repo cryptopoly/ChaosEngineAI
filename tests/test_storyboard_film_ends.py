@@ -4,11 +4,14 @@ files of which some cannot be read (SF-02, 04, 05, 08, 09, 17)."""
 
 from __future__ import annotations
 
+import importlib
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from backend_service.storyboard import bundle, captions, cards, ffmpeg_bin, fonts, otio_export
@@ -291,6 +294,18 @@ class RouteTests(unittest.TestCase):
         answer = self.client.post("/api/storyboard/uploads/check", json={"paths": [str(good), "upload:nothing"]}, headers=self.h)
         self.assertEqual(answer.json(), {"unreadable": [1]})
         self.assertEqual(self.client.post("/api/storyboard/uploads/check", json={"paths": ["x"] * 101}, headers=self.h).status_code, 422)
+
+    @unittest.skipIf(_ffmpeg() is None, "no ffmpeg")
+    def test_the_e2e_check_of_the_films_ends_passes_against_this_backend(self):
+        def http(method, path, *, body=None, content_type=None, timeout=0):
+            answer = self.client.request(method, path, content=body, headers={**self.h, **({"Content-Type": content_type} if content_type else {})})
+            return answer.status_code, answer.content
+
+        with mock.patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
+            check = importlib.import_module("e2e_phases.film_ends").check
+        status, reason, detail = check(SimpleNamespace(_voice_http=http))
+        self.assertEqual((status, reason), ("pass", ""), detail)
+        self.assertEqual(self.store.list(), [])
 
 
 @unittest.skipIf(_ffmpeg() is None, "no ffmpeg")

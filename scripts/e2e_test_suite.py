@@ -906,6 +906,8 @@ def phase_7(cap: Capability) -> PhaseResult:
                       ("Studio flow: timeline music", _timeline_music),
                       ("Studio flow: Overview models and length", lambda: __import__("e2e_phases.studio_flow_overview", fromlist=["check"]).check(sys.modules[__name__])),
                       ("Studio flow: export check", lambda: __import__("e2e_phases.studio_flow_export", fromlist=["check"]).check(sys.modules[__name__])),
+                      ("Studio flow: the film's ends (a Korean title card drawn or its letters named, a still in the cut for an editor, a damaged file named)",
+                       lambda: __import__("e2e_phases.film_ends", fromlist=["check"]).check(sys.modules[__name__])),
                       ("Studio flow: clip sizes", _studio_clip_sizes),
                       ("Chat quality tiers (draft <= standard <= final per installed model)", _studio_tiers),
                       ("Studio flow: candidate pictures queue, pick and clear", _flow_candidates),

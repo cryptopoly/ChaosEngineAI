@@ -1,3 +1,5 @@
+import type { Say } from "../utils/saidText";
+
 /** What pictures a model takes on the engine that runs it here (backend `media_input.picture_input`). */
 export interface PictureInput {
   /** `look`: keeps a character's look from pictures. `redraw`: draws over one start picture. `start`: a clip's
@@ -84,8 +86,9 @@ export interface ModelAdvicePick {
   pick: "best" | "faster";
   id: string;
   name: string;
-  /** One line a person understands, from the catalogue. */
+  /** One line a person understands, from the catalogue. Shown through `adviceReason`. */
   reason: string;
+  say?: Say;
   /** The rank rests on the maker's own figures or an older release. */
   thin: boolean;
   /** It runs here, with little memory to spare. */

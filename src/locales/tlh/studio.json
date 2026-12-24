@@ -1582,6 +1582,43 @@
       "fp8LayerwiseCasting": "FP8 layerwise"
     }
   },
+  "settingsReason": {
+    "stepsBelowMaker": null,
+    "stepsFew": null,
+    "stepsAuthors": null,
+    "guidanceOff": null,
+    "guidanceAuthors": null,
+    "fbcacheImage": null,
+    "fbcacheVideo": null,
+    "noCacheWan": null,
+    "cfgDecayVideo": null,
+    "fp8": null,
+    "cpuSize": null,
+    "aysSampler": null,
+    "aysSteps": null,
+    "irisSize": null,
+    "tunedSize": null,
+    "ltx23Size": null,
+    "ltx23Frames": null,
+    "ltx23Fps": null,
+    "ltx25Size": null,
+    "ltx25Fps": null,
+    "ltxGuidance": null,
+    "mochiSteps": null,
+    "mochiGuidance": null,
+    "h3Steps": null,
+    "irisStepsTimed": null,
+    "irisSizeTimed": null,
+    "kleinStepsTimed": null,
+    "kleinSizeTimed": null,
+    "ltx23SizeTimed": null,
+    "ltx23FramesTimed": null,
+    "ltx23FpsTimed": null,
+    "qwenStepsTimed": null,
+    "qwenSizeTimed": null,
+    "turboStepsTimed": null,
+    "turboSizeTimed": null
+  },
   "inputImage": {
     "chooseFile": "nav yIwIv",
     "fromGallery": "mIllogh ghomvo'",
@@ -1637,6 +1674,55 @@
     "removeEndPicture": null,
     "slow": null,
     "tooLarge": null
+  },
+  "adviceText": {
+    "qwenImage21": null,
+    "flux3Klein": null,
+    "ideogram46": null,
+    "flux2Dev": null,
+    "zImageTurbo": null,
+    "qwenImage": null,
+    "flux2Klein": null,
+    "flux1Dev": null,
+    "flux1Schnell": null,
+    "lookFlux3Klein": null,
+    "lookIdeogram46": null,
+    "pictureClipH3": null,
+    "pictureClipLtx25": null,
+    "pictureClipLtx23": null,
+    "wordsClipH3": null,
+    "wordsClipLtx25": null,
+    "wordsClipLtx23": null,
+    "songAceMusic": null,
+    "songAceStepXl": null,
+    "songAceStep": null,
+    "songWithoutVocals": null,
+    "stableAudioMedium": null,
+    "stableAudioSmall": null,
+    "soundStableAudio3": null,
+    "soundStableAudioOpen": null,
+    "speechLarge": null,
+    "speechSmall": null,
+    "cloneVoxCpm2": null,
+    "cloneQwenLarge": null,
+    "cloneQwenSmall": null,
+    "cloneChatterbox": null,
+    "textQwenAsr": null,
+    "textParakeet": null,
+    "textWhisper": null,
+    "leadProven": null,
+    "leadSmallerBuild": null,
+    "leadBestOfRest": null,
+    "leadQuick": null,
+    "leadLooksUp": null,
+    "leadSmall": null,
+    "pictureUpscaler": null,
+    "videoUpscaleDetail": null,
+    "videoUpscaleStrong": null,
+    "videoUpscaleLight": null,
+    "unranked": null,
+    "unrankedNewest": null,
+    "unrankedAble": null
   },
   "sizePresets": {
     "aspect": "chen",
@@ -2523,6 +2609,16 @@
       "titleDraftOnly": null,
       "titleNoSize": null
     }
+  },
+  "cutNote": {
+    "beats": null,
+    "noBeats": null,
+    "estimates": null,
+    "prompts": null,
+    "part": null
+  },
+  "castNote": {
+    "styleInWords": null
   },
   "storyProjects": {
     "card": {
@@ -3458,6 +3554,29 @@
     "fix": {
       "shot": null
     }
+  },
+  "exportPoint": {
+    "no-shots": null,
+    "no-clips": null,
+    "failed-pictures": null,
+    "failed-clips": null,
+    "missing-clips": null,
+    "stale-shots": null,
+    "song-lines": null,
+    "song-beds": null,
+    "song-length": null,
+    "clip-sound-audible": null,
+    "clip-sound-muted": null,
+    "lipsync-waiting": null,
+    "lipsync-no-singing": null,
+    "lipsync-coverage": null,
+    "lipsync-gap": {
+      "other-speed": null,
+      "locked": null,
+      "too-short": null,
+      "too-long": null
+    },
+    "format": null
   },
   "editor": {
     "clip": {

@@ -29,6 +29,7 @@ from typing import Any, Iterable
 
 from backend_service.catalog.advice import ADVICE_JOBS, UNRANKED, UNRANKED_ABLE, UNRANKED_NEWEST
 from backend_service.helpers.fit import _release_key
+from backend_service.helpers.said import beside
 
 FASTER_FACTOR = 3.0  # a faster pick must take at most a third of the best pick's time
 
@@ -78,6 +79,7 @@ def _pick(row: dict[str, Any], rank: dict[str, Any], job: str, which: str, hardw
         "id": row.get("id"),
         "name": row.get("name"),
         "reason": rank["reason"],
+        **beside(rank["reason"]),
         "thin": bool(rank.get("thin")),
         "tight": _status(row) == "tight",
         "slow": bool((row.get("fit") or {}).get("slow")),  # without a graphics card, in most of the memory

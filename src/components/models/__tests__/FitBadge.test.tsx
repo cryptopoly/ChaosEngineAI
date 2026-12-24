@@ -1,5 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import i18next from "i18next";
+import { afterEach, describe, expect, it } from "vitest";
+import de from "../../../locales/de/library.json";
 import { BestFitRibbon, FitBadge } from "../FitBadge";
 import { fitSortRank, readBestFitVariantId, readFit, readVariantFit, type Fit } from "../fit";
 
@@ -133,5 +135,24 @@ describe("FitBadge", () => {
     expect(markup).toContain("best-fit-ribbon");
     expect(markup).toContain("Best fit");
     expect(markup).toContain("newest release that fits comfortably");
+  });
+});
+
+describe("the reason in the app's language", () => {
+  afterEach(async () => {
+    i18next.removeResourceBundle("de", "library");
+    await i18next.changeLanguage("en");
+  });
+
+  it("is German with German figures, a sentence in a sentence too, and English from an older backend", async () => {
+    i18next.addResourceBundle("de", "library", de);
+    await i18next.changeLanguage("de");
+    const english = "Peak memory about 18.4 GB (catalog estimate). Works without a graphics card, but slowly";
+    const sent = { ...makeFit({ reason: english }), say: { key: "withoutCard", reason: { key: "peakEstimated", gb: 18.4 } } };
+    const german = "Speicherspitze etwa 18,4 GB (Schätzung aus dem Katalog). Läuft auch ohne Grafikkarte, aber langsam";
+    expect(readFit(sent)?.reason).toBe(german);
+    expect(readFit(readFit(sent))?.reason).toBe(german);
+    expect(renderToStaticMarkup(<FitBadge fit={readFit(sent)} />)).toContain(german);
+    expect(readFit(makeFit({ reason: english }))?.reason).toBe(english);
   });
 });

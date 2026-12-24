@@ -8,6 +8,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardCutPlan, StoryboardProject } from "../../../types";
+import { saidText } from "../../../utils/saidText";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { lockedCount, shotSeconds } from "../planLogic";
 import { clock, cutPlanGroups, shotsWithTakes } from "./songLogic";
@@ -44,7 +45,7 @@ export function CutPlanReview({ plan, project, busy, singing = false, onUse, onD
                 ? t("board.song.cut.capRequest", { defaultValue: "Shots are at most {n} s, as asked.", n: plan.clipSeconds })
                 : t("board.song.cut.capDefault", { defaultValue: "Shots are at most {n} s (no video model is set for the project).", n: plan.clipSeconds })}
           </p>
-          {plan.note ? <p className="muted-text">{plan.note}</p> : null}
+          {plan.note ? <p className="muted-text">{saidText("studio:cutNote.", plan.noteSay, plan.note)}</p> : null}
         </div>
       </div>
       <ol className="cut-plan__groups">

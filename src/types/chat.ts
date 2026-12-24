@@ -196,6 +196,8 @@ export interface BusyAdvice {
   level: "ok" | "slower" | "risky";
   /** Plain-English sentence naming the running job and the numbers; empty at "ok". */
   message: string;
+  /** The same sentence as a key and its figures (`busyText` words it); an older backend sends none. */
+  say?: import("../utils/saidText").Say;
   jobs: Array<{ kind: string | null; label: string; source: string }>;
   combinedPeakGb: number;
   totalGb: number;

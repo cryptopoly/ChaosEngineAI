@@ -718,6 +718,25 @@
     "riskyTitle": "可用記憶體不足",
     "dismiss": "關閉"
   },
+  "busyText": {
+    "slower": "裝置正忙：{job}正在執行，約佔用 {total} GB 記憶體中的 {used} GB。對話與該工作共用 GPU，因此在它完成之前 token 產生會較慢。",
+    "riskyJob": "{peak}：{job}正在執行。請等它完成或取消它，或卸載不用的模型，然後再繼續。",
+    "risky": "{peak}。請先卸載不用的模型或關閉其他應用程式，然後再繼續。",
+    "peak": "估算峰值為 {total} GB 記憶體中的 {gb} GB",
+    "peakWithModel": "估算峰值為 {total} GB 記憶體中的 {gb} GB（此模型 {model} GB，加上其他應用程式和仍保持載入的模型佔用的 {rest} GB）",
+    "jobNamed": "{job}「{label}」",
+    "jobFrom": "{job}（{source}）",
+    "image": "圖像工作",
+    "video": "影片工作",
+    "music": "音樂工作",
+    "voice": "語音工作",
+    "ui": "工作室",
+    "agent": "代理程式",
+    "storyboard": "分鏡"
+  },
+  "thermalText": {
+    "critical": "系統正在溫度降頻。在裝置冷卻之前，解碼速度會下降。可以先暫停，等降溫後再試。"
+  },
   "studioChat": {
     "plan": {
       "title": "待核准的計畫",

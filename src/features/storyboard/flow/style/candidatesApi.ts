@@ -5,6 +5,7 @@
  */
 import { request } from "../../../../api/storyboard";
 import type { StoryboardCandidateEstimate, StoryboardCandidateJob, TooLarge, WaitingModel } from "../../../../types";
+import type { Say } from "../../../../utils/saidText";
 
 const base = (projectId: string) => `/api/storyboard/projects/${encodeURIComponent(projectId)}`;
 /** A writer's answer can take a while on a large model. */
@@ -18,6 +19,8 @@ export interface CandidatePrice {
   height: number | null;
   references: string[];
   note: string | null;
+  /** The note as a key and its values (`castNote` words it); an older backend sends none. */
+  noteSay?: Say | null;
   estimate: StoryboardCandidateEstimate | null;
   /** Plain sentences naming a picture model to install when none can run (empty when one can). */
   missing?: string[];

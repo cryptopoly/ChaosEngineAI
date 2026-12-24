@@ -1582,6 +1582,43 @@
       "fp8LayerwiseCasting": "FP8 por camada"
     }
   },
+  "settingsReason": {
+    "stepsBelowMaker": "Começa em {own}: lado a lado, as imagens ficaram tão boas quanto com os {author} passos do criador, que é o que “Alta qualidade” usa.",
+    "stepsFew": "{name} foi feito para {own, plural, one {# passo} other {# passos}}; mais passos levam mais tempo na mesma proporção e raramente ficam melhores.",
+    "stepsAuthors": "{own, plural, one {# passo} other {# passos}}: é o que os criadores do modelo usam.",
+    "guidanceOff": "Funciona sem classifier-free guidance; 1,0 a mantém desligada (valores maiores acrescentam uma segunda passagem por passo nos motores com guidance real).",
+    "guidanceAuthors": "{value} é a guidance que os criadores do modelo usam.",
+    "fbcacheImage": "First Block Cache em 0,12 pula o trabalho repetido do transformer entre passos parecidos: cerca de 1,8 vez mais rápido no FLUX.1-dev sem mudança visível, segundo os números da equipe do diffusers.",
+    "fbcacheVideo": "First Block Cache com o limiar de vídeo 0,08 pula o trabalho repetido do transformer entre passos parecidos; 0,08 é o ajuste mais rígido, que mantém o movimento coerente.",
+    "noCacheWan": "First Block Cache e os outros caches só economizam tempo neste modelo com ajustes que mudam o clipe. Desligado para que o mesmo seed dê o mesmo clipe.",
+    "cfgDecayVideo": "Reduz a guidance em direção a 1,5 ao longo da execução para que os últimos passos não saturem demais; só em modelos de vídeo com flow matching.",
+    "fp8": "Guarda o transformer em FP8 (cerca de metade da memória) em placas RTX série 40 e mais novas; as mais antigas ignoram isso.",
+    "cpuSize": "Só CPU: uma imagem de 512 px exige por passo cerca de um quarto do trabalho de uma de 1024 px.",
+    "aysSampler": "O agendamento Align Your Steps da NVIDIA para SDXL mantém os detalhes com 10 passos, onde Karras e Euler ficam borrados.",
+    "aysSteps": "O agendamento Align Your Steps tem 10 passos.",
+    "irisSize": "1024 px é o tamanho nativo do Iris-3B; ele pinta os pixels diretamente, então em 512 px aparecem blocos.",
+    "tunedSize": "1024 px é o tamanho para o qual o modelo foi ajustado.",
+    "ltx23Size": "768 x 512 combina com este modelo; ele renderiza em duas fases e amplia 2x.",
+    "ltx23Frames": "97 quadros são um clipe de 4 s a 24 fps, a duração padrão do ltx-2-mlx; um clipe mais longo quase não exige mais memória.",
+    "ltx23Fps": "O LTX-2.3 foi treinado a 24 fps; outras taxas fogem do que ele aprendeu.",
+    "ltx25Size": "768 x 512, como no LTX-2.3: o mesmo pipeline de duas fases.",
+    "ltx25Fps": "A família LTX-2 é treinada a 24 fps.",
+    "ltxGuidance": "O LTX-Video usa flow matching; guidance acima de cerca de 3,5 satura demais (ficha da Lightricks: 3).",
+    "mochiSteps": "64 passos é o ajuste do pipeline de referência da Genmo.",
+    "mochiGuidance": "4,5 é a guidance do pipeline de referência da Genmo.",
+    "h3Steps": "20 passos é o valor do próprio motor; os criadores do modelo não indicam nenhum.",
+    "irisStepsTimed": "O modelo foi feito para 4 passos; 24 deram a mesma imagem.",
+    "irisSizeTimed": "1024 px leva cerca de 12 s e 13 GB neste computador; 768 px é mais rápido, não melhor, e precisa da mesma memória.",
+    "kleinStepsTimed": "8 passos levam cerca de 40 s por imagem neste computador, cerca de metade do tempo dos 16 do criador, sem diferença visível.",
+    "kleinSizeTimed": "1024 px leva cerca de 40 s com 8 passos e 15 GB neste computador.",
+    "ltx23SizeTimed": "768 x 512 faz um clipe de 4 s em pouco mais de 2 minutos neste computador com cerca de 15 GB; 1280 x 704 leva cerca de 6 minutos para 5 s.",
+    "ltx23FramesTimed": "97 quadros são um clipe de 4 s a 24 fps; um clipe mais curto é mais rápido e precisa da mesma memória.",
+    "ltx23FpsTimed": "O LTX-2.3 foi treinado a 24 fps.",
+    "qwenStepsTimed": "40 passos levam cerca de 4,5 minutos por imagem neste computador. 28 levam cerca de 3 e ficam parecidos: use para rascunhos.",
+    "qwenSizeTimed": "1024 px leva cerca de 4,5 minutos com 40 passos neste computador e até 50 GB de memória.",
+    "turboStepsTimed": "8 passos levam cerca de 75 s por imagem neste computador. 6 são um pouco mais rápidos e ficam parecidos, mas o modelo foi feito para 8.",
+    "turboSizeTimed": "1024 px leva cerca de 75 s neste computador e até 50 GB de memória."
+  },
   "inputImage": {
     "chooseFile": "Escolher arquivo",
     "fromGallery": "Da galeria",
@@ -1637,6 +1674,55 @@
     "removeEndPicture": "Remover a imagem final",
     "slow": "Funciona sem placa de vídeo, mas devagar.",
     "tooLarge": "Provavelmente grande demais aqui"
+  },
+  "adviceText": {
+    "qwenImage21": "O modelo de imagens aberto mais bem avaliado em votações públicas às cegas, e o melhor em texto escrito na imagem.",
+    "flux3Klein": "Logo atrás do melhor modelo de imagens aberto em votações públicas às cegas, e muito mais rápido.",
+    "ideogram46": "Forte em texto escrito e layout. Classificado pela versão anterior: estes pesos ainda não têm votos.",
+    "flux2Dev": "Imagens detalhadas e fotorrealistas; precisa de muita memória.",
+    "zImageTurbo": "Imagens fotorrealistas rápidas, um passo atrás dos modelos mais novos em votações públicas às cegas.",
+    "qwenImage": "O primeiro Qwen-Image: bom texto escrito, atrás do sucessor em votações públicas às cegas.",
+    "flux2Klein": "Um modelo pequeno e rápido com licença aberta; bem atrás dos melhores em votações públicas às cegas.",
+    "flux1Dev": "Um modelo mais antigo para o qual muitos estilos adicionais foram feitos; atrás dos mais novos em votações públicas às cegas.",
+    "flux1Schnell": "Rascunhos muito rápidos com licença aberta; o de menor avaliação entre os modelos listados aqui.",
+    "lookFlux3Klein": "Mantém o visual de um personagem a partir de até 4 imagens; o modelo de edição de imagens mais bem avaliado que faz isso aqui.",
+    "lookIdeogram46": "Também desenha a partir de até 4 imagens de um personagem. Ainda não há votos públicos para estes pesos.",
+    "pictureClipH3": "O modelo aberto mais bem avaliado para clipes a partir de uma imagem em votações públicas às cegas, com som.",
+    "pictureClipLtx25": "O modelo aberto mais bem avaliado aqui para clipes a partir de uma imagem; segue uma imagem inicial e uma final, com som.",
+    "pictureClipLtx23": "Segundo para clipes a partir de uma imagem em votações públicas às cegas; segue uma imagem inicial e uma final, com som.",
+    "wordsClipH3": "O modelo aberto mais bem avaliado para clipes a partir de palavras em votações públicas às cegas, com som.",
+    "wordsClipLtx25": "O modelo aberto mais bem avaliado aqui para clipes a partir de palavras em votações públicas às cegas, com som.",
+    "wordsClipLtx23": "Segundo para clipes a partir de palavras em votações públicas às cegas, com som.",
+    "songAceMusic": "O modelo de músicas mais novo de seus criadores, com vocais em 30 idiomas. Classificado só pelos testes dos próprios criadores.",
+    "songAceStepXl": "O ACE-Step 1.5 grande: seus criadores avaliam o som acima do modelo padrão. Sem classificação independente.",
+    "songAceStep": "Músicas com vocais, rápidas, com o ACE-Step 1.5 padrão. Sem classificação independente.",
+    "songWithoutVocals": "Também faz música sem vocais. Não há classificação para isso: é o melhor modelo de músicas que roda aqui.",
+    "stableAudioMedium": "O modelo mais bem avaliado aqui para música sem vocais em votações públicas às cegas.",
+    "stableAudioSmall": "Atrás do modelo médio para música sem vocais em votações públicas às cegas, e bem mais leve.",
+    "soundStableAudio3": "O modelo de efeitos sonoros mais novo da Stability. À frente do Stable Audio Open só nos testes dos próprios criadores.",
+    "soundStableAudioOpen": "O Stable Audio anterior para efeitos sonoros. Atrás do Stable Audio 3 só nos testes dos próprios criadores.",
+    "speechLarge": "O padrão do app para vozes naturais: nove vozes predefinidas que seguem um estilo escrito. Nenhuma classificação independente cobre estas vozes.",
+    "speechSmall": "As mesmas nove vozes predefinidas com menos memória; ignora a instrução de estilo. Nenhuma classificação independente cobre estas vozes.",
+    "cloneVoxCpm2": "A semelhança mais próxima em testes de clonagem independentes, em 30 idiomas. Nenhuma classificação pública de escuta o cobre.",
+    "cloneQwenLarge": "O menor número de erros de palavras em testes de clonagem independentes; em semelhança, um passo atrás do VoxCPM2.",
+    "cloneQwenSmall": "O Qwen3-TTS menor: boa semelhança com menos memória. Só os números de seus criadores o avaliam.",
+    "cloneChatterbox": "23 idiomas. Sem avaliação independente desta versão; o primeiro Chatterbox fica atrás em testes públicos.",
+    "textQwenAsr": "O padrão do app em uma GPU NVIDIA: 30 idiomas, e detecta o idioma sozinho. Nenhuma classificação de fala para texto foi consultada.",
+    "textParakeet": "Muito rápido para 25 idiomas europeus, e o padrão do app onde ele roda. Nenhuma classificação de fala para texto foi consultada.",
+    "textWhisper": "Funciona em qualquer computador em 99 idiomas. Nenhuma classificação de fala para texto foi consultada.",
+    "leadProven": "Conduziu sozinho aqui um filme de teste inteiro, do briefing ao filme pronto.",
+    "leadSmallerBuild": "Uma versão menor do modelo que conduziu sozinho aqui um filme de teste inteiro. A versão testada não foi esta.",
+    "leadBestOfRest": "O melhor dos demais ao chamar as ferramentas do Estúdio em nosso próprio teste curto. Não testado em um filme inteiro.",
+    "leadQuick": "Bom ao chamar as ferramentas do Estúdio em nosso próprio teste curto, e rápido. Não testado em um filme inteiro.",
+    "leadLooksUp": "Chama as ferramentas do Estúdio, mas muitas vezes consulta coisas antes, em nosso próprio teste curto. Não testado em um filme inteiro.",
+    "leadSmall": "Pequeno, e chama as ferramentas do Estúdio, mas acertou menos da metade em nosso próprio teste curto. Não testado em um filme inteiro.",
+    "pictureUpscaler": "O ampliador de imagens oferecido aqui. Nenhuma comparação independente encontrada.",
+    "videoUpscaleDetail": "Reconstrói detalhe real onde os ampliadores rápidos só aumentam a nitidez; muito mais lento. Segundo os testes dos próprios autores.",
+    "videoUpscaleStrong": "O mais forte dos dois ampliadores rápidos, segundo seus autores.",
+    "videoUpscaleLight": "O ampliador mais leve e rápido; bom para filmagens limpas.",
+    "unranked": "Nenhuma classificação encontrada para este modelo. É o que consegue fazer isto neste computador.",
+    "unrankedNewest": "Nenhuma classificação encontrada para este modelo. Nenhum mais novo consegue fazer isto neste computador.",
+    "unrankedAble": "Nenhuma classificação encontrada para este modelo. Ele consegue fazer isto neste computador."
   },
   "sizePresets": {
     "aspect": "Proporção",
@@ -2523,6 +2609,16 @@
       "titleDraftOnly": "Um rascunho, feito em {size}, menor que o filme, para você escolher os planos rápido. Escolha este plano para o final para criá-lo no tamanho total.",
       "titleNoSize": "Um rascunho, feito menor que o filme, para você escolher os planos rápido. Escolha este plano para o final para criá-lo no tamanho total."
     }
+  },
+  "cutNote": {
+    "beats": "Os cortes caem na batida mais próxima quando há uma por perto; cada plano tem no máximo {cap} s, o clipe mais longo que o modelo de vídeo cria.",
+    "noBeats": "Nenhuma batida foi encontrada, então cada seção é dividida por igual; cada plano tem no máximo {cap} s.",
+    "estimates": "As seções e as batidas da música são estimativas: edite-as e refaça o plano se um corte parecer fora do lugar.",
+    "prompts": "{n, plural, one {O primeiro plano mantém} other {Os primeiros # planos mantêm}} os prompts dos planos que já estão no projeto.",
+    "part": "Só os primeiros {total} s dos {seconds} s da música são cortados."
+  },
+  "castNote": {
+    "styleInWords": "{model} não aceita imagens de referência, então o estilo foi passado só em palavras."
   },
   "storyProjects": {
     "card": {
@@ -3458,6 +3554,29 @@
     "fix": {
       "shot": "Abrir o plano {n}"
     }
+  },
+  "exportPoint": {
+    "no-shots": "O projeto ainda não tem planos.",
+    "no-clips": "Nenhum plano tem clipe ainda, então não há nada para exportar.",
+    "failed-pictures": "{n, plural, one {# imagem não foi gerada.} other {# imagens não foram geradas.}}",
+    "failed-clips": "{n, plural, one {# clipe não foi gerado.} other {# clipes não foram gerados.}}",
+    "missing-clips": "{n, plural, one {# de {total} planos não tem clipe e fica de fora.} other {# de {total} planos não têm clipe e ficam de fora.}}",
+    "stale-shots": "{n, plural, one {# plano mudou desde que foi feito.} other {# planos mudaram desde que foram feitos.}}",
+    "song-lines": "{lines, plural, one {# verso da música também é uma fala.} other {# versos da música também são falas.}}",
+    "song-beds": "Um som ambiente toca sob a música.",
+    "song-length": "O filme dura {film}, a música {song}.",
+    "clip-sound-audible": "{n, plural, one {# plano toca o próprio som por cima da música.} other {# planos tocam o próprio som por cima da música.}}",
+    "clip-sound-muted": "{n, plural, one {O som do clipe está mudo sob a música em # plano.} other {O som dos clipes está mudo sob a música em # planos.}}",
+    "lipsync-waiting": "{n, plural, one {# plano com vocal ainda não tem clipe com sincronia labial.} other {# planos com vocal ainda não têm clipe com sincronia labial.}}",
+    "lipsync-no-singing": "{n, plural, one {# plano não tem canto e toca como um clipe comum.} other {# planos não têm canto e tocam como clipes comuns.}}",
+    "lipsync-coverage": "{synced, plural, one {# de {total} planos tem sincronia labial.} other {# de {total} planos têm sincronia labial.}}",
+    "lipsync-gap": {
+      "other-speed": "O plano {number} toca em outra velocidade; a sincronia labial exige tempo real. Ele está sem sincronia labial.",
+      "locked": "O plano {number} está bloqueado. Ele está sem sincronia labial.",
+      "too-short": "O plano {number} dura {seconds} s; um plano com sincronia labial precisa de pelo menos {min} s. Ele está sem sincronia labial.",
+      "too-long": "O plano {number} dura {seconds} s; um plano com sincronia labial dura no máximo {max} s. Ele está sem sincronia labial."
+    },
+    "format": "{width} × {height} · {fps} fps"
   },
   "editor": {
     "clip": {

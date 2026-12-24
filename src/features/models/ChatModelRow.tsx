@@ -14,6 +14,7 @@ import type { LibraryItem, ModelVariant } from "../../types";
 import { CAPABILITY_META } from "../../constants";
 import { ModelActionIcon } from "../../components/ModelActionIcons";
 import { LicenceNote } from "../../components/LicenceChip";
+import { adviceReason } from "../../components/studio/adviceText";
 import {
   FitBadge,
   ModelCard,
@@ -239,7 +240,7 @@ export function ChatModelRow(props: ChatModelRowProps) {
       ) : null}
       {/* The chat model recommended to lead a film on this computer (catalogue advice); the reason is its tooltip. */}
       {leadPick ? (
-        <span className="badge accent models-film-lead" title={leadPick.reason} data-film-lead="">
+        <span className="badge accent models-film-lead" title={adviceReason(leadPick)} data-film-lead="">
           {t("models.chat.filmLead", { defaultValue: "Recommended to lead a film" })}
         </span>
       ) : null}

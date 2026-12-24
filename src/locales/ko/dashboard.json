@@ -129,5 +129,42 @@
     "tryAgain": "다시 시도: {name}",
     "failed": "다운로드에 실패했습니다. {reason}",
     "subtitleNoMusic": "채팅, 이미지, 비디오, 음성을 쓰려면 먼저 해당 영역의 모델 페이지에서 모델을 내려받으세요."
+  },
+  "activityText": {
+    "modelLoaded": "모델 로드됨",
+    "modelUnloaded": "모델 언로드됨",
+    "warmModelUnloaded": "웜 모델 언로드됨",
+    "modelConverted": "모델 변환됨",
+    "modelNotLoadedAgain": "모델을 다시 로드하지 못함",
+    "benchmarkCompleted": "벤치마크 완료",
+    "chatCreated": "채팅 생성됨",
+    "chatForked": "채팅 분기됨",
+    "threadUpdated": "스레드 업데이트됨",
+    "chatCompletion": "채팅 응답 완료",
+    "settingsUpdated": "환경설정 업데이트됨",
+    "settingsFound": "설정된 디렉터리 {folders}개에서 모델 {n}개를 찾았습니다.",
+    "imageModelLoaded": "이미지 모델 로드됨",
+    "imageModelUnloaded": "이미지 모델 언로드됨",
+    "videoModelLoaded": "비디오 모델 로드됨",
+    "videoModelUnloaded": "비디오 모델 언로드됨",
+    "musicModelLoaded": "음악 모델 로드됨",
+    "musicModelUnloaded": "음악 모델 언로드됨",
+    "musicWorkerStopped": "음악 워커 중지됨",
+    "musicGenerated": "음악 생성됨",
+    "soundGenerated": "사운드 생성됨",
+    "imageGenerated": "이미지 생성됨",
+    "imageUpscaled": "이미지 업스케일됨",
+    "videoGenerated": "비디오 생성됨",
+    "lipsyncGenerated": "립싱크 클립 생성됨",
+    "musicFilesCopied": "음악 모델 파일 복사됨",
+    "filesCopied": "파일 {n}개, {gb, number} GB",
+    "freedFor": {
+      "image-preload": "이미지 모델을 미리 로드하기 위해 메모리를 확보했습니다",
+      "image-generation": "이미지 생성을 위해 메모리를 확보했습니다",
+      "image-upscale": "이미지 업스케일을 위해 메모리를 확보했습니다",
+      "video-preload": "비디오 모델을 미리 로드하기 위해 메모리를 확보했습니다",
+      "video-generation": "비디오 생성을 위해 메모리를 확보했습니다",
+      "lip-sync": "립싱크를 위해 메모리를 확보했습니다"
+    }
   }
 }

@@ -77,6 +77,19 @@ class MusicFitTests(unittest.TestCase):
         self.assertEqual(small["status"], "wont-fit")
         self.assertIn("64 GB or more", small["reason"])
 
+    def test_the_line_goes_out_as_keys_with_its_figures_too(self) -> None:
+        small = variant_fit(_variant(XL), "music", APPLE_36)["say"]
+        self.assertEqual((small["key"], small["reason"]["key"], small["reason"]["reason"]["key"]),
+                         ("musicUnloadsAll", "musicBiggerMac", "musicMeasuredIdle"))
+        self.assertEqual(small["reason"]["gb"], 64)
+        for row in music_variants():
+            for tier in ((row["estimates"].get("cuda") or {}).get("smallerCards") or []):
+                fit = variant_fit(row, "music", HardwareClass("cuda", "cuda", "", 32.0, tier["belowGb"] - 0.5))
+                self.assertIn(f"({tier['source']}; not measured here)", fit["reason"])
+                line = fit["say"].get("reason") or fit["say"]  # "Everything else is unloaded first" may stand around it
+                self.assertEqual(line["source"]["key"], "musicSetting")
+                self.assertRegex(fit["reason"], rf" {line['source']['card']} GB card")
+
     def test_turbo_on_a_16_gb_mac_does_not_fit(self) -> None:
         self.assertEqual(variant_fit(_variant(TURBO), "music", APPLE_16)["status"], "wont-fit")
 

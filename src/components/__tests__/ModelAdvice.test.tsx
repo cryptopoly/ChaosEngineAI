@@ -1,5 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import i18next from "i18next";
+import { afterEach, describe, expect, it } from "vitest";
+import de from "../../locales/de/studio.json";
 import { ModelAdviceLine, WordsOnlyNotice } from "../studio/ModelAdvice";
 import {
   adviceBeforeText,
@@ -256,5 +258,27 @@ describe("WordsOnlyNotice", () => {
     const html = renderToStaticMarkup(<WordsOnlyNotice model="Iris-3B" about="picture" recommended={null} onRemove={() => undefined} />);
     expect(html).toContain("No model that can use pictures fits this computer.");
     expect(html).toContain("Remove the pictures");
+  });
+});
+
+describe("the reason in the app's language", () => {
+  afterEach(async () => {
+    i18next.removeResourceBundle("de", "studio");
+    await i18next.changeLanguage("en");
+  });
+
+  it("is German wherever a reason is shown, and the catalogue's English for a key the app does not know", async () => {
+    i18next.addResourceBundle("de", "studio", de);
+    await i18next.changeLanguage("de");
+    const said = pick({ say: { key: "lookFlux3Klein" }, installed: false });
+    const own = renderToStaticMarkup(<ModelAdviceLine row={{ ...iris, advice: [said] }} jobs={["pictures-look"]} />);
+    const other = renderToStaticMarkup(<ModelAdviceLine row={iris} jobs={["pictures-look"]} suggest={said} />);
+    const notice = renderToStaticMarkup(<WordsOnlyNotice model="Iris" about="picture" recommended={said} />);
+    for (const html of [own, other, notice]) {
+      expect(html).toContain("Behält das Aussehen einer Figur aus bis zu 4 Bildern");
+      expect(html).not.toContain("Keeps a character");
+    }
+    const newer = pick({ say: { key: "notYetKnown" } });
+    expect(renderToStaticMarkup(<ModelAdviceLine row={{ ...iris, advice: [newer] }} jobs={["pictures-look"]} />)).toContain("look from up to 4 pictures.");
   });
 });

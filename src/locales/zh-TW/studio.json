@@ -1582,6 +1582,43 @@
       "fp8LayerwiseCasting": "FP8 逐層"
     }
   },
+  "settingsReason": {
+    "stepsBelowMaker": "從 {own} 步開始：並排比較時，圖片與開發者建議的 {author} 步一樣好；「高品質」會使用 {author} 步。",
+    "stepsFew": "{name} 為 {own} 步而設計；步數更多時耗時按比例增加，畫面卻很少更好。",
+    "stepsAuthors": "{own} 步是模型開發者使用的步數。",
+    "guidanceOff": "不使用 classifier-free guidance；1.0 表示保持關閉（在真正支援引導的引擎上，更高的值會讓每一步多算一遍）。",
+    "guidanceAuthors": "{value} 是模型開發者使用的引導值。",
+    "fbcacheImage": "First Block Cache 設為 0.12 時會跳過相似步驟之間重複的 transformer 計算：據 diffusers 團隊自己的數據，在 FLUX.1-dev 上約快 1.8 倍，且看不出變化。",
+    "fbcacheVideo": "First Block Cache 使用影片門檻值 0.08，跳過相似步驟之間重複的 transformer 計算；0.08 是較嚴格的設定，能保持動作連貫。",
+    "noCacheWan": "First Block Cache 和其他快取只有在會改變片段的設定下才能為此模型節省時間。保持關閉，這樣相同的種子會得到相同的片段。",
+    "cfgDecayVideo": "在執行過程中將引導逐漸降到 1.5，使後期步驟不再過度飽和；僅適用於流匹配影片模型。",
+    "fp8": "在 RTX 40 系列及更新的顯示卡上以 FP8 儲存 transformer（約省一半記憶體）；較舊的顯示卡會略過。",
+    "cpuSize": "僅 CPU：512 px 的圖片每步的計算量約為 1024 px 的四分之一。",
+    "aysSampler": "NVIDIA 為 SDXL 設計的 Align Your Steps 排程在 10 步時仍能保留細節，而 Karras 和 Euler 會顯得模糊。",
+    "aysSteps": "Align Your Steps 排程共有 10 步。",
+    "irisSize": "1024 px 是 Iris-3B 的原生尺寸；它直接繪製像素，因此 512 px 會出現方塊。",
+    "tunedSize": "1024 px 是此模型調校時採用的尺寸。",
+    "ltx23Size": "768 x 512 適合此模型；它分兩個階段算圖，並放大 2 倍。",
+    "ltx23Frames": "97 幀在 24 fps 下是 4 秒的片段，這是 ltx-2-mlx 的預設長度；片段更長時記憶體幾乎不增加。",
+    "ltx23Fps": "LTX-2.3 以 24 fps 訓練；其他影格率會偏離訓練範圍。",
+    "ltx25Size": "768 x 512，與 LTX-2.3 相同：同樣的兩階段管線。",
+    "ltx25Fps": "LTX-2 系列以 24 fps 訓練。",
+    "ltxGuidance": "LTX-Video 是流匹配模型；引導超過約 3.5 會過度飽和（Lightricks 模型卡：3）。",
+    "mochiSteps": "64 步是 Genmo 參考管線的設定。",
+    "mochiGuidance": "4.5 是 Genmo 參考管線中的引導值。",
+    "h3Steps": "20 步是引擎自己的預設值；模型開發者沒有給出步數。",
+    "irisStepsTimed": "此模型為 4 步而設計；24 步得到的圖片相同。",
+    "irisSizeTimed": "1024 px 在這台電腦上約需 12 秒和 13 GB；768 px 更快但不會更好，所需記憶體相同。",
+    "kleinStepsTimed": "8 步在這台電腦上每張圖片約需 40 秒，約為開發者建議的 16 步的一半時間，看不出差別。",
+    "kleinSizeTimed": "1024 px 在這台電腦上以 8 步產生約需 40 秒和 15 GB。",
+    "ltx23SizeTimed": "768 x 512 在這台電腦上用約 15 GB 記憶體，兩分鐘多一點即可產生 4 秒的片段；1280 x 704 產生 5 秒約需 6 分鐘。",
+    "ltx23FramesTimed": "97 幀在 24 fps 下是 4 秒的片段；更短的片段更快，所需記憶體相同。",
+    "ltx23FpsTimed": "LTX-2.3 以 24 fps 訓練。",
+    "qwenStepsTimed": "40 步在這台電腦上每張圖片約需 4.5 分鐘。28 步約需 3 分鐘，效果接近：可用於草稿。",
+    "qwenSizeTimed": "1024 px 在這台電腦上以 40 步產生約需 4.5 分鐘，最多佔用 50 GB 記憶體。",
+    "turboStepsTimed": "8 步在這台電腦上每張圖片約需 75 秒。6 步稍快，效果接近，但此模型為 8 步而設計。",
+    "turboSizeTimed": "1024 px 在這台電腦上約需 75 秒，最多佔用 50 GB 記憶體。"
+  },
   "inputImage": {
     "chooseFile": "選擇檔案",
     "fromGallery": "從圖庫選擇",
@@ -1637,6 +1674,55 @@
     "removeEndPicture": "移除結束圖片",
     "slow": "沒有顯示卡也能執行，但速度較慢。",
     "tooLarge": "對這台電腦可能過大"
+  },
+  "adviceText": {
+    "qwenImage21": "在公開盲測投票中獲評為最好的開放圖片模型，寫在圖中的文字也最好。",
+    "flux3Klein": "在公開盲測投票中緊隨最好的開放圖片模型之後，而且快得多。",
+    "ideogram46": "擅長圖中文字和版面。排名依據其較早的版本：這些權重還沒有投票。",
+    "flux2Dev": "圖片細節豐富、如照片般逼真；需要非常大的記憶體。",
+    "zImageTurbo": "快速產生如照片般逼真的圖片，在公開盲測投票中比最新的模型差一級。",
+    "qwenImage": "第一代 Qwen-Image：圖中文字不錯，在公開盲測投票中落後於其後繼版本。",
+    "flux2Klein": "小巧快速、採用開放授權的模型；在公開盲測投票中遠落後於最好的模型。",
+    "flux1Dev": "較舊的模型，有許多為它製作的附加風格；在公開盲測投票中落後於較新的模型。",
+    "flux1Schnell": "非常快的草稿，採用開放授權；是此處所列模型中評分最低的。",
+    "lookFlux3Klein": "可依據最多 4 張圖片維持角色的外觀；是此處能做到這一點的圖片編輯模型中評分最高的。",
+    "lookIdeogram46": "也能依據一個角色的最多 4 張圖片來畫。這些權重還沒有公開投票。",
+    "pictureClipH3": "在公開盲測投票中，從圖片產生片段評分最高的開放模型，含聲音。",
+    "pictureClipLtx25": "此處從圖片產生片段評分最高的開放模型；可遵循起始圖片和結束圖片，含聲音。",
+    "pictureClipLtx23": "在公開盲測投票中，從圖片產生片段位居第二；可遵循起始圖片和結束圖片，含聲音。",
+    "wordsClipH3": "在公開盲測投票中，從文字產生片段評分最高的開放模型，含聲音。",
+    "wordsClipLtx25": "在公開盲測投票中，此處從文字產生片段評分最高的開放模型，含聲音。",
+    "wordsClipLtx23": "在公開盲測投票中，從文字產生片段位居第二，含聲音。",
+    "songAceMusic": "其開發者最新的歌曲模型，人聲支援 30 種語言。排名僅依據開發者自己的測試。",
+    "songAceStepXl": "大型 ACE-Step 1.5：其開發者認為它的音質優於標準模型。沒有獨立排名。",
+    "songAceStep": "標準 ACE-Step 1.5，可快速產生含人聲的歌曲。沒有獨立排名。",
+    "songWithoutVocals": "也能製作沒有人聲的音樂。這方面沒有排名：它是能在此執行的最好的歌曲模型。",
+    "stableAudioMedium": "在公開盲測投票中，此處製作無人聲音樂評分最高的模型。",
+    "stableAudioSmall": "在公開盲測投票中，製作無人聲音樂落後於中型模型，但輕得多。",
+    "soundStableAudio3": "Stability 最新的音效模型。僅在其開發者自己的測試中領先於 Stable Audio Open。",
+    "soundStableAudioOpen": "較早的 Stable Audio，用於音效。僅在其開發者自己的測試中落後於 Stable Audio 3。",
+    "speechLarge": "本應用程式自然語音的預設模型：九種預設聲音，可遵循文字描述的風格。沒有涵蓋這些聲音的獨立排名。",
+    "speechSmall": "同樣的九種預設聲音，佔用記憶體較少；會忽略風格說明。沒有涵蓋這些聲音的獨立排名。",
+    "cloneVoxCpm2": "在獨立的複製測試中與原聲最相似，支援 30 種語言。沒有涵蓋它的公開聽感排名。",
+    "cloneQwenLarge": "在獨立的複製測試中讀錯的字最少；相似度比 VoxCPM2 差一級。",
+    "cloneQwenSmall": "較小的 Qwen3-TTS：相似度不錯，佔用記憶體較少。只有其開發者自己的數據可供評價。",
+    "cloneChatterbox": "支援 23 種語言。此版本沒有獨立評價；第一代 Chatterbox 在公開測試中落後。",
+    "textQwenAsr": "本應用程式在 NVIDIA GPU 上的預設模型：支援 30 種語言，並能自行辨識語言。未查閱語音轉文字的排名。",
+    "textParakeet": "對 25 種歐洲語言非常快，在能執行它的電腦上是本應用程式的預設模型。未查閱語音轉文字的排名。",
+    "textWhisper": "可在任何電腦上使用，支援 99 種語言。未查閱語音轉文字的排名。",
+    "leadProven": "它在此獨自主導了一整部測試影片，從簡介到成片。",
+    "leadSmallerBuild": "曾在此獨自主導一整部測試影片的模型的較小版本。試用的不是這個版本。",
+    "leadBestOfRest": "在我們自己的簡短測試中，它是其餘模型裡呼叫工作室工具最好的。未在整部影片上試過。",
+    "leadQuick": "在我們自己的簡短測試中，呼叫工作室工具表現良好，而且很快。未在整部影片上試過。",
+    "leadLooksUp": "在我們自己的簡短測試中，它會呼叫工作室工具，但常常先去查資料。未在整部影片上試過。",
+    "leadSmall": "體積小，會呼叫工作室工具，但在我們自己的簡短測試中正確率不到一半。未在整部影片上試過。",
+    "pictureUpscaler": "此處提供的圖片放大器。未找到獨立比較。",
+    "videoUpscaleDetail": "能重建真實細節，而快速放大器只會銳化；慢得多。依據其作者自己的測試。",
+    "videoUpscaleStrong": "據其作者介紹，是兩個快速放大器中較強的一個。",
+    "videoUpscaleLight": "最輕、最快的放大器；適合乾淨的素材。",
+    "unranked": "未找到此模型的排名。它是在這台電腦上能做到這一點的模型。",
+    "unrankedNewest": "未找到此模型的排名。這台電腦上沒有更新的模型能做到這一點。",
+    "unrankedAble": "未找到此模型的排名。它能在這台電腦上做到這一點。"
   },
   "sizePresets": {
     "aspect": "長寬比",
@@ -2523,6 +2609,16 @@
       "titleDraftOnly": "草稿，以 {size} 製作，比影片尺寸小，方便快速挑選鏡頭。把此鏡頭選入最終輸出即可製作成完整尺寸。",
       "titleNoSize": "草稿，製作得比影片尺寸小，方便快速挑選鏡頭。把此鏡頭選入最終輸出即可製作成完整尺寸。"
     }
+  },
+  "cutNote": {
+    "beats": "附近有節拍時，剪接點落在最近的節拍上；每個鏡頭最長 {cap} 秒，即影片模型能產生的最長片段。",
+    "noBeats": "未找到節拍，因此每個段落平均切分；每個鏡頭最長 {cap} 秒。",
+    "estimates": "歌曲的段落和節拍是估算的：如果某處剪接感覺不對，請編輯它們並重新製作計畫。",
+    "prompts": "前 {n} 個鏡頭保留專案中已有鏡頭的提示詞。",
+    "part": "只剪接歌曲 {seconds} 秒中的前 {total} 秒。"
+  },
+  "castNote": {
+    "styleInWords": "{model} 不接受參考圖片，因此風格只以文字形式提供。"
   },
   "storyProjects": {
     "card": {
@@ -3458,6 +3554,29 @@
     "fix": {
       "shot": "開啟鏡頭 {n}"
     }
+  },
+  "exportPoint": {
+    "no-shots": "專案還沒有鏡頭。",
+    "no-clips": "還沒有鏡頭有片段，因此沒有可匯出的內容。",
+    "failed-pictures": "{n} 張圖片未能產生。",
+    "failed-clips": "{n} 個片段未能產生。",
+    "missing-clips": "{total} 個鏡頭中有 {n} 個沒有片段，會被略過。",
+    "stale-shots": "{n} 個鏡頭在製作之後有變更。",
+    "song-lines": "有 {lines} 句歌詞同時也是台詞。",
+    "song-beds": "歌曲下方有環境音在播放。",
+    "song-length": "影片長 {film}，歌曲 {song}。",
+    "clip-sound-audible": "{n} 個鏡頭的自帶聲音會蓋在歌曲之上播放。",
+    "clip-sound-muted": "{n} 個鏡頭的片段聲音在歌曲下靜音。",
+    "lipsync-waiting": "{n} 個有人聲的鏡頭還沒有嘴型同步片段。",
+    "lipsync-no-singing": "{n} 個鏡頭沒有歌聲，作為一般片段播放。",
+    "lipsync-coverage": "{total} 個鏡頭中有 {synced} 個已做嘴型同步。",
+    "lipsync-gap": {
+      "other-speed": "鏡頭 {number} 以其他速度播放；嘴型同步需要實際速度。它沒有嘴型同步。",
+      "locked": "鏡頭 {number} 已鎖定。它沒有嘴型同步。",
+      "too-short": "鏡頭 {number} 長 {seconds} 秒；嘴型同步的鏡頭至少需要 {min} 秒。它沒有嘴型同步。",
+      "too-long": "鏡頭 {number} 長 {seconds} 秒；嘴型同步的鏡頭最長 {max} 秒。它沒有嘴型同步。"
+    },
+    "format": "{width} × {height} · {fps} fps"
   },
   "editor": {
     "clip": {

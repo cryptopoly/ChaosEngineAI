@@ -718,6 +718,25 @@
     "riskyTitle": "여유 메모리가 부족합니다",
     "dismiss": "닫기"
   },
+  "busyText": {
+    "slower": "컴퓨터가 사용 중입니다. {job}이(가) 실행 중이며 RAM {total} GB 중 약 {used} GB를 씁니다. 채팅은 이 작업과 GPU를 나눠 쓰므로 끝날 때까지 토큰이 더 느리게 나옵니다.",
+    "riskyJob": "{peak}: {job}이(가) 실행 중입니다. 계속하기 전에 끝나기를 기다리거나 취소하거나, 쓰지 않는 모델을 언로드하세요.",
+    "risky": "{peak}. 계속하기 전에 쓰지 않는 모델을 언로드하거나 다른 앱을 닫으세요.",
+    "peak": "추정 최대치 RAM {total} GB 중 {gb} GB",
+    "peakWithModel": "추정 최대치 RAM {total} GB 중 {gb} GB(이 모델 {model} GB, 다른 앱과 로드된 채로 남는 모델 {rest} GB)",
+    "jobNamed": "{job} “{label}”",
+    "jobFrom": "{job}({source})",
+    "image": "이미지 작업",
+    "video": "비디오 작업",
+    "music": "음악 작업",
+    "voice": "음성 작업",
+    "ui": "스튜디오",
+    "agent": "에이전트",
+    "storyboard": "스토리보드"
+  },
+  "thermalText": {
+    "critical": "시스템이 발열로 성능을 낮추고 있습니다. 컴퓨터가 식을 때까지 디코드 속도가 떨어집니다. 잠시 멈췄다가 식은 뒤에 다시 시도해 보세요."
+  },
   "studioChat": {
     "plan": {
       "title": "승인할 계획",

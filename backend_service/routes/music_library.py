@@ -168,7 +168,12 @@ def start_weight_copy(request: Request) -> dict[str, Any]:
 
     def finished(status: dict[str, Any]) -> None:
         gb = status["totalBytes"] / 1024 ** 3
-        state.add_activity("Music model files copied", f"{status['fileCount']} file(s), {gb:.1f} GB")
+        state.add_activity(
+            "Music model files copied",
+            f"{status['fileCount']} file(s), {gb:.1f} GB",
+            detail_key="activityText.filesCopied",
+            payload={"n": status["fileCount"], "gb": round(gb, 1)},
+        )
 
     try:
         return music_weight_copy.start(finished)

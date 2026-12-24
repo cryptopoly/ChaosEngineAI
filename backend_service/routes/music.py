@@ -284,7 +284,9 @@ def unload_music(request: Request) -> dict[str, Any]:
     except MusicBusy as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     if result["stopped"]:
-        request.app.state.chaosengine.add_activity("Music model unloaded", "Music worker stopped")
+        request.app.state.chaosengine.add_activity(
+            "Music model unloaded", "Music worker stopped", detail_key="activityText.musicWorkerStopped"
+        )
     return {**result, "runtime": capabilities()}
 
 

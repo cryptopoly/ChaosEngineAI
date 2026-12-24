@@ -223,7 +223,7 @@ describe("the Check card", () => {
       <ExportCheck project={project} lines={checkList(g.readiness, [], [])} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />,
     );
     expect(html).toContain("Fix the lines marked Stops the export first.");
-    expect(html).toContain("no-shots sentence");
+    expect(html).toContain("The project has no shots yet.");
   });
 });
 

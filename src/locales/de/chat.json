@@ -718,6 +718,25 @@
     "riskyTitle": "Nicht genug freier Speicher",
     "dismiss": "Schließen"
   },
+  "busyText": {
+    "slower": "Der Rechner ist ausgelastet: {job} läuft und belegt etwa {used} GB von {total} GB RAM. Der Chat teilt sich die GPU mit dem Auftrag, daher kommen die Tokens langsamer, bis er fertig ist.",
+    "riskyJob": "{peak}: {job} läuft. Warte, bis er fertig ist, oder brich ihn ab, oder entlade ein Modell, das du nicht brauchst, bevor du weitermachst.",
+    "risky": "{peak}. Entlade ein Modell, das du nicht brauchst, oder schließe andere Apps, bevor du weitermachst.",
+    "peak": "Geschätzte Spitze {gb} GB von {total} GB RAM",
+    "peakWithModel": "Geschätzte Spitze {gb} GB von {total} GB RAM ({model} GB für dieses Modell plus {rest} GB, die andere Apps und geladen bleibende Modelle belegen)",
+    "jobNamed": "{job} „{label}“",
+    "jobFrom": "{job} ({source})",
+    "image": "Bildauftrag",
+    "video": "Videoauftrag",
+    "music": "Musikauftrag",
+    "voice": "Sprachauftrag",
+    "ui": "Studio",
+    "agent": "Agent",
+    "storyboard": "Storyboard"
+  },
+  "thermalText": {
+    "critical": "Das System drosselt wegen Hitze. Die Decode-Geschwindigkeit sinkt, bis der Rechner abgekühlt ist. Am besten kurz pausieren und nach dem Abkühlen erneut versuchen."
+  },
   "studioChat": {
     "plan": {
       "title": "Plan zur Genehmigung",

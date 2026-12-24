@@ -233,6 +233,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **First start**: Start here offers a chat model on every computer where one fits, and Chat names the same one with a small one beside it for a quick try. Get opens Chat Models at that model's row and shows the percent, or why it failed with Try again. A double click counts once.
 - Settings > About links to the guide, the release notes and the place to report a problem; the guide says how to remove the app and its files. Five chat models lost "24 GB card" in their names; the old names still work.
 - The steps of a film speak the language of the app, no longer English on every page (the sentences the app's own guide writes).
+- How a model fits, what the model advice, the recommended settings, the export check and a busy computer say, the line of a running job and the activity on the Dashboard follow the language of the app. The API keeps its English sentences and adds a key beside them.
 
 ### Removed
 

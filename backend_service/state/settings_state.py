@@ -373,6 +373,8 @@ def update_settings(
                     f"{len(library)} models discovered across "
                     f"{len(state.settings['modelDirectories'])} configured directories."
                 ),
+                detail_key="activityText.settingsFound",
+                payload={"n": len(library), "folders": len(state.settings["modelDirectories"])},
             )
         payload = state._settings_payload(library)
         response: dict[str, Any] = {"settings": payload}

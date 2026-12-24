@@ -43,6 +43,7 @@ import re
 from typing import Any, Callable
 
 from backend_service.helpers.hardware_class import HardwareClass, host_hardware_class
+from backend_service.helpers.said import beside, said
 
 logger = logging.getLogger(__name__)
 
@@ -126,6 +127,56 @@ _BYTES_PER_WEIGHT: tuple[tuple[tuple[str, ...], float], ...] = (
 
 _ACTIVE_PARAMS_RE = re.compile(r"[-_ .]a(\d+(?:\.\d+)?)b(?![a-z0-9])")
 _RELEASE_RE = re.compile(r"(\d{4})(?:-(\d{1,2}))?")
+
+# Every sentence of a verdict, for every kind of model (``helpers.said``; the page's are in library.json, ``fitText``).
+SENTENCES = {
+    "needsApple": "Needs Apple Silicon (MLX); this machine cannot run it.",
+    "needsNvidiaMac": "Needs an NVIDIA GPU (CUDA); this Mac has none.",
+    "needsNvidia": "Needs an NVIDIA GPU (CUDA); no NVIDIA GPU was found here.",
+    "gated": "{repo} is gated on Hugging Face. Accept its licence on the model page, then add a Hugging Face token "
+             "with read access in Settings. The weights are not on this computer yet.",
+    "memoryNotRead": "This machine's usable memory could not be read.",
+    "noSize": "No size information for this model.",
+    "chatCard": "On the GPU: weights {weights:.1f} GB + {cache:.1f} GB cache at {window} context + {work:.1f} GB working memory; "
+                "{ram:.1f} GB of embeddings stay in system RAM",
+    "chatCatalog": "Model {model:.1f} GB (catalog estimate) + {cache:.1f} GB cache at {window} context",
+    "chatVllm": "vLLM reserves {pool:.1f} GB when it starts: weights {weights:.1f} GB x 1.3 plus {rest:.1f} GB for its cache pool",
+    "chatWeights": "Weights {weights:.1f} GB + {runtime:.1f} GB runtime + {cache:.1f} GB cache at {window} context",
+    "chatMeasured": "{gb:.1f} GB of GPU memory at {window} context",
+    "chatExperts": "Fits with expert offload: the experts of {moved} of {layers} layers stay in system RAM ({ram:.1f} GB) and "
+                   "{gpu:.1f} GB goes on the GPU, with the cache at {window} context. "
+                   "Replies are slower than with the whole model on the GPU",
+    "chatSomeExperts": "Fits with expert offload: part of the experts stay in system RAM ({ram:.1f} GB) and "
+                       "{gpu:.1f} GB goes on the GPU, with the cache at {window} context. "
+                       "Replies are slower than with the whole model on the GPU",
+    "peakEstimated": "Peak memory about {gb:.1f} GB (catalog estimate)",
+    "peakMeasured": "Peak memory {gb:.1f} GB (measured)",
+    "peakKeptLoaded": "Peak memory {gb:.1f} GB (measured, with the model kept loaded between pictures)",
+    "fromDownload": "Estimated from the {size:.1f} GB download (x{factor:g} for the pipeline)",
+    "inParts": "About {gb:.1f} GB on the GPU with model offload: the whole pipeline waits in system RAM "
+               "and its parts take turns on the card (estimate)",
+    "onItsWay": "Needs about {gb:.1f} GB of system memory on its way to the graphics card",
+    "withoutCard": "{reason}. Works without a graphics card, but slowly",
+    "cardOnly": "{reason} (GPU memory only; offloading to system RAM would run far slower)",
+    "musicNotOnApple": "This model does not run on Apple Silicon.",
+    "musicNotOnNvidia": "This model does not run on an NVIDIA GPU.",
+    "musicNeedsEither": "Needs Apple Silicon (MLX) or an NVIDIA GPU.",
+    "musicNoMemory": "No memory figure for this model.",
+    "musicNoVram": "No VRAM figure for this model on an NVIDIA GPU yet.",
+    "musicMeasured": "Peak memory {gb:.1f} GB while generating",
+    "musicMeasuredIdle": "Peak memory {gb:.1f} GB while generating ({idle:.1f} GB idle)",
+    "musicEstimated": "Peak memory about {gb:.1f} GB while generating (catalog estimate)",
+    "musicEstimatedIdle": "Peak memory about {gb:.1f} GB while generating ({idle:.1f} GB idle) (catalog estimate)",
+    "musicVramMeasured": "Peak VRAM {gb:.1f} GB while generating",
+    "musicVramCard": "Peak VRAM about {gb:.0f} GB on an NVIDIA GPU (model card; not measured here)",
+    "musicVramSmaller": "Peak VRAM about {gb:.0f} GB on an NVIDIA GPU ({source}; not measured here)",
+    "musicBiggerMac": "Needs a Mac with {gb:.0f} GB or more. {reason}",
+    "musicUnloadsAll": "{reason}. Everything else is unloaded first",
+    "voiceNotHere": "This model does not run on this machine.",
+    "voiceNotMeasured": "Not measured yet.",
+    "voicePeak": "Peak memory {gb:.1f} GB while speaking",
+    "voiceProcessPeak": "Peak memory about {gb:.1f} GB while speaking (process memory, not GPU memory)",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -212,10 +263,9 @@ def platform_gate(variant: dict[str, Any], kind: str) -> str:
 def _platform_gap_reason(gate: str, hardware: HardwareClass) -> str | None:
     """Why a variant of this gate cannot run on ``hardware``, or None when it can."""
     if gate == "apple-silicon" and hardware.kind != "apple":
-        return "Needs Apple Silicon (MLX); this machine cannot run it."
+        return said(SENTENCES, "needsApple")
     if gate == "cuda" and hardware.kind != "cuda":
-        where = "this Mac has none" if hardware.kind == "apple" else "no NVIDIA GPU was found here"
-        return f"Needs an NVIDIA GPU (CUDA); {where}."
+        return said(SENTENCES, "needsNvidiaMac" if hardware.kind == "apple" else "needsNvidia")
     return None
 
 
@@ -289,12 +339,10 @@ def _chat_fit_numbers(
         from backend_service.helpers.chat_memory import llama_gpu_need
 
         parts = llama_gpu_need(layout, cache * 1024 ** 3)
-        return parts["needGb"], (
-            f"On the GPU: weights {parts['weightsGpuGb']:.1f} GB + {cache:.1f} GB cache at {label} context + "
-            f"{parts['computeGb']:.1f} GB working memory; {parts['hostGb']:.1f} GB of embeddings stay in system RAM"
-        )
+        return parts["needGb"], said(SENTENCES, "chatCard", weights=parts["weightsGpuGb"], cache=cache, window=label,
+                                     work=parts["computeGb"], ram=parts["hostGb"])
     if explicit is not None:
-        return explicit + cache, f"Model {explicit:.1f} GB (catalog estimate) + {cache:.1f} GB cache at {label} context"
+        return explicit + cache, said(SENTENCES, "chatCatalog", model=explicit, cache=cache, window=label)
     runtime = weights * CHAT_RUNTIME_SHARE
     if str(variant.get("backend") or "") == "vllm":
         # vLLM takes its whole memory pool when it starts, sized from the weights, not what the reply uses (B1414).
@@ -302,13 +350,10 @@ def _chat_fit_numbers(
 
         pool = reserved_bytes(int(weights * 1024 ** 3), int(cache * 1024 ** 3)) / 1024 ** 3
         if pool > weights + runtime + cache:
-            return pool, (
-                f"vLLM reserves {pool:.1f} GB when it starts: weights {weights:.1f} GB x 1.3 plus "
-                f"{pool - weights * 1.3:.1f} GB for its cache pool"
-            )
+            return pool, said(SENTENCES, "chatVllm", pool=pool, weights=weights, rest=pool - weights * 1.3)
     return (
         weights + runtime + cache,
-        f"Weights {weights:.1f} GB + {runtime:.1f} GB runtime + {cache:.1f} GB cache at {label} context",
+        said(SENTENCES, "chatWeights", weights=weights, runtime=runtime, cache=cache, window=label),
     )
 
 
@@ -360,16 +405,9 @@ def _expert_offload_fit(
         )
     if offload is None or hardware.total_gb <= 0 or offload["ramGb"] > hardware.total_gb * RAM_SHARE:
         return None
-    layers_text = (
-        f"the experts of {offload['cpuMoeLayers']} of {offload['blocks']} layers"
-        if offload.get("cpuMoeLayers") and offload.get("blocks")
-        else "part of the experts"
-    )
-    reason = (
-        f"Fits with expert offload: {layers_text} stay in system RAM ({offload['ramGb']:.1f} GB) and "
-        f"{offload['gpuGb']:.1f} GB goes on the GPU, with the cache at {_context_label(ctx)} context. "
-        "Replies are slower than with the whole model on the GPU"
-    )
+    known = offload.get("cpuMoeLayers") and offload.get("blocks")
+    reason = said(SENTENCES, "chatExperts" if known else "chatSomeExperts", moved=offload.get("cpuMoeLayers"),
+                  layers=offload.get("blocks"), ram=offload["ramGb"], gpu=offload["gpuGb"], window=_context_label(ctx))
     rounded = {key: (round(value, 1) if isinstance(value, float) else value) for key, value in offload.items()}
     return offload["gpuGb"], reason, rounded
 
@@ -475,7 +513,7 @@ def _card_footprint(variant: dict[str, Any], hardware: HardwareClass) -> tuple[f
     if hardware.unified:
         # One memory for the card and the system: the whole model, and never less than its load takes.
         value = max(whole or own or (size or 0.0) * MEDIA_SIZE_FACTOR, _load_gb(variant, None) or 0.0)
-        return (value, f"Peak memory about {value:.1f} GB (catalog estimate)", "estimated") if value else None
+        return (value, said(SENTENCES, "peakEstimated", gb=value), "estimated") if value else None
     in_parts = _in_parts(variant, hardware.usable_gb)
     four_bit = _positive(variant.get("nf4EncoderFootprintGb"))
     if four_bit is not None:
@@ -493,17 +531,14 @@ def _card_footprint(variant: dict[str, Any], hardware: HardwareClass) -> tuple[f
         value, measured = whole, measured and sdcpp
     elif size is not None:
         value = size * MEDIA_SIZE_FACTOR
-        return value, f"Estimated from the {size:.1f} GB download (x{MEDIA_SIZE_FACTOR:g} for the pipeline)", "estimated"
+        return value, said(SENTENCES, "fromDownload", size=size, factor=MEDIA_SIZE_FACTOR), "estimated"
     else:
         return None
     if measured:
-        return value, f"Peak memory {value:.1f} GB (measured)", "measured"
+        return value, said(SENTENCES, "peakMeasured", gb=value), "measured"
     if in_parts:
-        return value, (
-            f"About {value:.1f} GB on the GPU with model offload: the whole pipeline waits in system RAM "
-            "and its parts take turns on the card (estimate)"
-        ), "estimated"
-    return value, f"Peak memory about {value:.1f} GB (catalog estimate)", "estimated"
+        return value, said(SENTENCES, "inParts", gb=value), "estimated"
+    return value, said(SENTENCES, "peakEstimated", gb=value), "estimated"
 
 
 def _media_footprint(variant: dict[str, Any], hardware: HardwareClass) -> tuple[float, str, str] | None:
@@ -516,7 +551,7 @@ def _media_footprint(variant: dict[str, Any], hardware: HardwareClass) -> tuple[
 
         warm = warm_footprint_gb(variant)
         if warm:
-            return warm, f"Peak memory {warm:.1f} GB (measured, with the model kept loaded between pictures)", "measured"
+            return warm, said(SENTENCES, "peakKeptLoaded", gb=warm), "measured"
     for key in _MEDIA_FOOTPRINT_KEYS.get(hardware.kind, _MEDIA_FOOTPRINT_KEYS["cpu"]):
         value = _positive(variant.get(key))
         if value is None:
@@ -526,15 +561,15 @@ def _media_footprint(variant: dict[str, Any], hardware: HardwareClass) -> tuple[
             or (variant.get("footprintBasis") == "measured" and variant.get("footprintMeasuredOn") != "cuda")
         )
         if measured:
-            return value, f"Peak memory {value:.1f} GB (measured)", "measured"
-        return value, f"Peak memory about {value:.1f} GB (catalog estimate)", "estimated"
+            return value, said(SENTENCES, "peakMeasured", gb=value), "measured"
+        return value, said(SENTENCES, "peakEstimated", gb=value), "estimated"
     size = _positive(variant.get("sizeGb"))
     if size is None:
         return None
     factor = CPU_MEDIA_SIZE_FACTOR if hardware.kind == "cpu" and variant.get("engine") != "sdcpp" else MEDIA_SIZE_FACTOR
     return (
         size * factor,
-        f"Estimated from the {size:.1f} GB download (x{factor:g} for the pipeline)",
+        said(SENTENCES, "fromDownload", size=size, factor=factor),
         "estimated",
     )
 
@@ -576,6 +611,7 @@ def _unknown(hardware: HardwareClass, reason: str) -> dict[str, Any]:
         "usableGb": round(hardware.usable_gb, 1),
         "headroomPct": None,
         "reason": reason,
+        **beside(reason),
         "basis": "estimated",
     }
 
@@ -604,7 +640,7 @@ def variant_fit(
     if gap:
         return _unknown(hardware, gap)
     if variant.get("accessBlockedReason"):  # a gated row nobody can download yet is never recommended
-        blocked = _unknown(hardware, str(variant["accessBlockedReason"]))
+        blocked = _unknown(hardware, variant["accessBlockedReason"])
         # What the machine itself says, for the model advice: its pick must not move with a saved token or with
         # whether Hugging Face answered in time (the advice names the terms to accept instead).
         machine = variant_fit(
@@ -617,7 +653,7 @@ def variant_fit(
         return blocked
     usable = hardware.usable_gb
     if usable <= 0:
-        return _unknown(hardware, "This machine's usable memory could not be read.")
+        return _unknown(hardware, said(SENTENCES, "memoryNotRead"))
 
     if kind == "chat":
         numbers = _chat_fit_numbers(
@@ -625,7 +661,7 @@ def variant_fit(
             layout=layout if hardware.kind == "cuda" and not hardware.unified else None,
         )
         if numbers is None:
-            return _unknown(hardware, "No size information for this model.")
+            return _unknown(hardware, said(SENTENCES, "noSize"))
         need, reason = numbers
         basis = "estimated"
         measured = _positive(variant.get("measuredGpuGb"))
@@ -637,11 +673,11 @@ def variant_fit(
             # file is downloaded (no layout to read) the generic weights + 10 % + cache estimate called two
             # rows named "24 GB card" "won't fit" on a 24 GB card they were measured on (FU-451).
             need, basis = measured, "measured"
-            reason = f"{measured:.1f} GB of GPU memory at {_context_label(context_tokens)} context"
+            reason = said(SENTENCES, "chatMeasured", gb=measured, window=_context_label(context_tokens))
     else:
         footprint = _media_footprint(variant, hardware)
         if footprint is None:
-            return _unknown(hardware, "No size information for this model.")
+            return _unknown(hardware, said(SENTENCES, "noSize"))
         need, reason, basis = footprint
 
     status = classify_share(need, usable)
@@ -657,14 +693,14 @@ def variant_fit(
             status = "tight"
         usable, slow = most, status == "tight"
         if status != "wont-fit":
-            reason += ". Works without a graphics card, but slowly"
+            reason = said(SENTENCES, "withoutCard", reason=reason)
     loading: float | None = None
     if kind != "chat" and hardware.kind == "cuda" and not hardware.unified and hardware.total_gb > 0:
         load, room = _load_gb(variant, hardware.usable_gb), hardware.total_gb - _kept_free_gb(hardware)
         if load is not None and (load > hardware.total_gb or (load > room + _SHARE_EPSILON and status != "wont-fit")):
             # The card would do, the system memory does not: the check before the run counts that one.
             loading, usable, status, basis = load, room, "wont-fit", "estimated"
-            need, reason = load, f"Needs about {load:.1f} GB of system memory on its way to the graphics card"
+            need, reason = load, said(SENTENCES, "onItsWay", gb=load)
     offload: dict[str, Any] | None = None
     if kind == "chat" and status == "wont-fit" and hardware.kind == "cuda" and not hardware.unified:
         # A mixture of experts runs with some experts in system RAM (FU-550): "tight", never recommended over a
@@ -675,13 +711,14 @@ def variant_fit(
             status = "tight"
     in_parts = kind != "chat" and hardware.kind == "cuda" and not hardware.unified and _in_parts(variant, hardware.usable_gb)
     if status != "fits" and hardware.kind == "cuda" and offload is None and loading is None and not in_parts:
-        reason += " (GPU memory only; offloading to system RAM would run far slower)"
+        reason = said(SENTENCES, "cardOnly", reason=reason)
     result = {
         "status": status,
         "needGb": round(need, 1),
         "usableGb": round(usable, 1),
         "headroomPct": round((usable - need) / usable * 100),
         "reason": reason,
+        **beside(reason),
         "basis": basis,
     }
     if offload is not None:

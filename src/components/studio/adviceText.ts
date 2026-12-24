@@ -5,6 +5,7 @@
  */
 import type { AdviceJob, EngineMissing, ModelAdvicePick, PictureInput } from "../../types";
 import { onlyJustFits } from "../../utils/openingModel";
+import { saidText } from "../../utils/saidText";
 import { engineComesWithText, engineMissingText } from "./engineText";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
@@ -37,6 +38,11 @@ export function pictureInputText(t: TFn, input: PictureInput | undefined | null)
 export function adviceOf(row: Advised | null | undefined, jobs: readonly AdviceJob[]): ModelAdvicePick | null {
   const found = (row?.advice ?? []).filter((pick) => jobs.includes(pick.job));
   return found.find((pick) => pick.pick === "best") ?? found[0] ?? null;
+}
+
+/** Why the catalogue recommends it, in the app's language. */
+export function adviceReason(pick: ModelAdvicePick): string {
+  return saidText("studio:adviceText.", pick.say, pick.reason);
 }
 
 /** The catalogue's pick for a job on this computer, installed or not; null when no ranked model runs here. */

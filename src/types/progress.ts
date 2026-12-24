@@ -1,3 +1,5 @@
+import type { Say } from "../utils/saidText";
+
 export interface GenerationProgressSnapshot {
   kind: "image" | "video" | "music" | "benchmark" | "conversion";
   active: boolean;
@@ -6,6 +8,8 @@ export interface GenerationProgressSnapshot {
     // Benchmarks and conversion (text-model jobs).
     | "preparing" | "dataset" | "evaluating" | "generating" | "downloading" | "quantizing" | "measuring";
   message: string;
+  /** The same line as a key and its values, null for one the backend does not know (`runMessage`). */
+  say?: Say | null;
   step: number;
   totalSteps: number;
   startedAt: number;

@@ -120,6 +120,12 @@ field. On the `/v1/` routes an unknown model gives the OpenAI form; other errors
 4xx means the request was wrong or cannot be done now, 5xx that the backend
 failed.
 
+## Sentences
+
+Sentences in the answers are English. Some carry `say` beside them (`reasonSay`
+and `noteSay` for a `reason` and a `note`): a key and the figures of the sentence,
+so that the app can show it in its own language. A program can ignore it.
+
 ## Changes between versions
 
 `/api/` routes are made for the app and can change with any version. `/v1/`

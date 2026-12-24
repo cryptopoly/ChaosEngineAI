@@ -35,6 +35,8 @@ import time
 from threading import Event, RLock
 from typing import Any
 
+from backend_service.helpers.run_messages import run_say
+
 
 # Phase IDs the frontend expects. Keep these in sync with the modal's phase
 # list — adding a new phase here without updating the modal will just show up
@@ -278,6 +280,7 @@ class ProgressTracker:
                 "active": self._active,
                 "phase": self._phase,
                 "message": self._message,
+                "say": run_say(self._message),  # the same line for the page, in its language
                 "step": self._step,
                 "totalSteps": self._total_steps,
                 "startedAt": self._started_at if self._active else 0.0,

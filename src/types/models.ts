@@ -1,3 +1,4 @@
+import type { Say } from "../utils/saidText";
 import type { ModelAdvicePick } from "./advice";
 export type ModelLaunchMode = "direct" | "convert";
 
@@ -14,7 +15,9 @@ export interface ModelFit {
   needGb: number | null;
   usableGb: number;
   headroomPct: number | null;
+  /** English; `readFit` words it by `say` in the app's language. */
   reason: string;
+  say?: Say | null;
   basis: "measured" | "estimated";
   /** It needs more than all the memory of this computer: the check before a run refuses it, whatever the person says. */
   overTotal?: boolean;

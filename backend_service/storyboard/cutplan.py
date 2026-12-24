@@ -16,12 +16,23 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from backend_service.helpers.said import said, say_of
 from backend_service.storyboard.models import MAX_SHOTS, Project
 
 DEFAULT_CLIP_SECONDS = 4.0
 DEFAULT_MIN_SECONDS = 2.0
 MAX_CLIP_FRAMES = 257  # the frame cap generators.make_clip asks a video model for
 SNAP_FRACTION = 0.35  # a beat this far (as a share of the even piece) from the even split is still taken
+
+# The sentences of the plan's note (``said``); the page words them from ``cutNote``.
+SENTENCES = {
+    "beats": "Cuts fall on the nearest beat where one is close; every shot is at most {cap:g} s, the longest clip the "
+             "video model makes.",
+    "noBeats": "No beats were found, so each section is split evenly; every shot is at most {cap:g} s.",
+    "estimates": "The song's sections and beats are estimates: edit them and make the plan again if a cut feels off.",
+    "prompts": "The first {n} shots keep the prompts of the shots already in the project.",
+    "part": "Only the song's first {total:g} s of {seconds:g} s are cut.",
+}
 
 
 class CutPlanError(ValueError):
@@ -125,13 +136,10 @@ def plan_cuts(project: Project, clip_seconds: float, min_seconds: float = DEFAUL
     if len(shots) > MAX_SHOTS:
         raise CutPlanError(f"The song needs {len(shots)} shots at up to {cap:g} s each; a project holds {MAX_SHOTS}. "
                            "Use a video model with longer clips or a shorter song.")
-    note = (f"Cuts fall on the nearest beat where one is close; every shot is at most {cap:g} s, the longest clip the "
-            "video model makes." if song.beats else
-            f"No beats were found, so each section is split evenly; every shot is at most {cap:g} s.")
-    note += " The song's sections and beats are estimates: edit them and make the plan again if a cut feels off."
+    notes = [said(SENTENCES, "beats" if song.beats else "noBeats", cap=cap), said(SENTENCES, "estimates")]
     if keep_prompts and old:
-        note += f" The first {min(len(old), len(shots))} shots keep the prompts of the shots already in the project."
+        notes.append(said(SENTENCES, "prompts", n=min(len(old), len(shots))))
     if total < song.seconds - 0.01:
-        note += f" Only the song's first {total:g} s of {song.seconds:g} s are cut."
-    return {"shots": shots, "mode": "replace", "totalSeconds": round(total, 3), "sections": summary, "note": note,
-            "rough": song.rough}
+        notes.append(said(SENTENCES, "part", total=total, seconds=song.seconds))
+    return {"shots": shots, "mode": "replace", "totalSeconds": round(total, 3), "sections": summary,
+            "note": " ".join(notes), "noteSay": [say_of(note) for note in notes], "rough": song.rough}

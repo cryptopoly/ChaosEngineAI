@@ -8,6 +8,7 @@
 import { useTranslation } from "react-i18next";
 import { MfluxEngineBanner } from "../../components/MfluxEngineBanner";
 import { FitBadge } from "../../components/models/FitBadge";
+import { readFit } from "../../components/models/fit";
 import type { UseMfluxInstallReturn } from "../../hooks/useMfluxInstall";
 import type { VideoUpscaleAddonModel, VideoUpscaleModel, VideoUpscaleQualityModel, VideoUpscaleQualityStatus } from "../../api/videoUpscale";
 import { UpscaleQualityDetails, qualityNotOffered } from "./UpscaleQualityTier";
@@ -61,6 +62,7 @@ export function UpscaleTiles({
           const option = qualityOption(model);
           const checked = !qualityChosen && modelId === model.id;
           const text = upscalerText(model, t);
+          const fit = readFit(model.fit);
           return (
             <button
               key={model.id}
@@ -69,13 +71,13 @@ export function UpscaleTiles({
               aria-checked={checked}
               className={`pill-button${checked ? " active" : ""}`}
               disabled={!option.installed}
-              title={model.fit?.reason || undefined}
+              title={fit?.reason || undefined}
               onClick={() => onFast(model.id)}
             >
               <strong>{text.label}</strong>
               <span>{model.name}</span>
               {text.speed ? <span>{text.speed}</span> : null}
-              <FitBadge fit={model.fit} />
+              <FitBadge fit={fit} />
               {!option.installed ? <span>{t("videoUpscale.quality.notInstalled", { defaultValue: "Not downloaded yet" })}</span> : null}
             </button>
           );

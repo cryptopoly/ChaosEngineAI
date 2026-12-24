@@ -25,6 +25,7 @@ from typing import Any, Callable, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend_service.helpers.said import said, say_of
 from backend_service.storyboard import batch_turn, candidate_make, media
 from backend_service.storyboard.models import MAX_CANDIDATES, Candidate, Id, Line, Project, Prompt, RunAnyway, new_id
 
@@ -33,6 +34,9 @@ DEFAULT_COUNT = 4
 
 
 KEEP_JOBS = 50  # finished jobs kept for the status route
+
+# The note of a job (``said``); the page words it from ``castNote``.
+SENTENCES = {"styleInWords": "{model} takes no reference pictures, so the style went in as words only."}
 
 
 class CandidateRequest(BaseModel):
@@ -68,6 +72,7 @@ class CandidateJob(BaseModel):
     # WP2 additions: the model's name, a note when the style went in as words only, the size, the price, the start.
     modelName: str | None = None
     note: str | None = None
+    noteSay: dict[str, Any] | None = None  # the note as a key and its values (``castNote`` texts)
     width: int | None = None
     height: int | None = None
     estimate: dict[str, Any] | None = None  # {seconds, perPicture, basis: "measured" | "estimated"}
@@ -190,18 +195,17 @@ def plan(request: Any, project: Project, folder: Path, job: CandidateJob) -> tup
     if job.kind != "style":
         refs = candidate_make.style_reference(project, folder, min(1, look_picture_limit(variant)))
         if not refs and style_pictures(project):
-            note = (f"{variant.get('name') or 'This picture model'} takes no reference pictures, so the style went in "
-                    "as words only.")
+            note = said(SENTENCES, "styleInWords", model=variant.get("name") or "This picture model")
     prompt = candidate_make.prompt_for(project, ref, job.kind, job.prompt, bool(refs))
     job = job.model_copy(update={"model": str(variant["id"]), "modelName": variant.get("name"), "references": refs,
-                                 "note": note, "width": width, "height": height,
+                                 "note": note, "noteSay": say_of(note), "width": width, "height": height,
                                  "estimate": estimate(project, variant, job.count, width, height, refs=len(refs))})
     return job, variant, prompt
 
 
 def price(request: Any, project: Project, ref_id: str, count: int, model: str | None = None) -> dict[str, Any]:
     """What a job of ``count`` pictures of ``ref_id`` would use and take, before any words are written: ``{model,
-    modelName, width, height, references, note, estimate, missing, waiting}``; ``missing`` names a picture model to
+    modelName, width, height, references, note, noteSay, estimate, missing, waiting}``; ``missing`` names a picture model to
     install when none can run, or says why the one on the disk is not used (``waiting``: ``waiting_model``).
     ``ValueError`` for an unknown reference."""
     from backend_service.mcp_bridge.models import waiting_model, waiting_sentence
@@ -219,9 +223,9 @@ def price(request: Any, project: Project, ref_id: str, count: int, model: str | 
         waiting = waiting_model(request.app.state.chaosengine, "image", candidate_make.model_id(request, project, model))
         reason = waiting_sentence(waiting) if waiting else NO_MODEL_SENTENCE
         return {"count": job.count, "model": None, "modelName": None, "width": None, "height": None, "references": [],
-                "note": None, "estimate": None, "missing": [reason], "waiting": waiting}
+                "note": None, "noteSay": None, "estimate": None, "missing": [reason], "waiting": waiting}
     return {**job.model_dump(mode="json", include={"model", "modelName", "width", "height", "references", "note",
-                                                   "estimate", "count"}), "missing": []}
+                                                   "noteSay", "estimate", "count"}), "missing": []}
 
 
 def start(request: Any, job: CandidateJob, maker: candidate_make.Maker | None = None) -> CandidateJob:

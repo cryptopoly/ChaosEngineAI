@@ -718,6 +718,25 @@
     "riskyTitle": "Not enough free memory",
     "dismiss": "Dismiss"
   },
+  "busyText": {
+    "slower": "The machine is busy: {job} is running and uses about {used} GB of {total} GB RAM. Chat shares the GPU with the job, so expect slower tokens until it finishes.",
+    "riskyJob": "{peak}: a {job} is running. Wait for it to finish or cancel it, or unload a model you are not using, before continuing.",
+    "risky": "{peak}. Unload a model you are not using or close other apps before continuing.",
+    "peak": "Estimated peak {gb} GB of {total} GB RAM",
+    "peakWithModel": "Estimated peak {gb} GB of {total} GB RAM ({model} GB for this model plus {rest} GB in use by other apps and models that stay loaded)",
+    "jobNamed": "{job} \"{label}\"",
+    "jobFrom": "{job} ({source})",
+    "image": "image job",
+    "video": "video job",
+    "music": "music job",
+    "voice": "voice job",
+    "ui": "Studio",
+    "agent": "agent",
+    "storyboard": "Storyboard"
+  },
+  "thermalText": {
+    "critical": "System is thermally throttling. Decode speed will drop until the machine cools. Consider pausing and retrying after a cooldown."
+  },
   "studioChat": {
     "plan": {
       "title": "Plan to approve",

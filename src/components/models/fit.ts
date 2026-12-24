@@ -11,6 +11,7 @@
  * than rendered.
  */
 import { formatGb } from "../../utils/format";
+import { saidText } from "../../utils/saidText";
 
 export type FitStatus = "fits" | "tight" | "wont-fit" | "unknown";
 
@@ -29,7 +30,7 @@ export interface Fit {
   /** Share of usable memory left after the model, negative when it needs
    * more than the machine has. ``null`` when ``status`` is ``unknown``. */
   headroomPct: number | null;
-  /** One line that explains the number ("Weights 15.9 GB + 2.5 GB cache"). */
+  /** One line that explains the number ("Weights 15.9 GB + 2.5 GB cache"), in the app's language. */
   reason: string;
   /** ``measured`` when the number comes from a real run on this kind of computer (the catalogue's figures). */
   basis: FitBasis;
@@ -69,7 +70,7 @@ export function readFit(value: unknown): Fit | null {
     needGb: finiteOrNull(raw.needGb),
     usableGb: usableGb ?? 0,
     headroomPct: finiteOrNull(raw.headroomPct),
-    reason: typeof raw.reason === "string" ? raw.reason : "",
+    reason: saidText("library:fitText.", raw.say, typeof raw.reason === "string" ? raw.reason : ""),
     basis: raw.basis === "measured" ? "measured" : "estimated",
     ...(raw.offload && typeof raw.offload === "object" ? { offload: raw.offload as FitOffload } : {}),
   };

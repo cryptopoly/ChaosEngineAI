@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { GenerationProgressSnapshot } from "../types";
+import { runMessage } from "../utils/saidText";
 
 export interface LiveProgressPhase {
   id: string;
@@ -253,7 +254,7 @@ export function LiveProgress({
                   </span>
                 ) : realPhase ? (
                   <span className="live-progress__phase-elapsed">
-                    {realProgress?.message || t("liveProgress.inProgress", { defaultValue: "in progress…" })}
+                    {(realProgress && runMessage(realProgress)) || t("liveProgress.inProgress", { defaultValue: "in progress…" })}
                   </span>
                 ) : (
                   <span className="live-progress__phase-elapsed">

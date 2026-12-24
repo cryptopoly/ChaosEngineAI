@@ -9,13 +9,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from backend_service.helpers.fit import SENTENCES
+from backend_service.helpers.said import said
+
 
 def gated_access_reason(variant: dict[str, Any], *, available_locally: bool, token: str) -> str | None:
     """Why a gated row cannot be used or downloaded now, or ``None`` when it can."""
     if variant.get("gated") is not True or available_locally or str(token or "").strip():
         return None
-    repo = str(variant.get("repo") or "this repo")
-    return (
-        f"{repo} is gated on Hugging Face. Accept its licence on the model page, then add a Hugging Face token "
-        "with read access in Settings. The weights are not on this computer yet."
-    )
+    return said(SENTENCES, "gated", repo=str(variant.get("repo") or "this repo"))

@@ -4,6 +4,7 @@ import type {
   RecommendedSettings,
   RecommendedSettingValues,
 } from "../types/recommendations";
+import { saidText } from "../utils/saidText";
 
 /** Studio setters the panel may call, one per setting. A setting without a setter is not
  * shown: the Studio cannot apply it for this model (the control is hidden). */
@@ -91,7 +92,8 @@ export function recommendationRows(
     for (const key of keys) {
       (values as Record<string, unknown>)[key] = rec.settings[key];
     }
-    const reason = keys.map((key) => rec.reasons?.[key]).find((text) => Boolean(text)) ?? null;
+    const why = keys.find((key) => rec.reasons?.[key]);
+    const reason = why ? saidText("studio:settingsReason.", rec.reasonSay?.[why], rec.reasons[why] ?? "") : null;
     const basis = keys.every((key) => keyBasis(rec, key) === "measured") ? "measured" : "estimated";
     const inUse = keys.every((key) => sameValue(current[key], rec.settings[key]));
     rows.push({ id: row.id, keys, values, reason, basis, inUse });

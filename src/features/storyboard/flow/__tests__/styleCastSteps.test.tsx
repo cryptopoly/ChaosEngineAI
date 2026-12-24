@@ -336,6 +336,17 @@ describe("a character card", () => {
     };
   }
 
+  it("says in the page's own words that the model takes no reference pictures", async () => {
+    api.price.mockResolvedValue({ count: 4, model: "m", modelName: "Fast One", width: 1024, height: 576, references: [], estimate: null,
+      note: "Written by the backend", noteSay: { key: "styleInWords", model: "Fast One" } });
+    const elara = ref("r_e", { name: "Elara", description: "young elf" });
+    const card = mountCard(project({ characters: [elara] }), elara);
+    await flush();
+    await flush();
+    expect(card.text()).toContain("Fast One takes no reference pictures");
+    expect(card.text()).not.toContain("Written by the backend");
+  });
+
   it("is made with the picked style picture and sends its look as the words", async () => {
     const elara = ref("r_e", { name: "Elara", description: "young elf, green eyes" });
     const style = ref("r_style", { images: [{ path: "media/refs/r_style/c2.png", hash: "h" }] });

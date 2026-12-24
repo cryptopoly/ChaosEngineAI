@@ -322,6 +322,6 @@ def quality_catalog_with_fit(hardware: Any = None) -> list[dict[str, Any]]:
         gate = quality_fit(hw)
         fit = variant_fit(row, "video", hw)
         if gate["code"] == "smallCard":  # the spike's 12 GB floor is stricter than the 10 GB peak the badge reads
-            fit = {**fit, "status": "wont-fit", "reason": gate["reason"]}
+            fit = {**fit, "status": "wont-fit", "reason": gate["reason"], "say": None}
         rows.append({**row, "fit": fit, "qualityFit": gate})
     return rows

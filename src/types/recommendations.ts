@@ -1,3 +1,5 @@
+import type { Say } from "../utils/saidText";
+
 /** Settings the Image / Video Studio can apply from the "Recommended for this machine"
  * panel. Every key is optional: the backend sends only what the variant's engine reads
  * (``backend_service/helpers/recommendations.py``). */
@@ -38,4 +40,6 @@ export interface RecommendedSettings {
   settings: RecommendedSettingValues;
   /** One line per setting saying why. */
   reasons: Partial<Record<RecommendedSettingKey, string>>;
+  /** The same lines as keys with their figures; an older backend sends none. */
+  reasonSay?: Partial<Record<RecommendedSettingKey, Say>>;
 }

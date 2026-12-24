@@ -43,6 +43,7 @@ _REQUIRED_SNAPSHOT_KEYS = {
     "active",
     "phase",
     "message",
+    "say",
     "step",
     "totalSteps",
     "startedAt",

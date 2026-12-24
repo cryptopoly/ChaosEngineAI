@@ -58,6 +58,16 @@ class BusyAdviceTableTests(unittest.TestCase):
         # Even at no free memory it only advises; refusal belongs to memory_gate.
         self.assertEqual(busy_advice([VIDEO], 100, 64, 0)["level"], "risky")
 
+    def test_the_message_goes_out_as_keys_with_its_figures_too(self):
+        job = {"key": "jobFrom", "source": {"key": "storyboard"},
+               "job": {"key": "jobNamed", "label": "Harbour: s2 clip", "job": {"key": "video"}}}
+        self.assertEqual(busy_advice([VIDEO], None, 64, 30)["say"], {"key": "slower", "job": job, "used": 34.0, "total": 64.0})
+        self.assertEqual(busy_advice([VIDEO], 20, 64, 20)["say"], {
+            "key": "riskyJob", "job": job, "peak": {"key": "peakWithModel", "gb": 64.0, "total": 64.0, "model": 20.0, "rest": 44.0}})
+        self.assertEqual(busy_advice([], None, 64, 2)["say"], {"key": "risky", "peak": {"key": "peak", "gb": 62.0, "total": 64.0}})
+        self.assertNotIn("say", busy_advice([], None, 64, 50))
+        self.assertNotIn("say", busy_advice([VIDEO, IMAGE], None, 64, 30))  # the queue runs one at a time: English alone
+
     def test_job_peak_figure_wins_over_default(self):
         job = {**VIDEO, "peakGb": 50}
         self.assertEqual(busy_advice([job], 10, 64, 60)["combinedPeakGb"], 60.0)

@@ -259,7 +259,11 @@ export const ChatMessageBubble = memo(function ChatMessageBubble({
             <strong className="panic-banner__title">
               {t("thread.thermalThrottleTitle", { defaultValue: "Thermal throttle" })}
             </strong>
-            <p className="panic-banner__message">{message.thermalWarning.message}</p>
+            <p className="panic-banner__message">
+              {message.thermalWarning.state === "critical"
+                ? t("thermalText.critical", { defaultValue: "System is thermally throttling. Decode speed will drop until the machine cools. Consider pausing and retrying after a cooldown." })
+                : message.thermalWarning.message}
+            </p>
           </div>
         </div>
       ) : null}

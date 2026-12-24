@@ -42,11 +42,13 @@ const clipsNow = (page: Page) =>
 async function scrollThrough(page: Page, direction: 1 | -1) {
   await page.mouse.move(700, 450);
   let before = -1;
-  for (let i = 0; i < 400; i += 1) {
+  let still = 0;
+  for (let i = 0; i < 800; i += 1) {
     await page.mouse.wheel(0, direction * 1200);
     await page.waitForTimeout(25);
     const at = await page.evaluate(() => Math.round(document.querySelector(".gallery-grid")!.getBoundingClientRect().top));
-    if (at === before) return;
+    still = at === before ? still + 1 : 0;
+    if (still === 20) return; // the end, and not the wait for the next cards on a busy computer
     before = at;
   }
 }

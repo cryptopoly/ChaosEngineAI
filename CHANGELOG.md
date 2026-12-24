@@ -177,6 +177,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Install GPU runtime again** in Settings > Diagnostics, for a runtime that lacks a package or has a broken one. It asks first and names the download and the folder; messages about a missing package name this button.
 - `CHAOSENGINE_BEHIND_PROXY=1` for a backend behind a web server (reverse proxy), and a guide with an example for it: nobody gets the API key without having it, and every caller counts as one from another computer.
 - **API:** embeddings as base64, `max_completion_tokens`, `tool_choice`, JSON mode, a usage chunk (`stream_options.include_usage`), the model's thinking in streams (`reasoning_content`) and a sign of life while the model is silent. With tools on llama.cpp the text arrives word by word.
+- **Chat**: each chat keeps its own draft, also over a reload, and a message that was not taken goes back into its chat. Pictures and files can be pasted, and maths written in `\( \)` and `\[ \]` is drawn. Compare goes on while another page is open.
 
 ### Changed
 
@@ -207,6 +208,9 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **API:** a request that cannot be done as asked is refused with the reason, where part of it was dropped before: a picture for a model that cannot see pictures, a picture given as a web address, an unknown role or `tool_choice`, tools together with a JSON schema on llama.cpp, JSON mode on TensorFold without its grammar support.
 - **API:** model names are found whatever their case, `/v1/models` lists the loaded model once and without its folder, and an answer names the model that wrote it.
 - **Settings > Storage**: Reset to default offers to move the models or asks first, and a folder that is listed already, a file or half a path is refused with the reason.
+- **Error notices** stay until you dismiss them or the action works; they no longer vanish by themselves.
+- **Links in replies** open in your browser, and pictures from the web load only after a click. The desktop window loads nothing but the app's own pages, so on macOS and Linux a web page inside an HTML preview no longer shows.
+- **Launch settings** chosen in Select model are kept for the next model and after a restart, and a Max tokens value under 4,096 stays as set.
 
 ### Removed
 
@@ -292,6 +296,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - Damaged, empty and half copied weight files show as broken, not as installed models.
 - An unexpected error or a full disk is told in a sentence in your language, also in Chat, Compare and HTML challenges, where the page showed "Failed to fetch" or raw JSON.
 - **Conversion**: a running conversion is shown again after a reload, with Cancel and its result. **Copy diagnostics** leaves out your account name in more spellings.
+- **Chat**: when chats cannot be saved (a full disk), a notice stands on every page until a save works again, and the app tries again by itself.
+- **Chat**: damaged pictures are refused before they are sent, a chat opens at its end with the keyboard in the message box, and a saved file is announced with its name and place.
 
 ### Known limits
 

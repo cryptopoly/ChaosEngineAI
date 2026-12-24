@@ -1598,7 +1598,9 @@ def _mcp_post(args: argparse.Namespace, message: Any, state: dict[str, Any]) -> 
     makes a new one at each start)."""
     data = json.dumps(message).encode("utf-8")
     for last_try in (False, True):
-        token = state["token"] = state["token"] or _mcp_token(args)
+        token = state["token"]
+        if token is None:  # written only when it was read just now: another call may hold a newer one than ours
+            token = state["token"] = _mcp_token(args)
         headers = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
         if token:
             headers["Authorization"] = f"Bearer {token}"

@@ -20,9 +20,10 @@ describe("downloadActionsFor", () => {
     expect(actions.map((action) => action.defaultLabel)).not.toContain("Download model");
   });
 
-  it("offers Retry and Delete download on a failed or broken row", () => {
+  it("offers Retry and Delete download on a failed row, Delete model on a broken one: its files are no download", () => {
     expect(kinds("failed")).toEqual(["retry", "deleteDownload"]);
-    expect(kinds("broken")).toEqual(["retry", "deleteDownload"]);
+    expect(kinds("broken")).toEqual(["retry", "deleteModel"]);
+    expect(kinds("broken", { canDeleteModel: false })).toEqual(["retry"]);
   });
 
   it("offers Resume and Delete model on partial local data", () => {

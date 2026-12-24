@@ -92,8 +92,8 @@ export function downloadActionsFor(
       return [SPECS.resume, SPECS.deleteDownload];
     case "failed":
       return [SPECS.retry, SPECS.deleteDownload];
-    case "broken":
-      return [SPECS.retry, SPECS.deleteDownload];
+    case "broken": // files on disk that no download of the app belongs to
+      return canDelete ? [SPECS.retry, SPECS.deleteModel] : [SPECS.retry];
     case "partial":
       return canDelete ? [SPECS.resume, SPECS.deleteModel] : [SPECS.resume];
     default:

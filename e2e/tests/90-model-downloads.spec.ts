@@ -1,6 +1,8 @@
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import type { Locator, Page, Route } from "@playwright/test";
 import { test, expect } from "./fixtures";
-import { API_BASE, TOKEN, answerAppConfirm, goTo, openApp, openMenuIfCompact, rowMenuItem } from "./helpers";
+import { API_BASE, RUN_HOME, TOKEN, answerAppConfirm, goTo, openApp, openMenuIfCompact, rowMenuItem } from "./helpers";
 
 // Finding and downloading a model does what the click said: a double click starts one download and does not pause it, the
 // keyboard stays with the model while its row moves, deleting more than 1 GB asks, and the search says what it left out.
@@ -185,6 +187,97 @@ test.describe("Chat: search on Hugging Face", () => {
     await page.waitForResponse("**/api/models/download/status");
     expect(downloads.calls).toEqual([`download ${repo}`]);
   });
+});
+
+test.describe("Chat: the details window of a model family", () => {
+  test("a double click on Download starts one download, and deleting more than 1 GB of it asks first", async ({ page }) => {
+    const downloads = await mockDownloads(page, "models");
+    await goTo(page, "Chat", "Models");
+    const row = page.locator('[data-model-id^="catalog:"]', { has: page.locator('button[data-action="download"]:enabled') }).first();
+    await row.locator(".models-card__toggle").click();
+    await row.getByRole("button", { name: "Details", exact: true }).click();
+    const window_ = page.locator(".detail-modal");
+    const variant = window_.locator(".detail-variant", { has: page.getByRole("button", { name: "Download", exact: true }) }).first();
+    const name = (await variant.locator("strong").first().innerText()).trim();
+    const same = window_.locator(".detail-variant", { has: page.getByText(name, { exact: true }) }).first();
+    await same.getByRole("button", { name: "Download", exact: true }).dblclick();
+    await expect(same.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+    await page.waitForResponse("**/api/models/download/status");
+    expect(downloads.calls).toHaveLength(1);
+    const repo = downloads.calls[0].replace("download ", "");
+    downloads.put(repo, { state: "cancelled", downloadedGb: 12.5 });
+    await expect(same.getByRole("button", { name: "Resume", exact: true })).toBeVisible();
+    await same.getByRole("button", { name: "Delete", exact: true }).click();
+    expect(await answerAppConfirm(page, false)).toContain("12.5 GB");
+    expect(downloads.calls).toEqual([`download ${repo}`]);
+  });
+});
+
+test.describe("Chat: two copies of one model, one of them not complete", () => {
+  // The real backend and real (made-up) files in the run's own home: which folder goes is the point.
+  const folder = "models--acme--Two-Copies";
+  const cache = path.join(RUN_HOME, ".cache", "huggingface", "hub");
+  const library = path.join(RUN_HOME, "second-library");
+  const auth = { Authorization: `Bearer ${TOKEN}` };
+  let before: { path: string }[];
+
+  const files = {
+    complete(root: string) {
+      this.stub(root);
+      writeFileSync(path.join(root, folder, "snapshots", "rev", "model.safetensors"), Buffer.alloc(3_000_000));
+    },
+    stub(root: string) {
+      mkdirSync(path.join(root, folder, "snapshots", "rev"), { recursive: true });
+      mkdirSync(path.join(root, folder, "refs"), { recursive: true });
+      writeFileSync(path.join(root, folder, "refs", "main"), "rev");
+      writeFileSync(path.join(root, folder, "snapshots", "rev", "config.json"), '{"model_type":"llama","architectures":["LlamaForCausalLM"]}');
+      writeFileSync(path.join(root, folder, "snapshots", "rev", "tokenizer_config.json"), '{"chat_template":"x"}');
+    },
+    cutOff(root: string) {
+      this.stub(root);
+      mkdirSync(path.join(root, folder, "blobs"), { recursive: true });
+      writeFileSync(path.join(root, folder, "blobs", "abc.1.incomplete"), Buffer.alloc(2_000_000));
+    },
+  };
+
+  test.beforeAll(async ({ request }) => {
+    const now = await (await request.get(`${API_BASE}/api/settings`, { headers: auth })).json();
+    before = (now.settings ?? now).modelDirectories;
+    mkdirSync(library, { recursive: true });
+    const directories = [...before, { id: "second-library", label: "Library", path: library, enabled: true, source: "user" }];
+    const saved = await request.patch(`${API_BASE}/api/settings`, { headers: auth, data: { modelDirectories: directories } });
+    expect(saved.ok(), await saved.text()).toBe(true);
+  });
+  test.afterEach(() => {
+    for (const root of [cache, library]) rmSync(path.join(root, folder), { recursive: true, force: true });
+  });
+  test.afterAll(async ({ request }) => {
+    await request.patch(`${API_BASE}/api/settings`, { headers: auth, data: { modelDirectories: before } });
+  });
+
+  for (const [kind, item] of [["stub", "Delete model"], ["cutOff", "Delete download"]] as const) {
+    for (const [here, there] of [[cache, library], [library, cache]]) {
+      test(`${item} on a ${kind} copy in ${path.basename(here)} asks, and the complete copy in ${path.basename(there)} stays`, async ({ page }) => {
+        files[kind](here);
+        files.complete(there);
+        await expect.poll(async () => {
+          await page.request.post(`${API_BASE}/api/models/rescan`, { headers: auth }).catch(() => undefined);
+          const seen = await (await page.request.get(`${API_BASE}/api/workspace`, { headers: auth })).json();
+          return seen.library.filter((one: { path: string }) => one.path.endsWith(folder)).length;
+        }, { timeout: 30_000 }).toBe(2);
+        await goTo(page, "Chat", "Models");
+        const row = page.locator(`[data-model-id*="${path.basename(here)}/${folder}"], [data-model-id*="${path.basename(here)}\\\\${folder}"]`);
+        await expect(row).toHaveCount(1);
+        const remove = await rowMenuItem(row, /^Delete/);
+        await expect(remove).toHaveCount(1);
+        await expect(remove).toHaveText(item);
+        await remove.click();
+        expect(await answerAppConfirm(page, true)).toContain(path.join(path.basename(here), folder));
+        await expect.poll(() => existsSync(path.join(here, folder))).toBe(false);
+        expect(existsSync(path.join(there, folder, "snapshots", "rev", "model.safetensors"))).toBe(true);
+      });
+    }
+  }
 });
 
 const saveLocale = (page: Page, locale: string) =>

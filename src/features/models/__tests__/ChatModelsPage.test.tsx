@@ -520,8 +520,8 @@ describe("ChatModelsPage: local files (old My Models tests)", () => {
     expect(row).toContain("BROKEN");
     expect(row).toContain("No .gguf, .safetensors, or pytorch weights found in HF cache entry");
     expect(row).toContain('aria-label="Retry download: ');
-    expect(row).toContain('aria-label="Delete download"');
-    expect(row).not.toContain('aria-label="Delete model"');
+    expect(row).toContain('aria-label="Delete model"');
+    expect(row).not.toContain('aria-label="Delete download"');
     expect(row).not.toContain("Chat in a new thread");
     expect(row).not.toContain("Load for server");
   });

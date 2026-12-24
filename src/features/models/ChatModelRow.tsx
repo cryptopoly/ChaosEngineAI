@@ -347,16 +347,14 @@ export function ChatModelRow(props: ChatModelRowProps) {
     });
   }
   if (item) menu.push({ id: "reveal", icon: "reveal", label: fileRevealLabel, onClick: () => onRevealPath(item.path) });
-  // One delete item per row. Only the model cache keeps downloads by repository; a broken folder elsewhere goes as it is.
-  const brokenFolder = status.state === "broken" && item && item.sourceKind !== "HF cache" ? item : null;
-  const downloadedGb = download ? download.downloadedGb : item?.sizeGb;
+  // A copy that was cut off goes as its own folder: by repository the complete copy in another model folder could go.
+  const cutOff = source.downloadInferred && status.state === "paused" ? item : null;
 
   const actions = (
     <ModelDownloadControls
       status={status}
       name={entry.name}
       row={transferRepo || entry.id}
-      labels={brokenFolder ? { deleteDownload: t("myModels.action.deleteModel", { defaultValue: "Delete model" }) } : undefined}
       canDownload={canDownload}
       // A paused or failed download goes on with its own files unless another size was picked since; a new one
       // takes the picked size.
@@ -365,9 +363,9 @@ export function ChatModelRow(props: ChatModelRowProps) {
       }
       onPause={() => onCancelModelDownload(transferRepo)}
       onCancel={() =>
-        brokenFolder
-          ? onDeleteModel(brokenFolder)
-          : void confirmAndDeleteDownload(entry.name, downloadedGb, () => onDeleteModelDownload(transferRepo))
+        cutOff
+          ? onDeleteModel(cutOff)
+          : void confirmAndDeleteDownload(entry.name, download?.downloadedGb, () => onDeleteModelDownload(transferRepo))
       }
       onDeleteModel={item ? () => onDeleteModel(item) : undefined}
       launch={launch}

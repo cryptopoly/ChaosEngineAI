@@ -3,16 +3,6 @@
 **Chat** is a conversation with the model that is loaded on your computer. The left side lists your threads, the
 right side holds the conversation.
 
-## Load a model
-
-Click the model name under the message box. **Select model** opens: pick a model and press **Load for Chat**. Models
-you do not have yet come from **Chat > Models**.
-
-**Launch settings** in the same window are optional. Four presets (**Max quality**, **Balanced**, **Max speed**, **Min
-memory**) set most of it; below them are the KV cache type, **Context**, **Max tokens**, **Temperature**, **Fit in
-memory**, **Fused attention** and **Speculative decoding**. **Performance preview** shows whether it fits. **Cancel load**
-ends a load at once.
-
 ## Download a model
 
 Type a name in the search field of **Chat > Models**; results from Hugging Face join the list, and half a word is enough.
@@ -26,6 +16,18 @@ Downloads work the same on every **Models** page:
 - When the connection drops, the download says so and tries again by itself for some minutes. **Pause** keeps what is
   there, also over a restart, and **Resume** goes on from it. On **Voice > Models**, **Cancel download** does the same.
 - **Delete download** under the three dots removes a download that is not finished. Above 1 GB it asks first.
+- A model marked as broken has **Delete model** instead. It asks, and removes the folder it names and nothing else, so a
+  second copy in another model folder stays.
+
+## Load a model
+
+Click the model name under the message box. **Select model** opens: pick a model and press **Load for Chat**. Models
+you do not have yet come from **Chat > Models**.
+
+**Launch settings** in the same window are optional. Four presets (**Max quality**, **Balanced**, **Max speed**, **Min
+memory**) set most of it; below them are the KV cache type, **Context**, **Max tokens**, **Temperature**, **Fit in
+memory**, **Fused attention** and **Speculative decoding**. **Performance preview** shows whether it fits. **Cancel load**
+ends a load at once.
 
 ## Threads
 

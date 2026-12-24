@@ -2,7 +2,7 @@ import type { APIRequestContext, Locator, Page } from "@playwright/test";
 import path from "node:path";
 import { readFileSync } from "node:fs";
 import { test, expect } from "./fixtures";
-import { API_BASE, SHOTS_DIR, TOKEN, goToProjects, openProject, openProjectTab, writeFixtureMedia } from "./helpers";
+import { API_BASE, SHOTS_DIR, TOKEN, goToProjects, openProject, openProjectTab, seedProject, writeFixtureMedia } from "./helpers";
 import { addVariations, loadFilm, mockVariationRuns, op, sampleFilm } from "./variationsMocks";
 
 // The steps around the film say what is true (review findings SF-02 to SF-21): where the focus goes after a main
@@ -33,6 +33,18 @@ const read = async (request: APIRequestContext, id: string): Promise<Film> =>
   ((await (await request.get(`${API_BASE}/api/storyboard/projects/${id}`, { headers })).json()) as { project: Film }).project;
 
 const stepLine = (page: Page): Locator => page.locator(".stage-rail__message");
+
+/** The next question to the writer finds no chat model; how its bar is scrolled into view is written on the body. */
+async function writerGone(page: Page) {
+  await page.evaluate(() => {
+    const real = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (how) {
+      document.body.dataset.scrolled = (how as ScrollIntoViewOptions).behavior;
+      real.call(this, how);
+    };
+  });
+  await page.route("**/plan/rework", (route) => route.fulfill({ status: 409, json: { detail: { code: "no-model", message: "No chat model is loaded." } } }));
+}
 
 test.describe("the keyboard keeps its place (SF-16)", () => {
   test.use({ reducedMotion: "reduce" });
@@ -84,14 +96,7 @@ test.describe("the keyboard keeps its place (SF-16)", () => {
     await expect.poll(async () => (await read(request, film.now.id)).shots[0].seconds).toBe(6);
 
     // The writer has gone: its bar comes into view at once, without a glide.
-    await page.evaluate(() => {
-      const real = Element.prototype.scrollIntoView;
-      Element.prototype.scrollIntoView = function (how) {
-        document.body.dataset.scrolled = (how as ScrollIntoViewOptions).behavior;
-        real.call(this, how);
-      };
-    });
-    await page.route("**/plan/rework", (route) => route.fulfill({ status: 409, json: { detail: { code: "no-model", message: "No chat model is loaded." } } }));
+    await writerGone(page);
     await page.locator(".flow-shot").first().getByRole("button", { name: "Rewrite" }).click();
     await expect(page.locator("body")).toHaveAttribute("data-scrolled", "auto");
     await longer.focus();
@@ -160,14 +165,14 @@ test.describe("the keyboard keeps its place (SF-16)", () => {
     await expect.poll(seconds).toBe(2);
     await expect(longer).toBeFocused();
 
-    // By mouse to the longest a clip may be: the page stays, and Tab goes on in the same shot.
+    // By mouse to the longest a clip may be: no other control gets the focus, and Tab goes on in the same shot.
     while (await longer.isEnabled()) {
       const had = await seconds();
       await longer.click();
       await expect.poll(seconds).toBe(had + 1);
       await expect(shorter).toBeEnabled();
     }
-    await expect(shorter).toBeFocused();
+    await expect(page.locator("body")).toBeFocused();
     await page.keyboard.press("Tab");
     expect((await focused(page)).shot).toBe("Shot number 7");
 
@@ -186,7 +191,62 @@ test.describe("the keyboard keeps its place (SF-16)", () => {
     await expect(page.getByRole("button", { name: "Remove shot 6" })).toBeFocused();
   });
 
-  test("Remove in the captions goes on to the next caption, then to the one before, then to the list's own button", async ({ page, request }) => {
+  const shotCount = async (request: APIRequestContext, id: string) => (await read(request, id)).shots.length;
+  /** Every change asked for has been answered: a deletion that nobody asked for would show by now. */
+  const quiet = async (page: Page, film: { now: Film }, request: APIRequestContext) => {
+    await expect(page.locator(".flow-shot")).toHaveCount(await shotCount(request, film.now.id));
+    await page.waitForLoadState("networkidle");
+  };
+
+  test("one key press too many at the end of a control takes nothing out", async ({ page, request }) => {
+    const film = await newFilm(request, "One Press Film");
+    for (let n = 1; n <= 5; n += 1) {
+      await film.op("add_shot", { title: `Shot number ${n}`, stillPrompt: "The sea", motionPrompt: "Waves roll", seconds: 4, referenceImages: [] });
+    }
+    await openProject(page, "One Press Film", "Shots");
+    const order = async () => ((await read(request, film.now.id)).shots as unknown as Array<{ title: string }>).map((s) => s.title.slice(-1)).join("");
+    await page.getByRole("button", { name: "Move shot 3 down" }).focus();
+    await page.keyboard.press("Enter");
+    await expect.poll(order).toBe("12435");
+    await expect(page.getByRole("button", { name: "Move shot 4 down" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect.poll(order).toBe("12453");
+    await expect(page.getByRole("button", { name: "Move shot 5 up" })).toBeFocused();
+    await page.keyboard.press("Enter"); // once more: back up by one, and all five are there
+    await expect.poll(order).toBe("12435");
+
+    // By mouse: Space goes on scrolling the page and presses nothing.
+    const presses = await page.evaluateHandle(() => {
+      const seen: string[] = [];
+      document.addEventListener("click", (event) => seen.push((event.target as HTMLElement).closest("button")?.getAttribute("aria-label") ?? "page"), true);
+      return seen;
+    });
+    await page.getByRole("button", { name: "Move shot 4 down" }).click();
+    await expect.poll(order).toBe("12453");
+    await expect(page.getByRole("button", { name: "Move shot 5 down" })).toBeDisabled();
+    await page.keyboard.press("Space");
+    await page.getByRole("button", { name: "Remove shot 2" }).click();
+    await expect.poll(order).toBe("1453");
+    await expect(page.locator(".flow-shot")).toHaveCount(4);
+    await page.keyboard.press("Space");
+    await quiet(page, film, request);
+    expect(await presses.jsonValue()).toEqual(["Move shot 4 down", "Remove shot 2"]);
+    expect(await order()).toBe("1453");
+
+    // Undo until nothing is left leads to the step line, not to Redo.
+    const undo = page.getByRole("button", { name: "Undo", exact: true });
+    await undo.focus();
+    while (await undo.isEnabled()) {
+      const left = (await read(request, film.now.id) as unknown as { undoStack: unknown[] }).undoStack.length;
+      await page.keyboard.press("Enter");
+      await expect.poll(async () => (await read(request, film.now.id) as unknown as { undoStack: unknown[] }).undoStack.length).toBe(left - 1);
+      if (left > 1) await expect(undo).toBeFocused();
+      else await expect(undo).toBeDisabled();
+    }
+    await expect(stepLine(page)).toBeFocused();
+  });
+
+  test("Remove in the captions goes on to the next caption, then to the one before, then to the captions' own frame", async ({ page, request }) => {
     const film = await newFilm(request, "Captions Film");
     await film.op("add_shot", { title: "One", stillPrompt: "The sea", motionPrompt: "Waves roll", seconds: 8, referenceImages: [] });
     await film.op("set_captions", { cues: [1, 2, 3].map((n) => ({ start: n, end: n + 0.8, text: `Line ${n}` })) });
@@ -208,7 +268,51 @@ test.describe("the keyboard keeps its place (SF-16)", () => {
     await expect(remove.first()).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(remove).toHaveCount(0);
-    await expect(panel.getByRole("button", { name: "Add at playhead" })).toBeFocused();
+    await expect(panel).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(panel).toHaveAttribute("open", ""); // the frame is no button
+  });
+
+  test("on the Timeline Space plays the film after a caption or a sound was taken out", async ({ page, request }) => {
+    const seeded = await seedProject(request, { name: "Space Film", shots: 2, takes: 1, clonedVoice: true });
+    await request.post(`${API_BASE}/api/storyboard/projects/${seeded.id}/ops`, { headers, data: {
+      revision: (await read(request, seeded.id)).revision, op: "set_captions",
+      args: { cues: [0, 1, 2].map((n) => ({ start: n, end: n + 0.8, text: `Line ${n}` })) } } });
+    await openProject(page, "Space Film", "Timeline");
+    const panel = page.locator(".captions-panel");
+    await panel.locator("summary").click();
+    const remove = panel.getByRole("button", { name: "Remove" });
+    await expect(remove).toHaveCount(3);
+    const timeline = page.locator("#project-panel-timeline");
+    const playing = timeline.getByRole("button", { name: /^Pause/ });
+    const spaceTwice = async () => {
+      await page.keyboard.press("Space");
+      await expect(playing).toBeVisible();
+      await page.keyboard.press("Space");
+      await expect(playing).toHaveCount(0);
+    };
+    await remove.nth(1).click();
+    await expect(remove).toHaveCount(2);
+    await spaceTwice();
+    await expect(remove).toHaveCount(2);
+
+    // The lane's only sound, picked by mouse and taken out by key: not the lane's Add button.
+    const sound = page.locator('.timeline__clip[data-clip-type="audio"]');
+    await sound.click();
+    await page.keyboard.press("Delete");
+    await expect(sound).toHaveCount(0);
+    await spaceTwice();
+  });
+
+  test("on the Board the writer's bar comes into view without a glide", async ({ page, request }) => {
+    const film = await newFilm(request, "Calm Board Film");
+    await film.op("add_shot", { title: "The lamp", stillPrompt: "A lamp", motionPrompt: "It turns", seconds: 4, referenceImages: [] });
+    await openProject(page, "Calm Board Film", "Board");
+    await page.locator(".board-card", { hasText: "The lamp" }).click();
+    await writerGone(page);
+    await page.getByRole("textbox", { name: "What should change in shot 1?" }).fill("Warmer light");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("body")).toHaveAttribute("data-scrolled", "auto");
   });
 
   test("each Make on Cast is named after its character", async ({ page, request }) => {

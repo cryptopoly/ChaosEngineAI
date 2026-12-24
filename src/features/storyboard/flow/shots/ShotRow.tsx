@@ -130,12 +130,12 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
             onKeyDown={(event) => event.key === "Enter" && title.save()}
           />
           <span className="flow-stepper" role="group" aria-label={t("flow.shots.lengthOf", { defaultValue: "Length of shot {n}", n: number })}>
-            <button type="button" aria-label={t("flow.shots.shorter", { defaultValue: "Shorter" })} disabled={locked || shot.seconds <= 1}
+            <button type="button" data-pair="length" aria-label={t("flow.shots.shorter", { defaultValue: "Shorter" })} disabled={locked || shot.seconds <= 1}
               onClick={() => setSeconds(Math.max(1, shot.seconds - 1))}>
               <MinusIcon width={14} height={14} />
             </button>
             <output>{t("flow.shots.seconds", { defaultValue: "{n} s", n: Math.round(shot.seconds * 10) / 10 })}</output>
-            <button type="button" aria-label={t("flow.shots.longer", { defaultValue: "Longer" })} disabled={locked || shot.seconds >= cap}
+            <button type="button" data-pair="length" aria-label={t("flow.shots.longer", { defaultValue: "Longer" })} disabled={locked || shot.seconds >= cap}
               onClick={() => setSeconds(Math.min(cap, shot.seconds + 1))}>
               <PlusIcon width={14} height={14} />
             </button>
@@ -265,12 +265,12 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
             {t("flow.shots.extend", { defaultValue: "Extend" })}
           </button>
           <span className="flow-shot__spacer" />
-          <button type="button" className="icon-button" disabled={index === 0}
+          <button type="button" data-pair="move" className="icon-button" disabled={index === 0}
             aria-label={t("flow.shots.up", { defaultValue: "Move shot {n} up", n: number })} title={t("flow.shots.upShort", { defaultValue: "Move up" })}
             onClick={() => void story.op("reorder", { order: movedOrder(ids, shot.id, -1) })}>
             <ChevronUpIcon width={14} height={14} />
           </button>
-          <button type="button" className="icon-button" disabled={index === ids.length - 1}
+          <button type="button" data-pair="move" className="icon-button" disabled={index === ids.length - 1}
             aria-label={t("flow.shots.down", { defaultValue: "Move shot {n} down", n: number })} title={t("flow.shots.downShort", { defaultValue: "Move down" })}
             onClick={() => void story.op("reorder", { order: movedOrder(ids, shot.id, 1) })}>
             <ChevronDownIcon width={14} height={14} />

@@ -16,6 +16,7 @@ from fastapi import APIRouter, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
+from backend_service.models import RunCancelRequest, RunId
 from backend_service.progress import GenerationCancelled
 
 router = APIRouter()
@@ -64,6 +65,12 @@ class SpeakRequest(BaseModel):
     expression: float = Field(default=0.5, ge=0.0, le=1.0)
     # Chatterbox V3: how closely the voice sample is followed (lower for fast speakers, 0 across languages).
     guidance: float = Field(default=0.5, ge=0.0, le=1.0)
+    # The page's own random id for this run: Cancel with it stops this run and no other.
+    runId: RunId | None = None
+
+
+class TranscriptCancelRequest(BaseModel):
+    runId: RunId
 
 
 class SettingsRequest(BaseModel):
@@ -258,7 +265,10 @@ def transcribe(
     speakerCount: int = Form(default=0, ge=0, le=20),
     # Keep the file and the transcript in the Library.
     save: bool = Form(default=False),
+    # The page's own random id for this run, for ``/api/voice/transcribe/cancel``.
+    runId: str | None = Form(default=None, min_length=1, max_length=64),
 ) -> dict[str, Any]:
+    """Transcribe a file. A run cancelled by its ``runId``, waiting or running, answers 499 and is not saved."""
     from backend_service.voice_runtime import transcribe_file  # noqa: PLC0415
 
     tmp_path, suffix = _receive_upload(audio)
@@ -266,7 +276,7 @@ def transcribe(
         from backend_service.helpers.job_queue import HEAVY_JOBS  # noqa: PLC0415
 
         try:
-            with HEAVY_JOBS.slot("voice", "ui", "transcript"):
+            with HEAVY_JOBS.slot("voice", "ui", "transcript", run_id=runId) as job:
                 result = transcribe_file(
                     tmp_path,
                     model,
@@ -276,8 +286,11 @@ def transcribe(
                     speakers=speakers,
                     speaker_count=speakerCount,
                 )
+            _not_cancelled(job)
         except HTTPException:
             raise
+        except GenerationCancelled as exc:
+            raise HTTPException(status_code=499, detail="Transcription was cancelled.") from exc
         except Exception as exc:  # noqa: BLE001 - mapped to 400 / 503
             raise _worker_error(exc) from exc
         if save:
@@ -294,6 +307,32 @@ def transcribe(
         return result
     finally:
         tmp_path.unlink(missing_ok=True)
+
+
+@router.post("/api/voice/transcribe/cancel")
+def transcribe_cancel(request: Request, body: TranscriptCancelRequest) -> dict[str, Any]:
+    """Stop the transcript with this ``runId``: one that waits is dropped, one that runs ends at once and frees the
+    engine. Nothing of it is saved and no other job is touched. Returns ``{cancelled}``, false when it was over."""
+    return {"cancelled": _cancel_run(body.runId)}
+
+
+def _cancel_run(run_id: str) -> bool:
+    """Stop this window's run of speech or transcription, wherever it stands, and nothing else."""
+    from backend_service import voice_client  # noqa: PLC0415
+    from backend_service.helpers.job_queue import HEAVY_JOBS  # noqa: PLC0415
+
+    def stop_running() -> bool:
+        voice_client.interrupt_run(run_id)
+        return True
+
+    return HEAVY_JOBS.cancel_studio("voice", stop_running, run_id)
+
+
+def _not_cancelled(job: Any) -> None:
+    """Raise when Cancel reached ``job`` too late for its engine. Asked once the job gave its turn back: from then on
+    Cancel answers that there was nothing to stop, so what it says and what is kept agree."""
+    if job.run_id is not None and job.stop_asked:
+        raise GenerationCancelled("Cancelled.")
 
 
 def _receive_upload(audio: UploadFile) -> tuple[Path, str]:
@@ -352,24 +391,33 @@ def synthesize(request: Request, body: SynthesizeRequest) -> Response:
 
 @router.get("/api/voice/speak/queue")
 def speak_queue(request: Request) -> dict[str, Any]:
-    """Whether the Speak screen's request waits behind another heavy job (a video render, an image, music), and
-    which: ``{waiting, position, agentAhead, runningKind}``. Speech shares the one heavy-job slot, so without this
-    the screen showed a still progress bar for the whole render."""
+    """Whether a speech or transcript of a page waits behind another heavy job (a video render, an image, music), and
+    which: ``{waiting, position, agentAhead, runId, runningKind, runningRunId}``. Speech shares the one heavy-job slot,
+    so without this the screen showed a still progress bar for the whole render.
+
+    The answer is one for all windows. ``runningRunId`` is the ``runId`` of the speech or transcript that is being made
+    and ``runId`` that of the first one that waits (None for a run without one): a page whose request is out and whose
+    id is not ``runningRunId`` waits."""
     from backend_service.helpers.job_queue import HEAVY_JOBS  # noqa: PLC0415
 
-    state = HEAVY_JOBS.queue_state("voice")
+    state = HEAVY_JOBS.run_state("voice")
     running = HEAVY_JOBS.snapshot().get("running") or {}
-    return {**state, "runningKind": running.get("kind") if state["waiting"] else None}
+    return {**state["queue"], "runningKind": running.get("kind") if state["queue"]["waiting"] else None,
+            "runningRunId": state["runId"]}
 
 
 @router.post("/api/voice/speak/cancel")
-def speak_cancel(request: Request) -> dict[str, Any]:
-    """The Speak screen's Cancel: stop the screen's own running speech job and drop its waiting ones.
+def speak_cancel(request: Request, body: RunCancelRequest | None = None) -> dict[str, Any]:
+    """The Speak screen's Cancel: with a ``runId`` that run only, whether it waits or runs; without one the screen's
+    own running job, or when there is none its waiting ones.
 
     An agent's job is left alone. Returns ``{cancelled}``: whether anything was stopped or dropped.
     """
     from backend_service import voice_speak  # noqa: PLC0415
     from backend_service.helpers.job_queue import HEAVY_JOBS  # noqa: PLC0415
+
+    if body is not None and body.runId is not None:
+        return {"cancelled": _cancel_run(body.runId)}
 
     def stop_running() -> bool:
         # Only while a screen job runs: the worker is shared with transcription and chat voice.
@@ -383,7 +431,8 @@ def speak(request: Request, body: SpeakRequest) -> dict[str, Any]:
     """Speak with any voice. The backend picks the model from the voice.
 
     Returns ``{audio (base64 WAV), durationS, seconds, chunks, voice, kind, model, modelName, clonedVoice,
-    libraryId, notes}``. A cloned voice is checked like ``/api/voice/clone/speak`` (permission record, agent
+    libraryId, notes, seed}``. ``seed`` is the one all its sentences were made with, drawn when the request has none
+    (null for the quick voices, which have no seed). A cloned voice is checked like ``/api/voice/clone/speak`` (permission record, agent
     switch, ``permissionConfirmed`` from agents), tagged, watermarked and saved to the Library
     (``libraryId``); other voices are not saved here.
     """
@@ -399,12 +448,13 @@ def speak(request: Request, body: SpeakRequest) -> dict[str, Any]:
             safety.audit("refused", origin=origin, path=str(request.url.path))
             raise http_error(403, safety.REFUSED_MESSAGE)
     try:
-        with HEAVY_JOBS.slot("voice", "ui" if origin == "ui" else "agent", "speech"):
+        with HEAVY_JOBS.slot("voice", "ui" if origin == "ui" else "agent", "speech", run_id=body.runId) as job:
             result = voice_speak.speak(
                 body.text, body.voice, style=body.style, speed=body.speed, pitch=body.pitch, seed=body.seed,
                 model=body.model, origin=origin, permission_confirmed=body.permissionConfirmed,
                 language=body.language, expression=body.expression, guidance=body.guidance,
             )
+        _not_cancelled(job)
     except GenerationCancelled as exc:
         raise HTTPException(status_code=499, detail="Speech was cancelled.") from exc
     except LookupError as exc:

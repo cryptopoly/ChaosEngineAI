@@ -515,8 +515,7 @@ def speak(
     Agents and other computers (``origin`` other than ``ui``) must pass ``permission_confirmed``: their
     confirmation that the speaker's permission covers this use. It is written to the audit log.
     """
-    from backend_service import voice_library  # noqa: PLC0415
-    from backend_service import voice_speak  # noqa: PLC0415
+    from backend_service import voice_client, voice_library, voice_speak  # noqa: PLC0415
 
     if get_voice(voice_id) is None:
         raise LookupError("Cloned voice not found. Its permission record is missing or it was deleted.")
@@ -534,6 +533,7 @@ def speak(
     rendered = voice_speak.render(plan, text, speed=speed, pitch=pitch, seed=seed)
     duration = rendered.duration_s
     tagged = mark_cloned(rendered.wav, row, voice_id, altered=speed != 1.0 or pitch != 0)
+    voice_client.check_cancelled()  # a cancelled speech is not saved
     with tempfile.TemporaryDirectory(prefix="chaosengine-cloned-") as tmp:
         out = Path(tmp) / "speech.wav"
         out.write_bytes(tagged)

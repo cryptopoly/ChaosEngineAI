@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import base64
 import re
+import secrets
 import tempfile
 import threading
 from dataclasses import dataclass, field
@@ -51,6 +52,7 @@ PAUSE_S = 1.2
 _PAUSE_RE = re.compile(r"\[pause\]", re.IGNORECASE)
 MIN_SPEED, MAX_SPEED = 0.5, 2.0
 MIN_PITCH, MAX_PITCH = -12.0, 12.0
+MAX_SEED = 2**31 - 1
 PRESET_PREFIX = "qwen3:"
 CLONE_PREFIX = "clone:"
 DESIGN_VOICE = "design"
@@ -669,7 +671,11 @@ def speak(
     expression: float = 0.5,
     guidance: float = 0.5,
 ) -> dict[str, Any]:
-    """Speak and return ``{wav, durationS, seconds, chunks, voice, kind, model, modelName, clonedVoice, libraryId, notes}``.
+    """Speak and return ``{wav, durationS, seconds, chunks, voice, kind, model, modelName, clonedVoice, libraryId, notes,
+    seed}``.
+
+    ``seed`` is one for all sentences of the request, so a designed voice stays the same speaker (SND-06): the one
+    given, else one drawn here. It comes back so that the same speech can be made again; None from Kokoro, which has none.
 
     A cloned voice is saved to the Library (tagged and watermarked) and its ``libraryId`` is set; other
     voices are not saved here.
@@ -685,6 +691,8 @@ def speak(
         raise ValueError(f"Pitch must be between {MIN_PITCH:g} and {MAX_PITCH:g} semitones.")
     voice = (voice or "").strip()
     check_controls(language, expression, guidance)
+    if seed is None:
+        seed = secrets.randbelow(MAX_SEED + 1)
 
     if voice.startswith(CLONE_PREFIX):
         from backend_service import voice_clone, voice_library  # noqa: PLC0415
@@ -702,6 +710,7 @@ def speak(
             "wav": path.read_bytes(), "durationS": item.get("durationS"), "seconds": item.get("seconds"),
             "chunks": item.get("chunks"), "voice": voice, "kind": "clone", "model": item.get("model"),
             "modelName": item.get("modelName"), "clonedVoice": True, "libraryId": item["id"], "notes": notes,
+            "seed": seed,
         }
 
     plan = build_plan(voice, style, model, language=language, expression=expression, guidance=guidance)
@@ -710,4 +719,5 @@ def speak(
         "wav": rendered.wav, "durationS": rendered.duration_s, "seconds": rendered.seconds, "chunks": rendered.chunks,
         "voice": voice, "kind": plan.kind, "model": plan.model_key, "modelName": plan.model_name,
         "clonedVoice": False, "libraryId": None, "notes": rendered.notes,
+        "seed": None if plan.kind == "kokoro" else seed,
     }

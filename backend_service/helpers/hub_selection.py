@@ -17,7 +17,6 @@ from backend_service.helpers.atomic_file import write_atomic
 from backend_service.helpers.hf_cache_paths import _hf_repo_cache_dir
 
 NOTE_NAME = "chaosengine-selection.json"
-_SPARE_BYTES = 1024 ** 3
 # What the Hub library fetches per file without Xet, which the app's downloads switch off (its MAX_HTTP_DOWNLOAD_SIZE).
 _MAX_FILE_BYTES = 50 * 1000 ** 3
 
@@ -116,23 +115,6 @@ def _plan(repo: str, model_file: str | None) -> dict[str, Any] | None:
             "This repository holds several sizes and none is a complete set of files, so nothing was downloaded."
         )
     return _new_selection(repo, files, chosen["file"])
-
-
-def check_free_space(repo: str, selection: dict[str, Any], present_bytes: int) -> None:
-    """Refuse a download the model cache's disk cannot hold (1 GB is left spare)."""
-    folder = _hf_repo_cache_dir(repo)
-    while not folder.exists() and folder != folder.parent:
-        folder = folder.parent
-    try:
-        free = shutil.disk_usage(folder).free
-    except OSError:
-        return
-    needed = max(0, int(selection.get("bytes") or 0) - present_bytes)
-    if needed + _SPARE_BYTES > free:
-        raise SelectionError(
-            f"Not enough free disk space: this download needs {needed / 1024 ** 3:.1f} GB "
-            f"and {free / 1024 ** 3:.1f} GB is free on the disk that holds {folder}."
-        )
 
 
 def repo_dir_of(path: Path) -> Path | None:

@@ -272,6 +272,10 @@ def start_download(key: str) -> dict[str, Any]:
         raise ValueError(f"{row['name']} runs on {where} only, so it cannot be used on this computer.")
     if (why := gpu_problem(row)) is not None:
         raise ValueError(why)
+    if _DOWNLOADS.get(row["key"], {}).get("state") != "downloading":
+        from backend_service.helpers import download_space  # noqa: PLC0415
+
+        download_space.check(row["repo"], int(row["downloadGb"] * 1e9) - _downloaded_bytes(row))
     token = uuid.uuid4().hex
     control: dict[str, Any] = {"cancel": threading.Event(), "proc": None}
     with _DOWNLOAD_LOCK:
@@ -332,14 +336,18 @@ def _public_job(job: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in job.items() if k not in ("token",)}
 
 
-def _progress(row: dict[str, Any]) -> dict[str, float | None]:
-    """Bytes on disk for the model and its companions against the whole download, for the row's progress bar."""
+def _downloaded_bytes(row: dict[str, Any]) -> int:
     from backend_service.helpers.hf_cache_paths import _hf_repo_downloaded_bytes  # noqa: PLC0415
 
+    return _hf_repo_downloaded_bytes(row["repo"], row.get("files")) + sum(
+        _hf_repo_downloaded_bytes(c["repo"], c["files"]) for c in row.get("companions", [])
+    )
+
+
+def _progress(row: dict[str, Any]) -> dict[str, float | None]:
+    """Bytes on disk for the model and its companions against the whole download, for the row's progress bar."""
     try:
-        got = _hf_repo_downloaded_bytes(row["repo"], row.get("files")) + sum(
-            _hf_repo_downloaded_bytes(c["repo"], c["files"]) for c in row.get("companions", [])
-        )
+        got = _downloaded_bytes(row)
     except OSError:
         return {"progress": None, "downloadedGb": None, "totalGb": None}
     total = float(row["downloadGb"])

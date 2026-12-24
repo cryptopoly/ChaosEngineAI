@@ -42,7 +42,7 @@ from typing import TYPE_CHECKING, Any, Callable
 
 from fastapi import HTTPException
 
-from backend_service.helpers import hub_selection, model_move
+from backend_service.helpers import download_space, hub_selection, model_move
 from backend_service.helpers.formatting import _bytes_to_gb
 from backend_service.helpers.huggingface import (
     _HF_REPO_PATTERN,
@@ -247,7 +247,6 @@ def _start_reserved(
             selection = hub_selection.plan(repo, model_file)
             if selection is not None:
                 allow_patterns = hub_selection.patterns_for(selection)
-                hub_selection.check_free_space(repo, selection, _hf_repo_downloaded_bytes(repo, allow_patterns))
         except hub_selection.SelectionError as exc:
             return _failed(str(exc))
         except RuntimeError as exc:
@@ -283,12 +282,13 @@ def _start_reserved(
             catalog_gb = _known_repo_size_gb(repo, catalog_only=True)
             total_gb = round(float(catalog_gb) * 1e9 / 1024 ** 3, 2) if catalog_gb else None
     # A caller that names its files (GPU dictation rows skip the .nemo archive and pictures) sizes the bar with
-    # those files, not the whole repo. The Hub listing is top level only, so a pattern with a folder is left alone.
+    # those files, not the whole repo.
     if selection is not None:
         total_gb, pinned_catalog_gb = _bytes_to_gb(selection["bytes"]), None
-    elif allow_patterns and not pinned_catalog_gb and not any("/" in pattern for pattern in allow_patterns):
+    elif allow_patterns and not pinned_catalog_gb:
         try:
-            named_bytes = matched_size_bytes(_hub_repo_files(repo).get("files") or [], allow_patterns)
+            listing = _hub_repo_files(repo)
+            named_bytes = matched_size_bytes(listing.get("allFiles") or listing.get("files") or [], allow_patterns)
         except Exception:
             named_bytes = 0
         if named_bytes > 0:
@@ -318,6 +318,11 @@ def _start_reserved(
             break
     if companion_total_bytes > 0 and isinstance(total_gb, (int, float)) and total_gb > 0:
         total_gb = float(total_gb) + _bytes_to_gb(companion_total_bytes)
+
+    try:
+        download_space.check_download(repo, scope_patterns, total_gb)
+    except hub_selection.SelectionError as exc:
+        return _failed(str(exc))
 
     def _scoped_downloaded_bytes() -> int:
         return _hf_repo_downloaded_bytes(repo, scope_patterns) + _companion_downloaded_bytes(repo)

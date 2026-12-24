@@ -76,3 +76,11 @@ def _no_hub_shard_listing(monkeypatch):
         raise RuntimeError("Hub listing disabled in tests")
 
     monkeypatch.setattr(shard_index, "_list_hub_files", _offline)
+
+
+# How full this computer's disk is decides no test: a test of a free-space check sets the free space itself.
+@pytest.fixture(autouse=True)
+def _room_on_the_disk(monkeypatch):
+    import shutil
+
+    monkeypatch.setattr(shutil, "disk_usage", lambda _path: shutil._ntuple_diskusage(10 ** 14, 0, 10 ** 14))

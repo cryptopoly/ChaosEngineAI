@@ -348,13 +348,6 @@ class SelectionTests(_SelectionCase):
     def test_patterns_match_the_exact_names_only(self) -> None:
         self.assertEqual(hub_selection.patterns_for({"files": ["a[1].gguf"]}), ["a[[]1].gguf"])
 
-    def test_too_little_disk_is_refused_with_the_sizes(self) -> None:
-        usage = mock.Mock(free=2 * GB)
-        with mock.patch("shutil.disk_usage", return_value=usage):
-            with self.assertRaisesRegex(hub_selection.SelectionError, r"needs 10\.0 GB and 2\.0 GB is free"):
-                hub_selection.check_free_space(REPO, {"bytes": 10 * GB}, 0)
-            hub_selection.check_free_space(REPO, {"bytes": 10 * GB}, 10 * GB)
-
     def test_the_picked_quant_is_the_one_that_loads_not_the_largest(self) -> None:
         self.put(Q4, 8)
         self.put("Q8_0/Test-35B-A3B-Q8_0-00001-of-00002.gguf", 64)

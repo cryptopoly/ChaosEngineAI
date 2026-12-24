@@ -60,6 +60,7 @@ const NOTICES: DataNotice[] = [
   { id: "u1", kind: "unreadable", file: "chat-sessions.json", path: "/data/chat-sessions.unreadable-1.json" },
   { id: "b1", kind: "busy", file: "settings.json", path: "/data/settings.json" },
   { id: "m1", kind: "missingFolder", path: "/Volumes/gone" },
+  { id: "n1", kind: "missingModelFolder", path: "/Volumes/models" },
   { id: "f1", kind: "unfinishedMove", path: "/old" },
   { id: "o1", kind: "oldModels", path: "/old/hub" },
   { id: "c1", kind: "manyChats", count: 1200 },
@@ -72,14 +73,16 @@ describe("Notices about the user's files", () => {
     expect(html).toContain("/data/chat-sessions.unreadable-1.json");
     expect(html).toContain("The file with your settings is in use");
     expect(html).toContain("/Volumes/gone");
+    expect(html).toContain("Your model folder cannot be opened");
+    expect(html).toContain("/Volumes/models");
     expect(html).toContain("the app was closed while it deleted the old copies");
     expect(html).toContain("/old/hub");
     expect(html).toContain("You have 1,200 chats");
   });
 
   it("open a window at the start only for data that is not shown, a kept damaged file only once", () => {
-    expect(noticesToShow(NOTICES, []).map((n) => n.id)).toEqual(["u1", "b1", "m1", "f1", "o1"]);
-    expect(noticesToShow(NOTICES, ["u1", "b1", "m1", "o1"]).map((n) => n.id)).toEqual(["b1", "m1", "f1"]);
+    expect(noticesToShow(NOTICES, []).map((n) => n.id)).toEqual(["u1", "b1", "m1", "n1", "f1", "o1"]);
+    expect(noticesToShow(NOTICES, ["u1", "b1", "m1", "o1"]).map((n) => n.id)).toEqual(["b1", "m1", "n1", "f1"]);
   });
 });
 
@@ -97,6 +100,7 @@ describe("The data folder panel", () => {
     expect(panel(false)).toContain("Chats you write until then stay in /old");
     expect(panel(true)).toContain("Stay in the current folder");
     expect(panel(true)).toContain("You have 1,200 chats");
+    expect(panel(true)).not.toContain("Your model folder cannot be opened"); // Model storage says it
   });
 });
 

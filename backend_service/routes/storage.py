@@ -423,8 +423,9 @@ def storage_notices(request: Request) -> dict[str, Any]:
     current = DATA_LOCATION.data_dir.resolve()
     folders = (state._settings_path.parent, state._chat_sessions_path.parent, DATA_LOCATION.data_dir,
                DATA_LOCATION.bootstrap_dir)
-    missing = DATA_LOCATION.missing_dir
     following = _load_data_location(DATA_LOCATION.bootstrap_path, DATA_LOCATION.bootstrap_dir).resolve()
+    # Settled once another folder was chosen, the default one in use among them.
+    missing = DATA_LOCATION.missing_dir if DATA_LOCATION.missing_dir == following else None
     moving = following not in (current, missing)
     old_models = model_move.stopped_in(state._settings_path.parent / _MOVE_MARKER, _hf_hub_cache_root())
     no_models = state.missing_model_folder()

@@ -1340,7 +1340,6 @@
     "pathSaved": "He pollu'ta'.",
     "resetDoneRestart": "motlh choHqa'lu'ta'. Daq motlh lo'meH qoD pat yItaghqa'.",
     "resetDone": "motlh choHqa'lu'ta'.",
-    "destinationRequired": "ngoQ He yIlan (yIghItlh pagh Dung yInej).",
     "reading": "polmeH Daq De' laDlI'...",
     "loading": "polmeH Daq De' qemlI'...",
     "backendOffline": null,
@@ -1380,6 +1379,13 @@
     "nothingDeleted": null,
     "notMoved": null,
     "moveConfirmShared": null
+  },
+  "modelFolder": {
+    "missing": null,
+    "openStorage": null,
+    "resetAsk": null,
+    "resetMove": null,
+    "resetOnly": null
   },
   "acceleratorCard": {
     "platform": {

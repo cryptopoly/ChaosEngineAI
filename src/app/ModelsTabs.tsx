@@ -50,7 +50,10 @@ export function ChatModelsView({ ctx }: { ctx: AppTabContext }) {
       activeDownloads={activeDownloads}
       scan={{
         status: workspace.libraryStatus,
-        folders: workspace.settings?.modelDirectories ?? [],
+        // The real folder is the one that cannot be opened. The chosen model folder has a notice of its own above.
+        folders: (workspace.settings?.modelDirectories ?? [])
+          .filter((folder) => folder.id !== "hf-cache" || !workspace.settings?.modelFolderMissing)
+          .map((folder) => ({ ...folder, path: folder.realPath ?? folder.path })),
         onRescan: () => rescanLibrary().then(() => refreshWorkspace()),
       }}
       searchInput={searchInput}

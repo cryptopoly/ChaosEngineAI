@@ -1340,7 +1340,6 @@
     "pathSaved": "Caminho salvo.",
     "resetDoneRestart": "Redefinido para o padrão. Reinicie o backend para usar o local padrão.",
     "resetDone": "Redefinido para o padrão.",
-    "destinationRequired": "Defina primeiro um caminho de destino (digite ou use Navegar acima).",
     "reading": "Lendo informações de armazenamento...",
     "loading": "Carregando informações de armazenamento...",
     "backendOffline": "O backend não está respondendo, então o armazenamento não pode ser alterado. Aparece quando o backend voltar.",
@@ -1380,6 +1379,13 @@
     "nothingDeleted": "Nada foi excluído, e o app ainda usa a pasta antiga. Se você mover novamente para o mesmo lugar, continua a partir do que já foi copiado.",
     "notMoved": "Estes itens não são downloads do Hugging Face, por isso não foram movidos. Continuam em {path}. Se forem modelos, adicione essa pasta em Diretórios de modelos para que o app continue a encontrá-los:",
     "moveConfirmShared": "{from} é a pasta compartilhada do Hugging Face. Outros programas neste computador que a usam não encontrarão mais estes modelos e poderão baixá-los novamente."
+  },
+  "modelFolder": {
+    "missing": "Sua pasta de modelos não pode ser aberta, por isso os modelos dela não aparecem. Se ela fica em uma unidade, conecte a unidade e reinicie o app: você não precisa baixar os modelos de novo. Se a pasta não existe mais, escolha outra em Preferências, em Armazenamento.",
+    "openStorage": "Abrir Armazenamento",
+    "resetAsk": "A pasta em uso tem {size} de modelos. O app não os encontra a partir da pasta padrão: mova-os para lá ou redefina sem eles e escolha esta pasta de novo quando precisar.",
+    "resetMove": "Mover os modelos para a pasta padrão",
+    "resetOnly": "Redefinir sem mover"
   },
   "acceleratorCard": {
     "platform": {
@@ -1601,7 +1607,7 @@
     },
     "unreadable": "{file} está danificado e não pôde ser lido, então o app começou um novo. O seu não foi excluído. Ele está guardado aqui:",
     "busy": "{file} está em uso por outro programa ou não pode ser aberto, então o conteúdo não é exibido. Nada foi gravado por cima. Feche esse programa (uma ferramenta de sincronização ou backup, por exemplo): o conteúdo volta na sua próxima alteração ou ao reiniciar o app. Até lá, o que você alterar não é salvo.",
-    "missingFolder": "Sua pasta de dados não pode ser acessada, então o app abriu a pasta padrão. Seus chats e configurações continuam na sua própria pasta: conecte a unidade dela e reinicie o app. O que você escrever até lá fica na pasta padrão.",
+    "missingFolder": "Sua pasta de dados não está lá ou está vazia, então o app abriu a pasta padrão. Se ela fica em uma unidade ou em uma pasta sincronizada, conecte a unidade ou espere a sincronização terminar e reinicie o app: seus chats e configurações voltam a aparecer. O que você escrever até lá fica na pasta padrão.",
     "unfinishedMove": "A pasta de dados foi alterada, mas o que você escreveu entre a alteração e o reinício não pôde ser levado. Continua na pasta antiga:",
     "manyChats": "Você tem {count, number} chats. Com mais de cerca de 1.000, o app fica mais lento. O app nunca remove chats por conta própria: exclua os de que não precisa mais para ficar mais rápido.",
     "oldModels": "Seus modelos foram movidos, mas o app foi fechado enquanto excluía as cópias antigas. O app não usa mais o que restou delas. Continua nesta pasta:",

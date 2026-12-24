@@ -1340,7 +1340,6 @@
     "pathSaved": "Ruta guardada.",
     "resetDoneRestart": "Restablecido a los valores por defecto. Reinicia el backend para usar la ubicación por defecto.",
     "resetDone": "Restablecido a los valores por defecto.",
-    "destinationRequired": "Define primero una ruta de destino (escríbela o usa Examinar arriba).",
     "reading": "Leyendo la información de almacenamiento...",
     "loading": "Cargando la información de almacenamiento...",
     "backendOffline": "El backend no responde, así que no se puede cambiar el almacenamiento. Se rellenará cuando el backend vuelva.",
@@ -1380,6 +1379,13 @@
     "nothingDeleted": "No se eliminó nada y la aplicación sigue usando la carpeta antigua. Si vuelves a mover al mismo lugar, continúa a partir de lo ya copiado.",
     "notMoved": "Estos elementos no son descargas de Hugging Face, así que no se movieron. Siguen en {path}. Si son modelos, añade esa carpeta en Directorios de modelos para que la aplicación los siga encontrando:",
     "moveConfirmShared": "{from} es la carpeta compartida de Hugging Face. Otros programas de este equipo que la usan ya no encontrarán estos modelos y puede que los descarguen de nuevo."
+  },
+  "modelFolder": {
+    "missing": "No se puede abrir tu carpeta de modelos, así que sus modelos no se muestran. Si está en una unidad, conéctala y reinicia la aplicación: no tienes que volver a descargar los modelos. Si la carpeta ya no existe, elige otra en Preferencias, en Almacenamiento.",
+    "openStorage": "Abrir Almacenamiento",
+    "resetAsk": "La carpeta en uso contiene {size} de modelos. La aplicación no los encuentra desde la carpeta predeterminada: muévelos allí, o restablece sin ellos y vuelve a elegir esta carpeta cuando los necesites.",
+    "resetMove": "Mover los modelos a la carpeta predeterminada",
+    "resetOnly": "Restablecer sin mover"
   },
   "acceleratorCard": {
     "platform": {
@@ -1601,7 +1607,7 @@
     },
     "unreadable": "{file} está dañado y no se pudo leer, así que la aplicación empezó uno nuevo. El tuyo no se eliminó. Se guarda aquí:",
     "busy": "{file} está en uso por otro programa o no se puede abrir, así que su contenido no se muestra. No se escribió nada encima. Cierra ese programa (una herramienta de sincronización o copia de seguridad, por ejemplo): el contenido vuelve con tu próximo cambio o al reiniciar la aplicación. Hasta entonces, lo que cambies no se guarda.",
-    "missingFolder": "No se puede acceder a tu carpeta de datos, así que la aplicación abrió la carpeta predeterminada. Tus chats y ajustes siguen en tu propia carpeta: conecta su unidad y reinicia la aplicación. Lo que escribas hasta entonces se queda en la carpeta predeterminada.",
+    "missingFolder": "Tu carpeta de datos no está o está vacía, así que la aplicación abrió la carpeta predeterminada. Si está en una unidad o en una carpeta sincronizada, conecta la unidad o espera a que termine la sincronización y reinicia la aplicación: tus chats y ajustes volverán a aparecer. Lo que escribas hasta entonces se queda en la carpeta predeterminada.",
     "unfinishedMove": "Se cambió la carpeta de datos, pero no se pudo llevar lo que escribiste entre el cambio y el reinicio. Sigue en la carpeta antigua:",
     "manyChats": "Tienes {count, number} chats. Con más de unos 1000 la aplicación va más lenta. Nunca se elimina ningún chat por ti: borra los que ya no necesites para que vaya más rápido.",
     "oldModels": "Tus modelos se movieron, pero la aplicación se cerró mientras eliminaba las copias antiguas. La aplicación ya no usa lo que queda de ellas. Sigue en esta carpeta:",

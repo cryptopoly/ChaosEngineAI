@@ -184,6 +184,10 @@ export interface StorageSettingsSnapshot {
   defaultPath: string;
   lmstudioDir?: string;
   currentHubSizeBytes: number;
+  /** There are models that a move would take along; the folder can hold other files. */
+  hasModels: boolean;
+  /** Nothing is chosen, or the default folder is. */
+  usesDefault: boolean;
   currentFreeBytes: number | null;
   moveJob: ModelMoveJobState;
   /** A model folder was chosen or cleared that only the next start of the backend uses. */
@@ -256,7 +260,7 @@ export interface DataFolderChange {
 
 export type DataNotice =
   | { id: string; kind: "unreadable" | "busy"; file: string; path: string }
-  | { id: string; kind: "missingFolder" | "unfinishedMove" | "oldModels"; path: string }
+  | { id: string; kind: "missingFolder" | "missingModelFolder" | "unfinishedMove" | "oldModels"; path: string }
   | { id: string; kind: "manyChats"; count: number };
 
 export interface StorageNotices {

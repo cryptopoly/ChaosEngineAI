@@ -8,5 +8,13 @@
     "componentStack": "Komponenten-Stack",
     "hint": "Frontend-Fehler erscheinen auch in der Webview-Konsole (in Release-Builds Rechtsklick → Element untersuchen, oder die App mit npm run dev starten). Backend-Logs sind unter Einstellungen > Diagnose sichtbar."
   },
+  "backend": {
+    "diskFull": "Der Datenträger ist voll, deshalb konnte das nicht gespeichert werden. Gib darauf Platz frei und versuche es dann noch einmal.",
+    "unexpected": "In der App ist etwas schiefgegangen. Versuche es noch einmal. Passiert es wieder, steht der Grund im Log unter Einstellungen > Diagnose.",
+    "folderRelative": "Gib den vollständigen Pfad des Ordners ein oder beginne ihn mit ~.",
+    "folderFile": "Das ist eine Datei, kein Ordner. Wähle den Ordner, in dem die Datei liegt.",
+    "folderListed": "Dieser Ordner steht schon in der Liste, als {name}.",
+    "folderGone": "Dieser Ordner steht nicht mehr in der Liste. Vielleicht hat ihn ein anderes Fenster entfernt."
+  },
   "musicModelsFailed": "Die Musikmodelle konnten nicht geladen werden."
 }

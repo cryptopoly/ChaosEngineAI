@@ -32,6 +32,8 @@ export interface RemoteProvider {
 
 export interface AppSettings {
   modelDirectories: ModelDirectorySetting[];
+  /** The chosen model folder when it cannot be opened now, such as one on a drive that is not connected. */
+  modelFolderMissing?: string | null;
   preferredServerPort: number;
   allowRemoteConnections: boolean;
   // When false, the backend disables bearer-token enforcement so external
@@ -101,7 +103,14 @@ export interface SettingsUpdateResponse {
   };
 }
 
+/** One change to the list of model folders. Never the whole list: that would take out what another window added (MS-18). */
+export type ModelDirectoryChange =
+  | { action: "add"; label: string; path: string }
+  | { action: "update"; id: string; path?: string; enabled?: boolean }
+  | { action: "remove"; id: string };
+
 export interface UpdateSettingsPayload {
+  modelDirectoryChange?: ModelDirectoryChange;
   /** D-34: write the machine-generated tag into music files (on by default). */
   musicEmbedTag?: boolean;
   /** Stronger borders on fields and buttons (on by default). */

@@ -145,6 +145,100 @@ class PartialBlobTests(unittest.TestCase):
         self.assertEqual(self._broken(), (False, None))
 
 
+class UnusableWeightFileTests(unittest.TestCase):
+    """MS-13, CHAT-16: what cannot be loaded is not listed as installed."""
+
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+
+    def _reasons(self) -> dict[str, str | None]:
+        found = {}
+        for item in _discover(self.root):
+            self.assertEqual(item["broken"], item["brokenReason"] is not None)
+            found[item["name"]] = item["brokenReason"]
+        return found
+
+    def _repo(self, name: str, *files: str, gone: tuple[str, ...] = (), revision: str = "abc") -> Path:
+        """A Hugging Face cache entry; the links named in ``gone`` lead nowhere."""
+        repo = self.root / f"models--org--{name}"
+        (repo / "blobs").mkdir(parents=True, exist_ok=True)
+        snapshot = repo / "snapshots" / revision
+        for file in (*files, *gone):
+            blob = repo / "blobs" / f"{revision}-{file.replace('/', '-')}"
+            if file not in gone:
+                _write_gguf(blob)
+            (snapshot / file).parent.mkdir(parents=True, exist_ok=True)
+            (snapshot / file).symlink_to(blob)
+        return repo
+
+    def test_empty_damaged_and_half_copied_files_are_broken(self) -> None:
+        _write_gguf(self.root / "good.gguf")
+        (self.root / "empty.gguf").write_bytes(b"")
+        (self.root / "empty.safetensors").write_bytes(b"")
+        (self.root / "text.gguf").write_text("not a model", encoding="utf-8")
+        _write_gguf(self.root / "half-00001-of-00003.gguf")
+        reasons = self._reasons()
+        self.assertIsNone(reasons.pop("good"))
+        self.assertIn("empty", reasons["empty"])
+        self.assertIn("not a GGUF model", reasons["text"])
+        self.assertIn("1 of 3 parts are here. Missing: half-00002-of-00003.gguf, half-00003-of-00003.gguf.", reasons["half-00001-of-00003"])
+        self.assertTrue(all(reasons.values()))
+
+    def test_every_part_beside_each_other_is_a_model(self) -> None:
+        for part in (1, 2, 3):
+            _write_gguf(self.root / "Whole" / f"whole-0000{part}-of-00003.gguf")
+        self.assertEqual(self._reasons(), {"Whole": None})
+        (self.root / "Whole" / "whole-00002-of-00003.gguf").unlink()
+        self.assertIn("2 of 3 parts", self._reasons()["Whole"])
+
+    def test_a_folder_with_one_good_model_is_not_broken(self) -> None:
+        _write_gguf(self.root / "Mixed" / "Mixed-Q4_K_M.gguf")
+        (self.root / "Mixed" / "Mixed-Q8_0.gguf").write_bytes(b"")
+        self.assertEqual(self._reasons(), {"Mixed": None})
+        (self.root / "Mixed" / "Mixed-Q4_K_M.gguf").write_bytes(b"")
+        self.assertIn("empty", self._reasons()["Mixed"])
+
+    def test_a_good_projector_does_not_save_an_empty_model(self) -> None:
+        (self.root / "Vision").mkdir()
+        (self.root / "Vision" / "Vision-Q4_K_M.gguf").write_bytes(b"")
+        _write_gguf(self.root / "Vision" / "mmproj-F16.gguf")
+        self.assertIn("Vision-Q4_K_M.gguf is empty", self._reasons()["Vision"])
+
+    @unittest.skipIf(os.name == "nt", "symlinks need privileges on Windows")
+    def test_a_link_to_a_file_that_is_gone(self) -> None:
+        self._repo("Gone", "config.json", gone=("model.safetensors",))
+        self._repo("Gone-GGUF", gone=("Gone-Q4_K_M.gguf",))
+        self._repo("Parts", "transformer/model.safetensors", gone=("vae/model.safetensors",))
+        (self.root / "Own").mkdir()
+        (self.root / "Own" / "own.gguf").symlink_to(self.root / "nowhere.gguf")
+        reasons = self._reasons()
+        self.assertEqual(set(reasons), {"org/Gone", "org/Gone-GGUF", "org/Parts"})  # a loose one is no model at all
+        for name, reason in reasons.items():
+            self.assertIn("is incomplete", reason, name)
+
+    @unittest.skipIf(os.name == "nt", "symlinks need privileges on Windows")
+    def test_a_whole_version_or_another_size_beside_it_is_enough(self) -> None:
+        self._repo("Two", "config.json", gone=("model.safetensors",), revision="old")
+        self._repo("Two", "model.safetensors", revision="new")
+        self._repo("Sizes-GGUF", "Sizes-Q8_0.gguf", gone=("Sizes-Q4_K_M.gguf",))
+        self.assertEqual(self._reasons(), {"org/Two": None, "org/Sizes-GGUF": None})
+
+    def test_a_drafter_on_its_own_stays_what_it_was(self) -> None:
+        _write_gguf(self.root / "models--org--D-GGUF" / "snapshots" / "abc" / "mtp-d.gguf")
+        self.assertEqual(self._reasons(), {"org/D-GGUF": None})
+
+    @unittest.skipIf(os.name == "nt", "symlinks need privileges on Windows")
+    def test_the_file_list_of_such_a_folder_can_be_read(self) -> None:
+        from backend_service.helpers.discovery import _list_weight_files
+
+        self.assertTrue(_list_weight_files(str(self._repo("Gone-GGUF", gone=("Gone-Q4_K_M.gguf",))))["broken"])
+        empty = self.root / "empty.gguf"
+        empty.write_bytes(b"")
+        self.assertIn("empty", _list_weight_files(str(empty))["brokenReason"])
+
+
 class HfCacheNameTests(unittest.TestCase):
     def test_org_ending_in_models_keeps_its_name(self) -> None:
         from backend_service.helpers.discovery import _detect_directory_model

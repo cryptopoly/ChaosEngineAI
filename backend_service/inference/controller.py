@@ -454,6 +454,8 @@ class RuntimeController:
 
     def _answering_model(self, engine: BaseInferenceEngine | None) -> LoadedModelInfo:
         """The model a request to ``engine`` is answered by: a warm one, or else the active one."""
+        if engine is None or engine is self.engine:
+            return self.loaded_model
         with self._pool_lock:
             return next((info for warm, info in self._warm_pool.values() if warm is engine), self.loaded_model)
 

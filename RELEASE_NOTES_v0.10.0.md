@@ -130,6 +130,7 @@
 - The OpenAI-compatible `/v1/chat/completions` no longer drops a trailing tool result, and takes `current-model` as the loaded model.
 - The Thinking setting works on Apple Silicon models that see pictures, and their reasoning is no longer shown as the answer.
 - **Voice on a Mac**: English quick voices and cloned voices work again with a voice runtime installed since 17 December. If yours has the fault, Voice setup offers the update.
+- **Dictation on an NVIDIA card**: if you added the GPU speech-to-text part in an earlier version, Voice setup offers its update. Until then dictation uses Whisper.
 - Galleries show saved items at once instead of after the model catalogue.
 
 ### Upgrading

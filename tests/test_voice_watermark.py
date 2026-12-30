@@ -278,7 +278,7 @@ class RealRoundTripTests(unittest.TestCase):
             script.write_text(_ROUND_TRIP)
             run = subprocess.run(
                 [str(voice_env.venv_python()), str(script), str(worker_dir), folder, str(models["generator"]), str(models["detector"])],
-                capture_output=True, text=True, timeout=600, cwd=folder,
+                capture_output=True, text=True, timeout=600, cwd=folder, env=voice_env.worker_env(),  # as the app starts it
             )
             self.assertEqual(run.returncode, 0, run.stderr[-2000:])
             result = json.loads((Path(folder) / "result.json").read_text())

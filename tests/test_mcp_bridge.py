@@ -237,7 +237,7 @@ class McpBridgeTests(unittest.TestCase):
 
     def test_generate_image_without_model_points_to_recommend(self):
         access.set_enabled(True)
-        with mock.patch("backend_service.mcp_bridge.models.installed_models", return_value=[]):
+        with mock.patch("backend_service.mcp_bridge.models._families", return_value=[]):
             is_error, text = call(self.client, "generate_image", {"prompt": "x"}, self.auth())
         self.assertTrue(is_error)
         self.assertIn("recommend_models", text)

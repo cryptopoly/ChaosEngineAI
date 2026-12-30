@@ -28,6 +28,7 @@ class FilmWithoutItsEngineTests(StoryboardRouteCase):
         for patch in (
             mock.patch.object(bridge_models, "_families", side_effect=lambda _s, kind: [{"name": "F", "variants": rows.get(kind, [])}]),
             mock.patch.object(engine_presence, "installed", side_effect=lambda name: name not in self.absent),
+            mock.patch.object(engine_presence, "_outdated", return_value=None),  # this computer's own sd may be an old one
         ):
             patch.start()
             self.addCleanup(patch.stop)

@@ -240,7 +240,8 @@ class CardFilterTests(StoreCase):
 
     def test_other_scripts_stay_with_drawtext_while_their_font_has_every_letter(self):
         for text in ("Tea Time", CHINESE):
-            graph = self.card(text)["title-card-graph.txt"]
+            with mock.patch("backend_service.storyboard.cards.card_font_family", return_value=""):  # Linux: Noto's Chinese is not the first of its file
+                graph = self.card(text)["title-card-graph.txt"]
             self.assertIn("drawtext=", graph)
             self.assertNotIn("ass=", graph)
         self.assertIn("ass=filename=", self.card("Tea → Time", lacking="→")["title-card-graph.txt"])

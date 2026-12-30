@@ -28,7 +28,8 @@ platform without a prebuilt installer.
 
 ### Prerequisites
 
-- Rust toolchain (`rustup`, stable channel)
+- Rust 1.94 or newer (`rustup`, stable channel). The `rustc` in Ubuntu's own packages is older; if both are
+  installed, put `~/.cargo/bin` first on your `PATH`
 - Node.js 20+ and `npm`
 - Python 3.11+ (3.13 also tested)
 - On macOS: Xcode command-line tools (`xcode-select --install`)

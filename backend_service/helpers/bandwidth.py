@@ -88,10 +88,12 @@ def memory_bandwidth() -> tuple[float, str, bool]:
             return gbps, label, True
         return 120.0, label, False
     try:
-        out = subprocess.run(
+        answer = subprocess.run(
             ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
             capture_output=True, text=True, timeout=3,
-        ).stdout.strip().splitlines()
+        )
+        # A driver that does not answer prints its error on stdout, which is no card's name.
+        out = answer.stdout.strip().splitlines() if answer.returncode == 0 else []
     except (OSError, subprocess.SubprocessError):
         out = []
     if out:

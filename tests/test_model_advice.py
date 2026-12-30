@@ -480,7 +480,8 @@ class ReferenceMachineTests(unittest.TestCase):
         self.assertEqual(picks["pictures-look"], (KLEIN_GGUF, None))
         self.assertEqual(picks["clip-from-picture"], ("Lightricks/LTX-2.5-Diffusers~nf4", None))
         self.assertTrue(full["clip-from-picture"]["best"]["tight"])
-        self.assertEqual(picks["song"], ("ACE-Music/ACE-Music-V1-Flash", None))
+        # The card's own times, whatever computer asks: a minute of song takes 1.6 s there against 20.
+        self.assertEqual(picks["song"], ("ACE-Music/ACE-Music-V1-Flash", "ACE-Step/acestep-v15-xl-turbo"))
         self.assertEqual(picks["instrumental"],
                          ("stabilityai/stable-audio-3-medium", "stabilityai/stable-audio-3-small-music"))
         self.assertEqual(picks["sound"], ("stabilityai/stable-audio-3-small-sfx", None))

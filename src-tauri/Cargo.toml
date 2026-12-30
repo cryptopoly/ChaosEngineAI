@@ -4,6 +4,8 @@ version = "0.10.0"
 description = "ChaosEngineAI desktop shell for local AI model inference"
 authors = ["ChaosEngineAI"]
 edition = "2021"
+# tauri-plugin-dialog 2.9 and tauri-plugin-fs 2.8 need it; Ubuntu 26.04's own rustc is 1.93.
+rust-version = "1.94"
 
 [[bin]]
 name = "ChaosEngineAI"

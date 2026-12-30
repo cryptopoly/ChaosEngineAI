@@ -4,10 +4,21 @@ from __future__ import annotations
 import unittest
 from unittest import mock
 
+from backend_service.helpers import bandwidth
 from backend_service.helpers.bandwidth import apple_bandwidth, nvidia_bandwidth
 from backend_service.helpers.cache import compute_cache_preview, estimate_decode_tok_s
 from backend_service.helpers.model_arch import architecture_from_config
 from backend_service.helpers.speed_history import decode_speed_by_model
+
+
+class DriverThatDoesNotAnswerTests(unittest.TestCase):
+    def test_its_error_is_not_taken_for_the_name_of_a_card(self) -> None:
+        # nvidia-smi after a driver update without a restart: the error is on stdout, the exit code is 18.
+        answer = mock.Mock(stdout="Failed to initialize NVML: Driver/library version mismatch\n", returncode=18)
+        with mock.patch.object(bandwidth.platform, "system", return_value="Linux"), \
+                mock.patch.object(bandwidth.subprocess, "run", return_value=answer):
+            _, name, known = bandwidth.memory_bandwidth.__wrapped__()  # past its cache
+        self.assertEqual((name, known), ("system RAM", False))
 
 
 class BandwidthTableTests(unittest.TestCase):

@@ -384,8 +384,10 @@ class EstimateRouteTests(StoryboardRouteCase):
         from backend_service.mcp_bridge import models as bridge_models
 
         pid, data = self.create(shots=2)
-        with mock.patch.object(bridge_models, "default_model", lambda state, kind: None):
-            out = self.post(f"/projects/{pid}/estimate", {"what": "both"})
+        nothing = mock.patch.object(bridge_models, "_families", return_value=[])
+        nothing.start()  # whatever is on the disk of the computer the tests run on
+        self.addCleanup(nothing.stop)
+        out = self.post(f"/projects/{pid}/estimate", {"what": "both"})
         self.assertEqual((out["stills"], out["clips"], out["seconds"]), (2, 2, None))
         self.assertTrue(any("image model" in line for line in out["missing"]), out["missing"])
         self.assertTrue(any("video model" in line for line in out["missing"]), out["missing"])

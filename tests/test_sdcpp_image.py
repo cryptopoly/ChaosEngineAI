@@ -412,7 +412,7 @@ class SdCppImageEngineGenerateTests(unittest.TestCase):
             },
             sdcppArgs=["--sampling-method", "euler", "--fa"],
         )
-        with patch("huggingface_hub.hf_hub_download", side_effect=lambda repo_id, filename: f"/cache/{filename}"):
+        with patch("huggingface_hub.hf_hub_download", side_effect=lambda repo_id, filename, **_: f"/cache/{filename}"):
             aux = engine._resolve_aux_paths(config)
         self.assertEqual(aux, {"--vae": "/cache/vae/v.safetensors", "--llm": "/cache/t.gguf"})
         args = engine._build_cli_args(

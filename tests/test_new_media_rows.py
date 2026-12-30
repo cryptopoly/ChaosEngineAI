@@ -125,7 +125,8 @@ class CatalogRowTests(unittest.TestCase):
                                 ("version master-1243-999f489, commit 999f489", False), ("unknown", False)):
             runtime._SD_BUILD_CACHE.clear()
             done = mock.Mock(stdout=f"stable-diffusion.cpp {output}\n", stderr="")
-            with mock.patch.object(runtime.subprocess, "run", return_value=done):
+            with mock.patch.object(runtime.subprocess, "run", return_value=done), \
+                    mock.patch("backend_service.sdcpp_release.own_build", return_value=None):  # not this computer's own sd
                 message = runtime.outdated_binary_message(Path(__file__), "leejet/Ideogram-4.6-dev-GGUF", "Ideogram")
             self.assertEqual(bool(message), refused, output)
             if message:

@@ -259,7 +259,7 @@ To take the app and its files off your computer again, see [Remove ChaosEngineAI
 
 ## Quick Start (from source)
 
-Prereqs: Rust toolchain, Node 20+, Python 3.11+, and (on macOS) Xcode command-line tools.
+Prereqs: Rust 1.94+ (from [rustup](https://rustup.rs); the one in Ubuntu's packages is older), Node 20+, Python 3.11+, and (on macOS) Xcode command-line tools.
 
 ```bash
 # 1. The Python environment of the backend

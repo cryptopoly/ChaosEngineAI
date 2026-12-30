@@ -149,7 +149,7 @@ class InstalledTransformersTests(unittest.TestCase):
             done = subprocess.run(
                 [sys.executable, "-c", code, str(only), str(both)], cwd=ROOT, input="y\n" * 3, capture_output=True, text=True,
                 timeout=300,
-                env={**os.environ, "PYTHONPATH": str(ROOT), "OWN_CODE_RAN": str(root / "ran"), "HF_HUB_OFFLINE": "1",
+                env={**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, (str(ROOT), os.environ.get("PYTHONPATH")))), "OWN_CODE_RAN": str(root / "ran"), "HF_HUB_OFFLINE": "1",
                      "HF_MODULES_CACHE": str(root / "modules")})
             self.assertEqual(done.returncode, 0, done.stderr)
             self.assertEqual(json.loads(done.stdout), [["refused"] * 3 + ["loaded"] * 3, 6])  # and nobody read the "y"

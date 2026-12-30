@@ -16,6 +16,7 @@ from backend_service.helpers.chat_room import ChatRoom, settle
 from backend_service.helpers.job_queue import HEAVY_JOBS
 from backend_service.helpers.memory_gate import gate_image_generation, gate_music_generation, gate_video_generation
 from backend_service.progress import GenerationCancelled
+from tests.storyboard_fixtures import on_a_mac
 
 GB = 1024 ** 3
 
@@ -148,7 +149,11 @@ class SettleTests(unittest.TestCase):
 
 
 class NeedMatchesGateTests(unittest.TestCase):
-    """One source of truth: the figure shown is the figure the gate refuses at."""
+    """One source of truth: the figure shown is the figure the gate refuses at. Beside an NVIDIA card the gate asks for two,
+    the card's memory and the system's (``test_memory_gate``), so this is about a computer with one memory."""
+
+    def setUp(self):
+        on_a_mac(self)
 
     LTX = {"id": "ltx", "name": "LTX", "repo": "org/ltx", "runtimeFootprintMpsGb": 17.0, "runtimeFootprintGb": 17.0,
            "sizeGb": 28.7, "recommendedResolution": "768x512", "defaultDurationSeconds": 4}
@@ -562,6 +567,9 @@ class FreeFigureTests(unittest.TestCase):
 
 class WholeNeedTests(unittest.TestCase):
     """The image and clip routes hand the chat room the render's whole peak, the figure the estimate prices."""
+
+    def setUp(self):
+        on_a_mac(self)
 
     def test_images_and_clips(self):
         from backend_service.helpers.render_need import image_need_gb, video_need_gb, video_render_size

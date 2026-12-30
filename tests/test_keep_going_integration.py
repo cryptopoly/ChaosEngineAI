@@ -62,6 +62,11 @@ class Harness(unittest.TestCase):
         self.env.start()
         self.models = installed_models()
         self.models.start()
+        # Whatever card the tests run on: the stub model cannot leave one (test_keep_going_swap has the swap).
+        for figure in ("free_gb", "card_gb"):
+            card = mock.patch(f"backend_service.keep_going.gpu_swap.AppSwap.{figure}", return_value=None)
+            card.start()
+            self.addCleanup(card.stop)
         self.root = root
         self.state = self.make_state()
         self.client = make_test_client(self.state)

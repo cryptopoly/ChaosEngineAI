@@ -328,7 +328,9 @@ class PayloadTests(unittest.TestCase):
         from backend_service.helpers.video import _video_model_payloads
 
         mac = MACHINES["Mac 96 GB"]
-        with absent(*missing), mock.patch("backend_service.helpers.images.is_apple_silicon", return_value=True), \
+        with absent(*missing), mock.patch.object(engine_presence, "_outdated", return_value=None), \
+                mock.patch("backend_service.helpers.images._image_variant_available_locally", return_value=False), \
+                mock.patch("backend_service.helpers.images.is_apple_silicon", return_value=True), \
                 mock.patch("backend_service.helpers.video.is_apple_silicon", return_value=True):
             families = _image_model_payloads([], mac, live=False) + _video_model_payloads([], mac, live=False)
         return {v["id"]: v for f in families for v in f["variants"]}

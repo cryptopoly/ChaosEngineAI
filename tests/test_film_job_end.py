@@ -77,6 +77,12 @@ class TheJobsStateTests(_Case):
 class TheModelsTests(_Case):
     """The real check, with the lists of installed models as stand-ins."""
 
+    def setUp(self):
+        super().setUp()
+        nothing = mock.patch("backend_service.mcp_bridge.models._families", return_value=[])
+        nothing.start()  # a model on the disk of the computer the tests run on is named instead
+        self.addCleanup(nothing.stop)
+
     def ask(self, what: str, installed: dict, info=None, error=True, **args):
         info = info or self.project(shots=2)
         with mock.patch.object(storyboard_tools, "_refuse_missing_models", REAL_CHECK), \

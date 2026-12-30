@@ -318,20 +318,22 @@ def nvidia_shared_memory() -> bool:
     """True on a Linux NVIDIA GPU with no memory of its own (DGX Spark, GH200, Jetson).
 
     nvidia-smi reports ``memory.total`` as ``[N/A]`` / ``Not Supported`` there.
-    Checked once per process; False wherever nvidia-smi is missing.
+    Checked once per process; False wherever nvidia-smi is missing or fails. A driver that was updated
+    without a restart prints "Failed to initialize NVML: Driver/library version mismatch" on stdout and
+    exits with 18: read as a row, that made a 24 GB card a shared-memory one with 15.6 GB for models.
     """
     if "value" in _SHARED_MEMORY_NVIDIA:
         return _SHARED_MEMORY_NVIDIA["value"]
     value = False
     if sys.platform.startswith("linux") and shutil.which("nvidia-smi"):
         try:
-            out = subprocess.run(
+            answer = subprocess.run(
                 ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"],
                 capture_output=True, text=True, timeout=10,
-            ).stdout
-            first = next((line for line in out.splitlines() if line.strip()), "")
-            name, _, total = first.partition(",")
-            value = bool(name.strip()) and _nvidia_number(total) is None
+            )
+            first = next((line for line in answer.stdout.splitlines() if line.strip()), "")
+            name, comma, total = first.partition(",")
+            value = answer.returncode == 0 and bool(name.strip() and comma) and _nvidia_number(total) is None
         except (OSError, subprocess.SubprocessError):
             value = False
     _SHARED_MEMORY_NVIDIA["value"] = value

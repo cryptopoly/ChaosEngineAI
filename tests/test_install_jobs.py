@@ -280,6 +280,7 @@ class ScriptInstallTests(_Box):
 
     def test_what_the_status_says_of_the_install(self) -> None:
         self.patch(mock.patch("backend_service.inference._tensorfold_native.find_binary", lambda environ=None: None))
+        self.patch(mock.patch("backend_service.inference._tensorfold_native.read_install_record", lambda *_: None))
         for row, name, pinned in zip(SCRIPTS, ("mflux", "ltx2", "mtplx", "tensorfold"), ("pinned", "pinned", None, "ref")):
             with self.subTest(row.title):
                 self._prepare(row, "")

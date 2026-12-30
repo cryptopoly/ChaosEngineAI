@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 
 from backend_service.app import create_app
 from backend_service.storyboard.batch import Batch
+from tests.storyboard_fixtures import on_a_mac
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 MODELS = {"image": {"id": "org/stills", "name": "Stills"}, "video": {"id": "org/clips", "name": "Clips"}}
@@ -68,7 +69,7 @@ class StudioRunCheckTests(unittest.TestCase):
         self.assertEqual(detail["named"], {"imageModel": "org/stills", "videoModel": "org/clips"})
 
     def test_start_passes_with_no_model_installed(self):
-        status, reason, detail = self.run_check("start")
+        status, reason, detail = self.run_check("start", mock.patch("backend_service.mcp_bridge.models._families", return_value=[]))
         self.assertEqual((status, reason, detail["named"]), ("pass", "", {}))
 
     def test_start_fails_when_naming_the_models_makes_the_film_stale(self):
@@ -76,6 +77,7 @@ class StudioRunCheckTests(unittest.TestCase):
         self.assertEqual(status, "fail", reason)
 
     def test_start_deletes_its_film_after_the_clips_it_should_not_have_started(self):
+        on_a_mac(self)  # a graphics card that is slow to answer would hold the film back past the deletion
         making, run = threading.Event(), Batch.run
 
         def slow(batch):  # still at its first clip when the check comes to delete the film

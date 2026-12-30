@@ -229,8 +229,8 @@ class SharedMemoryNvidiaTests(unittest.TestCase):
         gpu_module._SHARED_MEMORY_NVIDIA.clear()
         self.addCleanup(gpu_module._SHARED_MEMORY_NVIDIA.clear)
 
-    def _probe(self, stdout: str) -> bool:
-        result = mock.Mock(stdout=stdout)
+    def _probe(self, stdout: str, returncode: int = 0) -> bool:
+        result = mock.Mock(stdout=stdout, returncode=returncode)
         with mock.patch.object(gpu_module.sys, "platform", "linux"), \
                 mock.patch.object(gpu_module.shutil, "which", return_value="/usr/bin/nvidia-smi"), \
                 mock.patch.object(gpu_module.subprocess, "run", return_value=result):
@@ -242,6 +242,13 @@ class SharedMemoryNvidiaTests(unittest.TestCase):
 
     def test_a_discrete_card_is_not_shared(self) -> None:
         self.assertFalse(self._probe("NVIDIA GeForce RTX 4090, 24564\n"))
+
+    def test_a_driver_that_does_not_answer_is_not_shared(self) -> None:
+        # After a driver update without a restart: the error is on stdout, the exit code is 18.
+        error = "Failed to initialize NVML: Driver/library version mismatch\nNVML library version: 620.85\n"
+        self.assertFalse(self._probe(error, returncode=18))
+        gpu_module._SHARED_MEMORY_NVIDIA.clear()
+        self.assertFalse(self._probe("No devices were found\n"))
 
     def test_off_linux_it_is_false(self) -> None:
         with mock.patch.object(gpu_module.sys, "platform", "darwin"):

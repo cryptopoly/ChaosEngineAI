@@ -491,12 +491,14 @@ function assessVideoGenerationSafetyForBudget(opts: {
   }
 
   const latentTokens = latentTokensOf({ width, height, numFrames });
-  const linearCuda = effectiveDevice === "cuda" && !opts.skipAttentionEstimate;
+  // ``ltxGrowthGb`` is the Mac engine's: on a graphics card the distilled LTX rows have a fixed sampler too, and their
+  // clips grow like any other there.
+  const linearCuda = effectiveDevice === "cuda";
   const activationGb = (tokens: number): number => (
-    opts.skipAttentionEstimate
-      ? ltxGrowthGb(tokens)
-      : linearCuda
-        ? cudaVideoActivationGb(tokens)
+    linearCuda
+      ? cudaVideoActivationGb(tokens)
+      : opts.skipAttentionEstimate
+        ? ltxGrowthGb(tokens)
         : estimatePeakAttentionBytes(tokens, effectiveDevice) / 1024 ** 3
   );
   const judgedFit = usableFit(opts.fit);

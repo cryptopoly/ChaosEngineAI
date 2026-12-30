@@ -81,9 +81,9 @@ describe("a larger run", () => {
 });
 
 describe("a larger clip on a graphics card that moves the model's parts on and off it", () => {
-  const at = (row: { needGb: number; usableGb: number; recommended: [string, number] }, width: number, height: number, numFrames: number) =>
+  const at = (row: { needGb: number; usableGb: number; recommended: [string, number] }, width: number, height: number, numFrames: number, skipAttentionEstimate = false) =>
     assessVideoGenerationSafety({
-      width, height, numFrames, device: "cuda:0", deviceMemoryGb: row.usableGb,
+      width, height, numFrames, device: "cuda:0", deviceMemoryGb: row.usableGb, skipAttentionEstimate,
       fit: { ...fit("tight", row.needGb, row.usableGb), inParts: true },
       recommendedResolution: row.recommended[0], recommendedFrames: row.recommended[1],
     });
@@ -92,6 +92,8 @@ describe("a larger clip on a graphics card that moves the model's parts on and o
     const ltx = { needGb: 22.5, usableGb: 24, recommended: ["768x512", 97] as [string, number] };
     expect(at(ltx, 1280, 704, 97)).toMatchObject({ riskLevel: "caution", estimatedPeakGb: 22.5 });
     expect(at(ltx, 1280, 704, 249).riskLevel).toBe("danger");
+    // The distilled rows have a fixed sampler on every engine; only the Mac engine's clips grow by its own figures.
+    expect(at(ltx, 1280, 704, 97, true)).toMatchObject({ riskLevel: "caution", estimatedPeakGb: 22.5 });
   });
 
   it("then grows with the clip, as measured for Wan 2.2 5B", () => {

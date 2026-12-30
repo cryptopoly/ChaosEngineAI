@@ -114,8 +114,10 @@ function pcLtxRow(template: Record<string, unknown>, installed: boolean) {
     runtime: "diffusers LTX2Pipeline",
     styleTags: ["general", "fast", "motion", "audio", "quantized"],
     cudaOnly: true,
+    fixedSampler: true, // the backend says so for every distilled LTX row
     sizeGb: 31,
     runtimeFootprintGb: 22.5,
+    runtimeFootprintCudaGb: undefined,
     loadMemoryGb: 26,
     footprintBasis: "measured",
     footprintMeasuredOn: "cuda",
@@ -170,6 +172,8 @@ export async function mockVideoStudio(page: Page, world: VideoWorld = {}): Promi
         if (onCard) variant.fit = { ...variant.fit, ...onCard, usableGb: world.vramGb ?? 24 };
       }
     }
+    // A backend with an NVIDIA card sends its own row, sized for that card and what is free on it: pin it to the same one.
+    if (host === "pc" && template) Object.assign(template, pcLtxRow(template, installed.has(LTX_PC)));
     if (host === "pc" && !template) {
       // A backend on a Mac: no CUDA-only rows, and MLX rows a PC never gets.
       const ltxMlx = body.families

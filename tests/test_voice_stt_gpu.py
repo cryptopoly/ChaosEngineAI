@@ -393,6 +393,29 @@ class InstallTests(unittest.TestCase):
             (site / "transformers-5.27.1.dist-info").mkdir()
             self.assertTrue(voice_env_asr.stt_gpu_installed())
 
+    def test_an_add_on_from_an_earlier_version_offers_the_update(self) -> None:
+        """Its models are hidden until the pinned Transformers is in, so without the update they would just be gone."""
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(voice_env, "VOICE_VENV_DIR", Path(tmp)), \
+                mock.patch.object(voice_env, "is_installed", return_value=True), \
+                mock.patch.object(voice_env, "missing_features", return_value=[]), \
+                mock.patch.object(voice_env, "pack_problem", return_value=None), \
+                mock.patch.object(voice_env, "speech_gpu_supported", return_value=(True, "")), \
+                mock.patch.object(voice_env, "installed_extras", return_value=["stt-gpu"]) as extras:
+            site = Path(tmp) / "asr-site"
+            (site / "transformers").mkdir(parents=True)
+            old = site / "transformers-5.27.0.dist-info"
+            old.mkdir()
+            self.assertFalse(voice_env_asr.stt_gpu_ready())
+            self.assertTrue(voice_runtime.get_voice_capabilities()["updateAvailable"])
+            old.rename(site / "transformers-5.27.1.dist-info")
+            self.assertTrue(voice_env_asr.stt_gpu_ready())
+            self.assertFalse(voice_runtime.get_voice_capabilities()["updateAvailable"])
+            old.mkdir()
+            (site / "transformers-5.27.1.dist-info").rmdir()
+            extras.return_value = []  # never ticked: nothing to update
+            self.assertFalse(voice_runtime.get_voice_capabilities()["updateAvailable"])
+
     def test_untick_keeps_torch_while_the_other_gpu_add_on_needs_it(self) -> None:
         with mock.patch.object(voice_env, "installed_extras", return_value=["stt-gpu", "speech-gpu"]):
             self.assertEqual(voice_runtime_disk.extra_packages_to_remove("stt-gpu"), [])

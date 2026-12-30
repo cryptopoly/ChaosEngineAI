@@ -47,6 +47,13 @@ def stt_gpu_installed() -> bool:
     return voice_env.is_installed() and "stt-gpu" in voice_env.installed_extras() and asr_site_installed()
 
 
+def stt_gpu_outdated() -> bool:
+    """The add-on is in, but with an earlier app version's Transformers: its dictation models stay hidden until the
+    voice runtime's update puts the pinned one in, so that update has to be offered."""
+    return (voice_env.is_installed() and "stt-gpu" in voice_env.installed_extras() and not asr_site_installed()
+            and voice_env.speech_gpu_supported()[0])
+
+
 def stt_gpu_ready() -> bool:
     """The add-on is installed and this machine can run it (an NVIDIA GPU on Windows or Linux x86-64)."""
     return stt_gpu_installed() and voice_env.speech_gpu_supported()[0]

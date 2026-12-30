@@ -112,6 +112,8 @@ def run(cap: Any, suite: Any) -> Any:
         keys = {m.get("key") for m in gpu_rows}
         missing = {"qwen3-asr-1.7b", "qwen3-asr-0.6b", "parakeet-tdt-v3", "nemotron-3.5-asr", "fluid-speech-pro",
                    "cohere-transcribe-2.0", "cohere-transcribe-2.0-nano"} - keys
+        if not gpu_rows and runtime_payload.get("updateAvailable"):
+            return "skip", "speech-to-text GPU add-on is from an earlier version (Voice > Models > Update)", {}
         if missing:
             return "fail", f"GPU dictation rows missing: {sorted(missing)}", {}
         if not any(m.get("backend") == "faster-whisper" for m in rows):

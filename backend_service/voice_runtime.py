@@ -454,6 +454,7 @@ def _speech_model_ready() -> bool:
 
 
 def get_voice_capabilities() -> dict[str, Any]:
+    from backend_service import voice_env_asr  # noqa: PLC0415
     from backend_service.voice_client import worker_pid  # noqa: PLC0415
 
     installed = voice_env.is_installed()
@@ -471,7 +472,8 @@ def get_voice_capabilities() -> dict[str, Any]:
         "ttsModelInstalled": tts_data,
         "vadAvailable": voice_env.vad_installed() if installed else False,
         "speakersAvailable": voice_env.diarize_installed() if installed else False,
-        "updateAvailable": problem is not None or bool(voice_env.missing_features()),
+        "updateAvailable": (problem is not None or bool(voice_env.missing_features())
+                            or voice_env_asr.stt_gpu_outdated()),
         # What is wrong with the installed runtime, when the update puts it right; else None.
         "problem": {"code": "torch-too-new", "version": voice_env.torch_too_new(), "message": problem} if problem else None,
         "sttBackend": " + ".join(_lane_backends()) if installed else None,

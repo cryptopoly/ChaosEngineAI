@@ -59,6 +59,25 @@ def unseen(project: Project, shot: Shot) -> list[str]:
             and r.id not in shot.referenceImages and not implied(project, r, text)]
 
 
+_PEOPLE = re.compile(
+    r"\b(?:he|she|him|her|his|hers|himself|herself|they|them|their|who|whose|m[ae]n|wom[ae]n|boys?|girls?|persons?|"
+    r"people|child(?:ren)?|kids?|lady|ladies|guys?|figures?|silhouettes?|someone|somebody|crowds?|couples?|crew|"
+    r"characters?|protagonist|heroine|hero|faces?|eyes?|hands?|fingers?|lips|hair|shoulders?)\b", re.I)
+_ROLE = re.compile(r"\b\w{2,}(?:er|or|man|woman|ist|ian|eer)\b", re.I)  # "keeper", "sailor", "pianist"
+_ENGLISH = re.compile(r"\b(?:the|a|an|of|and|in|on|with)\b", re.I)
+
+
+def ticked_unshown(project: Project, ticks: list[str], text: str) -> list[str]:
+    """The every-shot characters in ``ticks`` that the words of a shot plainly do not show (B1699): no name of theirs,
+    no word for a person and no role from their look. The writer ticked the lead for a wide view of a lighthouse in a
+    storm, and the picture had her standing in it. In doubt (another language, any person in the words) a tick stays."""
+    if len(_ENGLISH.findall(text)) < 3 or _PEOPLE.search(text):
+        return []
+    words = {w.lower() for w in re.findall(r"\w+", text)}
+    return [r.id for r in project.references.characters if r.id in ticks and r.inEveryShot
+            and not implied(project, r, text) and not words & {w.lower() for w in _ROLE.findall(r.description)}]
+
+
 def shot_cast(project: Project, shot: Shot) -> list[Reference]:
     """The characters in a shot, in the order of ``effective_references``."""
     characters = {r.id: r for r in project.references.characters}

@@ -523,9 +523,31 @@ def _song_lines(project_id: str, fields: dict[str, Any]) -> dict[str, Any]:
                     "the lines were left out. Write only what is seen."}
 
 
+def _drop_unshown(pid: str, shot_id: str | None, fields: dict[str, Any]) -> None:
+    """While Do the rest writes the film: a tick its writer adds for a character the shot's words do not show goes
+    (``cast.ticked_unshown``, B1699), and the run then leaves that character out of the shot. A tick the shot has
+    already stays: the owner may have made it."""
+    from backend_service.lead.guard import in_rest_run
+    from backend_service.storyboard.cast import ticked_unshown
+
+    ticks = fields.get("referenceImages")
+    if not isinstance(ticks, list) or not in_rest_run(pid):
+        return
+    project = _run(lambda: _store().load(pid))
+    shot = project.shot(shot_id) if shot_id else None
+    words = {key: fields.get(key) or getattr(shot, key, "") or "" for key in ("title", "stillPrompt", "motionPrompt")}
+    if not str(words["stillPrompt"]).strip():
+        return
+    had = shot.referenceImages if shot else []
+    gone = ticked_unshown(project, [i for i in ticks if i not in had], " ".join(map(str, words.values())))
+    fields["referenceImages"] = [i for i in ticks if i not in gone]
+
+
 def storyboard_shot(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     action = args["action"]
     fields = dict(args.get("fields") or {})
+    if action in ("add", "edit"):
+        _drop_unshown(str(args["project_id"]), str(args.get("shot_id") or "") or None, fields)
     if "lines" in args:  # B1489: also accepted as fields.lines
         fields["lines"] = list(args["lines"] or [])
     note = (_song_lines(str(args["project_id"]), fields) or _cast_speakers(str(args["project_id"]), fields)

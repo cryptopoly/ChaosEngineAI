@@ -425,6 +425,46 @@ class AdapterTests(RestCase):
         self.assertTrue(cast.implied(project, project.reference(cid), "He turns to the camera"))
         self.assertFalse(cast.implied(project, project.reference(cid), "A bull and a bear fight"))
 
+    def test_a_tick_the_writer_gives_a_shot_without_people_is_dropped_an_owners_tick_stays(self):
+        """B1699: the writer ticked the lead for a wide view of a lighthouse in a storm, and she stood in the picture."""
+        from backend_service.lead.guard import LEAD_PROJECT, LeadGuard
+        from backend_service.mcp_bridge import tools  # noqa: F401 - first: the two modules import each other
+        from backend_service.mcp_bridge import storyboard_tools
+
+        project = self.op(self.new(), "set_plan", brief="A lighthouse keeper guides a boat home.")
+        project, maren = self.ref(project, "character", "Maren", "a lighthouse keeper with short silver hair")
+        project, erik = self.ref(project, "character", "Erik", "a young man in an oilskin jacket")
+        project = self.op(project, "edit_reference", refId=maren, inEveryShot=True)
+        project = self.op(project, "set_flow", styleSkipped=True)
+        storm = "Exterior wide shot of the lighthouse on a rocky headland. Huge waves crash against the rocks in the rain."
+
+        def lead(step, **args):
+            with mock.patch.object(storyboard_tools, "_store", lambda: self.store):
+                self.assertIsNone(LeadGuard(project.id, rest_step=lambda: step).check("storyboard_shot", args))
+                token = LEAD_PROJECT.set(project.id)
+                try:
+                    storyboard_tools.storyboard_shot(None, {"project_id": project.id, "revision": self.store.load(project.id).revision, **args})
+                finally:
+                    LEAD_PROJECT.reset(token)
+            return sorted(self.store.load(project.id).shots, key=lambda s: s.order)
+
+        def add(step, words, ticks):
+            return lead(step, action="add", fields={"title": "Part", "stillPrompt": words, "referenceImages": ticks})[-1]
+
+        self.assertEqual(add("shots", storm, [maren]).referenceImages, [])
+        for words in ("Maren lights the lamp in the tower.", "The keeper on the stairs of the tower, lantern raised.",
+                      "Close-up of two hands on the wheel of the lamp.", "Der Leuchtturm im Sturm, hohe Wellen."):
+            self.assertEqual(add("shots", words, [maren]).referenceImages, [maren], words)
+        self.assertEqual(add("shots", storm, [maren, erik]).referenceImages, [erik])  # only one for every shot
+        asked = add(None, storm, [maren])  # outside a run, the owner asked for it in the chat
+        self.assertEqual(asked.referenceImages, [maren])
+        kept = lead("shots", action="edit", shot_id=asked.id, fields={"referenceImages": [maren, erik]})[-1]
+        self.assertEqual(kept.referenceImages, [maren, erik])  # a tick it had stays
+
+        rest.tie_cast(self.store, project.id)
+        first = sorted(self.store.load(project.id).shots, key=lambda s: s.order)[0]
+        self.assertEqual((first.referenceImages, first.castOut), ([], [maren]))
+
     def test_shots_length_step_names_the_floor_of_shots_with_lines(self):
         # Check 17 Dec (bug O): the lead cut a speaking shot to 4 s, the app lengthened it back to 5 s for its line,
         # and the same "the shots run 21 s" ask came back twice.

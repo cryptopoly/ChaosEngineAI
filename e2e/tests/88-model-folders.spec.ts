@@ -194,11 +194,12 @@ const progress = (active: boolean) => ({
   elapsedSeconds: active ? 95 : 0, runLabel: JOB.request.path, cancelRequested: false, thumbnail: null, warning: null, detail: {},
 });
 
-async function macThatConverts(page: Page): Promise<void> {
+async function macThatConverts(page: Page, library: Record<string, unknown>[] = []): Promise<void> {
   await patchWorkspace(page, (body) => {
     body.system = { ...body.system, platform: "Darwin", arch: "arm64", mlxAvailable: true, mlxLmAvailable: true };
     Object.assign(body.runtime.nativeBackends, { mlxAvailable: true, mlxLmAvailable: true, mlxUsable: true, converterAvailable: true });
-    body.library = [];
+    body.library = library;
+    if (library.length > 0) body.libraryStatus = "ready";
   });
 }
 
@@ -227,8 +228,8 @@ test("MS-15: a conversion that runs is shown again after a reload, with Cancel, 
 });
 
 test("MS-15: the result of a conversion that ended meanwhile is shown once, not again after Clear", async ({ page }) => {
-  await macThatConverts(page);
-  await patchWorkspace(page, (body) => { body.library = MAC_LIBRARY; body.libraryStatus = "ready"; });
+  // In one stand-in: a second one on the same address answers alone, and the page would see this computer, not a Mac.
+  await macThatConverts(page, MAC_LIBRARY);
   const conversion = { sourceLabel: "Mock-Model-4B", sourcePath: JOB.request.path, sourceFormat: "Transformers", outputPath: "/mock/out/Mock-Model-4B-mlx" };
   await page.route("**/api/models/convert/progress", (route) => route.fulfill({ json: { progress: progress(false), job: { ...JOB, conversion } } }));
   const other = MAC_LIBRARY[2];

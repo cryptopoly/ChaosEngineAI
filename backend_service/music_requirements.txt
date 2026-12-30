@@ -36,7 +36,7 @@ anyio==4.12.1
     #   watchfiles
 attrs==25.4.0
     # via aiohttp
-brotli==1.2.0
+brotli==1.2.1
     # via gradio
 certifi==2026.1.4
     # via

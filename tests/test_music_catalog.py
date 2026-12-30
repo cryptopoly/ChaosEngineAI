@@ -144,7 +144,8 @@ class AvailabilityTests(unittest.TestCase):
         self.cache = root / "hub"
         self.patches = [
             mock.patch.object(music_env, "MUSIC_DATA_DIR", self.data),
-            mock.patch.dict("os.environ", {"HF_HUB_CACHE": str(self.cache)}),
+            # No library folder of this computer either: an earlier test may have published the real ones.
+            mock.patch.dict("os.environ", {"HF_HUB_CACHE": str(self.cache), "CHAOSENGINE_EXTRA_HUB_DIRS": ""}),
         ]
         for patch in self.patches:
             patch.start()

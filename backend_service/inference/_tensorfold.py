@@ -546,8 +546,8 @@ TENSORFOLD_FAMILIES: tuple[TensorFoldFamily, ...] = (
         model_types=("muse_glimmer", "muse_glimmer_text"),
         tested_repos=(),
         note=(
-            "Meta's 30B Muse Glimmer 1.5 on Metal from 1.4.7 (BF16; text-only and with images). The app runs it on "
-            "llama.cpp; not offered on TensorFold until it has been run on a Mac here."
+            "Meta's 30B Muse Glimmer 1.5 on Metal from 1.4.7 (BF16; text-only and with images) and on CUDA by 1.5.1 "
+            "(BF16, NVFP4, EXL3). The app runs it on llama.cpp; not offered on TensorFold until it has been run here."
         ),
     ),
     TensorFoldFamily(
@@ -572,7 +572,22 @@ TENSORFOLD_FAMILIES: tuple[TensorFoldFamily, ...] = (
         title="Nanbeige",
         model_types=("nanbeige",),
         tested_repos=(),
-        note="Metal from 1.4.7 (BF16). Not offered until it has been run on a Mac here.",
+        note="Metal from 1.4.7 and CUDA by 1.5.1 (BF16). Not offered until it has been run here.",
+    ),
+    # --- Types first listed by the Linux CUDA 1.5.1 build (2026-12-30). None is offered until it has been run here.
+    TensorFoldFamily(
+        key="ling3",
+        title="Ling 3.3",
+        model_types=("bailing_hybrid", "bailing_moe_v3_vl"),
+        tested_repos=(),
+        note="CUDA from 1.5.1 (BF16, block FP8, EXL3). Not offered until it has been run on a card here.",
+    ),
+    TensorFoldFamily(
+        key="ministral3",
+        title="Ministral 3",
+        model_types=("ministral3",),
+        tested_repos=(),
+        note="CUDA from 1.5.1 (BF16, NVFP4, FP8). The app runs it on llama.cpp; not offered here until it has been run.",
     ),
     TensorFoldFamily(
         key="qwen4_moe_alias",

@@ -31,8 +31,8 @@ BIN_DIR="${HOME}/.chaosengine/bin"
 VERSION_FILE="${BIN_DIR}/ltx2-mlx.version"
 
 # Pinned: the command line and weight file names in the engine were read from
-# this commit (v0.18.0 plus 13, main 2026-12-07; `last` anchors the end frame). Bump together with backend_service/ltx2_mlx_runtime.py.
-LTX2_MLX_REF="${LTX2_MLX_REF:-fb838fbdde30b8f93b6bdf27099528946181c524}"
+# this commit (v0.19.2, 2026-12-29; `last` anchors the end frame). Bump together with backend_service/ltx2_mlx_runtime.py.
+LTX2_MLX_REF="${LTX2_MLX_REF:-5919c258a8358ba7bfde65c8cb95b75c03de810d}"
 LTX2_MLX_REPO="${LTX2_MLX_REPO:-https://github.com/dgrauet/ltx-2-mlx.git}"
 
 log() { echo "$*"; }

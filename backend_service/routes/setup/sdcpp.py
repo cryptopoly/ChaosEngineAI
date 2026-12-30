@@ -143,7 +143,8 @@ def _unpack(archives: tuple[release.Archive, ...], downloads: Path, folder: Path
             opened.seek(0)
             safe_extract(opened, unpacked)  # a zip can be read from an open file
         for path in list(unpacked.rglob("*")):
-            if path.is_file() and _keep(path.name):
+            # A link names a file beside it; it is moved as it is, also when that file has moved already.
+            if (path.is_symlink() or path.is_file()) and _keep(path.name):
                 path.replace(folder / path.name)
         shutil.rmtree(unpacked, ignore_errors=True)
     program = folder / release.program_name()
@@ -370,6 +371,9 @@ def status() -> dict[str, Any]:
                 _tidy()
         finally:
             _LOCK.release()
+    # Read before the disk is: an install that ends meanwhile still counts as running in this answer, so the screen asks
+    # again. The other way round it was told "done" together with "nothing installed".
+    job = _JOB.to_dict()
     root = release.install_root()
     build, reason = release.choose(release.read_host())
     record = release.usable_record()
@@ -400,7 +404,7 @@ def status() -> dict[str, Any]:
         "diskBytes": build.disk_bytes if build else None,
         # The other way, for people who have the app's source.
         "buildScript": "scripts\\build-sdcpp.ps1" if sys.platform == "win32" else "scripts/build-sdcpp.sh",
-        "job": _JOB.to_dict(),
+        "job": job,
     }
 
 

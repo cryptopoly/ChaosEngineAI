@@ -48,7 +48,7 @@ def cuda_torch_indexes(
     The default list starts at CUDA 12.4, whose torch has no kernels for
     Blackwell GPUs (RTX 50-series sm_120, DGX Spark sm_121) and no Linux ARM64
     build at all. So: a driver that supports CUDA 13.4 (``nvidia-smi`` header; 621.14 says
-    13.5; PyTorch publishes nothing newer than 13.4) starts at 13.4, one that supports 13.2
+    13.5; PyTorch's 13.5 index starts at torch 2.16, which is held back, see TORCH_PIN) starts at 13.4, one that supports 13.2
     at 13.2, each followed by the older CUDA 13 and 12.8 builds; Linux
     ARM64 otherwise tries 13.0 then 12.8; a driver of 580 or newer (CUDA 13)
     starts at 13.0, 570 or newer (CUDA 12.8) at 12.8; anything else keeps the

@@ -12,7 +12,7 @@ export const SDCPP_JOB: SdcppJob = {
 };
 /** The answer of GET /api/setup/sdcpp on a computer where nothing is installed yet and the app has a build for it. */
 export const SDCPP_STATUS: SdcppStatus = {
-  source: null, path: null, installed: false, removable: false, unusedBuild: false, installedBuild: null, pinnedBuild: 1278, updateAvailable: false,
+  source: null, path: null, installed: false, removable: false, unusedBuild: false, installedBuild: null, pinnedBuild: 1352, updateAvailable: false,
   ownBuildOutdated: null, brokenOwnBuild: null, canInstall: true, reasonCode: null, reason: null, kind: "metal", downloadBytes: 48_775_825, diskBytes: 243_879_125,
   buildScript: "scripts/build-sdcpp.sh", job: SDCPP_JOB,
 };

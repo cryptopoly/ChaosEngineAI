@@ -15,7 +15,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=lib/cuda-toolkit.sh
 source "$SCRIPT_DIR/lib/cuda-toolkit.sh"
 # Keep in step with SDCPP_REF in build-sdcpp.sh (tests/test_check_upstreams.py checks they match).
-SDCPP_REF="${SDCPP_REF:-f5917dd27b6297f65683d1d8aaabf1990dc21e60}"
+SDCPP_REF="${SDCPP_REF:-400a53052b71177602590abfb33f8a39829d7d0a}"
 SDCPP_DIR="${SDCPP_DIR:-/tmp/stable-diffusion.cpp}"
 INSTALL_DIR="${CHAOSENGINE_BIN_DIR:-$HOME/.chaosengine/bin}"
 VERSION_FILE="$INSTALL_DIR/sd.version"

@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
 import tarfile
 import tempfile
 import unittest
@@ -58,7 +59,7 @@ class PlatformAndAssets(unittest.TestCase):
         self.assertEqual(asset.name, "tensorfold-1.2.7-linux-x86_64.tar.gz")
         self.assertTrue(asset.url.endswith("/v1.2.7/tensorfold-1.2.7-linux-x86_64.tar.gz"))
         self.assertEqual(asset.sha256_url, asset.url + ".sha256")
-        self.assertEqual(native.release_asset("linux-aarch64").name, "tensorfold-1.4.7-linux-aarch64.tar.gz")
+        self.assertEqual(native.release_asset("linux-aarch64").name, "tensorfold-1.5.1-linux-aarch64.tar.gz")
 
     def test_windows_has_no_asset_unless_self_hosted(self):
         self.assertIsNone(native.release_asset("windows-x86_64", environ={}))
@@ -321,6 +322,25 @@ class SafeExtract(InstallerBase):
         with self.assertRaises(installer.InstallError):
             installer.safe_extract(bad_zip, Path(self.tmp.name) / "out2")
         self.assertFalse((Path(self.tmp.name) / "evil").exists())
+
+    @unittest.skipIf(os.name == "nt", "links need a right on Windows, and no Windows archive has one")
+    def test_a_link_in_a_zip_stays_a_link_and_may_not_leave_the_folder(self):
+        def zipped(name, target):
+            path = Path(self.tmp.name) / name
+            with zipfile.ZipFile(path, "w") as bundle:
+                info = zipfile.ZipInfo("lib/libx.so.1")
+                info.create_system, info.external_attr = 3, 0o120777 << 16
+                bundle.writestr(info, target)
+                bundle.writestr("lib/libx.so.1.2", b"library")
+            return path
+
+        out = Path(self.tmp.name) / "links"
+        installer.safe_extract(zipped("ok.zip", "libx.so.1.2"), out)
+        self.assertTrue((out / "lib" / "libx.so.1").is_symlink())
+        self.assertEqual((out / "lib" / "libx.so.1").read_bytes(), b"library")
+        for n, target in enumerate(("../../outside", "/etc/hostname")):
+            with self.assertRaises(installer.InstallError):
+                installer.safe_extract(zipped(f"bad{n}.zip", target), Path(self.tmp.name) / f"bad{n}")
 
     def test_good_archive_unpacks(self):
         archive = Path(self.tmp.name) / "ok.tar.gz"

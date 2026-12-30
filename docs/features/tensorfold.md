@@ -6,7 +6,7 @@ draft model. Every draft is **checked against the target model**, so a drafted r
 decoding: the speedup costs no quality.
 
 TensorFold is the [`ashhart/TensorFold`](https://github.com/ashhart/TensorFold) project (Apache-2.0). ChaosEngineAI
-runs its program, version 1.4.7, as a local server and talks to it over HTTP, the same way it runs MTPLX and
+runs its program, version 1.5.1, as a local server and talks to it over HTTP, the same way it runs MTPLX and
 `llama-server`.
 
 ## What it adds

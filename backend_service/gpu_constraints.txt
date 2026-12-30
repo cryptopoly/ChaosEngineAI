@@ -8,14 +8,14 @@ annotated-doc==0.0.4
 annotated-types==0.7.0
 anyio==4.14.2
 audioread==3.1.0
-bitsandbytes==0.50.2
+bitsandbytes==0.51.0
 certifi==2026.10.19
 cffi==2.0.0
 charset-normalizer==3.5.3
 click==8.5.0
 colorama==0.4.6
 decorator==5.2.1
-diffusers==0.43.0
+diffusers==0.44.0
 filelock==4.3.3
 fsspec==2026.6.0
 ftfy==6.3.1

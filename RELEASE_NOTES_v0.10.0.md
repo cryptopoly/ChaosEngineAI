@@ -26,7 +26,7 @@
 - **Cancel** ends a load at once, together with everything it had started.
 - **Compare and HTML Challenge** judge each model's memory on its own.
 - **Licence chip** on text, image and video models: the licence name with a link, whether commercial use is allowed, and **Gated** when Hugging Face asks you to accept it first.
-- New models include Qwen 4 35B A3B, gpt-oss 20B and 120B, Nemotron 3.5, Gemma 4 QAT with its drafter, Ternary Bonsai 2.5 27B, Flint 1.1, MiniCPM5 15B and Nanbeige 4.3 3B. Their pages show the size and whether they fit.
+- New models include Qwen 4 35B A3B, gpt-oss 20B and 120B, Nemotron 3.5, Gemma 4 QAT with its drafter, Ternary Bonsai 2.5 27B, Flint 1.1, MiniCPM5 15B and Nanbeige 4.3 3B. Added in the last days: Nemotron-Labs Cascade-3, a preview of Mistral 5 Nano, Agent-Venus and a smaller file of Muse Glimmer 1.5. Their pages show the size and whether they fit.
 - On an NVIDIA PC the launch settings offer **Install CUDA build** for llama.cpp.
 - **Terminal chat**: `chaosengine-cli chat` chats with a model in the terminal.
 
@@ -78,17 +78,18 @@
 
 ### Engines and accelerators
 
-- **stable-diffusion.cpp installs from the app** (build 1278): Mac (Apple silicon, macOS 26 or newer), Windows (a CUDA build for NVIDIA cards, about 1 GB, or a Vulkan build for other cards) and Linux x86_64 (Vulkan; needs Ubuntu 24.04, Debian 13, Fedora 40 or newer). Your own build is never touched.
-- **llama.cpp b13549.** Settings > Accelerators installs the CUDA llama-server on Windows and Linux; every archive is checked before it is used.
-- **TensorFold 1.4.7** as a text engine on Apple Silicon and on Linux with an NVIDIA card. Windows has no published build; you can point the app at your own.
-- **Splash 1.9.0** (Apple M3 or newer, macOS 26.4 or newer) speeds up some GGUF chat models with speculative decoding. **MTPLX** is now version 3.
+- **stable-diffusion.cpp installs from the app** (build 1352): Mac (Apple silicon, macOS 26 or newer), Windows and Linux x86_64 (on both a CUDA build for NVIDIA cards, about 1 GB, or a Vulkan build for other cards; Linux needs Ubuntu 24.04, Debian 13, Fedora 40 or newer). Your own build is never touched.
+- **llama.cpp b13833.** Settings > Accelerators installs the CUDA llama-server on Windows and Linux; every archive is checked before it is used.
+- **TensorFold 1.5.1** as a text engine on Apple Silicon and on Linux with an NVIDIA card. Windows has no published build; you can point the app at your own.
+- **Splash 1.9.3** (Apple M3 or newer, macOS 26.4 or newer) speeds up some GGUF chat models with speculative decoding. **MTPLX** is now version 3.
 - **vLLM** installs from the app: 0.35.0 in its own environment on Linux, 0.33.0 in your Ubuntu distro on Windows ("Install vLLM in WSL").
-- **GPU runtime versions are fixed** on Windows and Linux: Install GPU runtime installs the set the app was tested with (torch 2.15.0, diffusers 0.43.0, transformers 5.24.1) instead of whatever is newest that day.
+- **GPU runtime versions are fixed** on Windows and Linux: Install GPU runtime installs the set the app was tested with (torch 2.15.0, diffusers 0.44.0, transformers 5.24.1) instead of whatever is newest that day.
 
 ### Linux ARM64, DGX Spark and Linux NVIDIA
 
 - **Linux ARM64 packages** (`_aarch64.AppImage`, `_arm64.deb`) with the Python runtime and a CPU llama.cpp, so GGUF chat works on the CPU out of the box.
 - **CUDA llama-server on Linux** (ARM64 and x86_64): an Install button in Settings > Accelerators when `nvidia-smi` is present. The app uses it only when it sees a CUDA device; otherwise the CPU build stays.
+- After an NVIDIA driver update the card stops answering until the computer restarts. The app now says so instead of reporting that there is no card.
 - **Shared-memory GPUs** (DGX Spark GB10, GH200): the app reads system memory, detects the GPU and sizes estimates against the shared pool. llama-server loads with `--no-mmap` there (`CHAOSENGINE_LLAMA_MMAP=1` keeps mmap).
 - The GPU runtime install picks the PyTorch build that matches the CPU and driver (CUDA 13.0 first on ARM64 and on drivers 580 and newer), which also helps RTX 50-series cards.
 - Testers can run `scripts/linux-gpu-check.sh`; it writes a report on your computer and uploads nothing.
@@ -145,6 +146,7 @@
 
 - The NVIDIA features were tried on one 24 GB card, under Windows 11 and Ubuntu. RTX 50-series, cards below 24 GB, and AMD or Intel cards have not been tried. Most new features were run from the source tree rather than the installed app.
 - **Linux ARM64 is experimental.** It was tested in a virtual machine without a GPU: install, start and a GGUF chat on the CPU. Nothing was run on a real NVIDIA GPU on ARM64, including a DGX Spark: GPU detection, the CUDA llama-server, `--no-mmap` and the PyTorch CUDA 13 install are built from documentation. Voice transcription runs on the CPU there.
+- Nemotron-Labs Cascade-3, Mistral 5 Nano (preview), Agent-Venus and the smaller Muse Glimmer 1.5 file are listed with their size and licence checked, but we have not run them.
 - Installing stable-diffusion.cpp from the app is new. If its programs do not start on your system, the app says so.
 - MLX features on a Mac were not checked on macOS versions older than 26, and may not start there: the app carries the MLX library built for macOS 26. GGUF chat models do not use it. Stable Audio 3 does not run on the Mac yet.
 - Voices and music were checked by measurement and read-back, not by listening. Lip sync is a preview and sung shots often have no usable take.

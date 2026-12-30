@@ -47,8 +47,8 @@ The performance platform for large dense models.
   drafter), TensorFold.
 - **Image / video:** Diffusers + CUDA, optional SageAttention
   (`pip install sageattention`), Nunchaku SVDQuant transformers, FP8 layerwise
-  casting for Wan / HunyuanVideo / FLUX, stable-diffusion.cpp (Vulkan
-  from the app, CUDA when you build it).
+  casting for Wan / HunyuanVideo / FLUX, stable-diffusion.cpp (from
+  the app: CUDA on a supported NVIDIA card, Vulkan on others).
 
 MTPLX is **not** supported on Linux — its forked `mlx` is Metal-only. Use
 DFlash for speculative decoding on CUDA.

@@ -32,7 +32,7 @@ from typing import Callable
 from backend_service.helpers.atomic_file import sha256_file
 
 # Must match LLAMA_CPP_TAG in scripts/stage-runtime.mjs (a test checks).
-LLAMA_CPP_TAG = "b13549"
+LLAMA_CPP_TAG = "b13833"
 
 INSTALL_ROOT = Path.home() / ".chaosengine" / "bin" / "llama-cuda"
 _MARKER = "installed.json"
@@ -151,11 +151,11 @@ def asset_names(arch: str, cuda: str, tag: str = LLAMA_CPP_TAG, os_name: str | N
 # sha256 of the Windows archives of the pinned tag, from the release's published digests.
 # Other tags are looked up from the release at install time (see ``release_digests``).
 _PINNED_SHA256: dict[str, str] = {
-    "llama-b13549-bin-win-cuda-12.4-x64.zip": "beed47fb4fd5e3ed33f53905e8ec192765303f6ac2d5b6b4e04c650534996d4d",
+    "llama-b13833-bin-win-cuda-12.4-x64.zip": "ec225d4f5d1073386f24b562dd3a3d1d91c38304e65eae43e613fe49cd827ca6",
     "cudart-llama-bin-win-cuda-12.4-x64.zip": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
-    "llama-b13549-bin-win-cuda-13.5-x64.zip": "9c0cfd483169b12f8aeaa8a42e334adeb7128b36cc4a16d6862ef774a82083e0",
+    "llama-b13833-bin-win-cuda-13.5-x64.zip": "738687cc280e8126266852620406bfcd78a509ac8c5238e08cb54820104b04b9",
     "cudart-llama-bin-win-cuda-13.5-x64.zip": "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba",
-    "llama-b13549-bin-win-cuda-13.5-arm64.zip": "394bdcacd84cc670722fd577a066be12285cc71a2e72119aa9952ec42c8d4095",
+    "llama-b13833-bin-win-cuda-13.5-arm64.zip": "d53649f37e3c9e162a552a98bba18543de9b74d768cfbf2be64457ff49620a6a",
     "cudart-llama-bin-win-cuda-13.5-arm64.zip": "f89e7b2457f627d052dd99f42205ddfd01964454809754cdc649cffc74320dca",
 }
 
@@ -203,6 +203,10 @@ def plan(tag: str = LLAMA_CPP_TAG) -> dict:
                 "message": "A CUDA build of llama-server is published for Linux and Windows on x86_64 or ARM64 only."}
     driver = nvidia_driver_major()
     if driver is None:
+        from backend_service.helpers.gpu import DRIVER_RESTART, nvidia_driver_needs_restart
+
+        if nvidia_driver_needs_restart():
+            return {**base, "ok": False, "state": "no-driver", "message": DRIVER_RESTART}
         return {**base, "ok": False, "state": "no-driver",
                 "message": "No NVIDIA driver found (nvidia-smi did not answer). The bundled build stays in use."}
     driver_cuda = nvidia_driver_cuda()

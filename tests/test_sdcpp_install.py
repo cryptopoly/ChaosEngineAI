@@ -41,7 +41,12 @@ def zipped(files: dict[str, bytes]) -> bytes:
     data = io.BytesIO()
     with zipfile.ZipFile(data, "w") as bundle:
         for name, content in files.items():
-            bundle.writestr(name, content)
+            if name.endswith("@"):  # a link, stored as zip does it on Linux: the target is the content
+                info = zipfile.ZipInfo(name[:-1])
+                info.create_system, info.external_attr = 3, 0o120777 << 16
+                bundle.writestr(info, content)
+            else:
+                bundle.writestr(name, content)
     return data.getvalue()
 
 
@@ -54,12 +59,12 @@ class PinTests(unittest.TestCase):
         self.assertEqual(release.REF, upstreams.read_pin("scripts/build-sdcpp.sh", upstreams.SDCPP_PIN_PATTERN))
         # A new REF renames every archive, so its old digests would only fail on a user's computer: this line is
         # changed together with them.
-        self.assertEqual(release.RELEASE, "master-1278-f5917dd", "copy names, sizes and digests from the new release")
+        self.assertEqual(release.RELEASE, "master-1352-400a530", "copy names, sizes and digests from the new release")
 
     def test_every_archive_has_a_digest_and_an_https_address(self) -> None:
         archives = [archive for build in release.BUILDS for archive in build.archives]
-        self.assertEqual(len(archives), 5)
-        self.assertEqual(len({archive.sha256 for archive in archives}), 5)
+        self.assertEqual(len(archives), 6)
+        self.assertEqual(len({archive.sha256 for archive in archives}), 6)
         for archive in archives:
             self.assertRegex(archive.sha256, r"^[0-9a-f]{64}$")
             self.assertTrue(archive.url.startswith("https://github.com/leejet/stable-diffusion.cpp/releases/download/"))
@@ -86,6 +91,11 @@ class ChoiceTests(unittest.TestCase):
             (replace(WINDOWS, vulkan=False), None, "noVulkanWindows"),
             (replace(WINDOWS, machine="arm64"), None, "windowsArm"),
             (LINUX, release.LINUX_VULKAN, None),
+            (replace(LINUX, nvidia=rtx), release.LINUX_CUDA, None),
+            (replace(LINUX, nvidia=((6, 1), (525, 60, 13)), vulkan=False), release.LINUX_CUDA, None),  # needs no Vulkan
+            (replace(LINUX, nvidia=((5, 2), (580, 95, 5))), release.LINUX_VULKAN, None),
+            (replace(LINUX, nvidia=((8, 6), (525, 53))), release.LINUX_VULKAN, None),  # an old driver
+            (replace(LINUX, nvidia=rtx, glibc=(2, 38)), None, "linuxTooOld"),
             (replace(LINUX, glibc=(2, 38)), None, "linuxTooOld"),
             (replace(LINUX, glibc=()), None, "linuxTooOld"),
             (replace(LINUX, vulkan=False), None, "noVulkanLinux"),
@@ -578,6 +588,16 @@ class InstallTests(InstallCase):
             self.install()
         self.assertEqual(set(seen), {sdcpp._process(os.getpid())})
         self.assertFalse((release.resolve_program().parent / sdcpp._MAKING).exists())
+
+    @unittest.skipIf(os.name == "nt", "the archives with links are the Linux ones")
+    def test_a_linked_library_arrives_as_a_link(self) -> None:
+        """The Linux CUDA archive holds libcudart.so.12 as a link. Written out as a text file, the program did not start."""
+        self.publish({self.program: b"new", "libcudart.so.12@": b"libcudart.so.12.8.90", "libcudart.so.12.8.90": b"library"})
+        state = self.install()
+        self.assertEqual(state["source"], "installed", state["job"])
+        library = Path(state["path"]).parent / "libcudart.so.12"
+        self.assertTrue(library.is_symlink())
+        self.assertEqual(library.read_bytes(), b"library")
 
     def test_nothing_is_deleted_while_the_record_cannot_be_used(self) -> None:
         """An unreadable install.json is not "nothing installed": the build it names is one of the folders."""

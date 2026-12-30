@@ -27,8 +27,8 @@ from typing import Any
 
 from backend_service.helpers.atomic_file import write_atomic
 
-REF = "f5917dd27b6297f65683d1d8aaabf1990dc21e60"
-BUILD = 1278
+REF = "400a53052b71177602590abfb33f8a39829d7d0a"
+BUILD = 1352
 RELEASE = f"master-{BUILD}-{REF[:7]}"
 RELEASE_BASE = "https://github.com/leejet/stable-diffusion.cpp/releases/download"
 
@@ -37,10 +37,11 @@ RELEASE_BASE = "https://github.com/leejet/stable-diffusion.cpp/releases/download
 MIN_MACOS = (26, 0)
 # The Linux archives are built on Ubuntu 24.04 (``runs-on`` in build.yml), whose C library is glibc 2.39.
 MIN_GLIBC = (2, 39)
-# The oldest card in the CUDA archive (``CMAKE_CUDA_ARCHITECTURES`` in build.yml starts at 61: GeForce GTX 10 series).
+# The oldest card in the Windows CUDA archive (``CMAKE_CUDA_ARCHITECTURES`` in build.yml starts at 61: GeForce GTX 10
+# series). The Linux one starts at 50; those older cards stay on Vulkan there too.
 MIN_COMPUTE = (6, 1)
-# The CUDA archive is built with CUDA 12.8.1, whose release notes ask for this driver on Windows (table 2, CUDA 12.x).
-MIN_NVIDIA_DRIVER = (528, 33)
+# The CUDA archives are built with CUDA 12.8.1, whose release notes ask for these drivers (table 2, CUDA 12.x).
+MIN_NVIDIA_DRIVER = {"win32": (528, 33), "linux": (525, 60, 13)}
 
 # The archives stay on the disk while they are unpacked. The Mac one unpacks to 3.06 times its size, so 4.06 in all.
 DISK_FACTOR = 5
@@ -74,24 +75,28 @@ class Build:
 
 
 MAC = Build("metal", "MTL", (
-    Archive(f"sd-master-{REF[:7]}-bin-Darwin-macOS-26.7.3-arm64.zip", 48_775_825,
-            "05071a13729682d422b4b7db38640715442d67c74b4dce0fd2d3a03729f145a7"),
+    Archive(f"sd-master-{REF[:7]}-bin-Darwin-macOS-26.7.3-arm64.zip", 49_982_121,
+            "102e391f5a3cebfba1c31aa78d00bf3f26a6f5fcb013e5100797234af396a904"),
 ))
 WINDOWS_CUDA = Build("cuda", "CUDA", (
-    Archive(f"sd-master-{REF[:7]}-bin-win-cuda12-x64.zip", 445_938_425,
-            "dc814cb8bdb7e07225e1d354fdcf4dc281617fe4c1f56cad241c31aa18afd420"),
+    Archive(f"sd-master-{REF[:7]}-bin-win-cuda12-x64.zip", 469_140_199,
+            "5418d1f04722f90dcbe6355371769899b677ada42e02af088ad62c6f86093b54"),
     Archive("cudart-sd-bin-win-cu12-x64.zip", 563_452_046,
             "fe20366827d357c00797eebb58244dddab7fd9a348d70090c3871004c320f38d"),
 ))
 WINDOWS_VULKAN = Build("vulkan", "Vulkan", (
-    Archive(f"sd-master-{REF[:7]}-bin-win-vulkan-x64.zip", 32_800_677,
-            "0c2b339282763ffcaba16ea177e5176fb6cb11f3370c48610bb255f7c234afc4"),
+    Archive(f"sd-master-{REF[:7]}-bin-win-vulkan-x64.zip", 23_999_917,
+            "8deed846e8ca3d3aff009f64bbde37b23719b9484e8fd091382640bfecce694a"),
+))
+LINUX_CUDA = Build("cuda", "CUDA", (  # published since master-1352 (upstream #2706); its CUDA runtime is inside
+    Archive(f"sd-master-{REF[:7]}-bin-Linux-Ubuntu-24.04-x86_64-cuda12.zip", 1_110_108_999,
+            "371de58a09cde25469771796e8d7fdd49d81d902bd8c722ec7bf110aa2abb4ef"),
 ))
 LINUX_VULKAN = Build("vulkan", "Vulkan", (
-    Archive(f"sd-master-{REF[:7]}-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip", 48_700_400,
-            "428d3af2dd36176cfc1201e48bbeda56a3cf86f67bf5a2b02e23abfa270a8974"),
+    Archive(f"sd-master-{REF[:7]}-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip", 40_653_433,
+            "62a5d3f3913ec80cda499c2d2bd52e6d2e49eff6aa021dfbb2a5aa2bb8193d61"),
 ))
-BUILDS = (MAC, WINDOWS_CUDA, WINDOWS_VULKAN, LINUX_VULKAN)
+BUILDS = (MAC, WINDOWS_CUDA, WINDOWS_VULKAN, LINUX_CUDA, LINUX_VULKAN)
 
 # Why there is no build for a computer, by code. The screens have their own words for each code.
 REASONS: dict[str, str] = {
@@ -183,13 +188,15 @@ def read_host() -> Host:
     if sys.platform == "win32":
         return Host("win32", machine, vulkan=has_vulkan(), nvidia=_nvidia())
     if sys.platform.startswith("linux"):
-        return Host("linux", machine, glibc=_glibc(), vulkan=has_vulkan())
+        return Host("linux", machine, glibc=_glibc(), vulkan=has_vulkan(), nvidia=_nvidia())
     return Host(sys.platform, machine)
 
 
 def choose(host: Host) -> tuple[Build | None, str | None]:
     """``(build, None)`` for a computer the published archives run on, else ``(None, a code of REASONS)``."""
     x86 = host.machine in ("x86_64", "amd64")
+    cuda = bool(host.nvidia and host.nvidia[0] >= MIN_COMPUTE
+                and host.nvidia[1] >= MIN_NVIDIA_DRIVER.get(host.system, (10**6,)))
     if host.system == "darwin":
         if host.machine != "arm64":
             return None, "macIntel"
@@ -197,7 +204,7 @@ def choose(host: Host) -> tuple[Build | None, str | None]:
     if host.system == "win32":
         if not x86:
             return None, "windowsArm"
-        if host.nvidia and host.nvidia[0] >= MIN_COMPUTE and host.nvidia[1] >= MIN_NVIDIA_DRIVER:
+        if cuda:
             return WINDOWS_CUDA, None
         return (WINDOWS_VULKAN, None) if host.vulkan else (None, "noVulkanWindows")
     if host.system == "linux":
@@ -205,6 +212,8 @@ def choose(host: Host) -> tuple[Build | None, str | None]:
             return None, "linuxArm"
         if host.glibc < MIN_GLIBC:
             return None, "linuxTooOld"
+        if cuda:
+            return LINUX_CUDA, None
         return (LINUX_VULKAN, None) if host.vulkan else (None, "noVulkanLinux")
     return None, "unsupported"
 
@@ -305,7 +314,7 @@ def resolve() -> tuple[str, Path] | None:
     """``(source, program)`` for the ``sd`` every picture, clip and upscale runs on, or None.
 
     1. ``bundled``: ``CHAOSENGINE_SDCPP_BIN``, set by a person or by the desktop shell for a copy inside the app.
-    2. ``own``: a person's own build, which may be faster here (CUDA on Linux), unless it is too old for a model in the
+    2. ``own``: a person's own build, which may be faster here, unless it is too old for a model in the
        catalogue and the installed one is newer. One that did not answer in time, as on a busy computer, is used only
        when there is no installed one.
     3. ``installed``: the build the app installed.

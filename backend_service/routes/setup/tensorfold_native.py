@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import stat
 import tarfile
 import tempfile
 import threading
@@ -96,9 +97,18 @@ def safe_extract(archive: Path, dest: Path) -> None:
 
     if zipfile.is_zipfile(archive):
         with zipfile.ZipFile(archive) as bundle:
+            links = []
             for member in bundle.infolist():
-                checked(member.filename)
+                target = checked(member.filename)
+                if stat.S_ISLNK(member.external_attr >> 16):
+                    link = bundle.read(member).decode("utf-8")
+                    checked(link if os.path.isabs(link) else (Path(member.filename).parent / link).as_posix())
+                    links.append((target, link))
             bundle.extractall(root)
+            # zipfile writes a link as a small text file holding its target. Made only now, so nothing is written through one.
+            for target, link in links:
+                target.unlink()
+                target.symlink_to(link)
         return
     try:
         with tarfile.open(archive, "r:*") as bundle:

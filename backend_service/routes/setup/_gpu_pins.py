@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-TORCH_PIN = "2.15.0"
+TORCH_PIN = "2.15.0"  # not 2.16: it removed torch.jit.script, which AudioSeal and spaCy still call (2026-12-30)
 TORCHVISION_PIN = "0.29.2"  # the torchvision tested beside TORCH_PIN (it asks for torch 2.14 or newer)
 TORCH_FLOOR_SPEC = "torch>=2.4.0"
 CONSTRAINTS = Path(__file__).resolve().parents[2] / "gpu_constraints.txt"

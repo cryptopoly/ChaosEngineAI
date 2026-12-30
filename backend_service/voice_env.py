@@ -172,7 +172,7 @@ SPEECH_GPU_PACKAGES = [
 # weights `t3_mtl23ls_v3.safetensors`) is only in the upstream repository, from commit 65b1843 (2026-06-10). Pinned to
 # a source archive of the commit the RTX 4090 run tested (same 0.1.7 version string, MIT). Move back to a PyPI pin
 # once a release carries V3.
-CHATTERBOX_REF = "ab55923c27757c90cfcc407baa57dc25a7d25217"
+CHATTERBOX_REF = "cc812d31d4a9b05452a1b906b086f5417a4cbd4a"
 CHATTERBOX_PACKAGE = f"chatterbox-tts @ https://github.com/resemble-ai/chatterbox/archive/{CHATTERBOX_REF}.zip"
 # Qwen3-TTS (``qwen-tts`` 0.1.1, Apache-2.0) pins transformers 4.57.3 and cannot run on the 5.2 that Chatterbox pins
 # (RTX 4090 run: on 5.2 it loads and then speaks hum; its prefill and rope bookkeeping rely on 4.x generation

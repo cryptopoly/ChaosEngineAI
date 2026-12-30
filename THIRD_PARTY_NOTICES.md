@@ -52,9 +52,9 @@ folder for each binary it bundles, together with this file).
 Both builds compile in two header libraries that llama.cpp vendors; their MIT notices ship in the runtime's
 `licenses/` folder as `cpp-httplib.txt` and `nlohmann-json.txt`.
 
-| Library | Repository | Version (llama.cpp `b13549`) | Licence | Copyright |
+| Library | Repository | Version (llama.cpp `b13833`) | Licence | Copyright |
 |---------|-----------|------------------------------|---------|-----------|
-| cpp-httplib (the HTTP server) | <https://github.com/yhirose/cpp-httplib> | 0.71.0 | MIT | Copyright (c) 2017 yhirose |
+| cpp-httplib (the HTTP server) | <https://github.com/yhirose/cpp-httplib> | 0.73.0 | MIT | Copyright (c) 2017 yhirose |
 | JSON for Modern C++ (nlohmann/json) | <https://github.com/nlohmann/json> | 3.12.0 | MIT | Copyright (c) 2013-2025 Niels Lohmann |
 
 ### stable-diffusion.cpp
@@ -68,12 +68,13 @@ Both builds compile in two header libraries that llama.cpp vendors; their MIT no
   and the Wan GGUF rows). The MIT permission notice above applies to it, with the
   copyright holder named here.
 - **Downloaded on request:** the release bundles carry no `sd`. The Install button (Settings > Accelerators) downloads
-  upstream's own build of the pinned commit, release `master-1278-f5917dd`, checked against the SHA-256 digests in
+  upstream's own build of the pinned commit, release `master-1352-400a530`, checked against the SHA-256 digests in
   `backend_service/sdcpp_release.py`, into `~/.chaosengine/sdcpp-installed-by-app`, and keeps the licence texts that come
-  with it: ggml (MIT), libwebp and libwebm (BSD 3-Clause), BoringSSL (Mac, Windows) or OpenSSL (Linux) (Apache 2.0) and,
-  in the CUDA build, NVIDIA CUTLASS (BSD 3-Clause).
-- **Pinned commit:** `f5917dd` (build 1278), `SDCPP_REF` in `scripts/build-sdcpp.sh`. The upscale script in
-  `backend_service/sdcpp_upscale_runtime.py` is adapted from its `dgl-templates/kandinsky_imagesr/upscale.dgl` (MIT).
+  with it: ggml (MIT), libwebp, libwebm and Opus (BSD 3-Clause), BoringSSL (Mac, Windows) or OpenSSL (Linux) (Apache 2.0)
+  and, in the CUDA builds, NVIDIA CUTLASS (BSD 3-Clause). The Linux CUDA build also holds libgomp (GPL 3.0 with the GCC
+  Runtime Library Exception, licence text included).
+- **Pinned commit:** `400a530` (build 1352), `SDCPP_REF` in `scripts/build-sdcpp.sh`. The upscale script in
+  `backend_service/sdcpp_upscale_runtime.py` is adapted from its `dgl-templates/kandinsky_imagesr/upscale.dgl` (MIT) as of `999f489`.
 
 #### CUDA runtime DLLs beside `sd.exe` (Windows CUDA builds)
 
@@ -87,7 +88,9 @@ redistrib JSON). The build copies the EULA text from the toolkit beside `sd.exe`
 `stage-runtime.mjs` stages it into the runtime's `licenses/` folder with the DLLs (a staged DLL without it is a
 manifest warning). Release CI does not build `sd`, so the CI bundles carry none. On Windows with a supported NVIDIA card
 the Install button downloads the same three CUDA 12 libraries from the stable-diffusion.cpp release
-(`cudart-sd-bin-win-cu12-x64.zip`), straight from its authors to the user's computer.
+(`cudart-sd-bin-win-cu12-x64.zip`), straight from its authors to the user's computer. On Linux with a supported NVIDIA
+card it does the same with the release's CUDA archive, which holds `libcudart.so.12`, `libcublas.so.12` and
+`libcublasLt.so.12`.
 
 #### MiniMax H3 weights (user-downloaded, never bundled)
 
@@ -888,11 +891,14 @@ CC-BY-4.0, OpenMDW-1.1) whose only conditions are keeping the licence and notice
 | Bonsai and Ternary Bonsai | [prism-ml/Bonsai-8B-gguf](https://huggingface.co/prism-ml/Bonsai-8B-gguf) | Apache-2.0 | None. |
 | Nemotron 3 Nano | [nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-FP8](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-FP8) | [NVIDIA Nemotron Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-nemotron-open-model-license/) | Commercial use allowed. When you share the weights, keep the licence and the line "Licensed by NVIDIA Corporation under the NVIDIA Nemotron Model License"; suing over the model ends your licence. |
 | Nemotron 3.5 Lightning, Nemotron 3.5 Bolt | [nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16), [nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB) | [OpenMDW-1.1](https://openmdw.ai/license/1-1/) | None. |
+| Nemotron-Labs Cascade-3 | [nvidia/Nemotron-Labs-Cascade-3-30B-A3B](https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B) | OpenMDW-1.1 | None. |
+| Agent-Venus | [inclusionAI/Agent-Venus-35BA3B](https://huggingface.co/inclusionAI/Agent-Venus-35BA3B) | Apache-2.0 | None. |
 | MiniCPM 5 | [openbmb/MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B) | Apache-2.0 | None. |
 | Kolibri 1 | [Aleph-Alpha/Kolibri-1](https://huggingface.co/Aleph-Alpha/Kolibri-1) | Apache-2.0 | None. |
 | Flint | [RecursiveSI/flint](https://huggingface.co/RecursiveSI/flint) | Apache-2.0 | None. |
 | Devstral Small | [mistralai/Devstral-Small-2507](https://huggingface.co/mistralai/Devstral-Small-2507) | Apache-2.0 | None. |
 | Mistral Nemo | [mistralai/Mistral-Nemo-Instruct-2407](https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407) | Apache-2.0 | None. |
+| Mistral 5 Nano Preview | [mistralai/NemoChonk-Nano-95B-A7B-Preview](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) | [Mistral 5 Ecosystem Open-Weight License](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE.md) | **Restricted:** a business that offers models as a service, or a group of companies above US$1 billion revenue in 12 months, needs a separate licence from Mistral. |
 | Mistral Large 3 | [mistralai/Mistral-Large-3-675B-Instruct-2512](https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512) | Apache-2.0 | None. |
 | Llama 3.3 | [meta-llama/Llama-3.3-70B-Instruct](https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct) | Llama 3.3 Community License | **Restricted:** gated; acceptable use policy; "Built with Llama" when you share it or a product built on it; companies with over 700 million monthly active users need a licence from Meta. |
 | Llama 4 Scout | [meta-llama/Llama-4-Scout-17B-16E-Instruct](https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct) | Llama 4 Community License | **Restricted:** as Llama 3.3, and its acceptable use policy does not grant the multimodal model's rights to individuals living in, or companies based in, the European Union (end users of a product built on it are not affected). |

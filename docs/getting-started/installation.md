@@ -92,10 +92,11 @@ The app installs the project's own published build for your computer:
 
 | Computer | Build | Download | Needs |
 |---|---|---|---|
-| Mac | Metal | 49 MB | Apple Silicon, macOS 26 or newer |
+| Mac | Metal | 50 MB | Apple Silicon, macOS 26 or newer |
 | Windows with an NVIDIA card | CUDA | about 1 GB | GeForce GTX 10 series or newer, driver 528.33 or newer |
-| Windows with another card | Vulkan | 33 MB | |
-| Linux x86_64 | Vulkan | 49 MB | Ubuntu 24.04, Debian 13, Fedora 40 or newer, and the Vulkan loader (`libvulkan1`) |
+| Windows with another card | Vulkan | 24 MB | |
+| Linux x86_64 with an NVIDIA card (GTX 10 series or newer, driver 525.60.13 or newer) | CUDA | 1.1 GB | Ubuntu 24.04, Debian 13, Fedora 40 or newer |
+| Linux x86_64, other cards | Vulkan | 41 MB | Ubuntu 24.04, Debian 13, Fedora 40 or newer, and the Vulkan loader (`libvulkan1`) |
 
 Intel Macs, Windows on ARM and Linux on ARM have no published build: build it
 yourself with the script. A build of your own in `~/.chaosengine/bin/` is never

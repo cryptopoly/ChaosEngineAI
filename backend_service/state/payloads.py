@@ -275,6 +275,9 @@ def workspace(state: ChaosEngineState) -> dict[str, Any]:
             system_stats["diskPath"] = disk_info.get("path")
     except Exception:
         pass
+    # Read before the list is: with a scan that ends in between, the answer said "ready" with the list from before it,
+    # and the screen stops asking at "ready".
+    scanned = state._library_scan_done.is_set()
     library = state._library()
     speed_lookup = measured_speed_lookup(state)
     featured_models = _model_family_payloads(system_stats, library, measured_speed_for=speed_lookup)
@@ -292,7 +295,7 @@ def workspace(state: ChaosEngineState) -> dict[str, Any]:
         "recommendation": recommendation,
         "featuredModels": featured_models,
         "library": library,
-        "libraryStatus": "ready" if state._library_scan_done.is_set() else "scanning",
+        "libraryStatus": "ready" if scanned else "scanning",
         "settings": state._settings_payload(library),
         "chatSessions": _visible_sessions(state.chat_sessions),  # D0230: a lead thread is its project's
         "chatsNotSaved": still_unsaved(state),

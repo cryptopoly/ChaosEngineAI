@@ -65,6 +65,26 @@ class RescanTests(unittest.TestCase):
         folders = self.state._settings_payload(self.state._library())["modelDirectories"]
         return next(item for item in folders if item["id"] == folder_id)
 
+    def test_a_scan_that_ends_while_the_answer_is_made_is_not_ready_with_the_old_list(self) -> None:
+        """The screen reads the workspace until it says "ready", so that answer has to hold what the scan found."""
+        client = TestClient(create_app(state=self.state, api_token="t"))
+        self._add(self.other, "Added-Q4_K_M.gguf")
+        read = self.state._library
+
+        def scan_ends_after_the_read() -> list:
+            before = read()
+            self.state.rescan_library()
+            self._wait(self.state)
+            return before
+
+        self.state._library_scan_done.clear()  # the button was pressed
+        with mock.patch.object(self.state, "_library", scan_ends_after_the_read):
+            first = client.get("/api/workspace", headers={"Authorization": "Bearer t"}).json()
+        self.assertEqual(first["libraryStatus"], "scanning")
+        second = client.get("/api/workspace", headers={"Authorization": "Bearer t"}).json()
+        self.assertEqual(second["libraryStatus"], "ready")
+        self.assertIn("Added-Q4_K_M", {item["name"] for item in second["library"]})
+
     def test_the_route_answers_at_once_and_a_second_press_starts_nothing(self) -> None:
         release, calls = threading.Event(), []
 

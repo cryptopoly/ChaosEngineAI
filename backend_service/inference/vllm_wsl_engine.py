@@ -270,7 +270,10 @@ class VllmWslEngine(VllmServerEngine):
         #   3. canonical HF repo (vLLM downloads to its WSL HF cache)
         #   4. model_ref (last resort — usually equal to #3)
         if path:
-            model_arg = windows_path_to_wsl(path)
+            from backend_service.inference.conversion import _resolve_local_model_dir
+
+            # A Hugging Face cache folder holds its config.json one level down, in the snapshot vLLM has to be given.
+            model_arg = windows_path_to_wsl(_resolve_local_model_dir(path))
         elif runtime_target:
             model_arg = windows_path_to_wsl(runtime_target)
         else:

@@ -466,6 +466,14 @@ class GpuMemoryShareTests(unittest.TestCase):
         self.assertIn("--gpu-memory-utilization 0.25 ", loaded_inner)
         self.assertIn("GPU memory share 25%", info.runtimeNote)
 
+    def test_a_hugging_face_cache_folder_is_served_from_its_snapshot(self):
+        with tempfile.TemporaryDirectory() as root:
+            snap = Path(root, "models--acme--tiny", "snapshots", "abc")
+            snap.mkdir(parents=True)
+            (snap / "config.json").write_text("{}", encoding="utf-8")
+            _info, inner = _load(VllmWslEngine(_make_caps()), path=str(Path(root, "models--acme--tiny")))
+        self.assertIn(str(snap), inner)
+
 
 class DflashOverTheBridgeTests(unittest.TestCase):
     def test_speculative_config_is_passed_as_json(self):
@@ -642,6 +650,37 @@ class LibraryFolderForVllmTests(unittest.TestCase):
                 library_dir_for_vllm({"path": str(Path(root, "models--Qwen--Qwen3-0.6B")), "format": "Transformers"}),
                 str(snap),
             )
+
+    def _load_requests(self, *, link: str, path: str | None, root: str) -> list[dict]:
+        """What the runtime is asked to load for a vLLM load of a model that sits in ``root``'s cache folder."""
+        from backend_service.app import ChaosEngineState
+        from backend_service.models import LoadModelRequest
+        from test_backend_service import FakeRuntime, fake_system_snapshot
+
+        state = ChaosEngineState(
+            system_snapshot_provider=fake_system_snapshot,
+            library_provider=lambda: [{
+                "name": link, "path": str(Path(root, "models--acme--tiny")), "format": "Transformers",
+                "sourceKind": "HF cache", "sizeGb": 0.1, "lastModified": "2026-12-30 12:00", "actions": ["Run Chat"],
+            }],
+            settings_path=Path(root, "settings.json"), benchmarks_path=Path(root, "benchmarks.json"),
+            chat_sessions_path=Path(root, "chats.json"),
+        )
+        state.runtime = FakeRuntime()
+        state.load_model(LoadModelRequest(modelRef=link, path=path, backend="vllm", source="library", contextTokens=4096))
+        return state.runtime.load_requests
+
+    def test_a_cache_folder_on_another_drive_is_loaded_from_there(self):
+        # The library names the cache folder itself; the engine read the repo id first and downloaded the model again.
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root, "models--acme--tiny")
+            snap = folder / "snapshots" / "abc"
+            snap.mkdir(parents=True)
+            (snap / "config.json").write_text("{}", encoding="utf-8")
+            for path in (str(folder), str(snap), None):
+                with self.subTest(path=path):
+                    requests = self._load_requests(link="acme/tiny", path=path, root=root)
+                    self.assertEqual([request["runtime_target"] for request in requests], [str(snap)])
 
     def test_returns_none_for_gguf_broken_missing_or_configless(self):
         from backend_service.state.lifecycle import library_dir_for_vllm

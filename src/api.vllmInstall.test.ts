@@ -34,10 +34,10 @@ describe("installPipPackage with a background job (vLLM on Linux)", () => {
 
   it("waits for the end through a missed poll", async () => {
     const result = await run({
-      phase: "done", message: "vLLM 0.35.0 is ready", attempts: [{ phase: "verify", package: "Verify", ok: true, output: "ok" }],
+      phase: "done", message: "vLLM 0.36.0 is ready", attempts: [{ phase: "verify", package: "Verify", ok: true, output: "ok" }],
     });
     expect(result.ok).toBe(true);
-    expect(result.output).toContain("vLLM 0.35.0 is ready");
+    expect(result.output).toContain("vLLM 0.36.0 is ready");
   });
 
   it("reports a failed job with its reason first", async () => {

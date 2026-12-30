@@ -23,7 +23,7 @@ from typing import Any
 
 # The release this lane was run on (RTX 4090, native Linux). Bump it with ``vllm_constraints.txt`` (the packages
 # that run resolved to) after a real install, load, chat and unload.
-VLLM_VERSION = "0.35.0"
+VLLM_VERSION = "0.36.0"
 CONSTRAINTS = Path(__file__).with_name("vllm_constraints.txt")
 _CONSTRAINTS_PYTHON = (3, 12)
 MIN_PYTHON, MAX_PYTHON = (3, 11), (3, 14)

@@ -217,10 +217,16 @@ def load_model(
         # A repo-id load on vLLM re-downloads the model into vLLM's own cache even when the library
         # already holds it on disk: hand the engine the library folder instead.
         load_path = request.path
-        if resolved_backend == "vllm" and not has_path:
-            load_path = library_dir_for_vllm(library_entry) or request.path
-            if load_path != request.path:
-                state.add_log("runtime", "info", f"vLLM loads {display_name} from the library folder {load_path}.")
+        if resolved_backend == "vllm":
+            named = {**(library_entry or {}), "path": request.path} if has_path else library_entry
+            folder = library_dir_for_vllm(named)
+            if folder is not None:
+                # The engines read ``runtime_target`` first, which is the repo id for a Hugging Face cache folder,
+                # also for one on another drive that vLLM's own cache lookup never sees.
+                runtime_target = folder
+                if not has_path:
+                    load_path = folder
+                state.add_log("runtime", "info", f"vLLM loads {display_name} from the library folder {folder}.")
         speculative_decoding = bool(getattr(request, "speculativeDecoding", False))
         tree_budget = int(getattr(request, "treeBudget", 0) or 0)
 

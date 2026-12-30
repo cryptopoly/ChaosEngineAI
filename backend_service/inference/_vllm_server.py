@@ -155,7 +155,7 @@ def dflash_speculative_config(
     draft_model = get_draft_model(target, allow_dflash2=True)
     if not draft_model:
         return None, f"DFlash unavailable for '{target}': no compatible draft model is registered."
-    # No ``--trust-remote-code`` for the drafter (FU-532). vLLM 0.35.0 builds the draft's ModelConfig with the
+    # No ``--trust-remote-code`` for the drafter (FU-532). vLLM (0.35, 0.36) builds the draft's ModelConfig with the
     # target's ``trust_remote_code`` (v1/worker/gpu/spec_decode/speculator_config.py), and runs the DFlash
     # drafters natively: ``DFlashDraftModel`` and ``DFlash2DraftModel`` are in its own registry
     # (model_executor/models/registry.py, _SPECULATIVE_DECODING_MODELS), whose class is used before any

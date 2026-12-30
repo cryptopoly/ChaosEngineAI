@@ -410,7 +410,7 @@ torch also brings filelock, fsspec, jinja2, MarkupSafe, networkx, setuptools, sy
   none of them, and the rows' licence chip says the whole row is non-commercial.
 - **vLLM** - Apache-2.0. "Install vLLM in WSL" (`backend_service/routes/setup/vllm_wsl.py`) runs `pip install vllm`
   inside the user's own WSL2 distro; nothing is bundled.
-- **vLLM on native Linux** - Apache-2.0. "Install vLLM" (`backend_service/routes/setup/vllm_venv.py`) runs `pip install vllm==0.35.0` into `~/.chaosengine/vllm-venv` on the user's computer; nothing is bundled. pip also downloads its dependencies from PyPI (`backend_service/vllm_constraints.txt`): mostly MIT, BSD and Apache-2.0, plus NVIDIA's CUDA libraries under NVIDIA's proprietary licences, pycountry (LGPL-2.1) and certifi, tqdm and orjson (MPL-2.0 in whole or part).
+- **vLLM on native Linux** - Apache-2.0. "Install vLLM" (`backend_service/routes/setup/vllm_venv.py`) runs `pip install vllm==0.36.0` into `~/.chaosengine/vllm-venv` on the user's computer; nothing is bundled. pip also downloads its dependencies from PyPI (`backend_service/vllm_constraints.txt`): mostly MIT, BSD and Apache-2.0, plus NVIDIA's CUDA libraries under NVIDIA's proprietary licences, pycountry (LGPL-2.1) and certifi, tqdm and meteorjson (MPL-2.0 in whole or part).
 
 ### Sample film (bundled media)
 

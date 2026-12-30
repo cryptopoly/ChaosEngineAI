@@ -26,16 +26,16 @@ from backend_service import music_env
 from backend_service.helpers.pack_install_job import PackInstallJob
 
 PACK_DIR = Path(os.environ.get("CHAOSENGINE_ACEMUSIC_DIR") or Path.home() / ".chaosengine" / "ace-music")
-VERSION = "0.3.2"
+VERSION = "0.4.4"
 RELEASE_URL = f"https://github.com/ACE-Music/ACE-Music-V1-Flash/releases/download/v{VERSION}"
-# (system, machine) -> (archive, sha256 published beside it, checked by download for Linux on 2026-12-14).
+# (system, machine) -> (archive, sha256 published beside it, checked by download for Linux on 2026-12-30).
 ASSETS: dict[tuple[str, str], tuple[str, str]] = {
     ("Linux", "x86_64"): (
-        "acemusic-linux-x86_64.tar.gz", "7d6b237f8deed6f32804f02652492567bae4bafd5c1d1ea9d03cf8726e9080ce"),
+        "acemusic-linux-x86_64.tar.gz", "4ed1e0592d9155d9fdc27cb68340428e2e141c0feb3c63147d2780dd3488f5fe"),
     ("Windows", "x86_64"): (
-        "acemusic-windows-amd64.zip", "c476960e47935408309f48ba114c11283d430b8120856990b6b7d4a9c5c31154"),
+        "acemusic-windows-amd64.zip", "fbe5b9e5c09e906ddbc8ee8b6d4da29b1766ed8e12ae1ba3868c26d37539beba"),
     ("Darwin", "arm64"): (
-        "acemusic-darwin-arm64.tar.gz", "7a6e8156911ef95fe5fb66a4d0d2a1c4b1b073caad935a5873495be19fd15595"),
+        "acemusic-darwin-arm64.tar.gz", "77ea72d336dfb01c4fd33ee30a4965b3816435d54af7576409b49bfba7a10c65"),
 }
 ENGINE_VERSION = f"acemusic {VERSION}"
 _SCHEMA = 1

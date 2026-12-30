@@ -94,6 +94,13 @@ def real_sound(call: Callable[..., tuple[int, Any]], fetch: Callable[[str], tupl
 ACE_MUSIC_ID = "ACE-Music/ACE-Music-V1-Flash"
 
 
+# Enough words for 20 seconds: the model ends the song once they are sung, two lines after about ten seconds.
+ACE_MUSIC_LYRICS = (
+    "[verse]\nA light comes on across the bay\nand morning finds its way\nThe boats lean out against the grey\n"
+    "and every gull has much to say\n[chorus]\nHold the line, hold the light\nbring me home before the night"
+)
+
+
 def ace_music(call: Callable[..., tuple[int, Any]], fetch: Callable[[str], tuple[int, bytes]],
               runtime: dict[str, Any], cleanup: list[str]) -> tuple[str, str, dict[str, Any]]:
     """ACE Music: the row carries the link its licence asks for and the runtime its own pack; with the pack and the
@@ -114,7 +121,7 @@ def ace_music(call: Callable[..., tuple[int, Any]], fetch: Callable[[str], tuple
     if not pack.get("installed") or not row.get("availableLocally"):
         return "pass", "", {"song": "not made: pack or weights not installed", "lane": pack.get("lane")}
     code, body = call("POST", "/generate", {"caption": "e2e check, warm acoustic pop, female vocal, soft drums",
-                                            "lyrics": "[verse]\nA light comes on across the bay\nand morning finds its way",
+                                            "lyrics": ACE_MUSIC_LYRICS,
                                             "seconds": 20, "seed": 11, "modelId": ACE_MUSIC_ID, "title": "E2E ACE Music"})
     if code != 200 or not (body or {}).get("items"):
         return "fail", f"generate: HTTP {code} {str(body)[:200]}", {}

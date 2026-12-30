@@ -748,7 +748,7 @@ below; `frozendict` 2.4.7 (LGPL-3.0-only, a library installed from PyPI, replace
 Installed on demand by "Install the ACE Music pack" (Music and Audio > Models) into `~/.chaosengine/ace-music`; not
 bundled with the app. Driven over its local HTTP API by `backend_service/music_acemusic_client.py`.
 
-- **Program:** <https://github.com/ACE-Music/ACE-Music-V1-Flash>, release `v0.1.2`, the Linux x86_64, Windows x86_64 and
+- **Program:** <https://github.com/ACE-Music/ACE-Music-V1-Flash>, release `v0.4.4`, the Linux x86_64, Windows x86_64 and
   macOS arm64 archives pinned by SHA-256 in `backend_service/music_acemusic_env.py`. **Licence:** Apache-2.0. Its own
   `setup` installs the Python environment from the release's lock file: vLLM (Apache-2.0) and PyTorch (BSD-3-Clause) with
   NVIDIA's CUDA runtime wheels on an NVIDIA GPU, MLX (MIT) on a Mac.

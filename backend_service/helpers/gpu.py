@@ -418,6 +418,23 @@ def nvidia_gpu_present() -> bool:
     return shutil.which("nvidia-smi") is not None
 
 
+# Said wherever the card cannot be used for this reason (B1698).
+DRIVER_RESTART = "The NVIDIA driver was updated. Restart the computer to use the graphics card again."
+
+
+def nvidia_driver_needs_restart() -> bool:
+    """The NVIDIA driver was updated on Linux and the computer still runs the old one: the card answers nobody until
+    a restart. ``nvidia-smi`` then says "Failed to initialize NVML: Driver/library version mismatch". Asked anew each
+    time: an update can arrive while the app is open. Windows restarts the driver itself."""
+    if platform.system() != "Linux" or not nvidia_gpu_present():
+        return False
+    try:
+        result = subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True, timeout=5, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return result.returncode != 0 and "version mismatch" in f"{result.stdout}{result.stderr}".lower()
+
+
 from backend_service.helpers.torch_status import (  # noqa: E402,F401
     gpu_status_snapshot,
     reset_torch_status_cache,

@@ -9,6 +9,7 @@ from backend_service.helpers.gpu import (
     get_device_vram_total_gb,
     get_gpu_metrics,
     gpu_status_snapshot,
+    nvidia_driver_needs_restart,
     nvidia_gpu_present,
     reset_torch_status_cache,
     reset_vram_total_cache,
@@ -333,6 +334,35 @@ class GpuStatusSnapshotTests(unittest.TestCase):
             second = gpu_status_snapshot()
         self.assertTrue(second["torchImported"])
         self.assertTrue(second["torchCudaAvailable"])
+
+    def test_a_driver_update_without_a_restart_asks_for_the_restart_not_for_another_torch(self):
+        """B1698: after an update on Linux nvidia-smi cannot talk to the loaded driver until the computer restarts."""
+        mismatch = subprocess.CompletedProcess([], 18, stdout=(
+            "Failed to initialize NVML: Driver/library version mismatch\nNVML library version: 620.85\n"), stderr="")
+        silent = subprocess.CompletedProcess([], 9, stdout="", stderr=(
+            "NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver."))
+        fine = subprocess.CompletedProcess([], 0, stdout="GPU 0: NVIDIA card (UUID: GPU-1)\n", stderr="")
+        probe = {"torchImported": True, "cudaAvailable": False, "mpsAvailable": False}
+        with patch("backend_service.helpers.gpu.platform.system", return_value="Linux"), \
+                patch("backend_service.helpers.gpu.nvidia_gpu_present", return_value=True), \
+                patch("backend_service.helpers.torch_status._probe_torch_status_subprocess", return_value=probe):
+            for answer, restart in ((mismatch, True), (silent, False), (fine, False)):
+                with patch("backend_service.helpers.gpu.subprocess.run", return_value=answer):
+                    self.assertEqual(nvidia_driver_needs_restart(), restart)
+                    snapshot = gpu_status_snapshot()
+                self.assertEqual((snapshot["driverRestartNeeded"], snapshot["cpuFallbackWarning"]), (restart, not restart))
+        with patch("backend_service.helpers.gpu.platform.system", return_value="Windows"), \
+                patch("backend_service.helpers.gpu.subprocess.run", side_effect=AssertionError("not asked on Windows")):
+            self.assertFalse(nvidia_driver_needs_restart())
+
+    def test_the_cuda_engine_card_says_restart_too(self):
+        from backend_service.helpers import llama_cuda
+
+        with patch.object(llama_cuda, "host_os", return_value="linux"), patch.object(llama_cuda, "host_arch", return_value="x64"), \
+                patch.object(llama_cuda, "nvidia_driver_major", return_value=None), \
+                patch("backend_service.helpers.gpu.nvidia_driver_needs_restart", side_effect=[True, False]):
+            self.assertIn("Restart the computer", llama_cuda.plan()["message"])
+            self.assertIn("No NVIDIA driver found", llama_cuda.plan()["message"])
 
     def test_nvidia_gpu_present_respects_path(self):
         with patch("backend_service.helpers.gpu.shutil.which", return_value="/usr/bin/nvidia-smi"):

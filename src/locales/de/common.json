@@ -1300,6 +1300,7 @@
     "foundElsewhere": "Auf diesem Computer gefunden"
   },
   "gpuBanner": {
+    "driverRestart": "Der NVIDIA-Treiber wurde aktualisiert. Starte den Computer neu, um die Grafikkarte wieder zu nutzen.",
     "runningOnCpu": "Läuft auf der CPU.",
     "recommendationFallback": "Eine NVIDIA-GPU ist sichtbar, aber torch kann CUDA nicht erreichen — Bild- und Videogenerierung werden sehr langsam sein.",
     "cudaInstalled": "CUDA-torch installiert{source}{python}. Starte die App neu, um die GPU zu nutzen.",

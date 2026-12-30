@@ -1300,6 +1300,7 @@
     "foundElsewhere": "在此電腦上找到"
   },
   "gpuBanner": {
+    "driverRestart": "NVIDIA 驅動程式已更新。請重新啟動電腦，才能再次使用顯示卡。",
     "runningOnCpu": "正在使用 CPU 執行。",
     "recommendationFallback": "偵測到 NVIDIA GPU，但 torch 無法存取 CUDA — 影像和影片生成會非常慢。",
     "cudaInstalled": "CUDA torch 已安裝{source}{python}。請重新啟動應用程式以使用 GPU。",

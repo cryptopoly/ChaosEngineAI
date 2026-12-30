@@ -1300,6 +1300,7 @@
     "foundElsewhere": "De'wI'vamDaq tu'lu'"
   },
   "gpuBanner": {
+    "driverRestart": null,
     "runningOnCpu": "CPUDaq Qap.",
     "recommendationFallback": "NVIDIA GPU leghlu' 'ach CUDA SamlaHbe' torch; QItqu' mIllogh mIllogh vIH je chenmoH.",
     "cudaInstalled": "CUDA torch jomlu'ta''{source}{python}. GPU lo'meH app yItaghqa'.",

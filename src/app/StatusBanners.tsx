@@ -63,6 +63,13 @@ export function StatusBanners({
           handleInstallCudaTorch={handleInstallCudaTorch}
         />
       ) : null}
+      {gpuStatus.status?.driverRestartNeeded ? (
+        <div className="notice-banner warn-banner" role="status">
+          {tCommon("gpuBanner.driverRestart", {
+            defaultValue: "The NVIDIA driver was updated. Restart the computer to use the graphics card again.",
+          })}
+        </div>
+      ) : null}
       {/* Without this the only sign of a stopped backend was the small badge at the foot of the sidebar,
           which sits inside the closed drawer below 1180 px; most pages kept showing their last data. */}
       {backendOffline ? (

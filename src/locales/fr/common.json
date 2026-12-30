@@ -1300,6 +1300,7 @@
     "foundElsewhere": "Trouvé sur cet ordinateur"
   },
   "gpuBanner": {
+    "driverRestart": "Le pilote NVIDIA a été mis à jour. Redémarrez l'ordinateur pour utiliser à nouveau la carte graphique.",
     "runningOnCpu": "Exécution sur le CPU.",
     "recommendationFallback": "Un GPU NVIDIA est visible mais torch ne parvient pas à atteindre CUDA — la génération d'images et de vidéos sera très lente.",
     "cudaInstalled": "torch CUDA installé{source}{python}. Redémarrez l'application pour utiliser le GPU.",

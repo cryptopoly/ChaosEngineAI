@@ -122,6 +122,10 @@ def _preflight(row: dict[str, Any]) -> str:
         listed, gpu_ok = str(exc), False
     row["output"] = listed
     if not gpu_ok:
+        from backend_service.helpers.gpu import DRIVER_RESTART, nvidia_driver_needs_restart
+
+        if nvidia_driver_needs_restart():
+            raise RuntimeError(DRIVER_RESTART)
         raise RuntimeError("The NVIDIA driver is not answering (nvidia-smi failed), so vLLM could not use the GPU.")
     if not vllm_venv.MIN_PYTHON <= sys.version_info[:2] <= vllm_venv.MAX_PYTHON:
         low, high = (".".join(map(str, v)) for v in (vllm_venv.MIN_PYTHON, vllm_venv.MAX_PYTHON))

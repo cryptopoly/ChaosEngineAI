@@ -48,6 +48,14 @@ describe("StatusBanners", () => {
     expect(html).toContain("Install CUDA torch");
   });
 
+  it("asks for a restart of the computer after an NVIDIA driver update, and offers no PyTorch for it (B1698)", () => {
+    const status = { cpuFallbackWarning: false, driverRestartNeeded: true };
+    const html = render({ gpuStatus: { showBanner: false, status, dismiss: () => undefined } as unknown as Props["gpuStatus"] });
+    expect(html).toMatch(/role="status">The NVIDIA driver was updated\. Restart the computer/);
+    expect(html).not.toContain("Install CUDA torch");
+    expect(render({})).not.toContain("Restart the computer");
+  });
+
   it("says the backend is not answering while it is offline", () => {
     const html = render({ backendOffline: true });
     expect(html).toContain("backend-offline-banner");

@@ -234,10 +234,11 @@ def gpu_status_snapshot() -> dict[str, Any]:
     don't change without a restart, and importing torch into this process
     locks DLLs/PYDs that block ``/api/setup/install-gpu-bundle``.
     """
-    from backend_service.helpers.gpu import nvidia_gpu_present
+    from backend_service.helpers.gpu import nvidia_driver_needs_restart, nvidia_gpu_present
 
     system = platform.system()
     nvidia_present = nvidia_gpu_present()
+    restart = nvidia_driver_needs_restart()
 
     with _TORCH_STATUS_LOCK:
         cached = _TORCH_STATUS_CACHE.get("value")
@@ -250,7 +251,8 @@ def gpu_status_snapshot() -> dict[str, Any]:
     cuda_available = cached["cudaAvailable"]
     mps_available = cached["mpsAvailable"]
 
-    if system in ("Windows", "Linux") and nvidia_present and torch_imported and not cuda_available:
+    # Until the restart no PyTorch reaches the card, so another one is no help (B1698).
+    if system in ("Windows", "Linux") and nvidia_present and torch_imported and not cuda_available and not restart:
         # No command: which wheels fit depends on the driver, and the button picks them (``cuda_torch_indexes``).
         recommendation = (
             "PyTorch here has no CUDA, so pictures and clips run on the processor (expect minutes per step). "
@@ -268,5 +270,6 @@ def gpu_status_snapshot() -> dict[str, Any]:
         "torchCudaAvailable": cuda_available,
         "torchMpsAvailable": mps_available,
         "cpuFallbackWarning": warn,
+        "driverRestartNeeded": restart,
         "recommendation": recommendation,
     }

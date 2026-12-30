@@ -1300,6 +1300,7 @@
     "foundElsewhere": "Found on this computer"
   },
   "gpuBanner": {
+    "driverRestart": "The NVIDIA driver was updated. Restart the computer to use the graphics card again.",
     "runningOnCpu": "Running on CPU.",
     "recommendationFallback": "An NVIDIA GPU is visible but torch can't reach CUDA — image and video generation will be very slow.",
     "cudaInstalled": "CUDA torch installed{source}{python}. Restart the app to use the GPU.",

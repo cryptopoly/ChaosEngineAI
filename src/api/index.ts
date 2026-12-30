@@ -315,6 +315,8 @@ export interface GpuStatus {
   torchCudaAvailable: boolean;
   torchMpsAvailable: boolean;
   cpuFallbackWarning: boolean;
+  /** The NVIDIA driver was updated on Linux and the computer not restarted since: the card answers nobody. */
+  driverRestartNeeded?: boolean;
   recommendation: string | null;
 }
 

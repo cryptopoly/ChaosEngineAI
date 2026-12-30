@@ -1300,6 +1300,7 @@
     "foundElsewhere": "Encontrado en este equipo"
   },
   "gpuBanner": {
+    "driverRestart": "El controlador de NVIDIA se actualizó. Reinicia el ordenador para volver a usar la tarjeta gráfica.",
     "runningOnCpu": "Ejecutándose en la CPU.",
     "recommendationFallback": "Se ve una GPU NVIDIA, pero torch no puede acceder a CUDA — la generación de imágenes y video será muy lenta.",
     "cudaInstalled": "torch CUDA instalado{source}{python}. Reinicia la app para usar la GPU.",

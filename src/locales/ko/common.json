@@ -1300,6 +1300,7 @@
     "foundElsewhere": "이 컴퓨터에서 찾음"
   },
   "gpuBanner": {
+    "driverRestart": "NVIDIA 드라이버가 업데이트되었습니다. 그래픽 카드를 다시 사용하려면 컴퓨터를 다시 시작하세요.",
     "runningOnCpu": "CPU에서 실행 중입니다.",
     "recommendationFallback": "NVIDIA GPU가 감지되었지만 torch가 CUDA에 접근할 수 없습니다. 이미지와 비디오 생성이 매우 느려집니다.",
     "cudaInstalled": "CUDA torch가{source}{python} 설치되었습니다. GPU를 사용하려면 앱을 다시 시작하세요.",

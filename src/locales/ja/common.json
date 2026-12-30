@@ -1300,6 +1300,7 @@
     "foundElsewhere": "このコンピューターで見つかりました"
   },
   "gpuBanner": {
+    "driverRestart": "NVIDIA ドライバーが更新されました。グラフィックカードを再び使うには、コンピューターを再起動してください。",
     "runningOnCpu": "CPU で実行中です。",
     "recommendationFallback": "NVIDIA GPU は検出されていますが、torch が CUDA に接続できません — 画像と動画の生成が非常に遅くなります。",
     "cudaInstalled": "CUDA torch をインストールしました{source}{python}。アプリを再起動して GPU を使用してください。",

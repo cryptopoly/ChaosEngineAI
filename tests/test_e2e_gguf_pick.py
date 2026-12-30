@@ -39,6 +39,60 @@ class HoldsModelGgufTests(unittest.TestCase):
         self.assertTrue(self.suite._holds_model_gguf(snap / "Qwen3-0.6B-Q8_0.gguf"))
 
 
+class ModelFoldersTests(unittest.TestCase):
+    """A person who keeps their models on another drive: the suite looks where the app looks, not only in the cache."""
+
+    def setUp(self):
+        self.suite = _load_suite()
+        self.tmp = Path(tempfile.mkdtemp())
+        self.cache, self.drive, self.off = (self.tmp / name for name in ("cache", "drive", "off"))
+        rows = [{"path": str(self.cache), "enabled": True}, {"path": str(self.drive), "enabled": True},
+                {"path": str(self.off), "enabled": False}]
+        self.suite._hf_cache_root = lambda: self.cache
+        self.suite._cli_json = lambda *_argv, **_options: (0, {"settings": {"modelDirectories": rows}}, "")
+
+    def model(self, root: Path, repo: str) -> Path:
+        snapshot = root / f"models--{repo.replace('/', '--')}" / "snapshots" / "abc"
+        snapshot.mkdir(parents=True)
+        (snapshot / "Model-Q4_K_M.gguf").write_bytes(b"GGUF")
+        return snapshot
+
+    def test_models_in_an_added_folder_are_found_once_and_a_folder_switched_off_is_not_read(self):
+        self.model(self.cache, "org/both")
+        self.model(self.drive, "org/both")
+        self.model(self.drive, "org/drive")
+        self.model(self.off, "org/off")
+        cap = self.suite.Capability()
+        self.suite._read_added_folders()
+        self.suite._scan_hf_cache(cap)
+        self.assertEqual([ref for ref, _ in cap.local_gguf_files], ["org/both", "org/drive"])
+
+    def test_the_snapshots_of_a_repository_come_from_the_folder_that_has_it(self):
+        snapshot = self.model(self.drive, "org/drive")
+        self.suite._read_added_folders()
+        self.assertEqual(self.suite._snapshots("org/drive"), snapshot.parent)
+        self.assertEqual(self.suite._snapshots("org/none").parents[1], self.cache)
+
+    def test_a_backend_that_does_not_answer_leaves_the_cache(self):
+        self.suite._cli_json = lambda *_argv, **_options: (1, None, "no backend")
+        self.suite._read_added_folders()
+        self.assertEqual(self.suite._hub_roots(), [self.cache])
+
+    def test_the_lookup_of_a_drafter_knows_the_added_folders_and_leaves_no_trace(self):
+        import os
+        from unittest import mock
+
+        self.suite._read_added_folders()
+        seen = []
+        with mock.patch("backend_service.helpers.text_gguf.resolve_pinned_drafter",
+                        lambda _ref, _path: seen.append(os.environ["CHAOSENGINE_EXTRA_HUB_DIRS"]) or ("draft-dflash", "/d.gguf")):
+            before = os.environ.get("CHAOSENGINE_EXTRA_HUB_DIRS")
+            self.assertEqual(self.suite._drafter_for("org/m", "/m.gguf"), ("draft-dflash", "/d.gguf"))
+        self.assertIn(str(self.drive), seen[0])
+        self.assertNotIn(str(self.off), seen[0])
+        self.assertEqual(os.environ.get("CHAOSENGINE_EXTRA_HUB_DIRS"), before)
+
+
 def _gguf(path: Path, tensors: list[str]) -> Path:
     """A GGUF header with ``tensors`` (one dimension each) and no data, enough for the header read."""
     import struct

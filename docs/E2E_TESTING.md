@@ -95,6 +95,10 @@ A check returns `skip` (not `fail`) when:
 
 - A required model isn't on disk (e.g. no MTPLX-bearing model under
   `~/AI_Models/Youssofal/`).
+  The suite looks in `~/AI_Models`, the Hugging Face cache and the model
+  folders added in the app (Settings), as the running backend lists them. A
+  run that says "no .gguf files on disk" on a computer with models has not
+  tested chat: check those folders.
 - A backend dependency isn't present (e.g. no `llama-server` binary, no
   installed image-generation pipeline).
 - A capability the user has explicitly not installed (MTPLX venv missing,

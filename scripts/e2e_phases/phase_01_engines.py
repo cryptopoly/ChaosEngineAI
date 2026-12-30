@@ -70,7 +70,7 @@ def checks(cap: Any, suite: Any) -> tuple[Any, ...]:
         if not status.get("supported") or not status.get("installed"):
             return "skip", status.get("reason") or "vLLM is not installed in its own environment", {}
         for repo in ("Qwen/Qwen3-0.6B", "Qwen/Qwen3.5-2B"):
-            snapshots = suite._hf_cache_root() / f"models--{repo.replace('/', '--')}" / "snapshots"
+            snapshots = suite._snapshots(repo)
             folder = next((d for d in sorted(snapshots.glob("*")) if list(d.glob("*.safetensors"))), None)
             if folder is None:
                 continue
@@ -455,7 +455,7 @@ def checks(cap: Any, suite: Any) -> tuple[Any, ...]:
         if not cap.gguf_available:
             return "skip", "GGUF backend not available", {}
         repo = "unsloth/Inkling-2-Mini-GGUF"
-        snapshots = suite._hf_cache_root() / "models--unsloth--Inkling-2-Mini-GGUF" / "snapshots"
+        snapshots = suite._snapshots("unsloth/Inkling-2-Mini-GGUF")
         pin = "Mainline_Support/Inkling-2-Mini-UD-Q4_K_M"
         try:
             snapshot = next(
@@ -588,14 +588,10 @@ def checks(cap: Any, suite: Any) -> tuple[Any, ...]:
             if root not in sys.path:
                 sys.path.insert(0, root)
             try:
-                from backend_service.helpers.text_gguf import (  # noqa: PLC0415
-                    BLOCK_DRAFT_TYPES,
-                    resolve_pinned_drafter,
-                    resolve_spec_sidecar,
-                )
+                from backend_service.helpers.text_gguf import BLOCK_DRAFT_TYPES  # noqa: PLC0415
             except ImportError:
                 return False
-            drafter = resolve_pinned_drafter(ref, path) or resolve_spec_sidecar(path)
+            drafter = suite._drafter_for(ref, path)
             return drafter is not None and drafter[0] in BLOCK_DRAFT_TYPES
 
         heads = [

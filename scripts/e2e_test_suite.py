@@ -257,6 +257,7 @@ def probe_capabilities() -> Capability:
     # Face cache, not under ~/AI_Models. Without this the suite reported "no
     # model on disk" and skipped the LFM3, GGUF and spec-dec checks on a
     # machine that had the models.
+    _read_added_folders()
     _scan_hf_cache(cap)
     cap.local_mlx_models.sort(key=lambda item: _dir_bytes(Path(item[1])))
     cap.local_gguf_files.sort(key=lambda item: _dir_bytes(Path(item[1])))
@@ -291,11 +292,47 @@ def _hf_cache_root() -> Path:
     return (Path(home) / "hub") if home else (Path.home() / ".cache" / "huggingface" / "hub")
 
 
+# The model folders added in the app: they hold the same ``models--`` folders when a person keeps their models on another
+# drive. Without them a computer full of models skipped every GGUF check.
+_ADDED_FOLDERS: list[Path] = []
+
+
+def _read_added_folders() -> None:
+    rc, answer, _ = _cli_json("settings-get", timeout=30.0)
+    settings = (answer.get("settings") or answer) if rc == 0 and isinstance(answer, dict) else {}
+    _ADDED_FOLDERS[:] = [Path(str(row["path"])).expanduser() for row in settings.get("modelDirectories") or []
+                         if isinstance(row, dict) and row.get("enabled") and row.get("path")]
+
+
+def _hub_roots() -> list[Path]:
+    return list(dict.fromkeys([_hf_cache_root(), *_ADDED_FOLDERS]))
+
+
+def _drafter_for(ref: str, gguf_path: str) -> tuple[str, str] | None:
+    """The drafter file the app pairs with this model. The app's lookup reads the added folders from the environment;
+    they are named there for this one question only, as other phases run the app here on a throwaway home."""
+    from unittest import mock  # noqa: PLC0415
+
+    from backend_service.helpers.text_gguf import resolve_pinned_drafter, resolve_spec_sidecar  # noqa: PLC0415
+
+    with mock.patch.dict(os.environ, {"CHAOSENGINE_EXTRA_HUB_DIRS": os.pathsep.join(map(str, _ADDED_FOLDERS))}):
+        return resolve_pinned_drafter(ref, gguf_path) or resolve_spec_sidecar(gguf_path)
+
+
+def _snapshots(repo: str) -> Path:
+    """The snapshots folder of a Hub repository, in the first of the roots that has it."""
+    folders = [root / f"models--{repo.replace('/', '--')}" / "snapshots" for root in _hub_roots()]
+    return next((folder for folder in folders if folder.is_dir()), folders[0])
+
+
 def _scan_hf_cache(cap: Capability) -> None:
-    """Add chat-capable models from the Hugging Face cache to the inventory."""
-    root = _hf_cache_root()
-    if not root.is_dir():
-        return
+    """Add chat-capable models from the Hugging Face cache and the app's model folders to the inventory."""
+    for root in _hub_roots():
+        if root.is_dir():
+            _scan_hub_folder(cap, root)
+
+
+def _scan_hub_folder(cap: Capability, root: Path) -> None:
     known = {ref for ref, _ in cap.local_mlx_models} | {ref for ref, _ in cap.local_gguf_files}
     for repo_dir in sorted(root.glob("models--*--*")):
         owner, _, name = repo_dir.name[len("models--"):].partition("--")
@@ -343,9 +380,7 @@ def _spec_draft_problem(ref: str, gguf_path: str, detail: dict[str, Any]) -> str
     """B0441: the drafter and draft length a GGUF load reports (``specDraft``) against the files on disk. A block
     drafter (DFlash / DSpark) beside the model must be the one used, with a draft length of 15; the MTP head drafts
     2 tokens on the repos that pin it (``get_mtp_draft_n``), else 2. None when they agree."""
-    from backend_service.helpers.text_gguf import (  # noqa: PLC0415
-        BLOCK_DRAFT_TYPES, model_gguf_in, resolve_pinned_drafter, resolve_spec_sidecar,
-    )
+    from backend_service.helpers.text_gguf import BLOCK_DRAFT_TYPES, model_gguf_in  # noqa: PLC0415
     from backend_service.inference._mtp import get_mtp_draft_n  # noqa: PLC0415
 
     spec = detail.get("specDraft")
@@ -354,7 +389,7 @@ def _spec_draft_problem(ref: str, gguf_path: str, detail: dict[str, Any]) -> str
     model = Path(gguf_path)
     if model.is_dir():
         model = model_gguf_in(model) or model
-    sidecar = resolve_pinned_drafter(ref, str(model)) or resolve_spec_sidecar(str(model))
+    sidecar = _drafter_for(ref, str(model))
     if sidecar is not None and sidecar[0] in BLOCK_DRAFT_TYPES:
         if spec.get("drafter") != Path(sidecar[1]).name or spec.get("draftN") != 15:
             return f"expected block drafter {Path(sidecar[1]).name} with 15 drafted, got {spec}"

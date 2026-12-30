@@ -37,20 +37,16 @@ def _maths() -> tuple[str, str, dict[str, Any]]:
     return "pass", "fits, refused with figures, and the CUDA torch hint all behave", {}
 
 
-def _this_host() -> tuple[str, str, dict[str, Any]]:
+def _this_host(suite: Any) -> tuple[str, str, dict[str, Any]]:
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
-    import os
-
     from backend_service.helpers.memory_gate import snapshot_memory_signals
     from backend_service.image_runtime import moss_image
     from backend_service.image_runtime.device import cpu_held_gb, cpu_load_refusal
 
-    hub = Path(os.environ.get("HF_HUB_CACHE") or os.environ.get("HUGGINGFACE_HUB_CACHE")
-               or Path.home() / ".cache" / "huggingface" / "hub")
     free_gb = snapshot_memory_signals()[0]
     rows = []
-    for snap in sorted(hub.glob("models--*/snapshots/*")) if hub.is_dir() else []:
+    for snap in sorted({snap for hub in suite._hub_roots() for snap in hub.glob("models--*/snapshots/*")}):
         if not (snap / "model_index.json").is_file():
             continue
         repo = snap.parent.parent.name[8:].replace("--", "/")
@@ -58,7 +54,7 @@ def _this_host() -> tuple[str, str, dict[str, Any]]:
         verdict = "refused" if cpu_load_refusal(size, free_gb, False) else "fits"
         rows.append(f"{repo}: {size:.0f} GB in memory, CPU run {verdict}")
     if not rows:
-        return "skip", "no image snapshots in the local cache", {}
+        return "skip", "no image model on disk", {}
     return "pass", f"{free_gb:.0f} GB free; " + "; ".join(rows[:12]), {}
 
 
@@ -66,7 +62,7 @@ def run(cap: Any, suite: Any):
     phase = suite.PhaseResult(phase=PHASE_KEY, name="Image CPU memory guard")
     for name, fn in [
         ("CPU load refusal maths", _maths),
-        ("what a CPU run would do for each cached image model on this host", _this_host),
+        ("what a CPU run would do for each cached image model on this host", lambda: _this_host(suite)),
     ]:
         phase.checks.append(suite._check(name, fn))
     fails = [c for c in phase.checks if c.status == "fail"]

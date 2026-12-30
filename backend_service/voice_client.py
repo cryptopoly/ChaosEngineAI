@@ -440,15 +440,16 @@ def release_gpu_for_media() -> list[str]:
 
     An idle Qwen3-TTS worker keeps about 4.7 GB of the card until its idle unload; an LTX-2.5 clip that started
     next to it spilled into shared system memory and took about 600 s for its first step instead of about 5 s
-    (RTX 4090 24 GB). Kokoro runs on the CPU and is left alone; a worker answering a request is left alone. The next
-    voice request starts a fresh worker (one model load). Returns the models that were released.
+    (RTX 4090 24 GB). Kokoro runs on the CPU and is left alone; a worker answering a request is left alone. A worker
+    whose model was unloaded still holds its CUDA context (about 0.8 GB), so it is stopped too. The next voice request
+    starts a fresh worker (one model load). Returns the models that were released.
     """
     if not voice_env.voice_uses_cuda():
         return []
     released: list[str] = []
     for worker in _speech_workers():
         held = [source for source in worker.loaded.values() if "kokoro" not in source.lower()]
-        if worker.pid is not None and held and worker.stop_if_idle():
+        if worker.pid is not None and (held or not worker.loaded) and worker.stop_if_idle():
             released.extend(held)
     return released
 

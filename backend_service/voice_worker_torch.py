@@ -49,6 +49,9 @@ def unload() -> None:
         pass
     stop_server()
     try:
+        import gc
+
+        gc.collect()  # the model's parts point at each other: until this they are still there, and nothing is given back
         import torch  # type: ignore[import-not-found]
 
         torch.cuda.empty_cache()

@@ -45,6 +45,13 @@ class ReleaseForMediaTests(unittest.TestCase):
         self.assertEqual(self._run(main, None), [])
         main._kill.assert_not_called()  # noqa: SLF001
 
+    def test_a_worker_whose_model_was_unloaded_is_stopped_too(self) -> None:
+        # Another voice spoke after Qwen3-TTS: its worker was told to unload, and still holds its share of the card.
+        main, qwen = _worker({"tts": "C:/voice/kokoro"}), _worker({})
+        self.assertEqual(self._run(main, qwen), [])
+        self.assertIsNone(qwen.pid)
+        self.assertIsNotNone(main.pid)
+
     def test_a_worker_answering_a_request_stays(self) -> None:
         qwen = _worker({"tts": "C:/hf/Qwen3-TTS"})
         qwen._lock.acquire()  # noqa: SLF001 - a request is running
@@ -73,6 +80,31 @@ class ReleaseForMediaTests(unittest.TestCase):
             video.preload("Lightricks/LTX-2.5-Diffusers")
             image.preload("black-forest-labs/FLUX.2-klein-4B")
         self.assertEqual(release.call_count, 2)
+
+
+class UnloadTests(unittest.TestCase):
+    def test_the_model_is_gone_before_the_cards_cache_is_emptied(self) -> None:
+        """Parts that point at each other stay until a collection: emptied before it, the cache gave nothing back
+        (4.5 GB kept after an unload, 0.8 GB with the collection first)."""
+        import sys
+        import types
+        import weakref
+
+        from backend_service import voice_worker_torch as worker_torch
+
+        class Part:
+            pass
+
+        model = Part()
+        model.itself = model
+        alive = weakref.ref(model)
+        there: list[bool] = []
+        torch = types.SimpleNamespace(cuda=types.SimpleNamespace(empty_cache=lambda: there.append(alive() is not None)))
+        worker_torch._model["model"] = model  # noqa: SLF001 - ``unload`` empties it again; a patch would hold the model
+        del model
+        with mock.patch.dict(sys.modules, {"torch": torch}), mock.patch.object(worker_torch, "stop_server"):
+            worker_torch.unload()
+        self.assertEqual(there, [False])
 
 
 class IdleSettingTests(unittest.TestCase):

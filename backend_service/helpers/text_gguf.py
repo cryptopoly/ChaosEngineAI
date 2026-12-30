@@ -296,6 +296,7 @@ SIDECAR_KINDS_SKIPPED: dict[str, frozenset[str]] = {
     # Muse Glimmer 1.5's DFlash drafter on Apple Silicon (b13549, 2026-12-20): 21 to 23 tok/s with it, 25 to 27 without.
     # llama.cpp issues 35476 and 33871; measure again and take this line out when 33871 is fixed.
     "meta-models/Muse-Glimmer-1.5-30B-GGUF": frozenset({"dflash-"}),
+    "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF": frozenset({"dflash-"}),  # the same drafter
 }
 _SIDECAR_SUBDIR = "MTP"
 _MMPROJ_PREFERENCE = ("f16", "q8_0", "bf16")

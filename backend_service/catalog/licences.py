@@ -89,6 +89,11 @@ KIMI_MODIFIED_MIT = licence(
     "modified-mit", "Modified MIT", "limited", "https://huggingface.co/moonshotai/Kimi-K2.6/blob/main/LICENSE",
     "MIT with one extra rule: a product above 100 million monthly users or US$20 million monthly revenue must show "
     "\"Kimi K2.6\" in its interface.")
+MISTRAL_5_ECOSYSTEM = licence(  # LICENSE.md read on 2026-12-30
+    "mistral-5-ecosystem", "Mistral 5 Ecosystem Open-Weight License", "limited",
+    "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE.md",
+    "MIT with one extra rule: a business that offers models as a service, or a group of companies above US$1 billion "
+    "revenue in 12 months, needs a separate licence from Mistral.")
 LFM_OPEN = licence(
     "lfm-open-1.0", "LFM Open License v1.0", "limited", "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/blob/main/LICENSE",
     "Free for non-commercial and research use; commercial use is limited for organisations at or above US$10 "

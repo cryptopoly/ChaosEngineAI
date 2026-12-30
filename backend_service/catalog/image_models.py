@@ -1377,7 +1377,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "repoSizeGb": 49.26,
         "recommendedResolution": "1024x1024",
         "note": "Tracked smaller FLUX.2 lane.",
-        "gated": False,
+        "gated": True,
         "licence": licences.with_url(licences.FLUX_2_NC, "https://huggingface.co/black-forest-labs/FLUX.2-klein-9B"),
         "pipelineTag": "image-to-image",
         "updatedLabel": "Tracked latest",

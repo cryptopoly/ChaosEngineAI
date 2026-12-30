@@ -1659,6 +1659,166 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         ],
     },
     {
+        # NVIDIA's coding tune of Nemotron 3 Nano's base (2026-12-18), the same nemotron_h_moe the Lightning rows run on.
+        # Files and sizes from the Hub on 2026-12-30. No releaseDate on purpose: neither row has been run in the app,
+        # and an untested row must not become a "best fit".
+        "id": "nemotron-cascade-3",
+        "name": "Nemotron-Labs Cascade-3",
+        "provider": "NVIDIA",
+        "headline": "30B coding agent with 3B active parameters: software tasks, terminal work and tool use.",
+        "summary": "NVIDIA's Dec 2026 coding model on the Nemotron 3 Nano base: 30B total, 3B active, 1M context, text only. OpenMDW-1.1.",
+        "description": (
+            "Nemotron-Labs Cascade-3 is NVIDIA's 30B-total / 3B-active mixture of experts, trained further for coding "
+            "agents: software engineering tasks, terminal work, front ends and tool use. NVIDIA reports it close to "
+            "Qwen4-35B-A3B on Terminal-Bench 2.1 and below it on DeepSWE. Text only. OpenMDW-1.1 licence."
+        ),
+        "updatedLabel": "Released Dec 2026",
+        "popularityLabel": "New release",
+        "likesLabel": "NVIDIA official",
+        "badges": ["Coding", "Agents", "Reasoning", "Long context"],
+        "capabilities": ["reasoning", "coding", "agents", "tool-use"],
+        "defaultVariantId": "bartowski/Nemotron-Labs-Cascade-3-30B-A3B-GGUF",
+        "readme": [
+            "A coding agent with 3B active parameters: it decodes like a small model.",
+            "New in this version. Its files, size and licence were checked, but we have not run it ourselves yet.",
+        ],
+        "variants": [
+            {
+                "id": "bartowski/Nemotron-Labs-Cascade-3-30B-A3B-GGUF",
+                "licence": licences.OPENMDW_1_1,
+                "name": "Nemotron-Labs Cascade-3 30B A3B GGUF Q4_K_M",
+                "repo": "bartowski/Nemotron-Labs-Cascade-3-30B-A3B-GGUF",
+                "link": "https://huggingface.co/bartowski/Nemotron-Labs-Cascade-3-30B-A3B-GGUF",
+                "paramsB": 31.6,
+                "sizeGb": 24.7,
+                "format": "GGUF",
+                "quantization": "Q4_K_M",
+                "ggufFile": "Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M.gguf",
+                "minContextTokens": 16384,
+                "capabilities": ["reasoning", "coding", "agents", "tool-use"],
+                "note": "Q4_K_M (24.7 GB) for GPUs or Macs with 32 GB or more. OpenMDW-1.1 licence.",
+                "contextWindow": "1M",
+                "launchMode": "direct",
+                "backend": "llama.cpp",
+            },
+            {
+                "id": "mlx-community/Nemotron-Labs-Cascade-3-30B-A3B-MLX-4bit",
+                "licence": licences.OPENMDW_1_1,
+                "name": "Nemotron-Labs Cascade-3 30B A3B MLX 4-bit",
+                "repo": "mlx-community/Nemotron-Labs-Cascade-3-30B-A3B-MLX-4bit",
+                "link": "https://huggingface.co/mlx-community/Nemotron-Labs-Cascade-3-30B-A3B-MLX-4bit",
+                "paramsB": 31.6,
+                "sizeGb": 17.8,
+                "format": "MLX",
+                "quantization": "4-bit",
+                "capabilities": ["reasoning", "coding", "agents", "tool-use"],
+                "note": "nemotron_h in stock mlx-lm, like Nemotron 3.5 Lightning. For Macs with 32 GB or more.",
+                "contextWindow": "1M",
+                "launchMode": "direct",
+                "backend": "mlx",
+            },
+        ],
+    },
+    {
+        # Mistral 5 Nano "NemoChonk" Preview (2026-12-16). Files, sizes and the split between card and system RAM from
+        # ISTA's card on 2026-12-30 (IQ3_XXS: 35.4 GB on the GPU, 1.6 GB embedding in RAM). llama.cpp reads the
+        # ``nemochonk`` architecture from b13549. No releaseDate on purpose: not run in the app yet.
+        "id": "mistral-5",
+        "name": "Mistral 5",
+        "provider": "Mistral AI",
+        "headline": "Mistral 5 Nano \"NemoChonk\" Preview: 95B with 7B active parameters, image input, 1M context.",
+        "summary": "Mistral's Dec 2026 preview for large-memory computers: 95B total, 6.7B active, text and images. Mistral 5 licence: larger companies need a separate one.",
+        "description": (
+            "Mistral 5 Nano, also called NemoChonk Nano, is a preview of a 95B mixture of experts with 6.7B parameters "
+            "active for each token. Most of its layers are gated recurrent ones and the others use sparse attention, "
+            "which keeps long contexts affordable. It takes text and images, with a 1M-token context. The GGUF needs "
+            "llama.cpp b13549 or newer and brings an MTP draft for speculative decoding."
+        ),
+        "updatedLabel": "Released Dec 2026",
+        "popularityLabel": "New release",
+        "likesLabel": "Mistral official",
+        "badges": ["Reasoning", "Agents", "Vision", "Long context"],
+        "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
+        "defaultVariantId": "ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF",
+        "readme": [
+            "A preview: Mistral may still change the model.",
+            "For computers with 48 GB of graphics or shared memory; with less, part of it runs from system memory and answers come slower.",
+            "New in this version. Its files, size and licence were checked, but we have not run it ourselves yet.",
+        ],
+        "variants": [
+            {
+                "id": "ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF",
+                "licence": licences.MISTRAL_5_ECOSYSTEM,
+                "name": "Mistral 5 Nano 95B A7B Preview GGUF (GSQ-RCO IQ3_XXS)",
+                "repo": "ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF",
+                "link": "https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF",
+                "paramsB": 95.2,
+                "activeParamsB": 6.7,
+                "sizeGb": 42.4,
+                "format": "GGUF",
+                "quantization": "IQ3_XXS",
+                "ggufFile": "NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf",
+                "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
+                "note": (
+                    "ISTA's mixed-precision build (37.0 GB) with one mmproj for images (1.8 GB) and the MTP draft for "
+                    "Speculative decoding (3.5 GB). Its authors measured it at 99.8% of the full model. About 35 GB goes "
+                    "on the graphics card. Needs llama.cpp b13549 or newer."
+                ),
+                "contextWindow": "1M",
+                "launchMode": "direct",
+                "backend": "llama.cpp",
+            },
+        ],
+    },
+    {
+        # Ant Group's Venus Team tune of Qwen4-35B-A3B (2026-12-22): the same qwen4 architecture and n-gram table.
+        # Files and sizes from the Hub on 2026-12-30; the repo has no mtp- file. No releaseDate on purpose: not run yet.
+        "id": "agent-venus",
+        "name": "Agent-Venus",
+        "provider": "Ant Group",
+        "headline": "Qwen4-35B-A3B trained further for tools, files, browsers and desktop apps.",
+        "summary": "Ant Group's Dec 2026 agent model on Qwen4-35B-A3B: tool use and computer use, text and images, 1M context. Apache 2.0.",
+        "description": (
+            "Agent-Venus-35BA3B is Qwen4-35B-A3B trained further by Ant Group's Venus Team to work with tools, files, "
+            "browsers and desktop applications while staying inside what it was asked. Its authors report it ahead of "
+            "Qwen4-35B-A3B on 19 of 20 agent tests and level on one. Text and image input. Apache 2.0."
+        ),
+        "updatedLabel": "Released Dec 2026",
+        "popularityLabel": "New release",
+        "likesLabel": "Community conversion",
+        "badges": ["Agents", "Vision", "Reasoning", "Long context"],
+        "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
+        "defaultVariantId": "bartowski/Agent-Venus-35BA3B-GGUF",
+        "readme": [
+            "Uses about as much graphics memory as Qwen4 35B A3B at the same precision; its n-gram table stays in system memory.",
+            "New in this version. Its files, size and licence were checked, but we have not run it ourselves yet.",
+        ],
+        "variants": [
+            {
+                "id": "bartowski/Agent-Venus-35BA3B-GGUF",
+                "licence": licences.APACHE_2_0,
+                "name": "Agent-Venus 35B A3B GGUF Q4_K_M",
+                "repo": "bartowski/Agent-Venus-35BA3B-GGUF",
+                "link": "https://huggingface.co/bartowski/Agent-Venus-35BA3B-GGUF",
+                "paramsB": 56.4,
+                "activeParamsB": 3.8,
+                "sizeGb": 37.0,
+                "format": "GGUF",
+                "quantization": "Q4_K_M",
+                "ggufFile": "Agent-Venus-35BA3B-Q4_K_M.gguf",
+                "hostEmbeddingGb": 13.1,  # the n-gram table of Qwen4-35B-A3B, which it keeps
+                "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
+                "note": (
+                    "Q4_K_M (36.1 GB, the n-gram table included) with one mmproj for images (0.9 GB). The table stays in "
+                    "system memory. Needs llama.cpp b12969 or newer."
+                ),
+                "contextWindow": "1M",
+                "launchMode": "direct",
+                "backend": "llama.cpp",
+            },
+        ],
+    },
+    {
         "id": "minicpm-5",
         "name": "MiniCPM 5",
         "provider": "OpenBMB",
@@ -3794,6 +3954,29 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "launchMode": "direct",
                 "backend": "llama.cpp",
                 "releaseDate": "2026-12",
+            },
+            {
+                # Files and the split from ISTA's card and the Hub on 2026-12-30: IQ3_XXS 12.6 GB, of which 9.9 GB goes on
+                # the GPU, and an mmproj of 2.1 GB. No releaseDate on purpose: not run in the app yet.
+                "id": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF",
+                "licence": licences.APACHE_2_0,
+                "name": "Muse Glimmer 1.5 30B GGUF (GSQ-RCO IQ3_XXS)",
+                "repo": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF",
+                "link": "https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF",
+                "paramsB": 29.6,
+                "sizeGb": 14.7,
+                "format": "GGUF",
+                "quantization": "IQ3_XXS",
+                "ggufFile": "Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf",
+                "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision", "multilingual"],
+                "note": (
+                    "ISTA's mixed-precision build (12.6 GB) with one mmproj for images (2.1 GB). About 10 GB goes on the "
+                    "graphics card, so it suits 16 GB cards. Its authors measured it at 99.7% of the full model. Needs "
+                    "llama.cpp b13549 or newer. Apache 2.0 with Meta's usage policy."
+                ),
+                "contextWindow": "1M",
+                "launchMode": "direct",
+                "backend": "llama.cpp",
             },
             {
                 "id": "meta-models/Muse-Glimmer-30B-GGUF-q4km",

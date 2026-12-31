@@ -101,6 +101,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **vLLM in WSL2**: "Install vLLM in WSL" in Settings > Accelerators installs vLLM inside the user's Ubuntu distro and the app talks to it as an engine; a GPU share sized to free memory, reasoning split, DFlash served over the bridge where it fits; the installer pins vLLM 0.33.0, the version the app was tested with (FU-172, FU-533, FU-645).
 - **vLLM on Linux** installs into its own environment (`~/.chaosengine/vllm-venv`, vLLM 0.36.0) from Settings > Accelerators and runs as a separate local server, so installing it no longer replaces the GPU runtime's PyTorch. A vLLM that an earlier version put into the shared packages folder is reported with how to move; nothing is deleted. TriAttention does not run with it: it needs vLLM 0.18 or older in the backend's own Python.
 
+- Engines moved on 2026-12-31: llama.cpp **b13852** (run on Windows with an NVIDIA card), vLLM in WSL **0.36.0** (from 0.33.0; an existing copy was upgraded and answered a chat), and ltx-2-mlx **0.19.3** on the Mac (not run there yet).
 - llama.cpp moved to **b13171** on 2026-12-14 (same speed and text as b13099 on Qwen3.6 and Qwen4 35B-A3B). A model with a long vocabulary and a built-in MTP layer now drafts with it: the app looked for the layer only in the first 2 MB of the file (Qwen4-35B-A3B GSQ-RCO: 152 to 216 tokens per second).
 - **MTPLX 3** on Apple Silicon: the engine is written for 3.0.1 (Qwen 4 packs, pure-Metal runtime). Not run here yet.
 - Splash 1.8.1, TensorFold 1.4.2.

@@ -79,10 +79,10 @@
 ### Engines and accelerators
 
 - **stable-diffusion.cpp installs from the app** (build 1352): Mac (Apple silicon, macOS 26 or newer), Windows and Linux x86_64 (on both a CUDA build for NVIDIA cards, about 1 GB, or a Vulkan build for other cards; Linux needs Ubuntu 24.04, Debian 13, Fedora 40 or newer). Your own build is never touched.
-- **llama.cpp b13833.** Settings > Accelerators installs the CUDA llama-server on Windows and Linux; every archive is checked before it is used.
+- **llama.cpp b13852.** Settings > Accelerators installs the CUDA llama-server on Windows and Linux; every archive is checked before it is used.
 - **TensorFold 1.5.1** as a text engine on Apple Silicon and on Linux with an NVIDIA card. Windows has no published build; you can point the app at your own.
 - **Splash 1.9.3** (Apple M3 or newer, macOS 26.4 or newer) speeds up some GGUF chat models with speculative decoding. **MTPLX** is now version 3.
-- **vLLM** installs from the app: 0.36.0 in its own environment on Linux, 0.33.0 in your Ubuntu distro on Windows ("Install vLLM in WSL").
+- **vLLM** installs from the app: 0.36.0, in its own environment on Linux and in your Ubuntu distro on Windows ("Install vLLM in WSL").
 - **GPU runtime versions are fixed** on Windows and Linux: Install GPU runtime installs the set the app was tested with (torch 2.15.0, diffusers 0.44.0, transformers 5.24.1) instead of whatever is newest that day.
 
 ### Linux ARM64, DGX Spark and Linux NVIDIA

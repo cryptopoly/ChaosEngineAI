@@ -52,7 +52,7 @@ folder for each binary it bundles, together with this file).
 Both builds compile in two header libraries that llama.cpp vendors; their MIT notices ship in the runtime's
 `licenses/` folder as `cpp-httplib.txt` and `nlohmann-json.txt`.
 
-| Library | Repository | Version (llama.cpp `b13833`) | Licence | Copyright |
+| Library | Repository | Version (llama.cpp `b13852`) | Licence | Copyright |
 |---------|-----------|------------------------------|---------|-----------|
 | cpp-httplib (the HTTP server) | <https://github.com/yhirose/cpp-httplib> | 0.73.0 | MIT | Copyright (c) 2017 yhirose |
 | JSON for Modern C++ (nlohmann/json) | <https://github.com/nlohmann/json> | 3.12.0 | MIT | Copyright (c) 2013-2025 Niels Lohmann |

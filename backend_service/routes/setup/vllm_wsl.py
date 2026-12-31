@@ -66,7 +66,7 @@ _PHASE_LABELS: dict[str, str] = {
 }
 
 # The release the app was tested on; a newer one has breaking changes (FU-645). Bump only after a real WSL run.
-VLLM_VERSION = "0.33.0"
+VLLM_VERSION = "0.36.0"
 
 # Total wall-time budget per step. The pip-vllm step gets the lion's
 # share — fresh CUDA torch wheel can be 20+ min on a slow link.

@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.homebrew_path import with_homebrew_path
-from backend_service.runtime_paths import extras_site_packages
+from backend_service.runtime_paths import _dist_infos, extras_site_packages
 
 
 _CUDA_TORCH_INDEXES: list[str] = [
@@ -185,6 +185,87 @@ def locked_torchvision_files(extras_dir: Path) -> list[str]:
             if len(locked) >= 8:
                 break
     return locked
+
+
+def _is_locked(path: Path) -> bool:
+    try:
+        with open(path, "r+b"):
+            return False
+    except OSError:
+        return True
+
+
+def move_loaded_packages_aside(extras_dir: Path) -> list[tuple[str, Path]]:
+    """Windows: move the packages whose extension modules this backend has loaded out of ``extras_dir``.
+
+    pip ``--target`` deletes a package's folder before it moves the new one in. Over a loaded ``.pyd`` it stops
+    halfway: a runtime from an earlier version kept numpy 2.5.5, numpy lost its Python files, and everything pip
+    still had to move (soundfile, soxr, scipy) never arrived, so lip sync failed (2026-12-31). Windows does let a
+    loaded file be renamed. torch, torchvision and NVIDIA's libraries have their own checks and stay.
+    Returns ``[(name, folder it is in now), ...]`` for :func:`restore_missing_packages`.
+    """
+    if sys.platform != "win32" or not extras_dir.is_dir():
+        return []
+    for old in (extras_dir.parent / "stale-core").glob("*.in-use*"):
+        shutil.rmtree(old, ignore_errors=True)  # an earlier install replaced these; nothing has them open any more
+    root = extras_dir.resolve()
+    moved: list[tuple[str, Path]] = []
+    for name, copies in _dist_infos(extras_dir).items():
+        if name.startswith(("torch", "nvidia")):
+            continue
+        for version, info in copies:
+            files = _record_files(info, root)
+            if not any(_is_locked(f) for f in files if f.suffix.lower() in (".pyd", ".dll")):
+                continue
+            target = extras_dir.parent / "stale-core" / f"{name}-{version}.in-use"
+            attempt = 1
+            while target.exists():
+                attempt += 1
+                target = extras_dir.parent / "stale-core" / f"{name}-{version}.in-use.{attempt}"
+            if _move_files(files, root, target):
+                moved.append((name, target))
+            else:
+                _move_files([f for f in target.rglob("*") if f.is_file()], target, root)
+    return moved
+
+
+def restore_missing_packages(extras_dir: Path, moved: list[tuple[str, Path]]) -> list[str]:
+    """Put back each package :func:`move_loaded_packages_aside` took that the install did not bring again."""
+    present = _dist_infos(extras_dir)
+    restored = []
+    for name, folder in moved:
+        if name not in present and _move_files([f for f in folder.rglob("*") if f.is_file()], folder, extras_dir):
+            restored.append(name)
+    return restored
+
+
+def _record_files(info: Path, root: Path) -> list[Path]:
+    """The existing files a dist-info's RECORD lists inside ``root``."""
+    try:
+        lines = (info / "RECORD").read_text(encoding="utf-8", errors="ignore").splitlines()
+    except OSError:
+        return []
+    paths = [(root / line.split(",", 1)[0].strip().strip('"')).resolve() for line in lines if line.strip()]
+    return [path for path in paths if root in path.parents and path.is_file()]
+
+
+def _move_files(files: list[Path], base: Path, target: Path) -> bool:
+    """Rename ``files`` from under ``base`` to the same places under ``target``; False at the first refusal."""
+    try:
+        for source in files:
+            destination = target / source.relative_to(base)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(source, destination)
+    except OSError:
+        return False
+    # An empty dist-info left behind would read as a package without a version.
+    folders = {folder for source in files for folder in source.parents if base in folder.parents}
+    for folder in sorted(folders, key=lambda path: len(path.parts), reverse=True):
+        try:
+            folder.rmdir()
+        except OSError:
+            pass
+    return True
 
 
 def _purge_stale_torch_from_extras(extras_dir: Path) -> list[str]:

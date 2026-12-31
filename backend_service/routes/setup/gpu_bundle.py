@@ -43,6 +43,8 @@ from backend_service.routes.setup._install_helpers import (
     cuda_torch_indexes,
     locked_torch_files,
     locked_torchvision_files,
+    move_loaded_packages_aside,
+    restore_missing_packages,
     _all_attempts_lack_wheel,
     _cleanup_mlx_video_shadow_metadata,
     _extras_site_packages,
@@ -345,6 +347,7 @@ def _gpu_bundle_job_worker(python: str, extras_dir: Path) -> None:
     """
     state = _GPU_BUNDLE_JOB
     non_fatal_failures: list[str] = []
+    moved_aside: list[tuple[str, Path]] = []
     # Apple Silicon hosts ship torch (MPS-enabled) inside the bundled venv —
     # walking CUDA indexes here would fail (no aarch64-darwin CUDA wheels)
     # and abort the rest of the bundle. Skip the torch step on macOS arm64
@@ -394,6 +397,9 @@ def _gpu_bundle_job_worker(python: str, extras_dir: Path) -> None:
                         + ", ".join(purged_torch[:16])
                     ),
                 })
+
+        # Before pip replaces anything: what this backend has loaded cannot be deleted on Windows, only moved.
+        moved_aside = move_loaded_packages_aside(extras_dir)
 
         state.phase = "downloading"
         state.package_total = len(_GPU_BUNDLE_PACKAGES)
@@ -572,6 +578,7 @@ def _gpu_bundle_job_worker(python: str, extras_dir: Path) -> None:
                 if not repair_ok:
                     non_fatal_failures.append("torch-repair")
 
+        restore_missing_packages(extras_dir, moved_aside)
         state.phase = "verifying"
         state.percent = 95.0
         state.package_current = None
@@ -641,6 +648,7 @@ def _gpu_bundle_job_worker(python: str, extras_dir: Path) -> None:
                 "See the install log for the full attempts list."
             )
     except Exception as exc:  # noqa: BLE001 — surface ANY failure via status
+        restore_missing_packages(extras_dir, moved_aside)
         # Always set a non-empty message: ``str(exc)`` can be empty for
         # bare-Exception cases and that's exactly when the UI ends up
         # showing "failed without reason". Fall back to the exception

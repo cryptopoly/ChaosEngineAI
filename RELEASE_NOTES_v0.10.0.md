@@ -98,7 +98,7 @@
 
 - The app now ends `llama-server` and the other workers if the backend is killed from Task Manager, and no longer hangs on the first music or lip-sync load.
 - Unloading an image or video model gives its memory back, Wan 2.2 TI2V 5B no longer uses up the system's memory on load, and a GPU runtime install no longer leaves the backend unable to start.
-- **Updating the GPU runtime** keeps the CUDA build of PyTorch. Before, two helper packages could put the CPU build in its place, and the app then downloaded 2 GB again to repair it. A file that another program holds for a moment no longer leaves a package at its old version: the app tries it a second time.
+- **Updating the GPU runtime** keeps the CUDA build of PyTorch. Before, two helper packages could put the CPU build in its place, and the app then downloaded 2 GB again to repair it. A file that another program holds for a moment no longer leaves a package at its old version: the app tries it a second time. On Windows, parts the app has open are moved aside before they are replaced: before, an update of an older runtime could stop halfway and leave lip sync without a package it needs.
 - **vLLM in WSL** follows the Thinking switch and the sampling settings of a chat. Before, a model could go on thinking with Thinking off, and a short reply came back empty.
 
 ### The app and backend

@@ -1450,6 +1450,44 @@ class InstallGpuBundleTests(unittest.TestCase):
         (self.extras_dir / f"torchvision-{version}.dist-info").mkdir(parents=True, exist_ok=True)
         return package
 
+    def _write_package(self, name: str, version: str) -> None:
+        info = self.extras_dir / f"{name}-{version}.dist-info"
+        (self.extras_dir / name).mkdir(parents=True, exist_ok=True)
+        info.mkdir(parents=True, exist_ok=True)
+        (self.extras_dir / name / "__init__.py").write_text(version, encoding="utf-8")
+        (self.extras_dir / name / "_core.pyd").write_bytes(b"x")
+        (info / "METADATA").write_text(f"Name: {name}\nVersion: {version}\n", encoding="utf-8")
+        (info / "RECORD").write_text("".join(
+            f"{path},,\n" for path in (f"{name}/__init__.py", f"{name}/_core.pyd", f"{info.name}/METADATA", f"{info.name}/RECORD")
+        ), encoding="utf-8")
+
+    def test_loaded_packages_are_moved_aside_before_pip_and_restored_when_not_replaced(self):
+        """A loaded numpy cannot be deleted on Windows: pip stopped there and never moved soundfile in (2026-12-31)."""
+        from backend_service.routes.setup import _install_helpers
+
+        for name, version in (("numpy", "2.5.5"), ("extra", "1.0"), ("idle", "1.0")):
+            self._write_package(name, version)
+        earlier = self.extras_dir.parent / "stale-core" / "scipy-1.0.in-use"
+        earlier.mkdir(parents=True)
+        seen: list[bool] = []
+
+        def fake_pip(_python, spec, _target, _index, _flags):
+            seen.append((self.extras_dir / "numpy" / "_core.pyd").exists())
+            if spec.startswith("librosa"):
+                self._write_package("numpy", "2.4.4")
+            return True, f"Successfully installed {spec}"
+
+        with mock.patch.object(_install_helpers, "_is_locked", lambda path: path.parent.name in ("numpy", "extra")):
+            status = self._run_bundle_with_current_torch(fake_pip, platform_override="win32")
+
+        self.assertEqual(status["phase"], "done", status)
+        self.assertFalse(seen[0])
+        self.assertEqual((self.extras_dir / "numpy" / "__init__.py").read_text(encoding="utf-8"), "2.4.4")
+        self.assertFalse((self.extras_dir / "numpy-2.5.5.dist-info").exists())
+        self.assertEqual((self.extras_dir / "extra" / "__init__.py").read_text(encoding="utf-8"), "1.0")
+        self.assertTrue((self.extras_dir / "idle" / "_core.pyd").exists())
+        self.assertFalse(earlier.exists())
+
     def test_failed_torchvision_is_reported_not_success(self):
         """A torchvision row with ok False must not end in a clean "GPU support installed"."""
         def fake_pip(_python, spec, _target, _index, _flags):

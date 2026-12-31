@@ -564,6 +564,15 @@ class WslRequestTests(unittest.TestCase):
         self.assertNotIn("stream_options", plain)
         self.assertNotIn("tool_choice", plain)
 
+    def test_the_thinking_switch_the_samplers_and_the_schema_reach_the_server(self):
+        # Windows, 2026-12-31: with Thinking off a model still thought, and a short reply came back empty.
+        payload = _loaded_engine()._chat_payload(
+            messages=[], max_tokens=10, temperature=0.0, stream=False, tools=None, thinking_mode="off",
+            samplers={"top_p": 0.9, "repeat_penalty": 1.1, "top_k": None}, json_schema={"type": "object"})
+        self.assertEqual(payload["chat_template_kwargs"], {"enable_thinking": False})
+        self.assertEqual((payload["top_p"], payload["repetition_penalty"]), (0.9, 1.1))
+        self.assertNotIn("top_k", payload)
+        self.assertEqual(payload["response_format"]["json_schema"]["schema"], {"type": "object"})
 
     def test_a_non_streamed_reply_waits_as_long_as_its_length_allows(self):
         # B3 (review): the whole reply comes at once, so a fixed 120 s cut long replies off.

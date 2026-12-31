@@ -39,8 +39,6 @@ from backend_service.inference._vllm_server import (
 from backend_service.inference.base import LoadedModelInfo
 from backend_service.vllm_engine import _DESKTOP_MAX_NUM_SEQS, _VLLM_DEFAULT_GPU_UTILIZATION, VLLMEngine
 
-# Samplers vLLM takes under the name the app uses.
-_PASSTHROUGH_SAMPLERS = ("top_p", "top_k", "min_p", "seed", "frequency_penalty", "presence_penalty")
 _LOG_NOISE = re.compile(r"^\S*\s*(?:\([^)]*\)\s*)?(?:INFO|WARNING)\s+[\d:\s-]*(?:\[[^\]]*\]\s*)?")
 
 
@@ -334,18 +332,4 @@ class VllmVenvEngine(VllmServerEngine):
         if self._context_tokens:
             # vLLM shortens a reply to the room the prompt leaves, but refuses a limit above the whole context.
             payload["max_tokens"] = min(payload["max_tokens"], self._context_tokens)
-        samplers = request["samplers"] or {}
-        for key in _PASSTHROUGH_SAMPLERS:
-            if samplers.get(key) is not None:
-                payload[key] = samplers[key]
-        if samplers.get("repeat_penalty") is not None:
-            payload["repetition_penalty"] = samplers["repeat_penalty"]
-        if request["thinking_mode"] is not None:
-            # Unknown template variables are ignored by the template.
-            payload["chat_template_kwargs"] = {"enable_thinking": request["thinking_mode"] != "off"}
-        if request["json_schema"]:
-            payload["response_format"] = {
-                "type": "json_schema",
-                "json_schema": {"name": "reply", "schema": request["json_schema"]},
-            }
         return payload

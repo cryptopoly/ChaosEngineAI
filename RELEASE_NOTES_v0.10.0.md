@@ -98,6 +98,8 @@
 
 - The app now ends `llama-server` and the other workers if the backend is killed from Task Manager, and no longer hangs on the first music or lip-sync load.
 - Unloading an image or video model gives its memory back, Wan 2.2 TI2V 5B no longer uses up the system's memory on load, and a GPU runtime install no longer leaves the backend unable to start.
+- **Updating the GPU runtime** keeps the CUDA build of PyTorch. Before, two helper packages could put the CPU build in its place, and the app then downloaded 2 GB again to repair it. A file that another program holds for a moment no longer leaves a package at its old version: the app tries it a second time.
+- **vLLM in WSL** follows the Thinking switch and the sampling settings of a chat. Before, a model could go on thinking with Thinking off, and a short reply came back empty.
 
 ### The app and backend
 
@@ -149,6 +151,7 @@
 - Nemotron-Labs Cascade-3, Mistral 5 Nano (preview), Agent-Venus and the smaller Muse Glimmer 1.5 file are listed with their size and licence checked, but we have not run them.
 - Installing stable-diffusion.cpp from the app is new. If its programs do not start on your system, the app says so.
 - MLX features on a Mac were not checked on macOS versions older than 26, and may not start there: the app carries the MLX library built for macOS 26. GGUF chat models do not use it. Stable Audio 3 does not run on the Mac yet.
+- The version of ACE Music V1 Flash in this release made songs on Linux; it was not run on Windows. ACE-Step 1.5 was run on Windows.
 - Voices and music were checked by measurement and read-back, not by listening. Lip sync is a preview and sung shots often have no usable take.
 - Several downloads are gated by Hugging Face licences (Stable Audio, the FLUX.1 schnell base, FLUX 3 Image Klein, LTX); FLUX 3 Image Klein and the FLUX.1 [dev] Nunchaku pack carry non-commercial or revenue-limited licences.
 - Characters keep their face, hair and clothes across shots, but small details drift.

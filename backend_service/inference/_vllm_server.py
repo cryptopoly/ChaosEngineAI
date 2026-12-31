@@ -2,8 +2,8 @@
 
 Both start vLLM's OpenAI server from ``~/.chaosengine/vllm-venv`` and proxy ``/v1/chat/completions``. This module
 holds the process handle, the readiness poll, the chat request and its stream parsing, the share of the card a
-load may reserve, and the DFlash ``--speculative-config``. How the server is started, and what a request carries
-beyond the plain chat fields, is each engine's own (``_request_headers``, ``_chat_messages``, ``_chat_payload``).
+load may reserve, and the DFlash ``--speculative-config``. How the server is started, its request headers and the
+form of its messages are each engine's own (``_request_headers``, ``_chat_messages``).
 """
 
 from __future__ import annotations
@@ -56,6 +56,8 @@ _KV_HEADROOM_BYTES = 4 * 1024**3
 _MIN_BUDGET_BYTES = 6 * 1024**3
 _FREE_MARGIN_BYTES = 1536 * 1024 * 1024
 _WEIGHT_FILE_SUFFIXES = (".safetensors", ".bin", ".pt", ".gguf")
+# Samplers vLLM takes under the name the app uses.
+_PASSTHROUGH_SAMPLERS = ("top_p", "top_k", "min_p", "seed", "frequency_penalty", "presence_penalty")
 
 
 def gpu_free_total_bytes() -> tuple[int, int] | None:
@@ -230,7 +232,7 @@ class VllmServerEngine(BaseInferenceEngine):
         samplers: dict[str, Any] | None,
         json_schema: dict[str, Any] | None,
     ) -> dict[str, Any]:
-        """The request body. The plain form drops the thinking switch, the samplers and the schema."""
+        """The request body."""
         assert self.loaded_model is not None
         payload: dict[str, Any] = {
             "model": self.loaded_model.ref,
@@ -247,6 +249,20 @@ class VllmServerEngine(BaseInferenceEngine):
         if stream:
             # Without it the stream carries no token counts and the reply shows 0 tok/s (B1456).
             payload["stream_options"] = {"include_usage": True}
+        samplers = samplers or {}
+        for key in _PASSTHROUGH_SAMPLERS:
+            if samplers.get(key) is not None:
+                payload[key] = samplers[key]
+        if samplers.get("repeat_penalty") is not None:
+            payload["repetition_penalty"] = samplers["repeat_penalty"]
+        if thinking_mode is not None:
+            # Unknown template variables are ignored by the template.
+            payload["chat_template_kwargs"] = {"enable_thinking": thinking_mode != "off"}
+        if json_schema:
+            payload["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {"name": "reply", "schema": json_schema},
+            }
         return payload
 
     def _open_chat(self, payload: dict[str, Any]) -> Any:

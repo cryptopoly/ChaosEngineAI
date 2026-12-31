@@ -267,7 +267,8 @@ test.describe("A start that takes time or fails (FS-03, FS-17)", () => {
     await expect(panel).toContainText("No space left on device (os error 28)");
     await panel.getByRole("button", { name: "Copy details" }).click();
     await expect(panel.getByRole("button", { name: "Copied" })).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    // Windows keeps the text of its clipboard with its own line endings.
+    expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, "\n")).toBe(
       "Could not unpack the app's Python runtime. No space left on device (os error 28)\n\nBackend log: /tmp/chaosengine-backend.log",
     );
     await panel.getByRole("button", { name: "Show log file" }).click();

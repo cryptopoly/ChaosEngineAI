@@ -108,6 +108,14 @@ _GPU_BUNDLE_PACKAGES: list[tuple[str, str]] = [
     ("torchao", "torchao>=0.6.0"),
 ]
 
+# These require torch, and pip --target never counts an installed package: it fetched the CPU torch from PyPI for each of
+# them and wrote it over the CUDA one, which the repair pass then had to download again (Windows, 2026-12-31). What else
+# they need comes with torch, diffusers and transformers, or is in the app (psutil).
+_NO_DEPS_PACKAGES = frozenset({"accelerate", "bitsandbytes"})
+
+# A virus scanner or a check of another process can hold a file for a moment; Windows then refuses to replace it.
+_LOCK_RETRY_SECONDS = 5.0
+
 # Apple Silicon: ship mlx-video alongside the diffusers GPU bundle so the
 # MLX-native LTX-2 engine is available out of the box. Skipped on Intel
 # Macs and non-Darwin hosts where mlx-video has no working backend.
@@ -505,7 +513,12 @@ def _gpu_bundle_job_worker(python: str, extras_dir: Path) -> None:
             extra_flags = constraint_flags(state.python_version)
             if constraint_path is not None:
                 extra_flags += ["--constraint", str(constraint_path)]
+            if label in _NO_DEPS_PACKAGES and not is_apple_silicon:
+                extra_flags += ["--no-deps"]
             ok, output = _run_pip_install(python, spec, extras_dir, None, extra_flags)
+            if not ok and any(marker in output.lower() for marker in _DLL_LOCK_PATTERNS):
+                time.sleep(_LOCK_RETRY_SECONDS)
+                ok, output = _run_pip_install(python, spec, extras_dir, None, extra_flags)
             if label == "mlx-video":
                 cleaned = _cleanup_mlx_video_shadow_metadata(extras_dir)
                 if cleaned:

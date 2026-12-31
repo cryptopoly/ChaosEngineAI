@@ -472,7 +472,7 @@ class GpuMemoryShareTests(unittest.TestCase):
             snap.mkdir(parents=True)
             (snap / "config.json").write_text("{}", encoding="utf-8")
             _info, inner = _load(VllmWslEngine(_make_caps()), path=str(Path(root, "models--acme--tiny")))
-        self.assertIn(str(snap), inner)
+        self.assertIn(windows_path_to_wsl(str(snap)), inner)
 
 
 class DflashOverTheBridgeTests(unittest.TestCase):

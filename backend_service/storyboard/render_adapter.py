@@ -217,8 +217,8 @@ class RenderManager:
             elif not job.out_path.is_file():
                 job.state, job.error = "failed", "The render finished without writing the film."
             else:
+                self._after_film(job, result)  # first: whoever reads "done" also gets the caption file
                 job.state, job.fraction = "done", 1.0
-                self._after_film(job, result)
         except Exception as exc:  # noqa: BLE001 - shown in the status
             if job.cancel_event.is_set():
                 job.state = "cancelled"

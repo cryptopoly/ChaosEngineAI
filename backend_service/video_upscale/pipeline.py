@@ -26,6 +26,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -44,6 +45,7 @@ SEGMENT_SECONDS = 10.0
 MIN_TAIL_FRAMES = 16
 MANIFEST_VERSION = 1
 MAX_NAME_BYTES = 255
+MAX_WINDOWS_PATH = 259  # folder and name together, on a Windows without long paths switched on (its default)
 PROTOCOLS = "file,pipe"  # same as storyboard.ffmpeg_bin.PROTOCOLS: local files and pipes only
 DEINTERLACE_FILTER = "bwdif"
 # Frame rates stored as fractions so an hour at 29.97 does not drift against the copied sound.
@@ -598,10 +600,12 @@ def _short_message(spec: JobSpec, made: int, expected: int) -> str:
             f"saved. {_ADVICE}")
 
 
-def file_name(stem: str, end: str) -> str:
+def file_name(stem: str, end: str, folder: Path) -> str:
     """``stem`` + ``end``, the stem cut where the name is longer than a disk takes: a film is saved at the end of a run of
-    hours. Linux counts bytes; a Mac and Windows count characters, so what fits in bytes fits there."""
-    while stem and len(os.fsencode(stem + end)) > MAX_NAME_BYTES:
+    hours. Linux counts bytes; a Mac and Windows count characters, so what fits in bytes fits there. Windows also limits
+    the whole path, so there the name has to fit in ``folder``."""
+    while stem and (len(os.fsencode(stem + end)) > MAX_NAME_BYTES
+                    or (sys.platform == "win32" and len(str(folder / (stem + end))) > MAX_WINDOWS_PATH)):
         stem = stem[:-1]
     return stem + end
 
@@ -610,7 +614,7 @@ def free_names(path: Path) -> Iterator[Path]:
     """``film.mp4``, then ``film-2.mp4``, ``film-3.mp4`` and so on."""
     yield path
     for number in itertools.count(2):
-        yield path.with_name(file_name(path.stem, f"-{number}{path.suffix}"))
+        yield path.with_name(file_name(path.stem, f"-{number}{path.suffix}", path.parent))
 
 
 def _put(src: Path, dst: Path, keep: bool) -> Path:
@@ -638,7 +642,7 @@ def _move_into_place(src: Path, dst: Path, keep: bool = False) -> Path:
     try:
         return _put(src, dst, keep)
     except OSError:
-        side = dst.with_name(file_name(f".{dst.name}", f".{os.getpid()}.part"))
+        side = dst.with_name(file_name(f".{dst.name}", f".{os.getpid()}.part", dst.parent))
         try:
             shutil.copyfile(src, side)
             place = _put(side, dst, keep)

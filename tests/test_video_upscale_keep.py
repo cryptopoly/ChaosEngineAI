@@ -111,7 +111,7 @@ class TargetTests(_Keep):
     def test_a_name_as_long_as_a_disk_takes_still_gets_its_number(self):
         """Linux counts bytes, so a name in Japanese is long much sooner; a Mac and Windows count characters."""
         for letter in ("a", "\u6620"):
-            out = self.outputs / f"{letter * (251 // len(letter.encode()))}.mp4"
+            out = self.outputs / pipeline.file_name(letter * 300, ".mp4", self.outputs)
             films = [self.finish(self.start(self.clip(folder), outputPath=str(out))) for folder in ("a", "b")]
             names = [Path(film["output"]).name for film in films]
             self.assertEqual(names[0], out.name)
@@ -125,7 +125,7 @@ class TargetTests(_Keep):
 
     def test_a_film_with_a_long_name_goes_to_another_drive(self):
         """A move to another drive copies the film beside its target first, under a longer name."""
-        src, dst = self.root / "made.mp4", self.outputs / f"{'a' * 251}.mp4"
+        src, dst = self.root / "made.mp4", self.outputs / pipeline.file_name("a" * 300, ".mp4", self.outputs)
         src.write_bytes(b"film")
         real = pipeline.os.replace
 

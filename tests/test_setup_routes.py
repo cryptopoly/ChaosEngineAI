@@ -1462,6 +1462,35 @@ class InstallGpuBundleTests(unittest.TestCase):
         self.assertIn("torchvision", status["message"])
         self.assertIn("failed", status["message"])
 
+    def test_packages_that_need_torch_never_bring_another_torch(self):
+        flags: dict[str, list[str]] = {}
+
+        def fake_pip(_python, spec, _target, _index, extra):
+            flags[spec.split(">=")[0].split("==")[0]] = extra
+            return True, f"Successfully installed {spec}"
+
+        self._run_bundle_with_current_torch(fake_pip)
+        self.assertEqual({name for name, extra in flags.items() if "--no-deps" in extra},
+                         {"torchvision", "accelerate", "bitsandbytes"})
+
+    def test_a_file_held_for_a_moment_is_tried_again(self):
+        """Windows refuses to replace a file that another process holds."""
+        tries: list[str] = []
+
+        def fake_pip(_python, spec, _target, _index, _flags):
+            tries.append(spec)
+            if spec.startswith("diffusers") and tries.count(spec) == 1:
+                return False, "PermissionError: [WinError 5] Access is denied: 'charset_normalizer\\cd.pyd'"
+            if spec.startswith("ftfy"):
+                return False, "ERROR: No matching distribution found for ftfy"
+            return True, f"Successfully installed {spec}"
+
+        with mock.patch("backend_service.routes.setup.gpu_bundle._LOCK_RETRY_SECONDS", 0.0):
+            status = self._run_bundle_with_current_torch(fake_pip)
+        self.assertEqual([sum(s.startswith(name) for s in tries) for name in ("diffusers", "ftfy")], [2, 1])
+        self.assertEqual({a["package"]: a["ok"] for a in status["attempts"] if a.get("package") in ("diffusers", "ftfy")},
+                         {"diffusers": True, "ftfy": False})
+
     def test_matching_torchvision_is_not_reinstalled(self):
         from backend_service.routes.setup._gpu_pins import TORCHVISION_PIN
 

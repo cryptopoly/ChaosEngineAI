@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { confirmDeleteOutput } from "../features/image/confirmDelete";
 import { readClipFailure, type ClipFailure } from "../features/video/clipFailure";
 import { EMPTY_LIP_SYNC, lipSyncPayloadFields, type LipSyncInput } from "../features/video/lipSyncLogic";
+import { MLX_VIDEO_SUPPORTED_REPOS } from "../features/video/videoStudioConstants";
 import { VIDEO_RUNTIME_UNREAD } from "../features/video/videoStudioStatus";
 import { useLookAgain } from "./useLookAgain";
 import { useLtx2Install } from "./useLtx2Install";
@@ -567,8 +568,11 @@ export function useVideoState(
       setError(i18next.t("studio:videoStudio.disabled.restartRequired", { defaultValue: "Restart the backend to activate the newly installed GPU runtime before generating." }));
       return;
     }
-    // stable-diffusion.cpp is a program of its own: a clip on it needs no PyTorch.
-    if (!videoRuntimeStatus.realGenerationAvailable && selectedVideoVariant.engine !== "sdcpp") {
+    // These engines are programs of their own: a clip on them needs none of the GPU runtime's packages.
+    const ownEngine = selectedVideoVariant.engine === "sdcpp"
+      || selectedVideoVariant.runtime?.toLowerCase().includes("ltx-2-mlx")
+      || (MLX_VIDEO_SUPPORTED_REPOS.has(selectedVideoVariant.repo) && mlxVideoStatus?.realGenerationAvailable);
+    if (!videoRuntimeStatus.realGenerationAvailable && !ownEngine) {
       setError(videoRuntimeStatus.message || i18next.t("studio:videoStudio.disabled.runtimeNotReady", { defaultValue: "Video runtime is not ready." }));
       return;
     }

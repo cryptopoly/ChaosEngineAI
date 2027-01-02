@@ -1706,6 +1706,41 @@ class InstallGpuBundleTests(unittest.TestCase):
         # Diffusers still got installed (regression guard for the Apple Silicon branch).
         self.assertTrue(any("diffusers" in call for call in pip_calls))
 
+    def test_apple_silicon_installs_the_torchvision_of_the_torch_in_use(self):
+        """B1715: the video check asks for torchvision, which the Mac app does not ship. It goes in last, since a
+        package before it can bring a torch of its own, and from PyPI, which has the Mac builds."""
+        cases = {"2.11.0": "torchvision==0.26.*", None: "torchvision==0.29.2"}  # None: only the torch the app ships
+        for in_extras, wanted in cases.items():
+            for lands in (True, False):
+                with self.subTest(in_extras=in_extras, lands=lands):
+                    calls: list[tuple[str, str | None, list[str]]] = []
+
+                    def fake_pip(_python, spec, _target, index_url, flags):
+                        calls.append((spec, index_url, flags))
+                        return lands or not spec.startswith("torchvision"), "pip output"
+
+                    setup = "backend_service.routes.setup.gpu_bundle."
+                    with mock.patch(setup + "_find_installed_torch_version", return_value=in_extras), \
+                         mock.patch(setup + "importlib.metadata.version", return_value="2.15.0"), \
+                         mock.patch(setup + "_run_pip_install", side_effect=fake_pip), \
+                         mock.patch(setup + "_free_bytes", return_value=100_000_000_000), \
+                         mock.patch(setup + "_read_python_version", return_value="3.12.10"), \
+                         mock.patch(setup + "platform.system", return_value="Darwin"), \
+                         mock.patch(setup + "platform.machine", return_value="arm64"):
+                        self.client.post("/api/setup/install-gpu-bundle", json={})
+                        import time as _time
+                        deadline = _time.time() + 5.0
+                        while _time.time() < deadline:
+                            status = self.client.get("/api/setup/install-gpu-bundle/status").json()
+                            if status["done"]:
+                                break
+                            _time.sleep(0.05)
+
+                    self.assertEqual(calls[-1], (wanted, None, ["--force-reinstall", "--no-deps"]))
+                    constraint = Path(calls[0][2][-1]).read_text(encoding="utf-8")
+                    self.assertIn(f"torch=={in_extras or '2.15.0'}", constraint)
+                    self.assertEqual("torchvision" in status["message"], not lands)
+
     def test_second_start_while_running_returns_existing_job(self):
         """Don't spawn two installers in parallel — UI gets whichever started first."""
         # Prime the job state as if an install is already running.

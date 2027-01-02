@@ -72,8 +72,10 @@ def torchvision_matches(extras_dir: Path, spec: str) -> bool:
     return bool(versions) and all(_release(v) == _release(wanted) for v in versions)
 
 
-def install_torchvision(run_pip: Any, python: str, extras_dir: Path, index_url: str, torch_version: str | None) -> dict:
-    """Put the matching torchvision beside torch, from the same index, and return the attempt row.
+def install_torchvision(
+    run_pip: Any, python: str, extras_dir: Path, index_url: str | None, torch_version: str | None,
+) -> dict:
+    """Put the matching torchvision beside torch, from the same index (None: PyPI), and return the attempt row.
 
     Image and video processors (and the fast video upscaler) import it. ``--no-deps`` keeps pip away from the
     torch just installed.

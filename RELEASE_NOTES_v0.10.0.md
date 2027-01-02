@@ -139,6 +139,7 @@
 ### Upgrading
 
 - **Pictures and video on an NVIDIA card**: a GPU runtime from an earlier version lacks parts that are now needed, so Image Studio or Video Studio says that the engine is not installed. Click **Install GPU runtime** once. From v0.9.9 this also fetches the tested PyTorch, about 2.5 GB in all; when the PyTorch you have is the tested version, it stays and only the smaller packages are fetched.
+- **Video on a Mac**: LTX models on their own MLX engine run as they are. The other video models, and the video upscaler, ask for **Install GPU runtime** once, because they now need one more package (torchvision).
 - **The Prompts page** (it was under Tools) is removed. Templates you wrote stay in `prompt_templates.json` in the app's data folder (`~/.chaosengine` unless you moved it), so you can copy the texts.
 - **Plugins are removed** and **Fine-Tuning is hidden** (turn on Settings > General > Appearance > Show experimental tabs to see it). **Enhance** is removed.
 - **Logs** is now Server > Activity; old links redirect.

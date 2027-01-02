@@ -15,6 +15,7 @@ Extracted from ``routes/setup/__init__.py`` as part of the v0.8.0 refactor.
 
 from __future__ import annotations
 
+import importlib.metadata
 import os
 import platform
 import shutil
@@ -491,6 +492,10 @@ def _gpu_bundle_job_worker(python: str, extras_dir: Path) -> None:
         # the constraint instead of silently clobbering torch.
         constraint_path: Path | None = None
         torch_version = _find_installed_torch_version(extras_dir)
+        if is_apple_silicon and not torch_version:
+            # pip --target does not count the torch the app ships: a package below fetched the newest one, untested
+            # here, and the extras come before the app's own packages.
+            torch_version = importlib.metadata.version("torch")
         if torch_version:
             try:
                 constraint_path = _write_torch_constraint(extras_dir, torch_version)
@@ -543,6 +548,17 @@ def _gpu_bundle_job_worker(python: str, extras_dir: Path) -> None:
                     f"{label} install failed (non-fatal — see install log; you can "
                     f"retry it individually after the bundle finishes)"
                 )
+
+        if is_apple_silicon:
+            # The app ships torch without torchvision. Last, because a package above can bring a torch of its own
+            # into the extras, and that one is then in use.
+            state.package_current = "torchvision"
+            state.message = "Installing torchvision"
+            vision = install_torchvision(
+                _run_pip_install, python, extras_dir, None, _find_installed_torch_version(extras_dir) or torch_version)
+            state.attempts.append(vision)
+            if not vision["ok"]:
+                non_fatal_failures.append("torchvision")
 
         # Repair pass: pip --target ignores already-installed packages in
         # the target dir for resolver purposes (it only checks the user's
